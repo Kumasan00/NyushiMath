@@ -25,11 +25,17 @@ for course in Science Humanities; do
 
         if [[ ! -e "$dir/Solution.lean" ]]; then
             cat > "$dir/Solution.lean" <<EOF
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # ${year}年度入試 ${course_label} 第${i}問
+
+問題文：[README.md](README.md)
 -/
+
+public section
 
 namespace ${namespace}
 

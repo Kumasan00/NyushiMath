@@ -32,10 +32,10 @@ public import Mathlib
 /-!
 # ${year}年度入試 ${course_label} 第${i}問
 
-問題文：[README.md](README.md)
+問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/${dir}/README.md)
 -/
 
-public section
+@[expose] public section
 
 namespace ${namespace}
 

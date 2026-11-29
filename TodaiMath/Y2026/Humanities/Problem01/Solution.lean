@@ -5,13 +5,14 @@ public import Mathlib
 /-!
 # 2026年度入試 文科 第1問
 
-問題文：[README.md](README.md)
+問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2026/Humanities/Problem01/README.md)
 -/
 
-public section
+@[expose] public section
 
 namespace TodaiMath.Y2026.Humanities.Problem01
 
+/-- 放物線 C: y = k(x - α)(β - x)。 -/
 def parabola (k α β x : ℝ) : ℝ := k * (x - α) * (β - x)
 
 /-- 2つの根の中点が頂点の x 座標である。 -/

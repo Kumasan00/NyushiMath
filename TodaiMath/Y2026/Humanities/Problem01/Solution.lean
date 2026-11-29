@@ -4,6 +4,8 @@ public import Mathlib
 
 /-!
 # 2026年度入試 文科 第1問
+
+問題文：[README.md](README.md)
 -/
 
 public section
@@ -20,7 +22,8 @@ def Admissible (k α β : ℝ) : Prop :=
 /-- 両根の間では放物線が x 軸の上側にあるので、定積分が面積を与える。 -/
 noncomputable def area (k α β : ℝ) : ℝ := ∫ x in α..β, parabola k α β x
 
-private theorem area_eq (k α β : ℝ) : area k α β = k * (β - α) ^ 3 / 6 := by
+/-- 放物線と x 軸で囲まれた面積の公式 k(β - α)³/6。 -/
+theorem area_eq (k α β : ℝ) : area k α β = k * (β - α) ^ 3 / 6 := by
   let F := fun x : ℝ ↦ k * ((β - α) * (x - α) ^ 2 / 2 - (x - α) ^ 3 / 3)
   have hd (x : ℝ) : HasDerivAt F (parabola k α β x) x := by
     have h := (hasDerivAt_id x).sub_const α
@@ -35,7 +38,7 @@ private theorem area_eq (k α β : ℝ) : area k α β = k * (β - α) ^ 3 / 6 :
   ring
 
 /-- 半幅 r で表すと、頂点の高さから k = 1/r² となる。 -/
-private theorem centered (r : ℝ) (hr : 0 < r) :
+theorem centered (r : ℝ) (hr : 0 < r) :
     Admissible (1 / r ^ 2) (-3 - r) (-3 + r) ↔ 3 ≤ r ^ 2 ∧ r ^ 2 ≤ 9 := by
   have hpos : 0 < r ^ 2 := by positivity
   have hy (x : ℝ) : parabola (1 / r ^ 2) (-3 - r) (-3 + r) x =
@@ -48,14 +51,15 @@ private theorem centered (r : ℝ) (hr : 0 < r) :
   · rintro ⟨h₁, h₂⟩
     refine ⟨by positivity, by linarith, by ring, by ring, ?_, ?_⟩ <;> linarith
 
-private theorem centered_area (r : ℝ) (hr : 0 < r) :
+/-- 半幅 r のときの面積は 4r/3。 -/
+theorem centered_area (r : ℝ) (hr : 0 < r) :
     area (1 / r ^ 2) (-3 - r) (-3 + r) = 4 * r / 3 := by
   rw [area_eq]
   field_simp
   ring
 
 /-- 面積のとりうる値は閉区間 [4√3/3, 4] 全体である。 -/
-theorem area_range (S : ℝ) :
+theorem main (S : ℝ) :
     (∃ k α β, Admissible k α β ∧ area k α β = S) ↔
       S ∈ Set.Icc (4 * Real.sqrt 3 / 3) 4 := by
   have hsqrt := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)

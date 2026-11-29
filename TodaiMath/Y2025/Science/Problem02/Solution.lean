@@ -12,4 +12,16 @@ public import Mathlib
 
 namespace TodaiMath.Y2025.Science.Problem02
 
+open Filter Topology
+
+/-- (1) x > 0 のとき log x ≤ x - 1。 -/
+theorem part1 (x : ℝ) (hx : 0 < x) : Real.log x ≤ x - 1 := by
+  sorry
+
+/-- (2) n ∫₁² log((1 + x^(1/n))/2) dx → log 2 - 1/2。 -/
+theorem part2 :
+    Tendsto (fun n : ℕ ↦ n * ∫ x in (1 : ℝ)..2, Real.log ((1 + x ^ ((1 : ℝ) / n)) / 2))
+      atTop (𝓝 (Real.log 2 - 1 / 2)) := by
+  sorry
+
 end TodaiMath.Y2025.Science.Problem02

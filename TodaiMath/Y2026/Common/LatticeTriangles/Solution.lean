@@ -17,9 +17,10 @@ open Finset
 /-- 3n 個の格子点の集合 {(x, y) | 1 ≤ x ≤ 3, 1 ≤ y ≤ n}。 -/
 def grid (n : ℕ) : Finset (ℤ × ℤ) := Finset.Icc 1 3 ×ˢ Finset.Icc 1 (n : ℤ)
 
-/-- 選んだ3点が三角形の3頂点となる（座標平面上で同一直線上にない）。 -/
+/-- 集合はちょうど3点からなり，その3点は座標平面上で同一直線上にない。 -/
 def IsTriangle (s : Finset (ℤ × ℤ)) : Prop :=
-  ¬ Collinear ℝ (Prod.map ((↑) : ℤ → ℝ) ((↑) : ℤ → ℝ) '' (s : Set (ℤ × ℤ)))
+  s.card = 3 ∧
+    ¬ Collinear ℝ (Prod.map ((↑) : ℤ → ℝ) ((↑) : ℤ → ℝ) '' (s : Set (ℤ × ℤ)))
 
 open scoped Classical in
 /-- 相異なる3点を等確率で選ぶとき，三角形の3頂点となる確率 p_n。 -/
@@ -72,10 +73,10 @@ theorem collinear_iff_cross (S : Set (ℝ × ℝ)) :
   simp only [vadd_eq_add, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   ring
 
-/-- 三角形にならないことは，どの3点の外積も 0 であることと同値。 -/
-theorem not_isTriangle_iff (s : Finset (ℤ × ℤ)) :
+/-- 3点集合が三角形にならないことは，その3点が同一直線上にあることと同値。 -/
+theorem not_isTriangle_iff (s : Finset (ℤ × ℤ)) (hs : s.card = 3) :
     ¬ IsTriangle s ↔ ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, cross a b c = 0 := by
-  rw [IsTriangle, not_not, collinear_iff_cross]
+  simp only [IsTriangle, hs, true_and, not_not, collinear_iff_cross]
   simp only [Set.forall_mem_image, mem_coe, Prod.map_fst, Prod.map_snd]
   refine forall₂_congr fun a _ ↦ forall₂_congr fun b _ ↦ forall₂_congr fun c _ ↦ ?_
   rw [cross, sub_eq_zero]
@@ -247,7 +248,7 @@ theorem p_eq (n : ℕ) :
     p n = (((3 * n).choose 3 : ℚ) - (3 * n.choose 3 + (evenPairs n).card)) /
       (3 * n).choose 3 := by
   have h := card_filter_add_card_filter_not (s := (grid n).powersetCard 3) IsTriangle
-  rw [filter_congr fun s _ ↦ not_isTriangle_iff s, ← collinearTriples,
+  rw [filter_congr fun s hs ↦ not_isTriangle_iff s (mem_powersetCard.mp hs).2, ← collinearTriples,
     card_collinearTriples, card_triples] at h
   rw [p, card_triples, ← h]
   push_cast

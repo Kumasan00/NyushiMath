@@ -23,7 +23,7 @@ def IsParallelogram (A B C D : Plane) (a b : ℝ) : Prop :=
 
 /-- EFGH は長方形で，A, B, C, D はそれぞれ辺 EF, FG, GH, HE（両端を含む）上にある。 -/
 def Inscribed (A B C D E F G H : Plane) : Prop :=
-  F - E = G - H ∧ inner ℝ (F - E) (G - F) = 0 ∧
+  E ≠ F ∧ F ≠ G ∧ F - E = G - H ∧ inner ℝ (F - E) (G - F) = 0 ∧
     A ∈ segment ℝ E F ∧ B ∈ segment ℝ F G ∧ C ∈ segment ℝ G H ∧ D ∈ segment ℝ H E
 
 /-- 長方形 EFGH の面積。 -/

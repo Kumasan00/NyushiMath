@@ -6,10 +6,6 @@ public import Mathlib
 # 2025年度入試 理科 第6問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem06/README.md)
-
-方針：C 上の z に対し 1/z = 1 + a i（a は実数）と書け，逆に任意の実数 a について
-1/(1 + a i) は C 上にある。よって 1/α² + 1/β² = (2 - a² - b²) + 2(a + b) i であり，
-a ≠ b のもとでとりうる範囲は (a - b)² > 0 の条件から放物線の左側になる。
 -/
 
 @[expose] public section

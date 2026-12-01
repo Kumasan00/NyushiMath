@@ -6,11 +6,6 @@ public import Mathlib
 # 2025年度入試 理科 第1問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem01/README.md)
-
-方針：(1) は内分点の計算。(2) では x(t) = 3t² - 2t³ が [0, 1] 上で狭義単調増加なので，
-逆関数 t = x⁻¹(u) を使って囲まれた部分を y = g(u) := y(x⁻¹(u)) (0 ≤ u ≤ 1) の下側として表し，
-置換積分 ∫₀¹ g(u) du = ∫₀¹ y(t) x'(t) dt を計算する。(3) では
-√(x'(t)² + y'(t)²) = 6t² - 6t + 3 となるので，これを積分する。
 -/
 
 @[expose] public section
@@ -28,12 +23,21 @@ def A : ℝ × ℝ := (0, 0)
 @[inherit_doc A] def C : ℝ × ℝ := (1, 1)
 @[inherit_doc A] def D : ℝ × ℝ := (1, 0)
 
-/-- P_t, Q_t, R_t から S_t, T_t を経て得られる点 U_t。t = 0, 1 ではそれぞれ A, D に一致する。 -/
+/-- P_t, Q_t, R_t から S_t, T_t を経て得られる点 U_t。この式で t = 0, 1 とした値は
+問題文の U_0 = A, U_1 = D と一致する（`U_zero`, `U_one`）。 -/
 def U (t : ℝ) : ℝ × ℝ :=
   let P := divide A B t
   let Q := divide B C t
   let R := divide C D t
   divide (divide P Q t) (divide Q R t) t
+
+/-- 定義式の t = 0 での値は A（問題文の U_0 = A と整合する）。 -/
+theorem U_zero : U 0 = A := by
+  ext <;> simp [U, divide, A]
+
+/-- 定義式の t = 1 での値は D（問題文の U_1 = D と整合する）。 -/
+theorem U_one : U 1 = D := by
+  ext <;> simp [U, divide, D]
 
 /-- U_t の座標の式はすべての実数 t で成り立つ。 -/
 theorem U_eq (t : ℝ) : U t = (3 * t ^ 2 - 2 * t ^ 3, 3 * t - 3 * t ^ 2) := by
@@ -46,8 +50,7 @@ theorem part1 (t : ℝ) (_ht₀ : 0 < t) (_ht₁ : t < 1) :
 
 /-! ### (2) 面積 -/
 
-/-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分。
-U_t の x 座標は t について単調増加，y 座標は非負なので，曲線の下側として表せる。 -/
+/-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分：曲線と線分 AD の間にある点全体。 -/
 def enclosed : Set (ℝ × ℝ) :=
   {p | ∃ t ∈ Set.Icc (0 : ℝ) 1, p.1 = (U t).1 ∧ 0 ≤ p.2 ∧ p.2 ≤ (U t).2}
 
@@ -73,8 +76,10 @@ theorem hasDerivAt_yU (t : ℝ) : HasDerivAt yU (3 - 6 * t) t := by
   · norm_num
     ring
 
+/-- x(t) は連続。 -/
 theorem continuous_xU : Continuous xU := by unfold xU; fun_prop
 
+/-- y(t) は連続。 -/
 theorem continuous_yU : Continuous yU := by unfold yU; fun_prop
 
 /-- x(t) は [0, 1] 上で狭義単調増加：x(t) - x(s) = (t - s)(t(1 - s) + s(1 - t) + 2t(1 - t) + 2s(1 - s))。 -/
@@ -110,28 +115,35 @@ theorem xU_mem (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : xU t ∈ Icc (0 : ℝ) 1
 /-- u を [0, 1] に押し込む。 -/
 def clamp (u : ℝ) : ℝ := max 0 (min u 1)
 
+/-- clamp の値は [0, 1] に入る。 -/
 theorem clamp_mem (u : ℝ) : clamp u ∈ Icc (0 : ℝ) 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
 
+/-- [0, 1] 上では clamp は恒等写像。 -/
 theorem clamp_of_mem (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : clamp u = u := by
   unfold clamp
   rw [min_eq_left hu.2, max_eq_right hu.1]
 
+/-- clamp は単調増加。 -/
 theorem monotone_clamp : Monotone clamp := fun _ _ h ↦ max_le_max le_rfl (min_le_min h le_rfl)
 
 /-- x(t) の [0, 1] 上の逆関数（[0, 1] の外では端点の値に延長して単調にする）。 -/
 noncomputable def xInv (u : ℝ) : ℝ := Function.invFunOn xU (Icc 0 1) (clamp u)
 
+/-- x⁻¹(u) は [0, 1] に入る。 -/
 theorem xInv_mem (u : ℝ) : xInv u ∈ Icc (0 : ℝ) 1 :=
   Function.invFunOn_mem (surjOn_xU _ (clamp_mem u))
 
+/-- x(x⁻¹(u)) = clamp(u)。 -/
 theorem xU_xInv (u : ℝ) : xU (xInv u) = clamp u :=
   Function.invFunOn_eq (surjOn_xU _ (clamp_mem u))
 
+/-- 0 ≤ t ≤ 1 なら x⁻¹(x(t)) = t。 -/
 theorem xInv_xU (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : xInv (xU t) = t := by
   apply strictMonoOn_xU.injOn (xInv_mem _) ht
   rw [xU_xInv, clamp_of_mem _ (xU_mem t ht)]
 
+/-- x⁻¹ は単調増加。 -/
 theorem monotone_xInv : Monotone xInv := by
   intro u v huv
   by_contra! h
@@ -142,6 +154,7 @@ theorem monotone_xInv : Monotone xInv := by
 /-- 囲まれた部分の上側の境界 y = g(u) = y(x⁻¹(u))。 -/
 noncomputable def g (u : ℝ) : ℝ := yU (xInv u)
 
+/-- g は可測。 -/
 theorem measurable_g : Measurable g :=
   continuous_yU.measurable.comp monotone_xInv.measurable
 
@@ -239,8 +252,8 @@ theorem speed_eq (t : ℝ) :
   rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by nlinarith [sq_nonneg (2 * t - 1)])]
   ring
 
-/-- (3) 0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。 -/
-theorem part3 (a : ℝ) (_ha₀ : 0 < a) (_ha₁ : a < 1) :
+/-- 速さ √(x'(t)² + y'(t)²) の 0 から a までの積分は 2a³ - 3a² + 3a。 -/
+theorem integral_speed (a : ℝ) :
     ∫ t in (0 : ℝ)..a, Real.sqrt (deriv (fun s ↦ (U s).1) t ^ 2 + deriv (fun s ↦ (U s).2) t ^ 2)
       = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
   simp only [speed_eq]
@@ -255,5 +268,15 @@ theorem part3 (a : ℝ) (_ha₀ : 0 < a) (_ha₁ : a < 1) :
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hF t)
     ((by fun_prop : Continuous fun t : ℝ ↦ 6 * t ^ 2 - 6 * t + 3).intervalIntegrable _ _)]
   ring
+
+/-- 点 U_t を，ユークリッド距離を備えた平面の点とみなしたもの。 -/
+noncomputable def UE (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[(U t).1, (U t).2]
+
+/-- 0 ≤ t ≤ a で U_t が描く曲線の長さ：曲線の全変動（内接する折れ線の長さの上限）。 -/
+noncomputable def length (a : ℝ) : ℝ := (eVariationOn UE (Icc 0 a)).toReal
+
+/-- (3) 0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。 -/
+theorem part3 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) : length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
+  sorry
 
 end TodaiMath.Y2025.Science.Problem01

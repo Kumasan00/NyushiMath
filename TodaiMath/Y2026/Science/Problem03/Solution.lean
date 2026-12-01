@@ -8,10 +8,6 @@ public import Mathlib
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2026/Science/Problem03/README.md)
 
 xy 平面上の点 (x, y, 0) を `ℝ × ℝ` の (x, y) と同一視して図示する。
-
-方針：重心の条件から R = (6 - p₁ - q₁, -p₂ - q₂, 3) となるので，問題は xy 平面上の
-円 x² + y² = 25 の弦 PQ の問題に帰着する（`cond_iff`）。中点 M は
-(x - 3)² + y² = 4 上を動き，弦 PQ は M を通り OM に垂直な直線 `Y · M = |M|²` の円内部分である。
 -/
 
 @[expose] public section
@@ -44,6 +40,7 @@ theorem eq_onXY {P : Space} (h : P 2 = 0) : P = onXY (P 0, P 1) := by
   ext i
   fin_cases i <;> simp [onXY, h]
 
+/-- onXY は単射。 -/
 theorem onXY_injective : Function.Injective onXY := by
   intro p q h
   have h0 : p.1 = q.1 := by simpa [onXY] using congrArg (fun v : Space ↦ v 0) h

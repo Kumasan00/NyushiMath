@@ -8,16 +8,6 @@ public import Mathlib
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem05/README.md)
 
 札の並びは左から順に数字を並べたリストで表す。
-
-方針：(T_1), …, (T_{n-1}) を前進パス `fwd`，(T_{n-1}), …, (T_1) を後退パス `bwd` として
-再帰的に書き直す。`fwd (x :: y :: l) = min x y :: fwd (max x y :: l)`，
-`bwd (z :: m) = T_1 (z :: bwd m)` であり，後退パスの結果の先頭は最小値になる。
-これより，m = min(x, y), M = max(x, y) とおくと
-「x :: y :: l が整列される ⟺ M :: l が整列され，かつ l の中に m より小さい数は高々1個」
-が分かる（参考解答の (1) の議論）。数字の集合を一般の有限集合 s に広げて，
-s の並べかえのうち整列されるものの個数 g(s) について，s の最小値を m₁，2番目を m₂ として
-g(s) = 2g(s ∖ {m₁}) + 2(g(s ∖ {m₂}) - g(s ∖ {m₁, m₂})) を示す（参考解答の (2) の場合分け）。
-帰納法により g(s) は s の要素数だけで決まり，c_n = 4c_{n-1} - 2c_{n-2} が従う。
 -/
 
 @[expose] public section
@@ -51,6 +41,7 @@ theorem T_one (x y : ℕ) (l : List ℕ) : T 1 (x :: y :: l) = min x y :: max x 
   · rw [min_eq_right h.le, max_eq_left h.le]
   · rw [min_eq_left (not_lt.1 h), max_eq_right (not_lt.1 h)]
 
+/-- 札が1枚なら (T_1) は何もしない。 -/
 theorem T_one_singleton (x : ℕ) : T 1 [x] = [x] := rfl
 
 /-- (T_{i+1}) は先頭の札を動かさず，残りに (T_i) を行う。 -/
@@ -72,12 +63,15 @@ def fwd : List ℕ → List ℕ
   | x :: y :: l => min x y :: fwd (max x y :: l)
   | l => l
 
+/-- 前進パスの漸化式：先頭2枚の小さい方を残し，大きい方を右へ運ぶ。 -/
 theorem fwd_cons_cons (x y : ℕ) (l : List ℕ) :
     fwd (x :: y :: l) = min x y :: fwd (max x y :: l) := by
   rw [fwd]
 
+/-- 空の並びに前進パスを行っても空のまま。 -/
 theorem fwd_nil : fwd [] = [] := by simp [fwd]
 
+/-- 1枚の並びに前進パスを行っても変わらない。 -/
 theorem fwd_singleton (x : ℕ) : fwd [x] = [x] := by simp [fwd]
 
 /-- 後退パス (T_{n-1}), …, (T_1)：最小値を左へ運ぶ。 -/
@@ -95,10 +89,12 @@ theorem foldl_shift (is : List ℕ) (his : ∀ i ∈ is, 1 ≤ i) (x : ℕ) (l :
     simp only [List.map_cons, List.foldl_cons]
     rw [T_succ_succ, ih (fun i hi ↦ his i (by simp [hi]))]
 
+/-- 添字 1, …, k を1ずらすと 2, …, k + 1。 -/
 theorem range'_two (k : ℕ) : (List.range' 1 k).map (· + 1) = List.range' 2 k := by
   have := List.map_add_range' (a := 1) 1 k 1
   simpa [add_comm] using this
 
+/-- 添字 1, …, k はすべて 1 以上。 -/
 theorem one_le_of_mem_range' (k i : ℕ) (hi : i ∈ List.range' 1 k) : 1 ≤ i := by
   rw [List.mem_range'_1] at hi
   exact hi.1
@@ -131,6 +127,7 @@ theorem foldl_bwd (k : ℕ) (l : List ℕ) (hl : l.length = k + 1) :
           (List.mem_reverse.1 hi)), ih _ (by simp at hl ⊢; omega)]
       rfl
 
+/-- 前進パスは札の並べかえ。 -/
 theorem fwd_perm (l : List ℕ) : (fwd l).Perm l := by
   induction l using fwd.induct with
   | case1 x y l ih =>
@@ -145,6 +142,7 @@ theorem fwd_perm (l : List ℕ) : (fwd l).Perm l := by
     · intro x y l' hl
       exact h x y l' hl
 
+/-- 後退パスは札の並べかえ。 -/
 theorem bwd_perm (l : List ℕ) : (bwd l).Perm l := by
   induction l with
   | nil => exact List.Perm.refl _
@@ -187,8 +185,10 @@ instance : DecidablePred Good := fun A ↦ by unfold Good; infer_instance
 /-- l の中に m より小さい数は高々1個。 -/
 def FewSmaller (m : ℕ) (l : List ℕ) : Prop := ∀ z₁ ∈ l, ∀ z₂ ∈ l, z₁ < m → z₂ < m → z₁ = z₂
 
+/-- 空の並びは整列される。 -/
 theorem good_nil : Good [] := by simp [Good, fwd_nil, bwd]
 
+/-- 1枚の並びは整列される。 -/
 theorem good_singleton (x : ℕ) : Good [x] := by simp [Good, fwd_singleton, bwd, T_one_singleton]
 
 /-- 先頭の札 m と，最小値 w が先頭にある並び w :: W' に (T_1) を行った結果が整列されている条件。 -/
@@ -315,6 +315,7 @@ theorem good_ins_min (a x : ℕ) (l : List ℕ) (hnd : (x :: a :: l).Nodup)
 /-- A は有限集合 s の要素をちょうど1回ずつ並べたもの。 -/
 def IsArrangement (s : Finset ℕ) (A : List ℕ) : Prop := A.Nodup ∧ ∀ a, a ∈ A ↔ a ∈ s
 
+/-- a :: B が s の並べかえ ⟺ a ∈ s かつ B が s ∖ {a} の並べかえ。 -/
 theorem isArrangement_cons (s : Finset ℕ) (a : ℕ) (B : List ℕ) :
     IsArrangement s (a :: B) ↔ a ∈ s ∧ IsArrangement (s.erase a) B := by
   constructor
@@ -341,22 +342,27 @@ theorem isArrangement_cons (s : Finset ℕ) (a : ℕ) (B : List ℕ) :
         · exact Or.inl e
         · exact Or.inr ⟨e, hb⟩
 
+/-- 並べかえであることは，リストの並べかえで不変。 -/
 theorem isArrangement_perm (s : Finset ℕ) {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
     IsArrangement s l₁ ↔ IsArrangement s l₂ := by
   unfold IsArrangement
   rw [h.nodup_iff]
   simp only [h.mem_iff]
 
+/-- x :: a :: l が s の並べかえ ⟺ a ∈ s かつ x :: l が s ∖ {a} の並べかえ。 -/
 theorem isArrangement_ins (s : Finset ℕ) (a x : ℕ) (l : List ℕ) :
     IsArrangement s (x :: a :: l) ↔ a ∈ s ∧ IsArrangement (s.erase a) (x :: l) := by
   rw [isArrangement_perm s (List.Perm.swap a x l), isArrangement_cons]
 
+/-- 空の並びが s の並べかえ ⟺ s は空。 -/
 theorem isArrangement_nil (s : Finset ℕ) : IsArrangement s [] ↔ s = ∅ := by
   simp [IsArrangement, Finset.eq_empty_iff_forall_notMem]
 
+/-- 空集合の並べかえは空の並びに限る。 -/
 theorem eq_nil_of_isArrangement_empty (A : List ℕ) (h : IsArrangement ∅ A) : A = [] :=
   List.eq_nil_iff_forall_not_mem.2 fun a ha ↦ by simpa using (h.2 a).1 ha
 
+/-- 空でない集合の並べかえは空でない。 -/
 theorem ne_nil_of_isArrangement (s : Finset ℕ) (hs : s.Nonempty) (A : List ℕ)
     (h : IsArrangement s A) : A ≠ [] := by
   rintro rfl
@@ -366,6 +372,7 @@ theorem ne_nil_of_isArrangement (s : Finset ℕ) (hs : s.Nonempty) (A : List ℕ
 /-- s の並べかえのうち整列されるもの全体。 -/
 noncomputable def P (s : Finset ℕ) : Finset (List ℕ) := s.toList.permutations.toFinset.filter Good
 
+/-- P(s) に属する ⟺ s の並べかえで整列されるもの。 -/
 theorem mem_P (s : Finset ℕ) (A : List ℕ) : A ∈ P s ↔ IsArrangement s A ∧ Good A := by
   simp only [P, Finset.mem_filter, List.mem_toFinset, List.mem_permutations]
   constructor
@@ -383,6 +390,7 @@ def ins (a : ℕ) : List ℕ → List ℕ
   | [] => [a]
   | x :: l => x :: a :: l
 
+/-- 2番目への挿入は単射。 -/
 theorem ins_injective (a : ℕ) : Function.Injective (ins a) := by
   intro l₁ l₂ h
   match l₁, l₂, h with
@@ -638,6 +646,7 @@ def h : ℕ → ℤ
   | 1 => 1
   | k + 2 => 4 * h (k + 1) - 2 * h k
 
+/-- g(∅) = 1。 -/
 theorem g_empty : g ∅ = 1 := by
   have : P ∅ = {[]} := by
     ext A
@@ -648,6 +657,7 @@ theorem g_empty : g ∅ = 1 := by
       exact ⟨(isArrangement_nil _).2 rfl, good_nil⟩
   rw [g, this, Finset.card_singleton]
 
+/-- 1点集合では g = 1。 -/
 theorem g_singleton (a : ℕ) : g {a} = 1 := by
   have : P {a} = {[a]} := by
     ext A
@@ -717,6 +727,7 @@ theorem perm_range'_iff (n : ℕ) (A : List ℕ) :
     rw [hmem, List.mem_range'_1, Finset.mem_Icc]
     omega
 
+/-- 条件 `Sorts n A` ⟺ A は {1, …, n} の並べかえで，前進・後退パスで整列される。 -/
 theorem sorts_iff (n : ℕ) (A : List ℕ) :
     Sorts n A ↔ IsArrangement (Finset.Icc 1 n) A ∧ Good A := by
   rw [Sorts, ← perm_range'_iff]
@@ -734,12 +745,14 @@ theorem sorts_iff (n : ℕ) (A : List ℕ) :
     exact List.Perm.eq_of_pairwise (fun a b _ _ hab hba ↦ absurd (hab.trans hba) (lt_irrefl a))
       hg (List.pairwise_lt_range' _) (((bwd_perm _).trans (fwd_perm _)).trans hp)
 
+/-- c_n = g({1, …, n})。 -/
 theorem c_eq_g (n : ℕ) : c n = g (Finset.Icc 1 n) := by
   have : {A | Sorts n A} = ↑(P (Finset.Icc 1 n)) := by
     ext A
     simp [sorts_iff, mem_P]
   rw [c, this, Set.ncard_coe_finset, g]
 
+/-- c_n = h(n)。 -/
 theorem c_eq_h (n : ℕ) : (c n : ℤ) = h n := by
   rw [c_eq_g, g_eq_h n]
   simp

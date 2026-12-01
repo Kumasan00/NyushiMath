@@ -6,11 +6,6 @@ public import Mathlib
 # 2025年度入試 理科 第2問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem02/README.md)
-
-方針：y = x^(1/n) とおく。相加相乗平均より log((1 + y)/2) ≥ log √y = (log x)/(2n)，
-(1) より log((1 + y)/2) ≤ (y - 1)/2 であり，y = e^u（u = (log x)/n）と
-e^u - 1 ≤ u + u² から上からも評価できる。積分して n 倍すると，
-(1/2)∫₁² log x dx と (1/2)∫₁² log x dx + 1/(2n) ではさまれる。
 -/
 
 @[expose] public section

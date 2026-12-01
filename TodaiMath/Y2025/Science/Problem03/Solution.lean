@@ -6,16 +6,6 @@ public import Mathlib
 # 2025年度入試 理科 第3問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem03/README.md)
-
-方針：長方形の辺の向き p = G - F, q = E - F（直交）を座標軸にとる。θ = ∠BCG として
-X = BG = b sin θ, Y = CG = b cos θ, u = BF, v = AF とおくと，
-u² + v² = a², X² + Y² = b², ∠ABC = π/6 から vY - uX = ab√3/2 が成り立ち，
-ここから u = a sin(π/6 - θ), v = a cos(π/6 - θ) が従う（参考解答の φ = π/6 - θ）。
-面積は S = (X + u)(Y + v) で，u ≥ 0 より 0 ≤ θ ≤ π/6。
-
-(2) では S = ab/2 + ((2b² - a²) sin 2θ + √3 a² cos 2θ)/4 と変形して評価する。
-最大値を与える長方形は，w = C - B と，w に直交する長さ b のベクトル n = (2b/a)(A - B) - √3 w
-を用いて辺の向き e₁, e₂ を作り，明示的に構成する。
 -/
 
 @[expose] public section
@@ -43,6 +33,7 @@ noncomputable def area (E F G : Plane) : ℝ := dist E F * dist F G
 noncomputable def S (a b θ : ℝ) : ℝ :=
   (b * cos θ + a * cos (π / 6 - θ)) * (b * sin θ + a * sin (π / 6 - θ))
 
+/-- (√3)² = 3。 -/
 theorem sqrt_three_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
 
 /-! ### 直交する2本のベクトルによる座標 -/
@@ -211,13 +202,22 @@ theorem area_eq (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D E F G H : Plan
     have : a * sin (π / 6 - ∠ B C G) < 0 := mul_neg_of_pos_of_neg ha this
     linarith
 
+/-- 辺の長さ a = AB は正（A = B なら ∠ABC = π/2 となり ∠ABC = π/6 に反する）。 -/
+theorem pos_of_isParallelogram {A B C D : Plane} {a b : ℝ} (hP : IsParallelogram A B C D a b) :
+    0 < a := by
+  obtain ⟨-, hang, hAB, -⟩ := hP
+  rw [← hAB]
+  refine dist_pos.2 fun h ↦ ?_
+  rw [h, angle_self_left] at hang
+  linarith [pi_pos]
+
 /-- (1) ∠BCG = θ のとき S = (b cos θ + a cos(π/6 - θ))(b sin θ + a sin(π/6 - θ))。 -/
-theorem part1 (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D E F G H : Plane)
+theorem part1 (a b : ℝ) (hab : a ≤ b) (A B C D E F G H : Plane)
     (hP : IsParallelogram A B C D a b) (hR : Inscribed A B C D E F G H) :
     area E F G =
       (b * cos (∠ B C G) + a * cos (π / 6 - ∠ B C G)) *
         (b * sin (∠ B C G) + a * sin (π / 6 - ∠ B C G)) :=
-  (area_eq a b ha hab A B C D E F G H hP hR).1
+  (area_eq a b (pos_of_isParallelogram hP) hab A B C D E F G H hP hR).1
 
 /-! ### (2) 面積の最大値 -/
 
@@ -474,11 +474,12 @@ theorem exists_inscribed (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D : Pla
   rw [rect_area B e₁ e₂ he₁ he₂ (X + u) (Y + v) u hXu (by positivity), S]
 
 /-- (2) S の最大値は，b ≤ √2 a なら ab/2 + √(a⁴ - a²b² + b⁴)/2，b > √2 a なら ab/2 + √3 b²/4。 -/
-theorem part2 (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D : Plane)
+theorem part2 (a b : ℝ) (hab : a ≤ b) (A B C D : Plane)
     (hP : IsParallelogram A B C D a b) :
     IsGreatest {S | ∃ E F G H, Inscribed A B C D E F G H ∧ area E F G = S}
       (if b ≤ √2 * a then a * b / 2 + √(a ^ 4 - a ^ 2 * b ^ 2 + b ^ 4) / 2
         else a * b / 2 + √3 * b ^ 2 / 4) := by
+  have ha := pos_of_isParallelogram hP
   constructor
   · split_ifs with h
     · obtain ⟨θ, h₀, h₁, hS⟩ := exists_S_eq_sqrt a b ha hab h

@@ -19,8 +19,8 @@ open Real
 /-- 曲線 C: y = x³ - kx。 -/
 def curve (k x : ℝ) : ℝ := x ^ 3 - k * x
 
-/-- C の x = t における接線の傾き 3t² - k。 -/
-def slope (k t : ℝ) : ℝ := 3 * t ^ 2 - k
+/-- C の x = t における接線の傾き（微分係数）。 -/
+noncomputable def slope (k t : ℝ) : ℝ := deriv (curve k) t
 
 /-- C の x = t における接線。 -/
 def tangent (k t : ℝ) : Set (ℝ × ℝ) := {X | X.2 = slope k t * (X.1 - t) + curve k t}
@@ -32,9 +32,33 @@ noncomputable def lineAngle (m₁ m₂ : ℝ) : ℝ :=
 /-- 条件 (∗)：O, P, Q は相異なり，O, P, Q における接線はどの2本も交わり，なす角はすべて π/3。 -/
 def Cond (k p q : ℝ) : Prop :=
   p ≠ 0 ∧ q ≠ 0 ∧ p ≠ q ∧
-    slope k 0 ≠ slope k p ∧ slope k 0 ≠ slope k q ∧ slope k p ≠ slope k q ∧
+    (tangent k 0 ∩ tangent k p).Nonempty ∧ (tangent k 0 ∩ tangent k q).Nonempty ∧
+    (tangent k p ∩ tangent k q).Nonempty ∧
     lineAngle (slope k 0) (slope k p) = π / 3 ∧ lineAngle (slope k 0) (slope k q) = π / 3 ∧
     lineAngle (slope k p) (slope k q) = π / 3
+
+/-- 接線の傾きは 3t² - k。 -/
+theorem slope_eq (k t : ℝ) : slope k t = 3 * t ^ 2 - k := by
+  have h := (hasDerivAt_pow 3 t).sub ((hasDerivAt_id t).const_mul k)
+  rw [slope, show curve k = (fun x ↦ x ^ 3) - fun y ↦ k * id y from rfl, h.deriv]
+  norm_num
+
+/-- 傾きの異なる2接線は交わる。 -/
+theorem inter_nonempty {k s t : ℝ} (h : slope k s ≠ slope k t) :
+    (tangent k s ∩ tangent k t).Nonempty := by
+  have hd : slope k s - slope k t ≠ 0 := sub_ne_zero.2 h
+  set x := (slope k s * s - curve k s - (slope k t * t - curve k t)) / (slope k s - slope k t)
+  have hx : x * (slope k s - slope k t) =
+      slope k s * s - curve k s - (slope k t * t - curve k t) := div_mul_cancel₀ _ hd
+  refine ⟨(x, slope k s * (x - s) + curve k s), rfl, ?_⟩
+  change slope k s * (x - s) + curve k s = slope k t * (x - t) + curve k t
+  linear_combination hx
+
+/-- なす角が π/3 の2直線の傾きは異なる。 -/
+theorem ne_of_lineAngle {m₁ m₂ : ℝ} (h : lineAngle m₁ m₂ = π / 3) : m₁ ≠ m₂ := by
+  rintro rfl
+  rw [lineAngle, sub_self, abs_zero, sub_zero, min_eq_left pi_pos.le] at h
+  linarith [pi_pos]
 
 /-- 傾きが増える順に並べたとき，なす角が π/3 なら傾斜角の差は π/3 または 2π/3。 -/
 theorem lineAngle_eq_iff {m₁ m₂ : ℝ} (hm : m₁ ≤ m₂) :
@@ -62,7 +86,7 @@ theorem lineAngle_eq_iff {m₁ m₂ : ℝ} (hm : m₁ ≤ m₂) :
 
 /-- 原点での傾きは，曲線上のどの点での傾き以下でもある。 -/
 theorem slope_origin_le (k t : ℝ) : slope k 0 ≤ slope k t := by
-  unfold slope
+  rw [slope_eq, slope_eq]
   nlinarith [sq_nonneg t]
 
 /-- 原点での接線より大きい傾斜角 φ は，π/2 未満なら正の x 座標で実現する。 -/
@@ -76,11 +100,11 @@ theorem exists_slope_angle (k φ : ℝ)
     rw [ht]
     exact h₀
   have hpos : 0 < (tan φ + k) / 3 := by
-    norm_num [slope] at hlt
+    norm_num [slope_eq] at hlt
     linarith
   refine ⟨√((tan φ + k) / 3), sqrt_pos.2 hpos, ?_⟩
   have hs : slope k (√((tan φ + k) / 3)) = tan φ := by
-    rw [slope, sq_sqrt hpos.le]
+    rw [slope_eq, sq_sqrt hpos.le]
     ring
   rw [hs, ht]
 
@@ -102,10 +126,11 @@ theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := 
     nlinarith
   have hthreshold : arctan (slope k 0) < -(π / 6) ↔ √3 / 3 < k := by
     rw [← arctan_inv_sqrt_three, ← arctan_neg, arctan_lt_arctan_iff, hroot]
-    simp [slope]
+    simp [slope_eq]
   change (∃ p q, Cond k p q) ↔ √3 / 3 < k
   constructor
-  · rintro ⟨p, q, _, _, _, _, _, hne, hp, hq, _⟩
+  · rintro ⟨p, q, _, _, _, _, _, _, hp, hq, hpq⟩
+    have hne := ne_of_lineAngle hpq
     apply hthreshold.mp
     rcases (lineAngle_eq_iff (slope_origin_le k p)).mp hp with hp | hp
     · rcases (lineAngle_eq_iff (slope_origin_le k q)).mp hq with hq | hq
@@ -121,7 +146,8 @@ theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := 
     have h₁ : slope k 0 < slope k p := arctan_lt_arctan_iff.mp (by linarith)
     have h₂ : slope k 0 < slope k q := arctan_lt_arctan_iff.mp (by linarith)
     have h₃ : slope k p < slope k q := arctan_lt_arctan_iff.mp (by linarith)
-    refine ⟨p, q, hp.ne', hq.ne', fun h ↦ h₃.ne (congrArg (slope k) h), h₁.ne, h₂.ne, h₃.ne,
+    refine ⟨p, q, hp.ne', hq.ne', fun h ↦ h₃.ne (congrArg (slope k) h), inter_nonempty h₁.ne,
+      inter_nonempty h₂.ne, inter_nonempty h₃.ne,
       (lineAngle_eq_iff h₁.le).mpr (Or.inl (by linarith)),
       (lineAngle_eq_iff h₂.le).mpr (Or.inr (by linarith)),
       (lineAngle_eq_iff h₃.le).mpr (Or.inl (by linarith))⟩
@@ -135,7 +161,7 @@ theorem finite_angle_points (k : ℝ) : {t | lineAngle (slope k 0) (slope k t) =
     have htan := congrArg tan hangle
     rw [tan_arctan] at htan
     have hsq : (tan (arctan (slope k 0) + d) + k) / 3 = t ^ 2 := by
-      change 3 * t ^ 2 - k = tan (arctan (slope k 0) + d) at htan
+      rw [slope_eq] at htan
       linarith only [htan]
     dsimp only [coordinate]
     rw [hsq, sqrt_sq_eq_abs]
@@ -177,8 +203,10 @@ noncomputable def t₁ (k : ℝ) : ℝ := (√3 - k) / (1 + √3 * k)
 /-- 傾斜角 α + 2π/3 の傾き。 -/
 noncomputable def t₂ (k : ℝ) : ℝ := (√3 + k) / (√3 * k - 1)
 
+/-- √3 · √3 = 3。 -/
 theorem sqrt_three_mul_self : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
 
+/-- √3 > 0。 -/
 theorem sqrt_three_pos : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
 
 /-- k > √3/3 ⟺ √3 k > 1。 -/
@@ -221,7 +249,7 @@ theorem lineAngle_comm (m₁ m₂ : ℝ) : lineAngle m₁ m₂ = lineAngle m₂ 
 theorem angle_iff {k : ℝ} (hk : √3 / 3 < k) (t : ℝ) :
     lineAngle (slope k 0) (slope k t) = π / 3 ↔ slope k t = t₁ k ∨ slope k t = t₂ k := by
   have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
-  have h0 : slope k 0 = -k := by simp [slope]
+  have h0 : slope k 0 = -k := by simp [slope_eq]
   have e₁ : slope k t = t₁ k ↔ arctan (slope k t) = arctan (t₁ k) := arctan_injective.eq_iff.symm
   have e₂ : slope k t = t₂ k ↔ arctan (slope k t) = arctan (t₂ k) := arctan_injective.eq_iff.symm
   rw [lineAngle_eq_iff (slope_origin_le k t), h0, e₁, e₂, arctan_t₁ hk0, arctan_t₂ hk]
@@ -238,9 +266,10 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
     Cond k p q ↔ (slope k p = t₁ k ∧ slope k q = t₂ k) ∨ (slope k p = t₂ k ∧ slope k q = t₁ k) := by
   have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
   obtain ⟨h₀₁, h₁₂⟩ := t_lt hk
-  have h0 : slope k 0 = -k := by simp [slope]
+  have h0 : slope k 0 = -k := by simp [slope_eq]
   constructor
-  · rintro ⟨-, -, -, -, -, hpq, hp, hq, -⟩
+  · rintro ⟨-, -, -, -, -, -, hp, hq, hpq⟩
+    replace hpq := ne_of_lineAngle hpq
     rcases (angle_iff hk p).1 hp with hp | hp <;> rcases (angle_iff hk q).1 hq with hq | hq
     · exact (hpq (hp.trans hq.symm)).elim
     · exact Or.inl ⟨hp, hq⟩
@@ -254,12 +283,14 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
     · have hp' : slope k p ≠ -k := by rw [hp]; exact h₀₁.ne'
       have hq' : slope k q ≠ -k := by rw [hq]; linarith
       have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne
-      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), h0 ▸ hp'.symm, h0 ▸ hq'.symm, hpq,
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
+        inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
         (angle_iff hk p).2 (Or.inl hp), (angle_iff hk q).2 (Or.inr hq), by rw [hp, hq]; exact h₁₂'⟩
     · have hp' : slope k p ≠ -k := by rw [hp]; linarith
       have hq' : slope k q ≠ -k := by rw [hq]; exact h₀₁.ne'
       have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne'
-      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), h0 ▸ hp'.symm, h0 ▸ hq'.symm, hpq,
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
+        inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
         (angle_iff hk p).2 (Or.inr hp), (angle_iff hk q).2 (Or.inl hq), ?_⟩
       rw [hp, hq, lineAngle_comm]
       exact h₁₂'
@@ -303,6 +334,7 @@ theorem refArea_pos : 0 < refArea := by
 noncomputable def lin (u v : ℝ × ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
   (LinearMap.fst ℝ ℝ ℝ).smulRight u + (LinearMap.snd ℝ ℝ ℝ).smulRight v
 
+/-- lin u v の行列式は u₁v₂ - u₂v₁。 -/
 theorem det_lin (u v : ℝ × ℝ) : LinearMap.det (lin u v) = u.1 * v.2 - u.2 * v.1 := by
   rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
   simp [LinearMap.toMatrix_apply, lin]
@@ -332,7 +364,7 @@ theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
   have hst : s + t ≠ 0 := fun h' ↦ h (by rw [show t = -s by linarith]; ring)
   have hst' : s - t ≠ 0 := fun h' ↦ h (by rw [show t = s by linarith])
   ext ⟨x, y⟩
-  simp only [tangent, slope, curve, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+  simp only [tangent, slope_eq, curve, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
     interPt, Prod.mk.injEq]
   constructor
   · rintro ⟨h₁, h₂⟩
@@ -362,7 +394,7 @@ theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^
   congr 1
   rw [← abs_of_pos (show (0 : ℝ) < 4 / 3 * p ^ 2 * q ^ 2 by positivity), ← abs_mul]
   congr 1
-  simp only [interPt, slope, Prod.fst_sub, Prod.snd_sub, zero_add]
+  simp only [interPt, slope_eq, Prod.fst_sub, Prod.snd_sub, zero_add]
   field_simp
   ring
 
@@ -451,13 +483,15 @@ theorem sq_facts {k : ℝ} (hk : √3 / 3 < k) :
 
 /-- 接線の傾きが c ⟺ 接点の x 座標の2乗が (c + k)/3。 -/
 theorem slope_eq_iff (k t c : ℝ) : slope k t = c ↔ t ^ 2 = (c + k) / 3 := by
-  rw [slope]
+  rw [slope_eq]
   constructor <;> intro h <;> linarith
 
+/-- 0 < ρ < 1。 -/
 theorem ratio_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < ratio k ∧ ratio k < 1 := by
   obtain ⟨-, -, hx, hxy⟩ := sq_facts hk
   exact ⟨div_pos (by linarith) (by linarith), (div_lt_one (by linarith)).2 (by linarith)⟩
 
+/-- K > 0。 -/
 theorem coef_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < coef k := by
   obtain ⟨ha, hab, -, -⟩ := sq_facts hk
   have := ha.trans hab
@@ -471,8 +505,9 @@ theorem area_cases {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) :
   have hy2 : √(sqB k) ^ 2 = sqB k := Real.sq_sqrt (ha.trans hab).le
   have hinv : (√(sqB k) + √(sqA k)) / (√(sqB k) - √(sqA k)) = (ratio k)⁻¹ := by
     rw [ratio, inv_div]
-  obtain ⟨hp0, hq0, -, -, -, hpq, -⟩ := id hc
-  have hpq2 : p ^ 2 ≠ q ^ 2 := fun h ↦ hpq (by rw [slope, slope, h])
+  obtain ⟨hp0, hq0, -, -, -, -, -, -, hpq⟩ := id hc
+  replace hpq := ne_of_lineAngle hpq
+  have hpq2 : p ^ 2 ≠ q ^ 2 := fun h ↦ hpq (by rw [slope_eq, slope_eq, h])
   rw [area_eq hp0 hq0 hpq2, coef, ratio]
   rcases (cond_iff hk p q).1 hc with ⟨hp, hq⟩ | ⟨hp, hq⟩
   · rw [slope_eq_iff] at hp hq

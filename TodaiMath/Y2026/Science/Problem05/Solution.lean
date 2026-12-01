@@ -135,6 +135,7 @@ open MeasureTheory Set
 def Star : Set (ℝ × ℝ) :=
   {p | -1 ≤ p.2 ∧ √3 * |p.1| + p.2 ≤ 2} ∪ {p | p.2 ≤ 1 ∧ √3 * |p.1| - p.2 ≤ 2}
 
+/-- 六芒星は閉集合。 -/
 theorem isClosed_star : IsClosed Star := by
   apply IsClosed.union
   · simp only [Set.ofPred_and]
@@ -298,10 +299,13 @@ xy 座標 (x, y) = (√3 u, y) で書くと各条件は u, y の1次不等式に
 /-- 1 の虚立方根 ω = (-1 + √3 i)/2。 -/
 noncomputable def ω : ℂ := ⟨-1 / 2, √3 / 2⟩
 
+/-- ω の実部は -1/2。 -/
 @[simp] theorem ω_re : ω.re = -1 / 2 := rfl
 
+/-- ω の虚部は √3/2。 -/
 @[simp] theorem ω_im : ω.im = √3 / 2 := rfl
 
+/-- √3 · √3 = 3。 -/
 theorem sqrt_three_mul_self : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
 
 /-- v³ の実部と虚部。 -/
@@ -368,6 +372,7 @@ theorem cube_pos_iff (v : ℂ) :
 def NearRay (x y a b : ℝ) : Prop :=
   x ^ 2 + y ^ 2 < 1 ∨ (x * a + y * b < 0 ∧ -1 ≤ x * b - y * a ∧ x * b - y * a ≤ 1)
 
+/-- |z| = 1 ⟺ (Re z)² + (Im z)² = 1。 -/
 theorem norm_eq_one_iff (z : ℂ) : ‖z‖ = 1 ↔ z.re ^ 2 + z.im ^ 2 = 1 := by
   rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, Complex.sq_norm, Complex.normSq_apply]
   constructor <;> intro h <;> linarith

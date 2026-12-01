@@ -8,10 +8,6 @@ public import Mathlib
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2025/Science/Problem04/README.md)
 
 平方数（0 以上の整数の2乗）であることは `ℤ` 上の `IsSquare` で表す。
-
-方針：f_a(n) = m² は (2n + 1 + 2m)(2n + 1 - 2m) = 4a + 1 と同値。n = m = a は常に解であり，
-4a + 1 が素数なら因数分解はこれしかない。4a + 1 = pq（3 ≤ q ≤ p）と分解できれば，
-n = (p + q - 2)/4, m = (p - q)/4 が n ≠ a なる別の解を与える。
 -/
 
 @[expose] public section

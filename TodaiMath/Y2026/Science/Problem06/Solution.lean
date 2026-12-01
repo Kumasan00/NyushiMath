@@ -6,10 +6,6 @@ public import Mathlib
 # 2026年度入試 理科 第6問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2026/Science/Problem06/README.md)
-
-方針：3 で割った余りに応じて約数に重み `χ(d) = 1, -1, 0` と `ψ(d) = 1, 1, 0` を付けると，
-`H(n) = Σ_{d ∣ n} χ(d) = f(n) - g(n)`，`T(n) = Σ_{d ∣ n} ψ(d) = f(n) + g(n)` となる。
-`χ`, `ψ` は完全乗法的なので `H`, `T` は乗法的であり，素数冪での値から全体が分かる。
 -/
 
 @[expose] public section
@@ -39,8 +35,10 @@ def chi : ArithmeticFunction ℤ :=
 def psi : ArithmeticFunction ℤ :=
   ⟨fun d ↦ if d % 3 = 0 then 0 else 1, by simp⟩
 
+/-- χ(d) の値。 -/
 theorem chi_apply (d : ℕ) : chi d = if d % 3 = 1 then 1 else if d % 3 = 2 then -1 else 0 := rfl
 
+/-- ψ(d) の値。 -/
 theorem psi_apply (d : ℕ) : psi d = if d % 3 = 0 then 0 else 1 := rfl
 
 /-- 余りは 0, 1, 2 のいずれか。 -/
@@ -94,9 +92,11 @@ theorem T_eq (n : ℕ) : T n = f n + g n := by
   simp only [psi_apply]
   split_ifs <;> omega
 
+/-- H は乗法的（χ と ζ のディリクレ積）。 -/
 theorem isMultiplicative_H : H.IsMultiplicative :=
   IsMultiplicative.mul ⟨rfl, fun _ ↦ chi_mul _ _⟩ isMultiplicative_zeta.natCast
 
+/-- T は乗法的（ψ と ζ のディリクレ積）。 -/
 theorem isMultiplicative_T : T.IsMultiplicative :=
   IsMultiplicative.mul ⟨rfl, fun _ ↦ psi_mul _ _⟩ isMultiplicative_zeta.natCast
 

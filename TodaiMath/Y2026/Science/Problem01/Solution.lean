@@ -6,10 +6,6 @@ public import Mathlib
 # 2026年度入試 理科 第1問
 
 問題文：[README.md](https://github.com/Kumasan00/TodaiMath/blob/main/TodaiMath/Y2026/Science/Problem01/README.md)
-
-(2) の方針：`sin(cos x - x) = sin(cos x) cos x - cos(cos x) sin x` で，後者の積分は 0。
-`c = cos x` とおくと (1) から `c f(c) ≥ 0` かつ `c f(c) ≤ M |c|` なので
-`c² - c⁴/6 ≤ c sin c ≤ M |c| + c² - c⁴/6` が成り立ち，これを `[0, 2π]` で積分する。
 -/
 
 @[expose] public section

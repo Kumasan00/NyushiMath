@@ -8,6 +8,7 @@ public import Mathlib
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - 2曲線で挟まれた図形の面積は「上 - 下」の定積分（Mathlib の `regionBetween` は開区間版）。
+  y で積分する「右 - 左」の形も置く。
 - 1/6公式。
 -/
 
@@ -49,6 +50,19 @@ theorem area_between {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g)
     ← ofReal_integral_eq_lintegral_ofReal (f := fun x ↦ g x - f x) (hgi.sub hfi) hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
+
+/-- c ≤ d で，c ≤ y ≤ d において f(y) ≤ g(y) のとき，2曲線 x = f(y), x = g(y) と
+2直線 y = c, y = d で囲まれた図形の面積は ∫_c^d (g(y) - f(y)) dy（y で積分する面積）。 -/
+theorem area_between_y {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) {c d : ℝ}
+    (hcd : c ≤ d) (hfi : IntegrableOn f (Icc c d)) (hgi : IntegrableOn g (Icc c d))
+    (hfg : ∀ y ∈ Icc c d, f y ≤ g y) :
+    (volume {p : ℝ × ℝ | p.2 ∈ Icc c d ∧ p.1 ∈ Icc (f p.2) (g p.2)}).toReal =
+      ∫ y in c..d, (g y - f y) := by
+  have hswap : {p : ℝ × ℝ | p.2 ∈ Icc c d ∧ p.1 ∈ Icc (f p.2) (g p.2)} =
+      Prod.swap ⁻¹' {p : ℝ × ℝ | p.1 ∈ Icc c d ∧ p.2 ∈ Icc (f p.1) (g p.1)} := rfl
+  rw [hswap, ← area_between hf hg hcd hfi hgi hfg, Measure.volume_eq_prod,
+    (Measure.measurePreserving_swap).measure_preimage
+      (measurableSet_region_between_cc hf hg measurableSet_Icc).nullMeasurableSet]
 
 /-- 1/6公式：∫_α^β (x - α)(x - β) dx = -(β - α)³/6。 -/
 theorem integral_sub_mul_sub (α β : ℝ) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import TodaiMath.Lib.Integral
 
 /-!
 # 2026年度入試 理科 第5問
@@ -127,7 +128,8 @@ def Cond (α : ℂ) : Prop :=
 
 R(α) の動く範囲は，2つの正三角形
 `T₊ = {y ≥ -1, √3|x| + y ≤ 2}` と `T₋ = {y ≤ 1, √3|x| - y ≤ 2}` の和集合（六芒星）である。
-面積は y を固定した切り口 `{x | √3|x| ≤ h(y)}` の長さ `2h(y)/√3` を積分して求める。 -/
+面積は y で積分して求める：高さ y での切り口は `{x | √3|x| ≤ h(y)}` なので，
+右端 h(y)/√3 と左端 -h(y)/√3 の差を積分する（`TodaiMath.area_between_y`）。 -/
 
 open MeasureTheory Set
 
@@ -179,14 +181,6 @@ theorem slice_star (y : ℝ) :
         · linarith
       · intro h; exact Or.inr ⟨by linarith, by linarith⟩
 
-/-- 連続関数 f ≥ 0 の [a, b] 上の積分（端点の有無は問わない）。 -/
-theorem lintegral_piece {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ} (hf : Continuous f)
-    (hpos : ∀ y ∈ Icc a b, 0 ≤ f y) {s : Set ℝ} (hs : s =ᵐ[volume] Ioc a b) :
-    ∫⁻ y in s, ENNReal.ofReal (f y) = ENNReal.ofReal (∫ y in a..b, f y) := by
-  rw [setLIntegral_congr hs, intervalIntegral.integral_of_le hab,
-    ofReal_integral_eq_lintegral_ofReal (hf.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
-      (ae_restrict_of_forall_mem measurableSet_Ioc fun y hy ↦ hpos y (Ioc_subset_Icc_self hy))]
-
 /-- ∫ₐᵇ (c + d y) dy = c(b - a) + d(b² - a²)/2。 -/
 theorem integral_affine (a b c d : ℝ) :
     ∫ y in a..b, (c + d * y) = c * (b - a) + d * (b ^ 2 - a ^ 2) / 2 := by
@@ -200,91 +194,91 @@ theorem integral_affine (a b c d : ℝ) :
     ((by fun_prop : Continuous fun y : ℝ ↦ c + d * y).intervalIntegrable _ _)]
   ring
 
-/-- 高さ y での切り口の長さ（ENNReal 値）。 -/
-noncomputable def sliceLen (y : ℝ) : ENNReal := ENNReal.ofReal (h y / √3 - -(h y / √3))
-
-/-- 切り口が空でないのは -2 < y < 2 のときのみ。 -/
-theorem support_sliceLen :
-    Function.support sliceLen ⊆ Ioo (-2) (-1) ∪ Icc (-1) 0 ∪ Ioc 0 1 ∪ Ioc 1 2 := by
+/-- 六芒星は -2 ≤ y ≤ 2 で -h(y)/√3 ≤ x ≤ h(y)/√3 の部分。 -/
+theorem star_eq :
+    Star = {p : ℝ × ℝ | p.2 ∈ Icc (-2) 2 ∧ p.1 ∈ Icc (-(h p.2 / √3)) (h p.2 / √3)} := by
   have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
-  intro y hy
-  simp only [Function.mem_support, sliceLen, ne_eq, ENNReal.ofReal_eq_zero, not_le] at hy
-  have hy' : 0 < h y := (div_pos_iff_of_pos_right hs).1 (by linarith)
-  simp only [h] at hy'
-  simp only [mem_union, mem_Ioo, mem_Icc, mem_Ioc]
-  split_ifs at hy' with h1
-  · rcases le_total 0 y with h0 | h0
-    · rcases eq_or_lt_of_le h0 with h0 | h0
-      · exact Or.inl (Or.inl (Or.inr ⟨by linarith, h0.symm.le⟩))
-      · exact Or.inl (Or.inr ⟨h0, (abs_le.1 h1).2⟩)
-    · exact Or.inl (Or.inl (Or.inr ⟨(abs_le.1 h1).1, h0⟩))
-  · rw [not_le] at h1
-    rcases le_total 0 y with h0 | h0
-    · rw [abs_of_nonneg h0] at h1 hy'
-      exact Or.inr ⟨h1, by linarith⟩
-    · rw [abs_of_nonpos h0] at h1 hy'
-      exact Or.inl (Or.inl (Or.inl ⟨by linarith, by linarith⟩))
+  ext ⟨x, y⟩
+  have hx := Set.ext_iff.1 (slice_star y) x
+  rw [mem_preimage] at hx
+  rw [hx]
+  change x ∈ Icc _ _ ↔ y ∈ Icc (-2) 2 ∧ x ∈ Icc _ _
+  refine ⟨fun hx ↦ ⟨?_, hx⟩, fun hx ↦ hx.2⟩
+  -- 切り口が空でなければ h(y) ≥ 0 なので |y| ≤ 2
+  have h0 : 0 ≤ h y := by
+    have : 0 ≤ h y / √3 := by linarith [hx.1.trans hx.2]
+    simpa [hs.ne'] using mul_nonneg this hs.le
+  simp only [h] at h0
+  split_ifs at h0 with h1
+  · exact ⟨by linarith [(abs_le.1 h1).1], by linarith [(abs_le.1 h1).2]⟩
+  · exact abs_le.1 (by linarith)
 
-/-- 集合 s（a.e. で (a, b]）上で h(y) = p + qy のとき，切り口の長さの積分は
-(2/√3) ∫ₐᵇ (p + qy) dy。 -/
-theorem lintegral_sliceLen (s : Set ℝ) (a b p q : ℝ) (hab : a ≤ b) (hms : MeasurableSet s)
-    (hse : s =ᵐ[volume] Ioc a b) (hF : ∀ y ∈ s, h y = p + q * y)
-    (hpos : ∀ y ∈ Icc a b, 0 ≤ p + q * y) :
-    ∫⁻ y in s, sliceLen y = ENNReal.ofReal (2 / √3 * (p * (b - a) + q * (b ^ 2 - a ^ 2) / 2)) := by
-  rw [setLIntegral_congr_fun hms (g := fun y ↦ ENNReal.ofReal (2 / √3 * (p + q * y)))
-      (fun y hy ↦ by simp only [sliceLen]; rw [hF y hy]; congr 1; ring),
-    lintegral_piece hab (by fun_prop) (fun y hy ↦ mul_nonneg (by positivity) (hpos y hy)) hse,
-    intervalIntegral.integral_const_mul, integral_affine]
+/-- h は可測。 -/
+theorem measurable_h : Measurable h :=
+  Measurable.ite (measurableSet_le (by fun_prop) measurable_const) (by fun_prop) (by fun_prop)
 
-/-- 4つの区間 (-2, -1), [-1, 0], (0, 1], (1, 2] での切り口の長さの積分は
-それぞれ 1/√3, 5/√3, 5/√3, 1/√3。 -/
-theorem lintegral_sliceLen_pieces :
-    ∫⁻ y in Ioo (-2) (-1), sliceLen y = ENNReal.ofReal (1 / √3) ∧
-      ∫⁻ y in Icc (-1) 0, sliceLen y = ENNReal.ofReal (5 / √3) ∧
-      ∫⁻ y in Ioc 0 1, sliceLen y = ENNReal.ofReal (5 / √3) ∧
-      ∫⁻ y in Ioc 1 2, sliceLen y = ENNReal.ofReal (1 / √3) := by
-  have hIoc {a b : ℝ} : Ioc a b =ᵐ[volume] Ioc a b := Ioc_ae_eq_Icc.trans Ioc_ae_eq_Icc.symm
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [lintegral_sliceLen (Ioo (-2) (-1)) (-2) (-1) 2 1 (by norm_num) measurableSet_Ioo
-      Ioo_ae_eq_Ioc (fun y hy ↦ by
-        have hy0 : y < 0 := by linarith [hy.2]
-        have : ¬ |y| ≤ 1 := by rw [abs_of_neg hy0]; linarith [hy.2]
-        simp only [h, this, ↓reduceIte]; rw [abs_of_neg hy0]; ring) (fun y hy ↦ by linarith [hy.1])]
-    congr 1; ring
-  · rw [lintegral_sliceLen (Icc (-1) 0) (-1) 0 2 (-1) (by norm_num) measurableSet_Icc
-      Ioc_ae_eq_Icc.symm (fun y hy ↦ by
-        simp only [h, abs_le.2 ⟨hy.1, by linarith [hy.2]⟩, ↓reduceIte]
-        rw [abs_of_nonpos hy.2]; ring) (fun y hy ↦ by linarith [hy.2])]
-    congr 1; ring
-  · rw [lintegral_sliceLen (Ioc 0 1) 0 1 2 1 (by norm_num) measurableSet_Ioc hIoc (fun y hy ↦ by
-        simp only [h, abs_le.2 ⟨by linarith [hy.1], hy.2⟩, ↓reduceIte]
-        rw [abs_of_pos hy.1]; ring) (fun y hy ↦ by linarith [hy.1])]
-    congr 1; ring
-  · rw [lintegral_sliceLen (Ioc 1 2) 1 2 2 (-1) (by norm_num) measurableSet_Ioc hIoc (fun y hy ↦ by
-        have hy0 : 0 < y := by linarith [hy.1]
-        have : ¬ |y| ≤ 1 := by rw [abs_of_pos hy0]; linarith [hy.1]
-        simp only [h, this, ↓reduceIte]; rw [abs_of_pos hy0]; ring) (fun y hy ↦ by linarith [hy.2])]
-    congr 1; ring
+/-- h は [-2, 2] 上で積分可能（有界で可測）。 -/
+theorem integrableOn_h : IntegrableOn h (Icc (-2) 2) := by
+  refine Measure.integrableOn_of_bounded (M := 4) (by simp) measurable_h.aestronglyMeasurable
+    (ae_restrict_of_forall_mem measurableSet_Icc fun y hy ↦ ?_)
+  have hy' : |y| ≤ 2 := abs_le.2 hy
+  rw [Real.norm_eq_abs, abs_le, h]
+  split_ifs <;> constructor <;> linarith [abs_nonneg y]
 
-/-- 六芒星の面積は 4√3。切り口の長さを積分する（Fubini）。 -/
-theorem volume_star : volume Star = ENNReal.ofReal (4 * √3) := by
+/-- ∫_{-2}^2 h(y) dy = 6（4つの区間で h は1次式）。 -/
+theorem integral_h : ∫ y in (-2 : ℝ)..2, h y = 6 := by
+  have hii {a b : ℝ} (ha : a ∈ Icc (-2 : ℝ) 2) (hb : b ∈ Icc (-2 : ℝ) 2) :
+      IntervalIntegrable h volume a b :=
+    (integrableOn_h.mono_set (uIcc_subset_Icc ha hb)).intervalIntegrable
+  -- 端点 y = ±1 で h は不連続なので，両端の区間では開区間上で一致することを使う
+  have e₁ : ∫ y in (-2 : ℝ)..(-1), h y = ∫ y in (-2 : ℝ)..(-1), (2 + 1 * y) := by
+    rw [intervalIntegral.integral_of_le (by norm_num),
+      intervalIntegral.integral_of_le (by norm_num),
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
+    have hy0 : y < 0 := by linarith [hy.2]
+    simp only [h, abs_of_neg hy0, ite_eq_right (show ¬ -y ≤ 1 by linarith [hy.2])]
+    ring
+  have e₂ : ∫ y in (-1 : ℝ)..0, h y = ∫ y in (-1 : ℝ)..0, (2 + (-1) * y) := by
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
+    simp only [h, abs_of_nonpos hy.2, ite_eq_left (show -y ≤ 1 by linarith [hy.1])]
+    ring
+  have e₃ : ∫ y in (0 : ℝ)..1, h y = ∫ y in (0 : ℝ)..1, (2 + 1 * y) := by
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
+    simp only [h, abs_of_nonneg hy.1, ite_eq_left hy.2]
+    ring
+  have e₄ : ∫ y in (1 : ℝ)..2, h y = ∫ y in (1 : ℝ)..2, (2 + (-1) * y) := by
+    rw [intervalIntegral.integral_of_le (by norm_num),
+      intervalIntegral.integral_of_le (by norm_num)]
+    refine setIntegral_congr_fun measurableSet_Ioc fun y hy ↦ ?_
+    have hy0 : 0 < y := by linarith [hy.1]
+    simp only [h, abs_of_pos hy0, ite_eq_right (show ¬ y ≤ 1 by linarith [hy.1])]
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    ← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    ← intervalIntegral.integral_add_adjacent_intervals (b := -1) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    e₁, e₂, e₃, e₄, integral_affine, integral_affine, integral_affine, integral_affine]
+  norm_num
+
+/-- 六芒星の面積は 4√3。y で積分する（右端 h(y)/√3，左端 -h(y)/√3）。 -/
+theorem volume_star : (volume Star).toReal = 4 * √3 := by
   have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
   have hs2 : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
-  rw [Measure.volume_eq_prod, Measure.prod_apply_symm isClosed_star.measurableSet]
-  simp only [slice_star, Real.volume_Icc]
-  change ∫⁻ y, sliceLen y = _
-  obtain ⟨e₁, e₂, e₃, e₄⟩ := lintegral_sliceLen_pieces
-  rw [← setLIntegral_eq_of_support_subset support_sliceLen,
-    lintegral_union measurableSet_Ioc (Set.disjoint_left.2 fun y h1 h2 ↦ by
-      rcases h1 with (h1 | h1) | h1 <;> linarith [h1.2, h2.1]),
-    lintegral_union measurableSet_Ioc (Set.disjoint_left.2 fun y h1 h2 ↦ by
-      rcases h1 with h1 | h1 <;> linarith [h1.2, h2.1]),
-    lintegral_union measurableSet_Icc (Set.disjoint_left.2 fun y h1 h2 ↦ by
-      linarith [h1.2, h2.1]),
-    e₁, e₂, e₃, e₄, ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ← ENNReal.ofReal_add (by positivity) (by positivity)]
-  congr 1
+  have hle : ∀ y ∈ Icc (-2 : ℝ) 2, -(h y / √3) ≤ h y / √3 := fun y hy ↦ by
+    have hy' : |y| ≤ 2 := abs_le.2 hy
+    have : 0 ≤ h y := by simp only [h]; split_ifs <;> linarith [abs_nonneg y]
+    linarith [div_nonneg this hs.le]
+  rw [star_eq, TodaiMath.area_between_y (f := fun y ↦ -(h y / √3)) (g := fun y ↦ h y / √3)
+    (measurable_h.div_const _).neg
+    (measurable_h.div_const _) (by norm_num) (integrableOn_h.div_const _).neg
+    (integrableOn_h.div_const _) hle,
+    show (fun y ↦ h y / √3 - -(h y / √3)) = fun y ↦ 2 / √3 * h y by funext y; ring,
+    intervalIntegral.integral_const_mul, integral_h]
   field_simp
   linarith
 
@@ -606,7 +600,6 @@ theorem part2 : (MeasureTheory.volume {α | Cond α}).toReal = 4 * √3 := by
     ext α
     exact cond_iff_star α
   rw [hset, Complex.volume_preserving_equiv_real_prod.measure_preimage
-    isClosed_star.measurableSet.nullMeasurableSet, volume_star,
-    ENNReal.toReal_ofReal (by positivity)]
+    isClosed_star.measurableSet.nullMeasurableSet, volume_star]
 
 end TodaiMath.Y2026.Science.Problem05

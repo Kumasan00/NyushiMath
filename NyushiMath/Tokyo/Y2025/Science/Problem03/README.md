@@ -1,4 +1,4 @@
-# 2025年度入試 理科 第3問
+# 東京大学 2025年度入試 理科 第3問
 
 平行四辺形 $\mathrm{ABCD}$ において，$\angle\mathrm{ABC} = \dfrac{\pi}{6}$，$\mathrm{AB} = a$，$\mathrm{BC} = b$，$a \leqq b$ とする。次の条件を満たす長方形 $\mathrm{EFGH}$ を考え，その面積を $S$ とする。
 

@@ -16,6 +16,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # doc-gen4 は Mathlib・Lean core まで含めて並列にドキュメントを生成するため、
+      # 標準 runner のメモリでは OOM になる。swap を増やして回避する。
+      - name: Increase swap space
+        run: |
+          df -h / /mnt
+          sudo swapoff -a
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
       - uses: leanprover-community/docgen-action@v1

@@ -29,35 +29,23 @@ theorem area_triangle (A B C : ℝ × ℝ) :
     have hT : convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (0, 1)} =
         {p : ℝ × ℝ | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (1 - p.1)} := by
       apply Subset.antisymm
-      · have hconv : {p : ℝ × ℝ | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (1 - p.1)} =
-            {p | 0 ≤ p.1} ∩ {p | 0 ≤ p.2} ∩ {p | p.1 + p.2 ≤ 1} := by
-          ext p
-          simp only [mem_ofPred_eq, mem_Icc, mem_inter_iff]
-          constructor
-          · rintro ⟨⟨h₁, -⟩, h₂, h₃⟩
-            exact ⟨⟨h₁, h₂⟩, by linarith⟩
-          · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-            exact ⟨⟨h₁, by linarith⟩, h₂, by linarith⟩
-        apply convexHull_min
-        · intro p hp
-          simp only [mem_insert_iff, mem_singleton_iff] at hp
-          rcases hp with rfl | rfl | rfl <;> norm_num
-        · rw [hconv]
-          exact ((convex_halfSpace_ge (LinearMap.fst ℝ ℝ ℝ).isLinear 0).inter
-            (convex_halfSpace_ge (LinearMap.snd ℝ ℝ ℝ).isLinear 0)).inter
-            (convex_halfSpace_le (LinearMap.fst ℝ ℝ ℝ + LinearMap.snd ℝ ℝ ℝ).isLinear 1)
+      -- 右辺は3頂点を含む凸集合。
+      · refine convexHull_min ?_
+          fun p ⟨⟨hp₁, _⟩, hp₂, hp₃⟩ q ⟨⟨hq₁, _⟩, hq₂, hq₃⟩ a b ha hb hab ↦ ?_
+        · rintro p (rfl | rfl | rfl) <;> norm_num
+        · simp only [mem_ofPred_eq, mem_Icc, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
+            Prod.smul_snd, smul_eq_mul]
+          refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;>
+            nlinarith [mul_nonneg ha hp₁, mul_nonneg hb hq₁, mul_nonneg ha hp₂, mul_nonneg hb hq₂,
+              mul_le_mul_of_nonneg_left hp₃ ha, mul_le_mul_of_nonneg_left hq₃ hb]
+      -- (x, y) = (1 - x - y)(0, 0) + x(1, 0) + y(0, 1) と3頂点の凸結合で書ける。
       · rintro ⟨x, y⟩ ⟨⟨hx, -⟩, hy, hxy⟩
-        simp only at hy hxy
-        rw [convexHull_insert (by simp), convexHull_pair, mem_convexJoin]
-        rcases eq_or_lt_of_le (add_nonneg hx hy) with h0 | h0
-        · obtain rfl : x = 0 := by linarith
-          obtain rfl : y = 0 := by linarith
-          exact ⟨0, rfl, (1, 0), left_mem_segment _ _ _, left_mem_segment _ _ _⟩
-        · have hne : x + y ≠ 0 := h0.ne'
-          refine ⟨0, rfl, ((x + y)⁻¹ * x, (x + y)⁻¹ * y), ⟨(x + y)⁻¹ * x, (x + y)⁻¹ * y,
-            mul_nonneg (inv_nonneg.2 h0.le) hx, mul_nonneg (inv_nonneg.2 h0.le) hy,
-            by field_simp, by simp⟩, ⟨1 - (x + y), x + y, by linarith, h0.le, by ring, ?_⟩⟩
-          ext <;> simp <;> field_simp
+        have := (convex_convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (0, 1)}).sum_mem (t := Finset.univ)
+          (w := ![1 - x - y, x, y]) (z := ![0, (1, 0), (0, 1)])
+          (fun i _ ↦ by fin_cases i <;> simp <;> linarith)
+          (by simp [Fin.sum_univ_three]; ring)
+          (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
+        simpa [Fin.sum_univ_three] using this
     rw [hT, area_between (f := fun _ ↦ 0) (g := fun x ↦ 1 - x)
       measurable_const (by fun_prop) zero_le_one continuous_const.integrableOn_Icc
       (by fun_prop : Continuous fun x : ℝ ↦ 1 - x).integrableOn_Icc (fun x hx ↦ by simp [hx.2])]

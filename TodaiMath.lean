@@ -1,3 +1,4 @@
+import TodaiMath.Lib.Integral
 import TodaiMath.Y2025.Humanities.Problem01.Solution
 import TodaiMath.Y2025.Humanities.Problem02.Solution
 import TodaiMath.Y2025.Humanities.Problem03.Solution

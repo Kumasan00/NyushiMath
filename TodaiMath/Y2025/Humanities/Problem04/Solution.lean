@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import TodaiMath.Lib.Integral
 
 /-!
 # 2025年度入試 文科 第4問
@@ -21,28 +21,11 @@ def region (a : ℝ) : Set (ℝ × ℝ) :=
 /-- 領域の面積 S(a)。 -/
 noncomputable def S (a : ℝ) : ℝ := (MeasureTheory.volume (region a)).toReal
 
-/-- 領域の面積は，-1 ≤ x ≤ 1 での縦の幅 max(-x²/2 + 2 - |x² + a|, 0) の積分。 -/
-theorem volume_region (a : ℝ) :
-    volume (region a) = ∫⁻ x in Icc (-1) 1, ENNReal.ofReal (-x ^ 2 / 2 + 2 - |x ^ 2 + a|) := by
-  have hm : MeasurableSet (region a) :=
-    (measurableSet_le measurable_snd (by fun_prop)).inter
-      ((measurableSet_le (by fun_prop) measurable_snd).inter
-        ((measurableSet_le measurable_const measurable_fst).inter
-          (measurableSet_le measurable_fst measurable_const)))
-  rw [Measure.volume_eq_prod, Measure.prod_apply hm, ← lintegral_indicator measurableSet_Icc]
-  congr 1
-  funext x
-  by_cases hx : x ∈ Icc (-1 : ℝ) 1
-  · have : Prod.mk x ⁻¹' region a = Icc |x ^ 2 + a| (-x ^ 2 / 2 + 2) := by
-      ext y
-      simp only [region, mem_preimage, mem_ofPred_eq, mem_Icc]
-      exact ⟨fun h ↦ ⟨h.2.1, h.1⟩, fun h ↦ ⟨h.2, h.1, hx.1, hx.2⟩⟩
-    rw [this, Real.volume_Icc, indicator_of_mem hx]
-  · have : Prod.mk x ⁻¹' region a = ∅ := by
-      ext y
-      simp only [region, mem_preimage, mem_ofPred_eq, mem_empty_iff_false, iff_false]
-      exact fun h ↦ hx ⟨h.2.2.1, h.2.2.2⟩
-    rw [this, measure_empty, indicator_of_notMem hx]
+/-- 領域は，-1 ≤ x ≤ 1 で |x² + a| ≤ y ≤ -x²/2 + 2 の部分。 -/
+theorem region_eq (a : ℝ) :
+    region a = {p | p.1 ∈ Icc (-1) 1 ∧ p.2 ∈ Icc |p.1 ^ 2 + a| (-p.1 ^ 2 / 2 + 2)} := by
+  ext p
+  exact ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨⟨h₃, h₄⟩, h₂, h₁⟩, fun ⟨⟨h₃, h₄⟩, h₂, h₁⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
 
 /-- 領域は有界なので面積は有限。 -/
 theorem volume_region_ne_top (a : ℝ) : volume (region a) ≠ ⊤ := by
@@ -88,15 +71,16 @@ x = ±τ で |x² - τ²| の符号が変わるので，積分区間を [-1, -τ
 theorem S_eq {τ : ℝ} (h₀ : 0 ≤ τ) (h₁ : τ ≤ 1) : S (-τ ^ 2) = 3 + 2 * τ ^ 2 - 8 * τ ^ 3 / 3 := by
   set h : ℝ → ℝ := fun x ↦ -x ^ 2 / 2 + 2 - |x ^ 2 + -τ ^ 2| with hh
   have hc : Continuous h := by fun_prop
-  have hnn : 0 ≤ᵐ[volume.restrict (Icc (-1) 1)] h := by
-    refine ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ ?_
+  have hle (x : ℝ) (hx : x ∈ Icc (-1 : ℝ) 1) : |x ^ 2 + -τ ^ 2| ≤ -x ^ 2 / 2 + 2 := by
     have : x ^ 2 ≤ 1 := by nlinarith [hx.1, hx.2]
     have : |x ^ 2 + -τ ^ 2| ≤ 1 := abs_le.2 ⟨by nlinarith, by nlinarith⟩
-    simp only [hh, Pi.zero_apply]
     linarith
-  rw [S, volume_region, ← ofReal_integral_eq_lintegral_ofReal hc.integrableOn_Icc hnn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le (by norm_num),
+  have hS : S (-τ ^ 2) = ∫ x in (-1)..1, h x := by
+    rw [S, region_eq]
+    exact TodaiMath.area_between (by fun_prop) (by fun_prop) (by norm_num)
+      (by fun_prop : Continuous fun x : ℝ ↦ |x ^ 2 + -τ ^ 2|).integrableOn_Icc
+      (by fun_prop : Continuous fun x : ℝ ↦ -x ^ 2 / 2 + 2).integrableOn_Icc hle
+  rw [hS,
     ← intervalIntegral.integral_add_adjacent_intervals (b := -τ) (hc.intervalIntegrable _ _)
       (hc.intervalIntegrable _ _),
     ← intervalIntegral.integral_add_adjacent_intervals (a := -τ) (b := τ)

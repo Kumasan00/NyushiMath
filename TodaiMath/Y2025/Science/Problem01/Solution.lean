@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import TodaiMath.Lib.Integral
 
 /-!
 # 2025年度入試 理科 第1問
@@ -166,26 +166,6 @@ theorem enclosed_eq : enclosed = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 ∈ Icc 0 
     rw [clamp_of_mem u hu] at hx
     exact ⟨xInv u, xInv_mem u, by unfold xU at hx; linarith, h₀, h₁⟩
 
-/-- 縦線集合 {(u, v) | u ∈ s, 0 ≤ v ≤ G(u)} の面積は ∫_s G⁺。 -/
-theorem volume_under_graph (G : ℝ → ℝ) (hG : Measurable G) (s : Set ℝ) (hs : MeasurableSet s) :
-    volume {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 ∈ Icc 0 (G p.1)} = ∫⁻ u in s, ENNReal.ofReal (G u) := by
-  classical
-  have hm : MeasurableSet {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 ∈ Icc 0 (G p.1)} :=
-    measurableSet_region_between_cc measurable_const hG hs
-  rw [Measure.volume_eq_prod, Measure.prod_apply hm]
-  have h : (fun u ↦ volume (Prod.mk u ⁻¹' {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 ∈ Icc 0 (G p.1)})) =
-      s.indicator fun u ↦ ENNReal.ofReal (G u) := by
-    funext u
-    rw [indicator_apply]
-    split_ifs with hu
-    · have : Prod.mk u ⁻¹' {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 ∈ Icc 0 (G p.1)} = Icc 0 (G u) := by
-        ext v; simp [hu]
-      rw [this, Real.volume_Icc, sub_zero]
-    · have : Prod.mk u ⁻¹' {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 ∈ Icc 0 (G p.1)} = ∅ := by
-        ext v; simp [hu]
-      rw [this, measure_empty]
-  rw [h, lintegral_indicator hs]
-
 /-- 0 ≤ g ≤ 1。 -/
 theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨h₀, h₁⟩ := xInv_mem u
@@ -227,10 +207,9 @@ theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
     Measure.integrableOn_of_bounded (M := 1) (by simp) measurable_g.aestronglyMeasurable
       (ae_of_all _ fun u ↦ by
         rw [Real.norm_eq_abs, abs_of_nonneg (g_mem u).1]; exact (g_mem u).2)
-  rw [enclosed_eq, volume_under_graph g measurable_g _ measurableSet_Icc,
-    ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun u ↦ (g_mem u).1),
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one, integral_g]
-  norm_num
+  rw [enclosed_eq, TodaiMath.area_between (f := fun _ ↦ 0) measurable_const measurable_g
+    zero_le_one continuous_const.integrableOn_Icc hint fun u _ ↦ (g_mem u).1]
+  simp only [sub_zero, integral_g]
 
 /-! ### (3) 曲線の長さ -/
 

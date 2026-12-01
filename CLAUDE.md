@@ -24,11 +24,20 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - コメント・docstring は日本語。その他は Mathlib のスタイルに従う。
 - `sorry` を残した commit は可。主張だけ先に確定してよい。
 
+## Lib
+
+`TodaiMath/Lib/` には、受験数学で公式として証明なしに使われるが Mathlib に（その形では）ない定理を置く（例：2曲線で挟まれた面積 = ∫(上 - 下)、1/6公式）。
+
+- 置くのは定理だけ。`def` は置かない（主張の照合で Lib まで読ませないため）。主張の `def` は Mathlib の言葉だけで書く。
+- 2問以上で使うもの、または受験で公式として定着しているものに限る。Mathlib にそのままあるものは置かない。
+- 主張は受験での形（`∫ x in a..b`、`Set.Icc` など）で書き、docstring に公式名を書く。
+- namespace は `TodaiMath`。Solution.lean では `public import TodaiMath.Lib.…` とし、`TodaiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
+
 ## 構成
 
 - 見本：`TodaiMath/Y2026/Humanities/Problem01/Solution.lean`。
 - `TodaiMath/Y{年}/{Science|Humanities}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
-- 新年度は `scripts/add-year.sh YEAR` で雛形を作る。ファイル形式は雛形に従う。`TodaiMath.lean` もこのスクリプトが生成するので、Common を追加したら再実行する（既存の Solution.lean は上書きされない）。
+- 新年度は `scripts/add-year.sh YEAR` で雛形を作る。ファイル形式は雛形に従う。`TodaiMath.lean` もこのスクリプトが生成するので、Common や Lib のファイルを追加したら再実行する（既存の Solution.lean は上書きされない）。
 - 理文共通問題：本体は `TodaiMath/Y{年}/Common/{名前}/` に置き、主定理名は理科の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`TodaiMath/Y2026/Humanities/Problem04`）。
 
 ## コマンド

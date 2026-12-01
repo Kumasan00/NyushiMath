@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import TodaiMath.Lib.Integral
 
 /-!
 # 2026年度入試 文科 第1問
@@ -29,53 +29,42 @@ def region (k α β : ℝ) : Set (ℝ × ℝ) := {p | 0 ≤ p.2 ∧ p.2 ≤ para
 /-- 図形の面積 S。 -/
 noncomputable def area (k α β : ℝ) : ℝ := (volume (region k α β)).toReal
 
-/-- 定積分 ∫_α^β k(x - α)(β - x) dx = k(β - α)³/6。 -/
+/-- 1/6公式より ∫_α^β k(x - α)(β - x) dx = k(β - α)³/6。 -/
 theorem integral_parabola (k α β : ℝ) :
     ∫ x in α..β, parabola k α β x = k * (β - α) ^ 3 / 6 := by
-  let F := fun x : ℝ ↦ k * ((β - α) * (x - α) ^ 2 / 2 - (x - α) ^ 3 / 3)
-  have hd (x : ℝ) : HasDerivAt F (parabola k α β x) x := by
-    have h := (hasDerivAt_id x).sub_const α
-    convert ((((h.pow 2).const_mul (β - α)).div_const 2).sub
-      ((h.pow 3).div_const 3) |>.const_mul k) using 1 <;> dsimp [F, parabola]
+  have : parabola k α β = fun x ↦ -k * ((x - α) * (x - β)) := by
+    funext x
+    unfold parabola
     ring
-  have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
-    (hc.intervalIntegrable _ _)]
-  dsimp [F]
+  rw [this, intervalIntegral.integral_const_mul, TodaiMath.integral_sub_mul_sub]
   ring
 
-/-- 図形の面積は C の x 軸より上の部分の積分 ∫ max(f, 0) に等しい。 -/
-theorem volume_region (k α β : ℝ) :
-    volume (region k α β) = ∫⁻ x, ENNReal.ofReal (parabola k α β x) := by
-  have hf : Measurable fun p : ℝ × ℝ ↦ parabola k α β p.1 := by unfold parabola; fun_prop
-  have hm : MeasurableSet (region k α β) :=
-    (measurableSet_le measurable_const measurable_snd).inter (measurableSet_le measurable_snd hf)
-  rw [Measure.volume_eq_prod, Measure.prod_apply hm]
-  congr 1
-  funext x
-  have : Prod.mk x ⁻¹' region k α β = Set.Icc 0 (parabola k α β x) := rfl
-  rw [this, Real.volume_Icc, sub_zero]
-
-/-- k > 0，α ≤ β のとき，C が x 軸より上にあるのは α ≤ x ≤ β の範囲に限る。 -/
-theorem mem_Icc_of_pos {k α β x : ℝ} (hk : 0 < k) (hab : α ≤ β)
-    (h : 0 < parabola k α β x) : x ∈ Set.Icc α β := by
+/-- k > 0，α ≤ β のとき，C が x 軸より上（x 軸上を含む）にあるのは α ≤ x ≤ β の範囲に限る。 -/
+theorem mem_Icc_of_nonneg {k α β x : ℝ} (hk : 0 < k) (hab : α ≤ β)
+    (h : 0 ≤ parabola k α β x) : x ∈ Set.Icc α β := by
   unfold parabola at h
   constructor <;> by_contra hx <;> push Not at hx
   · nlinarith [mul_pos (mul_pos hk (sub_pos.2 hx)) (by linarith : 0 < β - x)]
   · nlinarith [mul_pos (mul_pos hk (by linarith : 0 < x - α)) (sub_pos.2 hx)]
 
+/-- k > 0，α ≤ β のとき，図形は α ≤ x ≤ β で 0 ≤ y ≤ k(x - α)(β - x) の部分。 -/
+theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
+    region k α β = {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc 0 (parabola k α β p.1)} := by
+  ext p
+  constructor
+  · rintro ⟨h₀, h₁⟩
+    exact ⟨mem_Icc_of_nonneg hk hab (h₀.trans h₁), h₀, h₁⟩
+  · rintro ⟨-, h₀, h₁⟩
+    exact ⟨h₀, h₁⟩
+
 /-- k > 0，α ≤ β のとき，面積は k(β - α)³/6。 -/
 theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) : area k α β = k * (β - α) ^ 3 / 6 := by
   have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  have hsupp : (Function.support fun x ↦ ENNReal.ofReal (parabola k α β x)) ⊆ Set.Icc α β :=
-    fun x hx ↦ mem_Icc_of_pos hk hab (ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hx))
-  have hnn : 0 ≤ᵐ[volume.restrict (Set.Icc α β)] parabola k α β := by
-    refine ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ ?_
-    exact mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)
-  rw [area, volume_region, ← setLIntegral_eq_of_support_subset hsupp,
-    ← ofReal_integral_eq_lintegral_ofReal hc.integrableOn_Icc hnn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le hab, integral_parabola]
+  rw [area, region_eq hk hab, TodaiMath.area_between (f := fun _ ↦ 0) measurable_const
+    hc.measurable hab continuous_const.integrableOn_Icc hc.integrableOn_Icc
+    (fun x hx ↦ mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)),
+    ← integral_parabola]
+  simp
 
 /-- 頂点が (-3, 1) ならば，2根の和は -6 で，x = -3 での値は 1。 -/
 theorem sum_eq_and_top_of_vertex {k α β a : ℝ} (hk : 0 < k)

@@ -45,7 +45,7 @@ EOF
     done
 done
 
-find TodaiMath -name 'Solution.lean' -type f \
+find TodaiMath -name '*.lean' -type f \
     | sort \
     | sed 's/\.lean$//; s/\//./g; s/^/import /' \
     > TodaiMath.lean

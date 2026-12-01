@@ -15,7 +15,8 @@ namespace TodaiMath.Y2026.Humanities.Problem01
 /-- 放物線 C: y = k(x - α)(β - x)。 -/
 def parabola (k α β x : ℝ) : ℝ := k * (x - α) * (β - x)
 
-/-- 2つの根の中点が頂点の x 座標である。 -/
+/-- 条件：k > 0，α < β，C の頂点は (-3, 1)（頂点の x 座標は2根の中点），C は y 軸と
+-2 ≤ y ≤ 0 の範囲で交わる。 -/
 def Admissible (k α β : ℝ) : Prop :=
   0 < k ∧ α < β ∧ (α + β) / 2 = -3 ∧ parabola k α β (-3) = 1 ∧
     parabola k α β 0 ∈ Set.Icc (-2) 0

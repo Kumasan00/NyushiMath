@@ -17,8 +17,8 @@ open Set
 /-- f(x) = (a/8)(x - 1)² + 2/a - 3。 -/
 noncomputable def f (a x : ℝ) : ℝ := a / 8 * (x - 1) ^ 2 + 2 / a - 3
 
-/-- 整数 n に対し，2n ≤ x < 2n + 1 で g(x) = x - 2n，2n + 1 ≤ x < 2n + 2 で g(x) = -x + 2n + 2。
-x を含む区間の n は ⌊x/2⌋。 -/
+/-- 関数 g。問題文の定義どおりであることは `g_spec` で示す。
+（実装では，x を含む区間 [2n, 2n + 2) の n として ⌊x/2⌋ をとる。） -/
 noncomputable def g (x : ℝ) : ℝ :=
   let n := ⌊x / 2⌋
   if x < 2 * n + 1 then x - 2 * n else -x + 2 * n + 2
@@ -43,6 +43,13 @@ theorem g_of_fall (n : ℤ) {x : ℝ} (h₁ : 2 * n + 1 ≤ x) (h₂ : x ≤ 2 *
   · rw [g_of_rise (n + 1) (by push_cast; linarith) (by push_cast; linarith)]
     push_cast
     ring
+
+/-- g は問題文の定義を満たす：整数 n に対し，2n ≤ x < 2n + 1 で g(x) = x - 2n，
+2n + 1 ≤ x < 2n + 2 で g(x) = -x + 2n + 2。 -/
+theorem g_spec (n : ℤ) (x : ℝ) :
+    (2 * n ≤ x ∧ x < 2 * n + 1 → g x = x - 2 * n) ∧
+      (2 * n + 1 ≤ x ∧ x < 2 * n + 2 → g x = -x + 2 * n + 2) :=
+  ⟨fun h ↦ g_of_rise n h.1 h.2.le, fun h ↦ g_of_fall n h.1 h.2.le⟩
 
 /-- g(x) ≤ 1。 -/
 theorem g_le_one (x : ℝ) : g x ≤ 1 := by

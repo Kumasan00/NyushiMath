@@ -1,5 +1,6 @@
 module
 
+public import TodaiMath.Lib.ArcLength
 public import TodaiMath.Lib.Integral
 
 /-!
@@ -219,140 +220,38 @@ noncomputable def UE (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[(U t).1, (U 
 /-- 0 ≤ t ≤ a で U_t が描く曲線の長さ：曲線の全変動（内接する折れ線の長さの上限）。 -/
 noncomputable def length (a : ℝ) : ℝ := (eVariationOn UE (Icc 0 a)).toReal
 
-/-- 速さの原始関数 L(t) = 2t³ - 3t² + 3t。 -/
-def arcLen (t : ℝ) : ℝ := 2 * t ^ 3 - 3 * t ^ 2 + 3 * t
+/-- y'(t) = 3 - 6t。 -/
+theorem hasDerivAt_yU (t : ℝ) : HasDerivAt yU (3 - 6 * t) t := by
+  have := ((hasDerivAt_id t).const_mul 3).sub ((hasDerivAt_pow 2 t).const_mul 3)
+  convert this using 1
+  · ext s; simp [yU]
+  · norm_num
+    ring
 
-/-- L(v) - L(u) = (v - u)((3/2)(u + v - 1)² + 3/2 + (v - u)²/2)。 -/
-theorem arcLen_sub_eq (u v : ℝ) :
-    arcLen v - arcLen u = (v - u) * (3 / 2 * (u + v - 1) ^ 2 + 3 / 2 + (v - u) ^ 2 / 2) := by
-  unfold arcLen; ring
-
-/-- L は単調増加。 -/
-theorem arcLen_le_arcLen {u v : ℝ} (huv : u ≤ v) : arcLen u ≤ arcLen v := by
-  have := arcLen_sub_eq u v
-  have : 0 ≤ (v - u) * (3 / 2 * (u + v - 1) ^ 2 + 3 / 2 + (v - u) ^ 2 / 2) :=
-    mul_nonneg (sub_nonneg.2 huv) (by positivity)
-  linarith
-
-/-- 弦の長さの2乗：|U_u U_v|² = (L(v) - L(u))² - 3(v - u)⁴。 -/
-theorem dist_UE_sq (u v : ℝ) :
-    dist (UE u) (UE v) ^ 2 = (arcLen v - arcLen u) ^ 2 - 3 * (v - u) ^ 4 := by
-  rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
-  simp [UE, U_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs, arcLen]
-  ring
-
-/-- u ≤ v なら弦の長さは L(v) - L(u) 以下。 -/
-theorem dist_UE_le {u v : ℝ} (huv : u ≤ v) : dist (UE u) (UE v) ≤ arcLen v - arcLen u := by
-  have h := dist_UE_sq u v
-  have hL : 0 ≤ arcLen v - arcLen u := sub_nonneg.2 (arcLen_le_arcLen huv)
-  nlinarith [dist_nonneg (x := UE u) (y := UE v), pow_two_nonneg ((v - u) ^ 2)]
-
-/-- u ≤ v ≤ u + 1 なら弦の長さは L(v) - L(u) - 2(v - u)³ 以上。 -/
-theorem arcLen_sub_sub_le_dist {u v : ℝ} (huv : u ≤ v) (hvu : v - u ≤ 1) :
-    arcLen v - arcLen u - 2 * (v - u) ^ 3 ≤ dist (UE u) (UE v) := by
-  have hsq : (arcLen v - arcLen u - 2 * (v - u) ^ 3) ^ 2 ≤ dist (UE u) (UE v) ^ 2 := by
-    rw [dist_UE_sq, arcLen_sub_eq]
-    have : 0 ≤ (v - u) ^ 4 * (6 * (u + v - 1) ^ 2 + 3 - 2 * (v - u) ^ 2) :=
-      mul_nonneg (by positivity) (by nlinarith [sq_nonneg (u + v - 1)])
-    nlinarith [this]
-  nlinarith [dist_nonneg (x := UE u) (y := UE v)]
-
-/-- ofReal(∑ f) ≤ ∑ ofReal(f)。 -/
-theorem ofReal_sum_le (s : Finset ℕ) (f : ℕ → ℝ) :
-    ENNReal.ofReal (∑ i ∈ s, f i) ≤ ∑ i ∈ s, ENNReal.ofReal (f i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact ENNReal.ofReal_add_le.trans (add_le_add le_rfl ih)
-
-/-- 内接する折れ線の長さは L(a) 以下なので，曲線の長さは L(a) 以下。 -/
-theorem eVariationOn_le (a : ℝ) : eVariationOn UE (Icc 0 a) ≤ ENNReal.ofReal (arcLen a) := by
-  refine iSup_le ?_
-  rintro ⟨n, u, hu, us⟩
-  calc ∑ i ∈ Finset.range n, edist (UE (u (i + 1))) (UE (u i))
-      ≤ ∑ i ∈ Finset.range n, ENNReal.ofReal (arcLen (u (i + 1)) - arcLen (u i)) := by
-        gcongr with i
-        rw [edist_dist, dist_comm]
-        exact ENNReal.ofReal_le_ofReal (dist_UE_le (hu (Nat.le_succ i)))
-    _ = ENNReal.ofReal (∑ i ∈ Finset.range n, (arcLen (u (i + 1)) - arcLen (u i))) := by
-        rw [ENNReal.ofReal_sum_of_nonneg]
-        intro i _
-        exact sub_nonneg.2 (arcLen_le_arcLen (hu (Nat.le_succ i)))
-    _ = ENNReal.ofReal (arcLen (u n) - arcLen (u 0)) := by
-        rw [Finset.sum_range_sub (fun i ↦ arcLen (u i))]
-    _ ≤ ENNReal.ofReal (arcLen a) := by
-        apply ENNReal.ofReal_le_ofReal
-        have h0 : arcLen 0 ≤ arcLen (u 0) := arcLen_le_arcLen (us 0).1
-        have h1 : arcLen (u n) ≤ arcLen a := arcLen_le_arcLen (us n).2
-        simp only [arcLen] at h0 ⊢
-        norm_num at h0
-        unfold arcLen at h1
-        linarith
-
-/-- 0 ≤ t ≤ a の n 等分点を結ぶ折れ線の長さは L(a) - n·2(a/n)³ 以上なので，
-曲線の長さもそれ以上。 -/
-theorem arcLen_sub_le_eVariationOn {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) {n : ℕ} (hn : 0 < n) :
-    ENNReal.ofReal (arcLen a - n * (2 * (a / n) ^ 3)) ≤ eVariationOn UE (Icc 0 a) := by
-  obtain ⟨u, hu_def⟩ : ∃ u : ℕ → ℝ, u = fun i : ℕ ↦ a * (i : ℝ) / n := ⟨_, rfl⟩
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have hmono : Monotone u := fun i j hij ↦ by
-    subst hu_def
-    have : (i : ℝ) ≤ j := Nat.cast_le.2 hij
-    dsimp only
-    gcongr
-  have hmem : ∀ i ∈ Icc 0 n, u i ∈ Icc 0 a := by
-    rintro i ⟨-, hi⟩
-    subst hu_def
-    have : (i : ℝ) ≤ n := Nat.cast_le.2 hi
-    constructor
-    · positivity
-    · rw [div_le_iff₀ hn']; nlinarith
-  have hstep : ∀ i, u (i + 1) - u i = a / n := by
-    intro i; subst hu_def; push_cast; ring
-  have hun : u n = a := by subst hu_def; field_simp
-  have hu0 : u 0 = 0 := by subst hu_def; simp
-  refine le_trans ?_ (eVariationOn.sum_le_of_monotoneOn_Icc (f := UE) (hmono.monotoneOn _) hmem)
-  calc ENNReal.ofReal (arcLen a - n * (2 * (a / n) ^ 3))
-      = ENNReal.ofReal
-          (∑ i ∈ Finset.Ico 0 n, (arcLen (u (i + 1)) - arcLen (u i) - 2 * (a / n) ^ 3)) := by
-        congr 1
-        rw [← Finset.range_eq_Ico, Finset.sum_sub_distrib,
-          Finset.sum_range_sub (fun i ↦ arcLen (u i)), Finset.sum_const, Finset.card_range,
-          nsmul_eq_mul, hun, hu0]
-        simp [arcLen]
-    _ ≤ ∑ i ∈ Finset.Ico 0 n,
-          ENNReal.ofReal (arcLen (u (i + 1)) - arcLen (u i) - 2 * (a / n) ^ 3) :=
-        ofReal_sum_le _ _
-    _ ≤ _ := by
-        gcongr with i
-        rw [edist_dist, dist_comm]
-        apply ENNReal.ofReal_le_ofReal
-        rw [← hstep i]
-        refine arcLen_sub_sub_le_dist (hmono (Nat.le_succ i)) ?_
-        rw [hstep i, div_le_one hn']
-        exact ha₁.trans (Nat.one_le_cast.2 hn)
+/-- 速さ：√(x'(t)² + y'(t)²) = 3(2t² - 2t + 1)。 -/
+theorem speed_eq (t : ℝ) :
+    √((6 * t - 6 * t ^ 2) ^ 2 + (3 - 6 * t) ^ 2) = 3 * (2 * t ^ 2 - 2 * t + 1) := by
+  rw [show (6 * t - 6 * t ^ 2) ^ 2 + (3 - 6 * t) ^ 2 = (3 * (2 * t ^ 2 - 2 * t + 1)) ^ 2 by ring]
+  exact Real.sqrt_sq (by nlinarith [sq_nonneg (2 * t - 1)])
 
 /-- (3) 0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。 -/
-theorem part3 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) : length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
-  change _ = arcLen a
-  have hU := eVariationOn_le a
-  have hne : eVariationOn UE (Icc 0 a) ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hU
-  have hpos : 0 ≤ arcLen a := by
-    have := arcLen_le_arcLen ha₀.le
-    simp only [arcLen] at this ⊢
-    norm_num at this
-    linarith
-  apply le_antisymm (ENNReal.toReal_le_of_le_ofReal hpos hU)
-  have hL (n : ℕ) (hn : 1 ≤ n) : arcLen a - 2 * a ^ 3 * (1 / (n : ℝ)) ^ 2 ≤ length a := by
-    have hn' : (n : ℝ) ≠ 0 := by positivity
-    have h := arcLen_sub_le_eVariationOn ha₀.le ha₁.le hn
-    rw [ENNReal.ofReal_le_iff_le_toReal hne] at h
-    convert h using 2 <;> first | rfl | field_simp
-  have hlim : Filter.Tendsto (fun n : ℕ ↦ arcLen a - 2 * a ^ 3 * (1 / (n : ℝ)) ^ 2)
-      Filter.atTop (nhds (arcLen a)) := by
-    simpa using tendsto_const_nhds.sub
-      ((tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).pow 2 |>.const_mul (2 * a ^ 3))
-  exact le_of_tendsto hlim (Filter.eventually_atTop.2 ⟨1, hL⟩)
+theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
+    length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
+  have hUE : UE = fun t ↦ !₂[xU t, yU t] := funext fun t ↦ by simp [UE, U_eq, xU, yU]
+  rw [length, hUE, TodaiMath.eVariationOn_eq_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
+    (y' := fun t ↦ 3 - 6 * t) ha₀.le (fun t _ ↦ hasDerivAt_xU t) (fun t _ ↦ hasDerivAt_yU t)
+    (by fun_prop) (by fun_prop)]
+  simp_rw [speed_eq]
+  have hF (t : ℝ) : HasDerivAt (fun t : ℝ ↦ 2 * t ^ 3 - 3 * t ^ 2 + 3 * t)
+      (3 * (2 * t ^ 2 - 2 * t + 1)) t := by
+    have := (((hasDerivAt_pow 3 t).const_mul 2).sub ((hasDerivAt_pow 2 t).const_mul 3)).add
+      ((hasDerivAt_id t).const_mul 3)
+    convert this using 1
+    · ext s; simp
+    · norm_num
+      ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hF t)
+    ((by fun_prop : Continuous fun t : ℝ ↦ 3 * (2 * t ^ 2 - 2 * t + 1)).intervalIntegrable _ _)]
+  ring
 
 end TodaiMath.Y2025.Science.Problem01

@@ -166,10 +166,398 @@ theorem area_extrema (k : ℝ) (hk : √3 / 3 < k) :
   obtain ⟨m, hm⟩ := hc.exists_isLeast hne
   exact ⟨M, m, hM, hm⟩
 
-/-- 理科 (2)・文科 (3)：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。 -/
+/-! ### 条件 (∗) の言い換え
+
+k > √3/3 のとき，O での接線の傾斜角を α = arctan(-k) とすると，P, Q での接線の傾斜角は
+α + π/3, α + 2π/3 である。その傾きは t₁ = (√3 - k)/(1 + √3k), t₂ = (√3 + k)/(√3k - 1)。 -/
+
+/-- 傾斜角 α + π/3 の傾き。 -/
+noncomputable def t₁ (k : ℝ) : ℝ := (√3 - k) / (1 + √3 * k)
+
+/-- 傾斜角 α + 2π/3 の傾き。 -/
+noncomputable def t₂ (k : ℝ) : ℝ := (√3 + k) / (√3 * k - 1)
+
+theorem sqrt_three_mul_self : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
+
+theorem sqrt_three_pos : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
+
+/-- k > √3/3 ⟺ √3 k > 1。 -/
+theorem one_lt_sqrt_three_mul {k : ℝ} (hk : √3 / 3 < k) : 1 < √3 * k := by
+  nlinarith [sqrt_three_mul_self, sqrt_three_pos]
+
+/-- arctan t₁ = arctan(-k) + π/3（加法定理）。 -/
+theorem arctan_t₁ {k : ℝ} (hk : 0 < k) : arctan (t₁ k) = arctan (-k) + π / 3 := by
+  have h1 : 0 < 1 + √3 * k := by nlinarith [sqrt_three_pos]
+  rw [← arctan_sqrt_three, arctan_add (by nlinarith [sqrt_three_pos]), t₁]
+  congr 1
+  ring
+
+/-- arctan t₂ = arctan(-k) + 2π/3（arctan(1/k) = π/2 - arctan k と加法定理）。 -/
+theorem arctan_t₂ {k : ℝ} (hk : √3 / 3 < k) : arctan (t₂ k) = arctan (-k) + 2 * π / 3 := by
+  have hk1 := one_lt_sqrt_three_mul hk
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  have hs := sqrt_three_pos
+  have h : arctan k⁻¹ + arctan (√3)⁻¹ = arctan (t₂ k) := by
+    rw [arctan_add (by rw [← mul_inv]; exact inv_lt_one_of_one_lt₀ (by linarith)), t₂]
+    congr 1
+    field_simp
+  rw [← h, arctan_inv_of_pos hk0, arctan_inv_sqrt_three, arctan_neg]
+  ring
+
+/-- -k < t₁ < t₂。 -/
+theorem t_lt {k : ℝ} (hk : √3 / 3 < k) : -k < t₁ k ∧ t₁ k < t₂ k := by
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  have h1 := arctan_t₁ hk0
+  have h2 := arctan_t₂ hk
+  constructor
+  · exact arctan_lt_arctan_iff.mp (by linarith [pi_pos])
+  · exact arctan_lt_arctan_iff.mp (by linarith [pi_pos])
+
+/-- なす角は対称。 -/
+theorem lineAngle_comm (m₁ m₂ : ℝ) : lineAngle m₁ m₂ = lineAngle m₂ m₁ := by
+  rw [lineAngle, lineAngle, abs_sub_comm]
+
+/-- O での接線となす角が π/3 であることは，傾きが t₁ か t₂ であることと同値。 -/
+theorem angle_iff {k : ℝ} (hk : √3 / 3 < k) (t : ℝ) :
+    lineAngle (slope k 0) (slope k t) = π / 3 ↔ slope k t = t₁ k ∨ slope k t = t₂ k := by
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  have h0 : slope k 0 = -k := by simp [slope]
+  have e₁ : slope k t = t₁ k ↔ arctan (slope k t) = arctan (t₁ k) := arctan_injective.eq_iff.symm
+  have e₂ : slope k t = t₂ k ↔ arctan (slope k t) = arctan (t₂ k) := arctan_injective.eq_iff.symm
+  rw [lineAngle_eq_iff (slope_origin_le k t), h0, e₁, e₂, arctan_t₁ hk0, arctan_t₂ hk]
+  constructor
+  · rintro (h | h)
+    · left; linarith
+    · right; linarith
+  · rintro (h | h)
+    · left; linarith
+    · right; linarith
+
+/-- k > √3/3 のとき，条件 (∗) は P, Q での傾きが t₁, t₂（順不同）であることと同値。 -/
+theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
+    Cond k p q ↔ (slope k p = t₁ k ∧ slope k q = t₂ k) ∨ (slope k p = t₂ k ∧ slope k q = t₁ k) := by
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  obtain ⟨h₀₁, h₁₂⟩ := t_lt hk
+  have h0 : slope k 0 = -k := by simp [slope]
+  constructor
+  · rintro ⟨-, -, -, -, -, hpq, hp, hq, -⟩
+    rcases (angle_iff hk p).1 hp with hp | hp <;> rcases (angle_iff hk q).1 hq with hq | hq
+    · exact (hpq (hp.trans hq.symm)).elim
+    · exact Or.inl ⟨hp, hq⟩
+    · exact Or.inr ⟨hp, hq⟩
+    · exact (hpq (hp.trans hq.symm)).elim
+  · -- t₁, t₂ の接線のなす角も π/3
+    have h₁₂' : lineAngle (t₁ k) (t₂ k) = π / 3 :=
+      (lineAngle_eq_iff h₁₂.le).2 (Or.inl (by rw [arctan_t₁ hk0, arctan_t₂ hk]; ring))
+    have hne {t : ℝ} (h : slope k t ≠ -k) : t ≠ 0 := by rintro rfl; exact h h0
+    rintro (⟨hp, hq⟩ | ⟨hp, hq⟩)
+    · have hp' : slope k p ≠ -k := by rw [hp]; exact h₀₁.ne'
+      have hq' : slope k q ≠ -k := by rw [hq]; linarith
+      have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), h0 ▸ hp'.symm, h0 ▸ hq'.symm, hpq,
+        (angle_iff hk p).2 (Or.inl hp), (angle_iff hk q).2 (Or.inr hq), by rw [hp, hq]; exact h₁₂'⟩
+    · have hp' : slope k p ≠ -k := by rw [hp]; linarith
+      have hq' : slope k q ≠ -k := by rw [hq]; exact h₀₁.ne'
+      have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne'
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), h0 ▸ hp'.symm, h0 ▸ hq'.symm, hpq,
+        (angle_iff hk p).2 (Or.inr hp), (angle_iff hk q).2 (Or.inl hq), ?_⟩
+      rw [hp, hq, lineAngle_comm]
+      exact h₁₂'
+
+/-! ### 三角形の面積
+
+3点 A, B, C の凸包は基準三角形 (0,0), (1,0), (0,1) の凸包の（平行移動を合成した）線形像なので，
+その面積は |det| 倍になる。具体的な値（1/2）は使わず，正であることだけを使う。 -/
+
+open MeasureTheory Pointwise
+
+/-- 基準三角形 (0,0), (1,0), (0,1)。 -/
+def refTriangle : Set (ℝ × ℝ) := convexHull ℝ {0, (1, 0), (0, 1)}
+
+/-- 基準三角形の面積。 -/
+noncomputable def refArea : ℝ := (volume refTriangle).toReal
+
+/-- 基準三角形の面積は正。内部の開集合 {x > 0, y > 0, x + y < 1} を含む。 -/
+theorem refArea_pos : 0 < refArea := by
+  let U : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ 0 < z.2 ∧ z.1 + z.2 < 1}
+  have hU : IsOpen U := by
+    simp only [U, Set.ofPred_and]
+    exact (isOpen_lt continuous_const continuous_fst).inter
+      ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt (by fun_prop) continuous_const))
+  have hsub : U ⊆ refTriangle := by
+    rintro ⟨x, y⟩ ⟨hx, hy, hxy⟩
+    rw [refTriangle, convexHull_insert (by simp), convexHull_pair, mem_convexJoin]
+    refine ⟨0, rfl, ((x + y)⁻¹ * x, (x + y)⁻¹ * y), ⟨(x + y)⁻¹ * x, (x + y)⁻¹ * y,
+      by positivity, by positivity, by field_simp, by simp⟩, ⟨1 - (x + y), x + y, by linarith,
+      by linarith, by ring, ?_⟩⟩
+    have : x + y ≠ 0 := by positivity
+    ext <;> simp <;> field_simp
+  have hpos := (hU.measure_pos volume ⟨(1 / 4, 1 / 4), by norm_num [U]⟩).trans_le
+    (measure_mono hsub)
+  have hfin : volume refTriangle < ⊤ := by
+    rw [refTriangle]
+    exact (Set.Finite.isCompact_convexHull (𝕜 := ℝ) (Set.toFinite _)).measure_lt_top
+  exact ENNReal.toReal_pos hpos.ne' hfin.ne
+
+/-- 基本ベクトルを u, v に移す線形写像。 -/
+noncomputable def lin (u v : ℝ × ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+  (LinearMap.fst ℝ ℝ ℝ).smulRight u + (LinearMap.snd ℝ ℝ ℝ).smulRight v
+
+theorem det_lin (u v : ℝ × ℝ) : LinearMap.det (lin u v) = u.1 * v.2 - u.2 * v.1 := by
+  rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
+  simp [LinearMap.toMatrix_apply, lin]
+  ring
+
+/-- 三角形 ABC の面積は |det(B - A, C - A)| × 基準三角形の面積。 -/
+theorem volume_triangle (A B C : ℝ × ℝ) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      |(B - A).1 * (C - A).2 - (B - A).2 * (C - A).1| * refArea := by
+  have h : convexHull ℝ {A, B, C} = A +ᵥ (lin (B - A) (C - A) '' refTriangle) := by
+    rw [refTriangle, LinearMap.image_convexHull, ← convexHull_vadd]
+    congr 1
+    simp [Set.image_insert_eq, lin, Set.vadd_set_insert]
+  rw [h, measure_vadd, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, det_lin,
+    ENNReal.toReal_ofReal (abs_nonneg _), refArea]
+
+/-! ### 接線の交点と面積 S -/
+
+/-- 接点の x 座標が s, t の2接線の交点（s² ≠ t² のとき）。 -/
+noncomputable def interPt (k s t : ℝ) : ℝ × ℝ :=
+  (2 * (s ^ 2 + s * t + t ^ 2) / (3 * (s + t)),
+    slope k s * (2 * (s ^ 2 + s * t + t ^ 2) / (3 * (s + t))) - 2 * s ^ 3)
+
+/-- 傾きの異なる2接線はただ1点で交わる。 -/
+theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
+    tangent k s ∩ tangent k t = {interPt k s t} := by
+  have hst : s + t ≠ 0 := fun h' ↦ h (by rw [show t = -s by linarith]; ring)
+  have hst' : s - t ≠ 0 := fun h' ↦ h (by rw [show t = s by linarith])
+  ext ⟨x, y⟩
+  simp only [tangent, slope, curve, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+    interPt, Prod.mk.injEq]
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    -- 2式の差から 3(s - t)(s + t) x = 2(s - t)(s² + st + t²)
+    have hx : x = 2 * (s ^ 2 + s * t + t ^ 2) / (3 * (s + t)) := by
+      rw [eq_div_iff (by positivity)]
+      apply mul_left_cancel₀ hst'
+      linear_combination h₂ - h₁
+    refine ⟨hx, ?_⟩
+    rw [← hx, h₁]
+    ring
+  · rintro ⟨rfl, rfl⟩
+    constructor
+    · ring
+    · field_simp
+      ring
+
+/-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = 基準面積 × (4/3) p² q² |(q - p)/(q + p)|。 -/
+theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
+    area k p q = refArea * (4 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)|) := by
+  have h0p : (0 : ℝ) ^ 2 ≠ p ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hp
+  have h0q : (0 : ℝ) ^ 2 ≠ q ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hq
+  have hs : q + p ≠ 0 := fun h' ↦ hpq (by rw [show p = -q by linarith]; ring)
+  have hs' : p + q ≠ 0 := by rwa [add_comm]
+  rw [area, tangent_inter h0p, tangent_inter h0q, tangent_inter hpq, Set.union_singleton,
+    Set.singleton_union, volume_triangle, mul_comm]
+  congr 1
+  rw [← abs_of_pos (show (0 : ℝ) < 4 / 3 * p ^ 2 * q ^ 2 by positivity), ← abs_mul]
+  congr 1
+  simp only [interPt, slope, Prod.fst_sub, Prod.snd_sub, zero_add]
+  field_simp
+  ring
+
+/-- p² = x², q² = y²（0 < x < y）なら |(q - p)/(q + p)| は (y - x)/(y + x) かその逆数。 -/
+theorem ratio_cases {x y p q : ℝ} (hx : 0 < x) (hxy : x < y) (hp : p ^ 2 = x ^ 2)
+    (hq : q ^ 2 = y ^ 2) :
+    |(q - p) / (q + p)| = (y - x) / (y + x) ∨ |(q - p) / (q + p)| = (y + x) / (y - x) := by
+  have hy : 0 < y := hx.trans hxy
+  rcases sq_eq_sq_iff_eq_or_eq_neg.1 hp with hp | hp <;>
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 hq with hq | hq <;> rw [hp, hq]
+  · left
+    rw [abs_of_pos (div_pos (by linarith) (by linarith))]
+  · right
+    rw [show (-y - x) / (-y + x) = (y + x) / (y - x) by rw [← neg_div_neg_eq]; ring_nf,
+      abs_of_pos (div_pos (by linarith) (by linarith))]
+  · right
+    rw [show y - -x = y + x by ring, show y + -x = y - x by ring,
+      abs_of_pos (div_pos (by linarith) (by linarith))]
+  · left
+    rw [show (-y - -x) / (-y + -x) = (y - x) / (y + x) by rw [← neg_div_neg_eq]; ring_nf,
+      abs_of_pos (div_pos (by linarith) (by linarith))]
+
+/-- t₁ + k = √3(1 + k²)/(1 + √3k)。 -/
+theorem t₁_add {k : ℝ} (hk : 0 < k) : t₁ k + k = √3 * (1 + k ^ 2) / (1 + √3 * k) := by
+  have : 0 < 1 + √3 * k := by nlinarith [sqrt_three_pos]
+  rw [t₁]
+  field_simp
+  ring
+
+/-- t₂ + k = √3(1 + k²)/(√3k - 1)。 -/
+theorem t₂_add {k : ℝ} (hk : √3 / 3 < k) : t₂ k + k = √3 * (1 + k ^ 2) / (√3 * k - 1) := by
+  have : 0 < √3 * k - 1 := by linarith [one_lt_sqrt_three_mul hk]
+  rw [t₂]
+  field_simp
+  ring
+
+/-- q² = 9p²（すなわち (t₂ + k)/3 = 9 (t₁ + k)/3）となるのは k = 5√3/12 のときに限る。 -/
+theorem nine_iff {k : ℝ} (hk : √3 / 3 < k) :
+    (t₂ k + k) / 3 = 9 * ((t₁ k + k) / 3) ↔ k = 5 * √3 / 12 := by
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  have h₁ : 0 < 1 + √3 * k := by nlinarith [sqrt_three_pos]
+  have h₂ : 0 < √3 * k - 1 := by linarith [one_lt_sqrt_three_mul hk]
+  have hc : 0 < √3 * (1 + k ^ 2) := by have := sqrt_three_pos; positivity
+  rw [t₁_add hk0, t₂_add hk]
+  -- 共通因子 √3(1 + k²) を払うと 1 + √3k = 9(√3k - 1)
+  have key : (√3 * (1 + k ^ 2) / (√3 * k - 1)) / 3 = 9 * (√3 * (1 + k ^ 2) / (1 + √3 * k) / 3) ↔
+      1 + √3 * k = 9 * (√3 * k - 1) := by
+    rw [div_div, div_div, mul_div_assoc', div_eq_div_iff (by positivity) (by positivity)]
+    constructor
+    · intro h
+      apply mul_left_cancel₀ (show 3 * (√3 * (1 + k ^ 2)) ≠ 0 by positivity)
+      linear_combination h
+    · intro h
+      linear_combination 3 * (√3 * (1 + k ^ 2)) * h
+  rw [key]
+  constructor
+  · intro h
+    linear_combination (√3 / 24) * (-h) - (k / 3) * sqrt_three_mul_self
+  · rintro rfl
+    linear_combination (-10 / 3) * sqrt_three_mul_self
+
+/-! ### 面積のとりうる値
+
+p² = a, q² = b（または逆）で a = (t₁ + k)/3 < b = (t₂ + k)/3。x = √a, y = √b，
+ρ = (y - x)/(y + x) とおくと S は Kρ か K/ρ（K = 基準面積 × 4ab/3）の2値をとる。 -/
+
+/-- 傾き t₁ の接点の x 座標の2乗 a = (t₁ + k)/3。 -/
+noncomputable def sqA (k : ℝ) : ℝ := (t₁ k + k) / 3
+
+/-- 傾き t₂ の接点の x 座標の2乗 b = (t₂ + k)/3。 -/
+noncomputable def sqB (k : ℝ) : ℝ := (t₂ k + k) / 3
+
+/-- ρ = (√b - √a)/(√b + √a)。 -/
+noncomputable def ratio (k : ℝ) : ℝ := (√(sqB k) - √(sqA k)) / (√(sqB k) + √(sqA k))
+
+/-- K = 基準面積 × 4ab/3。 -/
+noncomputable def coef (k : ℝ) : ℝ := refArea * (4 / 3 * sqA k * sqB k)
+
+/-- 0 < a < b，0 < √a < √b。 -/
+theorem sq_facts {k : ℝ} (hk : √3 / 3 < k) :
+    0 < sqA k ∧ sqA k < sqB k ∧ 0 < √(sqA k) ∧ √(sqA k) < √(sqB k) := by
+  obtain ⟨h₀₁, h₁₂⟩ := t_lt hk
+  have ha : 0 < sqA k := by rw [sqA]; linarith
+  have hab : sqA k < sqB k := by rw [sqA, sqB]; linarith
+  exact ⟨ha, hab, Real.sqrt_pos.2 ha, Real.sqrt_lt_sqrt ha.le hab⟩
+
+/-- 接線の傾きが c ⟺ 接点の x 座標の2乗が (c + k)/3。 -/
+theorem slope_eq_iff (k t c : ℝ) : slope k t = c ↔ t ^ 2 = (c + k) / 3 := by
+  rw [slope]
+  constructor <;> intro h <;> linarith
+
+theorem ratio_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < ratio k ∧ ratio k < 1 := by
+  obtain ⟨-, -, hx, hxy⟩ := sq_facts hk
+  exact ⟨div_pos (by linarith) (by linarith), (div_lt_one (by linarith)).2 (by linarith)⟩
+
+theorem coef_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < coef k := by
+  obtain ⟨ha, hab, -, -⟩ := sq_facts hk
+  have := ha.trans hab
+  exact mul_pos refArea_pos (by positivity)
+
+/-- 条件 (∗) のもとで S = Kρ または S = K/ρ。 -/
+theorem area_cases {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) :
+    area k p q = coef k * ratio k ∨ area k p q = coef k * (ratio k)⁻¹ := by
+  obtain ⟨ha, hab, hx, hxy⟩ := sq_facts hk
+  have hx2 : √(sqA k) ^ 2 = sqA k := Real.sq_sqrt ha.le
+  have hy2 : √(sqB k) ^ 2 = sqB k := Real.sq_sqrt (ha.trans hab).le
+  have hinv : (√(sqB k) + √(sqA k)) / (√(sqB k) - √(sqA k)) = (ratio k)⁻¹ := by
+    rw [ratio, inv_div]
+  obtain ⟨hp0, hq0, -, -, -, hpq, -⟩ := id hc
+  have hpq2 : p ^ 2 ≠ q ^ 2 := fun h ↦ hpq (by rw [slope, slope, h])
+  rw [area_eq hp0 hq0 hpq2, coef, ratio]
+  rcases (cond_iff hk p q).1 hc with ⟨hp, hq⟩ | ⟨hp, hq⟩
+  · rw [slope_eq_iff] at hp hq
+    rw [hp, hq]
+    rcases ratio_cases hx hxy (hp.trans hx2.symm) (hq.trans hy2.symm) with h | h
+    · left; rw [h]; simp only [sqA, sqB]; ring
+    · right; rw [h, hinv, ratio]; simp only [sqA, sqB]; ring
+  · rw [slope_eq_iff] at hp hq
+    have hsym : |(q - p) / (q + p)| = |(p - q) / (p + q)| := by
+      rw [← neg_sub, neg_div, abs_neg, add_comm]
+    rw [hp, hq, hsym]
+    rcases ratio_cases hx hxy (hq.trans hx2.symm) (hp.trans hy2.symm) with h | h
+    · left; rw [h]; simp only [sqA, sqB]; ring
+    · right; rw [h, hinv, ratio]; simp only [sqA, sqB]; ring
+
+/-- Kρ と K/ρ はともに実現される（(p, q) = (√a, √b), (-√a, √b)）。 -/
+theorem mem_areaValues {k : ℝ} (hk : √3 / 3 < k) :
+    coef k * ratio k ∈ areaValues k ∧ coef k * (ratio k)⁻¹ ∈ areaValues k := by
+  obtain ⟨ha, hab, hx, hxy⟩ := sq_facts hk
+  set x := √(sqA k)
+  set y := √(sqB k)
+  have hx2 : x ^ 2 = sqA k := Real.sq_sqrt ha.le
+  have hy2 : y ^ 2 = sqB k := Real.sq_sqrt (ha.trans hab).le
+  constructor
+  · refine ⟨x, y, (cond_iff hk x y).2 (Or.inl ⟨(slope_eq_iff _ _ _).2 hx2,
+      (slope_eq_iff _ _ _).2 hy2⟩), ?_⟩
+    rw [area_eq hx.ne' (hx.trans hxy).ne' (by nlinarith), hx2, hy2,
+      abs_of_pos (div_pos (by linarith) (by linarith)), coef, ratio]
+    ring
+  · refine ⟨-x, y, (cond_iff hk (-x) y).2 (Or.inl
+      ⟨(slope_eq_iff _ _ _).2 (by rw [neg_sq, hx2]; rfl),
+      (slope_eq_iff _ _ _).2 hy2⟩), ?_⟩
+    rw [area_eq (neg_ne_zero.2 hx.ne') (hx.trans hxy).ne' (by rw [neg_sq]; nlinarith), neg_sq,
+      hx2, hy2, show y - -x = y + x by ring, show y + -x = y - x by ring,
+      abs_of_pos (div_pos (by linarith) (by linarith)), coef, ratio, inv_div]
+    ring
+
+/-- K/ρ = 4Kρ ⟺ ρ = 1/2 ⟺ √b = 3√a ⟺ b = 9a。 -/
+theorem four_iff {k : ℝ} (hk : √3 / 3 < k) :
+    coef k * (ratio k)⁻¹ = 4 * (coef k * ratio k) ↔ sqB k = 9 * sqA k := by
+  obtain ⟨ha, hab, hx, hxy⟩ := sq_facts hk
+  have hK := coef_pos hk
+  obtain ⟨hρ, -⟩ := ratio_pos hk
+  have hx2 : √(sqA k) ^ 2 = sqA k := Real.sq_sqrt ha.le
+  have hy2 : √(sqB k) ^ 2 = sqB k := Real.sq_sqrt (ha.trans hab).le
+  rw [← hx2, ← hy2]
+  constructor
+  · intro h
+    have h1 : ratio k ^ 2 = 1 / 4 := by field_simp at h ⊢; nlinarith
+    have h2 : ratio k = 1 / 2 := by nlinarith
+    rw [ratio, div_eq_iff (by linarith)] at h2
+    rw [show √(sqB k) = 3 * √(sqA k) by linarith]
+    ring
+  · intro h
+    have h3 : √(sqB k) = 3 * √(sqA k) := by nlinarith
+    rw [ratio, h3]
+    field_simp
+    ring
+
+/-- 理科 (2)・文科 (3)：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
+
+S は Kρ と K/ρ（ρ < 1）の2値をとるので M = K/ρ, m = Kρ。
+M = 4m ⟺ b = 9a ⟺ k = 5√3/12。 -/
 theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
     (∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m ∧ M = 4 * m) ↔
       k = 5 * √3 / 12 := by
-  sorry
+  obtain ⟨hρ, hρ1⟩ := ratio_pos hk
+  obtain ⟨hmem₁, hmem₂⟩ := mem_areaValues hk
+  have hval (S : ℝ) (hS : S ∈ areaValues k) :
+      S = coef k * ratio k ∨ S = coef k * (ratio k)⁻¹ := by
+    obtain ⟨p, q, hc, rfl⟩ := hS
+    exact area_cases hk hc
+  have hlt : coef k * ratio k < coef k * (ratio k)⁻¹ :=
+    mul_lt_mul_of_pos_left (hρ1.trans (one_lt_inv₀ hρ |>.2 hρ1)) (coef_pos hk)
+  rw [← nine_iff hk, ← sqA, ← sqB, ← four_iff hk]
+  constructor
+  · rintro ⟨M, m, hM, hm, hMm⟩
+    rcases hval M hM.1 with hM' | hM'
+    · exact absurd (hM.2 hmem₂) (by rw [hM']; exact hlt.not_ge)
+    rcases hval m hm.1 with hm' | hm'
+    · rwa [← hM', ← hm']
+    · exact absurd (hm.2 hmem₁) (by rw [hm']; exact hlt.not_ge)
+  · intro h
+    refine ⟨_, _, ⟨hmem₂, fun S hS ↦ ?_⟩, ⟨hmem₁, fun S hS ↦ ?_⟩, h⟩ <;>
+      rcases hval S hS with rfl | rfl
+    exacts [hlt.le, le_rfl, le_rfl, hlt.le]
 
 end TodaiMath.Y2026.Common.CubicTangents

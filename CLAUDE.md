@@ -1,6 +1,6 @@
-# TodaiMath
+# NyushiMath
 
-東大入試数学の Lean 4 / Mathlib による形式化。
+大学入試数学の Lean 4 / Mathlib による形式化。
 
 ## 原則
 
@@ -26,21 +26,30 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 ## Lib
 
-`TodaiMath/Lib/` には、受験数学で公式として証明なしに使われるが Mathlib に（その形では）ない定理を置く（例：2曲線で挟まれた面積 = ∫(上 - 下)、1/6公式）。
+`NyushiMath/Lib/` には、受験数学で公式として証明なしに使われるが Mathlib に（その形では）ない定理を置く（例：2曲線で挟まれた面積 = ∫(上 - 下)、1/6公式）。
 
 - 置くのは定理だけ。`def` は置かない（主張の照合で Lib まで読ませないため）。主張の `def` は Mathlib の言葉だけで書く。
 - 2問以上で使うもの、または受験で公式として定着しているものに限る。Mathlib にそのままあるものは置かない。
 - 主張は受験での形（`∫ x in a..b`、`Set.Icc` など）で書き、docstring に公式名を書く。
-- namespace は `TodaiMath`。Solution.lean では `public import TodaiMath.Lib.…` とし、`TodaiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
+- namespace は `NyushiMath`。Solution.lean では `public import NyushiMath.Lib.…` とし、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
+
+## 対象
+
+2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜・前期日程の数学。後期日程、共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
+
+- 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`
+- 私立：早稲田大学 `Waseda`、慶應義塾大学 `Keio`
 
 ## 構成
 
-- 見本：`TodaiMath/Y2026/Humanities/Problem01/Solution.lean`。
-- `TodaiMath/Y{年}/{Science|Humanities}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
-- 新年度は `scripts/add-year.sh YEAR` で雛形を作る。ファイル形式は雛形に従う。`TodaiMath.lean` もこのスクリプトが生成するので、Common や Lib のファイルを追加したら再実行する（既存の Solution.lean は上書きされない）。
-- 理文共通問題：本体は `TodaiMath/Y{年}/Common/{名前}/` に置き、主定理名は理科の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`TodaiMath/Y2026/Humanities/Problem04`）。
+- 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。
+- `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
+  - コースは問題冊子の単位。国立は `Science`（理系）/ `Humanities`（文系）、コースが1つなら文系の大学（一橋）は `Humanities`、理系の大学（東京科学大）は `Science`。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce` など）。
+- 雛形は `scripts/add-year.sh 大学 年 [コース:問題数 …]` で作る（東大以外は `コース:問題数` が必須）。ファイル形式は雛形に従う。新しいコース名はスクリプトの `course_label` に追加する。
+- `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common や Lib のファイルを追加したら再実行する。
+- 共通問題：同じ大学・同じ年度の複数コースで共通の問題だけが対象。本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国立は理系、私立は理工学部）の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。大学や年度をまたいで使う事実は Lib に置く。
 
 ## コマンド
 
 - `lake exe cache get`：Mathlib のビルド済みキャッシュを取得。
-- `lake build TodaiMath.Y2026.Humanities.Problem01.Solution`：1ファイルを確認。全体は `lake build`。
+- `lake build NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution`：1ファイルを確認。全体は `lake build`。

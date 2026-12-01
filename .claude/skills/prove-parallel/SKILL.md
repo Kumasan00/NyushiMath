@@ -9,7 +9,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 
 ## 0. 準備
 
-1. 対象ファイルを確定する（ユーザー指定。なければ `grep -l sorry TodaiMath/Y*/*/Problem*/Solution.lean` から聞く）。
+1. 対象ファイルを確定する（ユーザー指定。なければ `grep -rl sorry NyushiMath --include=Solution.lean` から聞く）。
 2. 対象ファイルに未 commit の変更がないことを `git status --short <files>` で確認する。あればユーザーに確認する。
 3. 基準 commit を記録する：`git rev-parse HEAD`。
 4. 対象が Common を import しているなら、その Common を先に `lake build <module>` しておく（サブエージェントは `lake build` を使わないため）。
@@ -21,16 +21,16 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 プロンプトのひな形：
 
 ```
-東大入試数学の Lean 4 / Mathlib 形式化リポジトリ（/Users/takumu/TodaiMath）で、次のファイルの sorry を証明で埋めてほしい。
+大学入試数学の Lean 4 / Mathlib 形式化リポジトリ（NyushiMath）で、次のファイルの sorry を証明で埋めてほしい。
 
 - 担当ファイル：<path>/Solution.lean
 - 問題文：<path>/README.md
 
-最初に CLAUDE.md と見本 TodaiMath/Y2026/Humanities/Problem01/Solution.lean を読み、規約に従うこと（補題は模範解答の1ステップ単位、補助補題は private にせず日本語 docstring を付ける）。
+最初に CLAUDE.md と見本 NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean を読み、規約に従うこと（補題は模範解答の1ステップ単位、補助補題は private にせず日本語 docstring を付ける）。
 
 制約：
 - 既存の def・主定理の主張・docstring は一切変えない。変えてよいのは sorry の置き換えと補題の追加だけ。
-- 担当ファイル以外は編集しない（TodaiMath.lean・Common も含む）。git commit もしない。
+- 担当ファイル以外は編集しない（NyushiMath.lean・Common も含む）。git commit もしない。
 - 確認は `lake env lean <担当ファイル>` で行う。`lake build` は使わない（並列実行で衝突するため）。
 - 証明できなかった箇所は sorry のまま残してよい。
 

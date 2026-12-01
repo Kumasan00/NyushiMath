@@ -35,7 +35,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 ## 対象
 
-2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜・前期日程の数学。後期日程、共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
+2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜（前期日程・後期日程）の数学。共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
 
 - 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`
 - 私立：早稲田大学 `Waseda`、慶應義塾大学 `Keio`
@@ -45,6 +45,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
   - コースは問題冊子の単位。国立は `Science`（理系）/ `Humanities`（文系）、コースが1つなら文系の大学（一橋）は `Humanities`、理系の大学（東京科学大）は `Science`。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce` など）。
+  - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
 - 雛形は `scripts/add-year.sh 大学 年 [コース:問題数 …]` で作る（東大以外は `コース:問題数` が必須）。ファイル形式は雛形に従う。新しいコース名はスクリプトの `course_label` に追加する。
 - `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common や Lib のファイルを追加したら再実行する。
 - 共通問題：同じ大学・同じ年度の複数コースで共通の問題だけが対象。本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国立は理系、私立は理工学部）の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。大学や年度をまたいで使う事実は Lib に置く。

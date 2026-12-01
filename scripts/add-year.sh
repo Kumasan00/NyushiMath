@@ -5,7 +5,9 @@
 # 例：scripts/add-year.sh Tokyo 2027
 #     scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5
 #     scripts/add-year.sh Waseda 2025 SciEng:5 Commerce:3
+#     scripts/add-year.sh Hokkaido 2025 Science:5 LateScience:4
 #
+# 後期日程はコース名に Late を前置する。
 # COURSE:COUNT を省略できるのは既定値のある大学だけ。
 
 set -euo pipefail
@@ -39,6 +41,12 @@ if [[ $# -eq 0 ]]; then
 fi
 
 course_label() {
+    if [[ "$1" == Late?* ]]; then
+        local base
+        base="$(course_label "${1#Late}")" || return 1
+        echo "後期 $base"
+        return
+    fi
     case "$univ:$1" in
         Tokyo:Science) echo 理科 ;;
         Tokyo:Humanities) echo 文科 ;;

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import TodaiMath.Lib.Triangle
 
 /-!
 # 三次曲線の接線（2026年度入試 理科 第4問 (1)(2)・文科 第4問 (2)(3)）
@@ -295,62 +296,6 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
       rw [hp, hq, lineAngle_comm]
       exact h₁₂'
 
-/-! ### 三角形の面積
-
-3点 A, B, C の凸包は基準三角形 (0,0), (1,0), (0,1) の凸包の（平行移動を合成した）線形像なので，
-その面積は |det| 倍になる。具体的な値（1/2）は使わず，正であることだけを使う。 -/
-
-open MeasureTheory Pointwise
-
-/-- 基準三角形 (0,0), (1,0), (0,1)。 -/
-def refTriangle : Set (ℝ × ℝ) := convexHull ℝ {0, (1, 0), (0, 1)}
-
-/-- 基準三角形の面積。 -/
-noncomputable def refArea : ℝ := (volume refTriangle).toReal
-
-/-- 基準三角形の面積は正。内部の開集合 {x > 0, y > 0, x + y < 1} を含む。 -/
-theorem refArea_pos : 0 < refArea := by
-  let U : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ 0 < z.2 ∧ z.1 + z.2 < 1}
-  have hU : IsOpen U := by
-    simp only [U, Set.ofPred_and]
-    exact (isOpen_lt continuous_const continuous_fst).inter
-      ((isOpen_lt continuous_const continuous_snd).inter (isOpen_lt (by fun_prop) continuous_const))
-  have hsub : U ⊆ refTriangle := by
-    rintro ⟨x, y⟩ ⟨hx, hy, hxy⟩
-    rw [refTriangle, convexHull_insert (by simp), convexHull_pair, mem_convexJoin]
-    refine ⟨0, rfl, ((x + y)⁻¹ * x, (x + y)⁻¹ * y), ⟨(x + y)⁻¹ * x, (x + y)⁻¹ * y,
-      by positivity, by positivity, by field_simp, by simp⟩, ⟨1 - (x + y), x + y, by linarith,
-      by linarith, by ring, ?_⟩⟩
-    have : x + y ≠ 0 := by positivity
-    ext <;> simp <;> field_simp
-  have hpos := (hU.measure_pos volume ⟨(1 / 4, 1 / 4), by norm_num [U]⟩).trans_le
-    (measure_mono hsub)
-  have hfin : volume refTriangle < ⊤ := by
-    rw [refTriangle]
-    exact (Set.Finite.isCompact_convexHull (𝕜 := ℝ) (Set.toFinite _)).measure_lt_top
-  exact ENNReal.toReal_pos hpos.ne' hfin.ne
-
-/-- 基本ベクトルを u, v に移す線形写像。 -/
-noncomputable def lin (u v : ℝ × ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-  (LinearMap.fst ℝ ℝ ℝ).smulRight u + (LinearMap.snd ℝ ℝ ℝ).smulRight v
-
-/-- lin u v の行列式は u₁v₂ - u₂v₁。 -/
-theorem det_lin (u v : ℝ × ℝ) : LinearMap.det (lin u v) = u.1 * v.2 - u.2 * v.1 := by
-  rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
-  simp [LinearMap.toMatrix_apply, lin]
-  ring
-
-/-- 三角形 ABC の面積は |det(B - A, C - A)| × 基準三角形の面積。 -/
-theorem volume_triangle (A B C : ℝ × ℝ) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
-      |(B - A).1 * (C - A).2 - (B - A).2 * (C - A).1| * refArea := by
-  have h : convexHull ℝ {A, B, C} = A +ᵥ (lin (B - A) (C - A) '' refTriangle) := by
-    rw [refTriangle, LinearMap.image_convexHull, ← convexHull_vadd]
-    congr 1
-    simp [Set.image_insert_eq, lin, Set.vadd_set_insert]
-  rw [h, measure_vadd, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, det_lin,
-    ENNReal.toReal_ofReal (abs_nonneg _), refArea]
-
 /-! ### 接線の交点と面積 S -/
 
 /-- 接点の x 座標が s, t の2接線の交点（s² ≠ t² のとき）。 -/
@@ -382,19 +327,20 @@ theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
     · field_simp
       ring
 
-/-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = 基準面積 × (4/3) p² q² |(q - p)/(q + p)|。 -/
+/-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = (2/3) p² q² |(q - p)/(q + p)|（三角形の面積公式）。 -/
 theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
-    area k p q = refArea * (4 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)|) := by
+    area k p q = 2 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)| := by
   have h0p : (0 : ℝ) ^ 2 ≠ p ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hp
   have h0q : (0 : ℝ) ^ 2 ≠ q ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hq
   have hs : q + p ≠ 0 := fun h' ↦ hpq (by rw [show p = -q by linarith]; ring)
   have hs' : p + q ≠ 0 := by rwa [add_comm]
   rw [area, tangent_inter h0p, tangent_inter h0q, tangent_inter hpq, Set.union_singleton,
-    Set.singleton_union, volume_triangle, mul_comm]
-  congr 1
-  rw [← abs_of_pos (show (0 : ℝ) < 4 / 3 * p ^ 2 * q ^ 2 by positivity), ← abs_mul]
-  congr 1
-  simp only [interPt, slope_eq, Prod.fst_sub, Prod.snd_sub, zero_add]
+    Set.singleton_union, TodaiMath.area_triangle,
+    show 2 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)| =
+      |4 / 3 * p ^ 2 * q ^ 2 * ((q - p) / (q + p))| / 2 by
+        rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 / 3 * p ^ 2 * q ^ 2 by positivity)]; ring]
+  congr 2
+  simp only [interPt, slope_eq, zero_add]
   field_simp
   ring
 
@@ -459,7 +405,7 @@ theorem nine_iff {k : ℝ} (hk : √3 / 3 < k) :
 /-! ### 面積のとりうる値
 
 p² = a, q² = b（または逆）で a = (t₁ + k)/3 < b = (t₂ + k)/3。x = √a, y = √b，
-ρ = (y - x)/(y + x) とおくと S は Kρ か K/ρ（K = 基準面積 × 4ab/3）の2値をとる。 -/
+ρ = (y - x)/(y + x) とおくと S は Kρ か K/ρ（K = 2ab/3）の2値をとる。 -/
 
 /-- 傾き t₁ の接点の x 座標の2乗 a = (t₁ + k)/3。 -/
 noncomputable def sqA (k : ℝ) : ℝ := (t₁ k + k) / 3
@@ -470,8 +416,8 @@ noncomputable def sqB (k : ℝ) : ℝ := (t₂ k + k) / 3
 /-- ρ = (√b - √a)/(√b + √a)。 -/
 noncomputable def ratio (k : ℝ) : ℝ := (√(sqB k) - √(sqA k)) / (√(sqB k) + √(sqA k))
 
-/-- K = 基準面積 × 4ab/3。 -/
-noncomputable def coef (k : ℝ) : ℝ := refArea * (4 / 3 * sqA k * sqB k)
+/-- K = 2ab/3。 -/
+noncomputable def coef (k : ℝ) : ℝ := 2 / 3 * sqA k * sqB k
 
 /-- 0 < a < b，0 < √a < √b。 -/
 theorem sq_facts {k : ℝ} (hk : √3 / 3 < k) :
@@ -495,7 +441,8 @@ theorem ratio_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < ratio k ∧ ratio k < 1 :=
 theorem coef_pos {k : ℝ} (hk : √3 / 3 < k) : 0 < coef k := by
   obtain ⟨ha, hab, -, -⟩ := sq_facts hk
   have := ha.trans hab
-  exact mul_pos refArea_pos (by positivity)
+  unfold coef
+  positivity
 
 /-- 条件 (∗) のもとで S = Kρ または S = K/ρ。 -/
 theorem area_cases {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) :
@@ -513,8 +460,8 @@ theorem area_cases {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) :
   · rw [slope_eq_iff] at hp hq
     rw [hp, hq]
     rcases ratio_cases hx hxy (hp.trans hx2.symm) (hq.trans hy2.symm) with h | h
-    · left; rw [h]; simp only [sqA, sqB]; ring
-    · right; rw [h, hinv, ratio]; simp only [sqA, sqB]; ring
+    · left; rw [h]; simp only [sqA, sqB]
+    · right; rw [h, hinv, ratio]; simp only [sqA, sqB]
   · rw [slope_eq_iff] at hp hq
     have hsym : |(q - p) / (q + p)| = |(p - q) / (p + q)| := by
       rw [← neg_sub, neg_div, abs_neg, add_comm]
@@ -536,14 +483,12 @@ theorem mem_areaValues {k : ℝ} (hk : √3 / 3 < k) :
       (slope_eq_iff _ _ _).2 hy2⟩), ?_⟩
     rw [area_eq hx.ne' (hx.trans hxy).ne' (by nlinarith), hx2, hy2,
       abs_of_pos (div_pos (by linarith) (by linarith)), coef, ratio]
-    ring
   · refine ⟨-x, y, (cond_iff hk (-x) y).2 (Or.inl
       ⟨(slope_eq_iff _ _ _).2 (by rw [neg_sq, hx2]; rfl),
       (slope_eq_iff _ _ _).2 hy2⟩), ?_⟩
     rw [area_eq (neg_ne_zero.2 hx.ne') (hx.trans hxy).ne' (by rw [neg_sq]; nlinarith), neg_sq,
       hx2, hy2, show y - -x = y + x by ring, show y + -x = y - x by ring,
       abs_of_pos (div_pos (by linarith) (by linarith)), coef, ratio, inv_div]
-    ring
 
 /-- K/ρ = 4Kρ ⟺ ρ = 1/2 ⟺ √b = 3√a ⟺ b = 9a。 -/
 theorem four_iff {k : ℝ} (hk : √3 / 3 < k) :

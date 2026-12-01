@@ -14,6 +14,11 @@ public import NyushiMath.Kyoto.Y2026.Common.TetrahedronSphere.Solution
 
 namespace NyushiMath.Kyoto.Y2026.Science.Problem02
 
-open NyushiMath.Kyoto.Y2026.Common.TetrahedronSphere
+open NyushiMath.Kyoto.Y2026.Common.TetrahedronSphere Real
+
+/-- r の範囲は 0 < r < √2/2 または 1 < r。 -/
+theorem main (O A B C : Space) (h : IsRegularTetrahedron O A B C) (r : ℝ) (hr : 0 < r) :
+    Cond O A B C r ↔ r ∈ Set.Ioo 0 (√2 / 2) ∪ Set.Ioi 1 :=
+  Common.TetrahedronSphere.main O A B C h r hr
 
 end NyushiMath.Kyoto.Y2026.Science.Problem02

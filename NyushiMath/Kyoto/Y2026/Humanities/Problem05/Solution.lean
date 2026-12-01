@@ -16,4 +16,8 @@ namespace NyushiMath.Kyoto.Y2026.Humanities.Problem05
 
 open NyushiMath.Kyoto.Y2026.Common.MaxCardExpectation
 
+/-- X の期待値は 3(n + 1)/4 である。 -/
+theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 :=
+  Common.MaxCardExpectation.main n hn
+
 end NyushiMath.Kyoto.Y2026.Humanities.Problem05

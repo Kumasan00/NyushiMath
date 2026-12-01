@@ -8,7 +8,8 @@ public import TodaiMath.Lib.Integral
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
-- 三角形の面積公式 S = ½|x₁y₂ - x₂y₁|（AB→ = (x₁, y₁), AC→ = (x₂, y₂)）。
+- 三角形の面積公式 S = ½|x₁y₂ - x₂y₁|。原点 O と 2点 (x₁, y₁), (x₂, y₂) の形で示し，
+  一般の3点 A, B, C は平行移動で AB→ = (x₁, y₁), AC→ = (x₂, y₂) の場合に帰着する。
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
 -/
 
@@ -18,11 +19,10 @@ namespace TodaiMath
 
 open MeasureTheory Set Pointwise
 
-/-- 三角形の面積公式：3点 A, B, C を頂点とする三角形の面積は，
-AB→ = (x₁, y₁), AC→ = (x₂, y₂) として ½|x₁y₂ - x₂y₁|。 -/
-theorem area_triangle (A B C : ℝ × ℝ) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
-      |(B.1 - A.1) * (C.2 - A.2) - (C.1 - A.1) * (B.2 - A.2)| / 2 := by
+/-- 三角形の面積公式：原点 O と 2点 P(x₁, y₁), Q(x₂, y₂) を頂点とする三角形の面積は
+½|x₁y₂ - x₂y₁|。 -/
+theorem area_triangle_origin (P Q : ℝ × ℝ) :
+    (volume (convexHull ℝ {0, P, Q})).toReal = |P.1 * Q.2 - Q.1 * P.2| / 2 := by
   -- 基準三角形 (0, 0), (1, 0), (0, 1) の面積は 1/2：
   -- 0 ≤ x ≤ 1, 0 ≤ y ≤ 1 - x の部分として積分する。
   have hunit : (volume (convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (0, 1)})).toReal = 1 / 2 := by
@@ -53,19 +53,29 @@ theorem area_triangle (A B C : ℝ × ℝ) :
     rw [intervalIntegral.integral_sub intervalIntegrable_const
       intervalIntegral.intervalIntegrable_id, integral_id]
     norm_num
-  -- 基本ベクトルを AB→, AC→ に移す線形写像 L で，基準三角形を平行移動したものの像になる。
+  -- 基本ベクトルを OP→, OQ→ に移す線形写像 L で，基準三角形の像になる。
   set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-    (LinearMap.fst ℝ ℝ ℝ).smulRight (B - A) + (LinearMap.snd ℝ ℝ ℝ).smulRight (C - A) with hL
-  have hdet : LinearMap.det L = (B.1 - A.1) * (C.2 - A.2) - (C.1 - A.1) * (B.2 - A.2) := by
+    (LinearMap.fst ℝ ℝ ℝ).smulRight P + (LinearMap.snd ℝ ℝ ℝ).smulRight Q with hL
+  have hdet : LinearMap.det L = P.1 * Q.2 - Q.1 * P.2 := by
     rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
     simp [LinearMap.toMatrix_apply, hL]
-  have h : convexHull ℝ {A, B, C} =
-      A +ᵥ (L '' convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (0, 1)}) := by
-    rw [LinearMap.image_convexHull, ← convexHull_vadd]
-    congr 1
-    simp [Set.image_insert_eq, hL, Set.vadd_set_insert]
-  rw [h, measure_vadd, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, hdet,
+  have h : convexHull ℝ {0, P, Q} = L '' convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (0, 1)} := by
+    rw [LinearMap.image_convexHull]
+    simp [Set.image_insert_eq, hL]
+  rw [h, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, hdet,
     ENNReal.toReal_ofReal (abs_nonneg _), hunit]
   ring
+
+/-- 三角形の面積公式：3点 A, B, C を頂点とする三角形の面積は，
+AB→ = (x₁, y₁), AC→ = (x₂, y₂) として ½|x₁y₂ - x₂y₁|。 -/
+theorem area_triangle (A B C : ℝ × ℝ) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      |(B.1 - A.1) * (C.2 - A.2) - (C.1 - A.1) * (B.2 - A.2)| / 2 := by
+  -- A を原点に移す平行移動で，O と AB→, AC→ の終点を頂点とする三角形に帰着する。
+  have h : convexHull ℝ {A, B, C} = A +ᵥ convexHull ℝ {0, B - A, C - A} := by
+    rw [← convexHull_vadd]
+    simp [Set.vadd_set_insert]
+  rw [h, measure_vadd, area_triangle_origin]
+  simp
 
 end TodaiMath

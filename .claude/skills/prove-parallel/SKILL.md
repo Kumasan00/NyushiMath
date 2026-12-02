@@ -48,8 +48,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
    出力が `sorry` を含む行だけなら OK。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
 2. 残った `sorry`：`grep -n sorry <file>`。
 3. 規約を目視で確認する：補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。
-4. 問題なければ、大問ごとに commit する。
 
 ## 3. 仕上げ
 
-全エージェントの完了後に `lake build` を実行し、全体が通ることを確認する。ユーザーへの報告：大問ごとの完了 / 残った `sorry` / 詰まった箇所。
+全エージェントの完了後に `lake build` を実行し、全体が通ることを確認する。検証を通った大問をまとめて1つの commit にする（例：`Prove Kyoto 2026 science problems 1-5`）。ユーザーへの報告：大問ごとの完了 / 残った `sorry` / 詰まった箇所。

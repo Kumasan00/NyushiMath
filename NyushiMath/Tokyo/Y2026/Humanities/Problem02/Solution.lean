@@ -1,5 +1,6 @@
 module
 
+public import Mathlib
 public import NyushiMath.Tokyo.Y2026.Common.LatticeTriangles.Solution
 
 /-!

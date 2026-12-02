@@ -6,7 +6,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-find NyushiMath -name '*.lean' -type f \
-    | sort \
-    | sed 's/\.lean$//; s/\//./g; s/^/import /' \
-    > NyushiMath.lean
+{
+    printf 'module\n\n'
+    find NyushiMath -name '*.lean' -type f \
+        | sort \
+        | sed 's/\.lean$//; s/\//./g; s/^/public import /'
+} > NyushiMath.lean

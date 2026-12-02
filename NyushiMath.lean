@@ -1,50 +1,52 @@
-import NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint.Solution
-import NyushiMath.Kyoto.Y2025.Humanities.Problem01.Solution
-import NyushiMath.Kyoto.Y2025.Humanities.Problem02.Solution
-import NyushiMath.Kyoto.Y2025.Humanities.Problem03.Solution
-import NyushiMath.Kyoto.Y2025.Humanities.Problem04.Solution
-import NyushiMath.Kyoto.Y2025.Humanities.Problem05.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem01.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem02.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem03.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem04.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem05.Solution
-import NyushiMath.Kyoto.Y2025.Science.Problem06.Solution
-import NyushiMath.Kyoto.Y2026.Common.MaxCardExpectation.Solution
-import NyushiMath.Kyoto.Y2026.Common.TetrahedronSphere.Solution
-import NyushiMath.Kyoto.Y2026.Humanities.Problem01.Solution
-import NyushiMath.Kyoto.Y2026.Humanities.Problem02.Solution
-import NyushiMath.Kyoto.Y2026.Humanities.Problem03.Solution
-import NyushiMath.Kyoto.Y2026.Humanities.Problem04.Solution
-import NyushiMath.Kyoto.Y2026.Humanities.Problem05.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem01.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem02.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem03.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem04.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem05.Solution
-import NyushiMath.Kyoto.Y2026.Science.Problem06.Solution
-import NyushiMath.Lib.ArcLength
-import NyushiMath.Lib.Integral
-import NyushiMath.Lib.Triangle
-import NyushiMath.Tokyo.Y2025.Humanities.Problem01.Solution
-import NyushiMath.Tokyo.Y2025.Humanities.Problem02.Solution
-import NyushiMath.Tokyo.Y2025.Humanities.Problem03.Solution
-import NyushiMath.Tokyo.Y2025.Humanities.Problem04.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem01.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem02.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem03.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem04.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem05.Solution
-import NyushiMath.Tokyo.Y2025.Science.Problem06.Solution
-import NyushiMath.Tokyo.Y2026.Common.CubicTangents.Solution
-import NyushiMath.Tokyo.Y2026.Common.LatticeTriangles.Solution
-import NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution
-import NyushiMath.Tokyo.Y2026.Humanities.Problem02.Solution
-import NyushiMath.Tokyo.Y2026.Humanities.Problem03.Solution
-import NyushiMath.Tokyo.Y2026.Humanities.Problem04.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem01.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem02.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem03.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem04.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem05.Solution
-import NyushiMath.Tokyo.Y2026.Science.Problem06.Solution
+module
+
+public import NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint.Solution
+public import NyushiMath.Kyoto.Y2025.Humanities.Problem01.Solution
+public import NyushiMath.Kyoto.Y2025.Humanities.Problem02.Solution
+public import NyushiMath.Kyoto.Y2025.Humanities.Problem03.Solution
+public import NyushiMath.Kyoto.Y2025.Humanities.Problem04.Solution
+public import NyushiMath.Kyoto.Y2025.Humanities.Problem05.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem01.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem02.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem03.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem04.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem05.Solution
+public import NyushiMath.Kyoto.Y2025.Science.Problem06.Solution
+public import NyushiMath.Kyoto.Y2026.Common.MaxCardExpectation.Solution
+public import NyushiMath.Kyoto.Y2026.Common.TetrahedronSphere.Solution
+public import NyushiMath.Kyoto.Y2026.Humanities.Problem01.Solution
+public import NyushiMath.Kyoto.Y2026.Humanities.Problem02.Solution
+public import NyushiMath.Kyoto.Y2026.Humanities.Problem03.Solution
+public import NyushiMath.Kyoto.Y2026.Humanities.Problem04.Solution
+public import NyushiMath.Kyoto.Y2026.Humanities.Problem05.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem01.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem02.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem03.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem04.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem05.Solution
+public import NyushiMath.Kyoto.Y2026.Science.Problem06.Solution
+public import NyushiMath.Lib.ArcLength
+public import NyushiMath.Lib.Integral
+public import NyushiMath.Lib.Triangle
+public import NyushiMath.Tokyo.Y2025.Humanities.Problem01.Solution
+public import NyushiMath.Tokyo.Y2025.Humanities.Problem02.Solution
+public import NyushiMath.Tokyo.Y2025.Humanities.Problem03.Solution
+public import NyushiMath.Tokyo.Y2025.Humanities.Problem04.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem01.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem02.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem03.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem04.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem05.Solution
+public import NyushiMath.Tokyo.Y2025.Science.Problem06.Solution
+public import NyushiMath.Tokyo.Y2026.Common.CubicTangents.Solution
+public import NyushiMath.Tokyo.Y2026.Common.LatticeTriangles.Solution
+public import NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution
+public import NyushiMath.Tokyo.Y2026.Humanities.Problem02.Solution
+public import NyushiMath.Tokyo.Y2026.Humanities.Problem03.Solution
+public import NyushiMath.Tokyo.Y2026.Humanities.Problem04.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem01.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem02.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem03.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem04.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem05.Solution
+public import NyushiMath.Tokyo.Y2026.Science.Problem06.Solution

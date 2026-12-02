@@ -1,5 +1,6 @@
 module
 
+public import Mathlib
 public import NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint.Solution
 
 /-!

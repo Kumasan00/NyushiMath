@@ -243,7 +243,7 @@ theorem integral_right : ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) = 27 / 8
 /-- (2) (1) の直線 l₂ について，C₁ と l₂ の共有点を P，その x 座標を α，l₁ と l₂ の共有点を Q，
 C₁ と l₁ の共有点を R とすると，図形の面積は 9/2 である。 -/
 theorem part2 (l₂ : Set (ℝ × ℝ)) (hl₂ : IsL₂ l₂) (P : ℝ × ℝ) (α : ℝ) (Q R : ℝ × ℝ)
-    (hP : P ∈ C₁ ∩ l₂) (hα : P.1 = α) (hQ : Q ∈ l₁ ∩ l₂) (hR : R ∈ C₁ ∩ l₁) :
+    (hP : P ∈ C₁ ∩ l₂) (hα : P.1 = α) (hQ : Q ∈ l₁ ∩ l₂) (_hR : R ∈ C₁ ∩ l₁) :
     area α P Q = 9 / 2 := by
   rw [isL₂_iff] at hl₂
   subst hl₂

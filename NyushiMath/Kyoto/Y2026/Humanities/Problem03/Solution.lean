@@ -27,16 +27,12 @@ theorem mod_three_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : p % 3 = 1 ∨
 表すことができる。 -/
 theorem part1 (p : ℕ) (hp : p.Prime) (h3 : 3 < p) (N : ℕ) (hN : 2 * p ≤ N) :
     Representable p N := by
-  -- N, N - p, N - 2p のいずれかが 3 の倍数
-  rcases mod_three_of_prime hp h3 with hp3 | hp3
-  · rcases (by omega : N % 3 = 0 ∨ (N - p) % 3 = 0 ∨ (N - 2 * p) % 3 = 0) with h | h | h
-    · exact ⟨N / 3, 0, by omega⟩
-    · exact ⟨(N - p) / 3, 1, by omega⟩
-    · exact ⟨(N - 2 * p) / 3, 2, by omega⟩
-  · rcases (by omega : N % 3 = 0 ∨ (N - p) % 3 = 0 ∨ (N - 2 * p) % 3 = 0) with h | h | h
-    · exact ⟨N / 3, 0, by omega⟩
-    · exact ⟨(N - p) / 3, 1, by omega⟩
-    · exact ⟨(N - 2 * p) / 3, 2, by omega⟩
+  -- p は 3 の倍数でないので，N, N - p, N - 2p のいずれかが 3 の倍数
+  have hp3 := mod_three_of_prime hp h3
+  rcases (by omega : N % 3 = 0 ∨ (N - p) % 3 = 0 ∨ (N - 2 * p) % 3 = 0) with h | h | h
+  · exact ⟨N / 3, 0, by omega⟩
+  · exact ⟨(N - p) / 3, 1, by omega⟩
+  · exact ⟨(N - 2 * p) / 3, 2, by omega⟩
 
 /-- (1) より，表すことができない N は 2p - 1 以下。 -/
 theorem lt_of_not_representable {p : ℕ} (hp : p.Prime) (h3 : 3 < p) {N : ℕ}

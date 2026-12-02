@@ -129,26 +129,18 @@ theorem exists_linearMap_det {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
   let g := (e : (Fin 3 → ℝ) →ₗ[ℝ] Space) ∘ₗ Matrix.toLin' Mat ∘ₗ (e.symm : Space →ₗ[ℝ] _)
   have hg : ∀ i, g (b i) = ∑ j, Mat j i • b j := fun i ↦ by
     simp [g, e, Finsupp.single_eq_pi_single, Module.Basis.equivFun_symm_apply]
+  -- Mat の各列は OX → PX = OX - OP（X = A, B, C）を OA, OB, OC で表した係数
+  have hcol : ∀ i, g (b i) = b i - (P -ᵥ O) := fun i ↦ by
+    rw [hg, Fin.sum_univ_three, hb₀, hb₁, hb₂, hP]
+    fin_cases i <;> norm_num [Mat, hb₀, hb₁, hb₂] <;> module
   have hPA : ∀ X : Space, X -ᵥ P = (X -ᵥ O) - (P -ᵥ O) := fun X ↦
     (vsub_sub_vsub_cancel_right X P O).symm
   refine ⟨g, ?_, ?_, ?_, ?_⟩
   · rw [LinearMap.det_conj, LinearMap.det_toLin', Matrix.det_fin_three]
     norm_num [Mat]
-  · have := hg 0
-    simp only [Fin.sum_univ_three, hb₀, hb₁, hb₂] at this
-    rw [this, hPA, hP]
-    norm_num [Mat]
-    module
-  · have := hg 1
-    simp only [Fin.sum_univ_three, hb₀, hb₁, hb₂] at this
-    rw [this, hPA, hP]
-    norm_num [Mat]
-    module
-  · have := hg 2
-    simp only [Fin.sum_univ_three, hb₀, hb₁, hb₂] at this
-    rw [this, hPA, hP]
-    norm_num [Mat]
-    module
+  · rw [hPA, ← hb₀, hcol]
+  · rw [hPA, ← hb₁, hcol]
+  · rw [hPA, ← hb₂, hcol]
 
 /-- OP = (1/4)OA + (1/2)OB + (3/4)OC のとき，四面体 PABC は四面体 OABC の行列式の絶対値が
 1/2 のアフィン写像による像なので，体積は 1/2 倍。 -/

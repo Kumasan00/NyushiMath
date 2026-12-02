@@ -245,17 +245,30 @@ theorem inner_eq_of_orthonormal {u v : Plane} (hu : ‖u‖ = 1) (hv : ‖v‖ =
 
 /-- |p + q| + |p - q| = 2 max(|p|, |q|)。 -/
 theorem abs_add_abs_sub (p q : ℝ) : |p + q| + |p - q| = 2 * max |p| |q| := by
-  rcases le_total |p| |q| with h | h
-  · rw [max_eq_right h]
-    rcases abs_cases (p + q) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
-      rcases abs_cases (p - q) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-      rcases abs_cases p with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rcases abs_cases q with ⟨h4, _⟩ | ⟨h4, _⟩ <;>
-      linarith
-  · rw [max_eq_left h]
-    rcases abs_cases (p + q) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
-      rcases abs_cases (p - q) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-      rcases abs_cases p with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rcases abs_cases q with ⟨h4, _⟩ | ⟨h4, _⟩ <;>
-      linarith
+  rcases abs_cases (p + q) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
+    rcases abs_cases (p - q) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
+    rcases abs_cases p with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rcases abs_cases q with ⟨h4, _⟩ | ⟨h4, _⟩ <;>
+    rcases max_cases |p| |q| with ⟨h5, _⟩ | ⟨h5, _⟩ <;> linarith
+
+/-- C ≥ √3 S（0 ≤ θ ≤ π/6）のとき，(2 + √3) r ≤ (2 + √3) C + S（等号は θ = 0, π/6）。 -/
+theorem key_ineq_of_le {C S r : ℝ} (hC : 0 ≤ C) (hS : 0 ≤ S) (hr : 0 ≤ r)
+    (h : C ^ 2 + S ^ 2 = r ^ 2) (h1 : √3 * S ≤ C) : (2 + √3) * r ≤ (2 + √3) * C + S := by
+  have ht : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have ht0 : 1 < √3 := by
+    rw [show (1:ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hC3 : 3 * S ^ 2 ≤ C ^ 2 := by
+    have := pow_le_pow_left₀ (by positivity) h1 2
+    rw [mul_pow, ht] at this; exact this
+  have hr2 : 2 * S ≤ r := by nlinarith
+  have hrC : (2 + √3) * S ≤ r + C := by nlinarith
+  suffices (2 + √3) * (r - C) ≤ S by linarith
+  by_contra hlt
+  push Not at hlt
+  have hpos : 0 < r + C := by
+    rcases eq_or_lt_of_le (add_nonneg hr hC) with h0 | h0
+    · nlinarith
+    · exact h0
+  nlinarith [mul_lt_mul_of_pos_right hlt hpos, mul_le_mul_of_nonneg_left hrC hS]
 
 /-- 正方形の辺と三角形の辺のなす角を θ（0 ≤ θ ≤ π/2）とし，C = r cos θ，S = r sin θ とおくと，
 三角形の1辺の長さは C + S + max(C, √3 S) + max(√3 C, S) に比例する。その最小値は
@@ -263,42 +276,22 @@ theorem abs_add_abs_sub (p q : ℝ) : |p + q| + |p - q| = 2 * max |p| |q| := by
 theorem key_ineq {C S r : ℝ} (hC : 0 ≤ C) (hS : 0 ≤ S) (hr : 0 ≤ r) (h : C ^ 2 + S ^ 2 = r ^ 2) :
     (2 + √3) * r ≤ C + S + max C (√3 * S) + max (√3 * C) S := by
   have ht : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have ht0 : 1 < √3 := by
-    rw [show (1:ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   rcases le_total (√3 * S) C with h1 | h1
   · -- C ≥ √3 S のとき
+    have := key_ineq_of_le hC hS hr h h1
     have := le_max_left C (√3 * S)
     have := le_max_left (√3 * C) S
-    have hC3 : 3 * S ^ 2 ≤ C ^ 2 := by
-      have := pow_le_pow_left₀ (by positivity) h1 2
-      rw [mul_pow, ht] at this; exact this
-    have hr2 : 2 * S ≤ r := by nlinarith
-    have hrC : (2 + √3) * S ≤ r + C := by nlinarith
-    suffices (2 + √3) * (r - C) ≤ S by nlinarith
-    by_contra hlt
-    push Not at hlt
-    have hpos : 0 < r + C := by
-      rcases eq_or_lt_of_le (add_nonneg hr hC) with h0 | h0
-      · nlinarith
-      · exact h0
-    nlinarith [mul_lt_mul_of_pos_right hlt hpos, mul_le_mul_of_nonneg_left hrC hS]
+    linarith
   · rcases le_total (√3 * C) S with h2 | h2
-    · have := le_max_right C (√3 * S)
+    · -- S ≥ √3 C のとき：C と S を入れ替えた場合
+      have := key_ineq_of_le hS hC hr (by linarith) h2
+      have := le_max_right C (√3 * S)
       have := le_max_right (√3 * C) S
-      have hC3 : 3 * C ^ 2 ≤ S ^ 2 := by
-        have := pow_le_pow_left₀ (by positivity) h2 2
-        rw [mul_pow, ht] at this; exact this
-      have hr2 : 2 * C ≤ r := by nlinarith
-      have hrC : (2 + √3) * C ≤ r + S := by nlinarith
-      suffices (2 + √3) * (r - S) ≤ C by nlinarith
-      by_contra hlt
-      push Not at hlt
-      have hpos : 0 < r + S := by
-        rcases eq_or_lt_of_le (add_nonneg hr hS) with h0 | h0
-        · nlinarith
-        · exact h0
-      nlinarith [mul_lt_mul_of_pos_right hlt hpos, mul_le_mul_of_nonneg_left hrC hC]
-    · have := le_max_right C (√3 * S)
+      linarith
+    · -- √3 S ≥ C，√3 C ≥ S のとき
+      have ht0 : 1 < √3 := by
+        rw [show (1:ℝ) = √1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+      have := le_max_right C (√3 * S)
       have := le_max_left (√3 * C) S
       have hcs : √3 * r ^ 2 ≤ 4 * C * S := by
         have e : (√3 * S - C) * (√3 * C - S) = 4 * C * S - √3 * (C ^ 2 + S ^ 2) := by

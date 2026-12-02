@@ -140,11 +140,14 @@ theorem part2_1 :
     have : ∀ x : ℝ, 1 + x ^ 2 ≠ 0 := fun x ↦ by positivity
     fun_prop (disch := assumption)
 
+/-- 0 ≤ x ≤ π/2 のとき，0 ≤ x/2 ≤ π/4 なので cos(x/2) > 0。 -/
+theorem cos_half_pos {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) : 0 < cos (x / 2) :=
+  cos_pos_of_mem_Ioo ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩
+
 /-- 0 ≤ x ≤ π/2 のとき，√((1 - cos x)/(1 + cos x)) = sin(x/2)/cos(x/2)。 -/
 theorem sqrt_eq_tan_half {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
     √((1 - cos x) / (1 + cos x)) = sin (x / 2) / cos (x / 2) := by
-  have hc : 0 < cos (x / 2) :=
-    cos_pos_of_mem_Ioo ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩
+  have hc := cos_half_pos hx
   have hs : 0 ≤ sin (x / 2) :=
     sin_nonneg_of_nonneg_of_le_pi (by linarith [hx.1]) (by linarith [hx.2, pi_pos])
   have hx2 : x = 2 * (x / 2) := by ring
@@ -157,8 +160,7 @@ theorem sqrt_eq_tan_half {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
 /-- 0 ≤ x ≤ π/2 で，-2 log(cos(x/2)) の導関数は sin(x/2)/cos(x/2)。 -/
 theorem hasDerivAt_primitive2 {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
     HasDerivAt (fun x ↦ -2 * Real.log (cos (x / 2))) (sin (x / 2) / cos (x / 2)) x := by
-  have hc : 0 < cos (x / 2) :=
-    cos_pos_of_mem_Ioo ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩
+  have hc := cos_half_pos hx
   have h1 : HasDerivAt (fun x : ℝ ↦ x / 2) (1 / 2) x := by
     simpa using (hasDerivAt_id x).div_const 2
   have h2 := h1.cos.log hc.ne'
@@ -181,8 +183,7 @@ theorem part2_2 :
   · apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le hle]
     intro x hx
-    have hc : 0 < cos (x / 2) :=
-      cos_pos_of_mem_Ioo ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩
+    have hc := cos_half_pos hx
     exact ((continuous_sin.comp (continuous_id.div_const 2)).continuousAt.div
       (continuous_cos.comp (continuous_id.div_const 2)).continuousAt hc.ne').continuousWithinAt
 

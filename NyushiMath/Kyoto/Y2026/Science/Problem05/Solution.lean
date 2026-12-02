@@ -231,13 +231,8 @@ theorem solid_pi_sub (a : ℝ) : solid (π - a) = solid a := by
   have h₂ : sin (q.1 - (π - a)) = -sin (q.1 + a) := by
     rw [show q.1 - (π - a) = (q.1 + a) - π by ring, sin_sub_pi]
   rw [h₁, h₂]
-  constructor
-  · rintro ⟨t, ht, hs⟩
-    refine ⟨-t, ?_, by rw [hs, neg_sq]⟩
-    rw [mem_uIcc] at ht ⊢
-    rcases ht with ⟨h, h'⟩ | ⟨h, h'⟩
-    · left; constructor <;> linarith
-    · right; constructor <;> linarith
+  -- t ↦ -t で2つの区間は移り合う（両向きとも同じ議論）
+  constructor <;>
   · rintro ⟨t, ht, hs⟩
     refine ⟨-t, ?_, by rw [hs, neg_sq]⟩
     rw [mem_uIcc] at ht ⊢

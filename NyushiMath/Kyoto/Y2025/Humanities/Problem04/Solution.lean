@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import NyushiMath.Lib.Integral
 
 /-!
 # 京都大学 2025年度入試 文系 第4問
@@ -43,15 +44,213 @@ def region (α : ℝ) (P Q : ℝ × ℝ) : Set (ℝ × ℝ) :=
 /-- 図形の面積。 -/
 noncomputable def area (α : ℝ) (P Q : ℝ × ℝ) : ℝ := (volume (region α P Q)).toReal
 
+/-- C₂ の x = t における接線は y = (2t - 5)x - t² + 7/4。 -/
+theorem tangent_f₂ (t : ℝ) :
+    tangent f₂ t = {X | X.2 = (2 * t - 5) * X.1 + (-t ^ 2 + 7 / 4)} := by
+  have hd : deriv f₂ t = 2 * t - 5 := by
+    have h : HasDerivAt f₂ (2 * t - 5) t := by
+      have := ((hasDerivAt_pow 2 t).fun_sub ((hasDerivAt_id' t).const_mul 5)).add_const (7 / 4 : ℝ)
+      unfold f₂
+      convert this using 1
+      ring
+    exact h.deriv
+  ext X
+  simp only [tangent, Set.mem_ofPred_eq, hd, f₂]
+  constructor <;> intro h <;> linear_combination h
+
+/-- x > 0 のとき，C₁ の x = b における接線は y = (2b - 2)x - b²。 -/
+theorem tangent_f₁_of_pos {b : ℝ} (hb : 0 < b) :
+    tangent f₁ b = {X | X.2 = (2 * b - 2) * X.1 + -b ^ 2} := by
+  have hd : deriv f₁ b = 2 * b - 2 := by
+    have he : f₁ =ᶠ[nhds b] fun x ↦ x ^ 2 - 2 * x :=
+      (lt_mem_nhds hb).mono fun x hx ↦ by simp [f₁, abs_of_pos hx]
+    rw [he.deriv_eq]
+    have := (hasDerivAt_pow 2 b).fun_sub ((hasDerivAt_id' b).const_mul 2)
+    rw [this.deriv]
+    ring
+  ext X
+  simp only [tangent, Set.mem_ofPred_eq, hd, f₁, abs_of_pos hb]
+  constructor <;> intro h <;> linear_combination h
+
+/-- x < 0 のとき，C₁ の x = a における接線は y = (2a + 2)x - a²。 -/
+theorem tangent_f₁_of_neg {a : ℝ} (ha : a < 0) :
+    tangent f₁ a = {X | X.2 = (2 * a + 2) * X.1 + -a ^ 2} := by
+  have hd : deriv f₁ a = 2 * a + 2 := by
+    have he : f₁ =ᶠ[nhds a] fun x ↦ x ^ 2 + 2 * x :=
+      (gt_mem_nhds ha).mono fun x hx ↦ by simp [f₁, abs_of_neg hx]
+    rw [he.deriv_eq]
+    have := (hasDerivAt_pow 2 a).fun_add ((hasDerivAt_id' a).const_mul 2)
+    rw [this.deriv]
+    ring
+  ext X
+  simp only [tangent, Set.mem_ofPred_eq, hd, f₁, abs_of_neg ha]
+  constructor <;> intro h <;> linear_combination h
+
+/-- 2直線 y = mx + k，y = m'x + k' が一致するならば，傾きと切片がそれぞれ等しい。 -/
+theorem line_eq {m k m' k' : ℝ}
+    (h : {X : ℝ × ℝ | X.2 = m * X.1 + k} = {X | X.2 = m' * X.1 + k'}) : m = m' ∧ k = k' := by
+  have h₀ : ((0 : ℝ), k) ∈ {X : ℝ × ℝ | X.2 = m * X.1 + k} := by simp
+  have h₁ : ((1 : ℝ), m + k) ∈ {X : ℝ × ℝ | X.2 = m * X.1 + k} := by simp
+  rw [h] at h₀ h₁
+  simp only [Set.mem_ofPred_eq] at h₀ h₁
+  constructor <;> linarith
+
+/-- C₁ の x > 0 の部分の接線は C₂ に接しない（一致すると接点が b = -1/6 となり不適）。 -/
+theorem not_tangent_of_pos {b t : ℝ} (hb : 0 < b) : tangent f₁ b ≠ tangent f₂ t := by
+  intro h
+  rw [tangent_f₁_of_pos hb, tangent_f₂] at h
+  obtain ⟨h₁, h₂⟩ := line_eq h
+  have ht : t = 4 / 3 := by
+    have : b = t - 3 / 2 := by linarith
+    subst this
+    nlinarith
+  linarith
+
+/-- C₁ の x < 0 の部分の接線が C₂ の x = t における接線と一致するならば，a = -3/2，t = 2。 -/
+theorem eq_of_tangent_of_neg {a t : ℝ} (ha : a < 0) (h : tangent f₁ a = tangent f₂ t) :
+    a = -3 / 2 ∧ t = 2 := by
+  rw [tangent_f₁_of_neg ha, tangent_f₂] at h
+  obtain ⟨h₁, h₂⟩ := line_eq h
+  have ht : t = 2 := by
+    have : a = t - 7 / 2 := by linarith
+    subst this
+    nlinarith
+  constructor <;> linarith
+
+/-- 直線 l₂ の条件を満たすのは直線 y = -x - 9/4 だけである。 -/
+theorem isL₂_iff (l : Set (ℝ × ℝ)) : IsL₂ l ↔ l = {X | X.2 = -X.1 - 9 / 4} := by
+  have hl : {X : ℝ × ℝ | X.2 = -X.1 - 9 / 4} =
+      {X | X.2 = (2 * (-3 / 2) + 2) * X.1 + -(-3 / 2) ^ 2} := by
+    ext X
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linear_combination h
+  constructor
+  · rintro ⟨⟨a, ha0, rfl⟩, t, ht⟩
+    have ha : a ≠ 0 := by
+      rintro rfl
+      exact ha0 (by simp [f₁])
+    rcases ha.lt_or_gt with ha | ha
+    · obtain ⟨rfl, -⟩ := eq_of_tangent_of_neg ha ht
+      rw [hl, tangent_f₁_of_neg (by norm_num)]
+    · exact absurd ht (not_tangent_of_pos ha)
+  · rintro rfl
+    refine ⟨⟨-3 / 2, by simp, ?_⟩, 2, ?_⟩
+    · rw [hl, tangent_f₁_of_neg (by norm_num)]
+    · rw [tangent_f₂]
+      ext X
+      simp only [Set.mem_ofPred_eq]
+      constructor <;> intro h <;> linear_combination h
+
 /-- (1) 点 (0, 0) と異なる点で C₁ と接し，さらに C₂ とも接する直線 l₂ はただ一つ存在する。 -/
-theorem part1 : ∃! l : Set (ℝ × ℝ), IsL₂ l := by
-  sorry
+theorem part1 : ∃! l : Set (ℝ × ℝ), IsL₂ l :=
+  ⟨_, (isL₂_iff _).2 rfl, fun l hl ↦ (isL₂_iff l).1 hl⟩
+
+/-- C₁ と l₂ の共有点 P は (-3/2, -3/4)。 -/
+theorem P_eq {P : ℝ × ℝ} (hP : P ∈ C₁ ∩ {X | X.2 = -X.1 - 9 / 4}) : P = (-3 / 2, -3 / 4) := by
+  obtain ⟨h₁, h₂⟩ := hP
+  simp only [C₁, f₁, Set.mem_ofPred_eq] at h₁ h₂
+  have hx : P.1 = -3 / 2 := by
+    rcases le_or_gt 0 P.1 with h | h
+    · rw [abs_of_nonneg h] at h₁
+      nlinarith [sq_nonneg (P.1 - 1 / 2)]
+    · rw [abs_of_neg h] at h₁
+      have : (P.1 + 3 / 2) ^ 2 = 0 := by linear_combination h₁.symm.trans h₂
+      linarith [pow_eq_zero_iff two_ne_zero |>.1 this]
+  ext
+  · exact hx
+  · rw [h₂, hx]; norm_num
+
+/-- l₁ と l₂ の共有点 Q は (3/2, -15/4)。 -/
+theorem Q_eq {Q : ℝ × ℝ} (hQ : Q ∈ l₁ ∩ {X | X.2 = -X.1 - 9 / 4}) : Q = (3 / 2, -15 / 4) := by
+  obtain ⟨h₁, h₂⟩ := hQ
+  simp only [l₁, Set.mem_ofPred_eq] at h₁ h₂
+  ext
+  · exact h₁
+  · rw [h₂, h₁]; norm_num
+
+/-- 線分 PQ 上の点 Y は，x 座標が -3/2 ≤ x ≤ 3/2 の範囲の直線 y = -x - 9/4 上の点にほかならない。 -/
+theorem mem_segment_iff (Y : ℝ × ℝ) :
+    Y ∈ segment ℝ ((-3 / 2 : ℝ), (-3 / 4 : ℝ)) ((3 / 2 : ℝ), (-15 / 4 : ℝ)) ↔
+      Y.1 ∈ Set.Icc (-3 / 2) (3 / 2) ∧ Y.2 = -Y.1 - 9 / 4 := by
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, Set.mem_Icc]
+    refine ⟨⟨by linarith, by linarith⟩, by linear_combination (-9 / 4 : ℝ) * hst⟩
+  · rintro ⟨⟨h₁, h₂⟩, h₃⟩
+    refine ⟨(3 / 2 - Y.1) / 3, (Y.1 + 3 / 2) / 3, by linarith, by linarith, by ring, ?_⟩
+    ext
+    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; ring
+    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; rw [h₃]; ring
+
+/-- -3/2 ≤ x ≤ 3/2 では C₁ は l₂ より上（l₂ 上を含む）にある。 -/
+theorem l₂_le_f₁ (x : ℝ) : -x - 9 / 4 ≤ f₁ x := by
+  unfold f₁
+  rcases le_or_gt 0 x with h | h
+  · rw [abs_of_nonneg h]; nlinarith [sq_nonneg (x - 1 / 2)]
+  · rw [abs_of_neg h]; nlinarith [sq_nonneg (x + 3 / 2)]
+
+/-- 図形は -3/2 ≤ x ≤ 3/2 で -x - 9/4 ≤ y ≤ f₁(x) の部分。 -/
+theorem region_eq :
+    region (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) =
+      {X | X.1 ∈ Set.Icc (-3 / 2) (3 / 2) ∧ X.2 ∈ Set.Icc (-X.1 - 9 / 4) (f₁ X.1)} := by
+  ext X
+  simp only [region, Set.mem_ofPred_eq, Set.mem_Icc]
+  constructor
+  · rintro ⟨h₁, h₂, ⟨Y, hY, hY₁, hY₂⟩, h₃⟩
+    obtain ⟨-, hY₃⟩ := (mem_segment_iff Y).1 hY
+    exact ⟨⟨h₁, h₂⟩, by rw [← hY₁, ← hY₃]; exact hY₂, h₃⟩
+  · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
+    exact ⟨h₁, h₂, ⟨(X.1, -X.1 - 9 / 4), (mem_segment_iff _).2 ⟨⟨h₁, h₂⟩, rfl⟩, rfl, h₃⟩, h₄⟩
+
+/-- 面積は ∫_{-3/2}^0 (x + 3/2)² dx + ∫_0^{3/2} (x² - x + 9/4) dx。 -/
+theorem area_eq_integral :
+    area (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) =
+      (∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2) + ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) := by
+  have hc : Continuous f₁ := by unfold f₁; fun_prop
+  have hg : Continuous fun x : ℝ ↦ -x - 9 / 4 := by fun_prop
+  rw [area, region_eq, NyushiMath.area_between hg.measurable hc.measurable (by norm_num)
+    hg.integrableOn_Icc hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
+  have hi : Continuous fun x ↦ f₁ x - (-x - 9 / 4) := by fun_prop
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)
+    (hi.intervalIntegrable _ _) (hi.intervalIntegrable _ _)]
+  congr 1
+  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [Set.uIcc_of_le (by norm_num)] at hx
+    simp only [f₁, abs_of_nonpos hx.2]
+    ring
+  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [Set.uIcc_of_le (by norm_num)] at hx
+    simp only [f₁, abs_of_nonneg hx.1]
+    ring
+
+/-- ∫_{-3/2}^0 (x + 3/2)² dx = 9/8。 -/
+theorem integral_left : ∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2 = 9 / 8 := by
+  rw [intervalIntegral.integral_comp_add_right (fun x ↦ x ^ 2), integral_pow]
+  norm_num
+
+/-- ∫_0^{3/2} (x² - x + 9/4) dx = 27/8。 -/
+theorem integral_right : ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) = 27 / 8 := by
+  have hd (x : ℝ) :
+      HasDerivAt (fun x ↦ x ^ 3 / 3 - x ^ 2 / 2 + 9 / 4 * x) (x ^ 2 - x + 9 / 4) x := by
+    have := (((hasDerivAt_pow 3 x).div_const 3).fun_sub ((hasDerivAt_pow 2 x).div_const 2)).fun_add
+      ((hasDerivAt_id' x).const_mul (9 / 4 : ℝ))
+    convert this using 1
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  norm_num
 
 /-- (2) (1) の直線 l₂ について，C₁ と l₂ の共有点を P，その x 座標を α，l₁ と l₂ の共有点を Q，
 C₁ と l₁ の共有点を R とすると，図形の面積は 9/2 である。 -/
 theorem part2 (l₂ : Set (ℝ × ℝ)) (hl₂ : IsL₂ l₂) (P : ℝ × ℝ) (α : ℝ) (Q R : ℝ × ℝ)
     (hP : P ∈ C₁ ∩ l₂) (hα : P.1 = α) (hQ : Q ∈ l₁ ∩ l₂) (hR : R ∈ C₁ ∩ l₁) :
     area α P Q = 9 / 2 := by
-  sorry
+  rw [isL₂_iff] at hl₂
+  subst hl₂
+  obtain rfl := P_eq hP
+  obtain rfl := Q_eq hQ
+  subst hα
+  rw [area_eq_integral, integral_left, integral_right]
+  norm_num
 
 end NyushiMath.Kyoto.Y2025.Humanities.Problem04

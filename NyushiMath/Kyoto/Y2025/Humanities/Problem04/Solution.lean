@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Integral
 
 /-!
 # 京都大学 2025年度入試 文系 第4問

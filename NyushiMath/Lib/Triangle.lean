@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Integral
 
 /-!
 # 三角形の面積

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Triangle
 
 /-!
 # 三次曲線の接線（東京大学 2026年度入試 理科 第4問 (1)(2)・文科 第4問 (2)(3)）

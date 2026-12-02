@@ -1,8 +1,8 @@
 module
 
 public import Mathlib
-public import NyushiMath.Lib.ArcLength
-public import NyushiMath.Lib.Integral
+import NyushiMath.Lib.ArcLength
+import NyushiMath.Lib.Integral
 
 /-!
 # 東京大学 2025年度入試 理科 第1問

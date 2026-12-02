@@ -31,7 +31,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - 置くのは定理だけ。`def` は置かない（主張の照合で Lib まで読ませないため）。主張の `def` は Mathlib の言葉だけで書く。
 - 2問以上で使うもの、または受験で公式として定着しているものに限る。Mathlib にそのままあるものは置かない。
 - 主張は受験での形（`∫ x in a..b`、`Set.Icc` など）で書き、docstring に公式名を書く。
-- namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `public import NyushiMath.Lib.…` を足し（Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
+- namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
 
 ## 対象
 

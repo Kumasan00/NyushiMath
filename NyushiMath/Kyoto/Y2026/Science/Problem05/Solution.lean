@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Volume
 
 /-!
 # 京都大学 2026年度入試 理系 第5問
@@ -35,28 +36,6 @@ theorem sin_sub_le_sin_add {a x : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a ≤ π)
   have := mul_nonneg (sin_nonneg_of_nonneg_of_le_pi ha₀ ha₁) (cos_nonneg_of_mem_Icc hx)
   linarith
 
-/-- y² + z² = t² ならば，ある θ で (y, z) = (t cos θ, t sin θ) と書ける（極形式）。 -/
-theorem exists_polar {y z t : ℝ} (h : y ^ 2 + z ^ 2 = t ^ 2) :
-    ∃ θ : ℝ, y = t * cos θ ∧ z = t * sin θ := by
-  set w : ℂ := ⟨y, z⟩
-  have hw : ‖w‖ = |t| := by
-    have h1 : ‖w‖ ^ 2 = |t| ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_mk, sq_abs, ← h]
-      ring
-    exact (pow_left_inj₀ (norm_nonneg _) (abs_nonneg _) two_ne_zero).1 h1
-  have hc := Complex.norm_mul_cos_arg w
-  have hs := Complex.norm_mul_sin_arg w
-  rw [hw] at hc hs
-  rcases le_or_gt 0 t with ht | ht
-  · rw [abs_of_nonneg ht] at hc hs
-    exact ⟨Complex.arg w, hc.symm, hs.symm⟩
-  · rw [abs_of_neg ht] at hc hs
-    refine ⟨Complex.arg w + π, ?_, ?_⟩
-    · rw [cos_add_pi]
-      simpa [w] using hc.symm
-    · rw [sin_add_pi]
-      simpa [w] using hs.symm
-
 /-- 立体の点 (x, y, z) は，-π/2 ≤ x ≤ π/2 かつ D_a の x における断面の線分上のある t について
 y² + z² = t² となる点である（x 軸からの距離が |t|）。 -/
 theorem mem_solid_iff (a : ℝ) (q : ℝ × ℝ × ℝ) :
@@ -67,7 +46,7 @@ theorem mem_solid_iff (a : ℝ) (q : ℝ × ℝ × ℝ) :
     refine ⟨hp₁, p.2, hp₂, ?_⟩
     rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
   · rintro ⟨hx, t, ht, hs⟩
-    obtain ⟨θ, h₁, h₂⟩ := exists_polar hs
+    obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar hs
     exact ⟨(q.1, t), ⟨hx, ht⟩, θ, by ext <;> simp [h₁, h₂]⟩
 
 /-- u ≤ v のとき，外半径 max(v, -u) と内半径 max(0, u, -v) について 0 ≤ 内半径 ≤ 外半径。 -/
@@ -120,74 +99,20 @@ theorem solid_eq {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < π) :
   rw [uIcc_of_ge huv]
   exact exists_sq_eq_iff huv (by positivity)
 
-/-- 立体は可測集合。 -/
-theorem measurableSet_solid {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < π) : MeasurableSet (solid a) := by
-  rw [solid_eq ha₀ ha₁]
-  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hr₁ : Continuous fun q : ℝ × ℝ × ℝ ↦ max 0 (max (sin (q.1 - a)) (-sin (q.1 + a))) ^ 2 := by
-    fun_prop
-  have hr₂ : Continuous fun q : ℝ × ℝ × ℝ ↦ max (sin (q.1 + a)) (-sin (q.1 - a)) ^ 2 := by
-    fun_prop
-  exact (measurableSet_Icc.preimage measurable_fst).inter
-    ((measurableSet_le hr₁.measurable hs.measurable).inter
-      (measurableSet_le hs.measurable hr₂.measurable))
-
-/-- 0 ≤ r₁ ≤ r₂ のとき，円環 r₁² ≤ y² + z² ≤ r₂² の面積は π(r₂² - r₁²)。 -/
-theorem volume_annulus {r₁ r₂ : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂) :
-    volume {w : ℝ × ℝ | r₁ ^ 2 ≤ w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ r₂ ^ 2} =
-      ENNReal.ofReal (π * (r₂ ^ 2 - r₁ ^ 2)) := by
-  rw [← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
-  have hset : Complex.measurableEquivRealProd ⁻¹'
-      {w : ℝ × ℝ | r₁ ^ 2 ≤ w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ r₂ ^ 2} =
-      Metric.closedBall 0 r₂ \ Metric.ball 0 r₁ := by
-    ext z
-    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply]
-      ring
-    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq, mem_sdiff,
-      Metric.mem_closedBall, Metric.mem_ball, dist_zero_right, not_lt, hz]
-    rw [sq_le_sq₀ h₀ (norm_nonneg z), sq_le_sq₀ (norm_nonneg z) (h₀.trans h₁), and_comm]
-  rw [hset, measure_sdiff
-      (Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall h₁))
-      measurableSet_ball.nullMeasurableSet measure_ball_lt_top.ne,
-    Complex.volume_closedBall, Complex.volume_ball, ← ENNReal.ofReal_pow (h₀.trans h₁),
-    ← ENNReal.ofReal_pow h₀, ← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi,
-    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_sub _ (by positivity)]
-  congr 1
-  ring
-
 /-! ### 体積 = 断面積の積分 -/
 
-/-- 0 < a < π のとき，立体の体積は断面積 π(外半径² - 内半径²) の -π/2 から π/2 までの積分。 -/
+/-- 0 < a < π のとき，立体の体積は断面積 π(外半径² - 内半径²) の -π/2 から π/2 までの積分
+（回転体の体積の公式）。 -/
 theorem volume_solid_eq_integral {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < π) :
     (volume (solid a)).toReal = ∫ x in -(π / 2)..π / 2, π *
       (max (sin (x + a)) (-sin (x - a)) ^ 2 - max 0 (max (sin (x - a)) (-sin (x + a))) ^ 2) := by
-  set f : ℝ → ℝ := fun x ↦
-    π * (max (sin (x + a)) (-sin (x - a)) ^ 2 - max 0 (max (sin (x - a)) (-sin (x + a))) ^ 2)
-  have hf : Continuous f := by fun_prop
-  have hnn : 0 ≤ᵐ[volume.restrict (Icc (-(π / 2)) (π / 2))] f := by
-    refine ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ ?_
-    obtain ⟨h₀, h₁⟩ := radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)
-    exact mul_nonneg pi_pos.le (sub_nonneg.2 (pow_le_pow_left₀ h₀ h₁ 2))
-  have hvol : volume (solid a) = ∫⁻ x in Icc (-(π / 2)) (π / 2), ENNReal.ofReal (f x) := by
-    rw [Measure.volume_eq_prod, Measure.prod_apply (measurableSet_solid ha₀ ha₁),
-      ← lintegral_indicator measurableSet_Icc]
-    congr 1
-    funext x
-    by_cases hx : x ∈ Icc (-(π / 2)) (π / 2)
-    · obtain ⟨h₀, h₁⟩ := radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)
-      rw [indicator_of_mem hx, ← volume_annulus h₀ h₁, solid_eq ha₀ ha₁]
-      congr 1
-      ext w
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
-    · rw [indicator_of_notMem hx, solid_eq ha₀ ha₁]
-      convert measure_empty (μ := (volume : Measure (ℝ × ℝ)))
-      ext w
-      exact ⟨fun h ↦ absurd h.1 hx, fun h ↦ h.elim⟩
-  rw [hvol, ← ofReal_integral_eq_lintegral_ofReal hf.integrableOn_Icc hnn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le (by linarith [pi_pos])]
+  rw [solid_eq ha₀ ha₁, NyushiMath.volume_solid_of_revolution
+      (f := fun x ↦ max (sin (x + a)) (-sin (x - a)))
+      (g := fun x ↦ max 0 (max (sin (x - a)) (-sin (x + a)))) (by fun_prop) (by fun_prop)
+      (by linarith [pi_pos])
+      (fun x hx ↦ (radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).1)
+      (fun x hx ↦ (radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).2),
+    intervalIntegral.integral_const_mul]
 
 /-! ### 積分の計算 -/
 

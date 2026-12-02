@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 京都大学 2026年度入試 理系 第1問
@@ -163,16 +164,26 @@ theorem ncard_eq_two {a k : ℝ} (ha : 1 < a) (hae : a < Real.exp 1)
     rw [Real.sqrt_lt' (by positivity), div_pow, one_pow]
     exact hk2
   have hcpos : 0 < c := hla.trans hc2
-  -- 中間値の定理で 0 < x₁ < a/e，a/e < x₂ < 1 の解をとる
-  have hcont := (continuous_g ha0.ne').continuousOn (s := Set.Icc 0 (a / Real.exp 1))
-  obtain ⟨x₁, hx₁, hgx₁⟩ := intermediate_value_Ioo (by positivity) hcont
-    (show c ∈ Set.Ioo _ _ by rw [g_a_div_e ha0]; simpa using ⟨hcpos, hc1⟩)
-  have hcont' := (continuous_g ha0.ne').continuousOn (s := Set.Icc (a / Real.exp 1) 1)
-  obtain ⟨x₂, hx₂, hgx₂⟩ := intermediate_value_Ioo' hae1.le hcont'
-    (show c ∈ Set.Ioo _ _ by rw [g_a_div_e ha0]; simpa using ⟨hc2, hc1⟩)
-  simp only at hgx₁ hgx₂
-  have hx₁' : x₁ ∈ Set.Ioo 0 1 := ⟨hx₁.1, hx₁.2.trans hae1⟩
-  have hx₂' : x₂ ∈ Set.Ioo 0 1 := ⟨lt_trans (by positivity) hx₂.1, hx₂.2⟩
+  -- g は [0, a/e] で増加，[a/e, 1] で減少し，g(0) = 0 < c < a/e = g(a/e)，g(1) = log a < c
+  -- なので，中間値の定理と単調性より g(x) = c は各区間にただ1つずつ解 x₁, x₂ をもつ
+  have hg0 : (0 : ℝ) * Real.log (a / 0) = 0 := zero_mul _
+  have hg1 : (1 : ℝ) * Real.log (a / 1) = Real.log a := by simp
+  have hge := g_a_div_e ha0
+  obtain ⟨x₁, hx₁⟩ := NyushiMath.existsUnique_eq_of_strictMonoOn (c := c) (by positivity)
+    (continuous_g ha0.ne').continuousOn (g_strictMonoOn ha0)
+    (by rw [hg0]; exact hcpos.le) (by rw [hge]; exact hc1.le)
+  obtain ⟨x₂, hx₂⟩ := NyushiMath.existsUnique_eq_of_strictAntiOn (c := c) hae1.le
+    (continuous_g ha0.ne').continuousOn ((g_strictAntiOn ha0).mono Set.Icc_subset_Ici_self)
+    (by rw [hge]; exact hc1.le) (by rw [hg1]; exact hc2.le)
+  obtain ⟨⟨h₁0, h₁e⟩, hgx₁⟩ := (hx₁ x₁).2 rfl
+  obtain ⟨⟨h₂e, h₂1⟩, hgx₂⟩ := (hx₂ x₂).2 rfl
+  -- 端点では g ≠ c なので，x₁ ∈ (0, a/e)，x₂ ∈ (a/e, 1)
+  have hx₁0 : 0 < x₁ := h₁0.lt_of_ne (by rintro rfl; linarith)
+  have hx₁e : x₁ < a / Real.exp 1 := h₁e.lt_of_ne (by rintro rfl; linarith)
+  have hx₂e : a / Real.exp 1 < x₂ := h₂e.lt_of_ne (by rintro rfl; linarith)
+  have hx₂1 : x₂ < 1 := h₂1.lt_of_ne (by rintro rfl; linarith)
+  have hx₁' : x₁ ∈ Set.Ioo 0 1 := ⟨hx₁0, hx₁e.trans hae1⟩
+  have hx₂' : x₂ ∈ Set.Ioo 0 1 := ⟨lt_trans (by positivity) hx₂e, hx₂1⟩
   have hfx₁ : f a x₁ = k := by rw [f_eq, hgx₁, hkc]
   have hfx₂ : f a x₂ = k := by rw [f_eq, hgx₂, hkc]
   have hs : {x | x ∈ Set.Ioo 0 1 ∧ f a x = k} = {x₁, x₂} := by
@@ -180,15 +191,14 @@ theorem ncard_eq_two {a k : ℝ} (ha : 1 < a) (hae : a < Real.exp 1)
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hx, hfx⟩
-      have hgx := g_eq_of_f_eq ha hx hx₁' (hfx.trans hfx₁.symm)
+      have hgx := (g_eq_of_f_eq ha hx hx₁' (hfx.trans hfx₁.symm)).trans hgx₁
       rcases le_total x (a / Real.exp 1) with hle | hle
-      · exact Or.inl ((g_strictMonoOn ha0).injOn ⟨hx.1.le, hle⟩ ⟨hx₁.1.le, hx₁.2.le⟩ hgx)
-      · refine Or.inr ((g_strictAntiOn ha0).injOn hle (Set.mem_Ici.2 hx₂.1.le) ?_)
-        rw [hgx, hgx₁, hgx₂]
+      · exact Or.inl ((hx₁ x).1 ⟨⟨hx.1.le, hle⟩, hgx⟩)
+      · exact Or.inr ((hx₂ x).1 ⟨⟨hle, hx.2.le⟩, hgx⟩)
     · rintro (rfl | rfl)
       · exact ⟨hx₁', hfx₁⟩
       · exact ⟨hx₂', hfx₂⟩
-  rw [hs, Set.ncard_pair (hx₁.2.trans hx₂.1).ne]
+  rw [hs, Set.ncard_pair (hx₁e.trans hx₂e).ne]
 
 /-- 共有点がちょうど2個となる (a, k) の集合は，1 < a < e かつ (e/a)² < k < 1/(log a)² の部分である。 -/
 theorem main :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 東京大学 2026年度入試 文科 第3問
@@ -94,16 +95,6 @@ theorem f_three_sub_one (a : ℝ) (ha : a ≠ 0) :
   field_simp
   linear_combination 32 * h3
 
-/-- 区間 [l, r] で連続かつ狭義単調減少な関数 h が h(l) ≥ 0 ≥ h(r) を満たせば，
-[l, r] における h の零点はただ1つ。 -/
-theorem existsUnique_zero {h : ℝ → ℝ} {l r : ℝ} (hlr : l ≤ r) (hc : ContinuousOn h (Icc l r))
-    (hm : StrictAntiOn h (Icc l r)) (hl : 0 ≤ h l) (hr : h r ≤ 0) :
-    ∃ x₀, ∀ x, x ∈ Icc l r ∧ h x = 0 ↔ x = x₀ := by
-  obtain ⟨x₀, hx₀, hx₀'⟩ := intermediate_value_Icc' hlr hc ⟨hr, hl⟩
-  refine ⟨x₀, fun x ↦ ⟨fun ⟨hx, hx'⟩ ↦ hm.injOn hx hx₀ (hx'.trans hx₀'.symm), ?_⟩⟩
-  rintro rfl
-  exact ⟨hx₀, hx₀'⟩
-
 /-- 0 ≤ x ≤ 2 で y = f(x) と y = g(x)（線分 y = x, y = 2 - x）が共有点をもつ。 -/
 def Low (a x : ℝ) : Prop := (x ∈ Icc 0 1 ∧ f a x = x) ∨ (x ∈ Icc 1 2 ∧ f a x = 2 - x)
 
@@ -152,18 +143,20 @@ theorem low_roots (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) :
   have ha : 0 < a := by linarith
   obtain ⟨hf0, hf1, hf1', hf2, -⟩ := f_values a ha₀ ha₁
   have hc : Continuous (f a) := by unfold f; fun_prop
-  obtain ⟨x₁, hx₁⟩ := existsUnique_zero (h := fun x ↦ f a x - x) zero_le_one
-    (by fun_prop) (fun x hx y hy hxy ↦ by
-      dsimp only
-      nlinarith [f_sub_f a x y, hx.1, hx.2, hy.1, hy.2, mul_pos (mul_pos ha (sub_pos.2 hxy))
-        (by linarith [hx.2, hy.2] : (0 : ℝ) < 3 - x - y)])
-    (by simp; linarith) (by simp; linarith)
-  obtain ⟨x₂, hx₂⟩ := existsUnique_zero (h := fun x ↦ 2 - x - f a x) one_le_two
-    (by fun_prop) (fun x hx y hy hxy ↦ by
-      dsimp only
-      nlinarith [f_sub_f a x y, hx.1, hx.2, hy.1, hy.2, mul_nonneg (mul_pos ha (sub_pos.2 hxy)).le
-        (by linarith [hx.1, hy.1] : (0 : ℝ) ≤ x + y - 2)])
-    (by norm_num; linarith) (by norm_num; linarith)
+  obtain ⟨x₁, hx₁⟩ :=
+    NyushiMath.existsUnique_eq_of_strictAntiOn (c := 0) (h := fun x ↦ f a x - x)
+      zero_le_one (by fun_prop) (fun x hx y hy hxy ↦ by
+        dsimp only
+        nlinarith [f_sub_f a x y, hx.1, hx.2, hy.1, hy.2, mul_pos (mul_pos ha (sub_pos.2 hxy))
+          (by linarith [hx.2, hy.2] : (0 : ℝ) < 3 - x - y)])
+      (by simp; linarith) (by simp; linarith)
+  obtain ⟨x₂, hx₂⟩ :=
+    NyushiMath.existsUnique_eq_of_strictAntiOn (c := 0) (h := fun x ↦ 2 - x - f a x)
+      one_le_two (by fun_prop) (fun x hx y hy hxy ↦ by
+        dsimp only
+        nlinarith [f_sub_f a x y, hx.1, hx.2, hy.1, hy.2, mul_nonneg (mul_pos ha (sub_pos.2 hxy)).le
+          (by linarith [hx.1, hy.1] : (0 : ℝ) ≤ x + y - 2)])
+      (by norm_num; linarith) (by norm_num; linarith)
   simp only [sub_eq_zero] at hx₁ hx₂
   have h₁ := (hx₁ x₁).2 rfl
   have h₂ := (hx₂ x₂).2 rfl
@@ -211,19 +204,21 @@ theorem high_of_lt (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) (h : f a 3 
   have ha : 0 < a := by linarith
   obtain ⟨-, -, -, hf2, hf4⟩ := f_values a ha₀ ha₁
   have hc : Continuous (f a) := by unfold f; fun_prop
-  obtain ⟨x₃, hx₃⟩ := existsUnique_zero (h := fun x ↦ f a x - (x - 2)) (by norm_num : (2 : ℝ) ≤ 3)
-    (by fun_prop) (fun x hx y hy hxy ↦ by
-      dsimp only
-      nlinarith [f_sub_f a x y, mul_pos (sub_pos.2 hxy) (by linarith : (0 : ℝ) < 1 - a / 2),
-        mul_nonneg (mul_nonneg ha.le (sub_pos.2 hxy).le)
-          (by linarith [hx.2, hy.2] : (0 : ℝ) ≤ 6 - x - y)])
-    (by norm_num; linarith) (by norm_num; linarith)
-  obtain ⟨x₄, hx₄⟩ := existsUnique_zero (h := fun x ↦ 4 - x - f a x) (by norm_num : (3 : ℝ) ≤ 4)
-    (by fun_prop) (fun x hx y hy hxy ↦ by
-      dsimp only
-      nlinarith [f_sub_f a x y, mul_nonneg (mul_pos ha (sub_pos.2 hxy)).le
-        (by linarith [hx.1, hy.1] : (0 : ℝ) ≤ x + y - 2)])
-    (by norm_num; linarith) (by norm_num; linarith)
+  obtain ⟨x₃, hx₃⟩ :=
+    NyushiMath.existsUnique_eq_of_strictAntiOn (c := 0) (h := fun x ↦ f a x - (x - 2))
+      (by norm_num : (2 : ℝ) ≤ 3) (by fun_prop) (fun x hx y hy hxy ↦ by
+        dsimp only
+        nlinarith [f_sub_f a x y, mul_pos (sub_pos.2 hxy) (by linarith : (0 : ℝ) < 1 - a / 2),
+          mul_nonneg (mul_nonneg ha.le (sub_pos.2 hxy).le)
+            (by linarith [hx.2, hy.2] : (0 : ℝ) ≤ 6 - x - y)])
+      (by norm_num; linarith) (by norm_num; linarith)
+  obtain ⟨x₄, hx₄⟩ :=
+    NyushiMath.existsUnique_eq_of_strictAntiOn (c := 0) (h := fun x ↦ 4 - x - f a x)
+      (by norm_num : (3 : ℝ) ≤ 4) (by fun_prop) (fun x hx y hy hxy ↦ by
+        dsimp only
+        nlinarith [f_sub_f a x y, mul_nonneg (mul_pos ha (sub_pos.2 hxy)).le
+          (by linarith [hx.1, hy.1] : (0 : ℝ) ≤ x + y - 2)])
+      (by norm_num; linarith) (by norm_num; linarith)
   simp only [sub_eq_zero] at hx₃ hx₄
   have h₃ := (hx₃ x₃).2 rfl
   have h₄ := (hx₄ x₄).2 rfl

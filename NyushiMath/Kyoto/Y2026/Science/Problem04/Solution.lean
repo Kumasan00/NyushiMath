@@ -146,7 +146,7 @@ theorem inner_nonneg_of_mem_convexHull {A B C X : Plane} {a : ℝ} (h : IsEquila
     linarith
   have hw : (2 : ℝ) • A - B - C = (A - B) + (A - C) := by module
   rw [hw]
-  show X ∈ {Y : Plane | 0 ≤ inner ℝ (Y - B) ((A - B) + (A - C))}
+  change X ∈ {Y : Plane | 0 ≤ inner ℝ (Y - B) ((A - B) + (A - C))}
   refine convexHull_min ?_ ?_ hX
   · intro Y hY
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hY
@@ -239,7 +239,8 @@ theorem inner_eq_of_orthonormal {u v : Plane} (hu : ‖u‖ = 1) (hv : ‖v‖ =
   have hsp : ⊤ ≤ Submodule.span ℝ (Set.range ![u, v]) := by
     rw [hon.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp)]
   have := (OrthonormalBasis.mk hon hsp).sum_inner_mul_inner x y
-  simp [Fin.sum_univ_two] at this
+  simp only [OrthonormalBasis.coe_mk, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at this
   rw [← this, real_inner_comm u x, real_inner_comm v x]
 
 /-- |p + q| + |p - q| = 2 max(|p|, |q|)。 -/

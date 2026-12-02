@@ -7,3 +7,24 @@
 (2) $\angle\mathrm{BAC} = \dfrac{2\pi}{3}$ のとき，$s$ と $t$ を求めよ。
 
 (3) $0 < \theta < \pi$ を満たす $\theta$ に対して，$\angle\mathrm{BAC} = \theta$ のとき，$s$ と $t$ を $\theta$ を用いて表せ。
+
+## 答え
+
+(1) $s = \dfrac{1}{2}$，$t = \dfrac{\sqrt{3}}{3}$
+
+(2) $s = t = \dfrac{\sqrt{3}}{3}$
+
+(3)
+
+$$
+s = \begin{cases}
+  \dfrac{1}{2} & \left(0 < \theta \leqq \dfrac{\pi}{3}\right) \\[1ex]
+  \sin\dfrac{\theta}{2} & \left(\dfrac{\pi}{3} < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
+  \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
+\end{cases}
+\qquad
+t = \begin{cases}
+  \dfrac{1}{2\cos\frac{\theta}{2}} & \left(0 < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
+  \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
+\end{cases}
+$$

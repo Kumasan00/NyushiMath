@@ -9,3 +9,9 @@
 (1) $\displaystyle\int_0^{\sqrt{3}} \frac{x\sqrt{x^2 + 1} + 2x^3 + 1}{x^2 + 1}\, dx$
 
 (2) $\displaystyle\int_0^{\frac{\pi}{2}} \sqrt{\frac{1 - \cos x}{1 + \cos x}}\, dx$
+
+## 答え
+
+問 1　最大値 $\dfrac{5}{2}$，最小値 $\dfrac{3}{2}$
+
+問 2　(1) $4 - 2\log 2 + \dfrac{\pi}{3}$　(2) $\log 2$

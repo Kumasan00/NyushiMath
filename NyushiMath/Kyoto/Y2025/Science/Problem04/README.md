@@ -15,3 +15,9 @@ $$
 (2) 四面体 $\mathrm{OABC}$ の体積を $V$ とする。(1) における点 $\mathrm{P}$ について，四面体 $\mathrm{PABC}$ の体積を $V$ を用いて表せ。
 
 理系 (1) の前半（平面 $\mathrm{LMN}$ が一定の点を通ること）が文系 第5問と共通。(1) の後半（一意性）と (2) は理系のみの設問。[文系 第5問](../../Humanities/Problem05/README.md)・[共通の Lean ファイル](../../Common/PlaneFixedPoint/Solution.lean)
+
+## 答え
+
+(1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
+
+(2) $\dfrac{V}{2}$

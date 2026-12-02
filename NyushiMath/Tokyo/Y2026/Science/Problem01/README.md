@@ -7,3 +7,9 @@
 $$
   \frac{7}{8}\,\pi \leqq \int_0^{2\pi} \sin(\cos x - x)\, dx \leqq \frac{7}{8}\,\pi + 4M
 $$
+
+## 答え
+
+(1) $M = \sin 1 - \dfrac{5}{6}$，$m = \dfrac{5}{6} - \sin 1$
+
+(2) 証明問題（[Solution.lean](Solution.lean) の `part2`）

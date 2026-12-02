@@ -11,3 +11,7 @@ $$
 が成り立つようにとる。$s, t, u$ が $\dfrac{1}{s} + \dfrac{2}{t} + \dfrac{3}{u} = 4$ を満たす範囲であらゆる値をとるとき，$3$ 点 $\mathrm{L}, \mathrm{M}, \mathrm{N}$ の定める平面 $\mathrm{LMN}$ は，$s, t, u$ の値に無関係な一定の点を通ることを示せ。
 
 理系 第4問 (1) の前半と共通。[理系 第4問](../../Science/Problem04/README.md)・[共通の Lean ファイル](../../Common/PlaneFixedPoint/Solution.lean)
+
+## 答え
+
+証明問題（[Solution.lean](Solution.lean) の `main`）

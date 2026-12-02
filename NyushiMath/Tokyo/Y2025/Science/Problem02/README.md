@@ -7,3 +7,9 @@
 $$
   \lim_{n \to \infty} n \int_1^2 \log\left(\frac{1 + x^{\frac{1}{n}}}{2}\right)\, dx
 $$
+
+## 答え
+
+(1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
+
+(2) $\log 2 - \dfrac{1}{2}$

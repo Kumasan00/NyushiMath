@@ -8,3 +8,9 @@
 
 - (i) $N_a = 1$ である。
 - (ii) $4a + 1$ は素数である。
+
+## 答え
+
+(1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
+
+(2) 証明問題（[Solution.lean](Solution.lean) の `part2`）

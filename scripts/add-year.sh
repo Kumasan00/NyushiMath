@@ -58,6 +58,8 @@ course_label() {
         *:Medicine) echo 医学部 ;;
         *:Economics) echo 経済学部 ;;
         *:Commerce) echo 商学部 ;;
+        *:SocialSciences) echo 社会科学部 ;;
+        *:Education) echo 教育学部 ;;
         *) echo "unknown course: $1 (add it to course_label in $0)" >&2; return 1 ;;
     esac
 }

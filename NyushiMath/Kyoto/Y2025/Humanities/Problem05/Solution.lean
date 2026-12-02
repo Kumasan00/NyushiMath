@@ -16,4 +16,9 @@ namespace NyushiMath.Kyoto.Y2025.Humanities.Problem05
 
 open NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint
 
+/-- 平面 LMN は s, t, u の値に無関係な一定の点を通る。 -/
+theorem main (O A B C : Space) (h : ¬ Coplanar ℝ ({O, A, B, C} : Set Space)) :
+    ∃ P, IsFixedPoint O A B C P :=
+  Common.PlaneFixedPoint.part1 O A B C h
+
 end NyushiMath.Kyoto.Y2025.Humanities.Problem05

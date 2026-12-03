@@ -31,6 +31,14 @@ public import NyushiMath.Lib.IntermediateValue
 public import NyushiMath.Lib.Triangle
 public import NyushiMath.Lib.Vector
 public import NyushiMath.Lib.Volume
+public import NyushiMath.ScienceTokyo.Y2025.MedDent.Problem01.Solution
+public import NyushiMath.ScienceTokyo.Y2025.MedDent.Problem02.Solution
+public import NyushiMath.ScienceTokyo.Y2025.MedDent.Problem03.Solution
+public import NyushiMath.ScienceTokyo.Y2025.SciEng.Problem01.Solution
+public import NyushiMath.ScienceTokyo.Y2025.SciEng.Problem02.Solution
+public import NyushiMath.ScienceTokyo.Y2025.SciEng.Problem03.Solution
+public import NyushiMath.ScienceTokyo.Y2025.SciEng.Problem04.Solution
+public import NyushiMath.ScienceTokyo.Y2025.SciEng.Problem05.Solution
 public import NyushiMath.ScienceTokyo.Y2026.MedDent.Problem01.Solution
 public import NyushiMath.ScienceTokyo.Y2026.MedDent.Problem02.Solution
 public import NyushiMath.ScienceTokyo.Y2026.MedDent.Problem03.Solution

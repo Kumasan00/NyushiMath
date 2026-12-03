@@ -1,5 +1,27 @@
 module
 
+public import NyushiMath.Hitotsubashi.Y2025.Humanities.Problem01.Solution
+public import NyushiMath.Hitotsubashi.Y2025.Humanities.Problem02.Solution
+public import NyushiMath.Hitotsubashi.Y2025.Humanities.Problem03.Solution
+public import NyushiMath.Hitotsubashi.Y2025.Humanities.Problem04.Solution
+public import NyushiMath.Hitotsubashi.Y2025.Humanities.Problem05.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem01.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem02.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem03.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem04.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem05I.Solution
+public import NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem05II.Solution
+public import NyushiMath.Hitotsubashi.Y2026.Humanities.Problem01.Solution
+public import NyushiMath.Hitotsubashi.Y2026.Humanities.Problem02.Solution
+public import NyushiMath.Hitotsubashi.Y2026.Humanities.Problem03.Solution
+public import NyushiMath.Hitotsubashi.Y2026.Humanities.Problem04.Solution
+public import NyushiMath.Hitotsubashi.Y2026.Humanities.Problem05.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem01.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem02.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem03.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem04.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem05I.Solution
+public import NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem05II.Solution
 public import NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint.Solution
 public import NyushiMath.Kyoto.Y2025.Humanities.Problem01.Solution
 public import NyushiMath.Kyoto.Y2025.Humanities.Problem02.Solution

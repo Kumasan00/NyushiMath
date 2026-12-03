@@ -55,6 +55,8 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
   - コースは問題冊子の単位。国立は `Science`（理系）/ `Humanities`（文系）、コースが1つなら文系の大学（一橋）は `Humanities`。東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
+  - 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。README.md には選択の指示の文も書き、問題文の後にもう一方の README.md へのリンクを置く。主定理名はそれぞれの中で `part1`, `part2`, …。
+  - 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。
   - README.md の末尾に `## 答え` 節を置き、小問ごとに答えだけを問題文と同じ記法で書く（過程は書かない）。問題文を README.md に起こすときに一緒に書く。主張を書いたら、主定理の結論と一致することを確かめる。示せ型の小問は `(1) 証明問題（[Solution.lean](Solution.lean) の \`part1\`）` と書く。図示・グラフの概形を描く小問は、読めば図やグラフが描ける程度に特徴（増減・極値・漸近の様子、図形の構成など）を文章で書く。問題文がリンクだけの README.md（共通問題）には書かず、問題文を置いた README.md に書く。
 - 雛形は `scripts/add-year.sh 大学 年 [コース:問題数 …]` で作る（東大以外は `コース:問題数` が必須）。ファイル形式は雛形に従う。新しいコース名はスクリプトの `course_label` に追加する。
 - `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common や Lib のファイルを追加したら再実行する。

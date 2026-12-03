@@ -36,8 +36,7 @@ theorem part2 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) :=
 
 /-- (3) S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。 -/
 theorem part3 (k : ℝ) (hk : √3 / 3 < k) :
-    (∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m ∧ M = 4 * m) ↔
-      k = 5 * √3 / 12 :=
+    MaxEqFourMin k ↔ k = 5 * √3 / 12 :=
   Common.CubicTangents.part2 k hk
 
 end NyushiMath.Tokyo.Y2026.Humanities.Problem04

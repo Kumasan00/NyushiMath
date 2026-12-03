@@ -46,7 +46,7 @@ noncomputable def V (t : ℝ) : ℝ :=
 /-- (1) P(1/9, -1/9, 1)，Q(1, 7/9, 13/9) で，PQ = 4/3。 -/
 theorem part1 :
     (∀ P Q, Cond P Q ↔ P = !₂[1 / 9, -1 / 9, 1] ∧ Q = !₂[1, 7 / 9, 13 / 9]) ∧
-      dist (!₂[1 / 9, -1 / 9, 1] : Space) !₂[1, 7 / 9, 13 / 9] = 4 / 3 := by
+      ∀ P Q, Cond P Q → dist P Q = 4 / 3 := by
   sorry
 
 /-- (2) V(0) = 4。 -/

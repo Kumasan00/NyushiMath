@@ -118,6 +118,10 @@ noncomputable def area (k p q : ℝ) : ℝ :=
 /-- 条件 (∗) を満たす点 P, Q が与える面積の集合。 -/
 def areaValues (k : ℝ) : Set ℝ := {S | ∃ p q, Cond k p q ∧ area k p q = S}
 
+/-- 理科 (2)・文科 (3) の対象：S の最大値 M と最小値 m が M = 4m を満たす。 -/
+def MaxEqFourMin (k : ℝ) : Prop :=
+  ∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m ∧ M = 4 * m
+
 /-- 理科 (1)・文科 (2)：条件 (∗) を満たす P, Q が存在する k の範囲は k > √3/3。 -/
 theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := by
   have hroot : (√(3 : ℝ))⁻¹ = √3 / 3 := by
@@ -517,8 +521,8 @@ theorem four_iff {k : ℝ} (hk : √3 / 3 < k) :
 S は Kρ と K/ρ（ρ < 1）の2値をとるので M = K/ρ, m = Kρ。
 M = 4m ⟺ b = 9a ⟺ k = 5√3/12。 -/
 theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
-    (∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m ∧ M = 4 * m) ↔
-      k = 5 * √3 / 12 := by
+    MaxEqFourMin k ↔ k = 5 * √3 / 12 := by
+  unfold MaxEqFourMin
   obtain ⟨hρ, hρ1⟩ := ratio_pos hk
   obtain ⟨hmem₁, hmem₂⟩ := mem_areaValues hk
   have hval (S : ℝ) (hS : S ∈ areaValues k) :

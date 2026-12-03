@@ -57,12 +57,15 @@ def Slant (k a b h : ℝ) : Prop := b - a = k * dist (A a) (A' b h)
 theorem part1 : IsGreatest {v | ∃ a b h, Cond a b h ∧ a = b ∧ V a b h = v} (4 / 27) := by
   sorry
 
+/-- (2) の対象：b - a = AA'/2 のもとで a, b, h を動かしたときの V の値全体。 -/
+def values2 : Set ℝ := {v | ∃ a b h, Cond a b h ∧ Slant (1 / 2) a b h ∧ V a b h = v}
+
+/-- (2) の対象：b - a = AA'/2 のもとで，a のとき V が最大となる。 -/
+def IsMaximizer2 (a : ℝ) : Prop :=
+  ∃ b h, Cond a b h ∧ Slant (1 / 2) a b h ∧ IsGreatest values2 (V a b h)
+
 /-- (2) b - a = AA'/2 のとき，V が最大となる a の値は (1 + 2√2)/7。 -/
-theorem part2 (a : ℝ) :
-    (∃ b h, Cond a b h ∧ Slant (1 / 2) a b h ∧
-      IsGreatest {v | ∃ a' b' h', Cond a' b' h' ∧ Slant (1 / 2) a' b' h' ∧ V a' b' h' = v}
-        (V a b h)) ↔
-      a = (1 + 2 * √2) / 7 := by
+theorem part2 (a : ℝ) : IsMaximizer2 a ↔ a = (1 + 2 * √2) / 7 := by
   sorry
 
 /-- (3) k ≥ 0 を定数とし b - a = k AA' のとき，a が 0 < a < 1 で変化すると V は最大値を持つ。 -/

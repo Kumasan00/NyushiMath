@@ -19,6 +19,10 @@ def C (x : ℝ) : ℝ := x ^ 2
 ベクトル (x - p, x² - p²) が接線の方向ベクトル (1, C'(p)) と直交する。 -/
 def OnNormal (p x : ℝ) : Prop := (x - p) * 1 + (C x - C p) * deriv C p = 0
 
+/-- (2) の対象：a がすべての正の実数を動くときの R の x 座標 r 全体。Q の x 座標を q とし，
+Q は P(a, a²) での法線と C の P 以外の交点，R は Q での法線と C の Q 以外の交点。 -/
+def rValues : Set ℝ := {r | ∃ a > 0, ∃ q, (q ≠ a ∧ OnNormal a q) ∧ (r ≠ q ∧ OnNormal q r)}
+
 /-- C の点 (p, p²) における接線の傾きは 2p。 -/
 theorem deriv_C (p : ℝ) : deriv C p = 2 * p := by
   have : C = fun x ↦ x ^ 2 := rfl
@@ -78,8 +82,8 @@ theorem le_of_sqrt_two_le (c : ℝ) (hc : Real.sqrt 2 ≤ c) :
 
 /-- (2) R の x 座標の最小値は 5√2/4。 -/
 theorem part2 :
-    IsLeast {r | ∃ a > 0, ∃ q, (q ≠ a ∧ OnNormal a q) ∧ (r ≠ q ∧ OnNormal q r)}
-      (5 * Real.sqrt 2 / 4) := by
+    IsLeast rValues (5 * Real.sqrt 2 / 4) := by
+  unfold rValues
   have h2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
   have hs : 0 < Real.sqrt 2 := by positivity
   constructor

@@ -36,6 +36,9 @@ def C₂ (a : ℝ) : Set Plane := {Q | 0 < Q 0 ∧ Q 1 = f₂ a (Q 0)}
 noncomputable def tangent (f : ℝ → ℝ) (t : ℝ) : Set Plane :=
   {X | X 1 = deriv f t * (X 0 - t) + f t}
 
+/-- 原点 O を通る傾き k の直線 y = kx。 -/
+def lineO (k : ℝ) : Set Plane := {X | X 1 = k * X 0}
+
 /-- △ABC が正三角形：3辺の長さが等しく，三角形なので辺の長さは正（このとき3点は相異なり，
 同一直線上にない）。 -/
 def IsEquilateral (A B C : Plane) : Prop :=
@@ -44,14 +47,13 @@ def IsEquilateral (A B C : Plane) : Prop :=
 /-- (1) O を通る傾き k の直線が C₁ に接するのは a = e^(k/e) のときであり，
 接点の座標は (1/log a, e)。 -/
 theorem part1 (a k : ℝ) (ha : 1 < a) :
-    ((∃ t, {X : Plane | X 1 = k * X 0} = tangent (f₁ a) t) ↔ a = exp (k / exp 1)) ∧
-      ∀ t, {X : Plane | X 1 = k * X 0} = tangent (f₁ a) t →
-        !₂[t, f₁ a t] = !₂[1 / log a, exp 1] := by
+    ((∃ t, lineO k = tangent (f₁ a) t) ↔ a = exp (k / exp 1)) ∧
+      ∀ t, lineO k = tangent (f₁ a) t → !₂[t, f₁ a t] = !₂[1 / log a, exp 1] := by
   sorry
 
 /-- (2) O を通る直線が C₂ に接するのは，接点の座標が (e, 1/log a) のときである。 -/
 theorem part2 (a t : ℝ) (ha : 1 < a) (ht : 0 < t) :
-    (∃ m, {X : Plane | X 1 = m * X 0} = tangent (f₂ a) t) ↔
+    (∃ m, lineO m = tangent (f₂ a) t) ↔
       !₂[t, f₂ a t] = !₂[exp 1, 1 / log a] := by
   sorry
 

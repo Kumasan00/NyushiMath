@@ -71,12 +71,17 @@ theorem part3 (a r : ℝ) (ha : 0 < a) (hr : 0 < r) (f g : ℝ → ℝ)
     V r f g = 16 / 3 * a * r ^ 4 := by
   sorry
 
+/-- (4) の対象：a + r = 1 を満たす正の a, r を動かしたときの V の値全体。 -/
+def values4 : Set ℝ :=
+  {v | ∃ a r f g, 0 < a ∧ 0 < r ∧ a + r = 1 ∧ IsF a r f ∧ IsG a r g ∧ V r f g = v}
+
+/-- (4) の対象：(a, r) で V が最大となる。 -/
+def IsMaximizer (a r : ℝ) : Prop :=
+  ∃ f g, IsF a r f ∧ IsG a r g ∧ IsGreatest values4 (V r f g)
+
 /-- (4) a + r = 1 のとき，V を最大とするのは a = 1/5，r = 4/5 である。 -/
 theorem part4 (a r : ℝ) (ha : 0 < a) (hr : 0 < r) (hsum : a + r = 1) :
-    (∃ f g, IsF a r f ∧ IsG a r g ∧
-      IsGreatest {v | ∃ a' r' f' g', 0 < a' ∧ 0 < r' ∧ a' + r' = 1 ∧
-        IsF a' r' f' ∧ IsG a' r' g' ∧ V r' f' g' = v} (V r f g)) ↔
-      a = 1 / 5 ∧ r = 4 / 5 := by
+    IsMaximizer a r ↔ a = 1 / 5 ∧ r = 4 / 5 := by
   sorry
 
 end NyushiMath.ScienceTokyo.Y2026.MedDent.Problem03

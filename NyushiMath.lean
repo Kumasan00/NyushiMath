@@ -28,6 +28,7 @@ public import NyushiMath.Kyoto.Y2026.Science.Problem06.Solution
 public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
+public import NyushiMath.Lib.Tetrahedron
 public import NyushiMath.Lib.Triangle
 public import NyushiMath.Lib.Vector
 public import NyushiMath.Lib.Volume

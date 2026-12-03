@@ -9,7 +9,7 @@ public import Mathlib
 
 - 2曲線で挟まれた図形の面積は「上 - 下」の定積分（Mathlib の `regionBetween` は開区間版）。
   y で積分する「右 - 左」の形も置く。
-- 1/6公式。
+- 1/6公式，1/3公式。
 -/
 
 @[expose] public section
@@ -77,6 +77,18 @@ theorem integral_sub_mul_sub (α β : ℝ) :
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
     ((by fun_prop : Continuous fun x : ℝ ↦ (x - α) * (x - β)).intervalIntegrable _ _)]
   dsimp [F]
+  ring
+
+/-- 1/3公式：∫_α^β (x - α)² dx = (β - α)³/3。 -/
+theorem integral_sub_left_sq (α β : ℝ) :
+    ∫ x in α..β, (x - α) ^ 2 = (β - α) ^ 3 / 3 := by
+  rw [intervalIntegral.integral_comp_sub_right (fun x ↦ x ^ 2), integral_pow]
+  ring
+
+/-- 1/3公式：∫_α^β (x - β)² dx = (β - α)³/3。 -/
+theorem integral_sub_right_sq (α β : ℝ) :
+    ∫ x in α..β, (x - β) ^ 2 = (β - α) ^ 3 / 3 := by
+  rw [intervalIntegral.integral_comp_sub_right (fun x ↦ x ^ 2), integral_pow]
   ring
 
 end NyushiMath

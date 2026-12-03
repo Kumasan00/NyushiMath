@@ -29,7 +29,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 最初に CLAUDE.md と見本 NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean を読み、規約に従うこと（補題は模範解答の1ステップ単位、補助補題は private にせず日本語 docstring を付ける）。
 
 制約：
-- 既存の def・主定理の主張・docstring は一切変えない。変えてよいのは sorry の置き換えと補題の追加だけ。
+- 既存の def・主定理の主張・docstring は一切変えない。変えてよいのは sorry の置き換えと補題の追加、および使われていない仮定の名前への `_` の前置（unused variable の警告が出たとき。仮定は消さない）だけ。
 - 担当ファイル以外は編集しない（NyushiMath.lean・Common も含む）。git commit もしない。
 - 確認は `lake env lean <担当ファイル>` で行う。`lake build` は使わない（並列実行で衝突するため）。
 - 証明できなかった箇所は sorry のまま残してよい。
@@ -45,7 +45,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
    git diff -U0 <基準commit> -- <file> | grep '^-[^-]'
    ```
 
-   出力が `sorry` を含む行だけなら OK。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
+   出力が `sorry` を含む行と、仮定名に `_` を前置しただけの行なら OK。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
 2. 残った `sorry`：`grep -n sorry <file>`。
 3. 規約を目視で確認する：補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。
 

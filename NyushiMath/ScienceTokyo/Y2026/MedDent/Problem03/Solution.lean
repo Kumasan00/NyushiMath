@@ -84,7 +84,7 @@ theorem integral_sqrt_sq_sub_sq {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Icc 0 
   ring
 
 /-- (1) 0 ≤ c < r のとき，cos θ = c/r (0 < θ ≤ π/2) とすると S = 2r²(θ - sin θ cos θ)。 -/
-theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (hc₁ : c < r)
+theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (_hc₁ : c < r)
     (hθ : θ ∈ Ioc 0 (π / 2)) (hcos : cos θ = c / r) :
     (volume (region r c)).toReal = 2 * r ^ 2 * (θ - sin θ * cos θ) := by
   have hc : c = r * cos θ := by rw [hcos]; field_simp

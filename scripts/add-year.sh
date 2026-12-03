@@ -51,7 +51,7 @@ course_label() {
         Tokyo:Science) echo 理科 ;;
         Tokyo:Humanities) echo 文科 ;;
         ScienceTokyo:SciEng) echo 理工学系 ;;
-        ScienceTokyo:MedDent) echo 医歯学系 ;;
+        ScienceTokyo:MedDent) echo 医学科 ;;
         *:Science) echo 理系 ;;
         *:Humanities) echo 文系 ;;
         *:SciEng) echo 理工学部 ;;

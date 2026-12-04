@@ -15,6 +15,8 @@ public import Mathlib
 
 namespace NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem03
 
+open Finset
+
 /-- i + 1 回目から i + m 回目まで m 回続けて表が出る（i + 1 回目以降の m 回がすべて表）。 -/
 def HeadsRun {n : ℕ} (s : Fin n → Bool) (i m : ℕ) : Prop :=
   ((List.ofFn s).drop i).take m = List.replicate m true
@@ -31,11 +33,249 @@ def Cond {n : ℕ} (s : Fin n → Bool) (m : ℕ) : Prop :=
 noncomputable def p (n : ℕ) : ℚ :=
   ({s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m}.ncard : ℚ) / 2 ^ n
 
+/-- m ≥ 1 のとき，i + 1 回目から m 回続けて表が出るとは，i + m ≤ n で，i + 1 回目から i + m 回目が
+すべて表であること。 -/
+theorem headsRun_iff {n : ℕ} (s : Fin n → Bool) (i : ℕ) {m : ℕ} (hm : 0 < m) :
+    HeadsRun s i m ↔ i + m ≤ n ∧ ∀ j : Fin n, i ≤ j → (j : ℕ) < i + m → s j = true := by
+  unfold HeadsRun
+  rw [List.eq_replicate_iff]
+  simp only [List.length_take, List.length_drop, List.length_ofFn]
+  constructor
+  · rintro ⟨hlen, hall⟩
+    have hle : i + m ≤ n := by omega
+    refine ⟨hle, fun j hij hjm ↦ ?_⟩
+    apply hall
+    rw [List.mem_iff_getElem]
+    refine ⟨j - i, by simp; omega, ?_⟩
+    simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
+    congr 1
+    ext
+    simp; omega
+  · rintro ⟨hle, hall⟩
+    refine ⟨by omega, fun x hx ↦ ?_⟩
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hx
+    simp only [List.length_take, List.length_drop, List.length_ofFn] at hk
+    simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
+    exact hall _ (by simp) (by simp; omega)
+
+/-- 表の出る回が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目（a + m < b）だけのとき，
+長さ m 以上の表の連続は a + 1 回目または b + 1 回目から始まる長さ m のものに限る。 -/
+theorem eq_of_headsRun {n : ℕ} {s : Fin n → Bool} {m a b : ℕ} (hm : 1 ≤ m) (hab : a + m < b)
+    (hbn : b + m ≤ n)
+    (hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m)
+    {i k : ℕ} (hk : m ≤ k) (h : HeadsRun s i k) : (i = a ∨ i = b) ∧ k = m := by
+  obtain ⟨hle, hall⟩ := (headsRun_iff s i (by omega)).1 h
+  have hi := (hs ⟨i, by omega⟩).1 (hall ⟨i, by omega⟩ le_rfl (by simp; omega))
+  simp only at hi
+  rcases hi with hi | hi
+  · by_contra hne
+    have := (hs ⟨a + m, by omega⟩).1 (hall ⟨a + m, by omega⟩ (by simp; omega) (by simp; omega))
+    simp only at this
+    omega
+  · by_contra hne
+    have := (hs ⟨b + m, by omega⟩).1 (hall ⟨b + m, by omega⟩ (by simp; omega) (by simp; omega))
+    simp only at this
+    omega
+
+/-- 表の出る回が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目（a + m < b）だけなら，
+a + 1 回目から m 回続けて表が出て，b + 1 回目から m 回続けて表が出る。 -/
+theorem headsRun_of {n : ℕ} {s : Fin n → Bool} {m a b : ℕ} (hm : 1 ≤ m) (hab : a + m < b)
+    (hbn : b + m ≤ n)
+    (hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m) :
+    HeadsRun s a m ∧ HeadsRun s b m :=
+  ⟨(headsRun_iff s a (by omega)).2 ⟨by omega, fun j h₁ h₂ ↦ (hs j).2 (Or.inl ⟨h₁, h₂⟩)⟩,
+    (headsRun_iff s b (by omega)).2 ⟨by omega, fun j h₁ h₂ ↦ (hs j).2 (Or.inr ⟨h₁, h₂⟩)⟩⟩
+
+/-- 表の出る回が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目（a + m < b）だけなら，
+条件を満たす。 -/
+theorem cond_of {n : ℕ} {s : Fin n → Bool} {m a b : ℕ} (hm : 1 ≤ m) (hab : a + m < b)
+    (hbn : b + m ≤ n)
+    (hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m) :
+    Cond s m := by
+  obtain ⟨hA, hB⟩ := headsRun_of hm hab hbn hs
+  refine ⟨?_, fun k hk i h ↦ ?_, fun j hj ↦ ?_⟩
+  · have : {i | HeadsRun s i m} = {a, b} := by
+      ext i
+      simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · exact fun h ↦ (eq_of_headsRun hm hab hbn hs le_rfl h).1
+      · rintro (rfl | rfl) <;> assumption
+    rw [this, Set.ncard_pair (by omega)]
+  · have := (eq_of_headsRun hm hab hbn hs (by omega) h).2
+    omega
+  · by_contra hne
+    rcases (hs j).1 (Bool.not_eq_false _ ▸ hne) with h | h
+    · exact hj ⟨a, hA, h⟩
+    · exact hj ⟨b, hB, h⟩
+
+/-- 条件を満たすとき，表の出る回は a + 1 回目から a + m 回目と b + 1 回目から b + m 回目
+（a + m < b）だけである。 -/
+theorem exists_of_cond {n : ℕ} {s : Fin n → Bool} {m : ℕ} (hm : 1 ≤ m) (h : Cond s m) :
+    ∃ a b, a + m < b ∧ b + m ≤ n ∧
+      ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m := by
+  obtain ⟨h₁, h₂, h₃⟩ := h
+  obtain ⟨x, y, hxy, hW⟩ := Set.ncard_eq_two.1 h₁
+  -- 2 つの開始位置を a < b と並べる
+  obtain ⟨a, b, hab, hW⟩ : ∃ a b, a < b ∧ {i | HeadsRun s i m} = {a, b} := by
+    rcases lt_or_gt_of_ne hxy with h | h
+    · exact ⟨x, y, h, hW⟩
+    · exact ⟨y, x, h, hW.trans (Set.pair_comm x y)⟩
+  have hmem : ∀ i, HeadsRun s i m ↔ i = a ∨ i = b := fun i ↦ by
+    simpa using Set.ext_iff.1 hW i
+  obtain ⟨hAn, hA⟩ := (headsRun_iff s a (by omega)).1 ((hmem a).2 (Or.inl rfl))
+  obtain ⟨hBn, hB⟩ := (headsRun_iff s b (by omega)).1 ((hmem b).2 (Or.inr rfl))
+  have hgap : a + m < b := by
+    by_contra hle
+    refine h₂ (m + 1) le_rfl a ((headsRun_iff s a (by omega)).2 ⟨by omega, fun j h₁ h₂ ↦ ?_⟩)
+    rcases Nat.lt_or_ge j (a + m) with h | h
+    · exact hA j h₁ h
+    · exact hB j (by omega) (by omega)
+  refine ⟨a, b, hgap, hBn, fun j ↦ ⟨fun hj ↦ ?_, ?_⟩⟩
+  · by_contra hne
+    have := h₃ j (by
+      rintro ⟨i, hi, h₁, h₂⟩
+      rcases (hmem i).1 hi with rfl | rfl <;> omega)
+    simp [hj] at this
+  · rintro (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
+    · exact hA j h₁ h₂
+    · exact hB j h₁ h₂
+
+/-- a + 1 < b を満たす 0 ≤ a, b ≤ n + 1 の組 (a, b) の個数の 2 倍は n(n + 1)
+（個数は (n + 1)C2）。 -/
+theorem card_pairs (n : ℕ) :
+    2 * #(((range (n + 2)) ×ˢ (range (n + 2))).filter (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2)) =
+      n * (n + 1) := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [← card_filter_add_card_filter_not (fun q : ℕ × ℕ ↦ q.2 = n + 2), filter_filter,
+      filter_filter]
+    have h₁ : #(((range (n + 3)) ×ˢ (range (n + 3))).filter
+        (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2 ∧ q.2 = n + 2)) = n + 1 := by
+      rw [← card_range (n + 1)]
+      apply card_nbij' (fun q ↦ q.1) (fun a ↦ (a, n + 2))
+      · intro q hq; simp at hq ⊢; omega
+      · intro a ha; simp at ha ⊢; omega
+      · intro q hq
+        simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at hq ⊢
+        ext <;> simp; omega
+      · intro a ha; simp
+    have h₂ : ((range (n + 3)) ×ˢ (range (n + 3))).filter
+        (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2 ∧ ¬q.2 = n + 2) =
+        ((range (n + 2)) ×ˢ (range (n + 2))).filter (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2) := by
+      ext q; simp; omega
+    rw [h₁, h₂, mul_add, ih]
+    ring
+
+/-- 1 ≤ m，a + m < b，b + m ≤ n + 2 を満たす (m, a, b) は，m ≥ 2 のもの（(m - 1, a, b - 1) により
+n 回の場合と 1 対 1 に対応）と m = 1 のもの（a + 1 < b ≤ n + 1 を満たす (a, b) と対応）に分かれる。 -/
+theorem card_succ_succ (n : ℕ) :
+    #(((range (n + 3)) ×ˢ (range (n + 3)) ×ˢ (range (n + 3))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n + 2)) =
+    #(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) +
+    #(((range (n + 2)) ×ˢ (range (n + 2))).filter (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2)) := by
+  rw [← card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ ↦ t.1 = 1), filter_filter,
+    filter_filter, add_comm]
+  congr 1
+  · apply card_nbij' (fun t ↦ (t.1 - 1, t.2.1, t.2.2 - 1)) (fun t ↦ (t.1 + 1, t.2.1, t.2.2 + 1))
+    · intro t ht; simp at ht ⊢; omega
+    · intro t ht; simp at ht ⊢; omega
+    · intro t ht
+      simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht ⊢
+      ext <;> simp <;> omega
+    · intro t ht; simp
+  · apply card_nbij' (fun t ↦ (t.2.1, t.2.2)) (fun q ↦ (1, q.1, q.2))
+    · intro t ht; simp at ht ⊢; omega
+    · intro q hq; simp at hq ⊢; omega
+    · intro t ht
+      simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq, Prod.mk.eta] at ht ⊢
+      ext <;> simp; omega
+    · intro q hq; simp
+
+/-- 1 ≤ m，a + m < b，b + m ≤ n を満たす (m, a, b) の個数は，n が偶数なら n(n - 2)(2n + 1)/24，
+奇数なら (n - 1)(n + 1)(2n - 3)/24。 -/
+theorem card_triples (n : ℕ) :
+    (Even n → (#(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) : ℚ) =
+        n * (n - 2) * (2 * n + 1) / 24) ∧
+    (Odd n → (#(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) : ℚ) =
+        (n - 1) * (n + 1) * (2 * n - 3) / 24) := by
+  induction n using Nat.twoStepInduction with
+  | zero => exact ⟨fun _ ↦ by simp, fun h ↦ absurd h (by decide)⟩
+  | one =>
+    refine ⟨fun h ↦ absurd h (by decide), fun _ ↦ ?_⟩
+    rw [show #(((range 2) ×ˢ (range 2) ×ˢ (range 2)).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ 1)) = 0 by decide]
+    norm_num
+  | more n ih _ =>
+    have hp : (#(((range (n + 2)) ×ˢ (range (n + 2))).filter
+        (fun q : ℕ × ℕ ↦ q.1 + 1 < q.2)) : ℚ) = n * (n + 1) / 2 := by
+      have := card_pairs n
+      rw [eq_div_iff (by norm_num)]
+      exact_mod_cast (by linarith : _)
+    rw [card_succ_succ, Nat.cast_add, hp]
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · rw [ih.1 (by simpa [Nat.even_add] using h)]
+      push_cast; ring
+    · rw [ih.2 (by simpa [Nat.odd_add] using h)]
+      push_cast; ring
+
+/-- 条件を満たす m が存在する硬貨の出方は，1 ≤ m，a + m < b，b + m ≤ n を満たす (m, a, b) と
+1 対 1 に対応する（表が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目に出る）。 -/
+theorem ncard_eq (n : ℕ) :
+    {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m}.ncard =
+      #(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) := by
+  have hset : {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m} =
+      ↑((((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)).image
+        (fun t (j : Fin n) ↦ decide (t.2.1 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.1 + t.1 ∨
+          t.2.2 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.2 + t.1))) := by
+    ext s
+    simp only [Set.mem_ofPred_eq, coe_image, coe_filter, Set.mem_image]
+    constructor
+    · rintro ⟨m, hm, h⟩
+      obtain ⟨a, b, hab, hbn, hs⟩ := exists_of_cond hm h
+      refine ⟨(m, a, b), ?_, ?_⟩
+      · simp; omega
+      · funext j
+        rw [Bool.eq_iff_iff, decide_eq_true_iff, hs]
+    · rintro ⟨⟨m, a, b⟩, ht, rfl⟩
+      simp only [mem_product, mem_range] at ht
+      exact ⟨m, ht.2.1, cond_of ht.2.1 ht.2.2.1 ht.2.2.2 (fun j ↦ by simp)⟩
+  rw [hset, Set.ncard_coe_finset, card_image_of_injOn]
+  -- 単射性：同じ出方からは，m 回の表の連続の長さ m と開始位置 a, b が決まる
+  rintro ⟨m, a, b⟩ ht ⟨m', a', b'⟩ ht' heq
+  simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht ht'
+  set s := fun j : Fin n ↦ decide (a ≤ (j : ℕ) ∧ (j : ℕ) < a + m ∨ b ≤ (j : ℕ) ∧ (j : ℕ) < b + m)
+  have hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m :=
+    fun j ↦ by simp [s]
+  have hs' : ∀ j : Fin n, s j = true ↔ a' ≤ j ∧ (j : ℕ) < a' + m' ∨ b' ≤ j ∧ (j : ℕ) < b' + m' :=
+    fun j ↦ by rw [show s = _ from heq]; simp
+  obtain ⟨hA, hB⟩ := headsRun_of ht.2.1 ht.2.2.1 ht.2.2.2 hs
+  obtain ⟨hA', hB'⟩ := headsRun_of ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs'
+  have hmm : m = m' := by
+    rcases le_total m m' with h | h
+    · exact (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs h hA').2.symm
+    · exact (eq_of_headsRun ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs' h hA).2
+  subst hmm
+  have h₁ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hA').1
+  have h₂ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hB').1
+  simp only [Prod.mk.injEq, true_and]
+  omega
+
 /-- 求める確率は，n が偶数なら n(n - 2)(2n + 1)/(3·2^(n+3))，
 奇数なら (n - 1)(n + 1)(2n - 3)/(3·2^(n+3)) である。 -/
 theorem main (n : ℕ) :
     (Even n → p n = n * (n - 2) * (2 * n + 1) / (3 * 2 ^ (n + 3))) ∧
       (Odd n → p n = (n - 1) * (n + 1) * (2 * n - 3) / (3 * 2 ^ (n + 3))) := by
-  sorry
+  obtain ⟨h₁, h₂⟩ := card_triples n
+  unfold p
+  rw [ncard_eq]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [h₁ h]; field_simp; ring
+  · rw [h₂ h]; field_simp; ring
 
 end NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem03

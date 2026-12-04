@@ -47,14 +47,14 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜（前期日程・後期日程）の数学。共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
 
-- 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`
-- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）
+- 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`、千葉大学 `Chiba`、神戸大学 `Kobe`、筑波大学 `Tsukuba`、横浜国立大学 `YNU`
+- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
 
 ## 構成
 
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
-  - コースは問題冊子の単位。国立は `Science`（理系）/ `Humanities`（文系）、コースが1つなら文系の大学（一橋）は `Humanities`。東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
+  - コースは問題冊子の単位。国立は `Science`（理系）/ `Humanities`（文系）、コースが1つなら文系の大学（一橋）は `Humanities`。冊子が文理共通なら `General`（千葉・筑波）。東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
   - 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。README.md には選択の指示の文も書き、問題文の後にもう一方の README.md へのリンクを置く。主定理名はそれぞれの中で `part1`, `part2`, …。
   - 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。

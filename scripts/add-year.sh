@@ -28,8 +28,16 @@ case "$univ" in
     Hokkaido) univ_label=北海道大学 ;;
     ScienceTokyo) univ_label=東京科学大学 ;;
     Hitotsubashi) univ_label=一橋大学 ;;
+    Chiba) univ_label=千葉大学 ;;
+    Kobe) univ_label=神戸大学 ;;
+    Tsukuba) univ_label=筑波大学 ;;
+    YNU) univ_label=横浜国立大学 ;;
     Waseda) univ_label=早稲田大学 ;;
     Keio) univ_label=慶應義塾大学 ;;
+    TUS) univ_label=東京理科大学 ;;
+    Jikei) univ_label=東京慈恵会医科大学 ;;
+    NMS) univ_label=日本医科大学 ;;
+    OMPU) univ_label=大阪医科薬科大学 ;;
     *) echo "unknown university: $univ" >&2; exit 1 ;;
 esac
 
@@ -52,8 +60,11 @@ course_label() {
         Tokyo:Humanities) echo 文科 ;;
         ScienceTokyo:SciEng) echo 理工学系 ;;
         ScienceTokyo:MedDent) echo 医学科 ;;
+        TUS:SciCommon) echo 理学部第一部 学部共通 ;;
+        TUS:Math) echo 理学部第一部 数学科・応用数学科指定 ;;
         *:Science) echo 理系 ;;
         *:Humanities) echo 文系 ;;
+        *:General) echo 文理共通 ;;
         *:SciEng) echo 理工学部 ;;
         *:Medicine) echo 医学部 ;;
         *:Economics) echo 経済学部 ;;

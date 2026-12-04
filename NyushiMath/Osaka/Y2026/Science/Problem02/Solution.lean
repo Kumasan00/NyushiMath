@@ -17,4 +17,13 @@ namespace NyushiMath.Osaka.Y2026.Science.Problem02
 
 open NyushiMath.Osaka.Y2026.Common.CoplanarPoint
 
+/-- (1) AP→ = -2a→ + 4t² b→ + (2 - 8t²) c→。 -/
+theorem part1 {t : ℝ} {O A B C D E P : Space} (h : Setting t O A B C D E P) :
+    P - A = (-2 : ℝ) • (A - O) + (4 * t ^ 2) • (B - O) + (2 - 8 * t ^ 2) • (C - O) :=
+  Common.CoplanarPoint.part1 h
+
+/-- (2) |AP→| の最小値は √5 で，そのときの t の値は 1/2。 -/
+theorem part2 : IsLeast values2 √5 ∧ (∀ t, IsMinimizer2 t ↔ t = 1 / 2) :=
+  Common.CoplanarPoint.part2
+
 end NyushiMath.Osaka.Y2026.Science.Problem02

@@ -40,15 +40,17 @@ theorem part1 {t : ℝ} {O A B C D E P : Space} (h : Setting t O A B C D E P) :
     P - A = (-2 : ℝ) • (A - O) + (4 * t ^ 2) • (B - O) + (2 - 8 * t ^ 2) • (C - O) := by
   sorry
 
-/-- (2) の対象：t > 0 の範囲を動くときの |AP→| の値全体。 -/
-def values2 : Set ℝ := {d | ∃ t O A B C D E P, Setting t O A B C D E P ∧ dist A P = d}
+/-- (2) の対象：O, A, B, C を固定して t > 0 の範囲を動かすときの |AP→| の値全体。 -/
+def values2 (O A B C : Space) : Set ℝ :=
+  {d | ∃ t D E P, Setting t O A B C D E P ∧ ‖P - A‖ = d}
 
-/-- (2) の対象：t のとき |AP→| が最小となる。 -/
-def IsMinimizer2 (t : ℝ) : Prop :=
-  ∃ O A B C D E P, Setting t O A B C D E P ∧ IsLeast values2 (dist A P)
+/-- (2) の対象：O, A, B, C を固定したとき，t で |AP→| が最小となる。 -/
+def IsMinimizer2 (O A B C : Space) (t : ℝ) : Prop :=
+  ∃ D E P, Setting t O A B C D E P ∧ IsLeast (values2 O A B C) ‖P - A‖
 
 /-- (2) |AP→| の最小値は √5 で，そのときの t の値は 1/2。 -/
-theorem part2 : IsLeast values2 √5 ∧ (∀ t, IsMinimizer2 t ↔ t = 1 / 2) := by
+theorem part2 {O A B C : Space} (h : Base O A B C) :
+    IsLeast (values2 O A B C) √5 ∧ (∀ t, IsMinimizer2 O A B C t ↔ t = 1 / 2) := by
   sorry
 
 end NyushiMath.Osaka.Y2026.Common.CoplanarPoint

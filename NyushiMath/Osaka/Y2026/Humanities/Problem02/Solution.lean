@@ -23,7 +23,8 @@ theorem part1 {t : ℝ} {O A B C D E P : Space} (h : Setting t O A B C D E P) :
   Common.CoplanarPoint.part1 h
 
 /-- (2) |AP→| の最小値は √5 で，そのときの t の値は 1/2。 -/
-theorem part2 : IsLeast values2 √5 ∧ (∀ t, IsMinimizer2 t ↔ t = 1 / 2) :=
-  Common.CoplanarPoint.part2
+theorem part2 {O A B C : Space} (h : Base O A B C) :
+    IsLeast (values2 O A B C) √5 ∧ (∀ t, IsMinimizer2 O A B C t ↔ t = 1 / 2) :=
+  Common.CoplanarPoint.part2 h
 
 end NyushiMath.Osaka.Y2026.Humanities.Problem02

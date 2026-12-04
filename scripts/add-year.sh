@@ -32,6 +32,11 @@ case "$univ" in
     Kobe) univ_label=神戸大学 ;;
     Tsukuba) univ_label=筑波大学 ;;
     YNU) univ_label=横浜国立大学 ;;
+    HamamatsuMed) univ_label=浜松医科大学 ;;
+    ShigaMed) univ_label=滋賀医科大学 ;;
+    KyotoPrefMed) univ_label=京都府立医科大学 ;;
+    NaraMed) univ_label=奈良県立医科大学 ;;
+    WakayamaMed) univ_label=和歌山県立医科大学 ;;
     Waseda) univ_label=早稲田大学 ;;
     Keio) univ_label=慶應義塾大学 ;;
     TUS) univ_label=東京理科大学 ;;

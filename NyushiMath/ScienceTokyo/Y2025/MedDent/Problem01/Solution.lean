@@ -1374,6 +1374,18 @@ theorem dist_mem_Icc_iff (a b : Fin 20) :
 
 /-! ### 一般の正二十面体の面と距離 d -/
 
+/-- 凸多面体の表面上の最短経路と面の隣接：へこみのない多面体 I の 2 つの面 A, B について，
+I の表面上を A の内部（相対内部）の点から B の内部の点へ，I の頂点を通らずに移動するとき，
+通る I の辺の本数の最小値は，I の面を頂点とし，共通部分が辺である 2 面を結んだグラフにおける
+A と B の距離に等しい。受験で証明なしに使われる事実で，証明は未完（`sorry`）。 -/
+theorem sInf_ncard_edges_eq_dist {I : Set Space} (hI : IsConvexPolyhedron I) {A B : Set Space}
+    (hA : A ∈ Faces I) (hB : B ∈ Faces I) :
+    sInf {k | ∃ a ∈ intrinsicInterior ℝ A, ∃ b ∈ intrinsicInterior ℝ B, ∃ γ : Path a b,
+      (∀ t, γ t ∈ frontier I \ Vertices I) ∧ {e ∈ Edges I | ∃ t, γ t ∈ e}.ncard = k} =
+      (SimpleGraph.fromRel fun F G : Faces I ↦
+        Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1).dist ⟨A, hA⟩ ⟨B, hB⟩ := by
+  sorry
+
 /-- 正二十面体 I の面は Fin 20 で番号付けでき，面どうしの d はグラフ faceGraph の距離で与えられる。 -/
 theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
     ∃ e : Fin 20 ≃ Faces I, ∀ i j, d I (e i) (e j) = faceGraph.dist i j := by
@@ -1403,7 +1415,7 @@ theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
   simp only [d, hne, ↓reduceIte]
   set G := SimpleGraph.fromRel fun F G : Faces (h '' convexHull ℝ (Set.range ico)) ↦
     Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1 with hG
-  refine (NyushiMath.sInf_ncard_edges_eq_dist hI.1.1 hI.1.2 (e i).2 (e j).2).trans ?_
+  refine (sInf_ncard_edges_eq_dist hI.1 (e i).2 (e j).2).trans ?_
   change G.dist (e i) (e j) = faceGraph.dist i j
   have hr : ∀ a b, a ≠ b → (Module.finrank ℝ (affineSpan ℝ ((e a : Set Space) ∩ e b)).direction = 1
       ↔ (tri a ∩ tri b).card = 2) := by

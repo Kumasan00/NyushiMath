@@ -63,9 +63,9 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - 雛形は `scripts/add-year.sh 大学 年 [コース:問題数 …]` で作る（東大以外は `コース:問題数` が必須）。ファイル形式は雛形に従う。新しいコース名はスクリプトの `course_label` に追加する。
 - `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common や Lib のファイルを追加したら再実行する。
 - 共通問題：同じ大学・同じ年度の複数コースで共通の問題だけが対象。本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国公立は理系、私立は理工学部）の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。大学や年度をまたいで使う事実は Lib に置く。
-  - Common の README.md と Solution.lean の見出しは `# {題名}（{大学} {年}年度入試 理系 第4問・文系 第3問）`。コースの呼び方は各コースの見出しに合わせ（東大は理科・文科）、番号が同じなら `理系・文系 第2問`、一部の小問だけ共通なら `理系 第4問 (1)・文系 第5問` と書く。
+  - Common の README.md と Solution.lean の見出しは `# {題名}（{大学} {年}年度入試 理系 第4問・文系 第3問）`。コースの呼び方は各コースの見出しに合わせ（東大は理科・文科）、番号が同じなら `理系・文系 第2問`、一部の小問だけ共通なら小問のあるコースに共通の小問番号を書く（`理系 第4問 (1)・文系 第5問`、`理科 第4問 (1)(2)・文科 第4問 (2)(3)`）。
   - 問題全体が共通なら、Common の README.md に問題文と `## 答え` を書き、問題文の後に各コースへのリンク（`- [理系 第4問](../../Science/Problem04/README.md)`）を置く。各コースの README.md は見出しと `[理系・文系共通の問題文（{題名}）](../../Common/{名前}/README.md)` だけにする（例：`NyushiMath/Nagoya/Y2025/Common/CoinFlips`）。
-  - 一部の小問だけ共通なら、問題文と `## 答え` は各コースの README.md に書き、問題文の後にどの小問が共通かと、もう一方のコースと Common の Solution.lean へのリンクを書く。Common の README.md は見出しと各コースの問題文へのリンク（`- [理系 第4問の問題文](../../Science/Problem04/README.md)`）だけにする（例：`NyushiMath/Kyoto/Y2025/Common/PlaneFixedPoint`）。
+  - 一部の小問だけ共通なら、問題文と `## 答え` は各コースの README.md に書き、問題文の後に、どの小問が共通かを自コースから見た文で書き（`(1)(2) が文系 第2問 (1)(3) と共通。(3) は理系のみの設問。`）、もう一方のコースと Common の Solution.lean へのリンクを書く。Common の README.md は見出しと各コースの問題文へのリンク（`- [理系 第4問の問題文](../../Science/Problem04/README.md)`）だけにする（例：`NyushiMath/Kyoto/Y2025/Common/PlaneFixedPoint`）。
 
 ## コマンド
 

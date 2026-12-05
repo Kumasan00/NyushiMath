@@ -12,7 +12,7 @@ $k$ を実数とし，座標平面上の曲線 $C$ を $y = x^3 - kx$ で定め�
 
 (3) $k$ が (2) で定まる範囲にあるとする。$\mathrm{P}, \mathrm{Q}$ が条件 $(\ast)$ を満たすように動くとき，$C$ の $\mathrm{O}, \mathrm{P}, \mathrm{Q}$ における接線によって囲まれる三角形の面積 $S$ の最大値を $M$，最小値を $m$ とおく。ただし，$3$ 本の接線が $1$ 点で交わるときは $S = 0$ とする。$M = 4m$ となる $k$ の値を求めよ。
 
-理科 (1)(2) と文科 (2)(3) がそれぞれ対応する。文科 (1) は文科のみの設問。[理科 第4問](../../Science/Problem04/README.md)・[共通の Lean ファイル](../../Common/CubicTangents/Solution.lean)
+(2)(3) が理科 第4問 (1)(2) と共通。(1) は文科のみの設問。[理科 第4問](../../Science/Problem04/README.md)・[共通の Lean ファイル](../../Common/CubicTangents/Solution.lean)
 
 ## 答え
 

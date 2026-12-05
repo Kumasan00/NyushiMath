@@ -12,6 +12,9 @@ $$
 
 (2) $m$ を $2$ 以上の整数とする。$p_{2m}$ を求めよ。
 
+- [理科 第2問](../../Science/Problem02/README.md)
+- [文科 第2問](../../Humanities/Problem02/README.md)
+
 ## 答え
 
 (1) $p_5 = \dfrac{412}{455}$

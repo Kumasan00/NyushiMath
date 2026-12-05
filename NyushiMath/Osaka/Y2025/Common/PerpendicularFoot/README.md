@@ -8,6 +8,9 @@
 
 (3) 線分 $\mathrm{OB}$ の中点を $\mathrm{M}$ とする。点 $\mathrm{R}$ が線分 $\mathrm{MB}$ 上にあるとき，$t$ のとりうる値の範囲を求めよ。
 
+- [理系 第1問](../../Science/Problem01/README.md)
+- [文系 第1問](../../Humanities/Problem01/README.md)
+
 ## 答え
 
 (1) $\overrightarrow{\mathrm{OA}} \cdot \overrightarrow{\mathrm{OB}} = t$

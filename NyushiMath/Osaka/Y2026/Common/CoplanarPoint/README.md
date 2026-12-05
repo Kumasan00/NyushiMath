@@ -6,6 +6,9 @@
 
 (2) 実数 $t$ が $t > 0$ の範囲を動くとき，$\left|\overrightarrow{\mathrm{AP}}\right|$ を最小にする $t$ の値と，$\left|\overrightarrow{\mathrm{AP}}\right|$ の最小値を求めよ。
 
+- [理系 第2問](../../Science/Problem02/README.md)
+- [文系 第2問](../../Humanities/Problem02/README.md)
+
 ## 答え
 
 (1) $\overrightarrow{\mathrm{AP}} = -2\vec{a} + 4t^2\,\vec{b} + \left(2 - 8t^2\right)\vec{c}$

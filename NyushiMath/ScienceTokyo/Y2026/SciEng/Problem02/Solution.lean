@@ -21,20 +21,11 @@ def pointsLt (n : ℕ) : Set (ℤ × ℤ × ℤ) :=
 def pointsEq (n : ℕ) : Set (ℤ × ℤ × ℤ) :=
   {p | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.1 + p.2.1 + p.2.2 = 3 * n ∧ p.1 < p.2.1 ∧ p.2.1 < p.2.2}
 
-/-- ₖCᵣ = ₖ₊₁Cᵣ₊₁ - ₖCᵣ₊₁ を k = r + 1, …, n で足し合わせると，r ≤ n のとき
-Σ_{k=r}^{n} ₖCᵣ = ₙ₊₁Cᵣ₊₁。 -/
-theorem sum_Icc_choose_eq {r n : ℕ} (h : r ≤ n) :
-    ∑ k ∈ Finset.Icc r n, k.choose r = (n + 1).choose (r + 1) := by
-  induction n, h using Nat.le_induction with
-  | base => simp
-  | succ n hn ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih, Nat.choose_succ_succ (n + 1), add_comm]
-
 /-- (1) 1 ≤ r < n のとき ₙCᵣ = ₙ₋₁Cᵣ + ₙ₋₁Cᵣ₋₁ かつ ₙ₊₁Cᵣ₊₁ = Σ_{k=r}^{n} ₖCᵣ。 -/
 theorem part1 (n : ℕ) (_hn : 4 ≤ n) (r : ℕ) (hr₁ : 1 ≤ r) (hr₂ : r < n) :
     n.choose r = (n - 1).choose r + (n - 1).choose (r - 1) ∧
       (n + 1).choose (r + 1) = ∑ k ∈ Finset.Icc r n, k.choose r := by
-  refine ⟨?_, (sum_Icc_choose_eq hr₂.le).symm⟩
+  refine ⟨?_, (Nat.sum_Icc_choose n r).symm⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
   rw [Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.choose_succ_succ, add_comm]

@@ -71,15 +71,6 @@ theorem intervalIntegrable_g (n : ℕ) : IntervalIntegrable (g n) MeasureTheory.
   apply ContinuousAt.log _ (by positivity)
   exact (continuousAt_const.add (Real.continuousAt_rpow_const _ _ (Or.inl hx0.ne'))).div_const 2
 
-/-- log は区間 [1, 2] 上で積分可能。 -/
-theorem intervalIntegrable_log₁₂ : IntervalIntegrable Real.log MeasureTheory.volume 1 2 := by
-  apply ContinuousOn.intervalIntegrable
-  apply Real.continuousOn_log.mono
-  intro x hx
-  rw [Set.uIcc_of_le (by norm_num)] at hx
-  simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-  linarith [hx.1]
-
 /-- ∫₁² log x dx = 2 log 2 - 1。 -/
 theorem integral_log₁₂ : ∫ x in (1 : ℝ)..2, Real.log x = 2 * Real.log 2 - 1 := by
   rw [integral_log]
@@ -97,8 +88,9 @@ theorem part2 :
   · filter_upwards [eventually_gt_atTop 0] with n hn
     have hn' : (0 : ℝ) < n := by exact_mod_cast hn
     have hle : ∫ x in (1 : ℝ)..2, Real.log x / (2 * n) ≤ ∫ x in (1 : ℝ)..2, g n x :=
-      intervalIntegral.integral_mono_on (by norm_num) (intervalIntegrable_log₁₂.div_const _)
-        (intervalIntegrable_g n) fun x hx ↦ (g_bounds n hn x hx).1
+      intervalIntegral.integral_mono_on (by norm_num)
+        (intervalIntegral.intervalIntegrable_log'.div_const _) (intervalIntegrable_g n)
+        fun x hx ↦ (g_bounds n hn x hx).1
     rw [intervalIntegral.integral_div, integral_log₁₂] at hle
     change _ ≤ (n : ℝ) * ∫ x in (1 : ℝ)..2, g n x
     calc Real.log 2 - 1 / 2 = n * ((2 * Real.log 2 - 1) / (2 * n)) := by field_simp
@@ -108,9 +100,9 @@ theorem part2 :
     have hle : ∫ x in (1 : ℝ)..2, g n x ≤
         ∫ x in (1 : ℝ)..2, (Real.log x / (2 * n) + 1 / (2 * n ^ 2)) :=
       intervalIntegral.integral_mono_on (by norm_num) (intervalIntegrable_g n)
-        ((intervalIntegrable_log₁₂.div_const _).add intervalIntegrable_const)
+        ((intervalIntegral.intervalIntegrable_log'.div_const _).add intervalIntegrable_const)
         fun x hx ↦ (g_bounds n hn x hx).2
-    rw [intervalIntegral.integral_add (intervalIntegrable_log₁₂.div_const _)
+    rw [intervalIntegral.integral_add (intervalIntegral.intervalIntegrable_log'.div_const _)
       intervalIntegrable_const, intervalIntegral.integral_div, integral_log₁₂,
       intervalIntegral.integral_const, smul_eq_mul] at hle
     rw [show (2 : ℝ) - 1 = 1 by norm_num, one_mul] at hle

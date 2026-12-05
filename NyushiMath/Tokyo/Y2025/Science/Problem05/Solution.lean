@@ -89,16 +89,6 @@ theorem foldl_shift (is : List ℕ) (his : ∀ i ∈ is, 1 ≤ i) (x : ℕ) (l :
     simp only [List.map_cons, List.foldl_cons]
     rw [T_succ_succ, ih (fun i hi ↦ his i (by simp [hi]))]
 
-/-- 添字 1, …, k を1ずらすと 2, …, k + 1。 -/
-theorem range'_two (k : ℕ) : (List.range' 1 k).map (· + 1) = List.range' 2 k := by
-  have := List.map_add_range' (a := 1) 1 k 1
-  simpa [add_comm] using this
-
-/-- 添字 1, …, k はすべて 1 以上。 -/
-theorem one_le_of_mem_range' (k i : ℕ) (hi : i ∈ List.range' 1 k) : 1 ≤ i := by
-  rw [List.mem_range'_1] at hi
-  exact hi.1
-
 /-- (T_1), …, (T_k) を k + 1 枚に行うと前進パスになる。 -/
 theorem foldl_fwd (k : ℕ) (l : List ℕ) (hl : l.length = k + 1) :
     (List.range' 1 k).foldl (fun l i ↦ T i l) l = fwd l := by
@@ -109,8 +99,9 @@ theorem foldl_fwd (k : ℕ) (l : List ℕ) (hl : l.length = k + 1) :
   | succ k ih =>
     match l, hl with
     | x :: y :: r, hl =>
-      rw [List.range'_succ, List.foldl_cons, T_one, ← range'_two,
-        foldl_shift _ (one_le_of_mem_range' k), ih _ (by simp at hl ⊢; omega), fwd_cons_cons]
+      rw [List.range'_succ, List.foldl_cons, T_one,
+        List.range'_succ_left (s := 1), foldl_shift _ (fun _ ↦ List.left_le_of_mem_range'),
+        ih _ (by simp at hl ⊢; omega), fwd_cons_cons]
 
 /-- (T_k), …, (T_1) を k + 1 枚に行うと後退パスになる。 -/
 theorem foldl_bwd (k : ℕ) (l : List ℕ) (hl : l.length = k + 1) :
@@ -122,9 +113,10 @@ theorem foldl_bwd (k : ℕ) (l : List ℕ) (hl : l.length = k + 1) :
   | succ k ih =>
     match l, hl with
     | z :: m, hl =>
-      rw [List.range'_succ, List.reverse_cons, List.foldl_append, ← range'_two,
-        ← List.map_reverse, foldl_shift _ (fun i hi ↦ one_le_of_mem_range' k i
-          (List.mem_reverse.1 hi)), ih _ (by simp at hl ⊢; omega)]
+      rw [List.range'_succ, List.reverse_cons, List.foldl_append,
+        List.range'_succ_left (s := 1), ← List.map_reverse,
+        foldl_shift _ (fun _ hi ↦ List.left_le_of_mem_range' (List.mem_reverse.1 hi)),
+        ih _ (by simp at hl ⊢; omega)]
       rfl
 
 /-- 前進パスは札の並べかえ。 -/

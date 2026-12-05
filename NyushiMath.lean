@@ -72,6 +72,7 @@ public import NyushiMath.Nagoya.Y2025.Science.Problem01.Solution
 public import NyushiMath.Nagoya.Y2025.Science.Problem02.Solution
 public import NyushiMath.Nagoya.Y2025.Science.Problem03.Solution
 public import NyushiMath.Nagoya.Y2025.Science.Problem04.Solution
+public import NyushiMath.Nagoya.Y2026.Common.CoprimeTriples.Solution
 public import NyushiMath.Nagoya.Y2026.Common.StripRandomWalk.Solution
 public import NyushiMath.Nagoya.Y2026.Humanities.Problem01.Solution
 public import NyushiMath.Nagoya.Y2026.Humanities.Problem02.Solution

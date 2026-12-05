@@ -106,7 +106,8 @@ theorem volume_unit_tetrahedron :
   norm_num
 
 /-- 四面体の体積公式：原点 O と 3点 P(x₁, y₁, z₁), Q(x₂, y₂, z₂), R(x₃, y₃, z₃) を頂点とする
-四面体の体積は (1/6)|det(OP→, OQ→, OR→)|。 -/
+四面体の体積は (1/6)|det(OP→, OQ→, OR→)|。`volume_tetrahedron` で A = O の場合だが，
+証明ではこちらを先に示し，平行移動で `volume_tetrahedron` を導く。 -/
 theorem volume_tetrahedron_origin (P Q R : EuclideanSpace ℝ (Fin 3)) :
     (volume (convexHull ℝ {0, P, Q, R})).toReal =
       |Matrix.det !![P 0, P 1, P 2; Q 0, Q 1, Q 2; R 0, R 1, R 2]| / 6 := by

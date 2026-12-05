@@ -157,7 +157,7 @@ theorem eVariationOn_eq_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a �
         linarith
 
 /-- 曲線の長さの公式：a ≤ t ≤ b で点 (x(t), y(t)) が描く曲線の長さは
-∫_a^b √(x'(t)² + y'(t)²) dt。 -/
+∫_a^b √(x'(t)² + y'(t)²) dt。`eVariationOn_eq_integral_norm` で座標平面の場合。 -/
 theorem eVariationOn_eq_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hx : ∀ t ∈ Icc a b, HasDerivAt x (x' t) t) (hy : ∀ t ∈ Icc a b, HasDerivAt y (y' t) t)
     (hx' : ContinuousOn x' (Icc a b)) (hy' : ContinuousOn y' (Icc a b)) :
@@ -179,7 +179,7 @@ theorem eVariationOn_eq_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab
   simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
 
 /-- 道のりの公式：数直線上を動く点の時刻 t での位置が x(t)，速度が v(t) のとき，
-a ≤ t ≤ b で動く道のりは ∫_a^b |v(t)| dt。 -/
+a ≤ t ≤ b で動く道のりは ∫_a^b |v(t)| dt。`eVariationOn_eq_integral_norm` で数直線の場合。 -/
 theorem eVariationOn_eq_integral_abs {x v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hx : ∀ t ∈ Icc a b, HasDerivAt x (v t) t) (hv : ContinuousOn v (Icc a b)) :
     (eVariationOn x (Icc a b)).toReal = ∫ t in a..b, |v t| :=

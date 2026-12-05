@@ -56,7 +56,7 @@ theorem infDist_hyperplane {a : E} (ha : a ≠ 0) (c : ℝ) (p : E) :
   exact abs_real_inner_le_norm a (p - x)
 
 /-- 点と直線の距離の公式：a ≠ 0 または b ≠ 0 のとき，点 P(x₀, y₀) と直線 ax + by + c = 0 の距離は
-|ax₀ + by₀ + c|/√(a² + b²)。 -/
+|ax₀ + by₀ + c|/√(a² + b²)。点と超平面の距離で座標平面の場合。 -/
 theorem infDist_line (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c : ℝ) :
     Metric.infDist P {X : EuclideanSpace ℝ (Fin 2) | a * X 0 + b * X 1 + c = 0} =
       |a * P 0 + b * P 1 + c| / √(a ^ 2 + b ^ 2) := by
@@ -74,7 +74,8 @@ theorem infDist_line (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (hab : a ≠ 0
   simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, mul_comm]
 
 /-- 点と平面の距離の公式：a, b, c のいずれかが 0 でないとき，点 P(x₀, y₀, z₀) と
-平面 ax + by + cz + d = 0 の距離は |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²)。 -/
+平面 ax + by + cz + d = 0 の距離は |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²)。
+点と超平面の距離で座標空間の場合。 -/
 theorem infDist_plane (P : EuclideanSpace ℝ (Fin 3)) {a b c : ℝ} (habc : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0)
     (d : ℝ) :
     Metric.infDist P {X : EuclideanSpace ℝ (Fin 3) | a * X 0 + b * X 1 + c * X 2 + d = 0} =

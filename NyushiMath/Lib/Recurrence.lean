@@ -9,8 +9,9 @@ public import Mathlib
 
 - 2項間漸化式 aₙ₊₁ = p aₙ + q（p ≠ 1）：α = q/(1 - p) とおくと aₙ - α = (a₀ - α) pⁿ。
   α は特性方程式 α = p α + q の解。
-- 3項間漸化式 aₙ₊₂ = p aₙ₊₁ + q aₙ：特性方程式 x² = p x + q が相異なる2解 α, β をもつとき
-  aₙ = c₁ αⁿ + c₂ βⁿ（c₁, c₂ は a₀, a₁ から決まる）。
+- 3項間漸化式 aₙ₊₂ = p aₙ₊₁ + q aₙ：特性方程式 x² = p x + q の2解（重解でもよい）を α, β とすると
+  aₙ₊₁ - α aₙ = (a₁ - α a₀) βⁿ。これから，α ≠ β なら aₙ = c₁ αⁿ + c₂ βⁿ，
+  重解 α ≠ 0 なら aₙ = (c₁ + c₂ n) αⁿ（c₁, c₂ は a₀, a₁ から決まる）。
   Mathlib の `LinearRecurrence` は解空間の一般論で，この形の一般項はない。
 
 添字は 0 から始める。1 から始まる数列は `fun n ↦ a (n + 1)` に，
@@ -43,25 +44,50 @@ theorem eq_of_succ_eq_mul_add {a : ℕ → K} {p q : K} (hp : p ≠ 1)
     ring) n
   linear_combination hb
 
+/-- 3項間漸化式の変形：aₙ₊₂ = p aₙ₊₁ + q aₙ で，α + β = p，αβ = -q（α, β は特性方程式
+x² = p x + q の2解。重解でもよい）のとき，{aₙ₊₁ - α aₙ} は公比 β の等比数列で
+aₙ₊₁ - α aₙ = (a₁ - α a₀) βⁿ。 -/
+theorem succ_sub_mul_eq_of_add_two_eq {a : ℕ → K} {p q α β : K} (hp : α + β = p)
+    (hq : α * β = -q) (h : ∀ n, a (n + 2) = p * a (n + 1) + q * a n) (n : ℕ) :
+    a (n + 1) - α * a n = (a 1 - α * a 0) * β ^ n := by
+  have hb := eq_mul_pow_of_succ (a := fun n ↦ a (n + 1) - α * a n) (r := β)
+    (fun n ↦ by simp only [h]; linear_combination -a (n + 1) * hp + a n * hq) n
+  simpa using hb
+
 /-- 3項間漸化式の一般項：aₙ₊₂ = p aₙ₊₁ + q aₙ で，特性方程式 x² = p x + q が相異なる2解
-α, β をもつとき，aₙ = c₁ αⁿ + c₂ βⁿ，c₁ = (a₁ - β a₀)/(α - β)，c₂ = (α a₀ - a₁)/(α - β)。 -/
+α, β をもつとき，aₙ = c₁ αⁿ + c₂ βⁿ，c₁ = (a₁ - β a₀)/(α - β)，c₂ = (α a₀ - a₁)/(α - β)。
+`succ_sub_mul_eq_of_add_two_eq` を (α, β) と (β, α) で使い，2式の差をとる。 -/
 theorem eq_of_add_two_eq {a : ℕ → K} {p q α β : K} (hαβ : α ≠ β)
     (hα : α ^ 2 = p * α + q) (hβ : β ^ 2 = p * β + q)
     (h : ∀ n, a (n + 2) = p * a (n + 1) + q * a n) (n : ℕ) :
     a n = (a 1 - β * a 0) / (α - β) * α ^ n + (α * a 0 - a 1) / (α - β) * β ^ n := by
   have hd : α - β ≠ 0 := sub_ne_zero.mpr hαβ
-  -- 解と係数の関係 p = α + β，q = -αβ。
-  have hp : p = α + β := by
+  -- 解と係数の関係 α + β = p，αβ = -q。
+  have hp : α + β = p := by
     have : (α - β) * (α + β - p) = 0 := by linear_combination hα - hβ
-    linear_combination -((mul_eq_zero.mp this).resolve_left hd)
-  have hq : q = -(α * β) := by linear_combination -hα - α * hp
+    linear_combination (mul_eq_zero.mp this).resolve_left hd
+  have hq : α * β = -q := by linear_combination -hα + α * hp
   -- aₙ₊₁ - β aₙ は公比 α，aₙ₊₁ - α aₙ は公比 β の等比数列。
-  have hA := eq_mul_pow_of_succ (a := fun n ↦ a (n + 1) - β * a n) (r := α)
-    (fun n ↦ by simp only [h, hp, hq]; ring) n
-  have hB := eq_mul_pow_of_succ (a := fun n ↦ a (n + 1) - α * a n) (r := β)
-    (fun n ↦ by simp only [h, hp, hq]; ring) n
-  simp only [zero_add] at hA hB
+  have hA := succ_sub_mul_eq_of_add_two_eq (by rwa [add_comm]) (by rwa [mul_comm]) h n
+  have hB := succ_sub_mul_eq_of_add_two_eq hp hq h n
   field_simp
   linear_combination hA - hB
+
+/-- 3項間漸化式の一般項（重解）：aₙ₊₂ = p aₙ₊₁ + q aₙ で，特性方程式 x² = p x + q が
+重解 α ≠ 0 をもつ（2α = p，α² = -q）とき，aₙ = (a₀ + ((a₁ - α a₀)/α) n) αⁿ。
+`succ_sub_mul_eq_of_add_two_eq` で β = α の場合から，aₙ/αⁿ が等差数列になる。 -/
+theorem eq_of_add_two_eq_of_double_root {a : ℕ → K} {p q α : K} (hα : α ≠ 0) (hp : 2 * α = p)
+    (hq : α ^ 2 = -q) (h : ∀ n, a (n + 2) = p * a (n + 1) + q * a n) (n : ℕ) :
+    a n = (a 0 + (a 1 - α * a 0) / α * n) * α ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    -- aₙ₊₁ = α aₙ + (a₁ - α a₀) αⁿ。
+    have hb := succ_sub_mul_eq_of_add_two_eq (α := α) (β := α) (by linear_combination hp)
+      (by linear_combination hq) h n
+    rw [show a (n + 1) = α * a n + (a 1 - α * a 0) * α ^ n by linear_combination hb, ih]
+    push_cast
+    field_simp
+    ring
 
 end NyushiMath

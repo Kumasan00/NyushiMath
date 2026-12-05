@@ -86,14 +86,16 @@ theorem tendsto_riemannSum {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc 0 1))
       field_simp
     _ < ε := half_lt_self hε
 
-/-- 区分求積法：f が [0, 1] で連続なら lim_{n→∞} (1/n) Σ_{k=0}^{n-1} f(k/n) = ∫_0^1 f(x) dx。 -/
+/-- 区分求積法：f が [0, 1] で連続なら lim_{n→∞} (1/n) Σ_{k=0}^{n-1} f(k/n) = ∫_0^1 f(x) dx。
+一般の形で t(n, k) = k/n の場合。 -/
 theorem tendsto_sum_range_div {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc 0 1)) :
     Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) * ∑ k ∈ range n, f (k / n)) atTop
       (𝓝 (∫ x in (0 : ℝ)..1, f x)) :=
   tendsto_riemannSum hf fun n k _ ↦
     ⟨le_rfl, div_le_div_of_nonneg_right (by linarith) (Nat.cast_nonneg n)⟩
 
-/-- 区分求積法：f が [0, 1] で連続なら lim_{n→∞} (1/n) Σ_{k=1}^n f(k/n) = ∫_0^1 f(x) dx。 -/
+/-- 区分求積法：f が [0, 1] で連続なら lim_{n→∞} (1/n) Σ_{k=1}^n f(k/n) = ∫_0^1 f(x) dx。
+添字をずらして，一般の形で t(n, k) = (k + 1)/n の場合。 -/
 theorem tendsto_sum_Icc_div {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc 0 1)) :
     Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) * ∑ k ∈ Icc 1 n, f (k / n)) atTop
       (𝓝 (∫ x in (0 : ℝ)..1, f x)) := by

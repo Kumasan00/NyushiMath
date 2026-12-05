@@ -196,7 +196,8 @@ theorem volume_annularSector {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ :
     volume_annularSector_neg_pi h₀ h₁ (by linarith) (by linarith)]
 
 /-- 扇形の面積：0 ≤ r，α ≤ β ≤ α + 2π のとき，原点を中心とする半径 r，中心角 β - α の扇形
-（原点からの距離が r 以下で偏角が α 以上 β 以下の点全体）の面積は ½r²(β - α)。 -/
+（原点からの距離が r 以下で偏角が α 以上 β 以下の点全体）の面積は ½r²(β - α)。
+扇形環の面積で r₁ = 0 の場合。 -/
 theorem volume_sector {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α ≤ β) (hβ : β ≤ α + 2 * π) :
     volume {p : ℝ × ℝ | ∃ ρ ∈ Icc 0 r, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} =
       ENNReal.ofReal (r ^ 2 * (β - α) / 2) := by

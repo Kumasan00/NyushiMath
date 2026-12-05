@@ -11,7 +11,7 @@ public import Mathlib
   y で積分する「右 - 左」の形も置く。
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
-- ベータ積分の公式と，その特別な場合の 1/6公式，1/12公式，1/30公式。1/3公式。
+- ベータ積分の公式と，その特別な場合の 1/3公式，1/6公式，1/12公式，1/30公式。
 - 奇関数・偶関数の定積分：∫_{-a}^a (奇関数) dx = 0，∫_{-a}^a (偶関数) dx = 2∫_0^a (偶関数) dx。
   Mathlib には置換 x ↦ -x の `intervalIntegral.integral_comp_neg` だけがある。
 - 円の一部の面積としての ∫√(r² - x²) dx：∫_{-r sin θ}^{r sin θ} = r²(θ + sin θ cos θ)，
@@ -45,7 +45,8 @@ theorem volume_between_cc {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurab
     rw [this, measure_empty, indicator_of_notMem hx]
 
 /-- a ≤ b で，a ≤ x ≤ b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
-2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。 -/
+2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。
+縦線集合の面積 `volume_between_cc` で s = [a, b] の場合。 -/
 theorem area_between {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) {a b : ℝ}
     (hab : a ≤ b) (hfi : IntegrableOn f (Icc a b)) (hgi : IntegrableOn g (Icc a b))
     (hfg : ∀ x ∈ Icc a b, f x ≤ g x) :
@@ -120,16 +121,20 @@ theorem integral_sub_mul_sub (α β : ℝ) :
   simp [Nat.factorial]
   ring
 
-/-- 1/3公式：∫_α^β (x - α)² dx = (β - α)³/3。 -/
+/-- 1/3公式：∫_α^β (x - α)² dx = (β - α)³/3。ベータ積分の公式で m = 2，n = 0 の場合。 -/
 theorem integral_sub_left_sq (α β : ℝ) :
     ∫ x in α..β, (x - α) ^ 2 = (β - α) ^ 3 / 3 := by
-  rw [intervalIntegral.integral_comp_sub_right (fun x ↦ x ^ 2), integral_pow]
+  rw [show (fun x ↦ (x - α) ^ 2) = fun x ↦ (x - α) ^ 2 * (β - x) ^ 0 by ext; ring,
+    integral_sub_pow_mul_sub_pow]
+  simp [Nat.factorial]
   ring
 
-/-- 1/3公式：∫_α^β (x - β)² dx = (β - α)³/3。 -/
+/-- 1/3公式：∫_α^β (x - β)² dx = (β - α)³/3。ベータ積分の公式で m = 0，n = 2 の場合。 -/
 theorem integral_sub_right_sq (α β : ℝ) :
     ∫ x in α..β, (x - β) ^ 2 = (β - α) ^ 3 / 3 := by
-  rw [intervalIntegral.integral_comp_sub_right (fun x ↦ x ^ 2), integral_pow]
+  rw [show (fun x ↦ (x - β) ^ 2) = fun x ↦ (x - α) ^ 0 * (β - x) ^ 2 by ext; ring,
+    integral_sub_pow_mul_sub_pow]
+  simp [Nat.factorial]
   ring
 
 /-- 1/12公式：∫_α^β (x - α)²(x - β) dx = -(β - α)⁴/12。ベータ積分の公式で m = 2，n = 1 の場合。 -/
@@ -201,7 +206,7 @@ theorem integral_sqrt_sq_sub_sq {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Icc 0 
   ring
 
 open Real in
-/-- 半円の面積：0 ≤ r のとき ∫_{-r}^r √(r² - x²) dx = πr²/2。 -/
+/-- 半円の面積：0 ≤ r のとき ∫_{-r}^r √(r² - x²) dx = πr²/2。`integral_sqrt_sq_sub_sq` で θ = π/2 の場合。 -/
 theorem integral_sqrt_sq_sub_sq_neg_self {r : ℝ} (hr : 0 ≤ r) :
     ∫ x in -r..r, √(r ^ 2 - x ^ 2) = π * r ^ 2 / 2 := by
   have h := integral_sqrt_sq_sub_sq hr ⟨by positivity, le_rfl⟩
@@ -210,7 +215,7 @@ theorem integral_sqrt_sq_sub_sq_neg_self {r : ℝ} (hr : 0 ≤ r) :
   ring
 
 open Real in
-/-- 四分円の面積：0 ≤ r のとき ∫_0^r √(r² - x²) dx = πr²/4。 -/
+/-- 四分円の面積：0 ≤ r のとき ∫_0^r √(r² - x²) dx = πr²/4。半円の面積を偶関数の定積分で半分にする。 -/
 theorem integral_sqrt_sq_sub_sq_zero {r : ℝ} (hr : 0 ≤ r) :
     ∫ x in (0 : ℝ)..r, √(r ^ 2 - x ^ 2) = π * r ^ 2 / 4 := by
   have h := integral_of_even (f := fun x ↦ √(r ^ 2 - x ^ 2)) (fun x ↦ by simp) (by fun_prop) r

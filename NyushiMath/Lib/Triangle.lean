@@ -23,7 +23,8 @@ namespace NyushiMath
 open MeasureTheory Set Pointwise
 
 /-- 三角形の面積公式：原点 O と 2点 P(x₁, y₁), Q(x₂, y₂) を頂点とする三角形の面積は
-½|x₁y₂ - x₂y₁|。 -/
+½|x₁y₂ - x₂y₁|。`area_triangle` で A = O の場合だが，証明ではこちらを先に示し，
+平行移動で `area_triangle` を導く。 -/
 theorem area_triangle_origin (P Q : ℝ × ℝ) :
     (volume (convexHull ℝ {0, P, Q})).toReal = |P.1 * Q.2 - Q.1 * P.2| / 2 := by
   -- 基準三角形 (0, 0), (1, 0), (0, 1) の面積は 1/2：
@@ -123,7 +124,8 @@ theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
   ring_nf
 
 open RealInnerProductSpace in
-/-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。 -/
+/-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。
+`area_triangle_inner` で |AB→| = |AC→| = a，AB→·AC→ = a²/2 の場合。 -/
 theorem area_equilateral (A B C : EuclideanSpace ℝ (Fin 2)) {a : ℝ} (hAB : dist A B = a)
     (hBC : dist B C = a) (hCA : dist C A = a) :
     (volume (convexHull ℝ {A, B, C})).toReal = √3 / 4 * a ^ 2 := by

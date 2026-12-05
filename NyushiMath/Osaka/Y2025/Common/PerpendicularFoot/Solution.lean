@@ -36,21 +36,220 @@ def IsR (O A B P R : Plane) : Prop :=
 def Setting (t : ℝ) (O A B C P R : Plane) : Prop :=
   Triangle t O A B ∧ IsC O A B C ∧ IsP A B P ∧ IsR O A B P R
 
+/-- 三角形なので O ≠ B であり，OB = t > 0。 -/
+theorem pos_of_triangle {t : ℝ} {O A B : Plane} (h : Triangle t O A B) : 0 < t := by
+  obtain ⟨hind, -, -, hB⟩ := h
+  have hOB : O ≠ B := by
+    simpa using hind.injective.ne (show (0 : Fin 3) ≠ 2 by decide)
+  rw [← hB]
+  exact dist_pos.2 hOB
+
+/-- ∠AOB が鋭角なので OA→ · OB→ > 0。 -/
+theorem inner_pos_of_triangle {t : ℝ} {O A B : Plane} (h : Triangle t O A B) :
+    0 < inner ℝ (A - O) (B - O) :=
+  not_le.1 fun h' ↦ (InnerProductGeometry.inner_nonpos_iff_pi_div_two_le_angle.1 h').not_gt h.2.1
+
+/-- 直線 OB 上の点 X は，実数 s を用いて OX→ = s OB→ と表せる。 -/
+theorem exists_smul_of_mem_line {O B X : Plane} (h : X ∈ line[ℝ, O, B]) :
+    ∃ s : ℝ, X - O = s • (B - O) := by
+  obtain ⟨s, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 h
+  exact ⟨s, by rw [AffineMap.lineMap_apply, vadd_eq_add, vsub_eq_sub, add_sub_cancel_right]⟩
+
+/-- OC→ = s OB→ で AC ⊥ OB ならば，OA→ · OB→ = s|OB→|²。 -/
+theorem inner_eq_of_perp {O A B C : Plane} {s : ℝ} (hs : C - O = s • (B - O))
+    (h : inner ℝ (C - A) (B - O) = 0) : inner ℝ (A - O) (B - O) = s * ‖B - O‖ ^ 2 := by
+  have : C - A = s • (B - O) - (A - O) := by rw [← hs]; abel
+  rw [this, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at h
+  linarith
+
 /-- (1) OA→ · OB→ = t。 -/
 theorem part1 {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
     inner ℝ (A - O) (B - O) = t := by
-  sorry
+  obtain ⟨hT, ⟨hCl, hCi, hCd⟩, -, -⟩ := h
+  have ht := pos_of_triangle hT
+  have hpos := inner_pos_of_triangle hT
+  have hb : ‖B - O‖ = t := by rw [← dist_eq_norm', hT.2.2.2]
+  obtain ⟨s, hs⟩ := exists_smul_of_mem_line hCl
+  have h1 := inner_eq_of_perp hs hCi
+  rw [hb] at h1
+  have h2 : |s| * t = 1 := by
+    rw [dist_eq_norm', hs, norm_smul, Real.norm_eq_abs, hb] at hCd
+    exact hCd
+  have hs0 : 0 < s := pos_of_mul_pos_left (h1 ▸ hpos) (by positivity)
+  rw [abs_of_pos hs0] at h2
+  rw [h1]
+  linear_combination t * h2
+
+/-- P は AB を 2 : 1 に内分するので，OP→ = (1/3)OA→ + (2/3)OB→。 -/
+theorem sub_eq_of_isP {O A B P : Plane} (h : IsP A B P) :
+    P - O = (1 / 3 : ℝ) • (A - O) + (2 / 3 : ℝ) • (B - O) := by
+  rw [h, AffineMap.lineMap_apply_module]
+  module
+
+/-- OR→ = r OB→ とおくと，AR→ · OP→ = {(2t + 1)tr - (2t + 9)}/3。 -/
+theorem inner_AR_OP {t r : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R)
+    (hr : R - O = r • (B - O)) :
+    inner ℝ (R - A) (P - O) = ((2 * t + 1) * t * r - (2 * t + 9)) / 3 := by
+  have hab := part1 h
+  obtain ⟨hT, -, hP, -⟩ := h
+  have ha : ‖A - O‖ = 3 := by rw [← dist_eq_norm', hT.2.2.1]
+  have hb : ‖B - O‖ = t := by rw [← dist_eq_norm', hT.2.2.2]
+  have : R - A = r • (B - O) - (A - O) := by rw [← hr]; abel
+  rw [this, sub_eq_of_isP hP]
+  generalize A - O = a at *
+  generalize B - O = b at *
+  simp only [inner_sub_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, real_inner_comm a b, hab, ha, hb]
+  ring
+
+/-- AR ⊥ OP より OR→ = (2t + 9)/(t(2t + 1)) OB→。 -/
+theorem sub_eq_of_setting {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
+    R - O = ((2 * t + 9) / (t * (2 * t + 1))) • (B - O) := by
+  have ht := pos_of_triangle h.1
+  obtain ⟨r, hr⟩ := exists_smul_of_mem_line h.2.2.2.1
+  have h0 := h.2.2.2.2
+  rw [inner_AR_OP h hr] at h0
+  rw [hr]
+  congr 1
+  field_simp
+  linarith
 
 /-- (2) OR = (2t + 9)/(2t + 1)。 -/
 theorem part2 {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
     dist O R = (2 * t + 9) / (2 * t + 1) := by
-  sorry
+  have ht := pos_of_triangle h.1
+  have hb : ‖B - O‖ = t := by rw [← dist_eq_norm', h.1.2.2.2]
+  rw [dist_eq_norm', sub_eq_of_setting h, norm_smul, Real.norm_eq_abs, hb,
+    abs_of_pos (by positivity)]
+  field_simp
+
+/-- OX→ = r OB→（B ≠ O）のとき，X が線分 MB 上にある ⟺ 1/2 ≤ r ≤ 1（OM ≤ OX ≤ OB）。 -/
+theorem mem_segment_iff {O B X : Plane} {r : ℝ} (hOB : B ≠ O) (hr : X - O = r • (B - O)) :
+    X ∈ segment ℝ (midpoint ℝ O B) B ↔ r ∈ Set.Icc (1 / 2) 1 := by
+  have hX : X = O + r • (B - O) := by rw [← hr]; abel
+  have hinj : ∀ u v : ℝ, u • (B - O) = v • (B - O) → u = v :=
+    fun u v h ↦ smul_left_injective ℝ (sub_ne_zero.2 hOB) h
+  rw [segment_eq_image_lineMap]
+  constructor
+  · rintro ⟨θ, ⟨h0, h1⟩, hθ⟩
+    have : r = (1 + θ) / 2 := by
+      apply hinj
+      rw [← hr, ← hθ, AffineMap.lineMap_apply_module, midpoint_eq_smul_add, invOf_eq_inv]
+      module
+    constructor <;> linarith
+  · rintro ⟨h0, h1⟩
+    refine ⟨2 * r - 1, ⟨by linarith, by linarith⟩, ?_⟩
+    rw [hX, AffineMap.lineMap_apply_module, midpoint_eq_smul_add, invOf_eq_inv]
+    module
+
+/-- t > 0 のとき，(2t + 9)/(t(2t + 1)) ≤ 1 ⟺ 2t² - t - 9 ≥ 0 ⟺ t ≥ (1 + √73)/4。 -/
+theorem le_one_iff {t : ℝ} (ht : 0 < t) :
+    (2 * t + 9) / (t * (2 * t + 1)) ≤ 1 ↔ (1 + √73) / 4 ≤ t := by
+  have h73 : √73 ^ 2 = 73 := Real.sq_sqrt (by norm_num)
+  have hs : 0 ≤ √73 := Real.sqrt_nonneg _
+  have hβ : 0 < t - (1 - √73) / 4 := by nlinarith
+  rw [div_le_one (by positivity)]
+  constructor
+  · intro h
+    by_contra hc
+    push Not at hc
+    nlinarith [mul_pos (sub_pos.2 hc) hβ]
+  · intro h
+    nlinarith [mul_nonneg (sub_nonneg.2 h) hβ.le]
+
+/-- t > 0 のとき，1/2 ≤ (2t + 9)/(t(2t + 1)) ⟺ 2t² - 3t - 18 ≤ 0 ⟺ t ≤ (3 + 3√17)/4。 -/
+theorem half_le_iff {t : ℝ} (ht : 0 < t) :
+    1 / 2 ≤ (2 * t + 9) / (t * (2 * t + 1)) ↔ t ≤ (3 + 3 * √17) / 4 := by
+  have h17 : √17 ^ 2 = 17 := Real.sq_sqrt (by norm_num)
+  have hs : 0 ≤ √17 := Real.sqrt_nonneg _
+  have hδ : 0 < t - (3 - 3 * √17) / 4 := by nlinarith
+  rw [le_div_iff₀ (by positivity)]
+  constructor
+  · intro h
+    by_contra hc
+    push Not at hc
+    nlinarith [mul_pos (sub_pos.2 hc) hδ]
+  · intro h
+    nlinarith [mul_nonneg (sub_nonneg.2 h) hδ.le]
+
+/-- t > 0 ならば，O(0, 0)，A(1, 2√2)，B(t, 0) とすると条件を満たす三角形 OAB と
+点 C, P, R が存在する。 -/
+theorem exists_setting {t : ℝ} (ht : 0 < t) : ∃ O A B C P R : Plane, Setting t O A B C P R := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h2' : 0 < √2 := by positivity
+  refine ⟨0, !₂[1, 2 * √2], !₂[t, 0], !₂[1, 0],
+    AffineMap.lineMap !₂[1, 2 * √2] !₂[t, 0] (2 / 3 : ℝ), !₂[(2 * t + 9) / (2 * t + 1), 0],
+    ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, rfl, ?_, ?_⟩
+  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
+    rintro ⟨v, hv⟩
+    obtain ⟨r₁, e₁⟩ := hv !₂[1, 2 * √2] (by simp)
+    obtain ⟨r₂, e₂⟩ := hv !₂[t, 0] (by simp)
+    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
+    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
+    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
+    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, vadd_eq_add, add_zero,
+      PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero, zero_eq_mul] at e₁₁ e₂₀ e₂₁
+    rcases e₂₁ with h | h
+    · rw [h, zero_mul] at e₂₀
+      exact ht.ne' e₂₀
+    · rw [h, mul_zero] at e₁₁
+      linarith
+  · rw [EuclideanGeometry.angle]
+    refine lt_of_not_ge fun h' ↦
+      (InnerProductGeometry.inner_nonpos_iff_pi_div_two_le_angle.2 h').not_gt ?_
+    simpa [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct] using ht
+  · rw [EuclideanSpace.dist_eq]
+    simp only [PiLp.zero_apply, dist_zero, norm_eq_abs, sq_abs, Fin.sum_univ_two, Fin.isValue,
+      Matrix.cons_val_zero, one_pow, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    rw [show 1 + (2 * √2) ^ 2 = (3 : ℝ) ^ 2 by linear_combination 4 * h2]
+    exact Real.sqrt_sq (by norm_num)
+  · rw [EuclideanSpace.dist_eq]
+    simp only [PiLp.zero_apply, dist_zero, norm_eq_abs, sq_abs, Fin.sum_univ_two, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+    exact Real.sqrt_sq ht.le
+  · rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
+    refine ⟨1 / t, ?_⟩
+    rw [AffineMap.lineMap_apply_module]
+    ext i
+    fin_cases i <;> simp
+    field_simp
+  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · rw [EuclideanSpace.dist_eq]
+    simp [Fin.sum_univ_two]
+  · rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
+    refine ⟨(2 * t + 9) / (2 * t + 1) / t, ?_⟩
+    rw [AffineMap.lineMap_apply_module]
+    ext i
+    fin_cases i <;> simp
+    field_simp
+  · simp only [AffineMap.lineMap_apply_module, sub_zero, EuclideanSpace.inner_eq_star_dotProduct,
+      dotProduct, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_sub, Matrix.sub_cons,
+      Matrix.head_cons, Matrix.tail_cons, zero_sub, sub_self, Matrix.zero_empty, Pi.star_apply,
+      star_trivial, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, mul_one,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_zero, add_zero, mul_neg]
+    rw [show (1 - 2 / 3 : ℝ) * (2 * √2) * (2 * √2) = 8 / 3 by linear_combination (4 / 3) * h2]
+    field_simp
+    ring
 
 /-- (3) 点 R が線分 OB の中点 M と B を結ぶ線分 MB 上にあるような t の範囲は
 (1 + √73)/4 ≤ t ≤ (3 + 3√17)/4。 -/
 theorem part3 (t : ℝ) :
     (∃ O A B C P R : Plane, Setting t O A B C P R ∧ R ∈ segment ℝ (midpoint ℝ O B) B) ↔
       t ∈ Set.Icc ((1 + √73) / 4) ((3 + 3 * √17) / 4) := by
-  sorry
+  have hOB : ∀ {O A B C P R : Plane}, Setting t O A B C P R → B ≠ O := fun h e ↦ by
+    have hd := h.1.2.2.2
+    rw [e, dist_self] at hd
+    exact (pos_of_triangle h.1).ne hd
+  constructor
+  · rintro ⟨O, A, B, C, P, R, h, hR⟩
+    have ht := pos_of_triangle h.1
+    rw [mem_segment_iff (hOB h) (sub_eq_of_setting h)] at hR
+    exact ⟨(le_one_iff ht).1 hR.2, (half_le_iff ht).1 hR.1⟩
+  · rintro ⟨h₁, h₂⟩
+    have ht : 0 < t := lt_of_lt_of_le (by positivity) h₁
+    obtain ⟨O, A, B, C, P, R, h⟩ := exists_setting ht
+    exact ⟨O, A, B, C, P, R, h, (mem_segment_iff (hOB h) (sub_eq_of_setting h)).2
+      ⟨(half_le_iff ht).2 h₂, (le_one_iff ht).2 h₁⟩⟩
 
 end NyushiMath.Osaka.Y2025.Common.PerpendicularFoot

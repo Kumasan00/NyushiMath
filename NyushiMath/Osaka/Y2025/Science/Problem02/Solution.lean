@@ -26,16 +26,246 @@ def IsInflectionPoint (g : ℝ → ℝ) (Q : ℝ × ℝ) : Prop :=
     (StrictConvexOn ℝ (Set.Ioo (Q.1 - ε) Q.1) g ∧ StrictConcaveOn ℝ (Set.Ioo Q.1 (Q.1 + ε)) g) ∨
       (StrictConcaveOn ℝ (Set.Ioo (Q.1 - ε) Q.1) g ∧ StrictConvexOn ℝ (Set.Ioo Q.1 (Q.1 + ε)) g)
 
+open Filter Topology
+
+/-- f'(x) = 3(x² + 2px + m)。 -/
+theorem hasDerivAt_f (p m x : ℝ) :
+    HasDerivAt (f p m) (3 * (x ^ 2 + 2 * p * x + m)) x := by
+  have h := ((hasDerivAt_pow 3 x).add ((hasDerivAt_pow 2 x).const_mul (3 * p))).add
+    ((hasDerivAt_id x).const_mul (3 * m))
+  convert h using 1
+  · funext y
+    simp [f]
+  · simp
+    ring
+
+/-- f が x で極値をとるならば f'(x) = 0 なので，(x + p)² = p² - m。 -/
+theorem sq_add_eq_of_isLocalExtr {p m x : ℝ} (h : IsLocalExtr (f p m) x) :
+    (x + p) ^ 2 = p ^ 2 - m := by
+  have := h.hasDerivAt_eq_zero (hasDerivAt_f p m x)
+  linarith
+
+/-- s² = p² - m のとき，f(x) - f(-p - s) = (x + p + s)²(x + p - 2s)。 -/
+theorem f_sub_f_neg_sub {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) (x : ℝ) :
+    f p m x - f p m (-p - s) = (x + p + s) ^ 2 * (x + p - 2 * s) := by
+  have hm : m = p ^ 2 - s ^ 2 := by linarith
+  subst hm
+  unfold f
+  ring
+
+/-- s² = p² - m のとき，f(x) - f(-p + s) = (x + p - s)²(x + p + 2s)。 -/
+theorem f_sub_f_neg_add {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) (x : ℝ) :
+    f p m x - f p m (-p + s) = (x + p - s) ^ 2 * (x + p + 2 * s) := by
+  have hm : m = p ^ 2 - s ^ 2 := by linarith
+  subst hm
+  unfold f
+  ring
+
+/-- s ≥ 0，s² = p² - m のとき，f は x = -p + s で極大値をとらない（直後で f が増える）。 -/
+theorem not_isLocalMax_neg_add {p m s : ℝ} (hs : 0 ≤ s) (hD : s ^ 2 = p ^ 2 - m) :
+    ¬ IsLocalMax (f p m) (-p + s) := by
+  intro h
+  have h₁ : ∀ᶠ x in 𝓝[>] (-p + s), f p m x ≤ f p m (-p + s) :=
+    h.filter_mono nhdsWithin_le_nhds
+  obtain ⟨x, hx, hx'⟩ := (h₁.and eventually_mem_nhdsWithin).exists
+  have hx' : -p + s < x := hx'
+  have h₂ := f_sub_f_neg_add hD x
+  have h₃ : 0 < (x + p - s) ^ 2 * (x + p + 2 * s) :=
+    mul_pos (pow_pos (by linarith) 2) (by linarith)
+  linarith
+
+/-- s ≥ 0，s² = p² - m のとき，f は x = -p - s で極小値をとらない（直前で f が減る）。 -/
+theorem not_isLocalMin_neg_sub {p m s : ℝ} (hs : 0 ≤ s) (hD : s ^ 2 = p ^ 2 - m) :
+    ¬ IsLocalMin (f p m) (-p - s) := by
+  intro h
+  have h₁ : ∀ᶠ x in 𝓝[<] (-p - s), f p m (-p - s) ≤ f p m x :=
+    h.filter_mono nhdsWithin_le_nhds
+  obtain ⟨x, hx, hx'⟩ := (h₁.and eventually_mem_nhdsWithin).exists
+  have hx' : x < -p - s := hx'
+  have h₂ := f_sub_f_neg_sub hD x
+  have h₃ : 0 < (x + p + s) ^ 2 * (-(x + p - 2 * s)) :=
+    mul_pos (by nlinarith) (by linarith)
+  linarith
+
+/-- 極値をとる x は f'(x) = 0 の解 -p ± √(p² - m) で，極大は α = -p - √(p² - m)，
+極小は β = -p + √(p² - m)。 -/
+theorem alpha_beta_eq {p m α β : ℝ} (h : Cond p m α β) :
+    0 ≤ p ^ 2 - m ∧ α = -p - √(p ^ 2 - m) ∧ β = -p + √(p ^ 2 - m) := by
+  obtain ⟨hα, hβ⟩ := h
+  have hα₁ := sq_add_eq_of_isLocalExtr (Or.inr hα)
+  have hβ₁ := sq_add_eq_of_isLocalExtr (Or.inl hβ)
+  have hD : 0 ≤ p ^ 2 - m := hα₁ ▸ sq_nonneg _
+  set s := √(p ^ 2 - m)
+  have hs : 0 ≤ s := Real.sqrt_nonneg _
+  have hs₂ : s ^ 2 = p ^ 2 - m := Real.sq_sqrt hD
+  refine ⟨hD, ?_, ?_⟩
+  · rcases sq_eq_sq_iff_eq_or_eq_neg.1 (hα₁.trans hs₂.symm) with h' | h'
+    · exact absurd (by rwa [show α = -p + s by linarith] at hα)
+        (not_isLocalMax_neg_add hs hs₂)
+    · linarith
+  · rcases sq_eq_sq_iff_eq_or_eq_neg.1 (hβ₁.trans hs₂.symm) with h' | h'
+    · linarith
+    · exact absurd (by rwa [show β = -p - s by linarith] at hβ)
+        (not_isLocalMin_neg_sub hs hs₂)
+
+/-- s² = p² - m のとき，f(-p - s) - f(-p + s) = 4s³。 -/
+theorem f_neg_sub_sub_f_neg_add {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) :
+    f p m (-p - s) - f p m (-p + s) = 4 * s ^ 3 := by
+  rw [f_sub_f_neg_add hD]
+  ring
+
 /-- (1) f(α) - f(β) = 4(p² - m)^{3/2}。 -/
 theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
     f p m α - f p m β = 4 * (p ^ 2 - m) ^ ((3 : ℝ) / 2) := by
-  sorry
+  obtain ⟨hD, rfl, rfl⟩ := alpha_beta_eq h
+  rw [f_neg_sub_sub_f_neg_add (Real.sq_sqrt hD), Real.sqrt_eq_rpow, ← Real.rpow_natCast,
+    ← Real.rpow_mul hD]
+  norm_num
+
+/-- s > 0，s² = p² - m のとき，f は x = -p - s で極大値をとる。 -/
+theorem isLocalMax_neg_sub {p m s : ℝ} (hs : 0 < s) (hD : s ^ 2 = p ^ 2 - m) :
+    IsLocalMax (f p m) (-p - s) := by
+  filter_upwards [Iio_mem_nhds (by linarith : -p - s < -p + 2 * s)] with x hx
+  have hx : x < -p + 2 * s := hx
+  have h₁ := f_sub_f_neg_sub hD x
+  have h₂ : 0 ≤ (x + p + s) ^ 2 * (-(x + p - 2 * s)) :=
+    mul_nonneg (sq_nonneg _) (by linarith)
+  linarith
+
+/-- s > 0，s² = p² - m のとき，f は x = -p + s で極小値をとる。 -/
+theorem isLocalMin_neg_add {p m s : ℝ} (hs : 0 < s) (hD : s ^ 2 = p ^ 2 - m) :
+    IsLocalMin (f p m) (-p + s) := by
+  filter_upwards [Ioi_mem_nhds (by linarith : -p - 2 * s < -p + s)] with x hx
+  have hx : -p - 2 * s < x := hx
+  have h₁ := f_sub_f_neg_add hD x
+  have h₂ : 0 ≤ (x + p - s) ^ 2 * (x + p + 2 * s) :=
+    mul_nonneg (sq_nonneg _) (by linarith)
+  linarith
+
+/-- f(α) - f(β) = 4 ならば p² - m = 1。 -/
+theorem sub_eq_one {p m α β : ℝ} (h : Cond p m α β) (h₄ : f p m α - f p m β = 4) :
+    p ^ 2 - m = 1 := by
+  obtain ⟨hD, rfl, rfl⟩ := alpha_beta_eq h
+  have hs₂ := Real.sq_sqrt hD
+  rw [f_neg_sub_sub_f_neg_add hs₂] at h₄
+  have hs : √(p ^ 2 - m) = 1 :=
+    (pow_eq_one_iff_of_nonneg (Real.sqrt_nonneg _) (by norm_num : 3 ≠ 0)).1 (by linarith)
+  rw [← hs₂, hs, one_pow]
+
+/-- p² - m = 1 のとき，f は x = -p - 1 で極大値，x = -p + 1 で極小値をとり，
+f(-p - 1) - f(-p + 1) = 4。 -/
+theorem cond_of_sub_eq_one {p m : ℝ} (h : p ^ 2 - m = 1) :
+    Cond p m (-p - 1) (-p + 1) ∧ f p m (-p - 1) - f p m (-p + 1) = 4 := by
+  have hD : (1 : ℝ) ^ 2 = p ^ 2 - m := by rw [h, one_pow]
+  refine ⟨⟨isLocalMax_neg_sub one_pos hD, isLocalMin_neg_add one_pos hD⟩, ?_⟩
+  rw [f_neg_sub_sub_f_neg_add hD]
+  norm_num
+
+/-- x > -p では f''(x) = 6(x + p) > 0 なので，f は下に凸。 -/
+theorem strictConvexOn_Ioi (p m : ℝ) : StrictConvexOn ℝ (Set.Ioi (-p)) (f p m) := by
+  refine ⟨convex_Ioi _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  have hx : -p < x := hx
+  have hy : -p < y := hy
+  obtain rfl : b = 1 - a := by linarith
+  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
+      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    unfold f
+    ring
+  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
+    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
+      (sq_abs _))
+  have h₂ : 0 < (1 + a) * (x + p) + (2 - a) * (y + p) := by
+    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < x + p)
+    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < y + p)
+    linarith
+  simp only [smul_eq_mul]
+  nlinarith [mul_pos h₁ h₂]
+
+/-- x < -p では f''(x) = 6(x + p) < 0 なので，f は上に凸。 -/
+theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f p m) := by
+  refine ⟨convex_Iio _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  have hx : x < -p := hx
+  have hy : y < -p := hy
+  obtain rfl : b = 1 - a := by linarith
+  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
+      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    unfold f
+    ring
+  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
+    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
+      (sq_abs _))
+  have h₂ : 0 < -((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < -(x + p))
+    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < -(y + p))
+    linarith
+  simp only [smul_eq_mul]
+  nlinarith [mul_pos h₁ h₂]
+
+/-- 空でない開区間で，下に凸かつ上に凸であることはない。 -/
+theorem not_strictConvexOn_and_strictConcaveOn {g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (h₁ : StrictConvexOn ℝ (Set.Ioo a b) g) (h₂ : StrictConcaveOn ℝ (Set.Ioo a b) g) : False := by
+  have hx : (3 * a + b) / 4 ∈ Set.Ioo a b := ⟨by linarith, by linarith⟩
+  have hy : (a + 3 * b) / 4 ∈ Set.Ioo a b := ⟨by linarith, by linarith⟩
+  have hxy : (3 * a + b) / 4 ≠ (a + 3 * b) / 4 := by intro h; linarith
+  have := h₁.2 hx hy hxy (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num)
+  have := h₂.2 hx hy hxy (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num)
+  linarith
+
+/-- 変曲点の x 座標は f''(x) = 0 の解 -p。 -/
+theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflectionPoint (f p m) Q) :
+    Q.1 = -p := by
+  obtain ⟨-, ε, hε, h⟩ := h
+  rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
+  · exfalso
+    rcases h with ⟨h₁, -⟩ | ⟨-, h₂⟩
+    · exact not_strictConvexOn_and_strictConcaveOn (by linarith) h₁
+        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans hQ) (convex_Ioo _ _))
+    · exact not_strictConvexOn_and_strictConcaveOn (lt_min (by linarith) hQ)
+        (h₂.subset (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩) (convex_Ioo _ _))
+        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans_le (min_le_right _ _))
+          (convex_Ioo _ _))
+  · exact hQ
+  · exfalso
+    rcases h with ⟨-, h₂⟩ | ⟨h₁, -⟩
+    · exact not_strictConvexOn_and_strictConcaveOn (by linarith)
+        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ hQ.trans hx.1) (convex_Ioo _ _)) h₂
+    · exact not_strictConvexOn_and_strictConcaveOn (max_lt (by linarith) hQ)
+        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ (le_max_right _ _).trans_lt hx.1)
+          (convex_Ioo _ _))
+        (h₁.subset (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩) (convex_Ioo _ _))
+
+/-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸）。 -/
+theorem isInflectionPoint_neg (p m : ℝ) : IsInflectionPoint (f p m) (-p, f p m (-p)) := by
+  refine ⟨rfl, 1, one_pos, Or.inr ⟨?_, ?_⟩⟩
+  · exact (strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2) (convex_Ioo _ _)
+  · exact (strictConvexOn_Ioi p m).subset (fun x hx ↦ hx.1) (convex_Ioo _ _)
 
 /-- (2) p, m が f(α) - f(β) = 4 を満たしながら動くとき，曲線 y = f(x) の変曲点の軌跡は
 曲線 y = x³ - 3x。 -/
 theorem part2 :
     {Q : ℝ × ℝ | ∃ p m α β, Cond p m α β ∧ f p m α - f p m β = 4 ∧
       IsInflectionPoint (f p m) Q} = {Q | Q.2 = Q.1 ^ 3 - 3 * Q.1} := by
-  sorry
+  ext ⟨X, Y⟩
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨p, m, α, β, hc, h₄, hQ⟩
+    have hD := sub_eq_one hc h₄
+    have hX : X = -p := fst_eq_of_isInflectionPoint hQ
+    have hY : Y = f p m X := hQ.1
+    rw [hY, hX]
+    unfold f
+    linear_combination (3 * p) * hD
+  · intro hY
+    have hD : (-X) ^ 2 - (X ^ 2 - 1) = 1 := by ring
+    obtain ⟨hc, h₄⟩ := cond_of_sub_eq_one hD
+    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, ?_⟩
+    have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
+    convert h using 2
+    · ring
+    · rw [hY]
+      unfold f
+      ring
 
 end NyushiMath.Osaka.Y2025.Science.Problem02

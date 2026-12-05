@@ -1,18 +1,19 @@
 ---
 name: prove-parallel
-description: 主張が確定済み（証明は sorry）の複数の大問を、大問ごとにサブエージェントを立てて並列に証明し、主張が改変されていないかを検証する。「並列で証明」「まとめて証明」などのときに使う。主張がまだ雛形のときは state-parallel。
+description: 主張が確定済み（証明は sorry）の複数の大問を、大問ごとにサブエージェントを立てて並列に証明し（別解の追加を含む）、主張が改変されていないかを検証する。「並列で証明」「まとめて証明」「別解を書く」などのときに使う。主張がまだ雛形のときは state-parallel。
 ---
 
 # 複数大問の並列証明
 
-対象：主張（`def` と主定理）が commit 済みで、証明が `sorry` の `Solution.lean` 群。主張は書かない・変えない。
+対象：主張（`def` と主定理）が commit 済みで、証明が `sorry` の `Solution.lean` 群、または別解（CLAUDE.md「証明の書き方」）を足したい `Solution.lean` 群。主張は書かない・変えない。
 
 ## 0. 準備
 
 1. 対象ファイルを確定する（ユーザー指定。なければ `grep -rl sorry NyushiMath --include=Solution.lean` から聞く）。
 2. 対象ファイルに未 commit の変更がないことを `git status --short <files>` で確認する。あればユーザーに確認する。
 3. 基準 commit を記録する：`git rev-parse HEAD`。
-4. 対象が Common を import しているなら、その Common を先に `lake build <module>` しておく（サブエージェントは `lake build` を使わないため）。
+4. 別解の指定を整理する：ユーザーが小問と手法を指定したら（例：「(2) を複素数で」）、大問ごとにプロンプトの「別解」欄に書く。指定がなければ「指定なし」と書く（エージェントは、`sorry` の回避と、主証明が本番の方法では詰まったが高校範囲外の手法なら示せるときだけ別解を書く）。
+5. 対象が Common を import しているなら、その Common を先に `lake build <module>` しておく（サブエージェントは `lake build` を使わないため）。
 
 ## 1. サブエージェントを起動
 
@@ -25,16 +26,20 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 
 - 担当ファイル：<path>/Solution.lean
 - 問題文：<path>/README.md
+- 別解：<指定された小問と手法。なければ「指定なし」>
 
 最初に CLAUDE.md と見本 NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean を読み、規約に従うこと（補題は模範解答の1ステップ単位、補助補題は private にせず日本語 docstring を付ける）。
 
 制約：
-- 既存の def・主定理の主張・docstring は一切変えない。変えてよいのは sorry の置き換えと補題の追加、および使われていない仮定の名前への `_` の前置（unused variable の警告が出たとき。仮定は消さない）だけ。
+- 既存の def・主定理の主張・docstring は一切変えない。変えてよいのは sorry の置き換え、補題の追加、別解の追加、および使われていない仮定の名前への `_` の前置（unused variable の警告が出たとき。仮定は消さない）だけ。すでに証明が書かれている定理の証明も変えない。
+- 別解は CLAUDE.md の規約どおり、主定理の後に `namespace Alt.{手法名}` で置く。定理名と主張は主定理と同じにする（主張は主定理から字面どおり写す）。docstring は `(2) 別解（手法）：…`。
+- 別解の指定が「指定なし」なら、別解を書くのは次のときだけ：主定理が受験で証明なしに使われる事実の sorry に依存し、全探索なら sorry なしに示せるとき（`sorry` の回避）。主証明が本番で実行できる方法では詰まったが、高校範囲外の手法なら示せるとき（主証明は sorry のまま残し、別解を置く）。
+- 別解には sorry を残さない。書き切れなかった別解は消す。
 - 担当ファイル以外は編集しない（NyushiMath.lean・Common も含む）。git commit もしない。
 - 確認は `lake env lean <担当ファイル>` で行う。`lake build` は使わない（並列実行で衝突するため）。
 - 証明できなかった箇所は sorry のまま残してよい。
 
-最後に報告：埋めた定理、残った sorry とどこで詰まったか、`lake env lean` の最終結果。
+最後に報告：埋めた定理、足した別解（小問・手法・どの場合に当たるか）、残った sorry とどこで詰まったか、`lake env lean` の最終結果。
 ```
 
 ## 2. 検証（各エージェント完了ごと）
@@ -45,10 +50,20 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
    git diff -U0 <基準commit> -- <file> | grep '^-[^-]'
    ```
 
-   出力が `sorry` を含む行と、仮定名に `_` を前置しただけの行なら OK。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
+   出力が `sorry` を含む行と、仮定名に `_` を前置しただけの行なら OK（別解は追加だけなので、ここには出ない）。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
 2. 残った `sorry`：`grep -n sorry <file>`。
-3. 規約を目視で確認する：補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。
+3. 別解があれば（`grep -n '^namespace Alt' <file>`）、`lake build <module>` してから（同時に走らせる `lake build` は自分の1つだけにする）、スクラッチパッドに次のファイルを書いて `lake env lean` で確かめる。別解ごとに2行足す。
+
+   ```lean
+   import <module>
+   open <namespace> in
+   example : type_of% @part2 = type_of% @Alt.Complex.part2 := by with_reducible rfl
+   #print axioms <namespace>.Alt.Complex.part2
+   ```
+
+   エラーがなく（主張が主定理と一致）、axioms に `sorryAx` がなければ OK。
+4. 規約を目視で確認する：補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。別解は、手法名の namespace と docstring の括弧書き、CLAUDE.md の3つの場合のどれに当たるか（「指定なし」のとき書いてよい場合か）。
 
 ## 3. 仕上げ
 
-全エージェントの完了後に `lake build` を実行し、全体が通ることを警告まで含めて確認する。自分では commit しない。ユーザーへの報告：大問ごとの完了 / 残った `sorry` / 詰まった箇所。ユーザーのレビュー（手直し・Lib への切り出しを含む）が済んで commit を頼まれてから、検証を通った大問をまとめて1つの commit にする（例：`Prove Kyoto 2026 science problems 1-5`）。
+全エージェントの完了後に `lake build` を実行し、全体が通ることを警告まで含めて確認する。自分では commit しない。ユーザーへの報告：大問ごとの完了 / 足した別解（小問・手法） / 残った `sorry` / 詰まった箇所。ユーザーのレビュー（手直し・Lib への切り出しを含む）が済んで commit を頼まれてから、検証を通った大問をまとめて1つの commit にする（例：`Prove Kyoto 2026 science problems 1-5`）。

@@ -30,7 +30,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 - 補題は模範解答の1ステップ（解答で1文になる主張）の単位で切る。
 - 主定理の証明（主証明）は本番の試験で実行できる方法で書く。場合分け・数え上げを `decide`・`interval_cases`・`fin_cases` などで機械に任せるのは、受験生が手で書き出せる規模（目安は数十通りまで）に限る。機械が実際に調べる範囲で判定する（答えが小さくても、全体を総当たりするなら該当する）。`native_decide` は使わない。
-- 受験で証明なしに使われる事実（正多面体の構造など）は、本番で実行できる方法でなくてよい。総当たりでしか割に合う証明ができなければ総当たりで示してよい。それも重ければ、Tau Ceti に証明があれば移植する（「Vendor」節）。なければ `sorry` のまま補題（2問以上で使うか、公式として定着していれば Lib）に置いてよい（例：`Lib/Polyhedron.lean`）。
+- 受験で証明なしに使われる事実（正多面体の構造など）は、本番で実行できる方法でなくてよい。総当たりでしか割に合う証明ができなければ総当たりで示してよい。それも重ければ、Tau Ceti に証明があればそれを使う（「Tau Ceti」節）。なければ `sorry` のまま補題（2問以上で使うか、公式として定着していれば Lib）に置いてよい（例：`Lib/Polyhedron.lean`）。
 - 主定理の証明とは別に、次の別解を置いてよい。
   - 高校範囲の別の解法：主証明と筋の違う、本番でも実行できる解法（模範解答や予備校の解答の別解など）。主証明と同じ規約で書く。
   - 高校範囲外の手法：大学数学（線形代数・複素解析・群論など）や Mathlib の一般的な定理を使うと見通しよく示せる解法。本番で実行できる方法でなくてよい。ただし場合分け・数え上げを機械に任せる規模の制限は主証明と同じ。
@@ -56,16 +56,15 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - 記法は一般形・特殊形とも受験での形（`∫ x in a..b`、`Set.Icc`、点集合の `volume`、`Metric.infDist` など）で書き、docstring に公式名を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
 
-## Vendor
+## Tau Ceti
 
-`NyushiMath/Vendor/TauCeti/` には、[Tau Ceti](https://github.com/TauCetiProject/TauCeti)（Apache-2.0）から移植した定理を置く。目的は、受験で証明なしに使われる事実の `sorry` を減らすこと。Tau Ceti には依存しない（lakefile に `require` しない）。
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti)（Apache-2.0）に依存する（lakefile の `require`）。目的は、受験で証明なしに使われる事実の `sorry` を減らすこと。
 
-- 移植するのは、受験で証明なしに使われる事実の証明に要るものだけ。依存（Tau Ceti 内の `def`・補題）は必要な分だけ連れてくる。依存込みで5ファイルを超えるなら移植せず、`sorry` のままにする。
-- Vendor は証明でしか使わない。主張には現れないので、Vendor の `def` は照合しなくてよい。Vendor から使う結果は、Lib の定理（なければ Solution.lean の補題）に Mathlib の言葉で主張を書き直し、証明の中で Vendor の結果に橋渡しする。Solution.lean・Lib の主張には Vendor の `def` を書かない。
-- ファイルは Tau Ceti のパスに対応させて置く（`TauCeti/Analysis/Convex/Polyhedron/Face.lean` → `Vendor/TauCeti/Analysis/Convex/Polyhedron/Face.lean`）。namespace と宣言名は Tau Ceti のまま（`TauCeti.…`）にし、本体と区別する。
-- 各ファイルの冒頭のコメントに、元ファイルの著作権表示をそのまま残す。そのうえで、出典（Tau Ceti の commit hash とパス）と、変更したこと（Mathlib の版に合わせた修正、不要な宣言の削除など）を書く。証明の中身はできるだけ変えない。最初に移植するときに、Apache-2.0 のライセンス文を `Vendor/TauCeti/LICENSE` に置く。
-- 同じ内容が Mathlib に入ったら、Mathlib に乗り換えて Vendor から消す。Tau Ceti の更新は追わない。壊れたら、移植したコピーを直す。
-- Vendor では「日本語のコメント・docstring」と「補助補題に docstring を付けて公開」の規約を適用しない（元のままにする）。
+- 使うのは、受験で証明なしに使われる事実の証明に要るものだけ。
+- import は使うモジュールだけを書く（`import TauCeti.Analysis.Convex.Polyhedron.Face`。`TauCeti.lean` は空）。Lib と同じく証明でしか使わないので `public` を付けない。
+- 主張には現れないので、Tau Ceti の `def` は照合しなくてよい。Tau Ceti から使う結果は、Lib の定理（なければ Solution.lean の補題）に Mathlib の言葉で主張を書き直し、証明の中で Tau Ceti の結果に橋渡しする。Solution.lean・Lib の主張には Tau Ceti の `def` を書かない。
+- `rev` は commit hash で固定し、Tau Ceti の `lake-manifest.json` の mathlib の rev がこちらと同じ commit を選ぶ（Tau Ceti は Mathlib の master を追う）。Mathlib を上げるときは Tau Ceti も合う commit に上げ、`lake update TauCeti` で manifest を更新する（素の `lake update` は他の依存も動かす）。
+- 同じ内容が Mathlib に入ったら、Mathlib に乗り換える。
 
 ## 対象
 
@@ -85,7 +84,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
   - 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。
   - README.md の末尾に `## 答え` 節を置き、小問ごとに答えだけを問題文と同じ記法で書く（過程は書かない）。問題文を README.md に起こすときに一緒に書く。主張を書いたら、主定理の結論と一致することを確かめる。示せ型の小問は `(1) 証明問題（[Solution.lean](Solution.lean) の \`part1\`）` と書く。図示・グラフの概形を描く小問は、読めば図やグラフが描ける程度に特徴（増減・極値・漸近の様子、図形の構成など）を文章で書く。問題文がリンクだけの README.md（共通問題）には書かず、問題文を置いた README.md に書く。
 - 雛形は `scripts/add-year.sh 大学 年 [コース:問題数 …]` で作る（東大以外は `コース:問題数` が必須）。ファイル形式は雛形に従う。新しいコース名はスクリプトの `course_label` に追加する。
-- `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common・Lib・Vendor のファイルを追加したら再実行する。
+- `NyushiMath.lean` は `scripts/update-imports.sh` が生成する（`add-year.sh` も最後に呼ぶ）。Common・Lib のファイルを追加したら再実行する。
 - 共通問題：同じ大学・同じ年度の複数コースで共通の問題だけが対象。本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国公立は理系、私立は理工学部）の小問番号に合わせる。各コースの `Problem{NN}` は README.md から Common へリンクし、Solution.lean は Common を import して自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。大学や年度をまたいで使う事実は Lib に置く。
   - Common の README.md と Solution.lean の見出しは `# {題名}（{大学} {年}年度入試 理系 第4問・文系 第3問）`。コースの呼び方は各コースの見出しに合わせ（東大は理科・文科）、番号が同じなら `理系・文系 第2問`、一部の小問だけ共通なら小問のあるコースに共通の小問番号を書く（`理系 第4問 (1)・文系 第5問`、`理科 第4問 (1)(2)・文科 第4問 (2)(3)`）。
   - 問題全体が共通なら、Common の README.md に問題文と `## 答え` を書き、問題文の後に各コースへのリンク（`- [理系 第4問](../../Science/Problem04/README.md)`）を置く。各コースの README.md は見出しと `[理系・文系共通の問題文（{題名}）](../../Common/{名前}/README.md)` だけにする（例：`NyushiMath/Nagoya/Y2025/Common/CoinFlips`）。

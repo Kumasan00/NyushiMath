@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint.Solution
+import NyushiMath.Lib.Vector
 
 /-!
 # 京都大学 2025年度入試 理系 第4問
@@ -20,39 +21,6 @@ open NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint MeasureTheory
 /-- 4点 P, Q, R, S を頂点とする四面体の体積。 -/
 noncomputable def tetraVolume (P Q R S : Space) : ℝ :=
   (volume (convexHull ℝ ({P, Q, R, S} : Set Space))).toReal
-
-/-- O, A, B, C が同一平面上にないとき，OA, OB, OC は1次独立：
-x OA + y OB + z OC = 0 ならば x = y = z = 0。 -/
-theorem eq_zero_of_not_coplanar {O A B C : Space} (h : ¬ Coplanar ℝ ({O, A, B, C} : Set Space))
-    {x y z : ℝ} (hxyz : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) = 0) :
-    x = 0 ∧ y = 0 ∧ z = 0 := by
-  have hr : Set.range ![O, A, B, C] = {O, A, B, C} := by
-    ext
-    simp [Matrix.range_cons, Matrix.range_empty]
-    tauto
-  have hind : AffineIndependent ℝ ![O, A, B, C] := by
-    rw [affineIndependent_iff_le_finrank_vectorSpan ℝ _ (n := 3) (by simp), hr]
-    by_contra hlt
-    exact h (coplanar_iff_finrank_le_two.2 (by omega))
-  rw [affineIndependent_iff_of_fintype] at hind
-  have hsum : ∑ i, ![-(x + y + z), x, y, z] i = 0 := by
-    simp [Fin.sum_univ_four]
-    ring
-  have hw := hind _ hsum (by
-    rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hsum O,
-      Finset.weightedVSubOfPoint_apply]
-    simpa [Fin.sum_univ_four] using hxyz)
-  exact ⟨hw 1, hw 2, hw 3⟩
-
-/-- O, A, B, C が同一平面上にないとき，OX を OA, OB, OC で表す係数はただ一通り。 -/
-theorem coeff_unique {O A B C : Space} (h : ¬ Coplanar ℝ ({O, A, B, C} : Set Space))
-    {x y z x' y' z' : ℝ}
-    (he : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) =
-      x' • (A -ᵥ O) + y' • (B -ᵥ O) + z' • (C -ᵥ O)) :
-    x = x' ∧ y = y' ∧ z = z' := by
-  obtain ⟨h₁, h₂, h₃⟩ := eq_zero_of_not_coplanar h (x := x - x') (y := y - y') (z := z - z')
-    (by linear_combination (norm := module) he)
-  exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- 点 X が平面 LMN 上にあれば，OX = x OA + y OB + z OC と表せて x/s + y/t + z/u = 1
 （模範解答の ① の必要性）。 -/
@@ -90,8 +58,8 @@ theorem vsub_eq_of_isFixedPoint {O A B C P : Space}
   obtain ⟨x, y, z, hx, h₁⟩ := key 1 1 3 (by norm_num [Cond])
   obtain ⟨x', y', z', hx', h₂⟩ := key 2 1 2 (by norm_num [Cond])
   obtain ⟨x'', y'', z'', hx'', h₃⟩ := key 1 2 (3 / 2) (by norm_num [Cond])
-  obtain ⟨rfl, rfl, rfl⟩ := coeff_unique h (hx.symm.trans hx')
-  obtain ⟨rfl, rfl, rfl⟩ := coeff_unique h (hx.symm.trans hx'')
+  obtain ⟨rfl, rfl, rfl⟩ := NyushiMath.coeff_eq_of_not_coplanar h (hx.symm.trans hx')
+  obtain ⟨rfl, rfl, rfl⟩ := NyushiMath.coeff_eq_of_not_coplanar h (hx.symm.trans hx'')
   norm_num at h₁ h₂ h₃
   rw [hx, show x = 1 / 4 by linarith, show y = 1 / 2 by linarith, show z = 3 / 4 by linarith]
 
@@ -116,7 +84,7 @@ theorem exists_linearMap_det {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
     rw [Fintype.linearIndependent_iff]
     intro w hw
     rw [Fin.sum_univ_three] at hw
-    obtain ⟨h₀, h₁, h₂⟩ := eq_zero_of_not_coplanar h hw
+    obtain ⟨h₀, h₁, h₂⟩ := NyushiMath.eq_zero_of_not_coplanar h hw
     intro i
     fin_cases i <;> assumption
   let b := basisOfLinearIndependentOfCardEqFinrank hli (by simp)

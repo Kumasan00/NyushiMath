@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
-import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 

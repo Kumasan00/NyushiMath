@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vector
 
 /-!
 # 同一平面上の点 P と空間ベクトル（大阪大学 2026年度入試 理系・文系 第2問）
@@ -70,29 +71,6 @@ theorem linearIndependent_AD_AE {t : ℝ} {O A B C : Space} (h : Base O A B C) :
   subst hy
   simp
 
-/-- 4 点 A, D, E, P が同一平面上にあり，AD→, AE→ が1次独立ならば，
-AP→ = s AD→ + u AE→ をみたす実数 s, u がある。 -/
-theorem exists_eq_add_of_coplanar {A D E P : Space} (hc : Coplanar ℝ ({A, D, E, P} : Set Space))
-    (hi : LinearIndependent ℝ ![D - A, E - A]) :
-    ∃ s u : ℝ, P - A = s • (D - A) + u • (E - A) := by
-  have hle : Submodule.span ℝ {D - A, E - A} ≤ vectorSpan ℝ ({A, D, E, P} : Set Space) := by
-    rw [Submodule.span_le]
-    rintro _ (rfl | rfl)
-    · exact vsub_mem_vectorSpan ℝ (by simp) (by simp)
-    · exact vsub_mem_vectorSpan ℝ (by simp) (by simp)
-  have hfin := hc.finiteDimensional_vectorSpan
-  have h2 : Module.finrank ℝ (Submodule.span ℝ {D - A, E - A}) = 2 := by
-    have := finrank_span_eq_card hi
-    rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-      ← Set.insert_eq] at this
-    simpa using this
-  have heq := Submodule.eq_of_le_of_finrank_le hle
-    (by rw [h2]; exact coplanar_iff_finrank_le_two.1 hc)
-  have hP : P - A ∈ Submodule.span ℝ {D - A, E - A} :=
-    heq ▸ vsub_mem_vectorSpan ℝ (by simp) (by simp)
-  obtain ⟨s, u, h⟩ := Submodule.mem_span_pair.1 hP
-  exact ⟨s, u, h.symm⟩
-
 /-- AP→ = s(t b→ - a→) + u((2t + 1) c→ - a→) が a→ · OP→ = -1，b→ · OP→ = 1 をみたすならば，
 s + u = 2，st + u(2t + 1)/2 = 1 より s = 4t，u = 2 - 4t。 -/
 theorem coeff_eq {t s u : ℝ} {O A B C P : Space} (h : Base O A B C)
@@ -116,7 +94,8 @@ theorem part1 {t : ℝ} {O A B C D E P : Space} (h : Setting t O A B C D E P) :
   have hEA : E - A = (2 * t + 1) • (C - O) - (A - O) := by rw [← hE]; abel
   have hi := linearIndependent_AD_AE (t := t) hb
   rw [← hDA, ← hEA] at hi
-  obtain ⟨s, u, hP⟩ := exists_eq_add_of_coplanar hc hi
+  obtain ⟨s, u, hP⟩ := NyushiMath.exists_eq_add_of_coplanar hc hi
+  simp only [vsub_eq_sub] at hP
   rw [hDA, hEA] at hP
   obtain ⟨rfl, rfl⟩ := coeff_eq hb hP ha1 hb1
   rw [hP]

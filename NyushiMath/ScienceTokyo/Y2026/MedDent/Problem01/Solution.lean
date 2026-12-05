@@ -111,24 +111,6 @@ theorem convexHull_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :
       (hcomb _ (hcomb _ ?_ _ ?_ _ hu0 hu1) _ (hcomb _ ?_ _ ?_ _ hu0 hu1) _ hv0 hv1) _ hs0 hs1 <;>
       exact hmem _ (by simp)
 
-/-- 座標の並べ替え (z, x, y) ↦ (x, y, z) は体積を変えない。 -/
-theorem volume_preimage_coord (S : Set Space) :
-    volume ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : Space)) ⁻¹' S) = volume S := by
-  let e : ℝ × ℝ × ℝ ≃ᵐ Space :=
-    (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) MeasurableEquiv.finTwoArrow.symm).trans
-      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).symm.trans
-        (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)))
-  have he : MeasurePreserving e := by
-    refine ((PiLp.volume_preserving_toLp (Fin 3)).comp
-      ((volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).symm)).comp ?_
-    exact (MeasurePreserving.id volume).prod (volume_preserving_finTwoArrow ℝ).symm
-  have hfun : (e : ℝ × ℝ × ℝ → Space) = fun q ↦ !₂[q.2.1, q.2.2, q.1] := by
-    funext q
-    ext i
-    fin_cases i <;> rfl
-  rw [← hfun]
-  exact he.measure_preimage_equiv S
-
 /-- 断面積の積分：∫_0^h (a + (b - a)z/h)² dz = h(a² + ab + b²)/3。 -/
 theorem integral_square {a b h : ℝ} (hh : 0 < h) :
     ∫ z in (0 : ℝ)..h, ((a * h + (b - a) * z) / h) ^ 2 = h * (a ^ 2 + a * b + b ^ 2) / 3 := by
@@ -193,7 +175,7 @@ theorem V_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :
     rw [hset, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal hc, sq]
   unfold V
-  rw [convexHull_eq ha hab hh, ← volume_preimage_coord, hpre,
+  rw [convexHull_eq ha hab hh, ← NyushiMath.volume_preimage_toLp_fin_three_rotate, hpre,
     NyushiMath.volume_eq_integral_slice hS hSb hh.le hSx, intervalIntegral.integral_congr hslice,
     integral_square hh]
 

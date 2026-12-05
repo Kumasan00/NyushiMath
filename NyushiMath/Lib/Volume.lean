@@ -11,6 +11,7 @@ public import Mathlib
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
 - 回転体の体積 V = π∫_a^b (f(x)² - g(x)²) dx。
 - 体積 = 断面積の積分 V = ∫_a^b S(x) dx。
+  座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないことも示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
 -/
 
@@ -125,6 +126,46 @@ theorem volume_eq_integral_slice {S : Set (ℝ × ℝ × ℝ)} (hS : MeasurableS
     ae_lt_top hm (by rw [← hvol]; exact hSb.measure_lt_top.ne)
   rw [hvol, ← integral_toReal hm.aemeasurable hfin, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
+
+/-- 座標空間の点 (x, y, z) を `ℝ × ℝ × ℝ` の元 (x, (y, z)) と同一視しても体積は変わらない
+（平面 x = t で切る）。 -/
+theorem volume_preimage_toLp_fin_three (S : Set (EuclideanSpace ℝ (Fin 3))) :
+    volume ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S) =
+      volume S := by
+  let e : ℝ × ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 3) :=
+    (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) MeasurableEquiv.finTwoArrow.symm).trans
+      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0).symm.trans
+        (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)))
+  have he : MeasurePreserving e := by
+    refine ((PiLp.volume_preserving_toLp (Fin 3)).comp
+      ((volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0).symm)).comp ?_
+    exact (MeasurePreserving.id volume).prod (volume_preserving_finTwoArrow ℝ).symm
+  have hfun : (e : ℝ × ℝ × ℝ → EuclideanSpace ℝ (Fin 3)) = fun q ↦ !₂[q.1, q.2.1, q.2.2] := by
+    funext q
+    ext i
+    fin_cases i <;> rfl
+  rw [← hfun]
+  exact he.measure_preimage_equiv S
+
+/-- 座標空間の点 (x, y, z) を `ℝ × ℝ × ℝ` の元 (z, (x, y)) と同一視しても体積は変わらない
+（平面 z = t で切る）。 -/
+theorem volume_preimage_toLp_fin_three_rotate (S : Set (EuclideanSpace ℝ (Fin 3))) :
+    volume ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S) =
+      volume S := by
+  let e : ℝ × ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 3) :=
+    (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) MeasurableEquiv.finTwoArrow.symm).trans
+      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).symm.trans
+        (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)))
+  have he : MeasurePreserving e := by
+    refine ((PiLp.volume_preserving_toLp (Fin 3)).comp
+      ((volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).symm)).comp ?_
+    exact (MeasurePreserving.id volume).prod (volume_preserving_finTwoArrow ℝ).symm
+  have hfun : (e : ℝ × ℝ × ℝ → EuclideanSpace ℝ (Fin 3)) = fun q ↦ !₂[q.2.1, q.2.2, q.1] := by
+    funext q
+    ext i
+    fin_cases i <;> rfl
+  rw [← hfun]
+  exact he.measure_preimage_equiv S
 
 /-- バウムクーヘン積分：0 ≤ a ≤ b で，a ≤ x ≤ b において g(x) ≤ f(x) のとき，
 領域 a ≤ x ≤ b，g(x) ≤ y ≤ f(x) を y 軸のまわりに1回転してできる立体（y 軸からの距離

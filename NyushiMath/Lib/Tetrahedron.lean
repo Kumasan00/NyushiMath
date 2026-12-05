@@ -21,25 +21,6 @@ namespace NyushiMath
 
 open MeasureTheory Set Pointwise
 
-/-- 座標空間の点 (x, y, z) を `ℝ × ℝ × ℝ` の元 (x, (y, z)) と同一視しても体積は変わらない。 -/
-theorem volume_preimage_toLp_fin_three (S : Set (EuclideanSpace ℝ (Fin 3))) :
-    volume ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S) =
-      volume S := by
-  let e : ℝ × ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 3) :=
-    (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) MeasurableEquiv.finTwoArrow.symm).trans
-      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0).symm.trans
-        (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)))
-  have he : MeasurePreserving e := by
-    refine ((PiLp.volume_preserving_toLp (Fin 3)).comp
-      ((volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0).symm)).comp ?_
-    exact (MeasurePreserving.id volume).prod (volume_preserving_finTwoArrow ℝ).symm
-  have hfun : (e : ℝ × ℝ × ℝ → EuclideanSpace ℝ (Fin 3)) = fun q ↦ !₂[q.1, q.2.1, q.2.2] := by
-    funext q
-    ext i
-    fin_cases i <;> rfl
-  rw [← hfun]
-  exact he.measure_preimage_equiv S
-
 /-- 基準四面体：原点と3点 (1, 0, 0), (0, 1, 0), (0, 0, 1) を頂点とする四面体は
 x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1 の部分。 -/
 theorem convexHull_unit_tetrahedron :

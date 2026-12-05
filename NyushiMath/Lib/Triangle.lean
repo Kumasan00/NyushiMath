@@ -11,6 +11,9 @@ import NyushiMath.Lib.Integral
 - 三角形の面積公式 S = ½|x₁y₂ - x₂y₁|。原点 O と 2点 (x₁, y₁), (x₂, y₂) の形で示し，
   一般の3点 A, B, C は平行移動で AB→ = (x₁, y₁), AC→ = (x₂, y₂) の場合に帰着する。
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
+- 三角形の面積公式 S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，S = ½ AB · AC sin A，
+  正三角形の面積 S = (√3/4)a²。
+  角を使うので，座標平面を `EuclideanSpace ℝ (Fin 2)` で表した形で示す。
 -/
 
 @[expose] public section
@@ -77,5 +80,65 @@ theorem area_triangle (A B C : ℝ × ℝ) :
     simp [Set.vadd_set_insert]
   rw [h, measure_vadd, area_triangle_origin]
   simp
+
+open RealInnerProductSpace in
+/-- 三角形の面積公式（ベクトル）：座標平面上の3点 A, B, C を頂点とする三角形の面積は
+½√(|AB→|²|AC→|² - (AB→·AC→)²)。 -/
+theorem area_triangle_inner (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      √(‖B - A‖ ^ 2 * ‖C - A‖ ^ 2 - ⟪B - A, C - A⟫ ^ 2) / 2 := by
+  -- 座標 (x, y) ↦ !₂[x, y] は体積を保つので，`ℝ × ℝ` の場合に帰着する。
+  let e : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
+    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
+  have he : MeasurePreserving e :=
+    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
+  let L : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ × ℝ :=
+    (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 0).prod
+      (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 1)
+  have hpre : e ⁻¹' convexHull ℝ {A, B, C} = L '' convexHull ℝ {A, B, C} := by
+    rw [Set.image_eq_preimage_of_inverse (f := L) (g := e)]
+    · intro X
+      ext i
+      fin_cases i <;> rfl
+    · intro q
+      rfl
+  have hL (X : EuclideanSpace ℝ (Fin 2)) : L X = (X 0, X 1) := rfl
+  rw [← he.measure_preimage_equiv, hpre, LinearMap.image_convexHull]
+  simp only [Set.image_insert_eq, Set.image_singleton, hL]
+  rw [area_triangle, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
+    EuclideanSpace.inner_eq_star_dotProduct]
+  simp only [Fin.sum_univ_two, dotProduct, Real.norm_eq_abs, sq_abs, PiLp.sub_apply, star_trivial]
+  rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), ← Real.sqrt_sq_eq_abs]
+  congr 2
+  ring
+
+open EuclideanGeometry in
+/-- 三角形の面積公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は ½ AB · AC sin A。 -/
+theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
+  rw [area_triangle_inner, EuclideanGeometry.angle, dist_comm A B, dist_comm A C, dist_eq_norm,
+    dist_eq_norm, vsub_eq_sub, vsub_eq_sub, mul_comm (_ * _),
+    InnerProductGeometry.sin_angle_mul_norm_mul_norm, real_inner_self_eq_norm_sq,
+    real_inner_self_eq_norm_sq]
+  ring_nf
+
+open RealInnerProductSpace in
+/-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。 -/
+theorem area_equilateral (A B C : EuclideanSpace ℝ (Fin 2)) {a : ℝ} (hAB : dist A B = a)
+    (hBC : dist B C = a) (hCA : dist C A = a) :
+    (volume (convexHull ℝ {A, B, C})).toReal = √3 / 4 * a ^ 2 := by
+  have ha : 0 ≤ a := hAB ▸ dist_nonneg
+  have hb : ‖B - A‖ = a := by rw [← dist_eq_norm, dist_comm, hAB]
+  have hc : ‖C - A‖ = a := by rw [← dist_eq_norm, hCA]
+  -- AB→·AC→ = (|AB→|² + |AC→|² - |BC→|²)/2 = a²/2。
+  have hi : ⟪B - A, C - A⟫ = a ^ 2 / 2 := by
+    have h := norm_sub_sq_real (B - A) (C - A)
+    rw [show B - A - (C - A) = B - C by abel, ← dist_eq_norm, hBC, hb, hc] at h
+    linarith
+  rw [area_triangle_inner, hb, hc, hi,
+    show a ^ 2 * a ^ 2 - (a ^ 2 / 2) ^ 2 = (√3 / 2 * a ^ 2) ^ 2 by
+      linear_combination -a ^ 4 / 4 * Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num),
+    Real.sqrt_sq (by positivity)]
+  ring
 
 end NyushiMath

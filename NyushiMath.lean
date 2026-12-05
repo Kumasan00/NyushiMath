@@ -47,6 +47,7 @@ public import NyushiMath.Kyoto.Y2026.Science.Problem03.Solution
 public import NyushiMath.Kyoto.Y2026.Science.Problem04.Solution
 public import NyushiMath.Kyoto.Y2026.Science.Problem05.Solution
 public import NyushiMath.Kyoto.Y2026.Science.Problem06.Solution
+public import NyushiMath.Lib.Angle
 public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Combinatorics
 public import NyushiMath.Lib.Cubic

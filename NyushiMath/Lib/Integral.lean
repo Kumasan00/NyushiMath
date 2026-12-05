@@ -14,6 +14,9 @@ public import Mathlib
 - ベータ積分の公式と，その特別な場合の 1/6公式，1/12公式，1/30公式。1/3公式。
 - 奇関数・偶関数の定積分：∫_{-a}^a (奇関数) dx = 0，∫_{-a}^a (偶関数) dx = 2∫_0^a (偶関数) dx。
   Mathlib には置換 x ↦ -x の `intervalIntegral.integral_comp_neg` だけがある。
+- 円の一部の面積としての ∫√(r² - x²) dx：∫_{-r sin θ}^{r sin θ} = r²(θ + sin θ cos θ)，
+  半円 ∫_{-r}^r = πr²/2，四分円 ∫_0^r = πr²/4（Mathlib には r = 1 の
+  `integral_sqrt_one_sub_sq` だけがある）。
 -/
 
 @[expose] public section
@@ -170,6 +173,49 @@ theorem integral_of_even {f : ℝ → ℝ} (hf : ∀ x, f (-x) = f x) (hc : Cont
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hc.intervalIntegrable _ _)
     (hc.intervalIntegrable _ _), ← h]
   ring
+
+open Real in
+/-- 円の一部の面積：0 ≤ r，0 ≤ θ ≤ π/2 のとき
+∫_{-r sin θ}^{r sin θ} √(r² - x²) dx = r²(θ + sin θ cos θ)（中心角 2θ の扇形と2つの直角三角形の面積の和）。
+x = r sin φ と置換する。 -/
+theorem integral_sqrt_sq_sub_sq {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Icc 0 (π / 2)) :
+    ∫ x in -(r * sin θ)..r * sin θ, √(r ^ 2 - x ^ 2) = r ^ 2 * (θ + sin θ * cos θ) := by
+  have h := intervalIntegral.integral_comp_mul_deriv (a := -θ) (b := θ)
+    (f := fun φ ↦ r * sin φ) (f' := fun φ ↦ r * cos φ) (g := fun x ↦ √(r ^ 2 - x ^ 2))
+    (fun φ _ ↦ (hasDerivAt_sin φ).const_mul r) (by fun_prop) (by fun_prop)
+  simp only [sin_neg, mul_neg] at h
+  rw [← h]
+  have hc : ∀ φ ∈ uIcc (-θ) θ,
+      ((fun x ↦ √(r ^ 2 - x ^ 2)) ∘ fun φ ↦ r * sin φ) φ * (r * cos φ) = r ^ 2 * cos φ ^ 2 := by
+    intro φ hφ
+    rw [uIcc_of_le (by linarith [hθ.1])] at hφ
+    have hcos : 0 ≤ cos φ :=
+      cos_nonneg_of_mem_Icc ⟨by linarith [hφ.1, hθ.2], by linarith [hφ.2, hθ.2]⟩
+    have : r ^ 2 - (r * sin φ) ^ 2 = (r * cos φ) ^ 2 := by
+      nlinarith [sin_sq_add_cos_sq φ]
+    simp only [Function.comp_apply]
+    rw [this, Real.sqrt_sq (mul_nonneg hr hcos)]
+    ring
+  rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_const_mul, integral_cos_sq]
+  simp only [cos_neg, sin_neg]
+  ring
+
+open Real in
+/-- 半円の面積：0 ≤ r のとき ∫_{-r}^r √(r² - x²) dx = πr²/2。 -/
+theorem integral_sqrt_sq_sub_sq_neg_self {r : ℝ} (hr : 0 ≤ r) :
+    ∫ x in -r..r, √(r ^ 2 - x ^ 2) = π * r ^ 2 / 2 := by
+  have h := integral_sqrt_sq_sub_sq hr ⟨by positivity, le_rfl⟩
+  rw [sin_pi_div_two, cos_pi_div_two, mul_one] at h
+  rw [h]
+  ring
+
+open Real in
+/-- 四分円の面積：0 ≤ r のとき ∫_0^r √(r² - x²) dx = πr²/4。 -/
+theorem integral_sqrt_sq_sub_sq_zero {r : ℝ} (hr : 0 ≤ r) :
+    ∫ x in (0 : ℝ)..r, √(r ^ 2 - x ^ 2) = π * r ^ 2 / 4 := by
+  have h := integral_of_even (f := fun x ↦ √(r ^ 2 - x ^ 2)) (fun x ↦ by simp) (by fun_prop) r
+  rw [integral_sqrt_sq_sub_sq_neg_self hr] at h
+  linarith
 
 /-- 媒介変数表示の曲線の下の面積：a ≤ b，x(t) は [a, b] で連続で a < t < b で x'(t) > 0，
 y(t) は [a, b] で連続かつ 0 以上のとき，曲線 (x(t), y(t))（a ≤ t ≤ b）と x 軸で挟まれた図形

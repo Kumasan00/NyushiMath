@@ -59,30 +59,6 @@ theorem region_eq {r c w : ℝ} (hc : 0 ≤ c) (hw : 0 ≤ w) (hw₂ : w ^ 2 = r
     have := pow_le_pow_left₀ (by positivity) hy' 2
     linarith
 
-/-- 0 ≤ θ ≤ π/2 のとき，x = r sin φ と置換して ∫_{-r sin θ}^{r sin θ} √(r² - x²) dx =
-r²(θ + sin θ cos θ)。 -/
-theorem integral_sqrt_sq_sub_sq {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Icc 0 (π / 2)) :
-    ∫ x in -(r * sin θ)..r * sin θ, √(r ^ 2 - x ^ 2) = r ^ 2 * (θ + sin θ * cos θ) := by
-  have h := intervalIntegral.integral_comp_mul_deriv (a := -θ) (b := θ)
-    (f := fun φ ↦ r * sin φ) (f' := fun φ ↦ r * cos φ) (g := fun x ↦ √(r ^ 2 - x ^ 2))
-    (fun φ _ ↦ (hasDerivAt_sin φ).const_mul r) (by fun_prop) (by fun_prop)
-  simp only [sin_neg, mul_neg] at h
-  rw [← h]
-  have hc : ∀ φ ∈ uIcc (-θ) θ,
-      ((fun x ↦ √(r ^ 2 - x ^ 2)) ∘ fun φ ↦ r * sin φ) φ * (r * cos φ) = r ^ 2 * cos φ ^ 2 := by
-    intro φ hφ
-    rw [uIcc_of_le (by linarith [hθ.1])] at hφ
-    have hcos : 0 ≤ cos φ :=
-      cos_nonneg_of_mem_Icc ⟨by linarith [hφ.1, hθ.2], by linarith [hφ.2, hθ.2]⟩
-    have : r ^ 2 - (r * sin φ) ^ 2 = (r * cos φ) ^ 2 := by
-      nlinarith [sin_sq_add_cos_sq φ]
-    simp only [Function.comp_apply]
-    rw [this, Real.sqrt_sq (mul_nonneg hr hcos)]
-    ring
-  rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_const_mul, integral_cos_sq]
-  simp only [cos_neg, sin_neg]
-  ring
-
 /-- (1) 0 ≤ c < r のとき，cos θ = c/r (0 < θ ≤ π/2) とすると S = 2r²(θ - sin θ cos θ)。 -/
 theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (_hc₁ : c < r)
     (hθ : θ ∈ Ioc 0 (π / 2)) (hcos : cos θ = c / r) :
@@ -102,7 +78,7 @@ theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (_hc₁ : c < r)
       ring
     rw [this, intervalIntegral.integral_sub ((hρ.intervalIntegrable _ _).const_mul _)
       intervalIntegrable_const, intervalIntegral.integral_const_mul,
-      integral_sqrt_sq_sub_sq hr.le ⟨hθ.1.le, hθ.2⟩, intervalIntegral.integral_const, hc]
+      NyushiMath.integral_sqrt_sq_sub_sq hr.le ⟨hθ.1.le, hθ.2⟩, intervalIntegral.integral_const, hc]
     simp only [smul_eq_mul]
     ring
   · intro x hx

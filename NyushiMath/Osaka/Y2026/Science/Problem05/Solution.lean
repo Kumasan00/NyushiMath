@@ -78,17 +78,99 @@ theorem x_isInt_iff_of_mem {a b c : ℕ} (ht : (a, b, c) ∈ outcomes) :
   simp only [outcomes, Finset.mem_product, Finset.mem_Icc] at ht
   exact x_isInt_iff ht.1.1 ht.2.1.1 ht.2.2.1
 
+/-- a ≥ 1 のとき，a = b = c なら 3abc ∣ (a + b + c)² は 3a²·a ∣ 3a²·3，すなわち a ∣ 3 と同値。 -/
+theorem dvd_iff_of_eq {a : ℕ} (ha : 1 ≤ a) : 3 * a * a * a ∣ (a + a + a) ^ 2 ↔ a ∣ 3 := by
+  rw [show 3 * a * a * a = 3 * a ^ 2 * a by ring, show (a + a + a) ^ 2 = 3 * a ^ 2 * 3 by ring]
+  exact Nat.mul_dvd_mul_iff_left (Nat.mul_pos (by norm_num) (pow_pos ha 2))
+
 /-- a = b = c のとき 3abc ∣ (a + b + c)²（x = 3/a が整数）となる目の組は (1, 1, 1), (3, 3, 3)。 -/
 theorem filter_part1 :
     outcomes.filter (fun (a, b, c) ↦ a = b ∧ b = c ∧ 3 * a * b * c ∣ (a + b + c) ^ 2) =
       {(1, 1, 1), (3, 3, 3)} := by
-  decide
+  ext ⟨a, b, c⟩
+  simp only [outcomes, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
+    Finset.mem_singleton, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨⟨ha, -⟩, -, -⟩, rfl, rfl, h⟩
+    rcases (Nat.dvd_prime Nat.prime_three).1 ((dvd_iff_of_eq ha).1 h) with rfl | rfl <;> simp
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;> decide
+
+/-- 条件 3abc ∣ (a + b + c)² は a, b, c を巡回させても変わらない。 -/
+theorem dvd_rotate {a b c : ℕ} :
+    3 * a * b * c ∣ (a + b + c) ^ 2 ↔ 3 * b * c * a ∣ (b + c + a) ^ 2 := by
+  rw [show 3 * b * c * a = 3 * a * b * c by ring, show b + c + a = a + b + c by ring]
+
+/-- 3abc ∣ (a + b + c)² ならば 3 ∣ (a + b + c)² で，3 は素数なので 3 ∣ a + b + c。 -/
+theorem three_dvd_sum {a b c : ℕ} (h : 3 * a * b * c ∣ (a + b + c) ^ 2) : 3 ∣ a + b + c :=
+  Nat.prime_three.dvd_of_dvd_pow ((Dvd.intro (a * b * c) (by ring)).trans h)
+
+/-- c が偶数で 3abc ∣ (a + b + c)² ならば 2 ∣ (a + b + c)² で，2 は素数なので 2 ∣ a + b + c。 -/
+theorem two_dvd_sum {a b c : ℕ} (hc : 2 ∣ c) (h : 3 * a * b * c ∣ (a + b + c) ^ 2) :
+    2 ∣ a + b + c :=
+  Nat.prime_two.dvd_of_dvd_pow ((hc.trans (dvd_mul_left c (3 * a * b))).trans h)
+
+/-- c が偶数で 3abc ∣ (a + b + c)² ならば，a + b + c は 2 の倍数かつ 3 の倍数なので 6 の倍数。 -/
+theorem six_dvd_sum {a b c : ℕ} (hc : 2 ∣ c) (h : 3 * a * b * c ∣ (a + b + c) ^ 2) :
+    6 ∣ a + b + c := by
+  have h2 := two_dvd_sum hc h
+  have h3 := three_dvd_sum h
+  omega
+
+/-- c = 6，1 ≤ a, b ≤ 6 で 3ab·6 ∣ (a + b + 6)² となるのは (a, b) = (2, 4), (4, 2)：
+8 ≤ a + b + 6 ≤ 18 は 6 の倍数なので a + b = 6 または a = b = 6。a + b = 6 の 5 通りのうち
+18ab ∣ 144（ab ∣ 8）となるのは (2, 4), (4, 2) で，(6, 6, 6) は 648 ∤ 324。 -/
+theorem eq_of_max_six {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 6) (hb : 1 ≤ b) (hb' : b ≤ 6)
+    (h : 3 * a * b * 6 ∣ (a + b + 6) ^ 2) : a = 2 ∧ b = 4 ∨ a = 4 ∧ b = 2 := by
+  have h6 := six_dvd_sum (by norm_num) h
+  rcases (by omega : b = 6 - a ∧ a ≤ 5 ∨ a = 6 ∧ b = 6) with ⟨rfl, ha'⟩ | ⟨rfl, rfl⟩
+  · interval_cases a <;> revert h <;> decide
+  · revert h; decide
+
+/-- c = 4，1 ≤ a, b ≤ 4 で 3ab·4 ∣ (a + b + 4)² となるのは (a, b) = (1, 1)：
+6 ≤ a + b + 4 ≤ 12 は 6 の倍数なので (a, b) = (1, 1) または (4, 4) で，(4, 4, 4) は 192 ∤ 144。 -/
+theorem eq_of_max_four {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 4) (hb : 1 ≤ b) (hb' : b ≤ 4)
+    (h : 3 * a * b * 4 ∣ (a + b + 4) ^ 2) : a = 1 ∧ b = 1 := by
+  have h6 := six_dvd_sum (by norm_num) h
+  rcases (by omega : a = 1 ∧ b = 1 ∨ a = 4 ∧ b = 4) with hab | ⟨rfl, rfl⟩
+  · exact hab
+  · revert h; decide
+
+/-- c = 2，1 ≤ a, b ≤ 2 で 3ab·2 ∣ (a + b + 2)² となることはない：4 ≤ a + b + 2 ≤ 6 は 6 の倍数
+なので a = b = 2 で，(2, 2, 2) は 24 ∤ 36。 -/
+theorem not_max_two {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 2) (hb : 1 ≤ b) (hb' : b ≤ 2)
+    (h : 3 * a * b * 2 ∣ (a + b + 2) ^ 2) : False := by
+  have h6 := six_dvd_sum (by norm_num) h
+  obtain ⟨rfl, rfl⟩ : a = 2 ∧ b = 2 := by omega
+  revert h; decide
+
+/-- 最大の目 c が偶数（c = 2, 4, 6，1 ≤ a, b ≤ c）で 3abc ∣ (a + b + c)² となるのは
+(a, b, c) = (1, 1, 4), (2, 4, 6), (4, 2, 6)。 -/
+theorem eq_of_max_even {a b c : ℕ} (ha : 1 ≤ a) (hac : a ≤ c) (hb : 1 ≤ b) (hbc : b ≤ c)
+    (hc : c = 2 ∨ c = 4 ∨ c = 6) (h : 3 * a * b * c ∣ (a + b + c) ^ 2) :
+    a = 1 ∧ b = 1 ∧ c = 4 ∨ a = 2 ∧ b = 4 ∧ c = 6 ∨ a = 4 ∧ b = 2 ∧ c = 6 := by
+  rcases hc with rfl | rfl | rfl
+  · exact (not_max_two ha hac hb hbc h).elim
+  · obtain ⟨rfl, rfl⟩ := eq_of_max_four ha hac hb hbc h
+    simp
+  · rcases eq_of_max_six ha hac hb hbc h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
 
 /-- m = 6 で 3abc ∣ (a + b + c)² となる目の組は {2, 4, 6} の並べ替え 6 通り。 -/
 theorem filter_part2 :
     outcomes.filter (fun (a, b, c) ↦ m a b c = 6 ∧ 3 * a * b * c ∣ (a + b + c) ^ 2) =
       {(2, 4, 6), (2, 6, 4), (4, 2, 6), (4, 6, 2), (6, 2, 4), (6, 4, 2)} := by
-  decide
+  ext ⟨a, b, c⟩
+  simp only [Finset.mem_filter]
+  simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
+    Finset.mem_singleton, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨⟨ha, ha'⟩, ⟨hb, hb'⟩, hc, hc'⟩, hm, h⟩
+    rcases (by omega : a = 6 ∨ b = 6 ∨ c = 6) with rfl | rfl | rfl
+    · rcases eq_of_max_six hb hb' hc hc' (dvd_rotate.1 h) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_six hc hc' ha ha' (dvd_rotate.1 (dvd_rotate.1 h)) with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_six ha ha' hb hb' h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;> decide
 
 /-- m が偶数で 3abc ∣ (a + b + c)² となる目の組は，{1, 1, 4} の並べ替え 3 通りと
 {2, 4, 6} の並べ替え 6 通り。 -/
@@ -96,11 +178,80 @@ theorem filter_part3 :
     outcomes.filter (fun (a, b, c) ↦ Even (m a b c) ∧ 3 * a * b * c ∣ (a + b + c) ^ 2) =
       {(1, 1, 4), (1, 4, 1), (4, 1, 1),
         (2, 4, 6), (2, 6, 4), (4, 2, 6), (4, 6, 2), (6, 2, 4), (6, 4, 2)} := by
-  decide
+  ext ⟨a, b, c⟩
+  simp only [Finset.mem_filter]
+  simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
+    Finset.mem_singleton, Prod.mk.injEq, Nat.even_iff]
+  constructor
+  · rintro ⟨⟨⟨ha, ha'⟩, ⟨hb, hb'⟩, hc, hc'⟩, hm, h⟩
+    rcases (by omega : (b ≤ a ∧ c ≤ a ∧ (a = 2 ∨ a = 4 ∨ a = 6)) ∨
+        (c ≤ b ∧ a ≤ b ∧ (b = 2 ∨ b = 4 ∨ b = 6)) ∨
+        (a ≤ c ∧ b ≤ c ∧ (c = 2 ∨ c = 4 ∨ c = 6))) with
+      ⟨hba, hca, hmax⟩ | ⟨hcb, hab, hmax⟩ | ⟨hac, hbc, hmax⟩
+    · rcases eq_of_max_even hb hba hc hca hmax (dvd_rotate.1 h) with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_even hc hcb ha hab hmax (dvd_rotate.1 (dvd_rotate.1 h)) with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_even ha hac hb hbc hmax h with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩) <;> decide
+
+/-- 最大値が k 以下（k ≤ 6）の目の組は，a, b, c がそれぞれ 1 以上 k 以下の k³ 通り。 -/
+theorem card_m_le {k : ℕ} (hk : k ≤ 6) :
+    (outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k)).card = k ^ 3 := by
+  rw [show outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k) =
+      Finset.Icc 1 k ×ˢ Finset.Icc 1 k ×ˢ Finset.Icc 1 k by
+    ext ⟨a, b, c⟩
+    simp only [Finset.mem_filter]
+    simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc]
+    omega]
+  simp only [Finset.card_product, Nat.card_Icc, Nat.add_sub_cancel]
+  ring
+
+/-- m = k（k ≤ 6）となる目の組は，最大値が k 以下の組から k - 1 以下の組を除いた
+k³ - (k - 1)³ 通り。 -/
+theorem card_m_eq {k : ℕ} (hk : k ≤ 6) :
+    (outcomes.filter (fun (a, b, c) ↦ m a b c = k)).card = k ^ 3 - (k - 1) ^ 3 := by
+  have hsub : outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k - 1) ⊆
+      outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k) := by
+    rintro ⟨a, b, c⟩
+    simp only [Finset.mem_filter]
+    exact And.imp_right fun h ↦ by omega
+  rw [show outcomes.filter (fun (a, b, c) ↦ m a b c = k) =
+      outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k) \
+        outcomes.filter (fun (a, b, c) ↦ m a b c ≤ k - 1) by
+    ext ⟨a, b, c⟩
+    simp only [Finset.mem_sdiff, Finset.mem_filter]
+    simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc]
+    omega,
+    Finset.card_sdiff_of_subset hsub, card_m_le hk, card_m_le (by omega)]
+
+/-- m が偶数となる目の組は，m = 2, 4, 6 となる組を合わせたもの。 -/
+theorem filter_even_m :
+    outcomes.filter (fun (a, b, c) ↦ Even (m a b c)) =
+      outcomes.filter (fun (a, b, c) ↦ m a b c = 2) ∪
+        outcomes.filter (fun (a, b, c) ↦ m a b c = 4) ∪
+          outcomes.filter (fun (a, b, c) ↦ m a b c = 6) := by
+  ext ⟨a, b, c⟩
+  simp only [Finset.mem_union, Finset.mem_filter]
+  simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc, Nat.even_iff]
+  omega
 
 /-- m が偶数となる目の組は (2³ - 1³) + (4³ - 3³) + (6³ - 5³) = 135 通り。 -/
 theorem card_even_m : (outcomes.filter (fun (a, b, c) ↦ Even (m a b c))).card = 135 := by
-  decide +kernel
+  have hdisj {i j : ℕ} (hij : i ≠ j) :
+      Disjoint (outcomes.filter (fun (a, b, c) ↦ m a b c = i))
+        (outcomes.filter (fun (a, b, c) ↦ m a b c = j)) := by
+    rw [Finset.disjoint_filter]
+    rintro ⟨a, b, c⟩ - hi hj
+    exact hij (hi.symm.trans hj)
+  rw [filter_even_m, Finset.card_union_of_disjoint
+      (Finset.disjoint_union_left.2 ⟨hdisj (by norm_num), hdisj (by norm_num)⟩),
+    Finset.card_union_of_disjoint (hdisj (by norm_num)), card_m_eq (by norm_num),
+    card_m_eq (by norm_num), card_m_eq (by norm_num)]
+  norm_num
 
 /-- (1) a = b = c であって，x が整数である確率は 1/108。 -/
 theorem part1 : prob (fun (a, b, c) ↦ a = b ∧ b = c ∧ ∃ n : ℤ, x a b c = n) = 1 / 108 := by

@@ -21,10 +21,6 @@ def f (n : ℕ) : ℕ := (n.divisors.filter (· % 3 = 1)).card
 /-- n の正の約数のうち 3 で割って 2 余るものの個数 g(n)。 -/
 def g (n : ℕ) : ℕ := (n.divisors.filter (· % 3 = 2)).card
 
-/-- (1) f(2800) = 16, g(2800) = 14。 -/
-theorem part1 : f 2800 = 16 ∧ g 2800 = 14 := by
-  decide +kernel
-
 /-! ### 重み付き約数和 -/
 
 /-- 3 を法とする非自明な指標：3 で割って 1 余れば 1，2 余れば -1，3 の倍数なら 0。 -/
@@ -116,6 +112,42 @@ theorem T_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) :
 theorem sum_zero_pow (k : ℕ) : ∑ i ∈ range (k + 1), (0 : ℤ) ^ i = 1 := by
   rw [sum_range_succ']
   simp
+
+/-! ### (1) n = 2800 の場合
+
+2800 = 2⁴·5²·7 で，2 ≡ 5 ≡ 2，7 ≡ 1 (mod 3)。約数 2ᵃ5ᵇ7ᶜ の 3 で割った余りは
+(-1)^(a+b) で決まる。H，T は乗法的なので素数冪ごとに計算すればよい。 -/
+
+/-- 2800 の素因数分解：2800 = 2⁴·5²·7。 -/
+theorem eq_2800 : (2800 : ℕ) = 2 ^ 4 * 5 ^ 2 * 7 ^ 1 := by norm_num
+
+/-- 2⁴·5² と 7 は互いに素。 -/
+theorem coprime_2800_left : (2 ^ 4 * 5 ^ 2 : ℕ).Coprime (7 ^ 1) := by norm_num
+
+/-- 2⁴ と 5² は互いに素。 -/
+theorem coprime_2800_right : (2 ^ 4 : ℕ).Coprime (5 ^ 2) := Nat.Coprime.pow _ _ (by norm_num)
+
+/-- H(2800) = H(2⁴)H(5²)H(7) = (1 - 1 + 1 - 1 + 1)(1 - 1 + 1)(1 + 1) = 2。 -/
+theorem H_2800 : H 2800 = 2 := by
+  rw [eq_2800, isMultiplicative_H.map_mul_of_coprime coprime_2800_left,
+    isMultiplicative_H.map_mul_of_coprime coprime_2800_right, H_prime_pow Nat.prime_two,
+    H_prime_pow (by norm_num), H_prime_pow (by norm_num)]
+  norm_num [chi_apply, sum_range_succ]
+
+/-- T(2800) = T(2⁴)T(5²)T(7) = 5·3·2 = 30：2800 の約数 30 個はどれも 3 の倍数でない。 -/
+theorem T_2800 : T 2800 = 30 := by
+  rw [eq_2800, isMultiplicative_T.map_mul_of_coprime coprime_2800_left,
+    isMultiplicative_T.map_mul_of_coprime coprime_2800_right, T_prime_pow Nat.prime_two,
+    T_prime_pow (by norm_num), T_prime_pow (by norm_num)]
+  norm_num [psi_apply, sum_range_succ]
+
+/-- (1) f(2800) = 16, g(2800) = 14。 -/
+theorem part1 : f 2800 = 16 ∧ g 2800 = 14 := by
+  have hH := H_2800
+  have hT := T_2800
+  rw [H_eq] at hH
+  rw [T_eq] at hT
+  omega
 
 /-! ### H と T の関係
 

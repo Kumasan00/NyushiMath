@@ -198,11 +198,186 @@ theorem part2 : groupings = {({c₂, c₅}, {c₁, c₃, c₄, c₆})} := by
   · rintro ⟨rfl, rfl⟩
     exact ⟨by decide, by decide, fun n _ ω ↦ allTails_iff ω⟩
 
-/-- 4回の選び方のうち，すべてのコインが裏向きになるものは56通り。証明は 6⁴ 通りすべてを調べる
-（内訳は，② と ⑤ の一方を3回，他方を1回選ぶ 2 × 4 = 8 通りと，②，⑤ を1回ずつ，①，③，④，⑥ の
-どれか1つを2回選ぶ 4 × 12 = 48 通り）。 -/
+/-- s に属するコインが選ばれた回数の合計は，s に属するコインを選んだ回の数。 -/
+theorem sum_timesChosen_eq_card {n : ℕ} (ω : Fin n → Coin) (s : Finset Coin) :
+    ∑ c ∈ s, timesChosen ω c = #{k | ω k ∈ s} :=
+  sum_card_fiberwise_eq_card_filter _ _ _
+
+/-- s に属するコインが選ばれた回数の合計が n であるのは，毎回 s に属するコインを選ぶとき。 -/
+theorem sum_timesChosen_eq_iff {n : ℕ} (ω : Fin n → Coin) (s : Finset Coin) :
+    ∑ c ∈ s, timesChosen ω c = n ↔ ∀ k, ω k ∈ s := by
+  rw [sum_timesChosen_eq_card]
+  simpa using card_filter_eq_iff (s := univ) (p := fun k ↦ ω k ∈ s)
+
+/-- 各コインが選ばれた回数の合計は n。 -/
+theorem sum_timesChosen {n : ℕ} (ω : Fin n → Coin) :
+    timesChosen ω c₁ + timesChosen ω c₂ + timesChosen ω c₃ + timesChosen ω c₄ +
+      timesChosen ω c₅ + timesChosen ω c₆ = n := by
+  have h := (sum_timesChosen_eq_iff ω univ).2 fun k ↦ mem_univ _
+  have hu : (univ : Finset Coin) = {c₁, c₂, c₃, c₄, c₅, c₆} := by decide
+  rw [hu] at h
+  simp (disch := decide) only [sum_insert, sum_singleton] at h
+  omega
+
+/-- 4回の操作ですべてのコインが裏向きになるのは，② を3回・⑤ を1回選ぶとき，② を1回・⑤ を
+3回選ぶとき，②，⑤ を1回ずつ・①，③，④，⑥ のどれか1つを2回選ぶときのいずれか。 -/
+theorem allTails_four_iff (ω : Fin 4 → Coin) :
+    AllTails ω ↔ (timesChosen ω c₂ = 3 ∧ timesChosen ω c₅ = 1) ∨
+      (timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 3) ∨
+      ∃ c ∈ ({c₁, c₃, c₄, c₆} : Finset Coin),
+        timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2 := by
+  have h := sum_timesChosen ω
+  rw [allTails_iff]
+  simp only [forall_mem_insert, mem_singleton, forall_eq, exists_mem_insert, exists_eq_left,
+    Nat.odd_iff, Nat.even_iff]
+  omega
+
+/-- a ≠ b のとき，n 回の選び方のうち a を n - 1 回，b を1回選ぶものは，b を選ぶ回を決めれば
+決まるので n 通り。 -/
+theorem card_timesChosen_eq_sub_one {n : ℕ} {a b : Coin} (hab : a ≠ b) :
+    #{ω : Fin n → Coin | timesChosen ω a = n - 1 ∧ timesChosen ω b = 1} = n := by
+  have key : ({ω : Fin n → Coin | timesChosen ω a = n - 1 ∧ timesChosen ω b = 1} : Finset _) =
+      univ.image fun i ↦ Function.update (fun _ ↦ a) i b := by
+    ext ω
+    have hs := sum_timesChosen_eq_iff ω {a, b}
+    rw [sum_pair hab] at hs
+    simp only [mem_filter, mem_univ, true_and, mem_image, mem_insert, mem_singleton] at hs ⊢
+    constructor
+    · rintro ⟨ha, hb⟩
+      obtain ⟨i, hi⟩ := card_eq_one.1 hb
+      have hn : 1 ≤ n := i.pos
+      have hval := hs.1 (by omega)
+      refine ⟨i, funext fun k ↦ ?_⟩
+      have hk : ω k = b ↔ k = i := by simpa using congrArg (k ∈ ·) hi
+      by_cases hki : k = i
+      · subst hki
+        simpa using (hk.2 rfl).symm
+      · rw [Function.update_of_ne hki]
+        exact ((hval k).resolve_right fun h ↦ hki (hk.1 h)).symm
+    · rintro ⟨i, rfl⟩
+      have hb : timesChosen (Function.update (fun _ ↦ a) i b) b = 1 := by
+        rw [timesChosen, card_eq_one]
+        refine ⟨i, ext fun k ↦ ?_⟩
+        by_cases hki : k = i
+        · simp [hki]
+        · simp [hki, hab]
+      have := hs.2 fun k ↦ by
+        by_cases hki : k = i
+        · simp [hki]
+        · simp [Function.update_of_ne hki]
+      omega
+  rw [key, card_image_of_injective _ fun i j h ↦ ?_, card_univ, Fintype.card_fin]
+  by_contra hij
+  have := congrFun h i
+  simp [Function.update_of_ne hij, hab.symm] at this
+
+/-- a，b，c が相異なるとき，n 回の選び方のうち a，b を1回ずつ，c を n - 2 回選ぶものは，a を選ぶ回と
+b を選ぶ回を決めれば決まるので n(n - 1) 通り。 -/
+theorem card_timesChosen_eq_one_one {n : ℕ} {a b c : Coin} (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) :
+    #{ω : Fin n → Coin | timesChosen ω a = 1 ∧ timesChosen ω b = 1 ∧ timesChosen ω c = n - 2} =
+      n * (n - 1) := by
+  have key : ({ω : Fin n → Coin |
+      timesChosen ω a = 1 ∧ timesChosen ω b = 1 ∧ timesChosen ω c = n - 2} : Finset _) =
+      univ.offDiag.image fun p ↦
+        Function.update (Function.update (fun _ ↦ c) p.1 a) p.2 b := by
+    ext ω
+    have hs := sum_timesChosen_eq_iff ω {a, b, c}
+    rw [sum_insert (by simp [hab, hac]), sum_pair hbc] at hs
+    simp only [mem_filter, mem_univ, true_and, mem_image, mem_offDiag, mem_insert, mem_singleton,
+      Prod.exists] at hs ⊢
+    constructor
+    · rintro ⟨ha, hb, hc⟩
+      obtain ⟨i, hi⟩ := card_eq_one.1 ha
+      obtain ⟨j, hj⟩ := card_eq_one.1 hb
+      have hka (k) : ω k = a ↔ k = i := by simpa using congrArg (k ∈ ·) hi
+      have hkb (k) : ω k = b ↔ k = j := by simpa using congrArg (k ∈ ·) hj
+      have hij : i ≠ j := fun h ↦ hab (((hka i).2 rfl).symm.trans ((hkb i).2 h))
+      have hn : 2 ≤ n := by
+        have : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
+        omega
+      have hval := hs.1 (by omega)
+      refine ⟨i, j, hij, funext fun k ↦ ?_⟩
+      by_cases hkj : k = j
+      · rw [hkj, Function.update_self]
+        exact ((hkb j).2 rfl).symm
+      rw [Function.update_of_ne hkj]
+      by_cases hki : k = i
+      · rw [hki, Function.update_self]
+        exact ((hka i).2 rfl).symm
+      rw [Function.update_of_ne hki]
+      exact (((hval k).resolve_left fun h ↦ hki ((hka k).1 h)).resolve_left
+        fun h ↦ hkj ((hkb k).1 h)).symm
+    · rintro ⟨i, j, hij, rfl⟩
+      have ha : timesChosen (Function.update (Function.update (fun _ ↦ c) i a) j b) a = 1 := by
+        rw [timesChosen, card_eq_one]
+        refine ⟨i, ext fun k ↦ ?_⟩
+        simp only [mem_filter, mem_univ, true_and, mem_singleton, Function.update_apply]
+        split_ifs <;> simp_all [eq_comm]
+      have hb : timesChosen (Function.update (Function.update (fun _ ↦ c) i a) j b) b = 1 := by
+        rw [timesChosen, card_eq_one]
+        refine ⟨j, ext fun k ↦ ?_⟩
+        simp only [mem_filter, mem_univ, true_and, mem_singleton, Function.update_apply]
+        split_ifs <;> simp_all [eq_comm]
+      have := hs.2 fun k ↦ by
+        simp only [Function.update_apply]
+        split_ifs <;> simp
+      omega
+  rw [key, card_image_of_injOn, offDiag_card, card_univ, Fintype.card_fin, Nat.mul_sub_one]
+  rintro ⟨i, j⟩ hij ⟨i', j'⟩ hij' h
+  simp only [coe_offDiag, coe_univ, Set.mem_offDiag, Set.mem_univ, true_and] at hij hij'
+  beta_reduce at h
+  obtain rfl : j = j' := by
+    by_contra hne
+    have h₁ := congrFun h j
+    rw [Function.update_self, Function.update_of_ne hne] at h₁
+    by_cases hji : j = i'
+    · rw [hji, Function.update_self] at h₁
+      exact hab h₁.symm
+    · rw [Function.update_of_ne hji] at h₁
+      exact hbc h₁
+  obtain rfl : i = i' := by
+    by_contra hne
+    have h₂ := congrFun h i
+    rw [Function.update_of_ne hij, Function.update_of_ne hij, Function.update_self,
+      Function.update_of_ne hne] at h₂
+    exact hac h₂
+  rfl
+
+/-- 4回の選び方のうち，すべてのコインが裏向きになるものは56通り：② と ⑤ の一方を3回，他方を
+1回選ぶ 2 × 4 = 8 通りと，②，⑤ を1回ずつ，①，③，④，⑥ のどれか1つを2回選ぶ 4 × 12 = 48 通り。 -/
 theorem card_allTails_four : #{ω : Fin 4 → Coin | AllTails ω} = 56 := by
-  decide +kernel
+  have h₁ : #{ω : Fin 4 → Coin | timesChosen ω c₂ = 3 ∧ timesChosen ω c₅ = 1} = 4 :=
+    card_timesChosen_eq_sub_one (by decide)
+  have h₂ : #{ω : Fin 4 → Coin | timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 3} = 4 := by
+    simpa only [and_comm] using card_timesChosen_eq_sub_one (n := 4) (show c₅ ≠ c₂ by decide)
+  have h₃ : ∀ c ∈ ({c₁, c₃, c₄, c₆} : Finset Coin), #{ω : Fin 4 → Coin |
+      timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2} = 12 := by
+    intro c hc
+    have : c₂ ≠ c ∧ c₅ ≠ c := by
+      simp only [mem_insert, mem_singleton] at hc
+      rcases hc with rfl | rfl | rfl | rfl <;> decide
+    exact card_timesChosen_eq_one_one (by decide) this.1 this.2
+  have hbiUnion : ({ω : Fin 4 → Coin | ∃ c ∈ ({c₁, c₃, c₄, c₆} : Finset Coin),
+      timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2} : Finset _) =
+      ({c₁, c₃, c₄, c₆} : Finset Coin).biUnion fun c ↦
+        {ω | timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2} := by
+    ext ω
+    simp
+  rw [filter_congr fun ω _ ↦ allTails_four_iff ω, filter_or,
+    card_union_of_disjoint (disjoint_filter.2 fun ω _ h h' ↦ by
+      rcases h' with h' | ⟨c, -, h'⟩ <;> omega),
+    filter_or, card_union_of_disjoint (disjoint_filter.2 fun ω _ h h' ↦ by
+      obtain ⟨c, -, h'⟩ := h'
+      omega),
+    h₁, h₂, hbiUnion, card_biUnion, sum_congr rfl h₃]
+  · rfl
+  · intro c hc d hd hcd
+    simp only [coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hc hd
+    refine disjoint_filter.2 fun ω _ h h' ↦ ?_
+    have := sum_timesChosen ω
+    rcases hc with rfl | rfl | rfl | rfl <;> rcases hd with rfl | rfl | rfl | rfl <;>
+      first | exact hcd rfl | omega
 
 /-- (3) p₄ = 7/162。 -/
 theorem part3 : p 4 = 7 / 162 := by

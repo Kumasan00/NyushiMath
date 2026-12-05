@@ -136,12 +136,28 @@ theorem inner_v {φ : ℝ} (hφ : φ ^ 2 = φ + 1) {v : Fin 3 × Bool × Bool �
       if (y.1 = x.1 ∧ y.2.1 ≠ x.2.1 ∧ y.2.2 = x.2.2) ∨ (y.1 = x.1 + 1 ∧ y.2.1 = x.2.2) ∨
         (y.1 = x.1 + 2 ∧ y.2.2 = x.2.1) then φ else
       if y.1 = x.1 ∧ y.2.1 ≠ x.2.1 ∧ y.2.2 ≠ x.2.2 then -(φ + 2) else -φ := by
-  simp only [PiLp.inner_apply, Fin.sum_univ_three, hv, RCLike.inner_apply, conj_trivial]
   obtain ⟨k, s, t⟩ := x
   obtain ⟨k', s', t'⟩ := y
-  fin_cases k <;> fin_cases k' <;> cases s <;> cases t <;> cases s' <;> cases t' <;>
+  -- 座標を巡回させて，x の番号 k を 0 にしてよい（y の番号は k' - k になる）
+  have hsh : ∀ (m : Fin 3) (s t : Bool) (c : Fin 3), v (m, s, t) c = v (0, s, t) (c - m) := by
+    intro m s t c
+    simp only [hv, zero_add, sub_eq_iff_eq_add, add_comm m]
+  have hin : inner ℝ (v (k, s, t)) (v (k', s', t')) =
+      inner ℝ (v (0, s, t)) (v (k' - k, s', t')) := by
+    simp only [PiLp.inner_apply]
+    refine Fintype.sum_equiv (Equiv.subRight k) _ _ fun c ↦ ?_
+    rw [Equiv.subRight_apply, hsh k s t c, hsh k' s' t' c, hsh (k' - k) s' t' (c - k),
+      sub_sub, add_sub_cancel]
+  have e0 : k' = k ↔ k' - k = 0 := sub_eq_zero.symm
+  have e1 : k' = k + 1 ↔ k' - k = 0 + 1 := by rw [zero_add, sub_eq_iff_eq_add, add_comm]
+  have e2 : k' = k + 2 ↔ k' - k = 0 + 2 := by rw [zero_add, sub_eq_iff_eq_add, add_comm]
+  have e3 : k = k' ↔ (0 : Fin 3) = k' - k := by rw [eq_comm, e0, eq_comm]
+  simp only [hin, Prod.mk.injEq, e0, e1, e2, e3]
+  generalize k' - k = d
+  simp only [PiLp.inner_apply, Fin.sum_univ_three, hv, RCLike.inner_apply, conj_trivial]
+  fin_cases d <;> cases s <;> cases t <;> cases s' <;> cases t' <;>
     simp only [Fin.isValue, Fin.zero_eta, zero_add, zero_ne_one, ↓reduceIte, Fin.reduceEq, mul_zero,
-      Bool.false_eq_true, mul_neg, mul_one, neg_neg, neg_mul, Prod.mk.injEq, and_false, ne_eq,
+      Bool.false_eq_true, mul_neg, mul_one, neg_neg, neg_mul, and_false, ne_eq,
       not_true_eq_false, Bool.true_eq_false, and_self, and_true, or_self, not_false_eq_true,
       or_false, neg_add_rev, Fin.mk_one, Fin.reduceAdd, one_ne_zero, neg_zero, add_zero, one_mul,
       or_true, Fin.reduceFinMk, zero_mul] <;>
@@ -224,9 +240,27 @@ theorem exists_common_adj {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
   · linarith
   · linarith
   · linarith
-  · clear h
-    revert x y
-    set_option synthInstance.maxSize 2000 in decide
+  · clear h hv hφ hφ0
+    obtain ⟨k, s, t⟩ := x
+    obtain ⟨k', s', t'⟩ := y
+    have f1 : ∀ m : Fin 3, m + 1 + 1 = m + 2 := by decide
+    have f2 : ∀ m : Fin 3, m + 1 + 2 = m := by decide
+    have f3 : ∀ m : Fin 3, m + 2 + 1 = m := by decide
+    have f4 : ∀ m : Fin 3, m + 2 + 2 = m + 1 := by decide
+    have n1 : ∀ m : Fin 3, m ≠ m + 1 ∧ m + 1 ≠ m := by decide
+    have n2 : ∀ m : Fin 3, m ≠ m + 2 ∧ m + 2 ≠ m := by decide
+    have n3 : ∀ m : Fin 3, m + 1 ≠ m + 2 ∧ m + 2 ≠ m + 1 := by decide
+    rcases (show ∀ m m' : Fin 3, m = m' ∨ m' = m + 1 ∨ m' = m + 2 by decide) k k' with
+      rfl | rfl | rfl
+    · -- y = (k, s, ¬t)：共通の隣接頂点は (k + 2, ±1, s)
+      refine ⟨(k + 2, true, s), (k + 2, false, s), ?_⟩
+      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
+    · -- y = (k + 1, ¬t, t')：共通の隣接頂点は (k + 1, t, t')，(k + 2, t', s)
+      refine ⟨(k + 1, t, t'), (k + 2, t', s), ?_⟩
+      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
+    · -- y = (k + 2, s', ¬s)：共通の隣接頂点は (k, ¬s, t)，(k + 1, t, s')
+      refine ⟨(k, !s, t), (k + 1, t, s'), ?_⟩
+      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
 
 /-- 内積が -φ の 2 頂点 x, y に対し，ある 2 頂点 a, b で v a + v b = φ (v x + v y)。 -/
 theorem exists_add_eq_smul {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
@@ -258,9 +292,42 @@ theorem not_four_adj {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ) {v : Fin
     (hac : inner ℝ (v a) (v c) = φ) (had : inner ℝ (v a) (v d) = φ)
     (hbc : inner ℝ (v b) (v c) = φ) (hbd : inner ℝ (v b) (v d) = φ) :
     inner ℝ (v c) (v d) ≠ φ := by
-  simp only [ne_eq, inner_eq_iff hφ hφ0 hv] at *
-  revert a b c d
-  set_option synthInstance.maxSize 2000 in decide
+  intro hcd
+  have hn := inner_self_v hφ hv
+  have hba := (real_inner_comm (v a) (v b)).trans hab
+  have hca := (real_inner_comm (v a) (v c)).trans hac
+  have hda := (real_inner_comm (v a) (v d)).trans had
+  have hcb := (real_inner_comm (v b) (v c)).trans hbc
+  have hdb := (real_inner_comm (v b) (v d)).trans hbd
+  have hdc := (real_inner_comm (v c) (v d)).trans hcd
+  -- 互いの内積がすべて φ の 4 点は一次独立になるが，空間は 3 次元
+  have hli : LinearIndependent ℝ ![v a, v b, v c, v d] := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    simp only [Fin.sum_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at hg
+    have h1 := congrArg (inner ℝ (v a)) hg
+    have h2 := congrArg (inner ℝ (v b)) hg
+    have h3 := congrArg (inner ℝ (v c)) hg
+    have h4 := congrArg (inner ℝ (v d)) hg
+    simp only [inner_add_right, real_inner_smul_right, inner_zero_right, hn, hab, hac, had, hbc,
+      hbd, hcd, hba, hca, hda, hcb, hdb, hdc] at h1 h2 h3 h4
+    have hS : (g 0 + g 1 + g 2 + g 3) * (4 * φ + 2) = 0 := by
+      linear_combination h1 + h2 + h3 + h4
+    have hS0 : g 0 + g 1 + g 2 + g 3 = 0 :=
+      (mul_eq_zero.mp hS).resolve_right (by positivity)
+    intro i
+    fin_cases i
+    · change g 0 = 0
+      linear_combination (h1 - φ * hS0) / 2
+    · change g 1 = 0
+      linear_combination (h2 - φ * hS0) / 2
+    · change g 2 = 0
+      linear_combination (h3 - φ * hS0) / 2
+    · change g 3 = 0
+      linear_combination (h4 - φ * hS0) / 2
+  have := hli.fintype_card_le_finrank
+  simp at this
 
 /-- 12 頂点の差は空間全体を張る。 -/
 theorem vectorSpan_range_v {φ : ℝ} {v : Fin 3 × Bool × Bool → Space}
@@ -510,18 +577,6 @@ theorem ncard_triangles {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
   rw [← Finset.coe_filter, Set.ncard_coe_finset]
   decide
 
-/-- 各頂点を含む，互いに隣り合う 3 頂点の組は 5 個。 -/
-theorem ncard_triangles_mem {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
-    {v : Fin 3 × Bool × Bool → Space}
-    (hv : ∀ x c, v x c = if c = x.1 + 1 then (if x.2.1 then 1 else -1) else
-      if c = x.1 + 2 then (if x.2.2 then φ else -φ) else 0) (x : Fin 3 × Bool × Bool) :
-    {T : Finset (Fin 3 × Bool × Bool) |
-      (T.card = 3 ∧ ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (v x) (v y) = φ) ∧ x ∈ T}.ncard = 5 := by
-  simp only [inner_eq_iff hφ hφ0 hv, ← Finset.mem_powersetCard_univ, and_assoc]
-  rw [← Finset.coe_filter, Set.ncard_coe_finset]
-  revert x
-  decide
-
 /-- 凸包 I の面全体は，互いに隣り合う 3 頂点の組それぞれの凸包全体。 -/
 theorem faces_eq {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ1 : 1 < φ) {v : Fin 3 × Bool × Bool → Space}
     (hv : ∀ x c, v x c = if c = x.1 + 1 then (if x.2.1 then 1 else -1) else
@@ -562,52 +617,9 @@ theorem ico_apply (x : Fin 3 × Bool × Bool) (c : Fin 3) :
     ico x c = if c = x.1 + 1 then (if x.2.1 then 1 else -1) else
       if c = x.1 + 2 then (if x.2.2 then goldenRatio else -goldenRatio) else 0 := rfl
 
-/-- 12 点 ico x の凸包は正二十面体である。 -/
-theorem isRegularIcosahedron_ico : IsRegularIcosahedron (convexHull ℝ (Set.range ico)) := by
-  have hφ := goldenRatio_sq
-  have hφ0 := goldenRatio_pos
-  have hφ1 := one_lt_goldenRatio
-  set φ := goldenRatio
-  set v := ico
-  have hv : ∀ x c, v x c = if c = x.1 + 1 then (if x.2.1 then 1 else -1) else
-      if c = x.1 + 2 then (if x.2.2 then φ else -φ) else 0 := ico_apply
-  have hinj := convexHull_image_injective hφ hφ0 hv
-  refine ⟨⟨⟨Finset.univ.image v, by simp⟩, ?_⟩, ?_, ⟨2, ?_⟩, ?_⟩
-  · rw [interior_convexHull_nonempty_iff_affineSpan_eq_top,
-      AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ Space Space
-        (Set.range_nonempty v)]
-    exact vectorSpan_range_v hv
-  · rw [faces_eq hφ hφ1 hv, Set.ncard_image_of_injective _ hinj, ncard_triangles hφ hφ0 hv]
-  · intro F hF
-    obtain ⟨T, hT, hp, rfl⟩ := exists_of_mem_faces hφ hφ1 hv hF
-    obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hT
-    refine ⟨v a, v b, v c, by simp [Set.image_insert_eq], ?_, ?_, ?_⟩
-    · exact dist_eq_two hφ hv (hp a (by simp) b (by simp) hab)
-    · exact dist_eq_two hφ hv (hp b (by simp) c (by simp) hbc)
-    · exact dist_eq_two hφ hv (hp c (by simp) a (by simp) (Ne.symm hac))
-  · intro p hp
-    rw [vertices_eq hφ hφ0 hv] at hp
-    obtain ⟨x, rfl⟩ := hp
-    have : {F ∈ Faces (convexHull ℝ (Set.range v)) | v x ∈ F} =
-        (fun T : Finset _ ↦ convexHull ℝ (v '' ↑T)) '' {T | (T.card = 3 ∧
-          ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (v x) (v y) = φ) ∧ x ∈ T} := by
-      rw [faces_eq hφ hφ1 hv]
-      ext F
-      constructor
-      · rintro ⟨⟨T, hT, rfl⟩, hx⟩
-        exact ⟨T, ⟨hT, (v_mem_convexHull_iff hφ hφ0 hv x ↑T).mp hx⟩, rfl⟩
-      · rintro ⟨T, ⟨hT, hx⟩, rfl⟩
-        exact ⟨⟨T, hT, rfl⟩, (v_mem_convexHull_iff hφ hφ0 hv x ↑T).mpr hx⟩
-    rw [this, Set.ncard_image_of_injective _ hinj, ncard_triangles_mem hφ hφ0 hv]
-
-/-- 正二十面体は存在する（以下の主定理の仮定が空でないことの確認）。 -/
-theorem exists_isRegularIcosahedron : ∃ I, IsRegularIcosahedron I :=
-  ⟨_, isRegularIcosahedron_ico⟩
-
 /-! ### 標準の正二十面体の面
 
-面は 20 個の三角形 `tri i`（`i : Fin 20`，頂点の番号の組）の凸包で，面 `tri i`，`tri j` の
-隣接グラフ上の距離が `dtab i j`（表）である。表の性質は `decide` で確かめる。 -/
+面は 20 個の三角形 `tri i`（`i : Fin 20`，頂点の番号の組）の凸包である。 -/
 
 /-- 互いに隣り合う 3 頂点の組（面）の一覧。 -/
 def tri : Fin 20 → Finset (Fin 3 × Bool × Bool) :=
@@ -632,59 +644,22 @@ def tri : Fin 20 → Finset (Fin 3 × Bool × Bool) :=
     {(1, true, false), (1, false, false), (2, false, true)},
     {(1, true, false), (1, false, false), (2, false, false)}]
 
-/-- 面 tri i と面 tri j の，辺を共有する面どうしを結んだグラフにおける距離の表。 -/
-def dtab : Fin 20 → Fin 20 → ℕ :=
-  ![![0, 1, 1, 2, 2, 4, 5, 3, 4, 3, 1, 2, 2, 3, 4, 3, 2, 2, 3, 3],
-    ![1, 0, 2, 1, 2, 5, 4, 4, 3, 3, 2, 1, 2, 4, 3, 3, 3, 3, 2, 2],
-    ![1, 2, 0, 2, 1, 3, 4, 2, 3, 2, 2, 3, 3, 3, 5, 4, 1, 2, 3, 4],
-    ![2, 1, 2, 0, 1, 4, 3, 3, 2, 2, 3, 2, 3, 5, 3, 4, 3, 4, 1, 2],
-    ![2, 2, 1, 1, 0, 3, 3, 2, 2, 1, 3, 3, 4, 4, 4, 5, 2, 3, 2, 3],
-    ![4, 5, 3, 4, 3, 0, 1, 1, 2, 2, 3, 4, 3, 1, 2, 2, 2, 2, 3, 3],
-    ![5, 4, 4, 3, 3, 1, 0, 2, 1, 2, 4, 3, 3, 2, 1, 2, 3, 3, 2, 2],
-    ![3, 4, 2, 3, 2, 1, 2, 0, 2, 1, 3, 5, 4, 2, 3, 3, 1, 2, 3, 4],
-    ![4, 3, 3, 2, 2, 2, 1, 2, 0, 1, 5, 3, 4, 3, 2, 3, 3, 4, 1, 2],
-    ![3, 3, 2, 2, 1, 2, 2, 1, 1, 0, 4, 4, 5, 3, 3, 4, 2, 3, 2, 3],
-    ![1, 2, 2, 3, 3, 3, 4, 3, 5, 4, 0, 2, 1, 2, 3, 2, 2, 1, 4, 3],
-    ![2, 1, 3, 2, 3, 4, 3, 5, 3, 4, 2, 0, 1, 3, 2, 2, 4, 3, 2, 1],
-    ![2, 2, 3, 3, 4, 3, 3, 4, 4, 5, 1, 1, 0, 2, 2, 1, 3, 2, 3, 2],
-    ![3, 4, 3, 5, 4, 1, 2, 2, 3, 3, 2, 3, 2, 0, 2, 1, 2, 1, 4, 3],
-    ![4, 3, 5, 3, 4, 2, 1, 3, 2, 3, 3, 2, 2, 2, 0, 1, 4, 3, 2, 1],
-    ![3, 3, 4, 4, 5, 2, 2, 3, 3, 4, 2, 2, 1, 1, 1, 0, 3, 2, 3, 2],
-    ![2, 3, 1, 3, 2, 2, 3, 1, 3, 2, 2, 4, 3, 2, 4, 3, 0, 1, 4, 5],
-    ![2, 3, 2, 4, 3, 2, 3, 2, 4, 3, 1, 3, 2, 1, 3, 2, 1, 0, 5, 4],
-    ![3, 2, 3, 1, 2, 3, 2, 3, 1, 2, 4, 2, 3, 4, 2, 3, 4, 5, 0, 1],
-    ![3, 2, 4, 2, 3, 3, 2, 4, 2, 3, 3, 1, 2, 3, 1, 2, 5, 4, 1, 0]]
+/-- 頂点の番号の重み：頂点を (0, +, +)，(0, +, -)，(0, -, +)，(0, -, -)，(1, +, +)，… の順に
+r = 0, 1, …, 11 と並べたとき，r 番目の頂点の重みは 2^(11 - r)。 -/
+def vcode (x : Fin 3 × Bool × Bool) : ℕ :=
+  2 ^ (11 - (4 * x.1.val + (if x.2.1 then 0 else 2) + (if x.2.2 then 0 else 1)))
 
-/-- 面 tri i の対面（頂点の番号を対蹠点のものに替えた面）。 -/
-def anti : Fin 20 → Fin 20 :=
-  ![6, 5, 14, 13, 15, 1, 0, 11, 10, 12, 8, 7, 9, 3, 2, 4, 19, 18, 17, 16]
+/-- 面の一覧 tri i は頂点の辞書式順に並んでいる：頂点の重みの和は i について狭義減少。 -/
+theorem strictAnti_tri : StrictAnti fun i ↦ ∑ x ∈ tri i, vcode x :=
+  Fin.strictAnti_iff_succ_lt.mpr (by decide +kernel)
 
-/-- 異なる 2 面の共通の頂点は高々 2 個。 -/
-theorem card_tri_inter_le {a b : Fin 20} (hab : a ≠ b) : (tri a ∩ tri b).card ≤ 2 := by
-  revert a b
-  decide +kernel
+/-- 面の一覧 tri i は互いに異なる。 -/
+theorem tri_injective : Function.Injective tri := fun _ _ h ↦
+  strictAnti_tri.injective (congrArg (fun T ↦ ∑ x ∈ T, vcode x) h)
 
-/-- 表 dtab で距離 1 なのは，2 頂点（1 辺）を共有する異なる 2 面。 -/
-theorem dtab_eq_one_iff (a b : Fin 20) :
-    (a ≠ b ∧ ((tri a ∩ tri b).card = 2 ∨ (tri b ∩ tri a).card = 2)) ↔ dtab a b = 1 := by
-  revert a b
-  decide +kernel
-
-/-- 表 dtab で距離 0 なのは同じ面。 -/
-theorem dtab_eq_zero_iff (a b : Fin 20) : dtab a b = 0 ↔ b = a := by
-  revert a b
-  decide +kernel
-
-/-- 隣接する面へ移ると，表 dtab の距離は高々 1 しか増えない。 -/
-theorem dtab_le_succ (i : Fin 20) {a b : Fin 20} (hab : dtab a b = 1) :
-    dtab i b ≤ dtab i a + 1 := by
-  revert i a b
-  decide +kernel
-
-/-- 面 i と異なる面 b には，面 i からの表 dtab の距離が 1 小さい隣接面がある。 -/
-theorem exists_dtab_eq_one {i b : Fin 20} (hb : 0 < dtab i b) :
-    ∃ a, dtab a b = 1 ∧ dtab i a + 1 = dtab i b := by
-  revert i b
+/-- 各面の頂点は 3 個。 -/
+theorem card_tri (a : Fin 20) : (tri a).card = 3 := by
+  revert a
   decide +kernel
 
 /-- 頂点 ico x は互いに異なる。 -/
@@ -698,7 +673,7 @@ theorem ico_injective : Function.Injective ico := by
 theorem triangles_eq : {T : Finset (Fin 3 × Bool × Bool) |
     T.card = 3 ∧ ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio} =
       Set.range tri := by
-  have hinj : Function.Injective tri := by decide +kernel
+  have hinj := tri_injective
   have hsub : Set.range tri ⊆ {T : Finset (Fin 3 × Bool × Bool) |
       T.card = 3 ∧ ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio} := by
     rintro _ ⟨i, rfl⟩
@@ -844,76 +819,7 @@ theorem dist_eq_of_lipschitz {V : Type*} (G : SimpleGraph V) (u : V) (f : V → 
   rw [(h0 u).mpr rfl] at h1
   omega
 
-/-! ### 一般の正二十面体の面と距離 d -/
-
-/-- 正二十面体 I の面は Fin 20 で番号付けでき，面どうしの d は表 dtab で与えられる。 -/
-theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
-    ∃ e : Fin 20 ≃ Faces I, ∀ i j, d I (e i) (e j) = dtab i j := by
-  have h0 := isRegularIcosahedron_ico
-  obtain ⟨h, -, -, -, rfl⟩ := NyushiMath.regularIcosahedron_similar h0.1.1 h0.1.2 h0.2.1 h0.2.2.1
-    h0.2.2.2 hI.1.1 hI.1.2 hI.2.1 hI.2.2.1 hI.2.2.2
-  set E : Fin 20 → Set Space := fun i ↦ h '' convexHull ℝ (ico '' ↑(tri i)) with hE
-  have hfaces : Faces (h '' convexHull ℝ (Set.range ico)) = Set.range E := by
-    rw [faces_image, faces_ico, ← Set.range_comp]
-    rfl
-  have hEinj : Function.Injective E := by
-    intro i j hij
-    have := convexHull_image_injective goldenRatio_sq goldenRatio_pos ico_apply
-      ((Set.image_injective.mpr h.injective) hij)
-    clear hij
-    revert i j
-    decide +kernel
-  have hEmem : ∀ i, E i ∈ Faces (h '' convexHull ℝ (Set.range ico)) := fun i ↦ hfaces ▸ ⟨i, rfl⟩
-  let e : Fin 20 ≃ Faces (h '' convexHull ℝ (Set.range ico)) :=
-    Equiv.ofBijective (fun i ↦ ⟨E i, hEmem i⟩) ⟨fun i j hij ↦ hEinj (congrArg Subtype.val hij),
-      fun F ↦ by
-        obtain ⟨i, hi⟩ : (F : Set Space) ∈ Set.range E := by
-          rw [← hfaces]
-          exact F.2
-        exact ⟨i, Subtype.ext hi⟩⟩
-  refine ⟨e, fun i j ↦ ?_⟩
-  by_cases hij : i = j
-  · subst hij
-    simp only [d, ↓reduceIte]
-    revert i
-    decide +kernel
-  have hne : (e i : Set Space) ≠ e j := fun h' ↦ hij (hEinj h')
-  simp only [d, hne, ↓reduceIte]
-  set G := SimpleGraph.fromRel fun F G : Faces (h '' convexHull ℝ (Set.range ico)) ↦
-    Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1 with hG
-  refine (NyushiMath.sInf_ncard_edges_eq_dist hI.1.1 hI.1.2 (e i).2 (e j).2).trans ?_
-  change G.dist (e i) (e j) = dtab i j
-  have hr : ∀ a b, a ≠ b → (Module.finrank ℝ (affineSpan ℝ ((e a : Set Space) ∩ e b)).direction = 1
-      ↔ (tri a ∩ tri b).card = 2) := by
-    intro a b hab
-    change Module.finrank ℝ (affineSpan ℝ (E a ∩ E b)).direction = 1 ↔ _
-    rw [hE, ← Set.image_inter h.injective, finrank_direction_image, inter_tri]
-    exact finrank_convexHull_ico _ (card_tri_inter_le hab)
-  have hadj : ∀ a b, G.Adj (e a) (e b) ↔ dtab a b = 1 := by
-    intro a b
-    rw [hG, ← dtab_eq_one_iff, SimpleGraph.fromRel_adj, e.injective.ne_iff]
-    constructor
-    · rintro ⟨hab, h1⟩
-      exact ⟨hab, by rwa [hr a b hab, hr b a (Ne.symm hab)] at h1⟩
-    · rintro ⟨hab, h1⟩
-      exact ⟨hab, by rwa [hr a b hab, hr b a (Ne.symm hab)]⟩
-  refine (dist_eq_of_lipschitz G (e i) (fun y ↦ dtab i (e.symm y)) ?_ ?_ ?_ (e j)).trans (by simp)
-  · intro y
-    obtain ⟨b, rfl⟩ := e.surjective y
-    simp only [Equiv.symm_apply_apply, e.injective.eq_iff]
-    exact dtab_eq_zero_iff i b
-  · intro x y hxy
-    obtain ⟨a, rfl⟩ := e.surjective x
-    obtain ⟨b, rfl⟩ := e.surjective y
-    simp only [Equiv.symm_apply_apply]
-    exact dtab_le_succ i ((hadj a b).mp hxy)
-  · intro y hy
-    obtain ⟨b, rfl⟩ := e.surjective y
-    simp only [Equiv.symm_apply_apply] at hy ⊢
-    obtain ⟨a, hab, ha⟩ := exists_dtab_eq_one hy
-    exact ⟨e a, (hadj a b).mpr hab, by simpa using ha⟩
-
-/-! ### (1)：正二十面体の対称性 -/
+/-! ### 正二十面体の対称性（辺の方向の軸のまわりの 180° 回転） -/
 
 /-- 辺の方向の直線を軸とする 180° 回転の，頂点への作用。 -/
 theorem reflection_ico {a b : Fin 3 × Bool × Bool} (hab : inner ℝ (ico a) (ico b) = goldenRatio)
@@ -1010,25 +916,513 @@ def word : Fin 20 → List (Fin 3) :=
     [1, 0, 2], [1, 0], [1, 0, 2, 1], [0, 2], [1, 2, 0, 1], [1], [2, 1], [2], [1, 2, 0], [2, 0],
     [1, 2]]
 
+/-- 回転の列 word i は面 tri 2 を面 tri i に移す。 -/
+theorem image_word (i : Fin 20) : (tri 2).image (permW (word i)) = tri i := by
+  revert i
+  decide +kernel
+
 /-- 正二十面体の対称性：標準の正二十面体をそれ自身に移し，面 tri 2 を任意の面 tri i に移す
 等長変換がある。 -/
 theorem exists_sym (i : Fin 20) : ∃ S : Space ≃ₗᵢ[ℝ] Space,
     S '' convexHull ℝ (Set.range ico) = convexHull ℝ (Set.range ico) ∧
       S '' convexHull ℝ (ico '' ↑(tri 2)) = convexHull ℝ (ico '' ↑(tri i)) := by
-  have hsurj : Function.Surjective (permW (word i)) := by
-    revert i
-    decide +kernel
-  have himg : (tri 2).image (permW (word i)) = tri i := by
-    revert i
-    decide +kernel
   obtain ⟨S, hS⟩ := exists_isometry_permW (word i)
+  have hsurj : Function.Surjective (permW (word i)) :=
+    Finite.injective_iff_surjective.mp fun x y h ↦ ico_injective (S.injective (by rw [hS, hS, h]))
   have hconv : ∀ X, S '' convexHull ℝ X = convexHull ℝ (S '' X) := fun X ↦
     S.toLinearEquiv.toLinearMap.image_convexHull X
   have hico : ∀ X, S '' (ico '' X) = ico '' (permW (word i) '' X) := fun X ↦ by
     simp only [Set.image_image, hS]
   refine ⟨S, ?_, ?_⟩
   · rw [hconv, ← Set.image_univ, hico, Set.image_univ_of_surjective hsurj, Set.image_univ]
-  · rw [hconv, hico, ← Finset.coe_image, himg]
+  · rw [hconv, hico, ← Finset.coe_image, image_word]
+
+/-! ### 面の隣接グラフと対称性
+
+辺を共有する面どうしを結んだグラフ `faceGraph` を考える。正二十面体の回転で面を移しても，
+このグラフの距離は変わらない（`IsSym.dist_eq`）。回転で面 A = tri 2 を任意の面に移せるので
+（`exists_isSym_two`），距離は A からの距離（`rowA`）だけからわかる。 -/
+
+/-- 面 tri a と面 tri b が辺を共有する（2 頂点を共有する異なる面である）ことで結んだグラフ。 -/
+def faceGraph : SimpleGraph (Fin 20) where
+  Adj a b := a ≠ b ∧ (tri a ∩ tri b).card = 2
+  symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [Finset.inter_comm]; exact h.2⟩⟩
+  loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
+/-- 面 tri a と面 tri b が辺を共有するかどうかは判定できる。 -/
+instance : DecidableRel faceGraph.Adj := fun a b ↦
+  inferInstanceAs (Decidable (a ≠ b ∧ (tri a ∩ tri b).card = 2))
+
+/-- 異なる 2 面の共通の頂点は高々 2 個。 -/
+theorem card_tri_inter_le {a b : Fin 20} (hab : a ≠ b) : (tri a ∩ tri b).card ≤ 2 := by
+  by_contra h
+  have h3 : 3 ≤ (tri a ∩ tri b).card := by omega
+  have ha := Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by rw [card_tri]; exact h3)
+  have hb := Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by rw [card_tri]; exact h3)
+  exact hab (tri_injective (ha.symm.trans hb))
+
+/-- 面の番号の写像 f が，頂点の番号の単射 τ から引き起こされる：τ は面 tri j を面 tri (f j) に移す。 -/
+def IsSym (f : Fin 20 → Fin 20) : Prop :=
+  ∃ τ : Fin 3 × Bool × Bool → Fin 3 × Bool × Bool, Function.Injective τ ∧
+    ∀ j, tri (f j) = (tri j).image τ
+
+/-- 頂点の単射から引き起こされる面の写像は単射。 -/
+theorem IsSym.injective {f : Fin 20 → Fin 20} (hf : IsSym f) : Function.Injective f := by
+  obtain ⟨τ, hτ, h⟩ := hf
+  intro a b hab
+  apply tri_injective
+  apply Finset.image_injective hτ
+  rw [← h, ← h, hab]
+
+/-- 頂点の単射から引き起こされる面の写像は全単射。 -/
+theorem IsSym.bijective {f : Fin 20 → Fin 20} (hf : IsSym f) : Function.Bijective f :=
+  Finite.injective_iff_bijective.mp hf.injective
+
+/-- 頂点の単射から引き起こされる面の写像で，2 面の共通の頂点の個数は変わらない。 -/
+theorem IsSym.card_inter {f : Fin 20 → Fin 20} (hf : IsSym f) (a b : Fin 20) :
+    (tri (f a) ∩ tri (f b)).card = (tri a ∩ tri b).card := by
+  obtain ⟨τ, hτ, h⟩ := hf
+  rw [h, h, ← Finset.image_inter _ _ hτ, Finset.card_image_of_injective _ hτ]
+
+/-- 頂点の単射から引き起こされる面の写像で，2 面が辺を共有するかどうかは変わらない。 -/
+theorem IsSym.adj_iff {f : Fin 20 → Fin 20} (hf : IsSym f) (a b : Fin 20) :
+    faceGraph.Adj (f a) (f b) ↔ faceGraph.Adj a b := by
+  change (f a ≠ f b ∧ _) ↔ (a ≠ b ∧ _)
+  rw [hf.injective.ne_iff, hf.card_inter]
+
+/-- 頂点の単射から引き起こされる面の写像で，面どうしの距離は変わらない。 -/
+theorem IsSym.dist_eq {f : Fin 20 → Fin 20} (hf : IsSym f) (a b : Fin 20) :
+    faceGraph.dist (f a) (f b) = faceGraph.dist a b :=
+  SimpleGraph.Iso.dist_eq (G := faceGraph) (H := faceGraph)
+    { toEquiv := Equiv.ofBijective f hf.bijective, map_rel_iff' := hf.adj_iff _ _ } a b
+
+/-- 頂点の単射から引き起こされる面の写像で，2 面が頂点を共有するかどうかは変わらない。 -/
+theorem IsSym.nonempty_iff {f : Fin 20 → Fin 20} (hf : IsSym f) (a b : Fin 20) :
+    (tri (f a) ∩ tri (f b)).Nonempty ↔ (tri a ∩ tri b).Nonempty := by
+  rw [← Finset.card_pos, ← Finset.card_pos, hf.card_inter]
+
+/-- 面 A = tri 2 を動かさない，頂点の単射から引き起こされる面の写像で，A と頂点を共有するかどうかは
+変わらない。 -/
+theorem IsSym.nonempty_two_iff {f : Fin 20 → Fin 20} (hf : IsSym f) (hf2 : f 2 = 2) (c : Fin 20) :
+    (tri 2 ∩ tri (f c)).Nonempty ↔ (tri 2 ∩ tri c).Nonempty := by
+  rw [← hf.nonempty_iff 2 c, hf2]
+
+/-- 頂点 x の対蹠点の番号。 -/
+def vneg (x : Fin 3 × Bool × Bool) : Fin 3 × Bool × Bool := (x.1, !x.2.1, !x.2.2)
+
+/-- 対蹠点の対蹠点はもとの頂点。 -/
+theorem vneg_vneg (x : Fin 3 × Bool × Bool) : vneg (vneg x) = x := by
+  simp [vneg]
+
+/-- 頂点 ico (vneg x) は頂点 ico x の対蹠点。 -/
+theorem ico_vneg (x : Fin 3 × Bool × Bool) : ico (vneg x) = -ico x :=
+  v_antipode ico_apply x
+
+/-- 面 tri i の対面（頂点を対蹠点に替えた面）の番号。 -/
+def anti : Fin 20 → Fin 20 :=
+  ![6, 5, 14, 13, 15, 1, 0, 11, 10, 12, 8, 7, 9, 3, 2, 4, 19, 18, 17, 16]
+
+/-- 面 tri (anti j) は面 tri j の頂点を対蹠点に替えたもの。 -/
+theorem tri_anti (j : Fin 20) : tri (anti j) = (tri j).image vneg := by
+  revert j
+  decide +kernel
+
+/-- 対面をとる写像は頂点の単射（対蹠点をとる写像）から引き起こされる。 -/
+theorem isSym_anti : IsSym anti :=
+  ⟨vneg, Function.LeftInverse.injective vneg_vneg, tri_anti⟩
+
+/-- 対面の対面はもとの面。 -/
+theorem anti_anti (a : Fin 20) : anti (anti a) = a := tri_injective (by
+  rw [tri_anti, tri_anti, Finset.image_image, show vneg ∘ vneg = id from funext vneg_vneg,
+    Finset.image_id])
+
+/-- 座標の巡回置換 (x, y, z) ↦ (z, x, y)（面 A = tri 2 の中心を通る軸のまわりの 120° 回転）による
+頂点の番号の置換。 -/
+def vcyc (x : Fin 3 × Bool × Bool) : Fin 3 × Bool × Bool := (x.1 + 1, x.2)
+
+/-- 回転 vcyc による面の番号の置換。 -/
+def cyc : Fin 20 → Fin 20 :=
+  ![16, 17, 2, 10, 0, 18, 19, 3, 11, 1, 7, 13, 5, 8, 14, 6, 4, 9, 12, 15]
+
+/-- 回転 vcyc は面 tri j を面 tri (cyc j) に移す。 -/
+theorem tri_cyc (j : Fin 20) : tri (cyc j) = (tri j).image vcyc := by
+  revert j
+  decide +kernel
+
+/-- 回転 cyc は頂点の単射から引き起こされる。 -/
+theorem isSym_cyc : IsSym cyc :=
+  ⟨vcyc, fun x y h ↦ by simpa [vcyc, Prod.ext_iff] using h, tri_cyc⟩
+
+/-- 頂点を頂点に移す等長変換 S が引き起こす頂点の番号の写像 τ は，面の写像を引き起こし，
+それは対面をとる操作と可換。 -/
+theorem exists_isSym {τ : Fin 3 × Bool × Bool → Fin 3 × Bool × Bool} (S : Space ≃ₗᵢ[ℝ] Space)
+    (hS : ∀ x, S (ico x) = ico (τ x)) :
+    ∃ f, IsSym f ∧ (∀ j, tri (f j) = (tri j).image τ) ∧ ∀ j, f (anti j) = anti (f j) := by
+  have hτ : Function.Injective τ := fun x y h ↦ ico_injective (S.injective (by rw [hS, hS, h]))
+  have hin : ∀ x y, inner ℝ (ico (τ x)) (ico (τ y)) = inner ℝ (ico x) (ico y) := fun x y ↦ by
+    rw [← hS, ← hS, LinearIsometryEquiv.inner_map_map]
+  have hneg : ∀ x, τ (vneg x) = vneg (τ x) := fun x ↦ ico_injective (by
+    rw [ico_vneg, ← hS, ← hS, ico_vneg, map_neg])
+  have hmem : ∀ j, ∃ i, tri i = (tri j).image τ := by
+    intro j
+    have hj : tri j ∈ {T : Finset (Fin 3 × Bool × Bool) | T.card = 3 ∧
+        ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio} := by
+      rw [triangles_eq]
+      exact ⟨j, rfl⟩
+    have : (tri j).image τ ∈ {T : Finset (Fin 3 × Bool × Bool) | T.card = 3 ∧
+        ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio} := by
+      refine ⟨by rw [Finset.card_image_of_injective _ hτ, hj.1], ?_⟩
+      simp only [Finset.mem_image]
+      rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hxy
+      rw [hin]
+      exact hj.2 x hx y hy fun h ↦ hxy (h ▸ rfl)
+    rwa [triangles_eq] at this
+  choose f hf using hmem
+  refine ⟨f, ⟨τ, hτ, hf⟩, hf, fun j ↦ tri_injective ?_⟩
+  rw [hf, tri_anti, tri_anti, hf, Finset.image_image, Finset.image_image]
+  congr 1
+  funext x
+  exact hneg x
+
+/-- 面 A = tri 2 を任意の面 a に移し，対面をとる操作と可換な面の写像（正二十面体の回転）がある。 -/
+theorem exists_isSym_two (a : Fin 20) :
+    ∃ f, IsSym f ∧ f 2 = a ∧ ∀ j, f (anti j) = anti (f j) := by
+  obtain ⟨S, hS⟩ := exists_isometry_permW (word a)
+  obtain ⟨f, hf, htri, hanti⟩ := exists_isSym S hS
+  exact ⟨f, hf, tri_injective (by rw [htri, image_word]), hanti⟩
+
+/-- 任意の 2 面 a, b は，対面をとる操作と可換な面の写像 f で，面 A = tri 2 と面 c から移る。 -/
+theorem exists_sym_pair (a b : Fin 20) :
+    ∃ f c, IsSym f ∧ a = f 2 ∧ b = f c ∧ anti b = f (anti c) := by
+  obtain ⟨f, hf, h2, hanti⟩ := exists_isSym_two a
+  obtain ⟨c, rfl⟩ := hf.bijective.2 b
+  exact ⟨f, c, hf, h2.symm, rfl, (hanti c).symm⟩
+
+/-! ### 正二十面体の存在（各頂点に集まる面の個数） -/
+
+/-- 全単射 f で移した条件を満たすものの個数は，もとの条件を満たすものの個数に等しい。 -/
+theorem card_filter_comp {α : Type*} [Fintype α] {f : α → α} (hf : Function.Bijective f)
+    (Q : α → Prop) [DecidablePred Q] :
+    (Finset.univ.filter fun c ↦ Q (f c)).card = (Finset.univ.filter Q).card := by
+  rw [← Fintype.card_subtype, ← Fintype.card_subtype]
+  exact Fintype.card_congr ((Equiv.ofBijective f hf).subtypeEquiv fun _ ↦ Iff.rfl)
+
+/-- 頂点の単射 τ が面の写像 f を引き起こすとき，頂点 τ y を含む面の個数は，頂点 y を含む面の個数に
+等しい。 -/
+theorem card_mem_tri_map {τ : Fin 3 × Bool × Bool → Fin 3 × Bool × Bool}
+    (hτ : Function.Injective τ) {f : Fin 20 → Fin 20} (hf : Function.Bijective f)
+    (htri : ∀ j, tri (f j) = (tri j).image τ) (y : Fin 3 × Bool × Bool) :
+    (Finset.univ.filter fun j ↦ τ y ∈ tri j).card =
+      (Finset.univ.filter fun j ↦ y ∈ tri j).card := by
+  rw [← card_filter_comp hf]
+  simp only [htri, hτ.mem_finset_image]
+
+/-- 各頂点 x を含む面の 1 つ tri (faceOf x)。 -/
+def faceOf : Fin 3 × Bool × Bool → Fin 20
+  | (0, true, true) => 0
+  | (0, true, false) => 5
+  | (0, false, true) => 0
+  | (0, false, false) => 5
+  | (1, true, true) => 0
+  | (1, true, false) => 1
+  | (1, false, true) => 5
+  | (1, false, false) => 6
+  | (2, true, true) => 2
+  | (2, true, false) => 10
+  | (2, false, true) => 3
+  | (2, false, false) => 11
+
+/-- 頂点 x は面 tri (faceOf x) に含まれる。 -/
+theorem mem_faceOf (x : Fin 3 × Bool × Bool) : x ∈ tri (faceOf x) := by
+  revert x
+  decide +kernel
+
+/-- 各頂点を含む面は 5 個。 -/
+theorem card_mem_tri (x : Fin 3 × Bool × Bool) :
+    (Finset.univ.filter fun j ↦ x ∈ tri j).card = 5 := by
+  -- x を含む面は回転で面 tri 2 から移るので，x は tri 2 の頂点 y から移る
+  obtain ⟨i, hi⟩ : ∃ i, x ∈ tri i := ⟨faceOf x, mem_faceOf x⟩
+  obtain ⟨S, hS⟩ := exists_isometry_permW (word i)
+  obtain ⟨f, hf, htri, -⟩ := exists_isSym S hS
+  have hπ : Function.Injective (permW (word i)) := fun a b h ↦
+    ico_injective (S.injective (by rw [hS, hS, h]))
+  have hx : x ∈ (tri 2).image (permW (word i)) := by
+    rwa [image_word]
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+  rw [card_mem_tri_map hπ hf.bijective htri]
+  -- tri 2 の 3 頂点は回転 vcyc で移り合う
+  have hcyc := card_mem_tri_map (fun a b h ↦ by simpa [vcyc, Prod.ext_iff] using h)
+    isSym_cyc.bijective tri_cyc
+  have h0 : (Finset.univ.filter fun j ↦ (0, true, true) ∈ tri j).card = 5 := by
+    decide +kernel
+  have h2 : ∀ y ∈ tri 2, y = (0, true, true) ∨ y = vcyc (0, true, true) ∨
+      y = vcyc (vcyc (0, true, true)) := by
+    decide +kernel
+  rcases h2 y hy with rfl | rfl | rfl
+  · exact h0
+  · rw [hcyc]
+    exact h0
+  · rw [hcyc, hcyc]
+    exact h0
+
+/-- 各頂点を含む，互いに隣り合う 3 頂点の組は 5 個。 -/
+theorem ncard_triangles_mem (x : Fin 3 × Bool × Bool) :
+    {T : Finset (Fin 3 × Bool × Bool) | (T.card = 3 ∧
+      ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio) ∧ x ∈ T}.ncard = 5 := by
+  have : {T : Finset (Fin 3 × Bool × Bool) | (T.card = 3 ∧
+      ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (ico x) (ico y) = goldenRatio) ∧ x ∈ T} =
+        tri '' ↑(Finset.univ.filter fun j ↦ x ∈ tri j) := by
+    ext T
+    constructor
+    · rintro ⟨hT, hx⟩
+      obtain ⟨j, rfl⟩ := (Set.ext_iff.mp triangles_eq T).mp hT
+      exact ⟨j, by simpa using hx, rfl⟩
+    · rintro ⟨j, hj, rfl⟩
+      exact ⟨(Set.ext_iff.mp triangles_eq (tri j)).mpr ⟨j, rfl⟩, by simpa using hj⟩
+  rw [this, Set.ncard_image_of_injective _ tri_injective, Set.ncard_coe_finset, card_mem_tri]
+
+/-- 12 点 ico x の凸包は正二十面体である。 -/
+theorem isRegularIcosahedron_ico : IsRegularIcosahedron (convexHull ℝ (Set.range ico)) := by
+  have hφ := goldenRatio_sq
+  have hφ0 := goldenRatio_pos
+  have hφ1 := one_lt_goldenRatio
+  set φ := goldenRatio
+  set v := ico
+  have hv : ∀ x c, v x c = if c = x.1 + 1 then (if x.2.1 then 1 else -1) else
+      if c = x.1 + 2 then (if x.2.2 then φ else -φ) else 0 := ico_apply
+  have hinj := convexHull_image_injective hφ hφ0 hv
+  refine ⟨⟨⟨Finset.univ.image v, by simp⟩, ?_⟩, ?_, ⟨2, ?_⟩, ?_⟩
+  · rw [interior_convexHull_nonempty_iff_affineSpan_eq_top,
+      AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ Space Space
+        (Set.range_nonempty v)]
+    exact vectorSpan_range_v hv
+  · rw [faces_eq hφ hφ1 hv, Set.ncard_image_of_injective _ hinj, ncard_triangles hφ hφ0 hv]
+  · intro F hF
+    obtain ⟨T, hT, hp, rfl⟩ := exists_of_mem_faces hφ hφ1 hv hF
+    obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hT
+    refine ⟨v a, v b, v c, by simp [Set.image_insert_eq], ?_, ?_, ?_⟩
+    · exact dist_eq_two hφ hv (hp a (by simp) b (by simp) hab)
+    · exact dist_eq_two hφ hv (hp b (by simp) c (by simp) hbc)
+    · exact dist_eq_two hφ hv (hp c (by simp) a (by simp) (Ne.symm hac))
+  · intro p hp
+    rw [vertices_eq hφ hφ0 hv] at hp
+    obtain ⟨x, rfl⟩ := hp
+    have : {F ∈ Faces (convexHull ℝ (Set.range v)) | v x ∈ F} =
+        (fun T : Finset _ ↦ convexHull ℝ (v '' ↑T)) '' {T | (T.card = 3 ∧
+          ∀ x ∈ T, ∀ y ∈ T, x ≠ y → inner ℝ (v x) (v y) = φ) ∧ x ∈ T} := by
+      rw [faces_eq hφ hφ1 hv]
+      ext F
+      constructor
+      · rintro ⟨⟨T, hT, rfl⟩, hx⟩
+        exact ⟨T, ⟨hT, (v_mem_convexHull_iff hφ hφ0 hv x ↑T).mp hx⟩, rfl⟩
+      · rintro ⟨T, ⟨hT, hx⟩, rfl⟩
+        exact ⟨⟨T, hT, rfl⟩, (v_mem_convexHull_iff hφ hφ0 hv x ↑T).mpr hx⟩
+    rw [this, Set.ncard_image_of_injective _ hinj]
+    exact ncard_triangles_mem x
+
+/-- 正二十面体は存在する（以下の主定理の仮定が空でないことの確認）。 -/
+theorem exists_isRegularIcosahedron : ∃ I, IsRegularIcosahedron I :=
+  ⟨_, isRegularIcosahedron_ico⟩
+
+/-! ### 面 A = tri 2 からの距離
+
+正二十面体の 12 頂点は，A の 3 頂点，対面 A* = tri 14 の 3 頂点，残りの 6 頂点に分かれる。
+A からの距離は，A と共有する頂点が 3, 2, 1 個なら 0, 1, 2，A と頂点を共有せず A* と共有する頂点が
+1, 2, 3 個なら 3, 4, 5 である。 -/
+
+/-- 面 j が A = tri 2 と共有する頂点が a 個，A* = tri 14 と共有する頂点が b 個のとき，
+a > 0 なら 3 - a，a = 0 なら 2 + b（A からの距離を与える，`dist_two`）。 -/
+def rowA (j : Fin 20) : ℕ :=
+  if 0 < (tri j ∩ tri 2).card then 3 - (tri j ∩ tri 2).card else 2 + (tri j ∩ tri 14).card
+
+/-- 各面は，A の頂点と A* の頂点を同時には含まず，A の頂点を含まなければ A* の頂点を含む。 -/
+theorem card_inter_two_fourteen (j : Fin 20) :
+    ((tri j ∩ tri 2).card = 0 ∨ (tri j ∩ tri 14).card = 0) ∧
+      ((tri j ∩ tri 2).card = 0 → 1 ≤ (tri j ∩ tri 14).card) := by
+  revert j
+  decide +kernel
+
+/-- 2 点を共有する 3 点集合 X, Y について，集合 P と共通の点の個数は，X のほうが Y より
+高々 1 しか多くない。 -/
+theorem card_inter_le_succ {α : Type*} [DecidableEq α] {X Y : Finset α} (hX : X.card = 3)
+    (hXY : (X ∩ Y).card = 2) (P : Finset α) : (X ∩ P).card ≤ (Y ∩ P).card + 1 := by
+  have h1 : X ∩ P ⊆ (Y ∩ P) ∪ (X \ Y) := by
+    intro x hx
+    rw [Finset.mem_inter] at hx
+    by_cases hy : x ∈ Y
+    · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hy, hx.2⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hx.1, hy⟩)
+  have h2 := Finset.card_sdiff_add_card_inter X Y
+  calc (X ∩ P).card ≤ ((Y ∩ P) ∪ (X \ Y)).card := Finset.card_le_card h1
+    _ ≤ (Y ∩ P).card + (X \ Y).card := Finset.card_union_le _ _
+    _ = (Y ∩ P).card + 1 := by omega
+
+/-- 辺を共有する面へ移ると，rowA の値は高々 1 しか増えない。 -/
+theorem rowA_le_succ {x y : Fin 20} (h : faceGraph.Adj x y) : rowA y ≤ rowA x + 1 := by
+  have hyx : (tri y ∩ tri x).card = 2 := by rw [Finset.inter_comm]; exact h.2
+  have h1 := card_inter_le_succ (card_tri x) h.2 (tri 2)
+  have h2 := card_inter_le_succ (card_tri y) hyx (tri 2)
+  have h3 := card_inter_le_succ (card_tri x) h.2 (tri 14)
+  have h4 := card_inter_le_succ (card_tri y) hyx (tri 14)
+  have h5 := card_inter_two_fourteen x
+  have h6 := card_inter_two_fourteen y
+  have h7 : (tri x ∩ tri 2).card ≤ 3 :=
+    (Finset.card_le_card Finset.inter_subset_left).trans (card_tri x).le
+  have h8 : (tri y ∩ tri 2).card ≤ 3 :=
+    (Finset.card_le_card Finset.inter_subset_left).trans (card_tri y).le
+  unfold rowA
+  split_ifs <;> omega
+
+/-- 幅優先探索の親：A 以外の面 y に対し，A からの距離が 1 小さく y と辺を共有する面。 -/
+def par : Fin 20 → Fin 20 :=
+  ![2, 0, 2, 4, 2, 7, 5, 16, 9, 4, 0, 1, 10, 17, 6, 12, 2, 16, 3, 11]
+
+/-- A 以外の各面 y は，rowA の値が 1 小さい面 par y と辺を共有する。 -/
+theorem par_spec (y : Fin 20) (hy : 0 < rowA y) :
+    faceGraph.Adj (par y) y ∧ rowA (par y) + 1 = rowA y := by
+  revert y
+  decide +kernel
+
+/-- rowA の値が 0 なのは面 A だけ。 -/
+theorem rowA_eq_zero_iff (y : Fin 20) : rowA y = 0 ↔ y = 2 := by
+  revert y
+  decide +kernel
+
+/-- 面 A = tri 2 から面 j までの距離は rowA j。 -/
+theorem dist_two (j : Fin 20) : faceGraph.dist 2 j = rowA j :=
+  dist_eq_of_lipschitz faceGraph 2 rowA rowA_eq_zero_iff (fun _ _ h ↦ rowA_le_succ h)
+    (fun y hy ↦ ⟨par y, par_spec y hy⟩) j
+
+/-- A から距離 0, 1, 2, 3, 4, 5 の面はそれぞれ 1, 3, 6, 6, 3, 1 個。 -/
+theorem card_rowA :
+    (Finset.univ.filter fun c ↦ rowA c = 0).card = 1 ∧
+      (Finset.univ.filter fun c ↦ rowA c = 1).card = 3 ∧
+      (Finset.univ.filter fun c ↦ rowA c = 2).card = 6 ∧
+      (Finset.univ.filter fun c ↦ rowA c = 3).card = 6 ∧
+      (Finset.univ.filter fun c ↦ rowA c = 4).card = 3 ∧
+      (Finset.univ.filter fun c ↦ rowA c = 5).card = 1 := by
+  decide +kernel
+
+/-- 面 c と対面 anti c の，A からの距離の和は 5。 -/
+theorem rowA_add_rowA_anti (c : Fin 20) : rowA c + rowA (anti c) = 5 := by
+  revert c
+  decide +kernel
+
+/-- A からの距離が 2 以下なのは，A と頂点を共有する面。 -/
+theorem rowA_le_two_iff (c : Fin 20) : rowA c ≤ 2 ↔ (tri 2 ∩ tri c).Nonempty := by
+  rw [Finset.inter_comm, ← Finset.card_pos]
+  have := (card_inter_two_fourteen c).2
+  unfold rowA
+  split_ifs <;> constructor <;> intro <;> omega
+
+/-! ### 一般の 2 面の距離
+
+対称性より X = A としてよいので，`rowA` の性質から次がわかる。 -/
+
+/-- d(X, Y) + d(X, Y*) = 5（Y* は Y の対面）。 -/
+theorem dist_add_dist_anti (a b : Fin 20) :
+    faceGraph.dist a b + faceGraph.dist a (anti b) = 5 := by
+  obtain ⟨f, c, hf, rfl, rfl, h⟩ := exists_sym_pair a b
+  rw [h, hf.dist_eq, hf.dist_eq, dist_two, dist_two, rowA_add_rowA_anti]
+
+/-- d(X, Y) ≤ 2 となるのは，X と Y が頂点を共有するとき。 -/
+theorem dist_le_two_iff (a b : Fin 20) :
+    faceGraph.dist a b ≤ 2 ↔ (tri a ∩ tri b).Nonempty := by
+  obtain ⟨f, c, hf, rfl, rfl, -⟩ := exists_sym_pair a b
+  rw [hf.dist_eq, hf.nonempty_iff, dist_two, rowA_le_two_iff]
+
+/-- d(X, Y) ≥ 3 となるのは，X と Y が頂点を共有しないとき。 -/
+theorem three_le_dist_iff (a b : Fin 20) :
+    3 ≤ faceGraph.dist a b ↔ Disjoint (tri a) (tri b) := by
+  rw [← not_iff_not, not_le, Nat.lt_succ_iff, dist_le_two_iff,
+    Finset.not_disjoint_iff_nonempty_inter]
+
+/-- d(X, Y*) ≥ 3 となるのは，X と Y が頂点を共有するとき。 -/
+theorem three_le_dist_anti_iff (a b : Fin 20) :
+    3 ≤ faceGraph.dist a (anti b) ↔ (tri a ∩ tri b).Nonempty := by
+  rw [← dist_le_two_iff]
+  have := dist_add_dist_anti a b
+  constructor <;> intro <;> omega
+
+/-- d(X, Y) = 0 となるのは X = Y のとき。 -/
+theorem dist_eq_zero_iff (a b : Fin 20) : faceGraph.dist a b = 0 ↔ a = b := by
+  obtain ⟨f, c, hf, rfl, rfl, -⟩ := exists_sym_pair a b
+  rw [hf.dist_eq, dist_two, rowA_eq_zero_iff, hf.injective.eq_iff, eq_comm]
+
+/-- 対面はもとの面と異なる。 -/
+theorem anti_ne (a : Fin 20) : anti a ≠ a := by
+  intro h
+  have := dist_add_dist_anti a a
+  rw [h, SimpleGraph.dist_self] at this
+  omega
+
+/-- 1 ≤ d(X, Y) ≤ 4 となるのは，Y が X とも X の対面とも異なるとき。 -/
+theorem dist_mem_Icc_iff (a b : Fin 20) :
+    (1 ≤ faceGraph.dist a b ∧ faceGraph.dist a b ≤ 4) ↔ (a ≠ b ∧ b ≠ anti a) := by
+  have h5 := dist_add_dist_anti a b
+  have h0 := dist_eq_zero_iff a b
+  have h0' := dist_eq_zero_iff a (anti b)
+  constructor
+  · rintro ⟨h1, h4⟩
+    refine ⟨fun h ↦ by have := h0.mpr h; omega, fun h ↦ ?_⟩
+    have := h0'.mpr (by rw [h, anti_anti])
+    omega
+  · rintro ⟨hab, hb⟩
+    have h1 : faceGraph.dist a b ≠ 0 := fun h ↦ hab (h0.mp h)
+    have h2 : faceGraph.dist a (anti b) ≠ 0 := fun h ↦ hb (by rw [h0'.mp h, anti_anti])
+    omega
+
+/-! ### 一般の正二十面体の面と距離 d -/
+
+/-- 正二十面体 I の面は Fin 20 で番号付けでき，面どうしの d はグラフ faceGraph の距離で与えられる。 -/
+theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
+    ∃ e : Fin 20 ≃ Faces I, ∀ i j, d I (e i) (e j) = faceGraph.dist i j := by
+  have h0 := isRegularIcosahedron_ico
+  obtain ⟨h, -, -, -, rfl⟩ := NyushiMath.regularIcosahedron_similar h0.1.1 h0.1.2 h0.2.1 h0.2.2.1
+    h0.2.2.2 hI.1.1 hI.1.2 hI.2.1 hI.2.2.1 hI.2.2.2
+  set E : Fin 20 → Set Space := fun i ↦ h '' convexHull ℝ (ico '' ↑(tri i)) with hE
+  have hfaces : Faces (h '' convexHull ℝ (Set.range ico)) = Set.range E := by
+    rw [faces_image, faces_ico, ← Set.range_comp]
+    rfl
+  have hEinj : Function.Injective E := fun i j hij ↦
+    tri_injective (convexHull_image_injective goldenRatio_sq goldenRatio_pos ico_apply
+      ((Set.image_injective.mpr h.injective) hij))
+  have hEmem : ∀ i, E i ∈ Faces (h '' convexHull ℝ (Set.range ico)) := fun i ↦ hfaces ▸ ⟨i, rfl⟩
+  let e : Fin 20 ≃ Faces (h '' convexHull ℝ (Set.range ico)) :=
+    Equiv.ofBijective (fun i ↦ ⟨E i, hEmem i⟩) ⟨fun i j hij ↦ hEinj (congrArg Subtype.val hij),
+      fun F ↦ by
+        obtain ⟨i, hi⟩ : (F : Set Space) ∈ Set.range E := by
+          rw [← hfaces]
+          exact F.2
+        exact ⟨i, Subtype.ext hi⟩⟩
+  refine ⟨e, fun i j ↦ ?_⟩
+  by_cases hij : i = j
+  · subst hij
+    simp only [d, ↓reduceIte, SimpleGraph.dist_self]
+  have hne : (e i : Set Space) ≠ e j := fun h' ↦ hij (hEinj h')
+  simp only [d, hne, ↓reduceIte]
+  set G := SimpleGraph.fromRel fun F G : Faces (h '' convexHull ℝ (Set.range ico)) ↦
+    Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1 with hG
+  refine (NyushiMath.sInf_ncard_edges_eq_dist hI.1.1 hI.1.2 (e i).2 (e j).2).trans ?_
+  change G.dist (e i) (e j) = faceGraph.dist i j
+  have hr : ∀ a b, a ≠ b → (Module.finrank ℝ (affineSpan ℝ ((e a : Set Space) ∩ e b)).direction = 1
+      ↔ (tri a ∩ tri b).card = 2) := by
+    intro a b hab
+    change Module.finrank ℝ (affineSpan ℝ (E a ∩ E b)).direction = 1 ↔ _
+    rw [hE, ← Set.image_inter h.injective, finrank_direction_image, inter_tri]
+    exact finrank_convexHull_ico _ (card_tri_inter_le hab)
+  have hadj : ∀ a b, G.Adj (e a) (e b) ↔ faceGraph.Adj a b := by
+    intro a b
+    rw [hG, SimpleGraph.fromRel_adj, e.injective.ne_iff]
+    change _ ↔ a ≠ b ∧ (tri a ∩ tri b).card = 2
+    constructor
+    · rintro ⟨hab, h1 | h1⟩
+      · exact ⟨hab, (hr a b hab).mp h1⟩
+      · exact ⟨hab, by rw [Finset.inter_comm]; exact (hr b a (Ne.symm hab)).mp h1⟩
+    · rintro ⟨hab, h1⟩
+      exact ⟨hab, Or.inl ((hr a b hab).mpr h1)⟩
+  exact SimpleGraph.Iso.dist_eq (G := faceGraph) (H := G)
+    { toEquiv := e, map_rel_iff' := hadj _ _ } i j
 
 /-! ### (1)：辺と影 -/
 
@@ -1150,9 +1544,9 @@ theorem shadow_image_ico (h : Space ≃ᵃ[ℝ] Space) :
     rw [Vertices, show h '' convexHull ℝ (Set.range ico) = convexHull ℝ (h '' Set.range ico) from
       h.toAffineMap.image_convexHull _, ← Set.range_comp]
     exact extremePoints_convexHull_subset
-  have hnb : ∀ a, ∃ b, inner ℝ (ico a) (ico b) = goldenRatio := by
-    simp only [inner_eq_iff goldenRatio_sq goldenRatio_pos ico_apply]
-    decide
+  have hnb : ∀ a, ∃ b, inner ℝ (ico a) (ico b) = goldenRatio := fun a ↦
+    ⟨(a.1, !a.2.1, a.2.2), (inner_eq_iff goldenRatio_sq goldenRatio_pos ico_apply _ _).mpr
+      (Or.inl ⟨rfl, by simp, rfl⟩)⟩
   have hflat : ∀ q : Space, ∀ t : ℝ,
       (q + t • !₂[0, 0, 1] : Space) 2 = 0 → q + t • !₂[0, 0, 1] = flat q := by
     intro q t hq
@@ -1579,16 +1973,6 @@ theorem pairs_nonempty {n : ℕ} (hn : 2 ≤ n) (g : Fin n → Fin n → ℕ) :
     {x | ∃ i j, ∃ (_ : i < j), g i j = x}.Nonempty :=
   ⟨_, ⟨0, by omega⟩, ⟨1, by omega⟩, by simp [Fin.lt_def], rfl⟩
 
-/-- 最大値が c 以上であるのは，c 以上の値があるとき。 -/
-theorem le_sSup_pairs_iff {n : ℕ} (hn : 2 ≤ n) (g : Fin n → Fin n → ℕ) (c : ℕ) :
-    c ≤ sSup {x | ∃ i j, ∃ (_ : i < j), g i j = x} ↔ ∃ i j, i < j ∧ c ≤ g i j := by
-  constructor
-  · intro h
-    obtain ⟨i, j, hij, hx⟩ := Nat.sSup_mem (pairs_nonempty hn g) (pairs_finite g).bddAbove
-    exact ⟨i, j, hij, hx ▸ h⟩
-  · rintro ⟨i, j, hij, hc⟩
-    exact hc.trans (le_csSup (pairs_finite g).bddAbove ⟨i, j, hij, rfl⟩)
-
 /-- 最大値が c 以下であるのは，すべての値が c 以下のとき。 -/
 theorem sSup_pairs_le_iff {n : ℕ} (hn : 2 ≤ n) (g : Fin n → Fin n → ℕ) (c : ℕ) :
     sSup {x | ∃ i j, ∃ (_ : i < j), g i j = x} ≤ c ↔ ∀ i j, i < j → g i j ≤ c := by
@@ -1614,17 +1998,49 @@ theorem sInf_pairs_le_sSup {n : ℕ} (hn : 2 ≤ n) (g : Fin n → Fin n → ℕ
     sInf {x | ∃ i j, ∃ (_ : i < j), g i j = x} ≤ sSup {x | ∃ i j, ∃ (_ : i < j), g i j = x} :=
   csInf_le_csSup (pairs_nonempty hn g) (OrderBot.bddBelow _) (pairs_finite g).bddAbove
 
-/-- 面の番号の列 G に対する M は，表 dtab の値の最大値。 -/
-theorem M_comp {I : Set Space} {e : Fin 20 ≃ Faces I} (he : ∀ i j, d I (e i) (e j) = dtab i j)
-    {n : ℕ} (G : Fin n → Fin 20) :
-    M I (e ∘ G) = sSup {x | ∃ i j, ∃ (_ : i < j), dtab (G i) (G j) = x} := by
+/-- 面の番号の列 G に対する M は，グラフ faceGraph の距離の最大値。 -/
+theorem M_comp {I : Set Space} {e : Fin 20 ≃ Faces I}
+    (he : ∀ i j, d I (e i) (e j) = faceGraph.dist i j) {n : ℕ} (G : Fin n → Fin 20) :
+    M I (e ∘ G) = sSup {x | ∃ i j, ∃ (_ : i < j), faceGraph.dist (G i) (G j) = x} := by
   simp only [M, Function.comp_apply, he]
 
-/-- 面の番号の列 G に対する m は，表 dtab の値の最小値。 -/
-theorem m_comp {I : Set Space} {e : Fin 20 ≃ Faces I} (he : ∀ i j, d I (e i) (e j) = dtab i j)
-    {n : ℕ} (G : Fin n → Fin 20) :
-    m I (e ∘ G) = sInf {x | ∃ i j, ∃ (_ : i < j), dtab (G i) (G j) = x} := by
+/-- 面の番号の列 G に対する m は，グラフ faceGraph の距離の最小値。 -/
+theorem m_comp {I : Set Space} {e : Fin 20 ≃ Faces I}
+    (he : ∀ i j, d I (e i) (e j) = faceGraph.dist i j) {n : ℕ} (G : Fin n → Fin 20) :
+    m I (e ∘ G) = sInf {x | ∃ i j, ∃ (_ : i < j), faceGraph.dist (G i) (G j) = x} := by
   simp only [m, Function.comp_apply, he]
+
+/-- 3 個の値 g i j（i < j）の最大値が c 以下であるのは，3 つの値がすべて c 以下のとき。 -/
+theorem sSup_three_le_iff (g : Fin 3 → Fin 3 → ℕ) (c : ℕ) :
+    sSup {x | ∃ i j, ∃ (_ : i < j), g i j = x} ≤ c ↔ g 0 1 ≤ c ∧ g 0 2 ≤ c ∧ g 1 2 ≤ c := by
+  rw [sSup_pairs_le_iff (by norm_num)]
+  constructor
+  · intro h
+    exact ⟨h 0 1 (by decide), h 0 2 (by decide), h 1 2 (by decide)⟩
+  · rintro ⟨h1, h2, h3⟩ i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
+
+/-- 3 個の値 g i j（i < j）の最小値が c 以上であるのは，3 つの値がすべて c 以上のとき。 -/
+theorem le_sInf_three_iff (g : Fin 3 → Fin 3 → ℕ) (c : ℕ) :
+    c ≤ sInf {x | ∃ i j, ∃ (_ : i < j), g i j = x} ↔ c ≤ g 0 1 ∧ c ≤ g 0 2 ∧ c ≤ g 1 2 := by
+  rw [le_sInf_pairs_iff (by norm_num)]
+  constructor
+  · intro h
+    exact ⟨h 0 1 (by decide), h 0 2 (by decide), h 1 2 (by decide)⟩
+  · rintro ⟨h1, h2, h3⟩ i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
+
+/-- 4 個の面の値 g i j（i < j）の最小値が c 以上であるのは，6 つの値がすべて c 以上のとき。 -/
+theorem le_sInf_four_iff (g : Fin 4 → Fin 4 → ℕ) (c : ℕ) :
+    c ≤ sInf {x | ∃ i j, ∃ (_ : i < j), g i j = x} ↔
+      c ≤ g 0 1 ∧ c ≤ g 0 2 ∧ c ≤ g 0 3 ∧ c ≤ g 1 2 ∧ c ≤ g 1 3 ∧ c ≤ g 2 3 := by
+  rw [le_sInf_pairs_iff (by norm_num)]
+  constructor
+  · intro h
+    exact ⟨h 0 1 (by decide), h 0 2 (by decide), h 0 3 (by decide), h 1 2 (by decide),
+      h 1 3 (by decide), h 2 3 (by decide)⟩
+  · rintro ⟨h1, h2, h3, h4, h5, h6⟩ i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
 
 /-- 2 個の組の数え上げ。 -/
 theorem card_fin_two {α : Type*} [Fintype α] (P : α → α → Prop)
@@ -1642,13 +2058,6 @@ def finThreeArrowEquiv (α : Type*) : (Fin 3 → α) ≃ α × α × α where
   left_inv G := by ext i; fin_cases i <;> rfl
   right_inv p := rfl
 
-/-- (Fin 4 → α) と α × α × α × α の対応。 -/
-def finFourArrowEquiv (α : Type*) : (Fin 4 → α) ≃ α × α × α × α where
-  toFun G := (G 0, G 1, G 2, G 3)
-  invFun p := ![p.1, p.2.1, p.2.2.1, p.2.2.2]
-  left_inv G := by ext i; fin_cases i <;> rfl
-  right_inv p := rfl
-
 /-- 3 個の組の数え上げ。 -/
 theorem card_fin_three {α : Type*} [Fintype α] (P : α → α → α → Prop)
     [∀ a b c, Decidable (P a b c)] :
@@ -1657,29 +2066,6 @@ theorem card_fin_three {α : Type*} [Fintype α] (P : α → α → α → Prop)
   rw [Nat.card_congr ((finThreeArrowEquiv α).subtypeEquiv (p := fun G ↦ P (G 0) (G 1) (G 2))
     (q := fun p ↦ P p.1 p.2.1 p.2.2) fun G ↦ Iff.rfl),
     Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-/-- 4 個の組の数え上げ（最初の 2 個，3 個で条件を満たさない組を先に除く）。 -/
-theorem card_fin_four {α : Type*} [Fintype α] (Q : α → α → Prop)
-    (R : α → α → α → Prop) (S : α → α → α → α → Prop) [∀ a b, Decidable (Q a b)]
-    [∀ a b c, Decidable (R a b c)] [∀ a b c d, Decidable (S a b c d)] :
-    Nat.card {G : Fin 4 → α // Q (G 0) (G 1) ∧ R (G 0) (G 1) (G 2) ∧ S (G 0) (G 1) (G 2) (G 3)} =
-      ∑ a, ∑ b, if Q a b then ∑ c, if R a b c then
-        (Finset.univ.filter fun d ↦ S a b c d).card else 0 else 0 := by
-  rw [Nat.card_congr ((finFourArrowEquiv α).subtypeEquiv
-    (p := fun G ↦ Q (G 0) (G 1) ∧ R (G 0) (G 1) (G 2) ∧ S (G 0) (G 1) (G 2) (G 3))
-    (q := fun p ↦ Q p.1 p.2.1 ∧ R p.1 p.2.1 p.2.2.1 ∧ S p.1 p.2.1 p.2.2.1 p.2.2.2) fun G ↦ Iff.rfl),
-    Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  split_ifs with hQ
-  · rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    split_ifs with hR
-    · rw [Finset.card_filter]
-      simp [hQ, hR]
-    · simp [hR]
-  · simp [hQ]
 
 /-- 不動点のない対合 σ をもつ有限集合 α から，同じ元も σ で移り合う 2 元も選ばずに n 個を順に選ぶ
 方法は ∏_{i<n} (|α| - 2i) 通り。 -/
@@ -1775,34 +2161,175 @@ theorem card_avoid {α : Type*} [Fintype α] (σ : α → α) (hσ : ∀ x, σ (
         Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, hT G.1 G.2]
     simp only [hfib, Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
 
-/-- 表 dtab の値は 5 以下。 -/
-theorem dtab_le_five (a b : Fin 20) : dtab a b ≤ 5 := by
-  revert a b
+
+/-- 2 個の組の数え上げ（1 個目の値で分ける）。 -/
+theorem card_fin_two_sum {α : Type*} [Fintype α] (Q : α → α → Prop)
+    [∀ a b, Decidable (Q a b)] :
+    Nat.card {G : Fin 2 → α // Q (G 0) (G 1)} = ∑ a, (Finset.univ.filter (Q a)).card := by
+  rw [card_fin_two, Finset.card_filter, Fintype.sum_prod_type]
+  simp only [Finset.card_filter]
+
+/-- 3 個の組の数え上げ（1 個目の値で分ける）。 -/
+theorem card_fin_three_sum {α : Type*} [Fintype α] (Q : α → α → α → Prop)
+    [∀ a b c, Decidable (Q a b c)] :
+    Nat.card {G : Fin 3 → α // Q (G 0) (G 1) (G 2)} =
+      ∑ a, (Finset.univ.filter fun p : α × α ↦ Q a p.1 p.2).card := by
+  rw [card_fin_three, Finset.card_filter, Fintype.sum_prod_type]
+  simp only [Finset.card_filter]
+
+/-- 対称性より F₁ = A としてよい：面の番号の列について，面どうしの距離だけで決まる事象の場合の数は，
+最初の面を A = tri 2 に固定した場合の数の 20 倍。 -/
+theorem card_fix {n : ℕ} (P : (Fin (n + 1) → Fin (n + 1) → ℕ) → Prop) :
+    Nat.card {G : Fin (n + 1) → Fin 20 // P fun i j ↦ faceGraph.dist (G i) (G j)} =
+      20 * Nat.card {H : Fin n → Fin 20 //
+        P fun i j ↦ faceGraph.dist ((Fin.cons 2 H : Fin (n + 1) → Fin 20) i)
+          ((Fin.cons 2 H : Fin (n + 1) → Fin 20) j)} := by
+  choose f hf hf2 using exists_isSym_two
+  let σ : Fin 20 → Equiv.Perm (Fin 20) := fun a ↦ Equiv.ofBijective (f a) (hf a).bijective
+  have hσ2 : ∀ a, σ a 2 = a := fun a ↦ (hf2 a).1
+  have hD : ∀ a (K : Fin (n + 1) → Fin 20),
+      (fun i j ↦ faceGraph.dist (σ a (K i)) (σ a (K j))) = fun i j ↦ faceGraph.dist (K i) (K j) :=
+    fun a K ↦ funext₂ fun _ _ ↦ (hf a).dist_eq _ _
+  have hK : ∀ G : Fin (n + 1) → Fin 20,
+      (Fin.cons 2 (Fin.tail fun i ↦ (σ (G 0)).symm (G i)) : Fin (n + 1) → Fin 20) =
+        fun i ↦ (σ (G 0)).symm (G i) := by
+    intro G
+    have h2 : (σ (G 0)).symm (G 0) = 2 := ((σ (G 0)).symm_apply_eq).mpr (hσ2 (G 0)).symm
+    have := Fin.cons_self_tail fun i ↦ (σ (G 0)).symm (G i)
+    simp only [h2] at this
+    exact this
+  let e : {G : Fin (n + 1) → Fin 20 // P fun i j ↦ faceGraph.dist (G i) (G j)} ≃
+      Fin 20 × {H : Fin n → Fin 20 //
+        P fun i j ↦ faceGraph.dist ((Fin.cons 2 H : Fin (n + 1) → Fin 20) i)
+          ((Fin.cons 2 H : Fin (n + 1) → Fin 20) j)} :=
+    { toFun := fun G ↦ (G.1 0, ⟨Fin.tail fun i ↦ (σ (G.1 0)).symm (G.1 i), by
+        rw [hK, ← hD (G.1 0)]
+        simpa using G.2⟩)
+      invFun := fun p ↦ ⟨fun i ↦ σ p.1 ((Fin.cons 2 p.2.1 : Fin (n + 1) → Fin 20) i), by
+        rw [hD]; exact p.2.2⟩
+      left_inv := fun G ↦ Subtype.ext (by
+        funext i
+        simp only [hK, Equiv.apply_symm_apply])
+      right_inv := fun p ↦ by
+        obtain ⟨a, H, hH⟩ := p
+        have h0 : σ a ((Fin.cons 2 H : Fin (n + 1) → Fin 20) 0) = a := by rw [Fin.cons_zero, hσ2]
+        refine Prod.ext h0 (Subtype.ext ?_)
+        simp only [h0, Equiv.symm_apply_apply, Fin.tail_cons] }
+  rw [Nat.card_congr e, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 20), Fintype.card_fin]
+
+/-! ### A と頂点を共有する面の数え上げ -/
+
+/-- A と頂点を共有する 10 面は，A 自身と，回転 cyc で移り合う 3 面ずつの 3 組
+{tri 0, tri 16, tri 4}（A と辺を共有），{tri 1, tri 17, tri 9}，{tri 3, tri 10, tri 7}
+（A と 1 頂点だけを共有）からなる。cyc で変わらない量のこの 10 面にわたる和は，
+代表 tri 2，tri 0，tri 1，tri 3 の値で書ける。 -/
+theorem sum_meet_two (F : Fin 20 → ℕ) (hF : ∀ b, F (cyc b) = F b) :
+    ∑ b, (if (tri 2 ∩ tri b).Nonempty then F b else 0) = F 2 + 3 * F 0 + 3 * F 1 + 3 * F 3 := by
+  rw [← Finset.sum_filter, show Finset.univ.filter (fun b ↦ (tri 2 ∩ tri b).Nonempty) =
+    {2, 0, 16, 4, 1, 17, 9, 3, 10, 7} by decide +kernel]
+  have h16 : F 16 = F 0 := hF 0
+  have h4 : F 4 = F 0 := (hF 16).trans h16
+  have h17 : F 17 = F 1 := hF 1
+  have h9 : F 9 = F 1 := (hF 17).trans h17
+  have h10 : F 10 = F 3 := hF 3
+  have h7 : F 7 = F 3 := (hF 10).trans h10
+  simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, h16, h4, h17, h9, h10, h7]
+  ring
+
+/-- 面 A と面 b の両方と頂点を共有する面の個数。 -/
+def nMeet (b : Fin 20) : ℕ :=
+  (Finset.univ.filter fun c ↦ (tri 2 ∩ tri c).Nonempty ∧ (tri b ∩ tri c).Nonempty).card
+
+/-- nMeet は回転 cyc で変わらない。 -/
+theorem nMeet_cyc (b : Fin 20) : nMeet (cyc b) = nMeet b := by
+  unfold nMeet
+  rw [← card_filter_comp isSym_cyc.bijective]
+  simp only [isSym_cyc.nonempty_two_iff rfl, isSym_cyc.nonempty_iff]
+
+/-- A と頂点を共有する面は 10 個。 -/
+theorem nMeet_two : nMeet 2 = 10 := by
   decide +kernel
 
-/-- 表 dtab で距離 3 以上なのは，共通の頂点をもたない 2 面。 -/
-theorem three_le_dtab_iff (a b : Fin 20) : 3 ≤ dtab a b ↔ Disjoint (tri a) (tri b) := by
-  revert a b
+/-- A と辺を共有する面 tri 0 に対し，A と tri 0 の両方と頂点を共有する面は 8 個。 -/
+theorem nMeet_zero : nMeet 0 = 8 := by
   decide +kernel
 
-/-- 各面の頂点は 3 個。 -/
-theorem card_tri (a : Fin 20) : (tri a).card = 3 := by
-  revert a
+/-- A と 1 頂点だけを共有する面 tri 1 に対し，A と tri 1 の両方と頂点を共有する面は 6 個。 -/
+theorem nMeet_one : nMeet 1 = 6 := by
   decide +kernel
 
-/-- 表 dtab で距離が 1 以上 4 以下なのは，同じ面でも対面でもない 2 面。 -/
-theorem dtab_mem_Icc_iff (a b : Fin 20) : (1 ≤ dtab a b ∧ dtab a b ≤ 4) ↔ (a ≠ b ∧ b ≠ anti a) := by
-  revert a b
+/-- A と 1 頂点だけを共有する面 tri 3 に対し，A と tri 3 の両方と頂点を共有する面は 6 個。 -/
+theorem nMeet_three : nMeet 3 = 6 := by
   decide +kernel
 
-/-- 対面の対面はもとの面。 -/
-theorem anti_anti (a : Fin 20) : anti (anti a) = a := by
-  revert a
+/-- A と頂点を共有し，面 b と頂点を共有しない面の集合。 -/
+def apart (b : Fin 20) : Finset (Fin 20) :=
+  Finset.univ.filter fun c ↦ (tri 2 ∩ tri c).Nonempty ∧ ¬(tri b ∩ tri c).Nonempty
+
+/-- A と頂点を共有する面は，面 b と頂点を共有するものが nMeet b 個，共有しないもの（apart b）が
+残り。 -/
+theorem card_apart_add_nMeet (b : Fin 20) : (apart b).card + nMeet b = 10 := by
+  have h := Finset.card_filter_add_card_filter_not
+    (s := Finset.univ.filter fun c ↦ (tri 2 ∩ tri c).Nonempty) fun c ↦ (tri b ∩ tri c).Nonempty
+  rw [Finset.filter_filter, Finset.filter_filter, show (Finset.univ.filter fun c ↦
+    (tri 2 ∩ tri c).Nonempty).card = 10 by simpa [nMeet] using nMeet_two] at h
+  rw [apart, nMeet]
+  omega
+
+/-- A と辺を共有する面 tri 0 と頂点を共有しない，A と頂点を共有する面は tri 7，tri 9。 -/
+theorem apart_zero : apart 0 = {7, 9} := by
   decide +kernel
 
-/-- 対面はもとの面と異なる。 -/
-theorem anti_ne (a : Fin 20) : anti a ≠ a := by
-  revert a
+/-- A と 1 頂点だけを共有する面 tri 1 と頂点を共有しない，A と頂点を共有する面は
+tri 7，tri 9，tri 16，tri 17。 -/
+theorem apart_one : apart 1 = {7, 9, 16, 17} := by
+  decide +kernel
+
+/-- A と 1 頂点だけを共有する面 tri 3 と頂点を共有しない，A と頂点を共有する面は
+tri 7，tri 10，tri 16，tri 17。 -/
+theorem apart_three : apart 3 = {7, 10, 16, 17} := by
+  decide +kernel
+
+/-- A と頂点を共有し，面 b とも互いにも頂点を共有しない面の組 (c, c') の個数。 -/
+def nApartPair (b : Fin 20) : ℕ :=
+  (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ (tri 2 ∩ tri p.1).Nonempty ∧
+    (tri 2 ∩ tri p.2).Nonempty ∧ ¬(tri b ∩ tri p.1).Nonempty ∧ ¬(tri b ∩ tri p.2).Nonempty ∧
+      ¬(tri p.1 ∩ tri p.2).Nonempty).card
+
+/-- nApartPair は回転 cyc で変わらない。 -/
+theorem nApartPair_cyc (b : Fin 20) : nApartPair (cyc b) = nApartPair b := by
+  unfold nApartPair
+  rw [← card_filter_comp (isSym_cyc.bijective.prodMap isSym_cyc.bijective)]
+  simp only [Prod.map_fst, Prod.map_snd, isSym_cyc.nonempty_two_iff rfl, isSym_cyc.nonempty_iff]
+
+/-- nApartPair b は，apart b の 2 面の組で互いに頂点を共有しないものの個数。 -/
+theorem nApartPair_eq (b : Fin 20) : nApartPair b =
+    ((apart b ×ˢ apart b).filter fun p ↦ ¬(tri p.1 ∩ tri p.2).Nonempty).card := by
+  unfold nApartPair apart
+  congr 1
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product]
+  tauto
+
+/-- A と頂点を共有する面はすべて A と頂点を共有するので，nApartPair 2 = 0。 -/
+theorem nApartPair_two : nApartPair 2 = 0 := by
+  unfold nApartPair
+  simp only [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  tauto
+
+/-- tri 0 と頂点を共有しない 2 面 tri 7，tri 9 は互いに頂点を共有するので，nApartPair 0 = 0。 -/
+theorem nApartPair_zero : nApartPair 0 = 0 := by
+  rw [nApartPair_eq, apart_zero]
+  decide +kernel
+
+/-- tri 1 と頂点を共有しない 4 面のうち，互いに頂点を共有しないのは tri 9 と tri 17 の組だけ。 -/
+theorem nApartPair_one : nApartPair 1 = 2 := by
+  rw [nApartPair_eq, apart_one]
+  decide +kernel
+
+/-- tri 3 と頂点を共有しない 4 面のうち，互いに頂点を共有しないのは tri 7 と tri 10 の組だけ。 -/
+theorem nApartPair_three : nApartPair 3 = 2 := by
+  rw [nApartPair_eq, apart_three]
   decide +kernel
 
 /-- (1) I の1つの面が xy 平面と平行なとき，I' は，外周が正六角形 H₀H₁…H₅ で，その内部に
@@ -1854,35 +2381,35 @@ theorem part2 (I : Set Space) (hI : IsRegularIcosahedron I) :
     P I 0 = 1 / 20 ∧ P I 1 = 3 / 20 ∧ P I 2 = 3 / 10 ∧ P I 3 = 3 / 10 ∧ P I 4 = 3 / 20 ∧
       P I 5 = 1 / 20 ∧ ∀ k, 6 ≤ k → P I k = 0 := by
   obtain ⟨e, he⟩ := exists_equiv hI
-  have key : ∀ k, P I k =
-      ((Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = k).card : ℚ) / 400 := by
+  -- 対称性より F₁ = A としてよく，P_k は A からの距離が k の面の個数の 1/20
+  have key : ∀ k, P I k = ((Finset.univ.filter fun c ↦ rowA c = k).card : ℚ) / 20 := by
     intro k
     rw [P, prob_eq e]
     simp only [Function.comp_apply, he]
-    have := card_fin_two fun a b : Fin 20 ↦ dtab a b = k
-    rw [this]
-    norm_num
+    have h := card_fix (n := 1) fun D ↦ D 0 1 = k
+    simp only [Fin.cons_zero, Fin.cons_one] at h
+    rw [h, Nat.card_congr ((Equiv.funUnique (Fin 1) (Fin 20)).subtypeEquiv
+      (q := fun c ↦ rowA c = k) fun H ↦ by rw [← dist_two]; rfl),
+      Nat.card_eq_fintype_card, Fintype.card_subtype]
+    push_cast
+    ring
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := card_rowA
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun k hk ↦ ?_⟩
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 0).card = 20 by
-      decide +kernel]
+  · rw [key, h0]
     norm_num
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 1).card = 60 by
-      decide +kernel]
+  · rw [key, h1]
     norm_num
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 2).card = 120 by
-      decide +kernel]
+  · rw [key, h2]
     norm_num
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 3).card = 120 by
-      decide +kernel]
+  · rw [key, h3]
     norm_num
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 4).card = 60 by
-      decide +kernel]
+  · rw [key, h4]
     norm_num
-  · rw [key, show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦ dtab p.1 p.2 = 5).card = 20 by
-      decide +kernel]
+  · rw [key, h5]
     norm_num
-  · rw [key, Finset.card_eq_zero.mpr (Finset.filter_eq_empty_iff.mpr fun p _ ↦ by
-      have := dtab_le_five p.1 p.2
+  · rw [key, Finset.card_eq_zero.mpr (Finset.filter_eq_empty_iff.mpr fun c _ ↦ by
+      have := dist_add_dist_anti 2 c
+      rw [dist_two] at this
       omega)]
     simp
 
@@ -1891,21 +2418,39 @@ theorem part3 (I : Set Space) (hI : IsRegularIcosahedron I) :
     prob I 3 (fun F ↦ 3 ≤ M I F) = 33 / 40 := by
   obtain ⟨e, he⟩ := exists_equiv hI
   rw [prob_eq e]
-  have h : ∀ G : Fin 3 → Fin 20, 3 ≤ M I (e ∘ G) ↔
-      (3 ≤ dtab (G 0) (G 1) ∨ 3 ≤ dtab (G 0) (G 2) ∨ 3 ≤ dtab (G 1) (G 2)) := by
-    intro G
-    rw [M_comp he, le_sSup_pairs_iff (by norm_num)]
-    constructor
-    · rintro ⟨i, j, hij, h⟩
-      fin_cases i <;> fin_cases j <;> simp_all
-    · rintro (h | h | h)
-      · exact ⟨0, 1, by decide, h⟩
-      · exact ⟨0, 2, by decide, h⟩
-      · exact ⟨1, 2, by decide, h⟩
-  rw [Nat.card_congr (Equiv.subtypeEquivRight h)]
-  have := card_fin_three fun a b c : Fin 20 ↦ 3 ≤ dtab a b ∨ 3 ≤ dtab a c ∨ 3 ≤ dtab b c
-  rw [this, show (Finset.univ.filter fun p : Fin 20 × Fin 20 × Fin 20 ↦
-    3 ≤ dtab p.1 p.2.1 ∨ 3 ≤ dtab p.1 p.2.2 ∨ 3 ≤ dtab p.2.1 p.2.2).card = 6600 by decide +kernel]
+  simp only [M_comp he]
+  -- 余事象は，どの 2 面の距離も 2 以下，すなわちどの 2 面も頂点を共有すること
+  have hc : Nat.card {G : Fin 3 → Fin 20 //
+      ¬3 ≤ sSup {x | ∃ i j, ∃ (_ : i < j), faceGraph.dist (G i) (G j) = x}} = 20 * 70 := by
+    have h := card_fix (n := 2) fun D ↦ ¬3 ≤ sSup {x | ∃ i j, ∃ (_ : i < j), D i j = x}
+    beta_reduce at h
+    rw [h]
+    congr 1
+    have hQ : ∀ H : Fin 2 → Fin 20, ¬3 ≤ sSup {x | ∃ i j, ∃ (_ : i < j),
+        faceGraph.dist ((Fin.cons 2 H : Fin 3 → Fin 20) i)
+          ((Fin.cons 2 H : Fin 3 → Fin 20) j) = x} ↔
+        (tri 2 ∩ tri (H 0)).Nonempty ∧ (tri 2 ∩ tri (H 1)).Nonempty ∧
+          (tri (H 0) ∩ tri (H 1)).Nonempty := by
+      intro H
+      rw [not_le, Nat.lt_succ_iff, sSup_three_le_iff, dist_le_two_iff, dist_le_two_iff,
+        dist_le_two_iff]
+      exact Iff.rfl
+    rw [Nat.card_congr (Equiv.subtypeEquivRight hQ), card_fin_two_sum fun b c ↦
+      (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri c).Nonempty ∧ (tri b ∩ tri c).Nonempty]
+    -- F₁ = A のとき，F₂ ごとに F₃ の個数を数える
+    rw [Finset.sum_congr rfl fun b _ ↦ show (Finset.univ.filter fun c ↦
+        (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri c).Nonempty ∧ (tri b ∩ tri c).Nonempty).card =
+        if (tri 2 ∩ tri b).Nonempty then nMeet b else 0 by
+      split_ifs with hb <;> simp [hb, nMeet],
+      sum_meet_two nMeet nMeet_cyc, nMeet_two, nMeet_zero, nMeet_one, nMeet_three]
+  have htot := Nat.card_congr (Equiv.sumCompl fun G : Fin 3 → Fin 20 ↦
+    3 ≤ sSup {x | ∃ i j, ∃ (_ : i < j), faceGraph.dist (G i) (G j) = x})
+  rw [Nat.card_sum, hc, Nat.card_eq_fintype_card (α := Fin 3 → Fin 20), Fintype.card_fun,
+    Fintype.card_fin, Fintype.card_fin, show (20 : ℕ) ^ 3 = 8000 by norm_num] at htot
+  have h6600 : Nat.card {G : Fin 3 → Fin 20 //
+      3 ≤ sSup {x | ∃ i j, ∃ (_ : i < j), faceGraph.dist (G i) (G j) = x}} = 6600 := by
+    rw [Nat.eq_sub_of_add_eq htot]
+  rw [h6600]
   norm_num
 
 /-- (4) m ≥ 3 となる確率は，n = 3 のとき 3/40，n = 4 のとき 3/2000，n ≥ 5 のとき 0。 -/
@@ -1913,52 +2458,95 @@ theorem part4 (I : Set Space) (hI : IsRegularIcosahedron I) :
     prob I 3 (fun F ↦ 3 ≤ m I F) = 3 / 40 ∧ prob I 4 (fun F ↦ 3 ≤ m I F) = 3 / 2000 ∧
       ∀ n, 5 ≤ n → prob I n (fun F ↦ 3 ≤ m I F) = 0 := by
   obtain ⟨e, he⟩ := exists_equiv hI
+  let antiE : Equiv.Perm (Fin 20) := Function.Involutive.toPerm anti anti_anti
   refine ⟨?_, ?_, fun n hn ↦ ?_⟩
   · rw [prob_eq e]
-    have h : ∀ G : Fin 3 → Fin 20, 3 ≤ m I (e ∘ G) ↔
-        (3 ≤ dtab (G 0) (G 1) ∧ 3 ≤ dtab (G 0) (G 2) ∧ 3 ≤ dtab (G 1) (G 2)) := by
-      intro G
-      rw [m_comp he, le_sInf_pairs_iff (by norm_num)]
-      constructor
-      · intro h
-        exact ⟨h 0 1 (by decide), h 0 2 (by decide), h 1 2 (by decide)⟩
-      · rintro ⟨h1, h2, h3⟩ i j hij
-        fin_cases i <;> fin_cases j <;> simp_all
-    rw [Nat.card_congr (Equiv.subtypeEquivRight h)]
-    have := card_fin_three fun a b c : Fin 20 ↦ 3 ≤ dtab a b ∧ 3 ≤ dtab a c ∧ 3 ≤ dtab b c
-    rw [this, show (Finset.univ.filter fun p : Fin 20 × Fin 20 × Fin 20 ↦
-      3 ≤ dtab p.1 p.2.1 ∧ 3 ≤ dtab p.1 p.2.2 ∧ 3 ≤ dtab p.2.1 p.2.2).card = 600 by decide +kernel]
+    simp only [m_comp he]
+    have h := card_fix (n := 2) fun D ↦ 3 ≤ sInf {x | ∃ i j, ∃ (_ : i < j), D i j = x}
+    beta_reduce at h
+    rw [h]
+    -- F₂，F₃ の対面を F₂'，F₃' とおくと，F₂'，F₃' は A と頂点を共有し，互いには共有しない
+    have hQ : ∀ H : Fin 2 → Fin 20, ((tri 2 ∩ tri (H 0)).Nonempty ∧ (tri 2 ∩ tri (H 1)).Nonempty ∧
+        ¬(tri (H 0) ∩ tri (H 1)).Nonempty) ↔ 3 ≤ sInf {x | ∃ i j, ∃ (_ : i < j),
+          faceGraph.dist ((Fin.cons 2 (antiE ∘ H) : Fin 3 → Fin 20) i)
+            ((Fin.cons 2 (antiE ∘ H) : Fin 3 → Fin 20) j) = x} := by
+      intro H
+      rw [le_sInf_three_iff]
+      change _ ↔ 3 ≤ faceGraph.dist 2 (anti (H 0)) ∧ 3 ≤ faceGraph.dist 2 (anti (H 1)) ∧
+        3 ≤ faceGraph.dist (anti (H 0)) (anti (H 1))
+      simp only [isSym_anti.dist_eq, three_le_dist_anti_iff]
+      simp only [three_le_dist_iff, Finset.disjoint_iff_inter_eq_empty,
+        ← Finset.not_nonempty_iff_eq_empty]
+    rw [← Nat.card_congr ((Equiv.arrowCongr (Equiv.refl (Fin 2)) antiE).subtypeEquiv hQ),
+      card_fin_two_sum fun b c ↦
+        (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri c).Nonempty ∧ ¬(tri b ∩ tri c).Nonempty]
+    -- (3) の数え上げの残り：10 - nMeet b
+    rw [Finset.sum_congr rfl fun b _ ↦ show (Finset.univ.filter fun c ↦
+        (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri c).Nonempty ∧ ¬(tri b ∩ tri c).Nonempty).card =
+        if (tri 2 ∩ tri b).Nonempty then (apart b).card else 0 by
+      split_ifs with hb <;> simp [hb, apart]]
+    have hcyc : ∀ b, (apart (cyc b)).card = (apart b).card := fun b ↦ by
+      have h1 := card_apart_add_nMeet (cyc b)
+      have h2 := card_apart_add_nMeet b
+      rw [nMeet_cyc] at h1
+      omega
+    rw [sum_meet_two _ hcyc]
+    have h2 := card_apart_add_nMeet 2
+    have h0 := card_apart_add_nMeet 0
+    have h1 := card_apart_add_nMeet 1
+    have h3 := card_apart_add_nMeet 3
+    rw [nMeet_two] at h2
+    rw [nMeet_zero] at h0
+    rw [nMeet_one] at h1
+    rw [nMeet_three] at h3
+    rw [show (apart 2).card = 0 by omega, show (apart 0).card = 2 by omega,
+      show (apart 1).card = 4 by omega, show (apart 3).card = 4 by omega]
     norm_num
   · rw [prob_eq e]
-    have h : ∀ G : Fin 4 → Fin 20, 3 ≤ m I (e ∘ G) ↔
-        (3 ≤ dtab (G 0) (G 1) ∧ (3 ≤ dtab (G 0) (G 2) ∧ 3 ≤ dtab (G 1) (G 2)) ∧
-          (3 ≤ dtab (G 0) (G 3) ∧ 3 ≤ dtab (G 1) (G 3) ∧ 3 ≤ dtab (G 2) (G 3))) := by
-      intro G
-      rw [m_comp he, le_sInf_pairs_iff (by norm_num)]
-      constructor
-      · intro h
-        exact ⟨h 0 1 (by decide), ⟨h 0 2 (by decide), h 1 2 (by decide)⟩,
-          ⟨h 0 3 (by decide), h 1 3 (by decide), h 2 3 (by decide)⟩⟩
-      · rintro ⟨h1, ⟨h2, h3⟩, ⟨h4, h5, h6⟩⟩ i j hij
-        fin_cases i <;> fin_cases j <;> simp_all
-    rw [Nat.card_congr (Equiv.subtypeEquivRight h)]
-    have := card_fin_four (fun a b : Fin 20 ↦ 3 ≤ dtab a b)
-      (fun a b c ↦ 3 ≤ dtab a c ∧ 3 ≤ dtab b c)
-      (fun a b c d ↦ 3 ≤ dtab a d ∧ 3 ≤ dtab b d ∧ 3 ≤ dtab c d)
-    rw [this, show (∑ a : Fin 20, ∑ b : Fin 20, if 3 ≤ dtab a b then ∑ c : Fin 20,
-      if 3 ≤ dtab a c ∧ 3 ≤ dtab b c then (Finset.univ.filter fun d ↦
-        3 ≤ dtab a d ∧ 3 ≤ dtab b d ∧ 3 ≤ dtab c d).card else 0 else 0) = 240 by decide +kernel]
+    simp only [m_comp he]
+    have h := card_fix (n := 3) fun D ↦ 3 ≤ sInf {x | ∃ i j, ∃ (_ : i < j), D i j = x}
+    beta_reduce at h
+    rw [h]
+    -- F₂，F₃，F₄ の対面は，A と頂点を共有し，互いには共有しない
+    have hQ : ∀ H : Fin 3 → Fin 20, ((tri 2 ∩ tri (H 0)).Nonempty ∧ (tri 2 ∩ tri (H 1)).Nonempty ∧
+        (tri 2 ∩ tri (H 2)).Nonempty ∧ ¬(tri (H 0) ∩ tri (H 1)).Nonempty ∧
+          ¬(tri (H 0) ∩ tri (H 2)).Nonempty ∧ ¬(tri (H 1) ∩ tri (H 2)).Nonempty) ↔
+        3 ≤ sInf {x | ∃ i j, ∃ (_ : i < j),
+          faceGraph.dist ((Fin.cons 2 (antiE ∘ H) : Fin 4 → Fin 20) i)
+            ((Fin.cons 2 (antiE ∘ H) : Fin 4 → Fin 20) j) = x} := by
+      intro H
+      rw [le_sInf_four_iff]
+      change _ ↔ 3 ≤ faceGraph.dist 2 (anti (H 0)) ∧ 3 ≤ faceGraph.dist 2 (anti (H 1)) ∧
+        3 ≤ faceGraph.dist 2 (anti (H 2)) ∧ 3 ≤ faceGraph.dist (anti (H 0)) (anti (H 1)) ∧
+          3 ≤ faceGraph.dist (anti (H 0)) (anti (H 2)) ∧
+            3 ≤ faceGraph.dist (anti (H 1)) (anti (H 2))
+      simp only [isSym_anti.dist_eq, three_le_dist_anti_iff]
+      simp only [three_le_dist_iff, Finset.disjoint_iff_inter_eq_empty,
+        ← Finset.not_nonempty_iff_eq_empty]
+    rw [← Nat.card_congr ((Equiv.arrowCongr (Equiv.refl (Fin 3)) antiE).subtypeEquiv hQ),
+      card_fin_three_sum fun b c c' ↦ (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri c).Nonempty ∧
+        (tri 2 ∩ tri c').Nonempty ∧ ¬(tri b ∩ tri c).Nonempty ∧ ¬(tri b ∩ tri c').Nonempty ∧
+          ¬(tri c ∩ tri c').Nonempty]
+    rw [Finset.sum_congr rfl fun b _ ↦ show (Finset.univ.filter fun p : Fin 20 × Fin 20 ↦
+        (tri 2 ∩ tri b).Nonempty ∧ (tri 2 ∩ tri p.1).Nonempty ∧ (tri 2 ∩ tri p.2).Nonempty ∧
+          ¬(tri b ∩ tri p.1).Nonempty ∧ ¬(tri b ∩ tri p.2).Nonempty ∧
+            ¬(tri p.1 ∩ tri p.2).Nonempty).card =
+        if (tri 2 ∩ tri b).Nonempty then nApartPair b else 0 by
+      split_ifs with hb <;> simp [hb, nApartPair],
+      sum_meet_two nApartPair nApartPair_cyc, nApartPair_two, nApartPair_zero, nApartPair_one,
+      nApartPair_three]
     norm_num
   · rw [prob_eq e]
     have : IsEmpty {G : Fin n → Fin 20 // 3 ≤ m I (e ∘ G)} := by
       constructor
       rintro ⟨G, hG⟩
       rw [m_comp he, le_sInf_pairs_iff (by omega)] at hG
+      -- どの 2 面も頂点を共有しないので，n 面の頂点は 3n 個で，12 個以下
       have hdisj : ∀ i j, i ≠ j → Disjoint (tri (G i)) (tri (G j)) := by
         intro i j hij
         rcases lt_or_gt_of_ne hij with h | h
-        · exact (three_le_dtab_iff _ _).mp (hG i j h)
-        · exact ((three_le_dtab_iff _ _).mp (hG j i h)).symm
+        · exact (three_le_dist_iff _ _).mp (hG i j h)
+        · exact ((three_le_dist_iff _ _).mp (hG j i h)).symm
       have hcard := Finset.card_biUnion (s := Finset.univ) (t := fun i ↦ tri (G i))
         (fun i _ j _ hij ↦ hdisj i j hij)
       simp only [card_tri, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -1973,6 +2561,7 @@ theorem part5 (I : Set Space) (hI : IsRegularIcosahedron I) :
     prob I 10 (fun F ↦ 1 ≤ m I F ∧ m I F ≤ M I F ∧ M I F ≤ 4) = Nat.factorial 9 / 10 ^ 9 ∧
       ∀ n, 11 ≤ n → prob I n (fun F ↦ 1 ≤ m I F ∧ m I F ≤ M I F ∧ M I F ≤ 4) = 0 := by
   obtain ⟨e, he⟩ := exists_equiv hI
+  -- どの 2 面も，同じ面でも対面どうしでもない列の個数
   have key : ∀ n, 2 ≤ n → prob I n (fun F ↦ 1 ≤ m I F ∧ m I F ≤ M I F ∧ M I F ≤ 4) =
       ((∏ i ∈ Finset.range n, (20 - 2 * i) : ℕ) : ℚ) / 20 ^ n := by
     intro n hn
@@ -1985,10 +2574,10 @@ theorem part5 (I : Set Space) (hI : IsRegularIcosahedron I) :
       simp only [sInf_pairs_le_sSup hn, true_and]
       constructor
       · rintro ⟨h1, h2⟩ i j hij
-        exact (dtab_mem_Icc_iff _ _).mp ⟨h1 i j hij, h2 i j hij⟩
+        exact (dist_mem_Icc_iff _ _).mp ⟨h1 i j hij, h2 i j hij⟩
       · intro h
-        exact ⟨fun i j hij ↦ ((dtab_mem_Icc_iff _ _).mpr (h i j hij)).1,
-          fun i j hij ↦ ((dtab_mem_Icc_iff _ _).mpr (h i j hij)).2⟩
+        exact ⟨fun i j hij ↦ ((dist_mem_Icc_iff _ _).mpr (h i j hij)).1,
+          fun i j hij ↦ ((dist_mem_Icc_iff _ _).mpr (h i j hij)).2⟩
     rw [Nat.card_congr (Equiv.subtypeEquivRight h), card_avoid anti anti_anti anti_ne,
       Fintype.card_fin]
   refine ⟨?_, fun n hn ↦ ?_⟩

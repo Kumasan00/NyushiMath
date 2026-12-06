@@ -75,12 +75,8 @@ theorem ncard_pointsLt (n : ℕ) : (pointsLt n).ncard = (n - 1).choose 3 := by
 /-- n ≥ 4 のとき ₙ₋₁C₃ = (n - 1)(n - 2)(n - 3)/6。 -/
 theorem choose_three_eq (n : ℕ) (hn : 4 ≤ n) :
     (((n - 1).choose 3 : ℕ) : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 2) * ((n : ℚ) - 3) / 6 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  rw [show m + 4 - 1 = m + 3 by omega, Nat.cast_choose ℚ (by omega : 3 ≤ m + 3),
-    show m + 3 - 3 = m by omega]
-  simp only [Nat.factorial_succ]
-  push_cast
-  field_simp
+  rw [Nat.cast_choose_eq_descPochhammer_div, Nat.cast_sub (by omega)]
+  simp [descPochhammer_succ_right, Nat.factorial]
   ring
 
 /-- (2) x + y + z < n をみたす点の個数は (n - 1)(n - 2)(n - 3)/6。 -/

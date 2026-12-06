@@ -114,23 +114,18 @@ theorem convexHull_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :
 /-- 断面積の積分：∫_0^h (a + (b - a)z/h)² dz = h(a² + ab + b²)/3。 -/
 theorem integral_square {a b h : ℝ} (hh : 0 < h) :
     ∫ z in (0 : ℝ)..h, ((a * h + (b - a) * z) / h) ^ 2 = h * (a ^ 2 + a * b + b ^ 2) / 3 := by
-  have hderiv : ∀ z : ℝ, HasDerivAt
-      (fun z ↦ a ^ 2 * z + a * (b - a) / h * z ^ 2 + (b - a) ^ 2 / (3 * h ^ 2) * z ^ 3)
-      (((a * h + (b - a) * z) / h) ^ 2) z := by
-    intro z
-    have := (((hasDerivAt_id z).const_mul (a ^ 2)).add
-      ((hasDerivAt_pow 2 z).const_mul (a * (b - a) / h))).add
-      ((hasDerivAt_pow 3 z).const_mul ((b - a) ^ 2 / (3 * h ^ 2)))
-    convert this using 1
-    · funext y
-      simp only [Pi.add_apply, id]
-    · simp only [Nat.cast_ofNat, mul_one]
-      field_simp
-      ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun z _ ↦ hderiv z)
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  field_simp
-  ring
+  have hf : (fun z : ℝ ↦ ((a * h + (b - a) * z) / h) ^ 2) =
+      fun z ↦ a ^ 2 + 2 * a * (b - a) / h * z + (b - a) ^ 2 / h ^ 2 * z ^ 2 := by
+    funext z
+    field_simp
+    ring
+  rw [hf, intervalIntegral.integral_add, intervalIntegral.integral_add,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_pow,
+    integral_id]
+  · simp
+    field_simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- 角錐台の体積：V = h(a² + ab + b²)/3。 -/
 theorem V_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :

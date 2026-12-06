@@ -46,14 +46,12 @@ def centerC : Set Space :=
 /-- 点 P の原点からの距離の2乗は座標の2乗和。 -/
 theorem dist_O_sq (P : Space) : dist P O ^ 2 = P 0 ^ 2 + P 1 ^ 2 + P 2 ^ 2 := by
   have : O = 0 := by ext i; fin_cases i <;> simp [O]
-  rw [this, dist_zero_right, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-  simp
+  rw [this, dist_zero_right, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
 
 /-- ベクトル v の長さが 10√2 であることは，成分の2乗和が 200 であることと同値。 -/
 theorem norm_eq_iff (v : Space) : ‖v‖ = 10 * √2 ↔ v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 = 200 := by
   have h : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-    simp
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
   rw [← pow_left_inj₀ (norm_nonneg v) (by positivity) two_ne_zero, h, mul_pow,
     Real.sq_sqrt (by norm_num)]
   norm_num

@@ -230,15 +230,9 @@ theorem integral_left : ∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2 = 9 / 8 := b
 
 /-- ∫_0^{3/2} (x² - x + 9/4) dx = 27/8。 -/
 theorem integral_right : ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) = 27 / 8 := by
-  have hd (x : ℝ) :
-      HasDerivAt (fun x ↦ x ^ 3 / 3 - x ^ 2 / 2 + 9 / 4 * x) (x ^ 2 - x + 9 / 4) x := by
-    have := (((hasDerivAt_pow 3 x).div_const 3).fun_sub ((hasDerivAt_pow 2 x).div_const 2)).fun_add
-      ((hasDerivAt_id' x).const_mul (9 / 4 : ℝ))
-    convert this using 1
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  norm_num
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_sub]
+  · norm_num [integral_pow]
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- (2) (1) の直線 l₂ について，C₁ と l₂ の共有点を P，その x 座標を α，l₁ と l₂ の共有点を Q，
 C₁ と l₁ の共有点を R とすると，図形の面積は 9/2 である。 -/

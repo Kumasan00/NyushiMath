@@ -15,15 +15,10 @@ namespace NyushiMath.ScienceTokyo.Y2026.SciEng.Problem01
 /-- t が無理数で，有理数 u, v が u + vt = 0 をみたせば u = v = 0（v ≠ 0 なら t = -u/v が有理数）。 -/
 theorem eq_zero_of_add_mul_eq_zero {t : ℝ} (ht : Irrational t) {u v : ℚ}
     (h : (u : ℝ) + v * t = 0) : u = 0 ∧ v = 0 := by
-  have hv : v = 0 := by
-    by_contra hv
-    have hv' : (v : ℝ) ≠ 0 := by exact_mod_cast hv
-    refine ht ⟨-u / v, ?_⟩
-    push_cast
-    field_simp
-    linarith
-  subst hv
-  exact ⟨by exact_mod_cast (by simpa using h : (u : ℝ) = 0), rfl⟩
+  by_cases hv : v = 0
+  · subst hv
+    exact ⟨by exact_mod_cast (by simpa using h : (u : ℝ) = 0), rfl⟩
+  · exact absurd h ((ht.ratCast_mul hv).ratCast_add u).ne_zero
 
 /-- (1) (x - a)² = b²n より，x² - 2ax + a² - b²n = 0。 -/
 theorem part1_root (x : ℝ) (a b : ℚ) (n : ℕ) (h : x = a + b * Real.sqrt n) :
@@ -55,8 +50,8 @@ theorem part1 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
 
 /-- ∛n の3乗は n。 -/
 theorem cbrt_pow_three (n : ℕ) : ((n : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 = n := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]
-  norm_num
+  rw [one_div, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num,
+    Real.rpow_inv_natCast_pow (Nat.cast_nonneg n) (by norm_num)]
 
 /-- (2) (x - a)³ = b³n より，x³ - 3ax² + 3a²x - a³ - b³n = 0。 -/
 theorem part2_root (x : ℝ) (a b : ℚ) (n : ℕ) (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) :

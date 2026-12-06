@@ -30,10 +30,9 @@ def Cond (P Q R : Space) : Prop :=
 
 /-- ‖P‖ = 5 を座標で書く。 -/
 theorem norm_eq_five_iff (P : Space) : ‖P‖ = 5 ↔ P 0 ^ 2 + P 1 ^ 2 + P 2 ^ 2 = 25 := by
-  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
-  simp only [Real.norm_eq_abs, sq_abs]
-  rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
-  constructor <;> intro h <;> linarith
+  rw [← sq_eq_sq₀ (norm_nonneg P) (by norm_num), EuclideanSpace.real_norm_sq_eq,
+    Fin.sum_univ_three]
+  norm_num
 
 /-- z 座標が 0 の点は xy 平面上の点。 -/
 theorem eq_onXY {P : Space} (h : P 2 = 0) : P = onXY (P 0, P 1) := by

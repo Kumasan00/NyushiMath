@@ -106,12 +106,8 @@ theorem part1 (t : ℝ) (ht₀ : 0 < t) (ht₁ : t < 1) :
   ring
 
 /-- 2 < √5 < 3。 -/
-theorem sqrt_five_bounds : 2 < √5 ∧ √5 < 3 := by
-  constructor
-  · rw [show (2 : ℝ) = √(2 ^ 2) by simp]
-    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
-  · rw [show (3 : ℝ) = √(3 ^ 2) by simp]
-    exact sqrt_lt_sqrt (by norm_num) (by norm_num)
+theorem sqrt_five_bounds : 2 < √5 ∧ √5 < 3 :=
+  ⟨(Real.lt_sqrt (by norm_num)).2 (by norm_num), (Real.sqrt_lt' (by norm_num)).2 (by norm_num)⟩
 
 /-- 0 < (√5 - 1)/2 < 1。 -/
 theorem mem_Ioo_alpha : (√5 - 1) / 2 ∈ Set.Ioo (0 : ℝ) 1 := by

@@ -184,15 +184,10 @@ theorem slice_star (y : ℝ) :
 /-- ∫ₐᵇ (c + d y) dy = c(b - a) + d(b² - a²)/2。 -/
 theorem integral_affine (a b c d : ℝ) :
     ∫ y in a..b, (c + d * y) = c * (b - a) + d * (b ^ 2 - a ^ 2) / 2 := by
-  have hd (y : ℝ) : HasDerivAt (fun y ↦ c * y + d * y ^ 2 / 2) (c + d * y) y := by
-    have := ((hasDerivAt_id' y).const_mul c).add (((hasDerivAt_pow 2 y).const_mul d).div_const 2)
-    convert this using 1
-    rw [show (2 : ℕ) - 1 = 1 from rfl]
-    push_cast
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_id]
+  · simp
     ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ ↦ hd y)
-    ((by fun_prop : Continuous fun y : ℝ ↦ c + d * y).intervalIntegrable _ _)]
-  ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- 六芒星は -2 ≤ y ≤ 2 で -h(y)/√3 ≤ x ≤ h(y)/√3 の部分。 -/
 theorem star_eq :

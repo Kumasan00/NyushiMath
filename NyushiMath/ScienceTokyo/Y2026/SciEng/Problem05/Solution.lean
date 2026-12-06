@@ -93,14 +93,8 @@ theorem tendsto_integral_mul_sin_sq (k : ℕ) :
 
 /-- ∫_0^100 e^{-x} dx = 1 - e^{-100}。 -/
 theorem integral_exp_neg : ∫ x in (0 : ℝ)..100, Real.exp (-x) = 1 - Real.exp (-100) := by
-  have : ∀ x ∈ Set.uIcc (0 : ℝ) 100, HasDerivAt (fun x ↦ -Real.exp (-x)) (Real.exp (-x)) x :=
-    fun x _ ↦ by
-      convert ((hasDerivAt_neg x).exp).neg using 1
-      ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt this
-    ((by fun_prop : Continuous fun x : ℝ ↦ Real.exp (-x)).intervalIntegrable _ _)]
+  rw [intervalIntegral.integral_comp_neg (fun x ↦ Real.exp x), integral_exp]
   simp
-  ring
 
 /-- 部分積分により，b_{k+1} = -100^{k+1} e^{-100} + (k + 1) b_k（b_k = ∫_0^100 x^k e^{-x} dx）。 -/
 theorem integral_pow_succ_mul_exp (k : ℕ) :

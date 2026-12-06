@@ -104,8 +104,8 @@ theorem area_of_angle_eq_pi_div_two {P Q R : Plane} (h : ∠ Q P R = π / 2) :
       ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two] at h
     simpa [PiLp.inner_apply, Fin.sum_univ_two, mul_comm] using h
   have hd (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-    rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two, Real.dist_eq,
-      Real.dist_eq, sq_abs, sq_abs]
+    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
+      sq_abs]
   rw [area_eq]
   congr 1
   rw [← sq_eq_sq₀ (abs_nonneg _) (by positivity), sq_abs, mul_pow, hd, hd]

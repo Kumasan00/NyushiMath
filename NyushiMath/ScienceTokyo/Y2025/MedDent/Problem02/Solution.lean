@@ -93,8 +93,7 @@ theorem part2 : {P | P ∈ L ∧ P 1 = 0} = {P | ∃ k : ℤ, P = !₂[2 * (k : 
 /-- L の要素 P = (a + b, a - b) について |OP→|² = 2(a² + b²)。 -/
 theorem norm_sq_of_mem_L {P : Plane} {a b : ℤ} (h₀ : P 0 = a + b) (h₁ : P 1 = a - b) :
     ‖P - O‖ ^ 2 = 2 * ((a : ℝ) ^ 2 + (b : ℝ) ^ 2) := by
-  rw [sub_O, EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity)]
-  simp [Fin.sum_univ_two, h₀, h₁]
+  rw [sub_O, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, h₀, h₁]
   ring
 
 /-- O と異なる L の要素 P について |OP→| ≥ √2。 -/

@@ -110,24 +110,17 @@ theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
   have hf : Continuous f := by unfold f; fun_prop
   rw [S, regionS_eq ha, uIcc, NyushiMath.area_between hf.measurable hg.measurable inf_le_sup
     hf.integrableOn_Icc hg.integrableOn_Icc (fun x hx ↦ f_le_line ha hx)]
-  have hF (x : ℝ) : HasDerivAt (fun x ↦ (a - 1 / a) * x ^ 2 / 2 - x ^ 3 / 3 + x)
-      ((a - 1 / a) * x - f x) x := by
-    have := ((((hasDerivAt_pow 2 x).const_mul (a - 1 / a)).div_const 2).sub
-      ((hasDerivAt_pow 3 x).div_const 3)).add (hasDerivAt_id x)
-    convert this using 1
-    · rfl
-    · unfold f
-      simp
+  simp only [f]
+  rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub,
+    intervalIntegral.integral_const_mul, integral_pow, integral_id]
+  · rcases lt_or_gt_of_ne ha with h | h
+    · simp [h.le, abs_of_neg h]
+      field_simp
       ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hF x)
-    ((hg.sub hf).intervalIntegrable _ _)]
-  rcases lt_or_gt_of_ne ha with h | h
-  · simp [h.le, abs_of_neg h]
-    field_simp
-    ring
-  · simp [h.le, abs_of_pos h]
-    field_simp
-    ring
+    · simp [h.le, abs_of_pos h]
+      field_simp
+      ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- 接線 ℓ は C より下（C 上を含む）にある：f(x) - (2a(x - a) + f(a)) = (x - a)² ≥ 0。 -/
 theorem tangent_le_f (a x : ℝ) : 2 * a * (x - a) + f a ≤ f x := by

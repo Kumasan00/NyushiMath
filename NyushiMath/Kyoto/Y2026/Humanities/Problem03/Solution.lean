@@ -59,15 +59,11 @@ theorem not_representable_iff_of_lt {p N : ℕ} (hN : N < 2 * p) :
 /-- 0 ≤ i < n で i ≡ r (mod 3) となる i の個数は ⌊(n + 2 - r)/3⌋。 -/
 theorem card_filter_mod_three (n r : ℕ) (hr : r < 3) :
     ((Finset.range n).filter (fun i ↦ i % 3 = r)).card = (n + 2 - r) / 3 := by
-  induction n with
-  | zero => simp; omega
-  | succ n ih =>
-    rw [Finset.range_add_one, Finset.filter_insert]
-    split_ifs with h
-    · rw [Finset.card_insert_of_notMem (by simp), ih]
-      omega
-    · rw [ih]
-      omega
+  have h := Nat.count_modEq_card n (r := 3) (by norm_num) r
+  rw [Nat.count_eq_card_filter_range] at h
+  simp only [Nat.ModEq, Nat.mod_eq_of_lt hr] at h
+  rw [h]
+  split_ifs <;> omega
 
 /-- 表すことができない N の集合は，0 ≤ N ≤ 2p - 1 のうち (2) の条件をみたすもの。 -/
 theorem not_representable_eq {p : ℕ} (hp : p.Prime) (h3 : 3 < p) :

@@ -261,12 +261,8 @@ theorem part1 : p 5 = 412 / 455 := by
 
 /-- C(n, 3) = n(n - 1)(n - 2)/6。 -/
 theorem cast_choose_three (n : ℕ) : (n.choose 3 : ℚ) = n * (n - 1) * (n - 2) / 6 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.choose_succ_succ', Nat.cast_add, ih, Nat.cast_choose_two]
-    push_cast
-    ring
+  rw [Nat.cast_choose_eq_descPochhammer_div]
+  simp [descPochhammer_succ_right, Nat.factorial]
 
 /-- n = 2m のとき，和が偶数の組 (a, c) は 2m² 個（a を決めると c は m 通り）。 -/
 theorem card_evenPairs_two_mul (m : ℕ) : (evenPairs (2 * m)).card = 2 * m ^ 2 := by

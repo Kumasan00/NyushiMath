@@ -190,18 +190,10 @@ theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
     rw [uIcc_of_le zero_le_one] at ht
     simp only [Function.comp_apply, g, xInv_xU t ht, yU]
     ring
-  rw [intervalIntegral.integral_congr hcongr]
-  have hF (t : ℝ) : HasDerivAt (fun t : ℝ ↦ 6 * t ^ 3 - 9 * t ^ 4 + 18 / 5 * t ^ 5)
-      (18 * t ^ 2 - 36 * t ^ 3 + 18 * t ^ 4) t := by
-    have := (((hasDerivAt_pow 3 t).const_mul 6).sub ((hasDerivAt_pow 4 t).const_mul 9)).add
-      ((hasDerivAt_pow 5 t).const_mul (18 / 5))
-    convert this using 1
-    norm_num
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hF t)
-    ((by fun_prop : Continuous fun t : ℝ ↦ 18 * t ^ 2 - 36 * t ^ 3 + 18 * t ^ 4).intervalIntegrable
-      _ _)]
-  norm_num
+  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_add,
+    intervalIntegral.integral_sub]
+  · norm_num [intervalIntegral.integral_const_mul, integral_pow]
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- (2) 囲まれた部分の面積は 3/5。 -/
 theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
@@ -243,16 +235,11 @@ theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
     (y' := fun t ↦ 3 - 6 * t) ha₀.le (fun t _ ↦ hasDerivAt_xU t) (fun t _ ↦ hasDerivAt_yU t)
     (by fun_prop) (by fun_prop)]
   simp_rw [speed_eq]
-  have hF (t : ℝ) : HasDerivAt (fun t : ℝ ↦ 2 * t ^ 3 - 3 * t ^ 2 + 3 * t)
-      (3 * (2 * t ^ 2 - 2 * t + 1)) t := by
-    have := (((hasDerivAt_pow 3 t).const_mul 2).sub ((hasDerivAt_pow 2 t).const_mul 3)).add
-      ((hasDerivAt_id t).const_mul 3)
-    convert this using 1
-    · ext s; simp
-    · norm_num
-      ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hF t)
-    ((by fun_prop : Continuous fun t : ℝ ↦ 3 * (2 * t ^ 2 - 2 * t + 1)).intervalIntegrable _ _)]
-  ring
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
+    intervalIntegral.integral_sub, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_pow, integral_id]
+  · simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 end NyushiMath.Tokyo.Y2025.Science.Problem01

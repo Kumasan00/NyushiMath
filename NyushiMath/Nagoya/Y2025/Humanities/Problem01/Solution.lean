@@ -128,23 +128,16 @@ theorem region_eq {b c p q t : ℝ} (h : Cond b c p q t) :
 /-- ∫_r^s (0 - f(x)) dx = (3t - t³)(q - p)³/12。 -/
 theorem integral_eq {b c p q t : ℝ} (h : Cond b c p q t) :
     ∫ x in r p q t..s p q t, (0 - f b c x) = (3 * t - t ^ 3) * (q - p) ^ 3 / 12 := by
-  have hF : ∀ x ∈ uIcc (r p q t) (s p q t), HasDerivAt
-      (fun x ↦ -(x ^ 3 / 3) + (p + q) * x ^ 2 / 2 - p * q * x) (0 - f b c x) x := by
-    intro x _
+  have hf : (fun x ↦ 0 - f b c x) = fun x ↦ (p + q) * x - x ^ 2 - p * q := by
+    funext x
     rw [f_eq h]
-    have := (((hasDerivAt_pow 3 x).div_const 3).neg.add
-      (((hasDerivAt_pow 2 x).const_mul (p + q)).div_const 2)).sub
-      ((hasDerivAt_id x).const_mul (p * q))
-    convert this using 1
-    · funext y
-      rfl
-    · norm_num
-      ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
-    ((by rw [show f b c = fun x ↦ (x - p) * (x - q) from funext (f_eq h)]; fun_prop :
-      Continuous fun x ↦ 0 - f b c x).intervalIntegrable _ _)]
-  unfold r s
-  ring
+    ring
+  rw [hf, intervalIntegral.integral_sub, intervalIntegral.integral_sub,
+    intervalIntegral.integral_const_mul, integral_pow, integral_id]
+  · unfold r s
+    simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- (3) 領域の面積は (3t - t³)(b² - 4c)^{3/2}/12。 -/
 theorem part3 :

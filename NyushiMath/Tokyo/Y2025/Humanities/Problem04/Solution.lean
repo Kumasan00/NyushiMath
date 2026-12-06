@@ -56,16 +56,10 @@ theorem region_subset_of_nonneg {a : ℝ} (ha : 0 ≤ a) : region a ⊆ region 0
 /-- 定積分 ∫_u^v (α + βx²) dx = α(v - u) + β(v³ - u³)/3。 -/
 theorem integral_quad (α β u v : ℝ) :
     ∫ x in u..v, (α + β * x ^ 2) = α * (v - u) + β * (v ^ 3 - u ^ 3) / 3 := by
-  have hd (x : ℝ) : HasDerivAt (fun x ↦ α * x + β * x ^ 3 / 3) (α + β * x ^ 2) x := by
-    have := ((hasDerivAt_id x).const_mul α).add (((hasDerivAt_pow 3 x).const_mul β).div_const 3)
-    convert this using 1
-    · funext y
-      simp
-    · simp
-      ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
-    ((by fun_prop : Continuous fun x : ℝ ↦ α + β * x ^ 2).intervalIntegrable _ _)]
-  ring
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_pow]
+  · simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-- (ii) a = -τ²（0 ≤ τ ≤ 1）のとき，S(a) = 3 + 2τ² - 8τ³/3。
 x = ±τ で |x² - τ²| の符号が変わるので，積分区間を [-1, -τ], [-τ, τ], [τ, 1] に分けて計算する。 -/

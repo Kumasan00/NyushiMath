@@ -30,8 +30,8 @@ def TwoCommon (P : Plane) : Prop := (C₁ ∩ C₂ P).ncard = 2
 /-- 2 点の距離が r ≥ 0 であることは，座標の差の 2 乗の和が r² であることと同値。 -/
 theorem dist_eq_iff {X Y : Plane} {r : ℝ} (hr : 0 ≤ r) :
     dist X Y = r ↔ (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 = r ^ 2 := by
-  rw [← sq_eq_sq₀ dist_nonneg hr, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity),
-    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [← sq_eq_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
+    Real.dist_eq, sq_abs, sq_abs]
 
 /-- P = (2, t) のとき，C₁ と C₂ の共有点は，円 x² + y² = 9 と直線 4x + 2ty = 12 + t² の
 共有点（2 円の方程式の差をとる）。 -/

@@ -3,7 +3,7 @@
 $0 < a < 1$ とし，関数 $f(x)$ を
 
 $$
-f(x) = \frac{a}{8}(x - 1)^2 + \frac{2}{a} - 3
+  f(x) = \frac{a}{8}(x - 1)^2 + \frac{2}{a} - 3
 $$
 
 と定める。
@@ -11,10 +11,10 @@ $$
 また，関数 $g(x)$ を次のように定める。整数 $n$ に対し，
 
 $$
-\begin{aligned}
-2n \leqq x < 2n + 1     &\text{ のとき} \qquad & g(x) &= x - 2n \\
-2n + 1 \leqq x < 2n + 2 &\text{ のとき} \qquad & g(x) &= -x + 2n + 2
-\end{aligned}
+  \begin{aligned}
+    2n \leqq x < 2n + 1     &\text{ のとき} \qquad & g(x) &= x - 2n \\
+    2n + 1 \leqq x < 2n + 2 &\text{ のとき} \qquad & g(x) &= -x + 2n + 2
+  \end{aligned}
 $$
 
 とする。

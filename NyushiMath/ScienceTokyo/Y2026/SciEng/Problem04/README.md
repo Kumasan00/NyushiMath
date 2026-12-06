@@ -19,7 +19,7 @@ $$
 (2) 実数 $a, b$ に対して，
 
 $$
-  z_1 = a + bi, \qquad z_{n+1} = R_n(z_n) \quad (n = 1, 2, 3, \ldots)
+  z_1 = a + bi, \quad z_{n+1} = R_n(z_n) \quad (n = 1, 2, 3, \ldots)
 $$
 
 で定められる複素数の列 $\{z_n\}$ の一般項を求めよ。

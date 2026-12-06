@@ -17,14 +17,14 @@
 (3)
 
 $$
-s = \begin{cases}
-  \dfrac{1}{2} & \left(0 < \theta \leqq \dfrac{\pi}{3}\right) \\[1ex]
-  \sin\dfrac{\theta}{2} & \left(\dfrac{\pi}{3} < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
-  \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
-\end{cases}
-\qquad
-t = \begin{cases}
-  \dfrac{1}{2\cos\frac{\theta}{2}} & \left(0 < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
-  \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
-\end{cases}
+  s = \begin{cases}
+    \dfrac{1}{2} & \left(0 < \theta \leqq \dfrac{\pi}{3}\right) \\[1ex]
+    \sin\dfrac{\theta}{2} & \left(\dfrac{\pi}{3} < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
+    \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
+  \end{cases}
+  \qquad
+  t = \begin{cases}
+    \dfrac{1}{2\cos\frac{\theta}{2}} & \left(0 < \theta \leqq \dfrac{\pi}{2}\right) \\[1ex]
+    \dfrac{1}{2\sin\frac{\theta}{2}} & \left(\dfrac{\pi}{2} < \theta < \pi\right)
+  \end{cases}
 $$

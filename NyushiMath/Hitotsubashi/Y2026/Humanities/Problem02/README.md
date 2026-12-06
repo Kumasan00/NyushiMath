@@ -3,7 +3,7 @@
 数列 $\{a_n\}$ を $a_1 = \sqrt{2}$，$a_2 = \sqrt{5}$，および
 
 $$
-  a_{n+2} = a_{n+1} \cdot a_n^2 \qquad (n = 1, 2, 3, \ldots)
+  a_{n+2} = a_{n+1} \cdot a_n^2 \quad (n = 1, 2, 3, \ldots)
 $$
 
 で定める。$a_n \geqq 10^{2026}$ となる最小の $n$ を求めよ。

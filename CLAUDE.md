@@ -81,8 +81,10 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
-  - コースは問題冊子の単位。国公立は `Science`（理系）/ `Humanities`（文系）、医科大学は `Medicine`、コースが1つなら文系の大学（一橋）は `Humanities`。冊子が文理共通なら `General`（千葉・筑波）。東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
+  - コースは問題冊子の単位。国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、医科大学なら `Medicine`。冊子が文理共通なら `General`（千葉・筑波）。東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
+  - README.md の見出しは Solution.lean の雛形の見出しと同じ `# {大学名} {年}年度入試 {コース表示} 第{N}問`（例：`# 東京大学 2026年度入試 文科 第1問`、`# 一橋大学 2025年度入試 後期 文系 第5問 [I]`）。`add-year.sh` は README.md を空で作るので、見出しは自分で書く。
+  - 問題文の表記（`## 答え` も同じ）：句読点は `，`・`。` に揃える（式を並べるときも `$a$，$b$`）。問題文中の数は `$…$` に入れる（`$2$ 点`）。点の名前は `\mathrm{P}`、不等号は `\leqq`・`\geqq`、省略は `\ldots`、積分は `\, dx`。ベクトルは原文の記法に従う（`\overrightarrow{\mathrm{OA}}`・`\vec{a}`）。分数は `$…$` と `cases` の中では `\dfrac`、`$$…$$` の直下では `\frac`、分数の中・指数の中では `\frac`。別行立ては `$$` だけの行で挟み、中身を2字下げする（環境の中はさらに2字下げ）。式の並びの区切り（`a_1 = 1, \quad a_2 = 2`）と条件の前（`\quad (n = 1, 2, 3, \ldots)`）は `\quad`。小問は行頭に `(1)` と書く。
   - 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。README.md には選択の指示の文も書き、問題文の後にもう一方の README.md へのリンクを置く。主定理名はそれぞれの中で `part1`, `part2`, …。
   - 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。
   - README.md の末尾に `## 答え` 節を置き、小問ごとに答えだけを問題文と同じ記法で書く（過程は書かない）。問題文を README.md に起こすときに一緒に書く。主張を書いたら、主定理の結論と一致することを確かめる。示せ型の小問は `(1) 証明問題（[Solution.lean](Solution.lean) の \`part1\`）` と書く。図示・グラフの概形を描く小問は、読めば図やグラフが描ける程度に特徴（増減・極値・漸近の様子、図形の構成など）を文章で書く。問題文がリンクだけの README.md（共通問題）には書かず、問題文を置いた README.md に書く。

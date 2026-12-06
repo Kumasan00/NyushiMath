@@ -2,7 +2,9 @@
 
 整数 $a$，$b$，$c$ に対し次の条件を考える。
 
-$$(\ast) \quad a \geqq b \geqq 0 \text{ かつ } a^2 - b^2 = c$$
+$$
+  (\ast) \quad a \geqq b \geqq 0 \text{ かつ } a^2 - b^2 = c
+$$
 
 以下の問に答えよ。
 
@@ -17,4 +19,4 @@ $$(\ast) \quad a \geqq b \geqq 0 \text{ かつ } a^2 - b^2 = c$$
 
 (1) $c = 24$ のとき $(a, b) = (5, 1), (7, 5)$，$c = 25$ のとき $(a, b) = (5, 0), (13, 12)$，$c = 26$ のとき なし
 
-(2) $(a, b) = (p^i + p^{2n-i},\ p^{2n-i} - p^i)$　$(i = 0, 1, \dots, n)$
+(2) $(a, b) = (p^i + p^{2n-i},\ p^{2n-i} - p^i)$　$(i = 0, 1, \ldots, n)$

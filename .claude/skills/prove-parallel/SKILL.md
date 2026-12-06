@@ -37,6 +37,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 - 別解には sorry を残さない。書き切れなかった別解は消す。
 - 担当ファイル以外は編集しない（NyushiMath.lean・Common も含む）。git commit もしない。
 - 確認は `lake env lean <担当ファイル>` で行う。`lake build` は使わない（並列実行で衝突するため）。
+- Lean が便宜上決めている値（`x / 0 = 0`、負の数の `√` = 0、`ℕ` の引き算の切り捨てなど）に頼らない（CLAUDE.md「証明の書き方」）。分母 ≠ 0 などは問題文の仮定から導いて使う。field_simp・simp が黙って閉じた場合も確かめる。
 - 証明できなかった箇所は sorry のまま残してよい。
 
 最後に報告：埋めた定理、足した別解（小問・手法・どの場合に当たるか）、残った sorry とどこで詰まったか、`lake env lean` の最終結果。
@@ -62,7 +63,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
    ```
 
    エラーがなく（主張が主定理と一致）、axioms に `sorryAx` がなければ OK。
-4. 規約を目視で確認する：補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。別解は、手法名の namespace と docstring の括弧書き、CLAUDE.md の3つの場合のどれに当たるか（「指定なし」のとき書いてよい場合か）。
+4. 規約を目視で確認する：Lean の便宜上の値に頼っていないこと（`grep -nE 'div_zero|inv_zero|sqrt_eq_zero|log_zero|tsub_eq_zero|deriv_zero_of_not|integral_undef' <file>`。分母 ≠ 0 などに当たる仮定に `_` が前置されていたら、その仮定を使わずに閉じた理由を確かめる）、補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。別解は、手法名の namespace と docstring の括弧書き、CLAUDE.md の3つの場合のどれに当たるか（「指定なし」のとき書いてよい場合か）。
 
 ## 3. 仕上げ
 

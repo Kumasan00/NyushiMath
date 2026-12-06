@@ -430,31 +430,32 @@ theorem volume_sweptB_eq_lintegral (R α : ℝ) :
   rw [h₁, ← h₂, Measure.volume_eq_prod, Measure.prod_apply hm]
   rfl
 
-/-- 平面 z = t による断面の面積：断面は (1) で半径を √(R² - t²) とした円板が通過する領域なので，
-面積は π(R² - t²) + 2α√(R² - t²)（|t| > R のとき断面は空で，右辺も 0）。 -/
-theorem volume_slice {R α : ℝ} (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π)
-    (t : ℝ) :
+/-- 平面 z = t（|t| ≤ R）による断面の面積：断面は (1) で半径を √(R² - t²) とした円板が通過する
+領域なので，面積は π(R² - t²) + 2α√(R² - t²)。 -/
+theorem volume_slice_of_sq_le {R α t : ℝ} (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α)
+    (hα₁ : α < π) (ht : t ^ 2 ≤ R ^ 2) :
     volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} =
       ENNReal.ofReal (π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α) := by
-  by_cases ht : t ^ 2 ≤ R ^ 2
-  · have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = sweptC √(R ^ 2 - t ^ 2) α := by
-      ext w
-      rw [mem_ofPred_eq, mem_sweptB, mem_sweptC, Real.sq_sqrt (by linarith)]
-      constructor
-      · rintro ⟨θ, hθ, h⟩
-        exact ⟨θ, hθ, by simp only at h; linarith⟩
-      · rintro ⟨θ, hθ, h⟩
-        exact ⟨θ, hθ, by simp only; linarith⟩
-    rw [e, volume_sweptC (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 (by nlinarith)) hα₀ hα₁,
-      Real.sq_sqrt (by linarith)]
-  · rw [not_le] at ht
-    have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = ∅ := by
-      ext w
-      simp only [mem_ofPred_eq, mem_sweptB, mem_empty_iff_false, iff_false, not_exists, not_and]
-      intro θ _ h
-      nlinarith [sq_nonneg (w.1 - cos θ), sq_nonneg (w.2 - sin θ)]
-    rw [e, measure_empty, Real.sqrt_eq_zero'.2 (by linarith), eq_comm, ENNReal.ofReal_eq_zero]
-    nlinarith [pi_pos]
+  have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = sweptC √(R ^ 2 - t ^ 2) α := by
+    ext w
+    rw [mem_ofPred_eq, mem_sweptB, mem_sweptC, Real.sq_sqrt (by linarith)]
+    constructor
+    · rintro ⟨θ, hθ, h⟩
+      exact ⟨θ, hθ, by simp only at h; linarith⟩
+    · rintro ⟨θ, hθ, h⟩
+      exact ⟨θ, hθ, by simp only; linarith⟩
+  rw [e, volume_sweptC (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 (by nlinarith)) hα₀ hα₁,
+    Real.sq_sqrt (by linarith)]
+
+/-- |t| > R のとき，平面 z = t による断面は空なので，面積は 0。 -/
+theorem volume_slice_of_lt_sq {R α t : ℝ} (ht : R ^ 2 < t ^ 2) :
+    volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = 0 := by
+  have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = ∅ := by
+    ext w
+    simp only [mem_ofPred_eq, mem_sweptB, mem_empty_iff_false, iff_false, not_exists, not_and]
+    intro θ _ h
+    nlinarith [sq_nonneg (w.1 - cos θ), sq_nonneg (w.2 - sin θ)]
+  rw [e, measure_empty]
 
 /-- 断面積の積分：∫_{-R}^{R} (π(R² - t²) + 2α√(R² - t²)) dt = (4/3)πR³ + πR²α。 -/
 theorem integral_slice {R α : ℝ} (hR : 0 ≤ R) :
@@ -478,19 +479,19 @@ theorem integral_slice {R α : ℝ} (hR : 0 ≤ R) :
 /-- (2) B が通過する領域の体積は (4/3)πR³ + πR²α。 -/
 theorem part2 (R α : ℝ) (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
     volume (sweptB R α) = ENNReal.ofReal (4 / 3 * π * R ^ 3 + π * R ^ 2 * α) := by
-  rw [volume_sweptB_eq_lintegral, lintegral_congr (volume_slice hR₀ hR₁ hα₀ hα₁)]
-  -- |t| > R では断面積は 0
+  rw [volume_sweptB_eq_lintegral]
+  -- |t| > R では断面積は 0 なので，積分は -R ≤ t ≤ R の範囲でよい
   have hsupp : Function.support
-      (fun t : ℝ ↦ ENNReal.ofReal (π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α)) ⊆
-      Icc (-R) R := by
+      (fun t : ℝ ↦ volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α}) ⊆ Icc (-R) R := by
     intro t ht
-    rw [Function.mem_support, ne_eq, ENNReal.ofReal_eq_zero, not_le] at ht
     by_contra h
     have h' : R ^ 2 < t ^ 2 := by
       rw [mem_Icc, not_and_or, not_le, not_le] at h
       rcases h with h | h <;> nlinarith
-    rw [Real.sqrt_eq_zero'.2 (by linarith)] at ht
-    nlinarith [pi_pos]
+    exact ht (volume_slice_of_lt_sq h')
+  rw [← setLIntegral_eq_of_support_subset hsupp,
+    setLIntegral_congr_fun measurableSet_Icc fun t ht ↦
+      volume_slice_of_sq_le hR₀ hR₁ hα₀ hα₁ (by nlinarith [ht.1, ht.2])]
   have hnn : 0 ≤ᵐ[volume.restrict (Icc (-R) R)]
       fun t : ℝ ↦ π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α :=
     ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ by
@@ -500,7 +501,7 @@ theorem part2 (R α : ℝ) (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α)
       (Icc (-R) R) :=
     (by fun_prop : Continuous fun t : ℝ ↦
       π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α).integrableOn_Icc
-  rw [← setLIntegral_eq_of_support_subset hsupp, ← ofReal_integral_eq_lintegral_ofReal hint hnn,
+  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn,
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
     integral_slice hR₀.le]
 

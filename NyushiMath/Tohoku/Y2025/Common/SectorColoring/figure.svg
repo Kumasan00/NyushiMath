@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="円盤を n 個の扇形 P1，P2，…，Pn に分けた図">
+  <g fill="none" stroke="#000" stroke-width="1.5">
+  <circle cx="130" cy="130" r="110"/>
+  <line x1="130" y1="130" x2="240.0" y2="130.0"/>
+  <line x1="130" y1="130" x2="185.0" y2="34.7"/>
+  <line x1="130" y1="130" x2="75.0" y2="34.7"/>
+  <line x1="130" y1="130" x2="20.0" y2="130.0"/>
+  <line x1="130" y1="130" x2="185.0" y2="225.3"/>
+  </g>
+  <g font-family="serif" font-size="18" fill="#000">
+  <text x="130.0" y="68.0" text-anchor="middle" dominant-baseline="central" font-style="italic">P<tspan font-size="13" dy="5">1</tspan></text>
+  <text x="76.3" y="99.0" text-anchor="middle" dominant-baseline="central" font-style="italic">P<tspan font-size="13" dy="5">2</tspan></text>
+  <text x="183.7" y="161.0" text-anchor="middle" dominant-baseline="central" font-style="italic">P<tspan font-size="13" dy="5">n-1</tspan></text>
+  <text x="183.7" y="99.0" text-anchor="middle" dominant-baseline="central" font-style="italic">P<tspan font-size="13" dy="5">n</tspan></text>
+  </g>
+  <g fill="#000">
+  <circle cx="91.2" cy="175.9" r="2"/>
+  <circle cx="99.0" cy="183.7" r="2"/>
+  <circle cx="106.8" cy="191.5" r="2"/>
+  </g>
+</svg>

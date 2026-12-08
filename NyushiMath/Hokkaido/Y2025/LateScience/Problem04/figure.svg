@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" width="480" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">平面 α で切った直円柱 S</title>
+  <desc id="desc">下の底面 T の中心 O から弦 AB に垂線 OC を下ろす。切断平面は AB と，上の底面 U の周上の点 D を通る。</desc>
+  <rect width="480" height="330" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.8">
+    <ellipse cx="235" cy="97" rx="162" ry="52"/>
+    <path d="M73 97v140 M397 97v140 M73 237a162 52 0 0 0 324 0"/>
+    <path d="M73 237a162 52 0 0 1 324 0" stroke-dasharray="4 4"/>
+    <path d="M64 244.5 279 290.5 433 77 218 31Z" fill="#3781aa" fill-opacity=".10" stroke="#35637a"/>
+    <path d="m76.1 247 190.2 41 M171.2 267.5 235 237 M171.2 267.5 325 54" stroke-width="2.2"/>
+  </g>
+  <g fill="#222">
+    <circle cx="76.1" cy="247" r="2.8"/><circle cx="266.3" cy="288" r="2.8"/>
+    <circle cx="171.2" cy="267.5" r="2.8"/><circle cx="235" cy="237" r="2.8"/>
+    <circle cx="325" cy="54" r="2.8"/>
+  </g>
+  <g font-family="serif" font-size="18" fill="#191919">
+    <text x="60" y="269">B</text><text x="263" y="310">A</text>
+    <text x="158" y="302">C</text><text x="239" y="236">O</text><text x="330" y="49">D</text>
+    <text x="132" y="95">U</text><text x="325" y="263">T</text><text x="84" y="175">S</text>
+    <text x="407" y="91" fill="#35637a">α</text>
+  </g>
+</svg>

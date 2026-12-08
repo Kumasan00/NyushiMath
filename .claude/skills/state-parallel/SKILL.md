@@ -11,7 +11,7 @@ description: 雛形のままの複数の大問について、主張（def と主
 
 1. 対象を決める。ユーザー指定がなければ「大学×年度×コース」単位で聞く。1回のレビューで照合しきれる量（5〜6問）に抑える。
 2. 担当単位を作る。基本は大問1つ。README.md が `../../Common/…` にリンクしている大問は、Common 本体とそれを再掲する全コースの `Problem{NN}` をまとめて1単位にする（他コースが今回の対象外でも含める）。
-3. `git status --short <files>` で、対象ファイルに未 commit の変更がないことを確認する。
+3. `git status --short <files>` で、対象ファイルに未 commit の変更がないことを確認する。main を最新にして、そこからブランチ `state/{大学}-{年}-{内容}` を切る（CLAUDE.md「Issue と PR」）。大学×年度の Issue の番号を控える（なければユーザーに確かめて立てる）。
 4. README.md を自分でも読む。求めよ・図示せよ型の答えは README.md の `## 答え` 節を正とする（エージェントの答えと突き合わせる）。
 
 ## 1. サブエージェントを起動
@@ -30,7 +30,7 @@ description: 雛形のままの複数の大問について、主張（def と主
 
 制約：
 - 担当ファイル以外は編集しない（NyushiMath.lean・Lib・ほかの Common も含む）。git commit もしない。別のエージェントが並列でほかの大問を編集しているので、担当外の変更には触らない。
-- Lib に置くべき定理に気づいても追加せず、報告に書く。
+- Lib に置くべき定理に気づいても追加せず、報告に書く（Lib 候補の Issue にするかはユーザーが決める）。
 - 主張に書く答えは README.md の `## 答え` 節に合わせる。自分の計算と食い違うときは報告に書く（README.md は直さない）。
 - 確認は `lake env lean <ファイル>` で行う。`lake build` は使わない。
 [Common 単位のみ] - ただし Common を import するファイルを確認する前に `lake build <Common のモジュール名>` だけは実行してよい。
@@ -57,6 +57,6 @@ description: 雛形のままの複数の大問について、主張（def と主
 
 ## 3. ユーザーのレビュー
 
-自分では commit しない。大問ごとに「主張のコード・照合表・答えの検算・判断・2 で自分が指摘した点」を示し、ユーザーの承認を待つ。承認された大問から、主張だけの commit をする（例：`State Kyoto 2026 science problems 1-3`）。
+自分では commit しない。大問ごとに「主張のコード・照合表・答えの検算・判断・2 で自分が指摘した点」を示し、ユーザーの承認を待つ。エージェントが報告した Lib に置くべき定理は、Lib 候補の Issue にするかユーザーに確かめる。
 
-全単位が確定したら `lake build` で全体を確認する。証明は `prove-parallel` で埋める。
+全単位が確定したら `lake build` で全体を確認する。ユーザーに頼まれてから、主張だけの commit をして push し、PR を作る（タイトルは `State Kyoto 2026 science problems 1-3` の形、ラベル `statement` と大学、本文は `.github/pull_request_template.md` に従い大学×年度の Issue を `Refs #N`）。merge はユーザーが行う。証明は、この PR が merge されてから `prove-parallel` で埋める。

@@ -5,14 +5,14 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 
 # 複数大問の並列証明
 
-対象：主張（`def` と主定理）が commit 済みで、証明が `sorry` の `Solution.lean` 群、または別解（CLAUDE.md「証明の書き方」）を足したい `Solution.lean` 群。主張は書かない・変えない。
+対象：主張（`def` と主定理）の PR が main に merge 済みで、証明が `sorry` の `Solution.lean` 群、または別解（CLAUDE.md「証明の書き方」）を足したい `Solution.lean` 群。主張は書かない・変えない。
 
 ## 0. 準備
 
 1. 対象ファイルを確定する（ユーザー指定。なければ `grep -rl sorry NyushiMath --include=Solution.lean` から聞く）。
-2. 対象ファイルに未 commit の変更がないことを `git status --short <files>` で確認する。あればユーザーに確認する。
-3. 基準 commit を記録する：`git rev-parse HEAD`。
-4. 別解の指定を整理する：ユーザーが小問と手法を指定したら（例：「(2) を複素数で」）、大問ごとにプロンプトの「別解」欄に書く。指定がなければ「指定なし」と書く（エージェントは、`sorry` の回避と、主証明が本番の方法では詰まったが高校範囲外の手法なら示せるときだけ別解を書く）。
+2. 対象ファイルに未 commit の変更がないことを `git status --short <files>` で確認する。あればユーザーに確認する。main を最新にして、そこからブランチ `prove/{大学}-{年}`（別解だけなら `alt/{大学}-{年}-{内容}`）を切る（CLAUDE.md「Issue と PR」）。大学×年度の Issue の番号を控える。
+3. 基準 commit を記録する：`git rev-parse HEAD`（ブランチを切った main の HEAD）。
+4. 別解の指定を整理する：ユーザーが小問と手法を指定したら（例：「(2) を複素数で」）、大問ごとにプロンプトの「別解」欄に書く。対象の大問に開いた別解候補の Issue があれば（`gh issue list --label alt --state open`）、どれを今回やるかユーザーに確かめ、その種類・手法名・方針を「別解」欄に書く。指定がなければ「指定なし」と書く（エージェントは、`sorry` の回避と、主証明が本番の方法では詰まったが高校範囲外の手法なら示せるときだけ別解を書く）。
 5. 対象が Common を import しているなら、その Common を先に `lake build <module>` しておく（サブエージェントは `lake build` を使わないため）。
 
 ## 1. サブエージェントを起動
@@ -67,4 +67,4 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 
 ## 3. 仕上げ
 
-全エージェントの完了後に `lake build` を実行し、全体が通ることを警告まで含めて確認する。自分では commit しない。ユーザーへの報告：大問ごとの完了 / 足した別解（小問・手法） / 残った `sorry` / 詰まった箇所。ユーザーのレビュー（手直し・Lib への切り出しを含む）が済んで commit を頼まれてから、検証を通った大問をまとめて1つの commit にする（例：`Prove Kyoto 2026 science problems 1-5`）。
+全エージェントの完了後に `lake build` を実行し、全体が通ることを警告まで含めて確認する。自分では commit しない。ユーザーへの報告：大問ごとの完了 / 足した別解（小問・手法） / 残った `sorry` / 詰まった箇所。Lib に切り出せそうな補題・書けなかった別解に気づいたら、Lib 候補・別解候補の Issue にするかユーザーに確かめる。受験で証明なしに使う事実として `sorry` のまま置いた定理は、PR を作る前に `fact` の Issue を立てる（CLAUDE.md「Issue と PR」）。ユーザーのレビュー（手直し・Lib への切り出しを含む）が済んで頼まれてから、検証を通った大問をまとめて1つの commit にして push し、PR を作る（タイトルは `Prove Kyoto 2026 science problems 1-5` の形、ラベル `proof`（別解は `alt`）と大学、本文は `.github/pull_request_template.md` に従う）。大学×年度の Issue は `Refs #N`、この PR でその Issue の作業が終わるなら `Closes #N`。片付けた別解候補の Issue も `Closes #N`。merge はユーザーが行う。

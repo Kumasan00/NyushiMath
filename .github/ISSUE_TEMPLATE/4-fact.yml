@@ -1,0 +1,47 @@
+name: 証明なしに使う事実
+description: 受験で証明なしに使われる事実として sorry のまま置いた定理（CLAUDE.md「証明の書き方」）を埋める
+title: "事実: {内容}"
+labels: ["fact"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `sorry` の定理1つにつき1件。証明が終わっていないだけの `sorry` は，この Issue ではなく大学×年度の Issue の進捗で追う。
+        Solution.lean にある定理なら大学のラベルも付ける。
+  - type: input
+    id: theorem
+    attributes:
+      label: 定理
+      description: ファイルと定理名
+      placeholder: NyushiMath/Lib/Polyhedron.lean の regularIcosahedron_similar
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 内容
+      description: 数学の言葉で
+    validations:
+      required: true
+  - type: textarea
+    id: uses
+    attributes:
+      label: 使っている主定理
+      placeholder: NyushiMath/ScienceTokyo/Y2025/MedDent/Problem01 の part1〜part5
+    validations:
+      required: true
+  - type: checkboxes
+    id: approach
+    attributes:
+      label: 埋め方の候補
+      description: 当てはまるもの（CLAUDE.md「証明の書き方」「Tau Ceti」）
+      options:
+        - label: 本番で実行できる方法
+        - label: 総当たり
+        - label: Tau Ceti の結果への橋渡し
+        - label: 自前の証明（受験の範囲を超える）
+  - type: textarea
+    id: notes
+    attributes:
+      label: メモ
+      description: Tau Ceti の該当モジュール，Mathlib に入りそうな PR など

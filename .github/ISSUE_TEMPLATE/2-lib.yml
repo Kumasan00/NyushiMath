@@ -1,0 +1,47 @@
+name: Lib 候補
+description: NyushiMath/Lib/ に置く公式（受験で証明なしに使われるが Mathlib にその形ではない定理）の候補
+title: "Lib: {公式名}"
+labels: ["lib"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CLAUDE.md「Lib」節の条件を満たすか確かめる：置くのは定理だけ（`def` は置かない），
+        2問以上で使うか受験で公式として定着している，Mathlib の定理に引数を渡すだけで得られる形ではない。
+  - type: input
+    id: name
+    attributes:
+      label: 公式名
+      placeholder: 1/6公式
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: 主張
+      description: 数学の言葉か，Mathlib の言葉で書いた Lean の主張。受験での記法（`∫ x in a..b`，点集合の `volume` など）で
+    validations:
+      required: true
+  - type: textarea
+    id: family
+    attributes:
+      label: 一般形と特殊形
+      description: 入試に現れる型・次元・パラメータを覆う一般形と，受験で定着している特殊形
+      placeholder: |
+        一般形：ベータ積分 ∫_a^b (x - a)^m (b - x)^n dx
+        特殊形：1/6公式（m = n = 1）
+  - type: textarea
+    id: uses
+    attributes:
+      label: 使う問題
+      description: 使う（使える）問題のパスと小問。1問だけなら，公式として定着していることの説明
+      placeholder: |
+        - NyushiMath/Tokyo/Y2026/Science/Problem01 (2)
+        - NyushiMath/Kyoto/Y2025/Humanities/Problem03 (1)
+    validations:
+      required: true
+  - type: textarea
+    id: mathlib
+    attributes:
+      label: Mathlib・Tau Ceti との関係
+      description: 近い定理があればその名前と，この形にするのに要る実質的な証明（座標への書き換え・副条件の処理など）

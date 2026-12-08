@@ -1,0 +1,39 @@
+name: 別解候補
+description: 主定理の証明とは別に Alt.{手法名} に置く別解の候補
+title: "別解: {大学} {年} {コース} 第{N}問 ({小問}) {手法}"
+labels: ["alt"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 問題
+      description: 問題のパスと小問
+      placeholder: NyushiMath/Tokyo/Y2026/Science/Problem03 (2)
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      description: CLAUDE.md「別解」節の3つの場合
+      options:
+        - 高校範囲の別の解法
+        - 高校範囲外の手法
+        - sorry の回避
+    validations:
+      required: true
+  - type: input
+    id: namespace
+    attributes:
+      label: 手法名
+      description: namespace `Alt.{手法名}`（UpperCamelCase の英語）
+      placeholder: Complex
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: 方針
+      description: 解法の筋。使う Mathlib の定理が分かっていれば書く
+    validations:
+      required: true

@@ -1,0 +1,47 @@
+name: 大学×年度の形式化
+description: 1つの大学・年度の全コースの問題文・主張・証明を追跡する
+title: "{大学名} {年}年度"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        大学のラベル（`Tohoku` など，`scripts/add-year.sh` の `univ_label` の ID）を付ける。
+        主張の PR・証明の PR は本文に `Refs #番号` を書き，最後の PR だけ `Closes #番号` にする。
+  - type: input
+    id: univ
+    attributes:
+      label: 大学
+      description: ID と名前（`scripts/add-year.sh` の `univ_label`）
+      placeholder: Tohoku（東北大学）
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: 年度
+      placeholder: "2026"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 対象
+      description: CLAUDE.md「対象」の日程・学部。分かっていればコースと問題数（`scripts/add-year.sh` の引数の形）
+      placeholder: "Science:6 Humanities:4 LateScience:4"
+  - type: textarea
+    id: progress
+    attributes:
+      label: 進捗
+      description: コースごとに，終わった段階にチェックを付ける
+      value: |
+        - [ ] コースと問題数を確認し，雛形を作る（`scripts/add-year.sh`）
+        - [ ] 問題文と `## 答え`（README.md）
+        - [ ] 主張（`statement` の PR）
+        - [ ] 証明（`proof` の PR）
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: メモ
+      description: 出題ミス・訂正の発表，共通問題，残す予定の `sorry` など

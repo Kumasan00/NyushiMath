@@ -14,8 +14,6 @@ $$
 
 (1) の漸化式の変形が理系 第1問 (2) と共通。初項は文系では $4$，理系では $-8$ である。[理系 第1問](../../Science/Problem01/README.md)・[共通の Lean ファイル](../../Common/ReciprocalSequence/Solution.lean)
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $b_{n+1} = \dfrac{1 - b_n}{2}$

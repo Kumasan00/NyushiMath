@@ -8,8 +8,6 @@ $m$ を実数，$\alpha$，$\beta$ を $0 < \alpha < \dfrac{\pi}{2}$，$0 < \bet
 
 (3) $\tan\alpha \ne 3\tan\beta$ のとき，$S = 2\sin\alpha\cos\beta$ がとりうる値の範囲を求めよ。
 
-出典は[北海道大学 2025年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R7examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) 不等式は証明問題（[Solution.lean](Solution.lean) の `part1`）。等号成立時は $\alpha = \dfrac{\pi}{3}$，$\beta = \dfrac{\pi}{6}$。

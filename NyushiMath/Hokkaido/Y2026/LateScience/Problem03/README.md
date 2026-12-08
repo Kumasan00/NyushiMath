@@ -6,8 +6,6 @@ $a$ は実数とし，座標平面上の直線 $(1 + 7a)x + (7 - a)y + 5a - 5 = 
 
 (2) $a$ が $a > 0$ の範囲で変化するとき，直線 $\ell$ が通過する領域 $D$ を図示せよ。
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $\mathrm{A}\left(-\dfrac{3}{5}, \dfrac{4}{5}\right)$

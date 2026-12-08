@@ -8,8 +8,6 @@ $1$ 個のさいころを投げる試行を繰り返す。最初の持ち点は 
 
 (1) は理系 第5問 (1) で試行回数を $n = 3$ とした場合。(2) は文系のみの設問。[理系 第5問](../../Science/Problem05/README.md)・[共通の Lean ファイル](../../Common/DiceScore/Solution.lean)
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $\dfrac{20}{27}$

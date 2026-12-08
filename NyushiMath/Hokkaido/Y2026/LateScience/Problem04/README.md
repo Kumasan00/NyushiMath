@@ -6,8 +6,6 @@ $r$ は $r > 0$ を満たす実数とし，座標平面上の放物線 $y = x^2 
 
 (2) $C_1$ と $C_2$ の両方に接する直線が $4$ 本存在する $r$ の値の範囲を求めよ。
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) 接線は $y = (2a - 3)x - a^2$，原点からの距離は $\dfrac{a^2}{\sqrt{(2a - 3)^2 + 1}}$。

@@ -6,8 +6,6 @@ $x > 0$ とする。関数 $f(x)$ を $f(x) = 2x + \dfrac{8}{x^2}$ とし，関�
 
 (2) 定積分 $\displaystyle\int_1^4 |f(x) - g(x)| \, dx$ を求めよ。
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $0 < x \leqq 2$

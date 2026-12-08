@@ -12,8 +12,6 @@ $$
 
 の上を動くとき，(1) の四角形の面積 $S$ の最大値と最小値を求めよ。
 
-出典は[北海道大学 2025年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R7examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $S = \sqrt{p^2 + q^2 - 1}$

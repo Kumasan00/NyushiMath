@@ -20,8 +20,6 @@ $$
 
 (3) (2) の条件が成り立つとき，積 $a_1 a_2$，$a_1 a_2 a_3$，$a_1 a_2 a_3 a_4$ の整数部分がそれぞれ $2$ 桁，$3$ 桁，$4$ 桁になるような $\alpha$ の範囲を求めよ。
 
-出典は[北海道大学 2025年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R7examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) $b_n = \dfrac{1 + n\log_\alpha r}{1 + (n - 1)\log_\alpha r}$

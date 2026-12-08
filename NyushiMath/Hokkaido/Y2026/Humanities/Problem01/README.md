@@ -8,8 +8,6 @@
 
 (3) 定積分 $\displaystyle\int_0^a |f(x)| \, dx$ を求めよ。
 
-出典は[北海道大学 2026年度一般選抜の試験問題](https://www.hokudai.ac.jp/admission/faculty/general/R8examanswer.html)。問題文の表記を整え，答えは NyushiMath が作成した。
-
 ## 答え
 
 (1) 極大値は $0$，極小値は $-\dfrac{32}{27}$。

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <title>4 マスを時計回りに進むゲーム</title>
+  <g fill="none" stroke="#333" stroke-width="1.5">
+    <rect x="17" y="17" width="30" height="30"/>
+    <rect x="97" y="17" width="30" height="30"/>
+    <rect x="97" y="97" width="30" height="30"/>
+    <rect x="17" y="97" width="30" height="30"/>
+    <path d="M47 32H96m-7-5 7 5-7 5M112 47v49m5-7-5 7-5-7M97 112H48m7 5-7-5 7-5M32 97V48m-5 7 5-7 5 7"/>
+  </g>
+  <g fill="#333" text-anchor="middle" font-family="serif" font-size="19">
+    <text x="32" y="39">A</text>
+    <text x="112" y="39">B</text>
+    <text x="112" y="119">C</text>
+    <text x="32" y="119">D</text>
+  </g>
+</svg>

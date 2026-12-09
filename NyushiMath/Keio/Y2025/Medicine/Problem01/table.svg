@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 541 62" width="541" height="62" role="img" aria-labelledby="title description">
+  <title id="title">標準正規分布の u と p(u) の対応表</title>
+  <desc id="description">上段は u，下段は 0 から u までの確率 p(u)。</desc>
+  <g transform="translate(1 1)">
+    <rect width="539" height="60" fill="#fff" />
+    <rect width="539" height="30" fill="#f0f2f4" />
+    <rect y="30" width="77" height="30" fill="#f0f2f4" />
+    <rect width="539" height="60" fill="none" stroke="#30343b" />
+    <g fill="none" stroke="#646b73">
+      <path d="M77 0v60 M154 0v60 M231 0v60 M308 0v60 M385 0v60 M462 0v60 M0 30h539" />
+    </g>
+    <g font-family="sans-serif" font-size="15" text-anchor="middle" fill="#202124">
+      <text x="38.5" y="20.0" font-weight="600">u</text>
+      <text x="115.5" y="20.0" font-weight="600">0.67</text>
+      <text x="192.5" y="20.0" font-weight="600">1.00</text>
+      <text x="269.5" y="20.0" font-weight="600">1.64</text>
+      <text x="346.5" y="20.0" font-weight="600">1.80</text>
+      <text x="423.5" y="20.0" font-weight="600">2.00</text>
+      <text x="500.5" y="20.0" font-weight="600">2.50</text>
+      <text x="38.5" y="50.0" font-weight="600">p(u)</text>
+      <text x="115.5" y="50.0">0.2486</text>
+      <text x="192.5" y="50.0">0.3413</text>
+      <text x="269.5" y="50.0">0.4495</text>
+      <text x="346.5" y="50.0">0.4641</text>
+      <text x="423.5" y="50.0">0.4772</text>
+      <text x="500.5" y="50.0">0.4938</text>
+    </g>
+  </g>
+</svg>

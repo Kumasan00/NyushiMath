@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         大学のラベル（`Tohoku` など，`scripts/add-year.sh` の `univ_label` の ID）を付ける。
-        主張の PR・証明の PR は本文に `Refs #番号` を書き，最後の PR だけ `Closes #番号` にする。
+        転記・主張・証明の各 PR は本文に `Refs #番号` を書き，最後の PR だけ `Closes #番号` にする。
   - type: input
     id: univ
     attributes:
@@ -35,7 +35,7 @@ body:
       description: コースごとに，終わった段階にチェックを付ける
       value: |
         - [ ] コースと問題数を確認し，雛形を作る（`scripts/add-year.sh`）
-        - [ ] 問題文と `## 答え`（README.md）
+        - [ ] 問題文と `## 答え`（README.md，`transcription` の PR）
         - [ ] 主張（`statement` の PR）
         - [ ] 証明（`proof` の PR）
     validations:

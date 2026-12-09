@@ -27,10 +27,10 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 受験で証明なしに使う事実として `sorry` のまま置いた定理（「証明の書き方」）は、定理1つにつき「証明なしに使う事実」で立てる（ラベル `fact`、Lib にあるか Solution.lean にあるかによらない。Solution.lean なら大学のラベルも）。証明が終わっていないだけの `sorry` は立てず、大学×年度の Issue の進捗で追う。
   - 規約・スクリプトなどの変更は、議論が要るときだけ立てる（ラベル `convention`）。
 - PR（テンプレートは `.github/pull_request_template.md`）：
-  - 形式化は段階ごとに1つ：主張（ラベル `statement`）、証明（`proof`）。別解は `alt`、Lib は `lib`、証明なしに使う事実の `sorry` を埋めるものは `fact`、規約などは `convention`。形式化の PR には大学のラベルも付ける。
+  - 形式化は段階ごとに1つ：問題文と `## 答え` の README.md への転記（ラベル `transcription`）、主張（`statement`）、証明（`proof`）。別解は `alt`、Lib は `lib`、証明なしに使う事実の `sorry` を埋めるものは `fact`、規約などは `convention`。形式化の PR には大学のラベルも付ける。
   - タイトルは squash merge の commit メッセージになるので、英語でこれまでの commit と同じ形にする（`State Tohoku 2026 science problems 3-6`、`Prove Tohoku 2025 problems`）。
   - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする。Lib・別解・事実の Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
-  - ブランチは main から切り、名前は `{種類}/{内容}`（`state/tohoku-2026-science-3-6`、`prove/tohoku-2025`、`alt/tokyo-2026-science-3-complex`、`lib/beta-integral`、`convention/…`）。
+  - ブランチは main から切り、名前は `{種類}/{内容}`（`transcribe/tohoku-2026-science`、`state/tohoku-2026-science-3-6`、`prove/tohoku-2025`、`alt/tokyo-2026-science-3-complex`、`lib/beta-integral`、`convention/…`）。
   - 証明・別解のブランチは、主張の PR が main に merge されてから切る（squash で commit が変わるので、merge 前のブランチに積まない）。
 
 ## 主張の書き方

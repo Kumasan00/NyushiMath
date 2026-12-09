@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 295 278" width="295">
+  <rect width="295" height="278" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M168 27 28 220 210 252 254 180Z M168 27 210 252"/>
+    <path d="M28 220 254 180" stroke-dasharray="5 4"/>
+    <path d="M215.3 111.2 109.9 234.4"/>
+    <path d="m210.7 103 -7 4 4.6 8.2m-93.3 113.3 8.4 1.5-5.1 5.9" stroke-width="1"/>
+  </g>
+  <g fill="#222" font-family="serif" font-size="17">
+    <text x="162" y="20">A</text><text x="10" y="225">B</text>
+    <text x="205" y="272">C</text><text x="262" y="185">D</text>
+    <text x="223" y="112">E</text><text x="95" y="254">F</text>
+  </g>
+</svg>

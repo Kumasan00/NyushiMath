@@ -155,4 +155,78 @@ theorem main (n : ℕ) (hn : 2 ≤ n) : p n = 1 / 2 - 1 / 2 ^ (n / 2 + 1) := by
     rw [← pow_add, ← hk], pow_succ]
   field_simp
 
+namespace Alt.LastFlip
+
+/-- n + 2 回目が裏（X_{n+2} = 0）なら，末尾の2項 X_{n+1} X_{n+2}，X_{n+2} X_{n+3} はともに消え，
+Y_{n+3} = Y_{n+1} となる。 -/
+theorem Y_snoc_false_snoc {n : ℕ} (s : Fin (n + 1) → Bool) (b : Bool) :
+    Y (Fin.snoc (Fin.snoc s false : Fin (n + 2) → Bool) b : Fin (n + 3) → Bool) = Y s := by
+  rw [Y_snoc (Fin.snoc s false) b, Y_snoc s false, Fin.snoc_last]
+  simp
+
+/-- n + 2 回目が表（X_{n+2} = 1）なら，最後の n + 3 回目だけを反転すると Y_{n+3} の偶奇が
+入れ替わる。 -/
+theorem odd_Y_snoc_true_snoc_iff {n : ℕ} (s : Fin (n + 1) → Bool) :
+    Odd (Y (Fin.snoc (Fin.snoc s true : Fin (n + 2) → Bool) true : Fin (n + 3) → Bool)) ↔
+      ¬Odd (Y (Fin.snoc (Fin.snoc s true : Fin (n + 2) → Bool) false : Fin (n + 3) → Bool)) := by
+  rw [Y_snoc (Fin.snoc s true) true, Y_snoc (Fin.snoc s true) false, Fin.snoc_last]
+  simp [Nat.odd_add_one]
+
+/-- 最後の2回で場合を分けて数える：n + 2 回目が表の出方では最後の1投を反転した対の一方だけが
+奇数なので 2^(n+1) 通り，裏の出方では Y_{n+3} = Y_{n+1} なので Y_{n+1} が奇数の出方の2倍。 -/
+theorem card_odd_add_two (n : ℕ) :
+    #{s : Fin (n + 3) → Bool | Odd (Y s)} =
+      2 ^ (n + 1) + 2 * #{s : Fin (n + 1) → Bool | Odd (Y s)} := by
+  have split (k : ℕ) (f : (Fin (k + 1) → Bool) → ℕ) :
+      ∑ s, f s = ∑ s : Fin k → Bool, (f (Fin.snoc s true) + f (Fin.snoc s false)) := by
+    rw [← (Fin.snocEquiv fun _ : Fin (k + 1) ↦ Bool).sum_comp, Fintype.sum_prod_type,
+      Fintype.sum_bool, ← sum_add_distrib]
+    rfl
+  simp only [card_filter]
+  rw [split, ← show ∑ _s : Fin (n + 1) → Bool, 1 = 2 ^ (n + 1) by simp, mul_sum,
+    ← sum_add_distrib, split]
+  refine sum_congr rfl fun s _ ↦ ?_
+  simp only [Y_snoc_false_snoc, odd_Y_snoc_true_snoc_iff]
+  by_cases h : Odd (Y (Fin.snoc (Fin.snoc s true : Fin (n + 2) → Bool) false : Fin (n + 3) → Bool))
+    <;> by_cases hY : Odd (Y s) <;> simp [h, hY]
+
+/-- 漸化式 p_{n+3} = 1/4 + p_{n+1}/2，すなわち p_{n+3} - 1/2 = (p_{n+1} - 1/2)/2。 -/
+theorem p_add_two (n : ℕ) : p (n + 3) = 1 / 4 + p (n + 1) / 2 := by
+  unfold p
+  rw [card_odd_add_two]
+  push_cast
+  field_simp
+  ring
+
+/-- 2回投げたとき：Y_2 が奇数となるのは表表の1通りなので p_2 = 1/4。 -/
+theorem p_two : p 2 = 1 / 4 := by
+  unfold p
+  rw [show #{s : Fin 2 → Bool | Odd (Y s)} = 1 by decide]
+  norm_num
+
+/-- 3回投げたとき：Y_3 が奇数となるのは表表裏，裏表表の2通りなので p_3 = 1/4。 -/
+theorem p_three : p 3 = 1 / 4 := by
+  unfold p
+  rw [show #{s : Fin 3 → Bool | Odd (Y s)} = 2 by decide]
+  norm_num
+
+/-- 別解（最後の硬貨の反転）：Y_n が奇数である確率は p_n = 1/2 - 1/2^(⌊n/2⌋ + 1) である
+（n が偶数なら 1/2 - 1/2^(n/2 + 1)，奇数なら 1/2 - 1/2^((n + 1)/2)）。 -/
+theorem main (n : ℕ) (hn : 2 ≤ n) : p n = 1 / 2 - 1 / 2 ^ (n / 2 + 1) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+  clear hn
+  induction m using Nat.twoStepInduction with
+  | zero =>
+    rw [p_two]
+    norm_num
+  | one =>
+    rw [p_three]
+    norm_num
+  | more m ih _ =>
+    rw [show m + 2 + 2 = m + 1 + 3 by omega, p_add_two, show m + 1 + 1 = m + 2 by omega, ih,
+      show (m + 1 + 3) / 2 + 1 = (m + 2) / 2 + 1 + 1 by omega, pow_succ]
+    ring
+
+end Alt.LastFlip
+
 end NyushiMath.Kyoto.Y2025.Science.Problem06

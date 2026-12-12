@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東北大学 2025年度入試 理系 第4問
@@ -213,18 +214,296 @@ theorem f_le_g (n : ℕ) (hn : 0 < n) {x : ℝ} (hx : 0 < x) : f n x ≤ g n (1 
     dsimp only at hh
     linarith
 
-/-- n > 0，a = 1/e のとき，囲まれた部分は 0 < x < e^(1/n) で f(max(x, 1)) < y < g(x) の部分
-（下側は 0 < x ≤ 1 で x 軸，1 ≤ x で y = f(x)）。 -/
-theorem region_eq {n : ℕ} (hn : 0 < n) :
-    region n (1 / exp 1) =
-      regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) := by
-  sorry
-
 /-- y = f(max(x, 1)) は連続。 -/
 theorem continuous_f_max (n : ℕ) : Continuous fun x ↦ f n (max x 1) := by
   unfold f
   exact continuous_const.mul ((continuous_id.max continuous_const).log fun x ↦
     (zero_lt_one.trans_le (le_max_right x 1)).ne')
+
+/-- 2つの曲線，x 軸のどれの上にもない点 p は，p.1 > 0 なら p.2 ≠ f(p.1)，p.2 ≠ g(p.1)，p.2 ≠ 0 を
+満たす点。 -/
+theorem notMem_iff {n : ℕ} {a : ℝ} {p : ℝ × ℝ} :
+    p ∉ curveF n ∪ curveG n a ∪ xAxis ↔
+      (0 < p.1 → p.2 ≠ f n p.1) ∧ p.2 ≠ g n a p.1 ∧ p.2 ≠ 0 := by
+  simp only [curveF, curveG, xAxis, Set.mem_union, Set.mem_ofPred_eq, not_or, not_and, ne_eq,
+    and_assoc]
+
+/-- 0 < x < e^(1/n) では xⁿ < e より h'(x) < 0 なので，h は 0 < x ≤ e^(1/n) で狭義に減少する。 -/
+theorem g_sub_f_strictAntiOn {n : ℕ} (hn : 0 < n) :
+    StrictAntiOn (fun x ↦ g n (1 / exp 1) x - f n x) (Set.Ioc 0 (exp (1 / n))) := by
+  refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Ioc _ _)
+    (fun x hx ↦ (hasDerivAt_g_sub_f n hx.1).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hasDerivAt_g_sub_f n (interior_subset hx : x ∈ Set.Ioc _ _).1).hasDerivWithinAt)
+    fun x hx ↦ ?_
+  rw [interior_Ioc] at hx
+  rw [g_sub_f_deriv_eq hn hx.1]
+  have hxn : x ^ n < exp 1 := by
+    rw [← exp_one_div_pow hn]
+    exact pow_lt_pow_left₀ hx.2 hx.1.le hn.ne'
+  have hpos : 0 < exp 1 * x := mul_pos (exp_pos 1) hx.1
+  exact div_neg_of_neg_of_pos
+    (mul_neg_of_pos_of_neg (by exact_mod_cast hn) (sub_neg.2 hxn)) hpos
+
+/-- x > e^(1/n) では xⁿ > e より h'(x) > 0 なので，h は x ≥ e^(1/n) で狭義に増加する。 -/
+theorem g_sub_f_strictMonoOn {n : ℕ} (hn : 0 < n) :
+    StrictMonoOn (fun x ↦ g n (1 / exp 1) x - f n x) (Set.Ici (exp (1 / n))) := by
+  have ht : 0 < exp (1 / (n : ℝ)) := exp_pos _
+  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Ici _)
+    (fun x hx ↦ (hasDerivAt_g_sub_f n (ht.trans_le hx)).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hasDerivAt_g_sub_f n
+      (ht.trans_le (interior_subset hx : x ∈ Set.Ici _))).hasDerivWithinAt)
+    fun x hx ↦ ?_
+  rw [interior_Ici] at hx
+  have hx0 : 0 < x := ht.trans hx
+  rw [g_sub_f_deriv_eq hn hx0]
+  have hxn : exp 1 < x ^ n := by
+    rw [← exp_one_div_pow hn]
+    exact pow_lt_pow_left₀ hx ht.le hn.ne'
+  have hpos : 0 < exp 1 * x := mul_pos (exp_pos 1) hx0
+  exact div_pos (mul_pos (by exact_mod_cast hn) (sub_pos.2 hxn)) hpos
+
+/-- a = 1/e のとき，x > 0，x ≠ e^(1/n) で h(x) = g(x) - f(x) > h(e^(1/n)) = 0，すなわち
+f(x) < g(x)（h は 0 < x ≤ e^(1/n) で狭義に減少，x ≥ e^(1/n) で狭義に増加）。 -/
+theorem f_lt_g {n : ℕ} (hn : 0 < n) {x : ℝ} (hx : 0 < x) (hxt : x ≠ exp (1 / n)) :
+    f n x < g n (1 / exp 1) x := by
+  have ht : 0 < exp (1 / (n : ℝ)) := exp_pos _
+  have h0 := g_sub_f_at_tangent hn
+  rcases lt_or_gt_of_ne hxt with h | h
+  · have hh := g_sub_f_strictAntiOn hn ⟨hx, h.le⟩ ⟨ht, le_rfl⟩ h
+    dsimp only at hh
+    linarith
+  · have hh := g_sub_f_strictMonoOn hn (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 h.le) h
+    dsimp only at hh
+    linarith
+
+/-- f(max(x, 1)) ≥ 0（log(max(x, 1)) ≥ log 1 = 0）。 -/
+theorem f_max_nonneg (n : ℕ) (x : ℝ) : 0 ≤ f n (max x 1) := by
+  unfold f
+  exact mul_nonneg (Nat.cast_nonneg n) (log_nonneg (le_max_right x 1))
+
+/-- 0 < x < e^(1/n) で f(max(x, 1)) < y < g(x) の部分は，2つの曲線，x 軸のどれとも交わらない
+（y > f(max(x, 1)) ≥ 0，x ≤ 1 では f(x) ≤ 0 < y）。 -/
+theorem regionBetween_subset {n : ℕ} :
+    regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) ⊆
+      (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ := by
+  rintro ⟨x, y⟩ ⟨⟨hx, -⟩, h₁, h₂⟩
+  have h₀ := f_max_nonneg n x
+  refine notMem_iff.2 ⟨fun _ ↦ ?_, h₂.ne, (h₀.trans_lt h₁).ne'⟩
+  simp only at h₁ ⊢
+  rcases le_total x 1 with h | h
+  · have : f n x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) (log_nonpos hx.le h)
+    exact (by linarith : f n x < y).ne'
+  · rw [max_eq_left h] at h₁
+    exact h₁.ne'
+
+/-- 0 ≤ x ≤ e^(1/n)，f(max(x, 1)) ≤ y ≤ g(x) の点で，2つの曲線，x 軸のどれの上にもないものは，
+0 < x < e^(1/n)，f(max(x, 1)) < y < g(x) を満たす（x = 0 なら y = 0，x = e^(1/n) なら
+y = f(x) = g(x)，y = f(max(x, 1)) なら x ≤ 1 で y = 0，x > 1 で y = f(x)）。 -/
+theorem mem_regionBetween {n : ℕ} (hn : 0 < n) (q : ℝ × ℝ) (hx : q.1 ∈ Set.Icc 0 (exp (1 / n)))
+    (hy : q.2 ∈ Set.Icc (f n (max q.1 1)) (g n (1 / exp 1) q.1))
+    (hq : q ∈ (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ) :
+    q ∈ regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) := by
+  obtain ⟨x, y⟩ := q
+  obtain ⟨hf, hg, h0⟩ := notMem_iff.1 hq
+  obtain ⟨hx₀, hxt⟩ := hx
+  obtain ⟨h₁, h₂⟩ := hy
+  simp only at hf hg h0 hx₀ hxt h₁ h₂
+  have hf1 : f n 1 = 0 := by simp [f]
+  have hx₀' : 0 < x := lt_of_le_of_ne hx₀ fun h ↦ by
+    subst h
+    rw [max_eq_right zero_le_one, hf1] at h₁
+    have : g n (1 / exp 1) 0 = 0 := by simp [g, hn.ne']
+    exact h0 (le_antisymm (this ▸ h₂) h₁)
+  refine ⟨⟨hx₀', lt_of_le_of_ne hxt fun h ↦ ?_⟩, lt_of_le_of_ne h₁ fun h ↦ ?_,
+    lt_of_le_of_ne h₂ hg⟩
+  · subst h
+    have h1t : 1 ≤ exp (1 / (n : ℝ)) := one_le_exp (by positivity)
+    rw [max_eq_left h1t] at h₁
+    have := g_sub_f_at_tangent hn
+    exact hg (le_antisymm h₂ (by linarith))
+  · simp only at h
+    rcases le_total x 1 with hx1 | hx1
+    · rw [max_eq_right hx1, hf1] at h
+      exact h0 h.symm
+    · rw [max_eq_left hx1] at h
+      exact hf hx₀' h.symm
+
+/-- x ≤ 0 の点 (x, y)（y ≠ 0，y ≠ g(x)）を含む連結成分は有界でない：λ ≥ 1 として点 (λx, λⁿy) を
+とる道は，x ≤ 0 の範囲にあり，g(λx) = λⁿg(x) より曲線 y = g(x) とも x 軸とも交わらない。 -/
+theorem not_isBounded_of_nonpos {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : x ≤ 0) (h0 : y ≠ 0)
+    (hg : y ≠ g n (1 / exp 1) x) :
+    ¬ Bornology.IsBounded
+      (connectedComponentIn (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ (x, y)) := by
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
+    (fun τ ↦ ((1 + τ) * x, (1 + τ) ^ n * y)) (by fun_prop) (by simp) (fun τ hτ ↦ ?_)
+    (fun C ↦ ⟨|C| / |y|, by positivity, Or.inr ?_⟩)
+  · have hne : (1 + τ) ^ n ≠ 0 := pow_ne_zero _ (by linarith)
+    refine notMem_iff.2 ⟨fun h ↦ ?_, fun h ↦ hg ?_, mul_ne_zero hne h0⟩
+    · simp only at h
+      nlinarith
+    · simp only [g, mul_pow] at h
+      exact mul_left_cancel₀ hne (by rw [h, g]; ring)
+  · have hy := abs_pos.2 h0
+    have hl : 1 ≤ 1 + |C| / |y| := by linarith [(by positivity : 0 ≤ |C| / |y|)]
+    simp only
+    rw [abs_mul, abs_pow, abs_of_nonneg (by linarith : 0 ≤ 1 + |C| / |y|)]
+    have h₁ := mul_le_mul_of_nonneg_right (le_self_pow₀ hl hn.ne') hy.le
+    have h₂ : (1 + |C| / |y|) * |y| = |y| + |C| := by
+      rw [add_mul, one_mul, div_mul_cancel₀ _ hy.ne']
+    linarith [le_abs_self C]
+
+/-- 0 < x，f(x) < y < 0 の点 (x, y) を含む連結成分は有界でない：y 軸まで左へ（y 座標は f より上）
+進み，そこから y 軸に沿って下へ進む道がとれる。 -/
+theorem not_isBounded_of_f_lt_neg {n : ℕ} {x y : ℝ} (hx : 0 < x) (hf : f n x < y) (hy : y < 0) :
+    ¬ Bornology.IsBounded
+      (connectedComponentIn (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ (x, y)) := by
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
+    (fun τ ↦ (max (x - τ) 0, y - max (τ - x) 0)) (by fun_prop) ?_ (fun τ hτ ↦ ?_)
+    (fun C ↦ ⟨x + |C|, by positivity, Or.inr ?_⟩)
+  · simp [hx.le]
+  · have h₂ : y - max (τ - x) 0 < 0 := by linarith [le_max_right (τ - x) 0]
+    refine notMem_iff.2 ⟨fun h ↦ ?_, ?_, h₂.ne⟩
+    · simp only at h ⊢
+      have hτx : τ < x := by
+        by_contra! hτx
+        rw [max_eq_right (by linarith)] at h
+        exact lt_irrefl _ h
+      rw [max_eq_left (by linarith : 0 ≤ x - τ)] at h ⊢
+      rw [max_eq_right (by linarith : τ - x ≤ 0), sub_zero]
+      have : f n (x - τ) ≤ f n x :=
+        mul_le_mul_of_nonneg_left (log_le_log h (by linarith)) (Nat.cast_nonneg n)
+      exact (by linarith : f n (x - τ) < y).ne'
+    · simp only
+      have : 0 ≤ g n (1 / exp 1) (max (x - τ) 0) := by
+        unfold g
+        have := le_max_right (x - τ) 0
+        positivity
+      exact (by linarith : y - max (τ - x) 0 < g n (1 / exp 1) (max (x - τ) 0)).ne
+  · simp only [add_sub_cancel_left, max_eq_left (abs_nonneg C)]
+    rw [lt_abs]
+    right
+    linarith [le_abs_self C]
+
+/-- x > e^(1/n)，f(x) < y < g(x) の点 (x, y) を含む連結成分は有界でない：2曲線の間を，
+差 g - f を同じ比 s で分ける点をとりながら右へ進む道がとれる（x > e^(1/n) で 0 < f < g）。 -/
+theorem not_isBounded_of_gt {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : exp (1 / n) < x)
+    (hf : f n x < y) (hg : y < g n (1 / exp 1) x) :
+    ¬ Bornology.IsBounded
+      (connectedComponentIn (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ (x, y)) := by
+  have ht1 : 1 ≤ exp (1 / (n : ℝ)) := one_le_exp (by positivity)
+  have hx0 : 0 < x := by linarith
+  set s := (y - f n x) / (g n (1 / exp 1) x - f n x) with hs
+  have hd : 0 < g n (1 / exp 1) x - f n x := by linarith
+  have hs₀ : 0 < s := div_pos (by linarith) hd
+  have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
+  have hX : Continuous fun τ : ℝ ↦ x + |τ| := continuous_const.add continuous_abs
+  have hc : Continuous fun τ : ℝ ↦ f n (x + |τ|) := continuous_const.mul
+    (hX.log fun τ ↦ (add_pos_of_pos_of_nonneg hx0 (abs_nonneg τ)).ne')
+  have hgc : Continuous (g n (1 / exp 1)) := by unfold g; fun_prop
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
+    (fun τ ↦ (x + |τ|, f n (x + |τ|) + s * (g n (1 / exp 1) (x + |τ|) - f n (x + |τ|))))
+    (hX.prodMk (hc.add (continuous_const.mul ((hgc.comp hX).sub hc)))) ?_ (fun τ hτ ↦ ?_)
+    (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
+  · simp only [abs_zero, add_zero, Prod.mk.injEq, true_and]
+    rw [hs, div_mul_cancel₀ _ hd.ne']
+    ring
+  · rw [abs_of_nonneg hτ]
+    have hx' : exp (1 / n) < x + τ := by linarith
+    have hD : 0 < g n (1 / exp 1) (x + τ) - f n (x + τ) :=
+      sub_pos.2 (f_lt_g hn (by linarith) hx'.ne')
+    have hfp : 0 < f n (x + τ) := by
+      unfold f
+      exact mul_pos (by exact_mod_cast hn) (log_pos (by linarith))
+    have e₁ := mul_pos hs₀ hD
+    have e₂ := mul_pos (sub_pos.2 hs₁) hD
+    refine notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩ <;> simp only
+    · exact (by linarith : f n (x + τ) <
+        f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ))).ne'
+    · exact (by linarith : f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ)) <
+        g n (1 / exp 1) (x + τ)).ne
+    · exact (by linarith : 0 <
+        f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ))).ne'
+  · simp only
+    rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ |C| + |x| + 1), lt_abs]
+    left
+    linarith [le_abs_self C, neg_abs_le x]
+
+/-- 0 < x < e^(1/n)，f(max(x, 1)) < y < g(x) の部分の外にあり，2つの曲線，x 軸のどれの上にもない
+点 (x, y) を含む連結成分は有界でない：x ≤ 0 なら上の道，x > 0 では，g より上なら上向き，
+f より下で y < 0 なら下向き，f より下で y > 0 なら右向きの半直線，f < y < 0 なら y 軸を越える道，
+f < y < g で y > 0 なら（x > e^(1/n) となり）2曲線の間を右へ進む道がとれる。 -/
+theorem not_isBounded {n : ℕ} (hn : 0 < n) (p : ℝ × ℝ)
+    (hpS : p ∉ curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)
+    (hR : p ∉ regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1))
+      (Set.Ioo 0 (exp (1 / n)))) :
+    ¬ Bornology.IsBounded
+      (connectedComponentIn (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ p) := by
+  obtain ⟨x, y⟩ := p
+  obtain ⟨hf, hg, h0⟩ := notMem_iff.1 hpS
+  simp only at hf hg h0
+  rcases le_or_gt x 0 with hx | hx
+  · exact not_isBounded_of_nonpos hn hx h0 hg
+  have hfg := f_le_g n hn hx
+  have hgp : 0 < g n (1 / exp 1) x := by unfold g; positivity
+  rcases lt_or_gt_of_ne hg with hg | hg
+  swap
+  · -- g より上：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;> simp only [mul_zero, add_zero, mul_one]
+    · exact (by linarith : f n x < y + τ).ne'
+    · exact (by linarith : g n (1 / exp 1) x < y + τ).ne'
+    · exact (by linarith : 0 < y + τ).ne'
+  rcases lt_or_gt_of_ne (hf hx) with hf' | hf' <;> rcases lt_or_gt_of_ne h0 with hy | hy
+  · -- f より下で y < 0：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;>
+      simp only [mul_zero, add_zero, mul_neg, mul_one]
+    · exact (by linarith : y + -τ < f n x).ne
+    · exact (by linarith : y + -τ < g n (1 / exp 1) x).ne
+    · exact (by linarith : y + -τ < 0).ne
+  · -- f より下で y > 0：右向きの半直線（f は増加）
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
+      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;> simp only [mul_zero, add_zero, mul_one]
+    · have : f n x ≤ f n (x + τ) :=
+        mul_le_mul_of_nonneg_left (log_le_log hx (by linarith)) (Nat.cast_nonneg n)
+      exact (by linarith : y < f n (x + τ)).ne
+    · have : f n x ≤ f n (x + τ) :=
+        mul_le_mul_of_nonneg_left (log_le_log hx (by linarith)) (Nat.cast_nonneg n)
+      have := f_le_g n hn (by linarith : 0 < x + τ)
+      exact (by linarith : y < g n (1 / exp 1) (x + τ)).ne
+    · exact hy.ne'
+  · exact not_isBounded_of_f_lt_neg hx hf' hy
+  · -- f < y < g で y > 0：0 < x < e^(1/n) では囲まれた部分に入り，x = e^(1/n) では f = g
+    have hxt : exp (1 / n) < x := by
+      by_contra! hxt
+      rcases hxt.lt_or_eq with hxt | rfl
+      · refine hR ⟨⟨hx, hxt⟩, ?_, hg⟩
+        rcases le_total x 1 with hx1 | hx1
+        · simp only
+          rw [max_eq_right hx1, show f n 1 = 0 by simp [f]]
+          exact hy
+        · simp only
+          rw [max_eq_left hx1]
+          exact hf'
+      · have := g_sub_f_at_tangent hn
+        linarith
+    exact not_isBounded_of_gt hn hxt hf' hg
+
+/-- n > 0，a = 1/e のとき，囲まれた部分は 0 < x < e^(1/n) で f(max(x, 1)) < y < g(x) の部分
+（下側は 0 < x ≤ 1 で x 軸，1 ≤ x で y = f(x)）。 -/
+theorem region_eq {n : ℕ} (hn : 0 < n) :
+    region n (1 / exp 1) =
+      regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) := by
+  have hgc : Continuous (g n (1 / exp 1)) := by unfold g; fun_prop
+  refine NyushiMath.enclosed_eq_regionBetween (continuous_f_max n) hgc (fun x hx ↦ ?_)
+    regionBetween_subset (mem_regionBetween hn) (not_isBounded hn)
+  rcases le_total x 1 with hx1 | hx1
+  · rw [max_eq_right hx1, show f n 1 = 0 by simp [f]]
+    unfold g
+    have := hx.1
+    positivity
+  · rw [max_eq_left hx1]
+    exact f_lt_g hn hx.1 hx.2.ne
 
 /-- 0 ≤ a，1 ≤ t で，1 ≤ x ≤ t において f(x) ≤ g(x) のとき，0 < x < t で
 f(max(x, 1)) < y < g(x) の部分の面積は ∫_0^t g(x) dx - ∫_1^t f(x) dx。 -/

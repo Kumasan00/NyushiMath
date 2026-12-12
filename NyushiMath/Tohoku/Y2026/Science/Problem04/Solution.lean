@@ -54,17 +54,237 @@ def condProb : ℚ :=
   prob 8 (fun s ↦ pos s 8 ∈ hyperbola ∧ ∃ t ∈ Icc (1 : ℕ) 7, pos s t = (4, 2)) /
     prob 8 (fun s ↦ pos s 8 ∈ hyperbola)
 
+/-- 移動による x + y の変化は，右・上なら 1，左・下なら -1。 -/
+theorem Move.vec_fst_add_snd (m : Move) :
+    m.vec.1 + m.vec.2 = if m = .right ∨ m = .up then 1 else -1 := by
+  cases m <;> rfl
+
+/-- 移動による x - y の変化は，右・下なら 1，左・上なら -1。 -/
+theorem Move.vec_fst_sub_snd (m : Move) :
+    m.vec.1 - m.vec.2 = if m = .right ∨ m = .down then 1 else -1 := by
+  cases m <;> rfl
+
+/-- 時刻 t の点 P の x + y は，時刻 t までの移動のうち右・上の回数の 2 倍から移動の回数を
+引いたもの。 -/
+theorem pos_fst_add_snd {n : ℕ} (s : Fin n → Move) (t : ℕ) :
+    (pos s t).1 + (pos s t).2 =
+      2 * (#{i : Fin n | i.val < t ∧ (s i = .right ∨ s i = .up)} : ℤ) -
+        #{i : Fin n | i.val < t} := by
+  have h := card_filter_add_card_filter_not (s := ({i : Fin n | i.val < t} : Finset _))
+    (fun i ↦ s i = .right ∨ s i = .up)
+  simp only [filter_filter] at h
+  simp only [pos, Prod.fst_sum, Prod.snd_sum, ← sum_add_distrib, Move.vec_fst_add_snd,
+    sum_ite, sum_const, filter_filter]
+  rw [← h]
+  push_cast
+  ring
+
+/-- 時刻 t の点 P の x - y は，時刻 t までの移動のうち右・下の回数の 2 倍から移動の回数を
+引いたもの。 -/
+theorem pos_fst_sub_snd {n : ℕ} (s : Fin n → Move) (t : ℕ) :
+    (pos s t).1 - (pos s t).2 =
+      2 * (#{i : Fin n | i.val < t ∧ (s i = .right ∨ s i = .down)} : ℤ) -
+        #{i : Fin n | i.val < t} := by
+  have h := card_filter_add_card_filter_not (s := ({i : Fin n | i.val < t} : Finset _))
+    (fun i ↦ s i = .right ∨ s i = .down)
+  simp only [filter_filter] at h
+  simp only [pos, Prod.fst_sum, Prod.snd_sum, ← sum_sub_distrib, Move.vec_fst_sub_snd,
+    sum_ite, sum_const, filter_filter]
+  rw [← h]
+  push_cast
+  ring
+
+/-- 時刻 n の点 P の x + y は，右・上の回数の 2 倍から n を引いたもの。 -/
+theorem pos_fst_add_snd_self {n : ℕ} (s : Fin n → Move) :
+    (pos s n).1 + (pos s n).2 = 2 * (#{i | s i = .right ∨ s i = .up} : ℤ) - n := by
+  simp [pos_fst_add_snd]
+
+/-- 時刻 n の点 P の x - y は，右・下の回数の 2 倍から n を引いたもの。 -/
+theorem pos_fst_sub_snd_self {n : ℕ} (s : Fin n → Move) :
+    (pos s n).1 - (pos s n).2 = 2 * (#{i | s i = .right ∨ s i = .down} : ℤ) - n := by
+  simp [pos_fst_sub_snd]
+
+/-- 右・上の回数が a，右・下の回数が b である移動の仕方は ₙCₐ ₙC_b 通り（右・上の時刻の集合と
+右・下の時刻の集合を選ぶと，移動の仕方がただ1つに決まる）。 -/
+theorem card_eq_choose_mul_choose (n a b : ℕ) :
+    #{s : Fin n → Move | #{i | s i = .right ∨ s i = .up} = a ∧
+      #{i | s i = .right ∨ s i = .down} = b} = n.choose a * n.choose b := by
+  have ha := card_powersetCard a (univ : Finset (Fin n))
+  have hb := card_powersetCard b (univ : Finset (Fin n))
+  rw [card_univ, Fintype.card_fin] at ha hb
+  rw [← ha, ← hb, ← card_product]
+  have hij : ∀ p : Finset (Fin n) × Finset (Fin n),
+      (({i | (if i ∈ p.1 then (if i ∈ p.2 then Move.right else .up)
+          else if i ∈ p.2 then .down else .left) = .right ∨
+          (if i ∈ p.1 then (if i ∈ p.2 then Move.right else .up)
+          else if i ∈ p.2 then .down else .left) = .up} : Finset (Fin n)),
+        ({i | (if i ∈ p.1 then (if i ∈ p.2 then Move.right else .up)
+          else if i ∈ p.2 then .down else .left) = .right ∨
+          (if i ∈ p.1 then (if i ∈ p.2 then Move.right else .up)
+          else if i ∈ p.2 then .down else .left) = .down} : Finset (Fin n))) = p := by
+    rintro ⟨A, B⟩
+    simp only [Prod.mk.injEq]
+    constructor <;> ext x <;> by_cases hA : x ∈ A <;> by_cases hB : x ∈ B <;> simp [hA, hB]
+  refine card_nbij' (fun s ↦ (({i | s i = .right ∨ s i = .up} : Finset (Fin n)),
+      ({i | s i = .right ∨ s i = .down} : Finset (Fin n))))
+    (fun p i ↦ if i ∈ p.1 then (if i ∈ p.2 then .right else .up)
+      else if i ∈ p.2 then .down else .left) ?_ ?_ ?_ ?_
+  · intro s hs
+    rw [mem_coe, mem_filter] at hs
+    simp [mem_powersetCard, hs.2]
+  · rintro ⟨A, B⟩ hp
+    rw [mem_coe, mem_product, mem_powersetCard, mem_powersetCard] at hp
+    have := hij (A, B)
+    simp only [Prod.mk.injEq] at this
+    rw [mem_coe, mem_filter, this.1, this.2]
+    exact ⟨mem_univ _, hp.1.2, hp.2.2⟩
+  · intro s _
+    funext x
+    cases h : s x <;> simp [h]
+  · intro p _
+    exact hij p
+
+/-- 2a = n + p + q，2b = n + p - q のとき，時刻 n に点 P が点 (p, q) にある移動の仕方は
+ₙCₐ ₙC_b 通り（x + y，x - y がそれぞれ 2a - n，2b - n になる移動の仕方を数える）。 -/
+theorem card_pos_eq (n a b : ℕ) (p : ℤ × ℤ) (ha : 2 * (a : ℤ) = n + p.1 + p.2)
+    (hb : 2 * (b : ℤ) = n + p.1 - p.2) :
+    #{s : Fin n → Move | pos s n = p} = n.choose a * n.choose b := by
+  rw [← card_eq_choose_mul_choose]
+  congr 1
+  ext s
+  have hu := pos_fst_add_snd_self s
+  have hv := pos_fst_sub_snd_self s
+  simp only [mem_filter, mem_univ, true_and, Prod.ext_iff]
+  omega
+
+/-- 時刻 8 に点 P が双曲線 x² - y² = 16 上にあるのは，点 (±4, 0)，(±5, ±3) のいずれかにあるとき
+（x + y，x - y は -8 以上 8 以下の偶数で，積が 16）。 -/
+theorem mem_hyperbola_iff (s : Fin 8 → Move) :
+    pos s 8 ∈ hyperbola ↔
+      pos s 8 ∈ ({(4, 0), (-4, 0), (5, 3), (5, -3), (-5, 3), (-5, -3)} : Finset (ℤ × ℤ)) := by
+  have hu := pos_fst_add_snd_self s
+  have hv := pos_fst_sub_snd_self s
+  have ha : #{i | s i = .right ∨ s i = .up} ≤ 8 := (card_filter_le _ _).trans (by simp)
+  have hb : #{i | s i = .right ∨ s i = .down} ≤ 8 := (card_filter_le _ _).trans (by simp)
+  generalize #{i | s i = .right ∨ s i = .up} = a at hu ha
+  generalize #{i | s i = .right ∨ s i = .down} = b at hv hb
+  generalize pos s 8 = q at hu hv ⊢
+  obtain ⟨x, y⟩ := q
+  simp only at hu hv
+  simp only [hyperbola, Set.mem_ofPred_eq, mem_insert, mem_singleton, Prod.mk.injEq]
+  constructor
+  · intro h
+    have h' : (x + y) * (x - y) = 16 := by linear_combination h
+    rw [hu, hv] at h'
+    interval_cases a <;> omega
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
+      norm_num
+
+/-- 時刻 8 に点 P が双曲線 x² - y² = 16 上にある移動の仕方は
+(₈C₆)² + (₈C₂)² + 2 · ₈C₈ ₈C₅ + 2 · ₈C₃ ₈C₀ = 1792 通り（点 (±4, 0)，(±5, ±3) ごとに数えて足す）。 -/
+theorem card_hyperbola : #{s : Fin 8 → Move | pos s 8 ∈ hyperbola} = 1792 := by
+  have h₁ := card_pos_eq 8 6 6 (4, 0) (by norm_num) (by norm_num)
+  have h₂ := card_pos_eq 8 2 2 (-4, 0) (by norm_num) (by norm_num)
+  have h₃ := card_pos_eq 8 8 5 (5, 3) (by norm_num) (by norm_num)
+  have h₄ := card_pos_eq 8 5 8 (5, -3) (by norm_num) (by norm_num)
+  have h₅ := card_pos_eq 8 3 0 (-5, 3) (by norm_num) (by norm_num)
+  have h₆ := card_pos_eq 8 0 3 (-5, -3) (by norm_num) (by norm_num)
+  have hsum : ∀ N : ℤ × ℤ → ℕ, N (4, 0) = Nat.choose 8 6 * Nat.choose 8 6 →
+      N (-4, 0) = Nat.choose 8 2 * Nat.choose 8 2 → N (5, 3) = Nat.choose 8 8 * Nat.choose 8 5 →
+      N (5, -3) = Nat.choose 8 5 * Nat.choose 8 8 → N (-5, 3) = Nat.choose 8 3 * Nat.choose 8 0 →
+      N (-5, -3) = Nat.choose 8 0 * Nat.choose 8 3 →
+      ∑ p ∈ ({(4, 0), (-4, 0), (5, 3), (5, -3), (-5, 3), (-5, -3)} : Finset (ℤ × ℤ)), N p =
+        1792 := by
+    intro N e₁ e₂ e₃ e₄ e₅ e₆
+    rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
+      sum_insert (by decide), sum_insert (by decide), sum_singleton, e₁, e₂, e₃, e₄, e₅, e₆]
+    decide
+  have : ({s | pos s 8 ∈ hyperbola} : Finset (Fin 8 → Move)) =
+      ({(4, 0), (-4, 0), (5, 3), (5, -3), (-5, 3), (-5, -3)} : Finset (ℤ × ℤ)).biUnion
+        fun p ↦ {s | pos s 8 = p} := by
+    ext s
+    rw [mem_filter, mem_hyperbola_iff, mem_biUnion]
+    simp
+  -- `rw` の最後の `rfl` は 4⁸ 通りの数え上げを評価しようとするので，`rewrite` を使う。
+  rewrite [this, card_biUnion fun p _ q _ hpq ↦ disjoint_filter.2 fun s _ h₁ h₂ ↦ hpq (h₁ ▸ h₂)]
+  exact hsum (fun p ↦ #{s : Fin 8 → Move | pos s 8 = p}) h₁ h₂ h₃ h₄ h₅ h₆
+
+/-- 時刻 t（1 ≤ t ≤ 7）に点 P が点 (4, 2) にあるならば t = 6（x + y = 6 になるには 6 回以上の
+移動が要り，x + y と t の偶奇は一致する）。 -/
+theorem eq_six_of_pos_eq (s : Fin 8 → Move) {t : ℕ} (ht : t ∈ Icc 1 7) (h : pos s t = (4, 2)) :
+    t = 6 := by
+  have hu := pos_fst_add_snd s t
+  have hle : #{i : Fin 8 | i.val < t ∧ (s i = .right ∨ s i = .up)} ≤ #{i : Fin 8 | i.val < t} :=
+    card_le_card fun i hi ↦ by
+      rw [mem_filter] at hi ⊢
+      exact ⟨hi.1, hi.2.1⟩
+  rw [h, Fin.card_filter_val_lt] at hu
+  rw [Fin.card_filter_val_lt] at hle
+  rw [mem_Icc] at ht
+  simp only at hu
+  omega
+
+/-- 最初の m 回の移動 f に続けて k 回の移動 g を行うとき，時刻 m の位置は f による時刻 m の位置で，
+時刻 m + k の位置は f による時刻 m の位置に g による時刻 k の位置を加えたもの。 -/
+theorem pos_append {m k : ℕ} (f : Fin m → Move) (g : Fin k → Move) :
+    pos (Fin.append f g) m = pos f m ∧ pos (Fin.append f g) (m + k) = pos f m + pos g k := by
+  simp [pos, sum_filter, Fin.sum_univ_add]
+
+/-- 最初の 6 回の移動 f と続く 2 回の移動 g について，時刻 8 に双曲線上にあり，時刻 1，…，7 の
+いずれかに点 (4, 2) にあるのは，f で時刻 6 に点 (4, 2) にあり，g で点 (4, 2) から双曲線上に
+移るとき。 -/
+theorem event_append_iff (f : Fin 6 → Move) (g : Fin 2 → Move) :
+    (pos (Fin.append f g) 8 ∈ hyperbola ∧
+        ∃ t ∈ Icc (1 : ℕ) 7, pos (Fin.append f g) t = (4, 2)) ↔
+      pos f 6 = (4, 2) ∧ (4, 2) + pos g 2 ∈ hyperbola := by
+  have h₆ : pos (Fin.append f g) 6 = pos f 6 := (pos_append f g).1
+  have h₈ : pos (Fin.append f g) 8 = pos f 6 + pos g 2 := (pos_append f g).2
+  constructor
+  · rintro ⟨hh, t, ht, h⟩
+    obtain rfl := eq_six_of_pos_eq _ ht h
+    rw [h₆] at h
+    rw [h₈, h] at hh
+    exact ⟨h, hh⟩
+  · rintro ⟨h, hh⟩
+    refine ⟨by rwa [h₈, h], 6, by simp, by rw [h₆, h]⟩
+
+/-- 2 回の移動で点 (4, 2) から双曲線 x² - y² = 16 上に移る仕方は 3 通り（点 (4, 0) へ下・下，
+点 (5, 3) へ右・上と上・右）。 -/
+theorem card_tail : #{g : Fin 2 → Move | (4, 2) + pos g 2 ∈ hyperbola} = 3 := by
+  decide
+
+/-- 時刻 8 に点 P が双曲線上にあり，時刻 1，…，7 のいずれかに点 (4, 2) にある移動の仕方は
+₆C₆ ₆C₄ · 3 = 45 通り。 -/
+theorem card_hyperbola_through :
+    #{s : Fin 8 → Move | pos s 8 ∈ hyperbola ∧ ∃ t ∈ Icc (1 : ℕ) 7, pos s t = (4, 2)} = 45 := by
+  have he : #{x : (Fin 6 → Move) × (Fin 2 → Move) |
+        pos x.1 6 = (4, 2) ∧ (4, 2) + pos x.2 2 ∈ hyperbola} =
+      #{s : Fin 8 → Move | pos s 8 ∈ hyperbola ∧ ∃ t ∈ Icc (1 : ℕ) 7, pos s t = (4, 2)} :=
+    card_equiv (Fin.appendEquiv 6 2) fun x ↦ by
+      simp only [mem_filter, mem_univ, true_and]
+      exact (event_append_iff x.1 x.2).symm
+  have hprod : #{x : (Fin 6 → Move) × (Fin 2 → Move) |
+        pos x.1 6 = (4, 2) ∧ (4, 2) + pos x.2 2 ∈ hyperbola} =
+      #{f : Fin 6 → Move | pos f 6 = (4, 2)} *
+        #{g : Fin 2 → Move | (4, 2) + pos g 2 ∈ hyperbola} := by
+    rw [← card_product, ← filter_product, univ_product_univ]
+  rw [← he, hprod, card_pos_eq 6 6 4 (4, 2) (by norm_num) (by norm_num), card_tail]
+  decide
+
 /-- (1) 時刻 8 に点 P が点 (4, 0) にある確率は 49/4096。 -/
 theorem part1 : prob 8 (fun s ↦ pos s 8 = (4, 0)) = 49 / 4096 := by
-  sorry
+  rw [prob, card_pos_eq 8 6 6 (4, 0) (by norm_num) (by norm_num)]
+  norm_num [Nat.choose]
 
 /-- (2) 時刻 8 に点 P が双曲線 x² - y² = 16 上にある確率は 7/256。 -/
 theorem part2 : prob 8 (fun s ↦ pos s 8 ∈ hyperbola) = 7 / 256 := by
-  sorry
+  rw [prob, card_hyperbola]
+  norm_num
 
 /-- (3) 時刻 8 に点 P が双曲線 x² - y² = 16 上にあるとき，時刻 1，2，…，7 のいずれかに点 P が
 点 (4, 2) にある条件付き確率は 45/1792。 -/
 theorem part3 : condProb = 45 / 1792 := by
-  sorry
+  rw [condProb, prob, prob, card_hyperbola_through, card_hyperbola]
+  norm_num
 
 end NyushiMath.Tohoku.Y2026.Science.Problem04

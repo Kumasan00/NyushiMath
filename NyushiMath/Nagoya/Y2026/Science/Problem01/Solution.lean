@@ -31,10 +31,18 @@ def Admissible (a b : ℝ) : Prop := 0 < a ∧ a < 1 ∧ a < b
 /-- θ = ∠BOA（A = (a, 1/a)，B = (b, 1/b)）。 -/
 noncomputable def θ (a b : ℝ) : ℝ := ∠ (pt b) O (pt a)
 
-/-- 2直線 OA，OB と C で囲まれた部分：角 AOB の内部または周上（OA→, OB→ の非負結合）で，
-C より原点側（y ≤ 1/x）にある点全体。 -/
+/-- 曲線 C：y = 1/x の第1象限にある部分。 -/
+def C : Set Plane := {P | 0 < P 0 ∧ 0 < P 1 ∧ P 1 = 1 / P 0}
+
+/-- 2直線 OA，OB と C の和集合（A = (a, 1/a)，B = (b, 1/b)）。 -/
+noncomputable def boundary (a b : ℝ) : Set Plane :=
+  (line[ℝ, O, pt a] : Set Plane) ∪ line[ℝ, O, pt b] ∪ C
+
+/-- 2直線 OA，OB と C で囲まれた部分：2直線 OA，OB，C のどれの上にもない点のうち，これらを
+横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
+（面積は変わらない）。 -/
 noncomputable def region (a b : ℝ) : Set Plane :=
-  {P | (∃ s t : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ P = s • pt a + t • pt b) ∧ P 1 ≤ 1 / P 0}
+  {P | P ∉ boundary a b ∧ Bornology.IsBounded (connectedComponentIn (boundary a b)ᶜ P)}
 
 /-- 面積 S。 -/
 noncomputable def S (a b : ℝ) : ℝ := (volume (region a b)).toReal
@@ -75,36 +83,12 @@ theorem mem_cone_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (P : Plane) :
       field_simp
       ring
 
-/-- 0 < a < b のとき，図形は 0 ≤ x ≤ b で x/b² ≤ y ≤ min(x/a², 1/x) の部分
-（下側は直線 OB，上側は 0 ≤ x ≤ a で直線 OA，a ≤ x ≤ b で曲線 C）。 -/
-theorem mem_region_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (P : Plane) :
-    P ∈ region a b ↔
-      P 0 ∈ Set.Icc 0 b ∧ P 1 ∈ Set.Icc (P 0 / b ^ 2) (min (P 0 / a ^ 2) (1 / P 0)) := by
-  have hb : 0 < b := ha.trans hab
-  have hd : 0 < b ^ 2 - a ^ 2 := by nlinarith
-  change (_ ∧ _) ↔ _
-  rw [mem_cone_iff ha hab]
-  constructor
-  · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-    have hy : 0 ≤ P 1 := by
-      by_contra hy
-      push Not at hy
-      nlinarith [mul_neg_of_pos_of_neg hd hy]
-    have hx : 0 ≤ P 0 := by nlinarith
-    have hxb : P 0 ≤ b := by
-      by_contra hxb
-      push Not at hxb
-      have hx0 : 0 < P 0 := hb.trans hxb
-      rw [le_div_iff₀ hx0] at h₃
-      nlinarith
-    refine ⟨⟨hx, hxb⟩, (div_le_iff₀ (by positivity)).2 (by linarith), le_min ?_ h₃⟩
-    exact (le_div_iff₀ (by positivity)).2 (by linarith)
-  · rintro ⟨-, h₁, h₂⟩
-    refine ⟨⟨?_, ?_⟩, h₂.trans (min_le_right _ _)⟩
-    · have := (div_le_iff₀ (by positivity : (0 : ℝ) < b ^ 2)).1 h₁
-      linarith
-    · have := (le_div_iff₀ (by positivity : (0 : ℝ) < a ^ 2)).1 (h₂.trans (min_le_left _ _))
-      linarith
+/-- 0 < a < b のとき，図形（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 < x < b で
+x/b² < y < min(x/a², 1/x) の部分（下側は直線 OB，上側は 0 < x ≤ a で直線 OA，a ≤ x < b で曲線 C）。 -/
+theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' region a b =
+      regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b) := by
+  sorry
 
 /-- 0 < a ≤ x のとき，曲線 C は直線 OA の下側にある：min(x/a², 1/x) = 1/x。 -/
 theorem min_eq_right_of_le {a x : ℝ} (ha : 0 < a) (hx : a ≤ x) :
@@ -177,19 +161,14 @@ theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
     MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
   have he : MeasurePreserving e :=
     (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
-  have hpre : e ⁻¹' region a b = {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 b ∧
-      p.2 ∈ Set.Icc ((fun x ↦ x / b ^ 2) p.1) ((fun x ↦ min (x / a ^ 2) (1 / x)) p.1)} := by
-    ext p
-    exact mem_region_iff ha hab (e p)
-  rw [S, ← he.measure_preimage_equiv, hpre,
-    NyushiMath.area_between (f := fun x ↦ x / b ^ 2) (g := fun x ↦ min (x / a ^ 2) (1 / x))
-      (by fun_prop) (by fun_prop) (ha.trans hab).le
-      (Continuous.integrableOn_Icc (by fun_prop)) (integrableOn_upper ha hab) ?_,
-    integral_upper_sub_lower ha hab]
+  have hpre : e ⁻¹' region a b = (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' region a b := rfl
+  rw [S, ← he.measure_preimage_equiv, hpre, region_eq ha hab,
+    NyushiMath.area_regionBetween (ha.trans hab).le (Continuous.integrableOn_Icc (by fun_prop))
+      (integrableOn_upper ha hab) ?_, integral_upper_sub_lower ha hab]
   intro x hx
   rcases le_total x a with hxa | hxa
-  · rw [min_eq_left_of_le ha hx.1 hxa]
-    exact div_le_div_of_nonneg_left hx.1 (by positivity) (by nlinarith)
+  · rw [min_eq_left_of_le ha hx.1.le hxa]
+    exact div_le_div_of_nonneg_left hx.1.le (by positivity) (by nlinarith)
   · rw [min_eq_right_of_le ha hxa, div_le_div_iff₀ (pow_pos (ha.trans hab) 2) (ha.trans_le hxa)]
     nlinarith [hx.2, ha.trans_le hxa]
 

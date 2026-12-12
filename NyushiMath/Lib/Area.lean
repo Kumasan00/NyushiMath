@@ -15,6 +15,7 @@ public import Mathlib
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)。
 
 図形は `ℝ × ℝ` の点集合，面積はその `volume` で表す。
+座標平面 `EuclideanSpace ℝ (Fin 2)` の図形に使うため，`ℝ × ℝ` との同一視で面積が変わらないことも示す。
 -/
 
 @[expose] public section
@@ -320,5 +321,14 @@ theorem volume_sector {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α ≤ β) (hβ : 
   rw [volume_annularSector le_rfl hr hαβ hβ]
   congr 1
   ring
+
+/-- 座標平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。 -/
+theorem volume_preimage_toLp_fin_two (S : Set (EuclideanSpace ℝ (Fin 2))) :
+    volume ((fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' S) = volume S := by
+  let e : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
+    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
+  have he : MeasurePreserving e :=
+    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
+  exact he.measure_preimage_equiv S
 
 end NyushiMath

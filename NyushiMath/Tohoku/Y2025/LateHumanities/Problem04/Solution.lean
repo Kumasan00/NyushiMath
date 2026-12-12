@@ -460,16 +460,11 @@ theorem area_cap :
 theorem area_swept_eq : (volume swept).toReal =
     (volume {p : ℝ × ℝ | p.2 + 2 * p.1 ∈ Set.Icc 1 5 ∧ 1 / 2 * p.1 - 1 ≤ p.2 ∧ p.2 ≤ 3}).toReal -
       (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 ∈ Set.Ioc (p.1 ^ 2 + 2) 3}).toReal := by
-  -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
-  let e : ℝ × ℝ ≃ᵐ Plane :=
-    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
-  have he : MeasurePreserving e :=
-    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
   set T := {p : ℝ × ℝ | p.2 + 2 * p.1 ∈ Set.Icc 1 5 ∧ 1 / 2 * p.1 - 1 ≤ p.2 ∧ p.2 ≤ 3} with hT
   set D := {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 ∈ Set.Ioc (p.1 ^ 2 + 2) 3} with hD
-  have hpre : e ⁻¹' swept = T \ D := by
+  have hpre : (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' swept = T \ D := by
     ext p
-    exact mem_swept (e p)
+    exact mem_swept !₂[p.1, p.2]
   -- C と線分 Q₁Q₂ で囲まれる部分は台形に含まれる。
   have hDT : D ⊆ T := by
     rintro p ⟨⟨h1, h2⟩, h3, h4⟩
@@ -483,7 +478,8 @@ theorem area_swept_eq : (volume swept).toReal =
     refine (Metric.isBounded_Icc ((-1, -2) : ℝ × ℝ) (3, 3)).subset ?_
     rintro p ⟨⟨h1, h2⟩, h3, h4⟩
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-  rw [← he.measure_preimage_equiv, hpre, measure_sdiff hDT hDm.nullMeasurableSet
+  -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
+  rw [← NyushiMath.volume_preimage_toLp_fin_two, hpre, measure_sdiff hDT hDm.nullMeasurableSet
       (ne_top_of_le_ne_top hTfin (measure_mono hDT)),
     ENNReal.toReal_sub_of_le (measure_mono hDT) hTfin]
 

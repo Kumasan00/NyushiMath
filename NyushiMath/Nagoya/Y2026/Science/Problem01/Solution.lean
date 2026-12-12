@@ -365,12 +365,7 @@ theorem integral_upper_sub_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
 theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
   obtain ⟨ha, -, hab⟩ := h
   -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
-  let e : ℝ × ℝ ≃ᵐ Plane :=
-    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
-  have he : MeasurePreserving e :=
-    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
-  have hpre : e ⁻¹' region a b = (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' region a b := rfl
-  rw [S, ← he.measure_preimage_equiv, hpre, region_eq ha hab,
+  rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab,
     NyushiMath.area_regionBetween (ha.trans hab).le (Continuous.integrableOn_Icc (by fun_prop))
       (integrableOn_upper ha hab) ?_, integral_upper_sub_lower ha hab]
   intro x hx

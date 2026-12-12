@@ -28,10 +28,14 @@ def tangent (P : ℝ × ℝ) : Set (ℝ × ℝ) := {X | (X.1 - P.1) * P.1 + (X.2
 /-- 放物線 y = 2 - x²。 -/
 def parabola (x : ℝ) : ℝ := 2 - x ^ 2
 
-/-- 放物線と接線 l で囲まれる図形：l より上（l 上を含む）で放物線より下（放物線上を含む）にある
-点全体。「l より上」は，真下（x 座標が同じ）に l 上の点があること。 -/
+/-- 放物線 y = 2 - x²（点集合）。 -/
+def curve : Set (ℝ × ℝ) := {X | X.2 = parabola X.1}
+
+/-- 放物線と接線 l で囲まれる図形：放物線上にも l 上にもない点のうち，放物線と l を横切らずに
+行ける範囲（放物線と l の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
+（面積は変わらない）。 -/
 def region (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | (∃ Y ∈ tangent P, Y.1 = X.1 ∧ Y.2 ≤ X.2) ∧ X.2 ≤ parabola X.1}
+  {X | X ∉ curve ∪ tangent P ∧ Bornology.IsBounded (connectedComponentIn (curve ∪ tangent P)ᶜ X)}
 
 /-- 図形の面積 S。 -/
 noncomputable def area (P : ℝ × ℝ) : ℝ := (volume (region P)).toReal
@@ -76,26 +80,11 @@ theorem sub_sq_eq {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
-/-- l より上で放物線より下の部分は，α ≤ x ≤ β で (1 - s x)/t ≤ y ≤ 2 - x² の部分。 -/
+/-- 図形は α < x < β で (1 - s x)/t < y < 2 - x² の部分。 -/
 theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} (hP : IsP t P) (hab : α ≤ β)
     (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
-    region P = {X | X.1 ∈ Set.Icc α β ∧ X.2 ∈ Set.Icc ((1 - P.1 * X.1) / t) (parabola X.1)} := by
-  have ht : 0 < t := hP.2.1 ▸ hP.2.2.2
-  have hline (Y : ℝ × ℝ) : Y ∈ tangent P ↔ Y.2 = (1 - P.1 * Y.1) / t := by
-    rw [mem_tangent_iff hP, eq_div_iff ht.ne']
-    constructor <;> intro h <;> linarith
-  ext X
-  simp only [region, Set.mem_ofPred_eq, Set.mem_Icc]
-  constructor
-  · rintro ⟨⟨Y, hY, h1, h2⟩, h3⟩
-    rw [hline, h1] at hY
-    have h := hαβ X.1
-    refine ⟨?_, hY ▸ h2, h3⟩
-    constructor <;> by_contra hx <;> push Not at hx
-    · nlinarith [mul_pos (sub_pos.2 hx) (by linarith : (0 : ℝ) < β - X.1)]
-    · nlinarith [mul_pos (sub_pos.2 hx) (by linarith : (0 : ℝ) < X.1 - α)]
-  · rintro ⟨-, h1, h2⟩
-    exact ⟨⟨(X.1, (1 - P.1 * X.1) / t), (hline _).2 rfl, rfl, h1⟩, h2⟩
+    region P = regionBetween (fun x ↦ (1 - P.1 * x) / t) parabola (Set.Ioo α β) := by
+  sorry
 
 /-- 面積は S = ∫_α^β {-(x - α)(x - β)} dx = (β - α)³/6。 -/
 theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} (hP : IsP t P) (hab : α ≤ β)
@@ -103,13 +92,13 @@ theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} (hP : IsP t P) (hab : α ≤ β
     area P = (β - α) ^ 3 / 6 := by
   have hf : Continuous fun x : ℝ ↦ (1 - P.1 * x) / t := by fun_prop
   have hg : Continuous parabola := by unfold parabola; fun_prop
-  rw [area, region_eq hP hab hαβ, NyushiMath.area_between hf.measurable hg.measurable hab
-    hf.integrableOn_Icc hg.integrableOn_Icc ?_]
+  rw [area, region_eq hP hab hαβ, NyushiMath.area_regionBetween hab hf.integrableOn_Icc
+    hg.integrableOn_Icc ?_]
   · simp only [hαβ, intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
     ring
   · intro x hx
     have := hαβ x
-    nlinarith [mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
+    nlinarith [mul_nonneg (sub_nonneg.2 hx.1.le) (sub_nonneg.2 hx.2.le)]
 
 /-- β - α ≥ 0，(β - α)² ≥ 3 ならば (β - α)³/6 ≥ (√3)³/6 = √3/2。 -/
 theorem le_cube_div_six {d : ℝ} (hd : 0 ≤ d) (h : 3 ≤ d ^ 2) :

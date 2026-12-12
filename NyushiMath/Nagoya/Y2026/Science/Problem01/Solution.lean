@@ -354,4 +354,123 @@ theorem part3 (a : ℝ) : IsMinimizer3 a ↔ a = √(√2 - 1) := by
     rw [hS₀]
     exact (S_ge h hθ).1
 
+namespace Alt.Derivative
+
+/-- θ = π/4 のとき，u = a² とおくと S = (1/2) log((1 + u)/(u(1 - u)))。 -/
+theorem S_eq_log {a b : ℝ} (h : Admissible a b) (hθ : θ a b = π / 4) :
+    S a b = 1 / 2 * log ((1 + a ^ 2) / (a ^ 2 * (1 - a ^ 2))) := by
+  rw [S_eq_of_θ h hθ, ← inv_div (a ^ 2 * (1 - a ^ 2)) (1 + a ^ 2), log_inv]
+  ring
+
+/-- 0 < u < 1 のとき，g(u) = (1 + u)/(u(1 - u)) の導関数は g'(u) = (u² + 2u - 1)/(u(1 - u))²。 -/
+theorem hasDerivAt_g {u : ℝ} (hu : 0 < u) (hu1 : u < 1) :
+    HasDerivAt (fun u ↦ (1 + u) / (u * (1 - u))) ((u ^ 2 + 2 * u - 1) / (u * (1 - u)) ^ 2) u := by
+  have hd : u * (1 - u) ≠ 0 := (mul_pos hu (sub_pos.2 hu1)).ne'
+  have h₁ : HasDerivAt (fun u : ℝ ↦ 1 + u) 1 u := (hasDerivAt_id' u).const_add 1
+  have h₂ : HasDerivAt (fun u : ℝ ↦ u * (1 - u)) (1 * (1 - u) + u * -1) u :=
+    (hasDerivAt_id' u).mul ((hasDerivAt_id' u).const_sub 1)
+  convert h₁.div h₂ hd using 1
+  field_simp
+  ring
+
+/-- 0 < √2 - 1 < 1。 -/
+theorem sqrt_two_sub_one_mem : 0 < √2 - 1 ∧ √2 - 1 < 1 := by
+  constructor
+  · linarith [show (1 : ℝ) < √2 from (lt_sqrt zero_le_one).2 (by norm_num)]
+  · linarith [show √2 < 2 from (sqrt_lt' two_pos).2 (by norm_num)]
+
+/-- 0 < u < √2 - 1 で g'(u) < 0 なので，g は (0, √2 - 1] で狭義減少。 -/
+theorem g_strictAntiOn :
+    StrictAntiOn (fun u : ℝ ↦ (1 + u) / (u * (1 - u))) (Set.Ioc 0 (√2 - 1)) := by
+  have hc1 := sqrt_two_sub_one_mem.2
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  refine strictAntiOn_of_deriv_neg (convex_Ioc _ _) (fun u hu ↦ ?_) (fun u hu ↦ ?_)
+  · exact (hasDerivAt_g hu.1 (hu.2.trans_lt hc1)).continuousAt.continuousWithinAt
+  · rw [interior_Ioc] at hu
+    have hu1 : u < 1 := hu.2.trans hc1
+    rw [(hasDerivAt_g hu.1 hu1).deriv]
+    have hd : 0 < u * (1 - u) := mul_pos hu.1 (sub_pos.2 hu1)
+    refine div_neg_of_neg_of_pos ?_ (by positivity)
+    -- u² + 2u - 1 = (u + 1)² - (√2)² < 0。
+    nlinarith [mul_pos (show 0 < √2 - (u + 1) by linarith [hu.2]) (show 0 < √2 + (u + 1) by
+      linarith [hu.1, sqrt_nonneg 2])]
+
+/-- √2 - 1 < u < 1 で g'(u) > 0 なので，g は [√2 - 1, 1) で狭義増加。 -/
+theorem g_strictMonoOn :
+    StrictMonoOn (fun u : ℝ ↦ (1 + u) / (u * (1 - u))) (Set.Ico (√2 - 1) 1) := by
+  have hc0 := sqrt_two_sub_one_mem.1
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  refine strictMonoOn_of_deriv_pos (convex_Ico _ _) (fun u hu ↦ ?_) (fun u hu ↦ ?_)
+  · exact (hasDerivAt_g (hc0.trans_le hu.1) hu.2).continuousAt.continuousWithinAt
+  · rw [interior_Ico] at hu
+    have hu0 : 0 < u := hc0.trans hu.1
+    rw [(hasDerivAt_g hu0 hu.2).deriv]
+    have hd : 0 < u * (1 - u) := mul_pos hu0 (sub_pos.2 hu.2)
+    refine div_pos ?_ (by positivity)
+    -- u² + 2u - 1 = (u + 1)² - (√2)² > 0。
+    nlinarith [mul_pos (show 0 < u + 1 - √2 by linarith [hu.1]) (show 0 < √2 + (u + 1) by
+      linarith [sqrt_nonneg 2])]
+
+/-- 増減表：0 < u < 1 のとき g(u) ≥ g(√2 - 1) で，等号は u = √2 - 1 のときに限る。 -/
+theorem g_ge {u : ℝ} (hu : 0 < u) (hu1 : u < 1) :
+    (1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1))) ≤ (1 + u) / (u * (1 - u)) ∧
+      ((1 + u) / (u * (1 - u)) = (1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1))) ↔
+        u = √2 - 1) := by
+  obtain ⟨hc0, hc1⟩ := sqrt_two_sub_one_mem
+  rcases lt_trichotomy u (√2 - 1) with hlt | rfl | hgt
+  · have := g_strictAntiOn ⟨hu, hlt.le⟩ ⟨hc0, le_rfl⟩ hlt
+    exact ⟨this.le, iff_of_false this.ne' hlt.ne⟩
+  · exact ⟨le_rfl, iff_of_true rfl rfl⟩
+  · have := g_strictMonoOn ⟨le_rfl, hc1⟩ ⟨hgt.le, hu1⟩ hgt
+    exact ⟨this.le, iff_of_false this.ne' hgt.ne'⟩
+
+/-- θ = π/4 のとき S ≥ (1/2) log g(√2 - 1) で，等号は a = √(√2 - 1) のときに限る
+（log は単調増加なので，g(a²) の増減がそのまま S の増減になる）。 -/
+theorem S_ge {a b : ℝ} (h : Admissible a b) (hθ : θ a b = π / 4) :
+    1 / 2 * log ((1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1)))) ≤ S a b ∧
+      (S a b = 1 / 2 * log ((1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1)))) ↔
+        a = √(√2 - 1)) := by
+  obtain ⟨ha, ha1, -⟩ := id h
+  obtain ⟨hc0, hc1⟩ := sqrt_two_sub_one_mem
+  have hu : 0 < a ^ 2 := by positivity
+  have hu1 : a ^ 2 < 1 := by nlinarith
+  have hg₀ : 0 < (1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1))) :=
+    div_pos (by linarith) (mul_pos hc0 (by linarith))
+  obtain ⟨hle, heq⟩ := g_ge hu hu1
+  rw [S_eq_log h hθ]
+  refine ⟨by linarith [log_le_log hg₀ hle], ?_⟩
+  constructor
+  · intro h'
+    have : log ((1 + a ^ 2) / (a ^ 2 * (1 - a ^ 2))) =
+        log ((1 + (√2 - 1)) / ((√2 - 1) * (1 - (√2 - 1)))) := by linarith
+    have hsq := heq.1 (log_injOn_pos (hg₀.trans_le hle) hg₀ this)
+    rw [← sqrt_sq ha.le, hsq]
+  · intro h'
+    have : a ^ 2 = √2 - 1 := by rw [h', sq_sqrt hc0.le]
+    rw [this]
+
+/-- (3) 別解（微分による最小化）：S の最小値を与える a の値は √(√2 - 1)。 -/
+theorem part3 (a : ℝ) : IsMinimizer3 a ↔ a = √(√2 - 1) := by
+  obtain ⟨hs, hs1⟩ := sqrt_two_sub_one_mem
+  have ha₀ : 0 < √(√2 - 1) := sqrt_pos.2 hs
+  have ha₀1 : √(√2 - 1) < 1 := by
+    rw [sqrt_lt' one_pos]
+    linarith
+  -- a = √(√2 - 1) に対する b と，そのときの S の値。
+  have h₀ := admissible_sqrt ha₀ ha₀1
+  have hθ₀ := (θ_eq_pi_div_four_iff h₀).2 rfl
+  have hS₀ := (S_ge h₀ hθ₀).2.2 rfl
+  constructor
+  · rintro ⟨b, h, hθ, hmin⟩
+    refine (S_ge h hθ).2.1 (le_antisymm ?_ (S_ge h hθ).1)
+    rw [← hS₀]
+    exact hmin.2 ⟨_, _, h₀, hθ₀, rfl⟩
+  · rintro rfl
+    refine ⟨_, h₀, hθ₀, ⟨_, _, h₀, hθ₀, rfl⟩, ?_⟩
+    rintro v ⟨a', b', h, hθ, rfl⟩
+    rw [hS₀]
+    exact (S_ge h hθ).1
+
+end Alt.Derivative
+
 end NyushiMath.Nagoya.Y2026.Science.Problem01

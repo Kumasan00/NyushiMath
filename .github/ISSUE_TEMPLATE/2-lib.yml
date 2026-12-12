@@ -1,5 +1,5 @@
 name: Lib 候補
-description: NyushiMath/Lib/ に置く公式（受験で証明なしに使われるが Mathlib にその形ではない定理）の候補
+description: NyushiMath/Lib/ に置く定理（受験で証明なしに使われる事実で，Mathlib にその形ではないもの）の候補
 title: "Lib: {公式名}"
 labels: ["lib"]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         CLAUDE.md「Lib」節の条件を満たすか確かめる：置くのは定理だけ（`def` は置かない），
-        2問以上で使うか受験で公式として定着している，Mathlib の定理に引数を渡すだけで得られる形ではない。
+        2問以上で使うか受験で一般に証明なしに使われる事実（公式・暗黙の前提），Mathlib の定理に引数を渡すだけで得られる形ではない。
   - type: input
     id: name
     attributes:
@@ -19,7 +19,7 @@ body:
     id: statement
     attributes:
       label: 主張
-      description: 数学の言葉か，Mathlib の言葉で書いた Lean の主張。受験での記法（`∫ x in a..b`，点集合の `volume` など）で
+      description: 数学の言葉か，Mathlib の言葉で書いた Lean の主張。問題の主張で使う言葉（点集合の `volume`，`connectedComponentIn` など）と受験での形（`∫ x in a..b` など）で
     validations:
       required: true
   - type: textarea
@@ -34,7 +34,7 @@ body:
     id: uses
     attributes:
       label: 使う問題
-      description: 使う（使える）問題のパスと小問。1問だけなら，公式として定着していることの説明
+      description: 使う（使える）問題のパスと小問。1問だけなら，受験で一般に証明なしに使われる事実であることの説明
       placeholder: |
         - NyushiMath/Tokyo/Y2026/Science/Problem01 (2)
         - NyushiMath/Kyoto/Y2025/Humanities/Problem03 (1)

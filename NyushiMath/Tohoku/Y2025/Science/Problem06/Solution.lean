@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Polygon
 import NyushiMath.Lib.Volume
 
 /-!
@@ -353,226 +354,11 @@ theorem part1 (A : Fin 5 → Plane) (hA : IsRegularPentagon A) (i : Fin 5) :
 
 end Alt.CosineLaw
 
-/-! ### 外接する多角形（半平面の共通部分）の周の長さ -/
+/-! ### 回転 -/
 
 /-- 点 x の，O から見た (cos α, sin α) 方向の成分（ベクトル Ox と単位ベクトルの内積）。 -/
 noncomputable def proj (O : Plane) (α : ℝ) (x : Plane) : ℝ :=
   (x 0 - O 0) * cos α + (x 1 - O 1) * sin α
-
-/-- 単位法線 (cos β, sin β) の直線 proj O β x = r 上の点を，接点 O + r(cos β, sin β) からの
-符号つき距離 t で表したもの。 -/
-noncomputable def edgePt (O : Plane) (r β t : ℝ) : Plane :=
-  !₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β]
-
-/-- 直線上の点の (cos γ, sin γ) 方向の成分は r cos(γ - β) + t sin(γ - β)。 -/
-theorem proj_edgePt (O : Plane) (r β γ t : ℝ) :
-    proj O γ (edgePt O r β t) = r * cos (γ - β) + t * sin (γ - β) := by
-  simp only [proj, edgePt, cos_sub, sin_sub]
-  simp
-  ring
-
-/-- proj O β x = r ならば，x は直線上の点 edgePt O r β t（t は接線方向の成分）。 -/
-theorem eq_edgePt {O : Plane} {r β : ℝ} {x : Plane} (h : proj O β x = r) :
-    x = edgePt O r β (proj O (β + π / 2) x) := by
-  have hs := sin_sq_add_cos_sq β
-  simp only [proj, cos_add_pi_div_two, sin_add_pi_div_two] at h ⊢
-  ext i
-  fin_cases i
-  · simp [edgePt, ← h]
-    linear_combination (-(x 0 - O 0)) * hs
-  · simp [edgePt, ← h]
-    linear_combination (-(x 1 - O 1)) * hs
-
-/-- t ↦ edgePt O r β t は等長写像。 -/
-theorem isometry_edgePt (O : Plane) (r β : ℝ) : Isometry (edgePt O r β) := by
-  refine Isometry.of_dist_eq fun s t ↦ ?_
-  rw [Real.dist_eq, ← pow_left_inj₀ dist_nonneg (abs_nonneg _) two_ne_zero, sq_abs,
-    dist_sq_coord]
-  simp [edgePt]
-  linear_combination (s - t) ^ 2 * sin_sq_add_cos_sq β
-
-/-- 0 ≤ h，h ≤ y ≤ 2π - h ならば cos y ≤ cos h。 -/
-theorem cos_le_cos_of_mem_Icc {h y : ℝ} (h0 : 0 ≤ h)
-    (hy : y ∈ Set.Icc h (2 * π - h)) : cos y ≤ cos h := by
-  rcases le_total y π with hyπ | hyπ
-  · exact cos_le_cos_of_nonneg_of_le_pi h0 hyπ hy.1
-  · rw [← cos_two_pi_sub]
-    exact cos_le_cos_of_nonneg_of_le_pi h0 (by linarith) (by linarith [hy.2])
-
-/-- 0 < b < π のとき，r cos b + t sin b ≤ r ならば t ≤ r tan(b/2)
-（隣の辺の直線による制限）。 -/
-theorem le_mul_tan {r b t : ℝ} (hb : b ∈ Set.Ioo 0 π) (h : r * cos b + t * sin b ≤ r) :
-    t ≤ r * tan (b / 2) := by
-  have hs : 0 < sin (b / 2) :=
-    sin_pos_of_pos_of_lt_pi (by linarith [hb.1]) (by linarith [hb.2, pi_pos])
-  have hc : 0 < cos (b / 2) := cos_pos_of_mem_Ioo ⟨by linarith [hb.1, pi_pos], by linarith [hb.2]⟩
-  have h2 : b = 2 * (b / 2) := by ring
-  rw [h2, sin_two_mul, cos_two_mul] at h
-  rw [tan_eq_sin_div_cos, mul_div_assoc', le_div_iff₀ hc]
-  have : sin (b / 2) * (t * cos (b / 2)) ≤ sin (b / 2) * (r * sin (b / 2)) := by
-    have e : r * sin (b / 2) ^ 2 = r - r * cos (b / 2) ^ 2 := by
-      linear_combination r * sin_sq_add_cos_sq (b / 2)
-    nlinarith [e]
-  exact le_of_mul_le_mul_left this hs
-
-/-- b ≤ δ ≤ 2π - a のとき r cos δ + r tan(b/2) sin δ ≤ r（辺の一端が他の半平面に含まれる）。 -/
-theorem upper_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π) (hb : b ∈ Set.Ioo 0 π)
-    (hδ : δ ∈ Set.Icc b (2 * π - a)) : r * cos δ + r * tan (b / 2) * sin δ ≤ r := by
-  have hc : 0 < cos (b / 2) := cos_pos_of_mem_Ioo ⟨by linarith [hb.1, pi_pos], by linarith [hb.2]⟩
-  have key : cos (δ - b / 2) ≤ cos (b / 2) := cos_le_cos_of_mem_Icc (by linarith [hb.1])
-    ⟨by linarith [hδ.1], by linarith [hδ.2, ha.1]⟩
-  rw [cos_sub] at key
-  have : r * cos δ + r * tan (b / 2) * sin δ =
-      r * (cos δ * cos (b / 2) + sin δ * sin (b / 2)) / cos (b / 2) := by
-    rw [tan_eq_sin_div_cos]; field_simp
-  rw [this, div_le_iff₀ hc]
-  nlinarith
-
-/-- b ≤ δ ≤ 2π - a のとき r cos δ - r tan(a/2) sin δ ≤ r（辺の他端が他の半平面に含まれる）。 -/
-theorem lower_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π) (hb : b ∈ Set.Ioo 0 π)
-    (hδ : δ ∈ Set.Icc b (2 * π - a)) : r * cos δ + -(r * tan (a / 2)) * sin δ ≤ r := by
-  have hc : 0 < cos (a / 2) := cos_pos_of_mem_Ioo ⟨by linarith [ha.1, pi_pos], by linarith [ha.2]⟩
-  have key : cos (δ + a / 2) ≤ cos (a / 2) := cos_le_cos_of_mem_Icc (by linarith [ha.1])
-    ⟨by linarith [hδ.1, hb.1], by linarith [hδ.2]⟩
-  rw [cos_add] at key
-  have : r * cos δ + -(r * tan (a / 2)) * sin δ =
-      r * (cos δ * cos (a / 2) - sin δ * sin (a / 2)) / cos (a / 2) := by
-    rw [tan_eq_sin_div_cos]; field_simp; ring
-  rw [this, div_le_iff₀ hc]
-  nlinarith
-
-/-- t の1次式 r cos δ + t sin δ が区間の両端で r 以下なら，区間全体で r 以下。 -/
-theorem affine_le {r δ L R t : ℝ} (ht : t ∈ Set.Icc L R) (hL : r * cos δ + L * sin δ ≤ r)
-    (hR : r * cos δ + R * sin δ ≤ r) : r * cos δ + t * sin δ ≤ r := by
-  rcases le_total 0 (sin δ) with h | h
-  · nlinarith [mul_le_mul_of_nonneg_right ht.2 h]
-  · nlinarith [mul_le_mul_of_nonpos_right ht.1 h]
-
-/-- 外接する多角形の1辺：単位法線の角が β_k（k ∈ ι）で O からの距離がすべて r の半平面の
-共通部分を考える。第 j の直線の隣の直線の法線の角が β_j + b と β_j - a（0 < a, b < π）で，
-他の法線の角は β_j + b から β_j + 2π - a の間にあるならば，第 j の直線上の部分（辺）は
-接点からの符号つき距離が -r tan(a/2) 以上 r tan(b/2) 以下の点全体。 -/
-theorem face_eq {ι : Type*} (O : Plane) (β : ι → ℝ) {r : ℝ} (hr : 0 < r) (j : ι) {a b : ℝ}
-    (ha : a ∈ Set.Ioo 0 π) (hb : b ∈ Set.Ioo 0 π)
-    (hnext : ∃ k, ∃ m : ℤ, β k = β j + b + m * (2 * π))
-    (hprev : ∃ k, ∃ m : ℤ, β k = β j - a + m * (2 * π))
-    (hother : ∀ k, k ≠ j → ∃ m : ℤ, β k - β j + m * (2 * π) ∈ Set.Icc b (2 * π - a)) :
-    {x | (∀ k, proj O (β k) x ≤ r) ∧ proj O (β j) x = r} =
-      edgePt O r (β j) '' Set.Icc (-(r * tan (a / 2))) (r * tan (b / 2)) := by
-  ext x
-  constructor
-  · rintro ⟨hx, hxj⟩
-    obtain ⟨t, rfl⟩ : ∃ t, x = edgePt O r (β j) t := ⟨_, eq_edgePt hxj⟩
-    refine ⟨t, ⟨?_, ?_⟩, rfl⟩
-    · obtain ⟨k, m, hk⟩ := hprev
-      have h := hx k
-      rw [proj_edgePt, hk, show β j - a + m * (2 * π) - β j = -a + m * (2 * π) by ring,
-        cos_add_int_mul_two_pi, sin_add_int_mul_two_pi, cos_neg, sin_neg] at h
-      have := le_mul_tan ha (r := r) (t := -t) (by linarith)
-      linarith
-    · obtain ⟨k, m, hk⟩ := hnext
-      have h := hx k
-      rw [proj_edgePt, hk, show β j + b + m * (2 * π) - β j = b + m * (2 * π) by ring,
-        cos_add_int_mul_two_pi, sin_add_int_mul_two_pi] at h
-      exact le_mul_tan hb h
-  · rintro ⟨t, ht, rfl⟩
-    refine ⟨fun k ↦ ?_, by rw [proj_edgePt, sub_self, cos_zero, sin_zero]; ring⟩
-    rw [proj_edgePt]
-    by_cases hk : k = j
-    · subst hk; rw [sub_self, cos_zero, sin_zero]; ring_nf; rfl
-    obtain ⟨m, hm⟩ := hother k hk
-    rw [← cos_add_int_mul_two_pi _ m, ← sin_add_int_mul_two_pi _ m]
-    exact affine_le ht (lower_le hr ha hb hm) (upper_le hr ha hb hm)
-
-/-- 半平面の共通部分 {x | ∀ k, proj O (β k) x ≤ r} の境界は，各直線上の部分（辺）の和集合。 -/
-theorem frontier_eq {ι : Type*} [Finite ι] (O : Plane) (β : ι → ℝ) (r : ℝ) :
-    frontier {x | ∀ k, proj O (β k) x ≤ r} =
-      ⋃ j, {x | (∀ k, proj O (β k) x ≤ r) ∧ proj O (β j) x = r} := by
-  have hcont (α : ℝ) : Continuous (proj O α) := by unfold proj; fun_prop
-  have hclosed : IsClosed {x | ∀ k, proj O (β k) x ≤ r} := by
-    simp only [Set.ofPred_forall]
-    exact isClosed_iInter fun k ↦ isClosed_le (hcont _) continuous_const
-  rw [hclosed.frontier_eq]
-  ext x
-  simp only [Set.mem_sdiff, Set.mem_iUnion, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hx, hint⟩
-    by_contra hne
-    push Not at hne
-    have hopen : IsOpen {x | ∀ k, proj O (β k) x < r} := by
-      simp only [Set.ofPred_forall]
-      exact isOpen_iInter_of_finite fun k ↦ isOpen_lt (hcont _) continuous_const
-    have hsub : {x | ∀ k, proj O (β k) x < r} ⊆ {x | ∀ k, proj O (β k) x ≤ r} :=
-      fun y hy k ↦ (hy k).le
-    exact hint (interior_maximal hsub hopen fun k ↦ lt_of_le_of_ne (hx k) (hne k hx))
-  · rintro ⟨j, hx, hxj⟩
-    refine ⟨hx, fun hint ↦ ?_⟩
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hint)
-    have hy : !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] ∈ Metric.ball x ε := by
-      have hd : dist !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] x ^ 2 = (ε / 2) ^ 2 := by
-        rw [dist_sq_coord]
-        simp
-        linear_combination (ε / 2) ^ 2 * cos_sq_add_sin_sq (β j)
-      rw [Metric.mem_ball, (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 hd]
-      linarith
-    have h := hball hy j
-    simp only [proj] at h hxj
-    simp at h
-    nlinarith [sin_sq_add_cos_sq (β j)]
-
-/-- 閉集合の族で，どの2つの共通部分も高々1点ならば，和集合の μH[1] は各集合の μH[1] の和。 -/
-theorem hausdorffMeasure_iUnion {ι : Type*} [Fintype ι] (F : ι → Set Plane)
-    (hF : ∀ i, IsClosed (F i)) (hdisj : ∀ i j, i ≠ j → (F i ∩ F j).Subsingleton) :
-    μH[1] (⋃ i, F i) = ∑ i, μH[1] (F i) := by
-  rw [measure_iUnion₀ ?_ fun i ↦ (hF i).measurableSet.nullMeasurableSet, tsum_fintype]
-  intro i j hij
-  rcases (hdisj i j hij).eq_empty_or_singleton with h | ⟨z, h⟩
-  · exact (by rw [h, measure_empty] : μH[1] (F i ∩ F j) = 0)
-  · exact (by rw [h, ← segment_same ℝ z, hausdorffMeasure_segment, edist_self] :
-      μH[1] (F i ∩ F j) = 0)
-
-/-- 外接する多角形の周の長さ：単位法線の角が β_j，O からの距離がすべて r の半平面の共通部分で，
-各直線 j の隣の直線の法線の角が β_j + b_j と β_j - a_j（0 < a_j, b_j < π）で，他の法線の角は
-その間にない（β_j + b_j から β_j + 2π - a_j の間にある）とき，境界の μH[1] は
-Σ_j r(tan(a_j/2) + tan(b_j/2))。 -/
-theorem hausdorffMeasure_frontier {ι : Type*} [Fintype ι] (O : Plane) (β a b : ι → ℝ) {r : ℝ}
-    (hr : 0 < r) (ha : ∀ j, a j ∈ Set.Ioo 0 π) (hb : ∀ j, b j ∈ Set.Ioo 0 π)
-    (hnext : ∀ j, ∃ k, ∃ m : ℤ, β k = β j + b j + m * (2 * π))
-    (hprev : ∀ j, ∃ k, ∃ m : ℤ, β k = β j - a j + m * (2 * π))
-    (hother : ∀ j k, k ≠ j → ∃ m : ℤ, β k - β j + m * (2 * π) ∈ Set.Icc (b j) (2 * π - a j)) :
-    μH[1] (frontier {x | ∀ k, proj O (β k) x ≤ r}) =
-      ∑ j, ENNReal.ofReal (r * (tan (a j / 2) + tan (b j / 2))) := by
-  have hface (j : ι) := face_eq O β hr j (ha j) (hb j) (hnext j) (hprev j) (hother j)
-  rw [frontier_eq, hausdorffMeasure_iUnion]
-  · refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [hface, (isometry_edgePt O r (β j)).hausdorffMeasure_image (Or.inl zero_le_one),
-      hausdorffMeasure_real, Real.volume_Icc]
-    ring_nf
-  · intro j
-    rw [hface]
-    exact (isCompact_Icc.image (isometry_edgePt O r (β j)).continuous).isClosed
-  · rintro j k hjk x ⟨⟨-, hxj⟩, ⟨-, hxk⟩⟩ y ⟨⟨-, hyj⟩, ⟨-, hyk⟩⟩
-    obtain ⟨m, hm⟩ := hother j k (Ne.symm hjk)
-    obtain ⟨s, rfl⟩ : ∃ s, x = edgePt O r (β j) s := ⟨_, eq_edgePt hxj⟩
-    obtain ⟨t, rfl⟩ : ∃ t, y = edgePt O r (β j) t := ⟨_, eq_edgePt hyj⟩
-    rw [proj_edgePt, ← cos_add_int_mul_two_pi _ m, ← sin_add_int_mul_two_pi _ m] at hxk hyk
-    obtain ⟨δ, hδ⟩ : ∃ δ, δ = β k - β j + m * (2 * π) := ⟨_, rfl⟩
-    rw [← hδ] at hm hxk hyk
-    have hmin : min (a j) (b j) ∈ Set.Ioo 0 π :=
-      ⟨lt_min (ha j).1 (hb j).1, (min_le_left _ _).trans_lt (ha j).2⟩
-    have hcos : cos δ < 1 := by
-      calc cos δ ≤ cos (min (a j) (b j)) := cos_le_cos_of_mem_Icc hmin.1.le
-            ⟨(min_le_right _ _).trans hm.1, by linarith [hm.2, min_le_left (a j) (b j)]⟩
-        _ < cos 0 := cos_lt_cos_of_nonneg_of_le_pi le_rfl hmin.2.le hmin.1
-        _ = 1 := cos_zero
-    have hsin : sin δ ≠ 0 := by
-      intro h0
-      rw [h0] at hxk
-      nlinarith
-    have : s = t := mul_right_cancel₀ hsin (by linarith)
-    rw [this]
-
-/-! ### 回転 -/
 
 /-- rotate O (-θ) で戻した点の成分：proj O α (rotate O (-θ) x) = proj O (α + θ) x。 -/
 theorem proj_rotate_neg (O : Plane) (α θ : ℝ) (x : Plane) :
@@ -1126,7 +912,10 @@ theorem ℓ_eq {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane} (hO 
       refine ⟨-m, ?_⟩
       fin_cases i <;> fin_cases i' <;> simp <;> constructor <;> linarith [pi_pos]
   unfold ℓ
-  rw [hint, hausdorffMeasure_frontier O _ _ _ hr ha hb hnext hprev hother]
+  rw [hint]
+  simp only [proj]
+  rw [NyushiMath.hausdorffMeasure_frontier_circumscribedPolygon O _ _ _ hr ha hb hnext hprev
+    hother]
   have hterm (j : Fin 5 × Fin 2) :
       ENNReal.ofReal ((1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5)) *
         (tan (![2 * π / 5 - θ, θ] j.2 / 2) + tan (![θ, 2 * π / 5 - θ] j.2 / 2))) =

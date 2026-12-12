@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.InclusionExclusion
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第2問
@@ -324,29 +325,11 @@ theorem eq₁₂_inter_eq₂₃_inter_eq₃₁ (n : ℕ) (hn : 1 ≤ n) :
   simp only [triples, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
   omega
 
-/-- 包除原理（3つの有限集合）：|A ∪ B ∪ C| = |A| + |B| + |C| - |A ∩ B| - |B ∩ C| - |C ∩ A| +
-|A ∩ B ∩ C|。 -/
-theorem ncard_union_three {α : Type*} {A B C : Set α} (hA : A.Finite) (hB : B.Finite)
-    (hC : C.Finite) :
-    ((A ∪ B ∪ C).ncard : ℤ) = A.ncard + B.ncard + C.ncard - (A ∩ B).ncard - (B ∩ C).ncard -
-      (C ∩ A).ncard + (A ∩ B ∩ C).ncard := by
-  have h₁ := Set.ncard_union_add_ncard_inter A B hA hB
-  have h₂ := Set.ncard_union_add_ncard_inter (A ∪ B) C (hA.union hB) hC
-  have h₃ := Set.ncard_union_add_ncard_inter (A ∩ C) (B ∩ C) (hA.inter_of_left C)
-    (hB.inter_of_left C)
-  rw [← Set.union_inter_distrib_right] at h₃
-  have e₁ : (A ∩ C) ∩ (B ∩ C) = A ∩ B ∩ C := by
-    ext; simp only [Set.mem_inter_iff]; tauto
-  have e₂ : A ∩ C = C ∩ A := Set.inter_comm A C
-  rw [e₁, e₂] at h₃
-  rw [Set.inter_comm B C] at h₃ ⊢
-  omega
-
 /-- 包除原理より，x，y，z のどれか2つが一致する順序付き3組は 3⌊(3n - 1)/2⌋ - 2 個。 -/
 theorem ncard_some_eq (n : ℕ) (hn : 1 ≤ n) :
     (({p ∈ triples n | p.1 = p.2.1} ∪ {p ∈ triples n | p.2.1 = p.2.2} ∪
       {p ∈ triples n | p.2.2 = p.1}).ncard : ℤ) = 3 * ((3 * n - 1) / 2 : ℕ) - 2 := by
-  rw [ncard_union_three ((triples_finite n).sep _) ((triples_finite n).sep _)
+  rw [NyushiMath.ncard_union_three ((triples_finite n).sep _) ((triples_finite n).sep _)
     ((triples_finite n).sep _), ncard_eq₁₂ n hn, ncard_eq₂₃ n hn, ncard_eq₃₁ n hn,
     eq₁₂_inter_eq₂₃_inter_eq₃₁ n hn, eq₁₂_inter_eq₂₃ n hn, eq₂₃_inter_eq₃₁ n hn,
     eq₃₁_inter_eq₁₂ n hn]

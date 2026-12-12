@@ -237,6 +237,7 @@ public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Combinatorics
 public import NyushiMath.Lib.Cubic
 public import NyushiMath.Lib.Distance
+public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
 public import NyushiMath.Lib.Polygon

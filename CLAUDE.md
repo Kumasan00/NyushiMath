@@ -38,6 +38,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 問題の設定は `def` に切り出し、docstring に問題文のどの条件かを1行で書く。
 - `def` には問題文の条件を字面どおりに書く。解答の途中で導く事実（言い換え・計算結果）は入れず、補題として証明する。
   - 例：「頂点が (-3, 1)」は `∃ a, ∀ x, f x = a * (x + 3) ^ 2 + 1` と書く（「2根の中点が -3」とは書かない）。「囲まれる図形の面積」は点集合の `volume` で書く（定積分では書かない）。
+- 座標平面・座標空間の点は、問題文が距離・角・内積（ベクトルの大きさを含む）を使うなら `EuclideanSpace ℝ (Fin 2)`・`EuclideanSpace ℝ (Fin 3)`、グラフ・領域・回転体など座標の式だけで書けるなら `ℝ × ℝ`・`ℝ × ℝ × ℝ` で表す（`ℝ × ℝ` の `dist` は max ノルムによるもので、ユークリッド距離ではない）。
 - 「曲線と直線で囲まれた部分」は、境界になる曲線・直線の和集合 S をとり、「S 上にない点 p のうち、p を含む Sᶜ の連結成分（`connectedComponentIn Sᶜ p`）が有界なもの全体」と書く（例：`NyushiMath/Tohoku/Y2026/Humanities/Problem04`）。部分ごとに扱う問い（「2つの部分の面積が等しい」など）では、有界な連結成分の集合にする（例：`NyushiMath/Tohoku/Y2025/Humanities/Problem04`）。境界は含めない（面積・体積は変わらない）。
   - `regionBetween` や不等式で直接書かない。どちらが上か・交点の x 座標は解答で導く事実だから。ただし問題文が x の範囲を与え、上下を決めつけない形（`p.2 ∈ uIcc 0 (f p.1)` など）で書けるときは不等式で書いてよい（例：`NyushiMath/Hitotsubashi/Y2026/LateHumanities/Problem05II`）。
   - 証明では `NyushiMath/Lib/RegionBetween.lean` の `enclosed_eq_regionBetween` などで `regionBetween` に言い換える。
@@ -96,6 +97,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 2問以上で使うもの、または受験で公式として定着しているものに限る。判定は族で行い、族のどれかが満たせば一般形も置く。
 - Mathlib にある形は置かない。Mathlib の定理に引数を渡すだけで得られる形（証明が1行の具体化）は、一般形でも特殊形でも置かない。座標への書き換え・副条件の処理・受験の記法への変換など、実質的な証明が要るものだけ置く。
 - 記法は一般形・特殊形とも受験での形（`∫ x in a..b`、`Set.Icc`、点集合の `volume`、`Metric.infDist` など）で書き、docstring に公式名を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
+- 座標平面・座標空間の型は、その定理を使う問題の主張の型に合わせる（「主張の書き方」）。`EuclideanSpace ℝ (Fin n)` の図形に `ℝ × ℝ`・`ℝ × ℝ × ℝ` の定理を使うときは、`volume_preimage_toLp_fin_two`・`volume_preimage_toLp_fin_three` で言い換える。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
 
 ## Tau Ceti

@@ -28,15 +28,22 @@ def IsP (P : ℝ × ℝ) : Prop := P ∈ C ∧ P.1 ≠ 0
 /-- C の x = t における接線：点 (t, f(t)) を通り，傾きが微分係数 f'(t) の直線。 -/
 noncomputable def tangent (t : ℝ) : Set (ℝ × ℝ) := {X | X.2 = deriv f t * (X.1 - t) + f t}
 
-/-- C と線分 OP および y 軸で囲まれた図形：x 座標が 0 と P の x 座標の間にあり，x 座標が同じ
-線分 OP 上の点と C 上の点の間（両端を含む）にある点全体。 -/
-def regionS (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | X.1 ∈ uIcc 0 P.1 ∧ ∃ Y ∈ segment ℝ 0 P, Y.1 = X.1 ∧ X.2 ∈ uIcc (f X.1) Y.2}
+/-- y 軸。 -/
+def yAxis : Set (ℝ × ℝ) := {X | X.1 = 0}
 
-/-- C と P における接線 ℓ および y 軸で囲まれた図形：x 座標が 0 と P の x 座標の間にあり，
-x 座標が同じ ℓ 上の点と C 上の点の間（両端を含む）にある点全体。 -/
+/-- C と線分 OP および y 軸で囲まれた図形：C，線分 OP，y 軸のどれの上にもない点のうち，
+これらを横切らずに行ける範囲（C，線分 OP，y 軸の和集合の補集合の連結成分）が有界であるもの全体。
+境界は含めない（面積は変わらない）。 -/
+def regionS (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
+  {X | X ∉ C ∪ segment ℝ 0 P ∪ yAxis ∧
+    Bornology.IsBounded (connectedComponentIn (C ∪ segment ℝ 0 P ∪ yAxis)ᶜ X)}
+
+/-- C と P における接線 ℓ および y 軸で囲まれた図形：C，ℓ，y 軸のどれの上にもない点のうち，
+これらを横切らずに行ける範囲（C，ℓ，y 軸の和集合の補集合の連結成分）が有界であるもの全体。
+境界は含めない（面積は変わらない）。 -/
 def regionT (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | X.1 ∈ uIcc 0 P.1 ∧ ∃ Y ∈ tangent P.1, Y.1 = X.1 ∧ X.2 ∈ uIcc (f X.1) Y.2}
+  {X | X ∉ C ∪ tangent P.1 ∪ yAxis ∧
+    Bornology.IsBounded (connectedComponentIn (C ∪ tangent P.1 ∪ yAxis)ᶜ X)}
 
 /-- 面積 S。 -/
 noncomputable def S (P : ℝ × ℝ) : ℝ := (volume (regionS P)).toReal
@@ -91,26 +98,17 @@ theorem f_le_line {a x : ℝ} (ha : a ≠ 0) (hx : x ∈ uIcc 0 a) : f x ≤ (a 
     have : 1 / a < 0 := one_div_neg.2 ha'
     exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
 
-/-- S の図形は，0 と a の間の x で C と直線 OP: y = (a - 1/a)x の間にある部分。 -/
+/-- S の図形は，0 と a の間の x で C と直線 OP: y = (a - 1/a)x の間にある部分（境界を除く）。 -/
 theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
-    regionS (a, f a) = {X | X.1 ∈ uIcc 0 a ∧ X.2 ∈ Icc (f X.1) ((a - 1 / a) * X.1)} := by
-  ext ⟨x, y⟩
-  simp only [regionS, mem_ofPred_eq]
-  constructor
-  · rintro ⟨hx, h⟩
-    have := (exists_mem_segment_iff ha hx (fun z ↦ y ∈ uIcc (f x) z)).1 h
-    beta_reduce at this
-    exact ⟨hx, by rwa [uIcc_of_le (f_le_line ha hx)] at this⟩
-  · rintro ⟨hx, h⟩
-    refine ⟨hx, (exists_mem_segment_iff ha hx (fun z ↦ y ∈ uIcc (f x) z)).2 ?_⟩
-    rwa [uIcc_of_le (f_le_line ha hx)]
+    regionS (a, f a) = regionBetween f (fun x ↦ (a - 1 / a) * x) (uIoo 0 a) := by
+  sorry
 
 /-- S = |a|³/6 + |a|/2。 -/
 theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
   have hg : Continuous fun x : ℝ ↦ (a - 1 / a) * x := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [S, regionS_eq ha, uIcc, NyushiMath.area_between hf.measurable hg.measurable inf_le_sup
-    hf.integrableOn_Icc hg.integrableOn_Icc (fun x hx ↦ f_le_line ha hx)]
+  rw [S, regionS_eq ha, uIoo, NyushiMath.area_regionBetween inf_le_sup hf.integrableOn_Icc
+    hg.integrableOn_Icc (fun x hx ↦ f_le_line ha (Ioo_subset_Icc_self hx))]
   simp only [f]
   rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub,
     intervalIntegral.integral_const_mul, integral_pow, integral_id]
@@ -128,25 +126,17 @@ theorem tangent_le_f (a x : ℝ) : 2 * a * (x - a) + f a ≤ f x := by
   have : f x - (2 * a * (x - a) + f a) = (x - a) ^ 2 := by unfold f; ring
   nlinarith [sq_nonneg (x - a)]
 
-/-- T の図形は，0 と a の間の x で接線 ℓ: y = 2a(x - a) + f(a) と C の間にある部分。 -/
-theorem regionT_eq (a : ℝ) :
-    regionT (a, f a) = {X | X.1 ∈ uIcc 0 a ∧ X.2 ∈ Icc (2 * a * (X.1 - a) + f a) (f X.1)} := by
-  ext ⟨x, y⟩
-  simp only [regionT, tangent, deriv_f, mem_ofPred_eq]
-  constructor
-  · rintro ⟨hx, Y, hY, rfl, h⟩
-    rw [hY, uIcc_of_ge (tangent_le_f a _)] at h
-    exact ⟨hx, h⟩
-  · rintro ⟨hx, h⟩
-    refine ⟨hx, (x, 2 * a * (x - a) + f a), rfl, rfl, ?_⟩
-    rwa [uIcc_of_ge (tangent_le_f a _)]
+/-- T の図形は，0 と a の間の x で接線 ℓ: y = 2a(x - a) + f(a) と C の間にある部分（境界を除く）。 -/
+theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
+    regionT (a, f a) = regionBetween (fun x ↦ 2 * a * (x - a) + f a) f (uIoo 0 a) := by
+  sorry
 
 /-- T = |a|³/3。 -/
 theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by
   have hg : Continuous fun x : ℝ ↦ 2 * a * (x - a) + f a := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [T, regionT_eq, uIcc, NyushiMath.area_between hg.measurable hf.measurable inf_le_sup
-    hg.integrableOn_Icc hf.integrableOn_Icc (fun x _ ↦ tangent_le_f a x)]
+  rw [T, regionT_eq ha, uIoo, NyushiMath.area_regionBetween inf_le_sup hg.integrableOn_Icc
+    hf.integrableOn_Icc (fun x _ ↦ tangent_le_f a x)]
   have : (fun x ↦ f x - (2 * a * (x - a) + f a)) = fun x ↦ (x - a) ^ 2 := by
     funext x
     unfold f

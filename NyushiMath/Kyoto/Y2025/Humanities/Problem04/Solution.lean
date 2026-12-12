@@ -35,14 +35,18 @@ noncomputable def tangent (f : ℝ → ℝ) (t : ℝ) : Set (ℝ × ℝ) :=
 def IsL₂ (l : Set (ℝ × ℝ)) : Prop :=
   (∃ a, (a, f₁ a) ≠ (0, 0) ∧ l = tangent f₁ a) ∧ ∃ b, l = tangent f₂ b
 
-/-- 曲線 C₁ の α ≤ x ≤ 3/2 の部分，線分 PQ，線分 QR で囲まれる図形：α ≤ x ≤ 3/2 の範囲で，
-線分 PQ より上（PQ 上を含む）で C₁ より下（C₁ 上を含む）にある点全体。「PQ より上」は，
-真下（x 座標が同じ）に PQ 上の点があること。 -/
-def region (α : ℝ) (P Q : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | α ≤ X.1 ∧ X.1 ≤ 3 / 2 ∧ (∃ Y ∈ segment ℝ P Q, Y.1 = X.1 ∧ Y.2 ≤ X.2) ∧ X.2 ≤ f₁ X.1}
+/-- 曲線 C₁ の α ≤ x ≤ 3/2 の部分，線分 PQ，線分 QR の和集合。 -/
+def boundary (α : ℝ) (P Q R : ℝ × ℝ) : Set (ℝ × ℝ) :=
+  {X ∈ C₁ | X.1 ∈ Set.Icc α (3 / 2)} ∪ segment ℝ P Q ∪ segment ℝ Q R
+
+/-- 曲線 C₁ の α ≤ x ≤ 3/2 の部分，線分 PQ，線分 QR で囲まれる図形：これらのどれの上にもない点の
+うち，これらを横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
+（面積は変わらない）。 -/
+def region (α : ℝ) (P Q R : ℝ × ℝ) : Set (ℝ × ℝ) :=
+  {X | X ∉ boundary α P Q R ∧ Bornology.IsBounded (connectedComponentIn (boundary α P Q R)ᶜ X)}
 
 /-- 図形の面積。 -/
-noncomputable def area (α : ℝ) (P Q : ℝ × ℝ) : ℝ := (volume (region α P Q)).toReal
+noncomputable def area (α : ℝ) (P Q R : ℝ × ℝ) : ℝ := (volume (region α P Q R)).toReal
 
 /-- C₂ の x = t における接線は y = (2t - 5)x - t² + 7/4。 -/
 theorem tangent_f₂ (t : ℝ) :
@@ -189,27 +193,28 @@ theorem l₂_le_f₁ (x : ℝ) : -x - 9 / 4 ≤ f₁ x := by
   · rw [abs_of_nonneg h]; nlinarith [sq_nonneg (x - 1 / 2)]
   · rw [abs_of_neg h]; nlinarith [sq_nonneg (x + 3 / 2)]
 
-/-- 図形は -3/2 ≤ x ≤ 3/2 で -x - 9/4 ≤ y ≤ f₁(x) の部分。 -/
+/-- C₁ と l₁ の共有点 R は (3/2, -3/4)。 -/
+theorem R_eq {R : ℝ × ℝ} (hR : R ∈ C₁ ∩ l₁) : R = (3 / 2, -3 / 4) := by
+  obtain ⟨h₁, h₂⟩ := hR
+  simp only [C₁, f₁, l₁, Set.mem_ofPred_eq] at h₁ h₂
+  ext
+  · exact h₂
+  · rw [h₁, h₂]; norm_num [abs_of_pos]
+
+/-- 図形は -3/2 < x < 3/2 で -x - 9/4 < y < f₁(x) の部分。 -/
 theorem region_eq :
-    region (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) =
-      {X | X.1 ∈ Set.Icc (-3 / 2) (3 / 2) ∧ X.2 ∈ Set.Icc (-X.1 - 9 / 4) (f₁ X.1)} := by
-  ext X
-  simp only [region, Set.mem_ofPred_eq, Set.mem_Icc]
-  constructor
-  · rintro ⟨h₁, h₂, ⟨Y, hY, hY₁, hY₂⟩, h₃⟩
-    obtain ⟨-, hY₃⟩ := (mem_segment_iff Y).1 hY
-    exact ⟨⟨h₁, h₂⟩, by rw [← hY₁, ← hY₃]; exact hY₂, h₃⟩
-  · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
-    exact ⟨h₁, h₂, ⟨(X.1, -X.1 - 9 / 4), (mem_segment_iff _).2 ⟨⟨h₁, h₂⟩, rfl⟩, rfl, h₃⟩, h₄⟩
+    region (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) (3 / 2, -3 / 4) =
+      regionBetween (fun x ↦ -x - 9 / 4) f₁ (Set.Ioo (-3 / 2) (3 / 2)) := by
+  sorry
 
 /-- 面積は ∫_{-3/2}^0 (x + 3/2)² dx + ∫_0^{3/2} (x² - x + 9/4) dx。 -/
 theorem area_eq_integral :
-    area (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) =
+    area (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) (3 / 2, -3 / 4) =
       (∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2) + ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) := by
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hg : Continuous fun x : ℝ ↦ -x - 9 / 4 := by fun_prop
-  rw [area, region_eq, NyushiMath.area_between hg.measurable hc.measurable (by norm_num)
-    hg.integrableOn_Icc hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
+  rw [area, region_eq, NyushiMath.area_regionBetween (by norm_num) hg.integrableOn_Icc
+    hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
   have hi : Continuous fun x ↦ f₁ x - (-x - 9 / 4) := by fun_prop
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)
     (hi.intervalIntegrable _ _) (hi.intervalIntegrable _ _)]
@@ -237,12 +242,13 @@ theorem integral_right : ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) = 27 / 8
 /-- (2) (1) の直線 l₂ について，C₁ と l₂ の共有点を P，その x 座標を α，l₁ と l₂ の共有点を Q，
 C₁ と l₁ の共有点を R とすると，図形の面積は 9/2 である。 -/
 theorem part2 (l₂ : Set (ℝ × ℝ)) (hl₂ : IsL₂ l₂) (P : ℝ × ℝ) (α : ℝ) (Q R : ℝ × ℝ)
-    (hP : P ∈ C₁ ∩ l₂) (hα : P.1 = α) (hQ : Q ∈ l₁ ∩ l₂) (_hR : R ∈ C₁ ∩ l₁) :
-    area α P Q = 9 / 2 := by
+    (hP : P ∈ C₁ ∩ l₂) (hα : P.1 = α) (hQ : Q ∈ l₁ ∩ l₂) (hR : R ∈ C₁ ∩ l₁) :
+    area α P Q R = 9 / 2 := by
   rw [isL₂_iff] at hl₂
   subst hl₂
   obtain rfl := P_eq hP
   obtain rfl := Q_eq hQ
+  obtain rfl := R_eq hR
   subst hα
   rw [area_eq_integral, integral_left, integral_right]
   norm_num

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東北大学 2026年度入試 文系 第4問
@@ -336,272 +337,171 @@ theorem f_lt_f_iff {α : ℝ} (hα : 1 < α) (x : ℝ) : f x < f α ↔ x ∈ Se
     have : x ^ 2 < α ^ 2 := by nlinarith
     nlinarith
 
-/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は連結。 -/
-theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
-    {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
-    IsPreconnected (regionBetween u v (Set.Ioo a b)) := by
-  have : regionBetween u v (Set.Ioo a b) =
-      (fun q : ℝ × ℝ ↦ (q.1, u q.1 + q.2 * (v q.1 - u q.1))) '' (Set.Ioo a b ×ˢ Set.Ioo 0 1) := by
-    ext ⟨x, y⟩
-    constructor
-    · rintro ⟨hx, h₁, h₂⟩
-      have hd : 0 < v x - u x := by linarith
-      refine ⟨(x, (y - u x) / (v x - u x)), ⟨hx, div_pos (by linarith) hd, ?_⟩, ?_⟩
-      · rw [div_lt_one hd]
-        linarith
-      · simp only [Prod.mk.injEq, true_and]
-        rw [div_mul_cancel₀ _ hd.ne']
-        ring
-    · rintro ⟨⟨x', t⟩, ⟨hx, ht₀, ht₁⟩, he⟩
-      simp only [Prod.mk.injEq] at he
-      obtain ⟨rfl, rfl⟩ := he
-      have hd := huv x' hx
-      refine ⟨hx, ?_, ?_⟩
-      · nlinarith
-      · nlinarith
-  rw [this]
-  exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
-
-/-- 連続な2曲線で挟まれた a < x < b の部分は有界。 -/
-theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
-    Bornology.IsBounded (regionBetween u v (Set.Ioo a b)) := by
-  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hu.continuousOn
-  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hv.continuousOn
-  refine ((Metric.isBounded_Icc a b).prod (Metric.isBounded_Icc (-C₁) C₂)).subset ?_
-  rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-  have hx' := Set.Ioo_subset_Icc_self hx
-  have e₁ := hC₁ x hx'
-  have e₂ := hC₂ x hx'
-  rw [Real.norm_eq_abs, abs_le] at e₁ e₂
-  exact Set.mk_mem_prod hx' ⟨by linarith, by linarith⟩
-
-/-- S 上の点を除いた集合で p を含む連結成分は，p を含む領域 R（連続な2曲線 y = u(x)，y = v(x) で
-挟まれた a < x < b の部分）に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち R に
-入らない点はすべて S 上にあるとする。 -/
-theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
-    (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
-    (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
-    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc a b → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ Sᶜ →
-      q ∈ regionBetween u v (Set.Ioo a b))
-    {p : ℝ × ℝ} (hp : p ∈ regionBetween u v (Set.Ioo a b)) :
-    connectedComponentIn Sᶜ p = regionBetween u v (Set.Ioo a b) := by
-  let K : Set (ℝ × ℝ) := {q | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)}
-  have hRo : IsOpen (regionBetween u v (Set.Ioo a b)) :=
-    (isOpen_Ioo.preimage continuous_fst).inter
-      ((isOpen_lt (hu.comp continuous_fst) continuous_snd).inter
-        (isOpen_lt continuous_snd (hv.comp continuous_fst)))
-  have hKc : IsClosed K :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst)))
-  apply Set.Subset.antisymm
-  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hRo hKc.isOpen_compl
-      (Set.disjoint_compl_right_iff_subset.2 fun q hq ↦
-        ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩)
-      (fun q hq ↦ by
-        by_cases hqK : q ∈ K
-        · exact Or.inl (hKS q hqK.1 hqK.2 (connectedComponentIn_subset _ _ hq))
-        · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hRS hp), hp⟩
-  · exact (isPreconnected_regionBetween hu hv huv).subset_connectedComponentIn hp hRS
-
-/-- S 上にない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が S と交わらなければ，S 上の点を
-除いた集合で p を含む連結成分は有界でない。 -/
-theorem not_isBounded_of_ray {S : Set (ℝ × ℝ)} {p v : ℝ × ℝ} (hv : v ≠ 0)
-    (h : ∀ t : ℝ, 0 ≤ t → (p.1 + t * v.1, p.2 + t * v.2) ∉ S) :
-    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
-  intro hb
-  have hray (t : ℝ) : p + t • v = (p.1 + t * v.1, p.2 + t * v.2) := by ext <;> simp
-  have hsub : (fun t : ℝ ↦ p + t • v) '' Set.Ici 0 ⊆ connectedComponentIn Sᶜ p := by
-    apply IsPreconnected.subset_connectedComponentIn
-    · exact isPreconnected_Ici.image _ (by fun_prop)
-    · exact ⟨0, Set.mem_Ici.2 le_rfl, by simp⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      change p + t • v ∉ S
-      rw [hray]
-      exact h t ht
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
-  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have hp : ‖p‖ ≤ C := by simpa using hC _ ⟨0, Set.mem_Ici.2 le_rfl, rfl⟩
-  have ht : 0 ≤ (C + ‖p‖ + 1) / ‖v‖ := div_nonneg (by linarith [norm_nonneg p]) hv'.le
-  have h₁ := hC _ ⟨_, ht, rfl⟩
-  have h₂ := norm_sub_le (p + ((C + ‖p‖ + 1) / ‖v‖) • v) p
-  rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht, div_mul_cancel₀ _ hv'.ne'] at h₂
-  linarith
-
 /-- 直線 ℓ: y = -1/4 と曲線で囲まれる部分は，-√2/2 < x < √2/2 で -1/4 < y < f(x) の部分。 -/
 theorem enclosed_ℓ :
     enclosed {X | X.2 = -1 / 4} =
       regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) := by
   have hr := sqrt_two_div_two_pos
-  ext ⟨x, y⟩
-  simp only [enclosed, regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo]
-  constructor
-  · rintro ⟨hpc, hb⟩
-    by_contra hR
-    have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
-    have hl : y ≠ -1 / 4 := fun h ↦ hpc (Or.inr h)
-    rcases lt_or_gt_of_ne hl with hl | hl
-    · -- 直線より下（曲線より下）：下向きの半直線
-      refine not_isBounded_of_ray (v := (0, -1)) (by simp) (fun t ht hq ↦ ?_) hb
+  have hRS : regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) ⊆
+      (curve ∪ {X | X.2 = -1 / 4})ᶜ := by
+    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
+    · change b = f a at h
+      exact absurd h h₂.ne
+    · change b = -1 / 4 at h
+      exact absurd h h₁.ne'
+  refine NyushiMath.enclosed_eq_regionBetween continuous_const continuous_f ?_ hRS ?_ ?_
+  · rintro a ⟨ha₁, ha₂⟩
+    have : a ^ 2 < 1 / 2 := by nlinarith [sq_sqrt_two_div_two]
+    nlinarith [f_add_quarter a, mul_pos (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)
+      (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)]
+  · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
+    have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
+    have hl : b ≠ -1 / 4 := fun h ↦ hq (Or.inr h)
+    have hb₁' : -1 / 4 < b := lt_of_le_of_ne hb₁ hl.symm
+    have hb₂' : b < f a := lt_of_le_of_ne hb₂ hc
+    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
+    · rintro h
+      change -(√2 / 2) = a at h
+      rw [← h, f_neg_sqrt_two_div_two] at hb₂'
+      linarith
+    · rintro rfl
+      rw [f_sqrt_two_div_two] at hb₂'
+      linarith
+  rintro ⟨x, y⟩ hpc hR
+  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo] at hR
+  have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
+  have hl : y ≠ -1 / 4 := fun h ↦ hpc (Or.inr h)
+  rcases lt_or_gt_of_ne hl with hl | hl
+  · -- 直線より下（曲線より下）：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+    rcases hq with hq | hq
+    · change y + -t = f x at hq
+      linarith [neg_quarter_le_f x]
+    · change y + -t = -1 / 4 at hq
+      linarith
+  rcases lt_or_gt_of_ne hc with hc | hc
+  · -- -1/4 < y < f(x) で |x| ≥ √2/2：外向きの水平な半直線
+    have hx : x ≤ -(√2 / 2) ∨ √2 / 2 ≤ x := by
+      by_contra hx
+      push Not at hx
+      exact hR ⟨hx, hl, hc⟩
+    rcases hx with hx | hx
+    · have hx' : x < -(√2 / 2) := lt_of_le_of_ne hx fun h ↦ by
+        rw [h, f_neg_sqrt_two_div_two] at hc
+        linarith
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
       simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
       rcases hq with hq | hq
-      · change y + -t = f x at hq
-        linarith [neg_quarter_le_f x]
-      · change y + -t = -1 / 4 at hq
+      · change y = f (x + -t) at hq
+        have : f x ≤ f (x + -t) :=
+          strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 hx'.le)
+            (by linarith)
         linarith
-    rcases lt_or_gt_of_ne hc with hc | hc
-    · -- -1/4 < y < f(x) で |x| ≥ √2/2：外向きの水平な半直線
-      have hx : x ≤ -(√2 / 2) ∨ √2 / 2 ≤ x := by
-        by_contra hx
-        push Not at hx
-        exact hR ⟨hx, hl, hc⟩
-      rcases hx with hx | hx
-      · have hx' : x < -(√2 / 2) := lt_of_le_of_ne hx fun h ↦ by
-          rw [h, f_neg_sqrt_two_div_two] at hc
-          linarith
-        refine not_isBounded_of_ray (v := (-1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = f (x + -t) at hq
-          have : f x ≤ f (x + -t) :=
-            strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 hx'.le)
-              (by linarith)
-          linarith
-        · change y = -1 / 4 at hq
-          linarith
-      · have hx' : √2 / 2 < x := lt_of_le_of_ne hx fun h ↦ by
-          rw [← h, f_sqrt_two_div_two] at hc
-          linarith
-        refine not_isBounded_of_ray (v := (1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = f (x + t) at hq
-          have : f x ≤ f (x + t) :=
-            strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 hx'.le) (Set.mem_Ici.2 (by linarith))
-              (by linarith)
-          linarith
-        · change y = -1 / 4 at hq
-          linarith
-    · -- 曲線より上（直線より上）：上向きの半直線
-      refine not_isBounded_of_ray (v := (0, 1)) (by simp) (fun t ht hq ↦ ?_) hb
+      · change y = -1 / 4 at hq
+        linarith
+    · have hx' : √2 / 2 < x := lt_of_le_of_ne hx fun h ↦ by
+        rw [← h, f_sqrt_two_div_two] at hc
+        linarith
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
       simp only [mul_zero, add_zero, mul_one] at hq
       rcases hq with hq | hq
-      · change y + t = f x at hq
+      · change y = f (x + t) at hq
+        have : f x ≤ f (x + t) :=
+          strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 hx'.le) (Set.mem_Ici.2 (by linarith))
+            (by linarith)
         linarith
-      · change y + t = -1 / 4 at hq
+      · change y = -1 / 4 at hq
         linarith
-  · intro hp
-    have hRS : regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) ⊆
-        (curve ∪ {X | X.2 = -1 / 4})ᶜ := by
-      rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-      · change b = f a at h
-        exact absurd h h₂.ne
-      · change b = -1 / 4 at h
-        exact absurd h h₁.ne'
-    have hp' : (x, y) ∈ regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) := hp
-    refine ⟨hRS hp', ?_⟩
-    rw [connectedComponentIn_eq_regionBetween continuous_const continuous_f ?_ hRS ?_ hp']
-    · exact isBounded_regionBetween continuous_const continuous_f _ _
-    · rintro a ⟨ha₁, ha₂⟩
-      have : a ^ 2 < 1 / 2 := by nlinarith [sq_sqrt_two_div_two]
-      nlinarith [f_add_quarter a, mul_pos (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)
-        (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)]
-    · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-      have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
-      have hl : b ≠ -1 / 4 := fun h ↦ hq (Or.inr h)
-      have hb₁' : -1 / 4 < b := lt_of_le_of_ne hb₁ hl.symm
-      have hb₂' : b < f a := lt_of_le_of_ne hb₂ hc
-      refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-      · rintro h
-        change -(√2 / 2) = a at h
-        rw [← h, f_neg_sqrt_two_div_two] at hb₂'
-        linarith
-      · rintro rfl
-        rw [f_sqrt_two_div_two] at hb₂'
-        linarith
+  · -- 曲線より上（直線より上）：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_one] at hq
+    rcases hq with hq | hq
+    · change y + t = f x at hq
+      linarith
+    · change y + t = -1 / 4 at hq
+      linarith
 
 /-- α > 1 のとき，直線 m: y = f(α) と曲線で囲まれる部分は，-α < x < α で f(x) < y < f(α) の
 部分。 -/
 theorem enclosed_m {α : ℝ} (hα : 1 < α) :
     enclosed {X | X.2 = f α} = regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) := by
   have hr1 := sqrt_two_div_two_lt_one
-  ext ⟨x, y⟩
-  simp only [enclosed, regionBetween, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hpc, hb⟩
-    by_contra hR
-    have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
-    have hl : y ≠ f α := fun h ↦ hpc (Or.inr h)
-    rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
-    · -- 曲線と直線より下：下向きの半直線
-      refine not_isBounded_of_ray (v := (0, -1)) (by simp) (fun t ht hq ↦ ?_) hb
+  have hRS : regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) ⊆ (curve ∪ {X | X.2 = f α})ᶜ := by
+    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
+    · change b = f a at h
+      exact absurd h h₁.ne'
+    · change b = f α at h
+      exact absurd h h₂.ne
+  refine NyushiMath.enclosed_eq_regionBetween continuous_f continuous_const
+    (fun a ha ↦ (f_lt_f_iff hα a).2 ha) hRS ?_ ?_
+  · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
+    have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
+    have hl : b ≠ f α := fun h ↦ hq (Or.inr h)
+    have hb₁' : f a < b := lt_of_le_of_ne hb₁ hc.symm
+    have hb₂' : b < f α := lt_of_le_of_ne hb₂ hl
+    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
+    · rintro h
+      change -α = a at h
+      rw [← h, f_neg] at hb₁'
+      linarith
+    · rintro rfl
+      linarith
+  rintro ⟨x, y⟩ hpc hR
+  simp only [regionBetween, Set.mem_ofPred_eq] at hR
+  have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
+  have hl : y ≠ f α := fun h ↦ hpc (Or.inr h)
+  rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
+  · -- 曲線と直線より下：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+    rcases hq with hq | hq
+    · change y + -t = f x at hq
+      linarith
+    · change y + -t = f α at hq
+      linarith
+  · -- f(α) < y < f(x) で |x| > α：外向きの水平な半直線
+    have hx : x ∉ Set.Ioo (-α) α := fun h ↦ by linarith [(f_lt_f_iff hα x).2 h]
+    simp only [Set.mem_Ioo, not_and_or, not_lt] at hx
+    rcases hx with hx | hx
+    · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
       simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
       rcases hq with hq | hq
-      · change y + -t = f x at hq
+      · change y = f (x + -t) at hq
+        have : f x ≤ f (x + -t) :=
+          strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 (by linarith))
+            (by linarith)
         linarith
-      · change y + -t = f α at hq
+      · change y = f α at hq
         linarith
-    · -- f(α) < y < f(x) で |x| > α：外向きの水平な半直線
-      have hx : x ∉ Set.Ioo (-α) α := fun h ↦ by linarith [(f_lt_f_iff hα x).2 h]
-      simp only [Set.mem_Ioo, not_and_or, not_lt] at hx
-      rcases hx with hx | hx
-      · refine not_isBounded_of_ray (v := (-1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = f (x + -t) at hq
-          have : f x ≤ f (x + -t) :=
-            strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 (by linarith))
-              (by linarith)
-          linarith
-        · change y = f α at hq
-          linarith
-      · refine not_isBounded_of_ray (v := (1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = f (x + t) at hq
-          have : f x ≤ f (x + t) :=
-            strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 (by linarith)) (Set.mem_Ici.2 (by linarith))
-              (by linarith)
-          linarith
-        · change y = f α at hq
-          linarith
-    · -- f(x) < y < f(α)：-α < x < α だから囲まれた部分に入る
-      exact hR ⟨(f_lt_f_iff hα x).1 (hc.trans hl), hc, hl⟩
-    · -- 曲線と直線より上：上向きの半直線
-      refine not_isBounded_of_ray (v := (0, 1)) (by simp) (fun t ht hq ↦ ?_) hb
+    · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
       simp only [mul_zero, add_zero, mul_one] at hq
       rcases hq with hq | hq
-      · change y + t = f x at hq
+      · change y = f (x + t) at hq
+        have : f x ≤ f (x + t) :=
+          strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 (by linarith)) (Set.mem_Ici.2 (by linarith))
+            (by linarith)
         linarith
-      · change y + t = f α at hq
+      · change y = f α at hq
         linarith
-  · intro hp
-    have hRS : regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) ⊆ (curve ∪ {X | X.2 = f α})ᶜ := by
-      rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-      · change b = f a at h
-        exact absurd h h₁.ne'
-      · change b = f α at h
-        exact absurd h h₂.ne
-    have hp' : (x, y) ∈ regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) := hp
-    refine ⟨hRS hp', ?_⟩
-    rw [connectedComponentIn_eq_regionBetween continuous_f continuous_const ?_ hRS ?_ hp']
-    · exact isBounded_regionBetween continuous_f continuous_const _ _
-    · exact fun a ha ↦ (f_lt_f_iff hα a).2 ha
-    · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-      have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
-      have hl : b ≠ f α := fun h ↦ hq (Or.inr h)
-      have hb₁' : f a < b := lt_of_le_of_ne hb₁ hc.symm
-      have hb₂' : b < f α := lt_of_le_of_ne hb₂ hl
-      refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-      · rintro h
-        change -α = a at h
-        rw [← h, f_neg] at hb₁'
-        linarith
-      · rintro rfl
-        linarith
+  · -- f(x) < y < f(α)：-α < x < α だから囲まれた部分に入る
+    exact absurd ⟨(f_lt_f_iff hα x).1 (hc.trans hl), hc, hl⟩ hR
+  · -- 曲線と直線より上：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_one] at hq
+    rcases hq with hq | hq
+    · change y + t = f x at hq
+      linarith
+    · change y + t = f α at hq
+      linarith
 
 /-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u ≤ v）で挟まれた a < x < b の部分の面積は
 ∫_a^b (v(x) - u(x)) dx。 -/
@@ -703,7 +603,7 @@ theorem lower_le_area {α : ℝ} (hα : 1 < α) :
   rw [area, enclosed_m hα, ← integral_lower, ← area_regionBetween continuous_f continuous_const
     (by norm_num) fun x hx ↦ (f_nonpos hx).trans hc.le]
   exact ENNReal.toReal_mono
-    (isBounded_regionBetween continuous_f continuous_const _ _).measure_lt_top.ne
+    (NyushiMath.isBounded_regionBetween continuous_f continuous_const _ _).measure_lt_top.ne
     (measure_mono hsub)
 
 /-- (3) 別解（面積の下からの評価）：直線 ℓ と曲線で囲まれる部分の面積 S，直線 m と曲線で囲まれる

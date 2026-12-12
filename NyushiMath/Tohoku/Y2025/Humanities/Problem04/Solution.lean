@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -83,98 +84,6 @@ theorem mem_compl_iff {k : ℝ} {p : ℝ × ℝ} :
     p ∈ (curve ∪ parabola k)ᶜ ↔ p.2 ≠ p.1 * (p.1 - 2) ^ 2 ∧ p.2 ≠ k * p.1 ^ 2 := by
   simp [curve, parabola]
 
-/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は連結。 -/
-theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
-    {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
-    IsPreconnected (regionBetween u v (Set.Ioo a b)) := by
-  have : regionBetween u v (Set.Ioo a b) =
-      (fun q : ℝ × ℝ ↦ (q.1, u q.1 + q.2 * (v q.1 - u q.1))) '' (Set.Ioo a b ×ˢ Set.Ioo 0 1) := by
-    ext ⟨x, y⟩
-    constructor
-    · rintro ⟨hx, h₁, h₂⟩
-      have hd : 0 < v x - u x := by linarith
-      refine ⟨(x, (y - u x) / (v x - u x)), ⟨hx, div_pos (by linarith) hd, ?_⟩, ?_⟩
-      · rw [div_lt_one hd]
-        linarith
-      · simp only [Prod.mk.injEq, true_and]
-        rw [div_mul_cancel₀ _ hd.ne']
-        ring
-    · rintro ⟨⟨x', t⟩, ⟨hx, ht₀, ht₁⟩, he⟩
-      simp only [Prod.mk.injEq] at he
-      obtain ⟨rfl, rfl⟩ := he
-      have hd := huv x' hx
-      refine ⟨hx, ?_, ?_⟩
-      · nlinarith
-      · nlinarith
-  rw [this]
-  exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
-
-/-- 連続な2曲線で挟まれた a < x < b の部分は有界。 -/
-theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
-    Bornology.IsBounded (regionBetween u v (Set.Ioo a b)) := by
-  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hu.continuousOn
-  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hv.continuousOn
-  refine ((Metric.isBounded_Icc a b).prod (Metric.isBounded_Icc (-C₁) C₂)).subset ?_
-  rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-  have hx' := Set.Ioo_subset_Icc_self hx
-  have e₁ := hC₁ x hx'
-  have e₂ := hC₂ x hx'
-  rw [Real.norm_eq_abs, abs_le] at e₁ e₂
-  exact Set.mk_mem_prod hx' ⟨by linarith, by linarith⟩
-
-/-- S 上の点を除いた集合で p を含む連結成分は，p を含む領域 R（連続な2曲線 y = u(x)，y = v(x) で
-挟まれた a < x < b の部分）に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち R に
-入らない点はすべて S 上にあるとする。 -/
-theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
-    (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
-    (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
-    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc a b → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ Sᶜ →
-      q ∈ regionBetween u v (Set.Ioo a b))
-    {p : ℝ × ℝ} (hp : p ∈ regionBetween u v (Set.Ioo a b)) :
-    connectedComponentIn Sᶜ p = regionBetween u v (Set.Ioo a b) := by
-  let K : Set (ℝ × ℝ) := {q | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)}
-  have hRo : IsOpen (regionBetween u v (Set.Ioo a b)) :=
-    (isOpen_Ioo.preimage continuous_fst).inter
-      ((isOpen_lt (hu.comp continuous_fst) continuous_snd).inter
-        (isOpen_lt continuous_snd (hv.comp continuous_fst)))
-  have hKc : IsClosed K :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst)))
-  apply Set.Subset.antisymm
-  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hRo hKc.isOpen_compl
-      (Set.disjoint_compl_right_iff_subset.2 fun q hq ↦
-        ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩)
-      (fun q hq ↦ by
-        by_cases hqK : q ∈ K
-        · exact Or.inl (hKS q hqK.1 hqK.2 (connectedComponentIn_subset _ _ hq))
-        · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hRS hp), hp⟩
-  · exact (isPreconnected_regionBetween hu hv huv).subset_connectedComponentIn hp hRS
-
-/-- p から出る連続な道 φ(t)（t ≥ 0）が S と交わらず，いくらでも遠くへ行くならば，S 上の点を除いた
-集合で p を含む連結成分は有界でない。 -/
-theorem not_isBounded_of_path {S : Set (ℝ × ℝ)} {p : ℝ × ℝ} (φ : ℝ → ℝ × ℝ) (hφ : Continuous φ)
-    (h0 : φ 0 = p) (hS : ∀ t, 0 ≤ t → φ t ∈ Sᶜ)
-    (hunb : ∀ C, ∃ t, 0 ≤ t ∧ (C < |(φ t).1| ∨ C < |(φ t).2|)) :
-    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
-  intro hb
-  have hsub : φ '' Set.Ici 0 ⊆ connectedComponentIn Sᶜ p := by
-    apply IsPreconnected.subset_connectedComponentIn
-    · exact isPreconnected_Ici.image _ hφ.continuousOn
-    · exact ⟨0, Set.mem_Ici.2 le_rfl, h0⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      exact hS t ht
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
-  obtain ⟨t, ht, hCt⟩ := hunb C
-  have h := hC _ ⟨t, ht, rfl⟩
-  have h₁ := norm_fst_le (φ t)
-  have h₂ := norm_snd_le (φ t)
-  rw [Real.norm_eq_abs] at h₁ h₂
-  rcases hCt with hCt | hCt <;> linarith
-
 /-- 0 < x < α で kx² < y < x(x - 2)² の部分の点 p について，p を含む連結成分はこの部分自身。 -/
 theorem connectedComponentIn_eq_left {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hsum : α + β = 4 + k) (hprod : α * β = 4) {p : ℝ × ℝ}
@@ -182,7 +91,7 @@ theorem connectedComponentIn_eq_left {k α β : ℝ} (hα : 0 < α) (hαβ : α 
     connectedComponentIn (curve ∪ parabola k)ᶜ p =
       regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α) := by
   have hf := sub_eq hsum hprod
-  apply connectedComponentIn_eq_regionBetween (by fun_prop) (by fun_prop)
+  apply NyushiMath.connectedComponentIn_eq_regionBetween (by fun_prop) (by fun_prop)
   · intro x hx
     have := hf x
     have : 0 < x * (x - α) * (x - β) :=
@@ -214,7 +123,7 @@ theorem connectedComponentIn_eq_right {k α β : ℝ} (hα : 0 < α) (hαβ : α
     connectedComponentIn (curve ∪ parabola k)ᶜ p =
       regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β) := by
   have hf := sub_eq hsum hprod
-  apply connectedComponentIn_eq_regionBetween (by fun_prop) (by fun_prop)
+  apply NyushiMath.connectedComponentIn_eq_regionBetween (by fun_prop) (by fun_prop)
   · intro x hx
     have := hf x
     have : x * (x - α) * (x - β) < 0 :=
@@ -256,7 +165,8 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
   have hf := sub_eq hsum hprod
   rcases lt_or_gt_of_ne hg with hg | hg <;> rcases lt_or_gt_of_ne hh with hh | hh
   · -- 2曲線より下：下向きの半直線
-    refine not_isBounded_of_path (fun t ↦ (x, y - t)) (by fun_prop) (by simp) (fun t ht ↦ ?_)
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_path (fun t ↦ (x, y - t))
+      (by fun_prop) (by simp) (fun t ht ↦ ?_)
       (fun C ↦ ⟨|C| + |y| + 1, by positivity, Or.inr ?_⟩)
     · rw [mem_compl_iff]
       exact ⟨(by linarith : y - t < _).ne, (by linarith : y - t < _).ne⟩
@@ -276,7 +186,8 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     have hd : 0 < x * (x - 2) ^ 2 - k * x ^ 2 := by linarith
     have hs₀ : 0 < s := div_pos (by linarith) hd
     have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
-    refine not_isBounded_of_path (fun t ↦ (x + t, k * (x + t) ^ 2 +
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_path
+      (fun t ↦ (x + t, k * (x + t) ^ 2 +
         s * ((x + t) * (x + t - 2) ^ 2 - k * (x + t) ^ 2))) (by fun_prop) ?_ (fun t ht ↦ ?_)
       (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
     · simp only [add_zero, Prod.mk.injEq, true_and]
@@ -300,7 +211,8 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
       have hd : 0 < k * x ^ 2 - x * (x - 2) ^ 2 := by linarith
       have hs₀ : 0 < s := div_pos (by linarith) hd
       have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
-      refine not_isBounded_of_path (fun t ↦ (x - t, (x - t) * (x - t - 2) ^ 2 +
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_path
+        (fun t ↦ (x - t, (x - t) * (x - t - 2) ^ 2 +
           s * (k * (x - t) ^ 2 - (x - t) * (x - t - 2) ^ 2))) (by fun_prop) ?_ (fun t ht ↦ ?_)
         (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
       · simp only [sub_zero, Prod.mk.injEq, true_and]
@@ -328,7 +240,8 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     · exact absurd ⟨⟨hxα, hxβ⟩, hg, hh⟩ h₂
     · nlinarith [mul_nonneg (mul_nonneg hx0 (by linarith : 0 ≤ x - α)) (by linarith : 0 ≤ x - β)]
   · -- 2曲線より上：上向きの半直線
-    refine not_isBounded_of_path (fun t ↦ (x, y + t)) (by fun_prop) (by simp) (fun t ht ↦ ?_)
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_path (fun t ↦ (x, y + t))
+      (by fun_prop) (by simp) (fun t ht ↦ ?_)
       (fun C ↦ ⟨|C| + |y| + 1, by positivity, Or.inr ?_⟩)
     · rw [mem_compl_iff]
       exact ⟨(by linarith : _ < y + t).ne', (by linarith : _ < y + t).ne'⟩
@@ -385,10 +298,10 @@ theorem parts_eq {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
   · rintro (rfl | rfl)
     · have hp := mem_left hα hαβ hsum hprod
       exact ⟨⟨_, hRS₁ hp, (connectedComponentIn_eq_left hα hαβ hsum hprod hp).symm⟩,
-        isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
+        NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
     · have hp := mem_right hα hαβ hsum hprod
       exact ⟨⟨_, hRS₂ hp, (connectedComponentIn_eq_right hα hαβ hsum hprod hp).symm⟩,
-        isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
+        NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
 
 /-- 2つの部分は異なる。 -/
 theorem left_ne_right {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)

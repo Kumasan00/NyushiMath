@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 名古屋大学 2026年度入試 理系 第1問
@@ -83,12 +84,219 @@ theorem mem_cone_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (P : Plane) :
       field_simp
       ring
 
+/-- c > 0 のとき，直線 OP（P = (c, 1/c)）の方程式は y = x/c²。 -/
+theorem mem_line_iff {c : ℝ} (hc : 0 < c) (x y : ℝ) :
+    !₂[x, y] ∈ (line[ℝ, O, pt c] : Set Plane) ↔ y = x / c ^ 2 := by
+  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq]
+  simp only [AffineMap.lineMap_apply, O, pt, vsub_eq_sub, sub_zero, vadd_eq_add, add_zero]
+  constructor
+  · rintro ⟨r, hr⟩
+    have h₀ := congrArg (· 0) hr
+    have h₁ := congrArg (· 1) hr
+    simp only [Fin.isValue, one_div, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₀ h₁
+    rw [← h₀, ← h₁]
+    field_simp
+  · intro h
+    refine ⟨x / c, ?_⟩
+    ext i
+    fin_cases i
+    · simp
+      field_simp
+    · simp [h]
+      field_simp
+
+/-- 0 < a，0 < b のとき，点 (x, y) が2直線 OA，OB と C の和集合上にあるのは，y = x/a²（直線 OA），
+y = x/b²（直線 OB），または x > 0，y > 0，y = 1/x（C）のとき。 -/
+theorem mem_boundary_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x y : ℝ) :
+    !₂[x, y] ∈ boundary a b ↔
+      y = x / a ^ 2 ∨ y = x / b ^ 2 ∨ (0 < x ∧ 0 < y ∧ y = 1 / x) := by
+  simp only [boundary, Set.mem_union, mem_line_iff ha, mem_line_iff hb, or_assoc]
+  rfl
+
+/-- 平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) とみなしても，囲まれた部分（B 上にない点のうち，
+Bᶜ の連結成分が有界なもの全体）は変わらない（この対応は連続な線形同型）。 -/
+theorem preimage_enclosed (B : Set Plane) :
+    (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹'
+        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      {p | p ∉ (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B ∧ Bornology.IsBounded
+        (connectedComponentIn ((fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B)ᶜ p)} := by
+  let e : (ℝ × ℝ) ≃L[ℝ] Plane :=
+    (ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm
+  change e ⁻¹' _ = {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)}
+  ext p
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+  refine and_congr_right fun hp ↦ ?_
+  have h : connectedComponentIn Bᶜ (e p) = e '' connectedComponentIn (e ⁻¹' B)ᶜ p := by
+    have := e.toHomeomorph.image_connectedComponentIn (s := (e ⁻¹' B)ᶜ) hp
+    rw [← Set.preimage_compl] at this
+    simp only [ContinuousLinearEquiv.coe_toHomeomorph] at this
+    rw [Set.image_preimage_eq _ e.surjective] at this
+    rw [← Set.preimage_compl, this]
+  rw [h]
+  constructor
+  · intro hb
+    have := e.antilipschitzWith.isBounded_preimage hb
+    rwa [Set.preimage_image_eq _ e.injective] at this
+  · exact e.lipschitzWith.isBounded_image
+
+/-- x > 0 のとき，min(x/a², 1/max(x, a)) = min(x/a², 1/x)（左辺は x ≤ 0 でも分母が正の，
+ℝ 全体で連続な関数）。 -/
+theorem min_one_div_max {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
+    min (x / a ^ 2) (1 / max x a) = min (x / a ^ 2) (1 / x) := by
+  rcases le_total x a with hxa | hxa
+  · have h₁ : x / a ^ 2 ≤ 1 / a := by
+      rw [div_le_div_iff₀ (by positivity) ha]
+      nlinarith
+    have h₂ : x / a ^ 2 ≤ 1 / x := by
+      rw [div_le_div_iff₀ (by positivity) hx]
+      nlinarith
+    rw [max_eq_right hxa, min_eq_left h₁, min_eq_left h₂]
+  · rw [max_eq_left hxa]
+
+/-- 囲まれた部分の外にある，2直線 OA，OB，C のどれの上にもない点 (x, y) からは，これらを
+横切らずにいくらでも遠くへ行ける半直線が出る。x > 0，y > 0，xy < 1 でないときは原点から
+遠ざかる向き，そうでないときは直線 OA の上側なら左向き，直線 OB の下側なら下向き
+（直線 OB の上側かつ直線 OA の下側なら囲まれた部分に入る）。 -/
+theorem not_isBounded_of_not_mem {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ × ℝ)
+    (hp : p ∉ (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' boundary a b)
+    (hR : p ∉ regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b)) :
+    ¬ Bornology.IsBounded
+      (connectedComponentIn ((fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' boundary a b)ᶜ p) := by
+  have hb : 0 < b := ha.trans hab
+  have hmem := mem_boundary_iff ha hb
+  obtain ⟨x, y⟩ := p
+  simp only [Set.mem_preimage, hmem, not_or] at hp
+  obtain ⟨hpa, hpb, hpC⟩ := hp
+  have hab2 : a ^ 2 < b ^ 2 := by nlinarith
+  by_cases hq : 0 < x ∧ 0 < y ∧ x * y < 1
+  · obtain ⟨hx, hy, hxy⟩ := hq
+    have hba : x / b ^ 2 < x / a ^ 2 := div_lt_div_of_pos_left hx (by positivity) hab2
+    rcases lt_or_gt_of_ne hpa with h₁ | h₁
+    · rcases lt_or_gt_of_ne hpb with h₂ | h₂
+      · -- 直線 OB の下側：下向きの半直線
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+          (fun t ht hq ↦ ?_)
+        simp only [Set.mem_preimage, hmem, mul_zero, add_zero, mul_neg, mul_one] at hq
+        rcases hq with hq | hq | ⟨-, hq₁, hq⟩
+        · linarith
+        · linarith
+        · have : x * (y + -t) = 1 := by rw [hq]; field_simp
+          nlinarith
+      · -- 直線 OB の上側かつ直線 OA の下側：囲まれた部分に入る
+        refine absurd ⟨⟨hx, ?_⟩, h₂, lt_min h₁ ?_⟩ hR
+        · rw [div_lt_iff₀ (by positivity)] at h₂
+          nlinarith
+        · rw [lt_div_iff₀ hx]
+          linarith
+    · -- 直線 OA の上側：左向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
+      simp only [Set.mem_preimage, hmem, mul_zero, add_zero, mul_neg, mul_one] at hq
+      have h₃ : (x + -t) / a ^ 2 ≤ x / a ^ 2 := by gcongr; linarith
+      have h₄ : (x + -t) / b ^ 2 ≤ x / b ^ 2 := by gcongr; linarith
+      rcases hq with hq | hq | ⟨hq₀, -, hq⟩
+      · linarith
+      · linarith
+      · have : y * (x + -t) = 1 := by rw [hq]; field_simp
+        nlinarith
+  · -- 原点から遠ざかる向きの半直線
+    have hv : (x, y) ≠ 0 := by
+      rintro h
+      simp only [Prod.mk_eq_zero] at h
+      obtain ⟨rfl, rfl⟩ := h
+      exact hpa (by simp)
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray hv (fun t ht hq' ↦ ?_)
+    simp only [Set.mem_preimage, hmem] at hq'
+    rcases hq' with h | h | ⟨h₁, h₂, h₃⟩
+    · exact hpa (by
+        have : (1 + t) * (y - x / a ^ 2) = 0 := by linear_combination h
+        rcases mul_eq_zero.1 this with h' | h'
+        · linarith
+        · linarith)
+    · exact hpb (by
+        have : (1 + t) * (y - x / b ^ 2) = 0 := by linear_combination h
+        rcases mul_eq_zero.1 this with h' | h'
+        · linarith
+        · linarith)
+    · have hx : 0 < x := by nlinarith
+      have hy : 0 < y := by nlinarith
+      have h₄ : (y + t * y) * (x + t * x) = 1 := by rw [h₃]; field_simp
+      have hxy : 1 ≤ x * y := by
+        by_contra h'
+        exact hq ⟨hx, hy, by linarith⟩
+      have h₅ : (1 + t) ^ 2 * (x * y) = 1 := by linear_combination h₄
+      have hxy' : x * y = 1 := by
+        nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * t + t ^ 2) (by linarith : 0 ≤ x * y)]
+      exact hpC ⟨hx, hy, by field_simp; linarith⟩
+
 /-- 0 < a < b のとき，図形（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 < x < b で
 x/b² < y < min(x/a², 1/x) の部分（下側は直線 OB，上側は 0 < x ≤ a で直線 OA，a ≤ x < b で曲線 C）。 -/
 theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' region a b =
       regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b) := by
-  sorry
+  have hb : 0 < b := ha.trans hab
+  have hmem := mem_boundary_iff ha hb
+  have hab2 : a ^ 2 < b ^ 2 := by nlinarith
+  -- 上側の境界を ℝ 全体で連続な関数 min(x/a², 1/max(x, a)) に取り替える（0 < x では一致する）
+  have hv : regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / max x a))
+      (Set.Ioo 0 b) =
+      regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b) := by
+    ext ⟨x, y⟩
+    simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo]
+    constructor
+    · rintro ⟨hx, h₁, h₂⟩
+      exact ⟨hx, h₁, by rwa [← min_one_div_max ha hx.1]⟩
+    · rintro ⟨hx, h₁, h₂⟩
+      exact ⟨hx, h₁, by rwa [min_one_div_max ha hx.1]⟩
+  have hcont : Continuous fun x : ℝ ↦ min (x / a ^ 2) (1 / max x a) :=
+    (continuous_id.div_const _).min (continuous_const.div (continuous_id.max continuous_const)
+      fun x ↦ (ha.trans_le (le_max_right x a)).ne')
+  rw [region, preimage_enclosed, ← hv]
+  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hcont ?_ ?_ ?_ ?_
+  · -- 0 < x < b で x/b² < min(x/a², 1/x)
+    intro x hx
+    simp only [min_one_div_max ha hx.1]
+    refine lt_min (div_lt_div_of_pos_left hx.1 (by positivity) hab2) ?_
+    rw [div_lt_div_iff₀ (by positivity) hx.1]
+    nlinarith [hx.1, hx.2]
+  · -- 囲まれた部分は2直線 OA，OB，C と交わらない
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
+    simp only [min_one_div_max ha hx.1, lt_min_iff] at h₂
+    simp only [Set.mem_preimage, hmem] at hq
+    rcases hq with hq | hq | ⟨-, -, hq⟩
+    · exact h₂.1.ne hq
+    · exact h₁.ne' hq
+    · exact h₂.2.ne hq
+  · -- 境界を含めた部分のうち，2直線 OA，OB，C の上にない点は囲まれた部分に入る
+    rintro ⟨x, y⟩ ⟨hx₀, hxb⟩ ⟨h₁, h₂⟩ hq
+    simp only [Set.mem_compl_iff, Set.mem_preimage, hmem, not_or] at hq
+    obtain ⟨hqa, hqb, hqC⟩ := hq
+    dsimp only at hx₀ hxb h₁ h₂ hqa hqb hqC
+    have hx : 0 < x := by
+      refine lt_of_le_of_ne hx₀ fun h ↦ hqa ?_
+      subst h
+      have : y ≤ 0 / a ^ 2 := h₂.trans (min_le_left _ _)
+      rw [zero_div] at h₁ this ⊢
+      linarith
+    rw [min_one_div_max ha hx] at h₂
+    have h₁' : x / b ^ 2 < y := lt_of_le_of_ne h₁ (Ne.symm hqb)
+    have h₂' : y < min (x / a ^ 2) (1 / x) := by
+      refine lt_of_le_of_ne h₂ fun h ↦ ?_
+      rcases min_choice (x / a ^ 2) (1 / x) with h' | h' <;> rw [h'] at h
+      · exact hqa h
+      · exact hqC ⟨hx, h ▸ by positivity, h⟩
+    refine ⟨⟨hx, ?_⟩, h₁', ?_⟩
+    · have h₃ : y < 1 / x := h₂'.trans_le (min_le_right _ _)
+      rw [div_lt_iff₀ (by positivity)] at h₁'
+      rw [lt_div_iff₀ hx] at h₃
+      nlinarith
+    · change y < min (x / a ^ 2) (1 / max x a)
+      rwa [min_one_div_max ha hx]
+  · -- 囲まれた部分の外の点を含む連結成分は有界でない
+    intro p hp hR
+    rw [hv] at hR
+    exact not_isBounded_of_not_mem ha hab p hp hR
 
 /-- 0 < a ≤ x のとき，曲線 C は直線 OA の下側にある：min(x/a², 1/x) = 1/x。 -/
 theorem min_eq_right_of_le {a x : ℝ} (ha : 0 < a) (hx : a ≤ x) :

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 京都大学 2026年度入試 文系 第1問
@@ -84,7 +85,110 @@ theorem sub_sq_eq {t : ℝ} (ht : 0 < t) :
 theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} (hP : IsP t P) (hab : α ≤ β)
     (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
     region P = regionBetween (fun x ↦ (1 - P.1 * x) / t) parabola (Set.Ioo α β) := by
-  sorry
+  have ht : 0 < t := hP.2.1 ▸ hP.2.2.2
+  have hs : 0 < P.1 := hP.2.2.1
+  -- l 上の点は y = (1 - s x)/t
+  have hT (X : ℝ × ℝ) : X ∈ tangent P ↔ X.2 = (1 - P.1 * X.1) / t := by
+    rw [mem_tangent_iff hP, eq_div_iff ht.ne']
+    constructor <;> intro h <;> linarith
+  -- 放物線は l より -(x - α)(x - β) だけ上
+  have hv (x : ℝ) : parabola x = (1 - P.1 * x) / t - (x - α) * (x - β) := by
+    linarith [hαβ x]
+  have hu : Continuous fun x : ℝ ↦ (1 - P.1 * x) / t := by fun_prop
+  have hc : Continuous parabola := by unfold parabola; fun_prop
+  have hRS : regionBetween (fun x ↦ (1 - P.1 * x) / t) parabola (Set.Ioo α β) ⊆
+      (curve ∪ tangent P)ᶜ := by
+    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ (h | h)
+    · change y = parabola x at h
+      exact absurd h h₂.ne
+    · exact absurd ((hT _).1 h) h₁.ne'
+  refine NyushiMath.enclosed_eq_regionBetween hu hc ?_ hRS ?_ ?_
+  · -- α < x < β で放物線は l より上
+    rintro x ⟨hx₁, hx₂⟩
+    show (1 - P.1 * x) / t < parabola x
+    rw [hv]
+    nlinarith [mul_pos (sub_pos.2 hx₁) (sub_pos.2 hx₂)]
+  · -- 境界のうち放物線上にも l 上にもない点は図形に入る（x = α，β では放物線は l 上）
+    rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
+    change (1 - P.1 * x) / t ≤ y at hy₁
+    change y ≤ parabola x at hy₂
+    have hC : y ≠ parabola x := fun h ↦ hq (Or.inl h)
+    have hl : y ≠ (1 - P.1 * x) / t := fun h ↦ hq (Or.inr ((hT _).2 h))
+    have hy₁' : (1 - P.1 * x) / t < y := lt_of_le_of_ne hy₁ hl.symm
+    have hy₂' : y < parabola x := lt_of_le_of_ne hy₂ hC
+    refine ⟨⟨lt_of_le_of_ne hx₁ ?_, lt_of_le_of_ne hx₂ ?_⟩, hy₁', hy₂'⟩
+    · rintro rfl
+      rw [hv, sub_self, zero_mul, sub_zero] at hy₂'
+      linarith
+    · rintro rfl
+      rw [hv, sub_self, mul_zero, sub_zero] at hy₂'
+      linarith
+  rintro ⟨x, y⟩ hpS hR
+  have hC : y ≠ parabola x := fun h ↦ hpS (Or.inl h)
+  have hl : y ≠ (1 - P.1 * x) / t := fun h ↦ hpS (Or.inr ((hT _).2 h))
+  rcases lt_or_gt_of_ne hC with hC | hC
+  · rcases lt_or_gt_of_ne hl with hl | hl
+    · -- 放物線より下かつ l より下：下向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+        (fun τ hτ hq ↦ ?_)
+      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+      rcases hq with hq | hq
+      · change y + -τ = parabola x at hq
+        linarith
+      · have := (hT _).1 hq
+        dsimp only at this
+        linarith
+    · -- (1 - s x)/t < y < 2 - x² ならば α < x < β で，図形に入る
+      exfalso
+      have key : (x - α) * (x - β) < 0 := by linarith [hv x]
+      refine hR ⟨⟨?_, ?_⟩, hl, hC⟩
+      · by_contra h
+        push Not at h
+        nlinarith [mul_nonneg (sub_nonneg.2 h) (by linarith : 0 ≤ β - x)]
+      · by_contra h
+        push Not at h
+        nlinarith [mul_nonneg (sub_nonneg.2 h) (by linarith : 0 ≤ x - α)]
+  · rcases lt_or_gt_of_ne hl with hl | hl
+    · -- 放物線より上で l より下：x < α または x > β で，l に平行に外へ向かう半直線
+      have hx : x < α ∨ β < x := by
+        by_contra hx
+        push Not at hx
+        nlinarith [hv x, mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
+      rcases hx with hx | hx
+      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, P.1 / t))
+          (by simp) (fun τ hτ hq ↦ ?_)
+        simp only [mul_neg, mul_one] at hq
+        have e : (1 - P.1 * (x + -τ)) / t = (1 - P.1 * x) / t + τ * (P.1 / t) := by ring
+        rcases hq with hq | hq
+        · change y + τ * (P.1 / t) = parabola (x + -τ) at hq
+          rw [hv, e] at hq
+          nlinarith [hv x, mul_nonneg hτ (by linarith : 0 ≤ τ + α + β - 2 * x)]
+        · have := (hT _).1 hq
+          dsimp only at this
+          rw [e] at this
+          linarith
+      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, -(P.1 / t)))
+          (by simp) (fun τ hτ hq ↦ ?_)
+        simp only [mul_neg, mul_one] at hq
+        have e : (1 - P.1 * (x + τ)) / t = (1 - P.1 * x) / t + -(τ * (P.1 / t)) := by ring
+        rcases hq with hq | hq
+        · change y + -(τ * (P.1 / t)) = parabola (x + τ) at hq
+          rw [hv, e] at hq
+          nlinarith [hv x, mul_nonneg hτ (by linarith : 0 ≤ τ + 2 * x - α - β)]
+        · have := (hT _).1 hq
+          dsimp only at this
+          rw [e] at this
+          linarith
+    · -- 放物線より上かつ l より上：上向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+        (fun τ hτ hq ↦ ?_)
+      simp only [mul_zero, add_zero, mul_one] at hq
+      rcases hq with hq | hq
+      · change y + τ = parabola x at hq
+        linarith
+      · have := (hT _).1 hq
+        dsimp only at this
+        linarith
 
 /-- 面積は S = ∫_α^β {-(x - α)(x - β)} dx = (β - α)³/6。 -/
 theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} (hP : IsP t P) (hab : α ≤ β)

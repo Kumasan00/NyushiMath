@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 大阪大学 2025年度入試 文系 第3問
@@ -98,10 +99,110 @@ theorem f_le_line {a x : ℝ} (ha : a ≠ 0) (hx : x ∈ uIcc 0 a) : f x ≤ (a 
     have : 1 / a < 0 := one_div_neg.2 ha'
     exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
 
+/-- 0 と a の間（両端を除く）の x で，放物線 C は直線 OP より真に下にある：
+(a - 1/a)x - f(x) = (a - x)(x + 1/a) > 0。 -/
+theorem f_lt_line {a x : ℝ} (ha : a ≠ 0) (hx : x ∈ uIoo 0 a) : f x < (a - 1 / a) * x := by
+  have key : (a - 1 / a) * x - f x = (a - x) * (x + 1 / a) := by
+    unfold f
+    field_simp
+    ring
+  rw [← sub_pos, key]
+  rcases lt_or_gt_of_ne ha with ha' | ha'
+  · rw [uIoo_of_gt ha'] at hx
+    have : 1 / a < 0 := one_div_neg.2 ha'
+    exact mul_pos_of_neg_of_neg (by linarith [hx.1]) (by linarith [hx.2])
+  · rw [uIoo_of_lt ha'] at hx
+    have : 0 < 1 / a := one_div_pos.2 ha'
+    exact mul_pos (by linarith [hx.2]) (by linarith [hx.1])
+
+/-- 直線 OP: y = (a - 1/a)x は x = a で P を通る：(a - 1/a)a = f(a)。 -/
+theorem line_at_a {a : ℝ} (ha : a ≠ 0) : (a - 1 / a) * a = f a := by
+  unfold f
+  field_simp
+
+/-- 点 Y が線分 OP 上にあるのは，Y の x 座標が 0 と a の間にあり，Y が直線 OP: y = (a - 1/a)x
+上にあるとき。 -/
+theorem mem_segment_iff {a : ℝ} (ha : a ≠ 0) (Y : ℝ × ℝ) :
+    Y ∈ segment ℝ (0 : ℝ × ℝ) (a, f a) ↔ Y.1 ∈ uIcc 0 a ∧ Y.2 = (a - 1 / a) * Y.1 := by
+  constructor
+  · intro hY
+    have h1 : Y.1 ∈ uIcc 0 a := by
+      rw [segment_eq_image] at hY
+      obtain ⟨θ, ⟨h0, h1⟩, rfl⟩ := hY
+      simp only [smul_zero, zero_add, Prod.smul_mk, smul_eq_mul]
+      rcases le_total 0 a with h | h
+      · rw [uIcc_of_le h]
+        exact ⟨by positivity, by nlinarith⟩
+      · rw [uIcc_of_ge h]
+        exact ⟨by nlinarith, by nlinarith⟩
+    exact ⟨h1, ((exists_mem_segment_iff ha h1 (· = Y.2)).1 ⟨Y, hY, rfl, rfl⟩).symm⟩
+  · rintro ⟨h1, h2⟩
+    obtain ⟨Z, hZ, hZ1, hZ2⟩ := (exists_mem_segment_iff ha h1 (· = Y.2)).2 h2.symm
+    rwa [← Prod.ext hZ1 hZ2]
+
+/-- 0 と a の間（両端を含む）の x が 0 とも a とも異なれば，x は 0 と a の間（両端を除く）にある。 -/
+theorem mem_uIoo_of_mem_uIcc {a x : ℝ} (hx : x ∈ uIcc 0 a) (h0 : x ≠ 0) (ha : x ≠ a) :
+    x ∈ uIoo 0 a := by
+  rcases le_total 0 a with h | h
+  · rw [uIcc_of_le h] at hx
+    rw [uIoo_of_le h]
+    exact ⟨lt_of_le_of_ne hx.1 (Ne.symm h0), lt_of_le_of_ne hx.2 ha⟩
+  · rw [uIcc_of_ge h] at hx
+    rw [uIoo_of_ge h]
+    exact ⟨lt_of_le_of_ne hx.1 (Ne.symm ha), lt_of_le_of_ne hx.2 h0⟩
+
 /-- S の図形は，0 と a の間の x で C と直線 OP: y = (a - 1/a)x の間にある部分（境界を除く）。 -/
 theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
     regionS (a, f a) = regionBetween f (fun x ↦ (a - 1 / a) * x) (uIoo 0 a) := by
-  sorry
+  have hf : Continuous f := by unfold f; fun_prop
+  have hS : ∀ q : ℝ × ℝ, q ∉ C ∪ segment ℝ 0 (a, f a) ∪ yAxis ↔
+      q.2 ≠ f q.1 ∧ ¬ (q.1 ∈ uIcc 0 a ∧ q.2 = (a - 1 / a) * q.1) ∧ q.1 ≠ 0 := by
+    intro q
+    simp only [C, yAxis, mem_union, mem_ofPred_eq, mem_segment_iff ha, not_or, and_assoc, ne_eq]
+  have hRS : regionBetween f (fun x ↦ (a - 1 / a) * x) (Ioo (0 ⊓ a) (0 ⊔ a)) ⊆
+      (C ∪ segment ℝ 0 (a, f a) ∪ yAxis)ᶜ := by
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
+    rw [mem_compl_iff, hS]
+    exact ⟨h₁.ne', fun h ↦ h₂.ne h.2, ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
+  unfold regionS
+  rw [uIoo]
+  refine NyushiMath.enclosed_eq_regionBetween hf (by fun_prop) (fun x hx ↦ f_lt_line ha hx) hRS
+    ?_ ?_
+  · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
+    rw [mem_compl_iff, hS] at hq
+    obtain ⟨hc, hl, h0⟩ := hq
+    dsimp only at hx h₁ h₂ hc hl h0
+    have hl' : y ≠ (a - 1 / a) * x := fun h ↦ hl ⟨hx, h⟩
+    have hxa : x ≠ a := by
+      rintro rfl
+      exact hc (le_antisymm (by linarith [line_at_a ha]) h₁)
+    exact ⟨mem_uIoo_of_mem_uIcc hx h0 hxa, lt_of_le_of_ne h₁ (Ne.symm hc),
+      lt_of_le_of_ne h₂ hl'⟩
+  rintro ⟨x, y⟩ hp hR
+  rw [hS] at hp
+  obtain ⟨hc, hl, h0⟩ := hp
+  dsimp only at hc hl h0
+  rcases lt_or_gt_of_ne hc with hc | hc
+  · -- C より下（線分 OP より下）：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht ↦ ?_)
+    rw [hS]
+    simp only [mul_zero, add_zero, mul_neg, mul_one]
+    exact ⟨(by linarith : y + -t < f x).ne, fun h ↦ by linarith [f_le_line ha h.1, h.2], h0⟩
+  by_cases hx : x ∈ uIcc 0 a ∧ y ≤ (a - 1 / a) * x
+  · -- C より上で線分 OP 以下：S の図形の点か線分 OP 上の点になり，仮定に反する
+    exfalso
+    rcases hx.2.lt_or_eq with h | h
+    · refine hR ⟨mem_uIoo_of_mem_uIcc hx.1 h0 ?_, hc, h⟩
+      rintro rfl
+      linarith [line_at_a ha]
+    · exact hl ⟨hx.1, h⟩
+  · -- C より上で，線分 OP の上か線分 OP のない範囲：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht ↦ ?_)
+    rw [hS]
+    simp only [mul_zero, add_zero, mul_one]
+    exact ⟨(by linarith : f x < y + t).ne', fun h ↦ hx ⟨h.1, by linarith [h.2]⟩, h0⟩
 
 /-- S = |a|³/6 + |a|/2。 -/
 theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
@@ -126,10 +227,89 @@ theorem tangent_le_f (a x : ℝ) : 2 * a * (x - a) + f a ≤ f x := by
   have : f x - (2 * a * (x - a) + f a) = (x - a) ^ 2 := by unfold f; ring
   nlinarith [sq_nonneg (x - a)]
 
+/-- 接線 ℓ の式：ℓ は y = 2a(x - a) + f(a)。 -/
+theorem tangent_eq (a : ℝ) : tangent a = {X | X.2 = 2 * a * (X.1 - a) + f a} := by
+  simp only [tangent, deriv_f]
+
+/-- x ≠ a のとき，接線 ℓ は C より真に下にある：f(x) - (2a(x - a) + f(a)) = (x - a)² > 0。 -/
+theorem tangent_lt_f {a x : ℝ} (hx : x ≠ a) : 2 * a * (x - a) + f a < f x := by
+  have h : f x - (2 * a * (x - a) + f a) = (x - a) ^ 2 := by unfold f; ring
+  have : 0 < (x - a) ^ 2 := by
+    have := sub_ne_zero.2 hx
+    positivity
+  linarith
+
 /-- T の図形は，0 と a の間の x で接線 ℓ: y = 2a(x - a) + f(a) と C の間にある部分（境界を除く）。 -/
 theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
     regionT (a, f a) = regionBetween (fun x ↦ 2 * a * (x - a) + f a) f (uIoo 0 a) := by
-  sorry
+  have hf : Continuous f := by unfold f; fun_prop
+  have e (X : ℝ) : f X = 2 * a * (X - a) + f a + (X - a) ^ 2 := by unfold f; ring
+  have hS : ∀ q : ℝ × ℝ, q ∉ C ∪ tangent a ∪ yAxis ↔
+      q.2 ≠ f q.1 ∧ q.2 ≠ 2 * a * (q.1 - a) + f a ∧ q.1 ≠ 0 := by
+    intro q
+    simp only [C, tangent_eq, yAxis, mem_union, mem_ofPred_eq, not_or, and_assoc, ne_eq]
+  have hRS : regionBetween (fun x ↦ 2 * a * (x - a) + f a) f (Ioo (0 ⊓ a) (0 ⊔ a)) ⊆
+      (C ∪ tangent a ∪ yAxis)ᶜ := by
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
+    rw [mem_compl_iff, hS]
+    exact ⟨h₂.ne, h₁.ne', ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
+  dsimp only [regionT]
+  rw [uIoo]
+  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hf
+    (fun x hx ↦ tangent_lt_f (ne_of_mem_of_not_mem hx right_notMem_uIoo)) hRS ?_ ?_
+  · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
+    rw [mem_compl_iff, hS] at hq
+    obtain ⟨hc, hl, h0⟩ := hq
+    dsimp only at hx h₁ h₂ hc hl h0
+    have hxa : x ≠ a := by
+      rintro rfl
+      exact hc (le_antisymm h₂ (by linarith))
+    exact ⟨mem_uIoo_of_mem_uIcc hx h0 hxa, lt_of_le_of_ne h₁ (Ne.symm hl),
+      lt_of_le_of_ne h₂ hc⟩
+  rintro ⟨x, y⟩ hp hR
+  rw [hS] at hp
+  obtain ⟨hc, hl, h0⟩ := hp
+  dsimp only at hc hl h0
+  rcases lt_or_gt_of_ne hl with hl | hl
+  · -- ℓ より下（C より下）：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht ↦ ?_)
+    rw [hS]
+    simp only [mul_zero, add_zero, mul_neg, mul_one]
+    exact ⟨fun h ↦ by linarith [tangent_le_f a x], fun h ↦ by linarith, h0⟩
+  rcases lt_or_gt_of_ne hc with hc | hc
+  · -- ℓ と C の間で 0 と a の間にない：y 軸と P から離れる向きに，ℓ と平行な半直線
+    have hxa : x ≠ a := by
+      rintro rfl
+      linarith
+    rw [e x] at hc
+    rcases lt_or_gt_of_ne h0 with hx | hx
+    · have hxa' : x < a := by
+        by_contra h
+        push Not at h
+        exact hR ⟨mem_uIoo_of_gt (lt_of_le_of_ne h (Ne.symm hxa)) hx, hl, by linarith [e x]⟩
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, -(2 * a)))
+        (by simp) (fun t ht ↦ ?_)
+      rw [hS, e]
+      simp only [mul_neg, mul_one]
+      refine ⟨fun h ↦ ?_, fun h ↦ by linarith, by linarith⟩
+      nlinarith [mul_nonneg ht (by linarith : 0 ≤ t - 2 * (x - a))]
+    · have hxa' : a < x := by
+        by_contra h
+        push Not at h
+        exact hR ⟨mem_uIoo_of_lt hx (lt_of_le_of_ne h hxa), hl, by linarith [e x]⟩
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 2 * a))
+        (by simp) (fun t ht ↦ ?_)
+      rw [hS, e]
+      simp only [mul_one]
+      refine ⟨fun h ↦ ?_, fun h ↦ by linarith, by linarith⟩
+      nlinarith [mul_nonneg ht (by linarith : 0 ≤ t + 2 * (x - a))]
+  · -- C より上（ℓ より上）：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht ↦ ?_)
+    rw [hS]
+    simp only [mul_zero, add_zero, mul_one]
+    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith [tangent_le_f a x], h0⟩
 
 /-- T = |a|³/3。 -/
 theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by

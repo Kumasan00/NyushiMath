@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.ArcLength
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東京大学 2025年度入試 理科 第1問
@@ -157,15 +158,148 @@ noncomputable def g (u : ℝ) : ℝ := yU (xInv u)
 theorem measurable_g : Measurable g :=
   continuous_yU.measurable.comp monotone_xInv.measurable
 
-/-- 囲まれた部分は 0 < u < 1, 0 < v < g(u) と表せる。 -/
-theorem enclosed_eq : enclosed = regionBetween (fun _ ↦ 0) g (Ioo 0 1) := by
-  sorry
+/-- x⁻¹ は連続：単調で，[0, 1] の上への写像だから。 -/
+theorem continuous_xInv : Continuous xInv := by
+  let f : ℝ → Icc (0 : ℝ) 1 := fun u ↦ ⟨xInv u, xInv_mem u⟩
+  have hf : Continuous f := Monotone.continuous_of_surjective
+    (fun _ _ huv ↦ Subtype.mk_le_mk.2 (monotone_xInv huv))
+    (fun ⟨t, ht⟩ ↦ ⟨xU t, Subtype.ext (xInv_xU t ht)⟩)
+  exact continuous_subtype_val.comp hf
+
+/-- g は連続。 -/
+theorem continuous_g : Continuous g := continuous_yU.comp continuous_xInv
+
+/-- 0 ≤ u ≤ 1 なら x(x⁻¹(u)) = u。 -/
+theorem xU_xInv_of_mem (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : xU (xInv u) = u := by
+  rw [xU_xInv, clamp_of_mem u hu]
+
+/-- 曲線 U_t (0 ≤ t ≤ 1) は y = g(u) (0 ≤ u ≤ 1) のグラフ。 -/
+theorem image_U : U '' Icc 0 1 = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = g p.1} := by
+  ext ⟨u, v⟩
+  constructor
+  · rintro ⟨t, ht, he⟩
+    rw [show U t = (xU t, yU t) from U_eq t, Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    exact ⟨xU_mem t ht, by rw [g, xInv_xU t ht]⟩
+  · rintro ⟨hu, hv⟩
+    change u ∈ Icc 0 1 at hu
+    change v = g u at hv
+    refine ⟨xInv u, xInv_mem u, ?_⟩
+    rw [show U (xInv u) = (xU (xInv u), yU (xInv u)) from U_eq _, xU_xInv_of_mem u hu, hv]
+    rfl
+
+/-- 線分 AD は y = 0 (0 ≤ u ≤ 1)。 -/
+theorem segment_AD : segment ℝ A D = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = 0} := by
+  rw [segment_eq_image]
+  ext ⟨u, v⟩
+  simp [A, D, eq_comm]
+
+/-- 点が曲線 U_t (0 ≤ t ≤ 1) と線分 AD の和集合の上にあるのは，0 ≤ u ≤ 1 で v = g(u) または
+v = 0 のとき。 -/
+theorem mem_boundary (p : ℝ × ℝ) :
+    p ∈ boundary ↔ p.1 ∈ Icc (0 : ℝ) 1 ∧ (p.2 = g p.1 ∨ p.2 = 0) := by
+  rw [boundary, image_U, segment_AD]
+  simp only [mem_union, mem_ofPred_eq]
+  tauto
+
+/-- x⁻¹(0) = 0。 -/
+theorem xInv_zero : xInv 0 = 0 := by
+  have h := xInv_xU 0 ⟨le_rfl, zero_le_one⟩
+  rwa [show xU 0 = 0 by norm_num [xU]] at h
+
+/-- x⁻¹(1) = 1。 -/
+theorem xInv_one : xInv 1 = 1 := by
+  have h := xInv_xU 1 ⟨zero_le_one, le_rfl⟩
+  rwa [show xU 1 = 1 by norm_num [xU]] at h
+
+/-- g(0) = y(0) = 0。 -/
+theorem g_zero : g 0 = 0 := by
+  rw [g, xInv_zero]
+  norm_num [yU]
+
+/-- g(1) = y(1) = 0。 -/
+theorem g_one : g 1 = 0 := by
+  rw [g, xInv_one]
+  norm_num [yU]
+
+/-- 0 < u < 1 なら 0 < x⁻¹(u) < 1 だから g(u) = 3t(1 - t) > 0（t = x⁻¹(u)）。 -/
+theorem g_pos (u : ℝ) (hu : u ∈ Ioo (0 : ℝ) 1) : 0 < g u := by
+  obtain ⟨h₀, h₁⟩ := xInv_mem u
+  have hx := xU_xInv_of_mem u (Ioo_subset_Icc_self hu)
+  have ht₀ : xInv u ≠ 0 := fun h ↦ by
+    rw [h, show xU 0 = 0 by norm_num [xU]] at hx
+    exact hu.1.ne hx
+  have ht₁ : xInv u ≠ 1 := fun h ↦ by
+    rw [h, show xU 1 = 1 by norm_num [xU]] at hx
+    exact hu.2.ne' hx
+  have := mul_pos (lt_of_le_of_ne h₀ (Ne.symm ht₀)) (sub_pos.2 (lt_of_le_of_ne h₁ ht₁))
+  unfold g yU
+  nlinarith
 
 /-- 0 ≤ g ≤ 1。 -/
 theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨h₀, h₁⟩ := xInv_mem u
   unfold g yU
   constructor <;> nlinarith [sq_nonneg (xInv u - 1 / 2)]
+
+/-- 囲まれた部分は 0 < u < 1, 0 < v < g(u) と表せる。 -/
+theorem enclosed_eq : enclosed = regionBetween (fun _ ↦ 0) g (Ioo 0 1) := by
+  have hRS : regionBetween (fun _ ↦ 0) g (Ioo 0 1) ⊆ boundaryᶜ := by
+    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ h
+    rcases ((mem_boundary _).1 h).2 with h | h
+    · exact h₂.ne h
+    · exact h₁.ne' h
+  refine NyushiMath.enclosed_eq_regionBetween continuous_const continuous_g g_pos hRS ?_ ?_
+  · rintro ⟨x, y⟩ hx ⟨hy₀, hy₁⟩ hq
+    rw [mem_compl_iff, mem_boundary] at hq
+    have hy : y ≠ g x := fun h ↦ hq ⟨hx, Or.inl h⟩
+    have hy' : y ≠ 0 := fun h ↦ hq ⟨hx, Or.inr h⟩
+    have hy₀' : 0 < y := lt_of_le_of_ne hy₀ (Ne.symm hy')
+    refine ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hy₀', lt_of_le_of_ne hy₁ hy⟩
+    · rintro h
+      change 0 = x at h
+      rw [← h, g_zero] at hy₁
+      linarith
+    · rintro rfl
+      rw [g_one] at hy₁
+      linarith
+  rintro ⟨x, y⟩ hp hR
+  rw [mem_boundary] at hp
+  -- 上向きの半直線が曲線とも線分とも交わらないとき
+  have up (h : x ∈ Icc (0 : ℝ) 1 → g x < y ∧ 0 < y) :
+      ¬ Bornology.IsBounded (connectedComponentIn boundaryᶜ (x, y)) := by
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    obtain ⟨hqx, hq⟩ := (mem_boundary _).1 hq
+    simp only [mul_zero, add_zero, mul_one] at hqx hq
+    obtain ⟨h₁, h₂⟩ := h hqx
+    rcases hq with hq | hq <;> linarith
+  by_cases hx : x ∈ Icc (0 : ℝ) 1
+  · have hy : y ≠ g x := fun h ↦ hp ⟨hx, Or.inl h⟩
+    have hy' : y ≠ 0 := fun h ↦ hp ⟨hx, Or.inr h⟩
+    rcases lt_or_gt_of_ne hy' with hy' | hy'
+    · -- 線分 AD より下：下向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+        (fun t ht hq ↦ ?_)
+      obtain ⟨_, hq⟩ := (mem_boundary _).1 hq
+      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+      rcases hq with hq | hq
+      · linarith [(g_mem x).1]
+      · linarith
+    rcases lt_or_gt_of_ne hy with hy | hy
+    · -- 0 < y < g(x)：g(0) = g(1) = 0 より 0 < x < 1 だから囲まれた部分に入る
+      refine absurd ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hy', hy⟩ hR
+      · rintro h
+        change 0 = x at h
+        rw [← h, g_zero] at hy
+        linarith
+      · rintro rfl
+        rw [g_one] at hy
+        linarith
+    · -- 曲線より上：上向きの半直線
+      exact up fun _ ↦ ⟨hy, hy'⟩
+  · -- 0 ≤ x ≤ 1 の外：上向きの半直線
+    exact up fun h ↦ absurd h hx
 
 /-- 置換積分：∫₀¹ g(u) du = ∫₀¹ y(t) x'(t) dt = 3/5。 -/
 theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by

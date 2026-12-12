@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第4問
@@ -455,141 +456,92 @@ theorem strictAntiOn_f_sub_self : StrictAntiOn (fun x ↦ f (exp 1) x - x) (Set.
   rw [this]
   nlinarith [mul_nonneg (sub_nonneg.2 hq) he0.le]
 
-/-- 曲線上にも直線上にもない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が曲線とも直線とも
-交わらなければ，p を含む連結成分は有界でない。 -/
-theorem not_isBounded_of_ray {k : ℝ} {p v : ℝ × ℝ} (hv : v ≠ 0)
-    (h : ∀ t : ℝ, 0 ≤ t → (p.1 + t * v.1, p.2 + t * v.2) ∉ curve k ∪ line) :
-    ¬ Bornology.IsBounded (connectedComponentIn (curve k ∪ line)ᶜ p) := by
-  intro hb
-  have hray (t : ℝ) : p + t • v = (p.1 + t * v.1, p.2 + t * v.2) := by ext <;> simp
-  have hsub : (fun t : ℝ ↦ p + t • v) '' Set.Ici 0 ⊆ connectedComponentIn (curve k ∪ line)ᶜ p := by
-    apply IsPreconnected.subset_connectedComponentIn
-    · exact isPreconnected_Ici.image _ (by fun_prop)
-    · exact ⟨0, Set.mem_Ici.2 le_rfl, by simp⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      change p + t • v ∉ curve k ∪ line
-      rw [hray]
-      exact h t ht
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
-  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have hp : ‖p‖ ≤ C := by simpa using hC _ ⟨0, Set.mem_Ici.2 le_rfl, rfl⟩
-  have ht : 0 ≤ (C + ‖p‖ + 1) / ‖v‖ := div_nonneg (by linarith [norm_nonneg p]) hv'.le
-  have h₁ := hC _ ⟨_, ht, rfl⟩
-  have h₂ := norm_sub_le (p + ((C + ‖p‖ + 1) / ‖v‖) • v) p
-  rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht, div_mul_cancel₀ _ hv'.ne'] at h₂
-  linarith
-
 /-- k = e のとき，囲まれた部分は 0 < x < 1，f(x) < y < x の部分。 -/
 theorem enclosed_eq : enclosed (exp 1) = regionBetween (f (exp 1)) id (Set.Ioo 0 1) := by
   have he : (0 : ℝ) ≤ exp 1 := (exp_pos 1).le
   have hf1 : f (exp 1) 1 = 1 := by rw [f_exp_one]; norm_num
   have hf0 : f (exp 1) 0 = 0 := by simp [f]
-  ext ⟨x, y⟩
-  simp only [enclosed, regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo, id]
-  constructor
-  · rintro ⟨hpc, hb⟩
-    by_contra hR
-    have hc : y ≠ f (exp 1) x := fun h ↦ hpc (Or.inl h)
-    have hl : y ≠ x := fun h ↦ hpc (Or.inr h)
-    rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
-    · -- 曲線と直線より下：下向きの半直線
-      refine not_isBounded_of_ray (v := (0, -1)) (by simp) (fun t ht hq ↦ ?_) hb
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · exact absurd hq (by change ¬ (y + -t = f (exp 1) x); intro; linarith)
-      · exact absurd hq (by change ¬ (y + -t = x); intro; linarith)
-    · -- x < y < f(x)：x < 0 で，左向きの半直線
-      have hx : x < 0 := by
-        by_contra hx
-        push Not at hx
-        linarith [f_le_self hx]
-      refine not_isBounded_of_ray (v := (-1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y = f (exp 1) (x + -t) at hq
-        have : f (exp 1) x ≤ f (exp 1) (x + -t) :=
-          (strictAntiOn_Iic (exp_pos 1)).antitoneOn (Set.mem_Iic.2 (by linarith))
-            (Set.mem_Iic.2 hx.le) (by linarith)
+  have hc := continuous_f (exp 1)
+  have hRS : regionBetween (f (exp 1)) id (Set.Ioo 0 1) ⊆ (curve (exp 1) ∪ line)ᶜ := by
+    rintro ⟨x, y⟩ ⟨_, hyc, hyl⟩ (h | h)
+    · change y = f (exp 1) x at h
+      exact absurd h hyc.ne'
+    · change y = x at h
+      exact absurd h hyl.ne
+  refine NyushiMath.enclosed_eq_regionBetween hc continuous_id
+    (fun x hx ↦ f_lt_self hx.1 hx.2.ne) hRS ?_ ?_
+  · -- 0 ≤ x ≤ 1，f(x) ≤ y ≤ x の部分のうち R に入らない点（境界）は曲線上または直線上にある
+    rintro ⟨a, b⟩ ⟨ha0, ha1⟩ ⟨hbc, hbl⟩ hq
+    simp only [id] at ha0 ha1 hbc hbl
+    have hc' : b ≠ f (exp 1) a := fun h ↦ hq (Or.inl h)
+    have hl' : b ≠ a := fun h ↦ hq (Or.inr h)
+    rcases eq_or_lt_of_le ha0 with rfl | ha0
+    · rw [hf0] at hbc
+      exact absurd (le_antisymm hbl hbc) hl'
+    rcases eq_or_lt_of_le ha1 with rfl | ha1
+    · rw [hf1] at hbc
+      exact absurd (le_antisymm hbl hbc) hl'
+    exact ⟨⟨ha0, ha1⟩, lt_of_le_of_ne hbc hc'.symm, lt_of_le_of_ne hbl hl'⟩
+  rintro ⟨x, y⟩ hpc hR
+  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo, id] at hR
+  have hc : y ≠ f (exp 1) x := fun h ↦ hpc (Or.inl h)
+  have hl : y ≠ x := fun h ↦ hpc (Or.inr h)
+  rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
+  · -- 曲線と直線より下：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+    rcases hq with hq | hq
+    · exact absurd hq (by change ¬ (y + -t = f (exp 1) x); intro; linarith)
+    · exact absurd hq (by change ¬ (y + -t = x); intro; linarith)
+  · -- x < y < f(x)：x < 0 で，左向きの半直線
+    have hx : x < 0 := by
+      by_contra hx
+      push Not at hx
+      linarith [f_le_self hx]
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+    rcases hq with hq | hq
+    · change y = f (exp 1) (x + -t) at hq
+      have : f (exp 1) x ≤ f (exp 1) (x + -t) :=
+        (strictAntiOn_Iic (exp_pos 1)).antitoneOn (Set.mem_Iic.2 (by linarith))
+          (Set.mem_Iic.2 hx.le) (by linarith)
+      linarith
+    · change y = x + -t at hq
+      linarith
+  · -- f(x) < y < x：x > 1 で，傾き 1 の右上向きの半直線
+    have hx0 : 0 < x := by
+      by_contra hx
+      push Not at hx
+      linarith [f_nonneg he x]
+    have hx1 : 1 < x := by
+      by_contra hx
+      push Not at hx
+      rcases eq_or_lt_of_le hx with rfl | hx
+      · rw [hf1] at hc
         linarith
-      · change y = x + -t at hq
-        linarith
-    · -- f(x) < y < x：x > 1 で，傾き 1 の右上向きの半直線
-      have hx0 : 0 < x := by
-        by_contra hx
-        push Not at hx
-        linarith [f_nonneg he x]
-      have hx1 : 1 < x := by
-        by_contra hx
-        push Not at hx
-        rcases eq_or_lt_of_le hx with rfl | hx
-        · rw [hf1] at hc
-          linarith
-        · exact hR ⟨⟨hx0, hx⟩, hc, hl⟩
-      refine not_isBounded_of_ray (v := (1, 1)) (by simp) (fun t ht hq ↦ ?_) hb
-      simp only [mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = f (exp 1) (x + t) at hq
-        have : f (exp 1) (x + t) - (x + t) ≤ f (exp 1) x - x :=
-          strictAntiOn_f_sub_self.antitoneOn (Set.mem_Ici.2 hx1.le)
-            (Set.mem_Ici.2 (by linarith)) (by linarith)
-        linarith
-      · change y + t = x + t at hq
-        linarith
-    · -- 曲線と直線より上：上向きの半直線
-      refine not_isBounded_of_ray (v := (0, 1)) (by simp) (fun t ht hq ↦ ?_) hb
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = f (exp 1) x at hq
-        linarith
-      · change y + t = x at hq
-        linarith
-  · rintro ⟨⟨hx0, hx1⟩, hyc, hyl⟩
-    have hpc : (x, y) ∉ curve (exp 1) ∪ line := by
-      rintro (h | h)
-      · change y = f (exp 1) x at h
-        linarith
-      · change y = x at h
-        linarith
-    let R : Set (ℝ × ℝ) := {q | (0 < q.1 ∧ q.1 < 1) ∧ f (exp 1) q.1 < q.2 ∧ q.2 < q.1}
-    let K : Set (ℝ × ℝ) := {q | (0 ≤ q.1 ∧ q.1 ≤ 1) ∧ f (exp 1) q.1 ≤ q.2 ∧ q.2 ≤ q.1}
-    have hc := continuous_f (exp 1)
-    have hRo : IsOpen R :=
-      ((isOpen_lt continuous_const continuous_fst).inter
-        (isOpen_lt continuous_fst continuous_const)).inter
-      ((isOpen_lt (hc.comp continuous_fst) continuous_snd).inter
-        (isOpen_lt continuous_snd continuous_fst))
-    have hKc : IsClosed K :=
-      ((isClosed_le continuous_const continuous_fst).inter
-        (isClosed_le continuous_fst continuous_const)).inter
-      ((isClosed_le (hc.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd continuous_fst))
-    -- K のうち R に入らない点（境界）は曲線上または直線上にある
-    have hKR : ∀ q ∈ K, q ∉ curve (exp 1) ∪ line → q ∈ R := by
-      rintro ⟨a, b⟩ ⟨⟨ha0, ha1⟩, hbc, hbl⟩ hq
-      simp only at ha0 ha1 hbc hbl
-      have hc' : b ≠ f (exp 1) a := fun h ↦ hq (Or.inl h)
-      have hl' : b ≠ a := fun h ↦ hq (Or.inr h)
-      rcases eq_or_lt_of_le ha0 with rfl | ha0
-      · rw [hf0] at hbc
-        exact absurd (le_antisymm hbl hbc) hl'
-      rcases eq_or_lt_of_le ha1 with rfl | ha1
-      · rw [hf1] at hbc
-        exact absurd (le_antisymm hbl hbc) hl'
-      exact ⟨⟨ha0, ha1⟩, lt_of_le_of_ne hbc hc'.symm, lt_of_le_of_ne hbl hl'⟩
-    have hsub : connectedComponentIn (curve (exp 1) ∪ line)ᶜ (x, y) ⊆ R :=
-      isPreconnected_connectedComponentIn.subset_left_of_subset_union hRo hKc.isOpen_compl
-        (Set.disjoint_compl_right_iff_subset.2 fun q hq ↦
-          ⟨⟨hq.1.1.le, hq.1.2.le⟩, hq.2.1.le, hq.2.2.le⟩)
-        (fun q hq ↦ by
-          by_cases hqK : q ∈ K
-          · exact Or.inl (hKR q hqK (connectedComponentIn_subset _ _ hq))
-          · exact Or.inr hqK)
-        ⟨(x, y), mem_connectedComponentIn hpc, ⟨hx0, hx1⟩, hyc, hyl⟩
-    refine ⟨hpc, ((Metric.isBounded_Icc (0 : ℝ) 1).prod
-      (Metric.isBounded_Icc (0 : ℝ) 1)).subset (hsub.trans ?_)⟩
-    rintro ⟨a, b⟩ ⟨⟨ha0, ha1⟩, hbc, hbl⟩
-    simp only at ha0 ha1 hbc hbl
-    exact ⟨⟨ha0.le, ha1.le⟩, (f_nonneg he a).trans hbc.le, by linarith⟩
+      · exact hR ⟨⟨hx0, hx⟩, hc, hl⟩
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_one] at hq
+    rcases hq with hq | hq
+    · change y + t = f (exp 1) (x + t) at hq
+      have : f (exp 1) (x + t) - (x + t) ≤ f (exp 1) x - x :=
+        strictAntiOn_f_sub_self.antitoneOn (Set.mem_Ici.2 hx1.le)
+          (Set.mem_Ici.2 (by linarith)) (by linarith)
+      linarith
+    · change y + t = x + t at hq
+      linarith
+  · -- 曲線と直線より上：上向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_one] at hq
+    rcases hq with hq | hq
+    · change y + t = f (exp 1) x at hq
+      linarith
+    · change y + t = x at hq
+      linarith
 
 /-- 部分積分を2回用いて ∫_0^1 x²e^(1-x) dx = [-x²e^(1-x)]_0^1 + ∫_0^1 2xe^(1-x) dx
 = [-(x² + 2x)e^(1-x)]_0^1 + ∫_0^1 2e^(1-x) dx = [-(x² + 2x + 2)e^(1-x)]_0^1 = 2e - 5（k = e）。 -/

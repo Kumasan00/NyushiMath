@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Volume
 
 /-!
@@ -323,101 +324,6 @@ theorem exists_g : ∃ g : ℝ → ℝ, Continuous g ∧ ∀ t ∈ Icc 0 (π / 4
   change yC (e.symm (xC t)) = yC t
   rw [← hEt, StrictMono.orderIsoOfSurjective_symm_apply_self]
 
-/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は連結。 -/
-theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
-    {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
-    IsPreconnected (regionBetween u v (Set.Ioo a b)) := by
-  have : regionBetween u v (Set.Ioo a b) =
-      (fun q : ℝ × ℝ ↦ (q.1, u q.1 + q.2 * (v q.1 - u q.1))) '' (Set.Ioo a b ×ˢ Set.Ioo 0 1) := by
-    ext ⟨x, y⟩
-    constructor
-    · rintro ⟨hx, h₁, h₂⟩
-      have hd : 0 < v x - u x := by linarith
-      refine ⟨(x, (y - u x) / (v x - u x)), ⟨hx, div_pos (by linarith) hd, ?_⟩, ?_⟩
-      · rw [div_lt_one hd]
-        linarith
-      · simp only [Prod.mk.injEq, true_and]
-        rw [div_mul_cancel₀ _ hd.ne']
-        ring
-    · rintro ⟨⟨x', t⟩, ⟨hx, ht₀, ht₁⟩, he⟩
-      simp only [Prod.mk.injEq] at he
-      obtain ⟨rfl, rfl⟩ := he
-      have hd := huv x' hx
-      refine ⟨hx, ?_, ?_⟩
-      · nlinarith
-      · nlinarith
-  rw [this]
-  exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
-
-/-- 連続な2曲線で挟まれた a < x < b の部分は有界。 -/
-theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
-    Bornology.IsBounded (regionBetween u v (Set.Ioo a b)) := by
-  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hu.continuousOn
-  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hv.continuousOn
-  refine ((Metric.isBounded_Icc a b).prod (Metric.isBounded_Icc (-C₁) C₂)).subset ?_
-  rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-  have hx' := Set.Ioo_subset_Icc_self hx
-  have e₁ := hC₁ x hx'
-  have e₂ := hC₂ x hx'
-  rw [Real.norm_eq_abs, abs_le] at e₁ e₂
-  exact Set.mk_mem_prod hx' ⟨by linarith, by linarith⟩
-
-/-- S 上の点を除いた集合で p を含む連結成分は，p を含む領域 R（連続な2曲線 y = u(x)，y = v(x) で
-挟まれた a < x < b の部分）に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち R に
-入らない点はすべて S 上にあるとする。 -/
-theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
-    (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
-    (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
-    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc a b → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ Sᶜ →
-      q ∈ regionBetween u v (Set.Ioo a b))
-    {p : ℝ × ℝ} (hp : p ∈ regionBetween u v (Set.Ioo a b)) :
-    connectedComponentIn Sᶜ p = regionBetween u v (Set.Ioo a b) := by
-  let K : Set (ℝ × ℝ) := {q | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)}
-  have hRo : IsOpen (regionBetween u v (Set.Ioo a b)) :=
-    (isOpen_Ioo.preimage continuous_fst).inter
-      ((isOpen_lt (hu.comp continuous_fst) continuous_snd).inter
-        (isOpen_lt continuous_snd (hv.comp continuous_fst)))
-  have hKc : IsClosed K :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst)))
-  apply Set.Subset.antisymm
-  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hRo hKc.isOpen_compl
-      (Set.disjoint_compl_right_iff_subset.2 fun q hq ↦
-        ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩)
-      (fun q hq ↦ by
-        by_cases hqK : q ∈ K
-        · exact Or.inl (hKS q hqK.1 hqK.2 (connectedComponentIn_subset _ _ hq))
-        · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hRS hp), hp⟩
-  · exact (isPreconnected_regionBetween hu hv huv).subset_connectedComponentIn hp hRS
-
-/-- S 上にない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が S と交わらなければ，S 上の点を
-除いた集合で p を含む連結成分は有界でない。 -/
-theorem not_isBounded_of_ray {S : Set (ℝ × ℝ)} {p v : ℝ × ℝ} (hv : v ≠ 0)
-    (h : ∀ t : ℝ, 0 ≤ t → (p.1 + t * v.1, p.2 + t * v.2) ∉ S) :
-    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
-  intro hb
-  have hray (t : ℝ) : p + t • v = (p.1 + t * v.1, p.2 + t * v.2) := by ext <;> simp
-  have hsub : (fun t : ℝ ↦ p + t • v) '' Set.Ici 0 ⊆ connectedComponentIn Sᶜ p := by
-    apply IsPreconnected.subset_connectedComponentIn
-    · exact isPreconnected_Ici.image _ (by fun_prop)
-    · exact ⟨0, Set.mem_Ici.2 le_rfl, by simp⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      change p + t • v ∉ S
-      rw [hray]
-      exact h t ht
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
-  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have hp : ‖p‖ ≤ C := by simpa using hC _ ⟨0, Set.mem_Ici.2 le_rfl, rfl⟩
-  have ht : 0 ≤ (C + ‖p‖ + 1) / ‖v‖ := div_nonneg (by linarith [norm_nonneg p]) hv'.le
-  have h₁ := hC _ ⟨_, ht, rfl⟩
-  have h₂ := norm_sub_le (p + ((C + ‖p‖ + 1) / ‖v‖) • v) p
-  rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht, div_mul_cancel₀ _ hv'.ne'] at h₂
-  linarith
-
 /-- 1 ≤ x ≤ x(π/4) のとき，x = x(u)（0 ≤ u ≤ π/4）で g(x) = y(u)。 -/
 theorem exists_eq_of_g {g : ℝ → ℝ} (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) {x : ℝ}
     (hx : x ∈ Icc 1 (xC (π / 4))) : ∃ u ∈ Icc 0 (π / 4), xC u = x ∧ g x = yC u := by
@@ -443,156 +349,156 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
   have hπ4 : π / 4 ∈ Icc 0 (π / 2) := ⟨by positivity, by linarith⟩
   set a := xC (π / 4) with ha_def
   have ha1 : 1 ≤ a := one_le_xC ⟨by positivity, le_rfl⟩
-  ext ⟨x, y⟩
-  constructor
-  · rintro ⟨hpS, hb⟩
-    by_contra hR
-    have hc : (x, y) ∉ curve := fun h ↦ hpS (Or.inl (Or.inl h))
-    have hl : x ≠ a := fun h ↦ hpS (Or.inl (Or.inr h))
-    have hy : y ≠ 0 := fun h ↦ hpS (Or.inr h)
-    rcases lt_or_gt_of_ne hy with hy | hy
-    · -- x 軸より下：下向きの半直線
-      refine not_isBounded_of_ray (v := (0, -1)) (by simp) (fun t ht hq ↦ ?_) hb
+  unfold D
+  have huv : ∀ x ∈ Ioo 1 a, (fun _ ↦ (0 : ℝ)) x < g x := by
+    intro x hx
+    obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx.1.le, hx.2.le⟩
+    have hu0 : 0 < u := by
+      rcases hu.1.lt_or_eq with h | h
+      · exact h
+      · rw [← h, xC_zero] at hxu
+        linarith [hx.1]
+    change 0 < g x
+    rw [hgu, ← yC_zero]
+    exact strictMonoOn_yC ⟨le_rfl, by positivity⟩ (mem_Icc_pi_div_two hu) hu0
+  have hRS : regionBetween (fun _ ↦ 0) g (Ioo 1 a) ⊆ (curve ∪ {X | X.1 = a} ∪ xAxis)ᶜ := by
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ ((⟨s, hs, hseq⟩ | h) | h)
+    · simp only [Prod.mk.injEq] at hseq
+      obtain ⟨hxs, hys⟩ := hseq
+      obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx.1.le, hx.2.le⟩
+      change y < g x at h₂
+      rcases le_or_gt s (π / 4) with hs4 | hs4
+      · rw [← hxs, hg s ⟨hs.1, hs4⟩] at h₂
+        linarith
+      · -- s > π/4 なら y = y(s) > y(π/4) ≥ y(u) = g(x)
+        have h₃ := strictMonoOn_yC hπ4 hs hs4
+        have h₄ := strictMonoOn_yC.monotoneOn (mem_Icc_pi_div_two hu) hπ4 hu.2
+        linarith
+    · change x = a at h
+      linarith [hx.2]
+    · change y = 0 at h
+      change 0 < y at h₁
+      linarith
+  have hKS : ∀ q : ℝ × ℝ, q.1 ∈ Icc 1 a → q.2 ∈ Icc ((fun _ ↦ (0 : ℝ)) q.1) (g q.1) →
+      q ∈ (curve ∪ {X | X.1 = a} ∪ xAxis)ᶜ → q ∈ regionBetween (fun _ ↦ 0) g (Ioo 1 a) := by
+    rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
+    change 0 ≤ y at hy₁
+    change y ≤ g x at hy₂
+    have hy : y ≠ 0 := fun h ↦ hq (Or.inr h)
+    have hl : x ≠ a := fun h ↦ hq (Or.inl (Or.inr h))
+    obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx₁, hx₂⟩
+    simp only at hx₁ hx₂ hxu hgu
+    have hyg : y ≠ g x := fun h ↦ hq (Or.inl (Or.inl
+      ⟨u, mem_Icc_pi_div_two hu, by simp only [hxu, h, hgu]⟩))
+    have hx1 : x ≠ 1 := by
+      rintro rfl
+      have hu0 : u = 0 :=
+        strictMonoOn_xC.injOn hu ⟨le_rfl, by positivity⟩ (by rw [hxu, xC_zero])
+      rw [hgu, hu0, yC_zero] at hy₂
+      exact hy (le_antisymm hy₂ hy₁)
+    exact ⟨⟨lt_of_le_of_ne hx₁ hx1.symm, lt_of_le_of_ne hx₂ hl⟩, lt_of_le_of_ne hy₁ hy.symm,
+      lt_of_le_of_ne hy₂ hyg⟩
+  refine NyushiMath.enclosed_eq_regionBetween continuous_const hgc huv hRS hKS ?_
+  rintro ⟨x, y⟩ hpS hR
+  have hc : (x, y) ∉ curve := fun h ↦ hpS (Or.inl (Or.inl h))
+  have hl : x ≠ a := fun h ↦ hpS (Or.inl (Or.inr h))
+  have hy : y ≠ 0 := fun h ↦ hpS (Or.inr h)
+  rcases lt_or_gt_of_ne hy with hy | hy
+  · -- x 軸より下：下向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+    rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
+    · simp only [Prod.mk.injEq] at hseq
+      linarith [yC_nonneg hs]
+    · exact hl hq
+    · change y + -t = 0 at hq
+      linarith
+  rcases lt_or_gt_of_ne hl with hx | hx
+  · rcases le_or_gt x 0 with hx0 | hx0
+    · -- y 軸より左（y 軸上を含む）：左向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
       simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
       rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
       · simp only [Prod.mk.injEq] at hseq
-        linarith [yC_nonneg hs]
-      · exact hl hq
-      · change y + -t = 0 at hq
-        linarith
-    rcases lt_or_gt_of_ne hl with hx | hx
-    · rcases le_or_gt x 0 with hx0 | hx0
-      · -- y 軸より左（y 軸上を含む）：左向きの半直線
-        refine not_isBounded_of_ray (v := (-1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-        · simp only [Prod.mk.injEq] at hseq
-          have := xC_nonneg hs
-          have ht0 : t = 0 := by linarith
-          subst ht0
-          exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
-        · change x + -t = a at hq
-          linarith
-        · change y = 0 at hq
-          linarith
-      -- 0 < x < x(π/4)：上側の弧（π/4 ≤ t ≤ π/2）で x = x(t₁) となる t₁ をとる
-      obtain ⟨t₁, ht₁, hxt₁⟩ := exists_xC_eq_upper ⟨hx0.le, hx.le⟩
-      have ht₁' : t₁ ∈ Icc 0 (π / 2) := ⟨by linarith [ht₁.1], ht₁.2⟩
-      rcases lt_trichotomy y (yC t₁) with hyt | hyt | hyt
-      · -- y < y(t₁)：左向きの半直線
-        refine not_isBounded_of_ray (v := (-1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-        · simp only [Prod.mk.injEq] at hseq
-          obtain ⟨hxs, hys⟩ := hseq
-          -- y(s) = y < y(t₁) より s < t₁
-          have hst : s < t₁ := by
-            by_contra h
-            push Not at h
-            linarith [strictMonoOn_yC.monotoneOn ht₁' hs h]
-          rcases le_or_gt (π / 4) s with hs4 | hs4
-          · have := strictAntiOn_xC ⟨hs4, hs.2⟩ ht₁ hst
-            linarith
-          · -- s < π/4：x ≤ x(s) を示せば t = 0 で，(x, y) が C 上にあることになる
-            have hs4' : s ∈ Icc 0 (π / 4) := ⟨hs.1, hs4.le⟩
-            have hxs' : x ≤ xC s := by
-              rcases le_or_gt x 1 with hx1 | hx1
-              · linarith [one_le_xC hs4']
-              · obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx1.le, hx.le⟩
-                have hgy : g x ≤ y := by
-                  by_contra h
-                  push Not at h
-                  exact hR ⟨⟨hx1, hx⟩, hy, h⟩
-                have hus : u ≤ s := (strictMonoOn_yC.le_iff_le (mem_Icc_pi_div_two hu) hs).1
-                  (by linarith)
-                have := strictMonoOn_xC.monotoneOn hu hs4' hus
-                linarith
-            have ht0 : t = 0 := by linarith
-            subst ht0
-            exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
-        · change x + -t = a at hq
-          linarith
-        · change y = 0 at hq
-          linarith
-      · exact hc ⟨t₁, ht₁', by simp only [hxt₁, hyt]⟩
-      · -- y > y(t₁)：上向きの半直線
-        refine not_isBounded_of_ray (v := (0, 1)) (by simp) (fun t ht hq ↦ ?_) hb
-        simp only [mul_zero, add_zero, mul_one] at hq
-        rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-        · simp only [Prod.mk.injEq] at hseq
-          obtain ⟨hxs, hys⟩ := hseq
-          -- x(s) = x = x(t₁) より s ≤ t₁
-          have hst : s ≤ t₁ := by
-            by_contra h
-            push Not at h
-            have := strictAntiOn_xC ht₁ ⟨by linarith [ht₁.1], hs.2⟩ h
-            linarith
-          linarith [strictMonoOn_yC.monotoneOn hs ht₁' hst]
-        · exact hl hq
-        · change y + t = 0 at hq
-          linarith
-    · -- x > x(π/4)：右向きの半直線
-      refine not_isBounded_of_ray (v := (1, 0)) (by simp) (fun t ht hq ↦ ?_) hb
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-      · simp only [Prod.mk.injEq] at hseq
-        linarith [xC_le hs]
-      · change x + t = a at hq
+        have := xC_nonneg hs
+        have ht0 : t = 0 := by linarith
+        subst ht0
+        exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
+      · change x + -t = a at hq
         linarith
       · change y = 0 at hq
         linarith
-  · intro hp
-    have huv : ∀ x ∈ Ioo 1 a, (fun _ ↦ (0 : ℝ)) x < g x := by
-      intro x hx
-      obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx.1.le, hx.2.le⟩
-      have hu0 : 0 < u := by
-        rcases hu.1.lt_or_eq with h | h
-        · exact h
-        · rw [← h, xC_zero] at hxu
-          linarith [hx.1]
-      change 0 < g x
-      rw [hgu, ← yC_zero]
-      exact strictMonoOn_yC ⟨le_rfl, by positivity⟩ (mem_Icc_pi_div_two hu) hu0
-    have hRS : regionBetween (fun _ ↦ 0) g (Ioo 1 a) ⊆ (curve ∪ {X | X.1 = a} ∪ xAxis)ᶜ := by
-      rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ ((⟨s, hs, hseq⟩ | h) | h)
+    -- 0 < x < x(π/4)：上側の弧（π/4 ≤ t ≤ π/2）で x = x(t₁) となる t₁ をとる
+    obtain ⟨t₁, ht₁, hxt₁⟩ := exists_xC_eq_upper ⟨hx0.le, hx.le⟩
+    have ht₁' : t₁ ∈ Icc 0 (π / 2) := ⟨by linarith [ht₁.1], ht₁.2⟩
+    rcases lt_trichotomy y (yC t₁) with hyt | hyt | hyt
+    · -- y < y(t₁)：左向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
+        (fun t ht hq ↦ ?_)
+      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
       · simp only [Prod.mk.injEq] at hseq
         obtain ⟨hxs, hys⟩ := hseq
-        obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx.1.le, hx.2.le⟩
-        change y < g x at h₂
-        rcases le_or_gt s (π / 4) with hs4 | hs4
-        · rw [← hxs, hg s ⟨hs.1, hs4⟩] at h₂
+        -- y(s) = y < y(t₁) より s < t₁
+        have hst : s < t₁ := by
+          by_contra h
+          push Not at h
+          linarith [strictMonoOn_yC.monotoneOn ht₁' hs h]
+        rcases le_or_gt (π / 4) s with hs4 | hs4
+        · have := strictAntiOn_xC ⟨hs4, hs.2⟩ ht₁ hst
           linarith
-        · -- s > π/4 なら y = y(s) > y(π/4) ≥ y(u) = g(x)
-          have h₃ := strictMonoOn_yC hπ4 hs hs4
-          have h₄ := strictMonoOn_yC.monotoneOn (mem_Icc_pi_div_two hu) hπ4 hu.2
-          linarith
-      · change x = a at h
-        linarith [hx.2]
-      · change y = 0 at h
-        change 0 < y at h₁
+        · -- s < π/4：x ≤ x(s) を示せば t = 0 で，(x, y) が C 上にあることになる
+          have hs4' : s ∈ Icc 0 (π / 4) := ⟨hs.1, hs4.le⟩
+          have hxs' : x ≤ xC s := by
+            rcases le_or_gt x 1 with hx1 | hx1
+            · linarith [one_le_xC hs4']
+            · obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx1.le, hx.le⟩
+              have hgy : g x ≤ y := by
+                by_contra h
+                push Not at h
+                exact hR ⟨⟨hx1, hx⟩, hy, h⟩
+              have hus : u ≤ s := (strictMonoOn_yC.le_iff_le (mem_Icc_pi_div_two hu) hs).1
+                (by linarith)
+              have := strictMonoOn_xC.monotoneOn hu hs4' hus
+              linarith
+          have ht0 : t = 0 := by linarith
+          subst ht0
+          exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
+      · change x + -t = a at hq
         linarith
-    have hKS : ∀ q : ℝ × ℝ, q.1 ∈ Icc 1 a → q.2 ∈ Icc ((fun _ ↦ (0 : ℝ)) q.1) (g q.1) →
-        q ∈ (curve ∪ {X | X.1 = a} ∪ xAxis)ᶜ → q ∈ regionBetween (fun _ ↦ 0) g (Ioo 1 a) := by
-      rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
-      change 0 ≤ y at hy₁
-      change y ≤ g x at hy₂
-      have hy : y ≠ 0 := fun h ↦ hq (Or.inr h)
-      have hl : x ≠ a := fun h ↦ hq (Or.inl (Or.inr h))
-      obtain ⟨u, hu, hxu, hgu⟩ := exists_eq_of_g hg ⟨hx₁, hx₂⟩
-      simp only at hx₁ hx₂ hxu hgu
-      have hyg : y ≠ g x := fun h ↦ hq (Or.inl (Or.inl
-        ⟨u, mem_Icc_pi_div_two hu, by simp only [hxu, h, hgu]⟩))
-      have hx1 : x ≠ 1 := by
-        rintro rfl
-        have hu0 : u = 0 :=
-          strictMonoOn_xC.injOn hu ⟨le_rfl, by positivity⟩ (by rw [hxu, xC_zero])
-        rw [hgu, hu0, yC_zero] at hy₂
-        exact hy (le_antisymm hy₂ hy₁)
-      exact ⟨⟨lt_of_le_of_ne hx₁ hx1.symm, lt_of_le_of_ne hx₂ hl⟩, lt_of_le_of_ne hy₁ hy.symm,
-        lt_of_le_of_ne hy₂ hyg⟩
-    refine ⟨hRS hp, ?_⟩
-    rw [connectedComponentIn_eq_regionBetween continuous_const hgc huv hRS hKS hp]
-    exact isBounded_regionBetween continuous_const hgc _ _
+      · change y = 0 at hq
+        linarith
+    · exact (hc ⟨t₁, ht₁', by simp only [hxt₁, hyt]⟩).elim
+    · -- y > y(t₁)：上向きの半直線
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
+        (fun t ht hq ↦ ?_)
+      simp only [mul_zero, add_zero, mul_one] at hq
+      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
+      · simp only [Prod.mk.injEq] at hseq
+        obtain ⟨hxs, hys⟩ := hseq
+        -- x(s) = x = x(t₁) より s ≤ t₁
+        have hst : s ≤ t₁ := by
+          by_contra h
+          push Not at h
+          have := strictAntiOn_xC ht₁ ⟨by linarith [ht₁.1], hs.2⟩ h
+          linarith
+        linarith [strictMonoOn_yC.monotoneOn hs ht₁' hst]
+      · exact hl hq
+      · change y + t = 0 at hq
+        linarith
+  · -- x > x(π/4)：右向きの半直線
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
+      (fun t ht hq ↦ ?_)
+    simp only [mul_zero, add_zero, mul_one] at hq
+    rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
+    · simp only [Prod.mk.injEq] at hseq
+      linarith [xC_le hs]
+    · change x + t = a at hq
+      linarith
+    · change y = 0 at hq
+      linarith
 
 /-- c ≥ 0 のとき，中心を除いた開円板 0 < y² + z² < c² の面積は πc²。 -/
 theorem volume_punctured_disk {c : ℝ} (hc : 0 ≤ c) :

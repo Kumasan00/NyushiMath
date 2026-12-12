@@ -36,18 +36,234 @@ def Setting (s t : ℝ) (O A B D E F : Plane) : Prop := IsDE s t O A B D E ∧ I
 /-- (3) の対象：平面上の点 P で |OP→|² + 2 FP→ · AB→ = 4 を満たすもの全体。 -/
 def locus (O A B F : Plane) : Set Plane := {P | ‖P - O‖ ^ 2 + 2 * ⟪P - F, B - A⟫ = 4}
 
+/-- 三角形の条件から a→ · a→ = 2，b→ · b→ = 5，a→ · b→ = 1。 -/
+theorem inner_values {O A B : Plane} (h : Triangle O A B) :
+    ⟪A - O, A - O⟫ = 2 ∧ ⟪B - O, B - O⟫ = 5 ∧ ⟪A - O, B - O⟫ = 1 := by
+  obtain ⟨-, ha, hb, hab⟩ := h
+  refine ⟨?_, ?_, hab⟩ <;> rw [real_inner_self_eq_norm_sq]
+  · rw [ha, Real.sq_sqrt (by norm_num)]
+  · rw [hb, Real.sq_sqrt (by norm_num)]
+
+/-- O，A，B は三角形の3頂点なので，a→，b→ は1次独立。 -/
+theorem linearIndependent_of_triangle {O A B : Plane} (h : Triangle O A B) :
+    LinearIndependent ℝ ![A - O, B - O] := by
+  have h₀ := h.1
+  rw [affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 3)] at h₀
+  convert h₀.comp _ (finSuccAboveEquiv (0 : Fin 3)).injective using 1
+  ext i : 1
+  fin_cases i <;> rfl
+
+/-- a→，b→ は1次独立なので，a→，b→ による表し方の係数を比較できる。 -/
+theorem coeff_eq {O A B : Plane} (h : Triangle O A B) {x y x' y' : ℝ}
+    (hv : x • (A - O) + y • (B - O) = x' • (A - O) + y' • (B - O)) : x = x' ∧ y = y' := by
+  have := LinearIndependent.pair_iff.1 (linearIndependent_of_triangle h) (x - x') (y - y')
+    (by linear_combination (norm := module) hv)
+  exact ⟨sub_eq_zero.1 this.1, sub_eq_zero.1 this.2⟩
+
+/-- OD→ = s a→，OE→ = t b→。 -/
+theorem sub_eq_smul {s t : ℝ} {O A B D E : Plane} (h : IsDE s t O A B D E) :
+    D - O = s • (A - O) ∧ E - O = t • (B - O) := by
+  obtain ⟨-, -, rfl, rfl⟩ := h
+  exact ⟨by rw [← vsub_eq_sub, AffineMap.lineMap_vsub_left, vsub_eq_sub],
+    by rw [← vsub_eq_sub, AffineMap.lineMap_vsub_left, vsub_eq_sub]⟩
+
+/-- AE→ · BD→ = (t b→ - a→) · (s a→ - b→) = ts - 5t - 2s + 1。 -/
+theorem inner_AE_BD {s t : ℝ} {O A B D E : Plane} (h : Triangle O A B)
+    (hde : IsDE s t O A B D E) : ⟪E - A, D - B⟫ = t * s - 5 * t - 2 * s + 1 := by
+  obtain ⟨haa, hbb, hab⟩ := inner_values h
+  obtain ⟨hD, hE⟩ := sub_eq_smul hde
+  have h₁ : E - A = t • (B - O) - (A - O) := by rw [← hE]; abel
+  have h₂ : D - B = s • (A - O) - (B - O) := by rw [← hD]; abel
+  rw [h₁, h₂]
+  generalize A - O = a at haa hab ⊢
+  generalize B - O = b at hbb hab ⊢
+  simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+    real_inner_comm a b, haa, hbb, hab, RCLike.conj_to_real]
+  ring
+
+/-- 直交条件 ts - 5t - 2s + 1 = 0 を t について解くと t = (1 - 2s)/(5 - s)
+（s < 1 より 5 - s ≠ 0）。 -/
+theorem t_eq {s t : ℝ} (hs : s < 1) (h : t * s - 5 * t - 2 * s + 1 = 0) :
+    t = (1 - 2 * s) / (5 - s) := by
+  rw [eq_div_iff (by linarith)]
+  linarith
+
+/-- 0 < s < 1 のとき，0 < (1 - 2s)/(5 - s) < 1 となるのは s < 1/2 のとき。 -/
+theorem t_mem_iff {s : ℝ} (hs : s ∈ Set.Ioo 0 1) :
+    (1 - 2 * s) / (5 - s) ∈ Set.Ioo 0 1 ↔ s < 1 / 2 := by
+  have h₅ : 0 < 5 - s := by linarith [hs.2]
+  rw [Set.mem_Ioo, lt_div_iff₀ h₅, div_lt_iff₀ h₅]
+  constructor
+  · rintro ⟨h₁, -⟩
+    linarith
+  · intro h₁
+    constructor <;> linarith [hs.1]
+
+/-- 0 < s < 1，0 < t < 1 のとき，線分 AE と線分 BD は交わる
+（交点は (1 - λ)A + λE，λ = (1 - s)/(1 - st)）。 -/
+theorem exists_F {s t : ℝ} {O A B D E : Plane} (hde : IsDE s t O A B D E) :
+    ∃ F, F ∈ segment ℝ A E ∧ F ∈ segment ℝ B D := by
+  obtain ⟨⟨hs₀, hs₁⟩, ⟨ht₀, ht₁⟩, hD, hE⟩ := hde
+  have hpos : 0 < 1 - s * t := by nlinarith
+  set l := (1 - s) / (1 - s * t) with hl
+  have hl' : l * (1 - s * t) = 1 - s := div_mul_cancel₀ _ hpos.ne'
+  have hl₀ : 0 ≤ l := div_nonneg (by linarith) hpos.le
+  have hl₁ : l ≤ 1 := (div_le_one hpos).2 (by nlinarith)
+  refine ⟨(1 - l) • A + l • E, ⟨1 - l, l, by linarith, hl₀, by ring, rfl⟩,
+    ⟨l * t, 1 - l * t, by positivity, by nlinarith, by ring, ?_⟩⟩
+  rw [hD, hE, AffineMap.lineMap_apply, AffineMap.lineMap_apply, vsub_eq_sub, vsub_eq_sub,
+    vadd_eq_add, vadd_eq_add]
+  linear_combination (norm := module) hl' • (A - O)
+
+/-- F が線分 AE 上にあれば，AF : FE = λ : (1 - λ) とおいて OF→ = (1 - λ)a→ + λt b→。 -/
+theorem exists_of_mem_AE {t : ℝ} {O A B E F : Plane} (hE : E - O = t • (B - O))
+    (hF : F ∈ segment ℝ A E) : ∃ l : ℝ, F - O = (1 - l) • (A - O) + (l * t) • (B - O) := by
+  obtain ⟨x, y, -, -, hxy, rfl⟩ := hF
+  obtain rfl : x = 1 - y := by linarith
+  obtain rfl : E = O + t • (B - O) := by rw [← hE]; abel
+  exact ⟨y, by module⟩
+
+/-- F が線分 BD 上にあれば，BF : FD = μ : (1 - μ) とおいて OF→ = μs a→ + (1 - μ)b→。 -/
+theorem exists_of_mem_BD {s : ℝ} {O A B D F : Plane} (hD : D - O = s • (A - O))
+    (hF : F ∈ segment ℝ B D) : ∃ m : ℝ, F - O = (m * s) • (A - O) + (1 - m) • (B - O) := by
+  obtain ⟨x, y, -, -, hxy, rfl⟩ := hF
+  obtain rfl : x = 1 - y := by linarith
+  obtain rfl : D = O + s • (A - O) := by rw [← hD]; abel
+  exact ⟨y, by module⟩
+
+/-- 2通りの表し方の係数を比較して λ を求めると OF→ = {s(1 - t)a→ + t(1 - s)b→}/(1 - st)。 -/
+theorem F_sub_eq {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
+    (hs : Setting s t O A B D E F) :
+    F - O = (s * (1 - t) / (1 - s * t)) • (A - O) + (t * (1 - s) / (1 - s * t)) • (B - O) := by
+  obtain ⟨hde, hAE, hBD, -⟩ := hs
+  obtain ⟨hD, hE⟩ := sub_eq_smul hde
+  obtain ⟨⟨hs₀, hs₁⟩, ⟨ht₀, ht₁⟩, -, -⟩ := hde
+  obtain ⟨l, hl⟩ := exists_of_mem_AE hE hAE
+  obtain ⟨m, hm⟩ := exists_of_mem_BD hD hBD
+  obtain ⟨h₁, h₂⟩ := coeff_eq h (hl.symm.trans hm)
+  have hpos : 0 < 1 - s * t := by nlinarith
+  have hl' : l * (1 - s * t) = 1 - s := by linear_combination -h₁ - s * h₂
+  rw [hl]
+  congr 2
+  · rw [eq_div_iff hpos.ne']
+    linear_combination -hl'
+  · rw [eq_div_iff hpos.ne']
+    linear_combination t * hl'
+
 /-- (1) t = (1 - 2s)/(5 - s) であり，s のとりうる値の範囲は 0 < s < 1/2。 -/
 theorem part1 {O A B : Plane} (h : Triangle O A B) :
     (∀ s t D E F, Setting s t O A B D E F → t = (1 - 2 * s) / (5 - s)) ∧
       ∀ s, (∃ t D E F, Setting s t O A B D E F) ↔ s ∈ Set.Ioo 0 (1 / 2) := by
-  sorry
+  refine ⟨fun s t D E F ⟨hde, hF⟩ ↦ t_eq hde.1.2 ((inner_AE_BD h hde).symm.trans hF.2.2),
+    fun s ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨t, D, E, F, hde, hF⟩
+    have ht := t_eq hde.1.2 ((inner_AE_BD h hde).symm.trans hF.2.2)
+    have hs := hde.1
+    exact ⟨hs.1, (t_mem_iff hs).1 (ht ▸ hde.2.1)⟩
+  · rintro ⟨hs₀, hs₁⟩
+    have hs : s ∈ Set.Ioo 0 1 := ⟨hs₀, by linarith⟩
+    set t := (1 - 2 * s) / (5 - s) with ht
+    have hde : IsDE s t O A B (AffineMap.lineMap O A s) (AffineMap.lineMap O B t) :=
+      ⟨hs, (t_mem_iff hs).2 hs₁, rfl, rfl⟩
+    obtain ⟨F, hAE, hBD⟩ := exists_F hde
+    have ht' : t * (5 - s) = 1 - 2 * s := div_mul_cancel₀ _ (by linarith)
+    refine ⟨t, _, _, F, hde, hAE, hBD, ?_⟩
+    rw [inner_AE_BD h hde]
+    linear_combination -ht'
 
 /-- (2) OF→ = {s(s + 4)a→ + (1 - s)(1 - 2s)b→}/(2s² - 2s + 5)。 -/
 theorem part2 {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
     (hs : Setting s t O A B D E F) :
     F - O = (s * (s + 4) / (2 * s ^ 2 - 2 * s + 5)) • (A - O) +
       ((1 - s) * (1 - 2 * s) / (2 * s ^ 2 - 2 * s + 5)) • (B - O) := by
-  sorry
+  have ht := (part1 h).1 s t D E F hs
+  rw [F_sub_eq h hs]
+  obtain ⟨⟨⟨hs₀, hs₁⟩, ⟨ht₀, ht₁⟩, -⟩, -⟩ := hs
+  have ht' : t * (5 - s) = 1 - 2 * s := by rw [ht]; exact div_mul_cancel₀ _ (by linarith)
+  have hpos : 0 < 1 - s * t := by nlinarith
+  have hden : 0 < 2 * s ^ 2 - 2 * s + 5 := by nlinarith
+  congr 2
+  · rw [div_eq_div_iff hpos.ne' hden.ne']
+    linear_combination s * (s - 1) * ht'
+  · rw [div_eq_div_iff hpos.ne' hden.ne']
+    linear_combination (1 - s) * ht'
+
+/-- |AB→|² = |b→ - a→|² = 5。 -/
+theorem norm_AB_sq {O A B : Plane} (h : Triangle O A B) : ‖(B - O) - (A - O)‖ ^ 2 = 5 := by
+  obtain ⟨haa, hbb, hab⟩ := inner_values h
+  rw [← real_inner_self_eq_norm_sq]
+  generalize A - O = a at haa hab ⊢
+  generalize B - O = b at hbb hab ⊢
+  simp only [inner_sub_left, inner_sub_right, real_inner_comm a b, haa, hbb, hab]
+  norm_num
+
+/-- 平方完成：OC→ = a→ - b→ となる点 C をとると，P が条件式を満たすことは
+|CP→|² = 9 + 2 OF→ · AB→ と同値。 -/
+theorem mem_locus_iff {O A B F : Plane} (h : Triangle O A B) (P : Plane) :
+    P ∈ locus O A B F ↔
+      ‖P - (O + (A - O) - (B - O))‖ ^ 2 = 9 + 2 * ⟪F - O, (B - O) - (A - O)⟫ := by
+  have e₁ : P - (O + (A - O) - (B - O)) = (P - O) + ((B - O) - (A - O)) := by abel
+  have e₂ : P - F = (P - O) - (F - O) := by abel
+  have e₃ : B - A = (B - O) - (A - O) := by abel
+  rw [locus, Set.mem_ofPred_eq, e₁, e₂, e₃, norm_add_sq_real, norm_AB_sq h, inner_sub_left]
+  constructor <;> intro <;> linarith
+
+/-- 9 + 2 OF→ · AB→ ≥ 0 のとき，P の全体は中心 C，半径 √(9 + 2 OF→ · AB→) の円。 -/
+theorem locus_eq_sphere {O A B F : Plane} (h : Triangle O A B)
+    (hk : 0 ≤ 9 + 2 * ⟪F - O, (B - O) - (A - O)⟫) :
+    locus O A B F =
+      Metric.sphere (O + (A - O) - (B - O)) √(9 + 2 * ⟪F - O, (B - O) - (A - O)⟫) := by
+  ext P
+  rw [mem_locus_iff h, mem_sphere_iff_norm]
+  constructor
+  · intro hP
+    rw [← hP, Real.sqrt_sq (norm_nonneg _)]
+  · intro hP
+    rw [hP, Real.sq_sqrt hk]
+
+/-- P の全体が半径 3 の円をなす ⟺ 9 + 2 OF→ · AB→ = 9（半径の2乗を比べる）。 -/
+theorem exists_sphere_iff {O A B F : Plane} (h : Triangle O A B) :
+    (∃ c, locus O A B F = Metric.sphere c 3) ↔ ⟪F - O, (B - O) - (A - O)⟫ = 0 := by
+  constructor
+  · rintro ⟨c, hc⟩
+    by_cases hk : 0 ≤ 9 + 2 * ⟪F - O, (B - O) - (A - O)⟫
+    · have hd := congrArg Metric.diam ((locus_eq_sphere h hk).symm.trans hc)
+      rw [Metric.diam_sphere_eq _ (Real.sqrt_nonneg _), Metric.diam_sphere_eq _ (by norm_num)]
+        at hd
+      have h₃ : √(9 + 2 * ⟪F - O, (B - O) - (A - O)⟫) = 3 := by linarith
+      have := Real.sq_sqrt hk
+      rw [h₃] at this
+      linarith
+    · obtain ⟨P, hP⟩ := (NormedSpace.sphere_nonempty (x := c) (r := (3 : ℝ))).2 (by norm_num)
+      rw [← hc, mem_locus_iff h] at hP
+      nlinarith [sq_nonneg ‖P - (O + (A - O) - (B - O))‖]
+  · intro hk
+    refine ⟨O + (A - O) - (B - O), ?_⟩
+    rw [locus_eq_sphere h (by rw [hk]; norm_num), hk, show (9 : ℝ) + 2 * 0 = 3 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+
+/-- (2) を代入すると OF→ · (b→ - a→) = (7s² - 16s + 4)/(2s² - 2s + 5)。 -/
+theorem inner_OF_AB {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
+    (hs : Setting s t O A B D E F) :
+    ⟪F - O, (B - O) - (A - O)⟫ = (7 * s ^ 2 - 16 * s + 4) / (2 * s ^ 2 - 2 * s + 5) := by
+  obtain ⟨haa, hbb, hab⟩ := inner_values h
+  have hden : 0 < 2 * s ^ 2 - 2 * s + 5 := by nlinarith
+  rw [part2 h hs]
+  generalize A - O = a at haa hab ⊢
+  generalize B - O = b at hbb hab ⊢
+  simp only [inner_add_left, inner_smul_left, inner_sub_right, real_inner_comm a b, haa, hbb, hab,
+    RCLike.conj_to_real]
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_mul_eq_mul_div, div_mul_eq_mul_div,
+    ← add_div, ← add_div, ← sub_div]
+  congr 1
+  ring
+
+/-- 7s² - 16s + 4 = (7s - 2)(s - 2) = 0 かつ s < 1/2 ならば s = 2/7。 -/
+theorem s_eq {s : ℝ} (hs : s < 1 / 2) (h : 7 * s ^ 2 - 16 * s + 4 = 0) : s = 2 / 7 := by
+  have : (7 * s - 2) * (s - 2) = 0 := by linear_combination h
+  rcases mul_eq_zero.1 this with h₁ | h₁
+  · linarith
+  · linarith
 
 /-- (3) P の全体が半径 3 の円をなすための必要十分条件は OF→ · (b→ - a→) = 0 であり，
 このとき s = 2/7。 -/
@@ -55,6 +271,16 @@ theorem part3 {O A B : Plane} (h : Triangle O A B) :
     (∀ s t D E F, Setting s t O A B D E F →
         ((∃ c, locus O A B F = Metric.sphere c 3) ↔ ⟪F - O, (B - O) - (A - O)⟫ = 0)) ∧
       ∀ s, (∃ t D E F, Setting s t O A B D E F ∧ ⟪F - O, (B - O) - (A - O)⟫ = 0) ↔ s = 2 / 7 := by
-  sorry
+  refine ⟨fun s t D E F _ ↦ exists_sphere_iff h, fun s ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨t, D, E, F, hs, hk⟩
+    have hs' := ((part1 h).2 s).1 ⟨t, D, E, F, hs⟩
+    have hden : 0 < 2 * s ^ 2 - 2 * s + 5 := by nlinarith
+    rw [inner_OF_AB h hs, div_eq_zero_iff, or_iff_left hden.ne'] at hk
+    exact s_eq hs'.2 hk
+  · rintro rfl
+    obtain ⟨t, D, E, F, hs⟩ := ((part1 h).2 (2 / 7)).2 ⟨by norm_num, by norm_num⟩
+    refine ⟨t, D, E, F, hs, ?_⟩
+    rw [inner_OF_AB h hs]
+    norm_num
 
 end NyushiMath.Tohoku.Y2026.Humanities.Problem03

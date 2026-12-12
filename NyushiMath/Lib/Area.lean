@@ -7,8 +7,8 @@ public import Mathlib
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
-- 2曲線で挟まれた図形の面積は「上 - 下」の定積分（Mathlib の `regionBetween` は開区間版）。
-  y で積分する「右 - 左」の形も置く。
+- 2曲線で挟まれた図形の面積は「上 - 下」の定積分。境界を含む縦線集合の形と，Mathlib の
+  `regionBetween`（境界を含まない）の形を置く。y で積分する「右 - 左」の形も置く。
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
@@ -56,6 +56,20 @@ theorem area_between {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g)
     ← ofReal_integral_eq_lintegral_ofReal (f := fun x ↦ g x - f x) (hgi.sub hfi) hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
+
+/-- a ≤ b で，a < x < b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) で挟まれた
+a < x < b の部分（境界を含まない。Mathlib の `regionBetween`）の面積は ∫_a^b (g(x) - f(x)) dx。
+Mathlib の `volume_regionBetween_eq_integral` を定積分 `∫ x in a..b` の形にしたもの。 -/
+theorem area_regionBetween {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hfi : IntegrableOn f (Icc a b)) (hgi : IntegrableOn g (Icc a b))
+    (hfg : ∀ x ∈ Ioo a b, f x ≤ g x) :
+    (volume (regionBetween f g (Ioo a b))).toReal = ∫ x in a..b, (g x - f x) := by
+  rw [Measure.volume_eq_prod, volume_regionBetween_eq_integral
+    (hfi.mono_set Ioo_subset_Icc_self) (hgi.mono_set Ioo_subset_Icc_self) measurableSet_Ioo hfg]
+  simp only [Pi.sub_apply]
+  rw [ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Ioo fun x hx ↦
+      sub_nonneg.2 (hfg x hx)),
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab]
 
 /-- c ≤ d で，c ≤ y ≤ d において f(y) ≤ g(y) のとき，2曲線 x = f(y), x = g(y) と
 2直線 y = c, y = d で囲まれた図形の面積は ∫_c^d (g(y) - f(y)) dy（y で積分する面積）。

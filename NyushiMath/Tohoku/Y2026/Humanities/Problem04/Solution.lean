@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -503,19 +504,6 @@ theorem enclosed_m {α : ℝ} (hα : 1 < α) :
     · change y + t = f α at hq
       linarith
 
-/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u ≤ v）で挟まれた a < x < b の部分の面積は
-∫_a^b (v(x) - u(x)) dx。 -/
-theorem area_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) {a b : ℝ}
-    (hab : a ≤ b) (huv : ∀ x ∈ Set.Ioo a b, u x ≤ v x) :
-    (volume (regionBetween u v (Set.Ioo a b))).toReal = ∫ x in a..b, (v x - u x) := by
-  rw [Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hu.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (hv.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo huv]
-  simp only [Pi.sub_apply]
-  rw [ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Ioo fun x hx ↦
-      sub_nonneg.2 (huv x hx)),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab]
-
 /-- ∫_{-√2/2}^{√2/2} (f(x) + 1/4) dx = 2√2/15。 -/
 theorem integral_S : ∫ x in -(√2 / 2)..√2 / 2, (f x - -1 / 4) = 2 * √2 / 15 := by
   have e : (fun x ↦ f x - -1 / 4) = fun x ↦ x ^ 4 - x ^ 2 + 1 / 4 := by
@@ -554,10 +542,12 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   have hr := sqrt_two_div_two_pos
   -- S = 2√2/15，T = (4/15)α³(6α² - 5)
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, area_regionBetween continuous_const continuous_f (by linarith)
+    rw [area, enclosed_ℓ, NyushiMath.area_regionBetween (by linarith)
+      continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   have hT : area {X | X.2 = f α} = 4 / 15 * α ^ 3 * (6 * α ^ 2 - 5) := by
-    rw [area, enclosed_m hα, area_regionBetween continuous_f continuous_const (by linarith)
+    rw [area, enclosed_m hα, NyushiMath.area_regionBetween (by linarith)
+      continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
       (fun x hx ↦ ((f_lt_f_iff hα x).2 hx).le), integral_T]
   -- T/S = √2 α³(6α² - 5) > √2（α > 1 より α³ > 1，6α² - 5 > 1）
   have h2 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
@@ -600,8 +590,9 @@ theorem lower_le_area {α : ℝ} (hα : 1 < α) :
       regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) := by
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
     exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, h₁, h₂⟩
-  rw [area, enclosed_m hα, ← integral_lower, ← area_regionBetween continuous_f continuous_const
-    (by norm_num) fun x hx ↦ (f_nonpos hx).trans hc.le]
+  rw [area, enclosed_m hα, ← integral_lower, ← NyushiMath.area_regionBetween
+    (by norm_num) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
+    fun x hx ↦ (f_nonpos hx).trans hc.le]
   exact ENNReal.toReal_mono
     (NyushiMath.isBounded_regionBetween continuous_f continuous_const _ _).measure_lt_top.ne
     (measure_mono hsub)
@@ -616,7 +607,8 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   obtain ⟨α, hα, rfl⟩ := exists_gt_one_f_eq hc
   have hr := sqrt_two_div_two_pos
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, area_regionBetween continuous_const continuous_f (by linarith)
+    rw [area, enclosed_ℓ, NyushiMath.area_regionBetween (by linarith)
+      continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   -- T ≥ 2c + 4/15 > 4/15 = √2 S
   have hT := lower_le_area hα

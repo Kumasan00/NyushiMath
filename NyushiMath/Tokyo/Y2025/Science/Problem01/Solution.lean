@@ -52,9 +52,14 @@ theorem part1 (t : ℝ) (_ht₀ : 0 < t) (_ht₁ : t < 1) :
 
 /-! ### (2) 面積 -/
 
-/-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分：曲線と線分 AD の間にある点全体。 -/
+/-- t が 0 ≤ t ≤ 1 の範囲を動くときに点 U_t が描く曲線と，線分 AD の和集合。 -/
+def boundary : Set (ℝ × ℝ) := U '' Set.Icc 0 1 ∪ segment ℝ A D
+
+/-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分：曲線上にも線分 AD 上にもない点のうち，
+曲線と線分 AD を横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。
+境界は含めない（面積は変わらない）。 -/
 def enclosed : Set (ℝ × ℝ) :=
-  {p | ∃ t ∈ Set.Icc (0 : ℝ) 1, p.1 = (U t).1 ∧ 0 ≤ p.2 ∧ p.2 ≤ (U t).2}
+  {p | p ∉ boundary ∧ Bornology.IsBounded (connectedComponentIn boundaryᶜ p)}
 
 /-- U_t の x 座標 x(t) = 3t² - 2t³。 -/
 def xU (t : ℝ) : ℝ := 3 * t ^ 2 - 2 * t ^ 3
@@ -152,21 +157,9 @@ noncomputable def g (u : ℝ) : ℝ := yU (xInv u)
 theorem measurable_g : Measurable g :=
   continuous_yU.measurable.comp monotone_xInv.measurable
 
-/-- 囲まれた部分は 0 ≤ u ≤ 1, 0 ≤ v ≤ g(u) と表せる。 -/
-theorem enclosed_eq : enclosed = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
-  ext ⟨u, v⟩
-  simp only [enclosed, U_eq, mem_ofPred_eq, mem_Icc]
-  constructor
-  · rintro ⟨t, ht, rfl, h₀, h₁⟩
-    have hx := xInv_xU t ht
-    unfold xU at hx
-    refine ⟨xU_mem t ht, h₀, ?_⟩
-    rw [g, hx]
-    exact h₁
-  · rintro ⟨hu, h₀, h₁⟩
-    have hx := xU_xInv u
-    rw [clamp_of_mem u hu] at hx
-    exact ⟨xInv u, xInv_mem u, by unfold xU at hx; linarith, h₀, h₁⟩
+/-- 囲まれた部分は 0 < u < 1, 0 < v < g(u) と表せる。 -/
+theorem enclosed_eq : enclosed = regionBetween (fun _ ↦ 0) g (Ioo 0 1) := by
+  sorry
 
 /-- 0 ≤ g ≤ 1。 -/
 theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
@@ -201,8 +194,8 @@ theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
     Measure.integrableOn_of_bounded (M := 1) (by simp) measurable_g.aestronglyMeasurable
       (ae_of_all _ fun u ↦ by
         rw [Real.norm_eq_abs, abs_of_nonneg (g_mem u).1]; exact (g_mem u).2)
-  rw [enclosed_eq, NyushiMath.area_between (f := fun _ ↦ 0) measurable_const measurable_g
-    zero_le_one continuous_const.integrableOn_Icc hint fun u _ ↦ (g_mem u).1]
+  rw [enclosed_eq, NyushiMath.area_regionBetween zero_le_one continuous_const.integrableOn_Icc
+    hint fun u _ ↦ (g_mem u).1]
   simp only [sub_zero, integral_g]
 
 /-! ### (3) 曲線の長さ -/

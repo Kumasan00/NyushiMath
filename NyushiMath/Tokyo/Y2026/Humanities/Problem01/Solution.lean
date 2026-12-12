@@ -25,8 +25,16 @@ def Admissible (k α β : ℝ) : Prop :=
   0 < k ∧ α < β ∧ (∃ a, ∀ x, parabola k α β x = a * (x + 3) ^ 2 + 1) ∧
     parabola k α β 0 ∈ Set.Icc (-2) 0
 
-/-- C と x 軸で囲まれる図形：x 軸と C の間にある点全体。 -/
-def region (k α β : ℝ) : Set (ℝ × ℝ) := {p | 0 ≤ p.2 ∧ p.2 ≤ parabola k α β p.1}
+/-- 放物線 C。 -/
+def C (k α β : ℝ) : Set (ℝ × ℝ) := {p | p.2 = parabola k α β p.1}
+
+/-- x 軸。 -/
+def xAxis : Set (ℝ × ℝ) := {p | p.2 = 0}
+
+/-- C と x 軸で囲まれる図形：C 上にも x 軸上にもない点のうち，C と x 軸を横切らずに行ける範囲
+（C と x 軸の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない（面積は変わらない）。 -/
+def region (k α β : ℝ) : Set (ℝ × ℝ) :=
+  {p | p ∉ C k α β ∪ xAxis ∧ Bornology.IsBounded (connectedComponentIn (C k α β ∪ xAxis)ᶜ p)}
 
 /-- 図形の面積 S。 -/
 noncomputable def area (k α β : ℝ) : ℝ := (volume (region k α β)).toReal
@@ -49,22 +57,17 @@ theorem mem_Icc_of_nonneg {k α β x : ℝ} (hk : 0 < k) (hab : α ≤ β)
   · nlinarith [mul_pos (mul_pos hk (sub_pos.2 hx)) (by linarith : 0 < β - x)]
   · nlinarith [mul_pos (mul_pos hk (by linarith : 0 < x - α)) (sub_pos.2 hx)]
 
-/-- k > 0，α ≤ β のとき，図形は α ≤ x ≤ β で 0 ≤ y ≤ k(x - α)(β - x) の部分。 -/
+/-- k > 0，α ≤ β のとき，図形は α < x < β で 0 < y < k(x - α)(β - x) の部分。 -/
 theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
-    region k α β = {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc 0 (parabola k α β p.1)} := by
-  ext p
-  constructor
-  · rintro ⟨h₀, h₁⟩
-    exact ⟨mem_Icc_of_nonneg hk hab (h₀.trans h₁), h₀, h₁⟩
-  · rintro ⟨-, h₀, h₁⟩
-    exact ⟨h₀, h₁⟩
+    region k α β = regionBetween (fun _ ↦ 0) (parabola k α β) (Set.Ioo α β) := by
+  sorry
 
 /-- k > 0，α ≤ β のとき，面積は k(β - α)³/6。 -/
 theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) : area k α β = k * (β - α) ^ 3 / 6 := by
   have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  rw [area, region_eq hk hab, NyushiMath.area_between (f := fun _ ↦ 0) measurable_const
-    hc.measurable hab continuous_const.integrableOn_Icc hc.integrableOn_Icc
-    (fun x hx ↦ mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)),
+  rw [area, region_eq hk hab, NyushiMath.area_regionBetween hab continuous_const.integrableOn_Icc
+    hc.integrableOn_Icc (fun x hx ↦
+      mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1.le)) (sub_nonneg.2 hx.2.le)),
     ← integral_parabola]
   simp
 

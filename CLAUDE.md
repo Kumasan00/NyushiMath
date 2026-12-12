@@ -42,6 +42,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 「曲線と直線で囲まれた部分」は、境界になる曲線・直線の和集合 S をとり、「S 上にない点 p のうち、p を含む Sᶜ の連結成分（`connectedComponentIn Sᶜ p`）が有界なもの全体」と書く（例：`NyushiMath/Tohoku/Y2026/Humanities/Problem04`）。部分ごとに扱う問い（「2つの部分の面積が等しい」など）では、有界な連結成分の集合にする（例：`NyushiMath/Tohoku/Y2025/Humanities/Problem04`）。境界は含めない（面積・体積は変わらない）。
   - `regionBetween` や不等式で直接書かない。どちらが上か・交点の x 座標は解答で導く事実だから。ただし問題文が x の範囲を与え、上下を決めつけない形（`p.2 ∈ uIcc 0 (f p.1)` など）で書けるときは不等式で書いてよい（例：`NyushiMath/Hitotsubashi/Y2026/LateHumanities/Problem05II`）。
   - 証明では `NyushiMath/Lib/RegionBetween.lean` の `enclosed_eq_regionBetween` などで `regionBetween` に言い換える。
+  - 多角形も、「K の周で囲まれた図形」「3本の接線によって囲まれる三角形」のように囲まれた部分として与えられるなら、この規則で書く（頂点の凸包で書くと、囲まれた部分が凸包になること・頂点が直線どうしの交点であることを先取りする）。問題文が頂点を挙げて三角形・長方形・凸多角形（正多角形を含む）と言う図形（「三角形 PQR」「長方形 EFGH」）は、頂点の凸包（`convexHull`）で書いてよい（例：`NyushiMath/Osaka/Y2026/Science/Problem01`）。面積は凸包の `volume` で書き、辺の長さの積などの公式で定義しない。
 - 問題文にない仮定は足さない。
 - 問題文で定義されない点（分母が 0、根号の中が負など）での値に意味を持たせない。Lean ではそこにも値（`x / 0 = 0` など）が入るので、定義域は仮定や集合で制限する。
 - 「求めよ」型は答えを主張に直接書き、主張だけ読めば答えがわかるようにする（`answer` 定義に分けない）。

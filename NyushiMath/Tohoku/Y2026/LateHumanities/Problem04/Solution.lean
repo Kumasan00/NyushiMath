@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Area
 
 /-!
 # 東北大学 2026年度入試 後期 文系 第4問

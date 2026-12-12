@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Area
 
 /-!
 # 東北大学 2025年度入試 理系 第4問
@@ -247,7 +247,7 @@ theorem area_eq_integral (n : ℕ) {a t : ℝ} (ha : 0 ≤ a) (ht : 1 ≤ t)
       unfold g; exact mul_nonneg ha (pow_nonneg hx.1 n)
   have hg₂ : 0 ≤ ∫ x in (1 : ℝ)..t, (g n a x - f n x) :=
     intervalIntegral.integral_nonneg ht fun x hx ↦ sub_nonneg.2 (hfg x hx)
-  rw [area, region_eq, volume_between_cc hfm hgc.measurable measurableSet_Ioc,
+  rw [area, region_eq, NyushiMath.volume_between_cc hfm hgc.measurable measurableSet_Ioc,
     ← Set.Ioc_union_Ioc_eq_Ioc zero_le_one ht,
     lintegral_union measurableSet_Ioc (Set.Ioc_disjoint_Ioc_of_le le_rfl), h₁, h₂,
     ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,

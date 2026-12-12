@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vieta
 
 /-!
 # 漸化式の一般項
@@ -63,10 +64,10 @@ theorem eq_of_add_two_eq {a : ℕ → K} {p q α β : K} (hαβ : α ≠ β)
     a n = (a 1 - β * a 0) / (α - β) * α ^ n + (α * a 0 - a 1) / (α - β) * β ^ n := by
   have hd : α - β ≠ 0 := sub_ne_zero.mpr hαβ
   -- 解と係数の関係 α + β = p，αβ = -q。
-  have hp : α + β = p := by
-    have : (α - β) * (α + β - p) = 0 := by linear_combination hα - hβ
-    linear_combination (mul_eq_zero.mp this).resolve_left hd
-  have hq : α * β = -q := by linear_combination -hα + α * hp
+  obtain ⟨hp, hq⟩ := vieta_quadratic (a := (1 : K)) (b := -p) (c := -q) one_ne_zero hαβ
+    (by linear_combination hα) (by linear_combination hβ)
+  rw [neg_neg, div_one] at hp
+  rw [div_one] at hq
   -- aₙ₊₁ - β aₙ は公比 α，aₙ₊₁ - α aₙ は公比 β の等比数列。
   have hA := succ_sub_mul_eq_of_add_two_eq (by rwa [add_comm]) (by rwa [mul_comm]) h n
   have hB := succ_sub_mul_eq_of_add_two_eq hp hq h n

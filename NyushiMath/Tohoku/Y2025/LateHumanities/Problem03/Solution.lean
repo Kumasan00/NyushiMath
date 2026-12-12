@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東北大学 2025年度入試 後期 文系 第3問
@@ -333,16 +334,9 @@ namespace Alt.Trigonometric
 /-- S 上の点 P は P(cos θ, sin θ) と表せる。 -/
 theorem exists_eq_cos_sin {P : Plane} (hP : P ∈ S) : ∃ θ, P = !₂[cos θ, sin θ] := by
   rw [mem_S_iff] at hP
-  set z : ℂ := ⟨P 0, P 1⟩
-  have hz : ‖z‖ = 1 := by
-    rw [Complex.norm_def, Complex.normSq_apply, ← sq, ← sq]
-    exact (congrArg Real.sqrt hP).trans sqrt_one
-  have hz0 : z ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hz
-    norm_num at hz
-  refine ⟨Complex.arg z, ?_⟩
-  rw [eq_iff_coord, Complex.cos_arg hz0, Complex.sin_arg, hz, div_one, div_one]
+  obtain ⟨θ, hx, hy⟩ := NyushiMath.exists_polar (t := 1) (by rw [hP, one_pow])
+  refine ⟨θ, ?_⟩
+  rw [eq_iff_coord, hx, hy, one_mul, one_mul]
   exact ⟨rfl, rfl⟩
 
 /-- 弦の長さ：2点 (cos a, sin a)，(cos b, sin b) の距離は 2|sin((a - b)/2)|。 -/

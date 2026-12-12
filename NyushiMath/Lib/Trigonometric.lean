@@ -3,10 +3,11 @@ module
 public import Mathlib
 
 /-!
-# 三角関数の合成
+# 三角関数の合成と極形式
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
+- 極形式：x² + y² = t² ならば (x, y) = (t cos θ, t sin θ) と書ける。
 - 三角関数の合成：(a, b) ≠ (0, 0) のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²) となる α で
   a sin θ + b cos θ = √(a² + b²) sin(θ + α)。
   Mathlib には加法定理 `Real.sin_add` はあるが，合成の形はない。
@@ -43,5 +44,27 @@ theorem exists_sin_add (a b : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) :
   refine ⟨Complex.arg z, Complex.neg_pi_lt_arg z, Complex.arg_le_pi z, hc, hs, fun θ ↦ ?_⟩
   rw [sin_add, hc, hs]
   field_simp
+
+/-- 極形式：x² + y² = t² ならば，ある θ で (x, y) = (t cos θ, t sin θ) と書ける。 -/
+theorem exists_polar {x y t : ℝ} (h : x ^ 2 + y ^ 2 = t ^ 2) :
+    ∃ θ : ℝ, x = t * cos θ ∧ y = t * sin θ := by
+  set w : ℂ := ⟨x, y⟩
+  have hw : ‖w‖ = |t| := by
+    have h1 : ‖w‖ ^ 2 = |t| ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_mk, sq_abs, ← h]
+      ring
+    exact (pow_left_inj₀ (norm_nonneg _) (abs_nonneg _) two_ne_zero).1 h1
+  have hc := Complex.norm_mul_cos_arg w
+  have hs := Complex.norm_mul_sin_arg w
+  rw [hw] at hc hs
+  rcases le_or_gt 0 t with ht | ht
+  · rw [abs_of_nonneg ht] at hc hs
+    exact ⟨Complex.arg w, hc.symm, hs.symm⟩
+  · rw [abs_of_neg ht] at hc hs
+    refine ⟨Complex.arg w + π, ?_, ?_⟩
+    · rw [cos_add_pi]
+      simpa [w] using hc.symm
+    · rw [sin_add_pi]
+      simpa [w] using hs.symm
 
 end NyushiMath

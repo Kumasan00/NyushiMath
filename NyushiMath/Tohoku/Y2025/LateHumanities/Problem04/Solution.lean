@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Triangle

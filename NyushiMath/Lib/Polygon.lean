@@ -21,11 +21,6 @@ namespace NyushiMath
 
 open MeasureTheory Real
 
-/-- 平面の2点の距離の2乗は，座標の差の2乗の和。 -/
-theorem dist_sq_fin_two (p q : EuclideanSpace ℝ (Fin 2)) :
-    dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-
 /-- 直線 (x - O)·(cos β, sin β) = r 上の，接点 O + r(cos β, sin β) からの符号つき距離が t の点
 O + r(cos β, sin β) + t(-sin β, cos β) の，(cos γ, sin γ) 方向の成分は r cos(γ - β) + t sin(γ - β)。 -/
 theorem inner_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β γ t : ℝ) :
@@ -55,7 +50,7 @@ theorem isometry_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β : ℝ) :
     Isometry fun t : ℝ ↦ !₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β] := by
   refine Isometry.of_dist_eq fun s t ↦ ?_
   rw [Real.dist_eq, ← pow_left_inj₀ dist_nonneg (abs_nonneg _) two_ne_zero, sq_abs,
-    dist_sq_fin_two]
+    EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
   simp
   linear_combination (s - t) ^ 2 * sin_sq_add_cos_sq β
 
@@ -197,7 +192,8 @@ theorem frontier_inter_halfPlanes {ι : Type*} [Finite ι] (O : EuclideanSpace �
     have hy : !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] ∈ Metric.ball x ε := by
       have hd : dist !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] x ^ 2 =
           (ε / 2) ^ 2 := by
-        rw [dist_sq_fin_two]
+        rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
+          sq_abs]
         simp
         linear_combination (ε / 2) ^ 2 * cos_sq_add_sin_sq (β j)
       rw [Metric.mem_ball, (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 hd]

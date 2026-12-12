@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Area
 
 /-!
 # 三角形の面積
@@ -11,9 +11,12 @@ import NyushiMath.Lib.Integral
 - 三角形の面積公式 S = ½|x₁y₂ - x₂y₁|。原点 O と 2点 (x₁, y₁), (x₂, y₂) の形で示し，
   一般の3点 A, B, C は平行移動で AB→ = (x₁, y₁), AC→ = (x₂, y₂) の場合に帰着する。
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
-- 三角形の面積公式 S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，S = ½ AB · AC sin A，
-  正三角形の面積 S = (√3/4)a²。
-  角を使うので，座標平面を `EuclideanSpace ℝ (Fin 2)` で表した形で示す。
+- 三角形の面積公式 S = ½ AB · AC sin A，S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，
+  正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))。
+  角・距離を使うので，座標平面を `EuclideanSpace ℝ (Fin 2)` で表した形で示す。
+  Mathlib には三角形（`Affine.Triangle`）の体積 `Affine.Simplex.volume` についての
+  `Affine.Triangle.volume_eq_mul_sin` やヘロンの公式があり，S = ½ AB · AC sin A はそれを凸包の面積に
+  書き直して示す（3点が一直線上にある場合も含める）。
 -/
 
 @[expose] public section
@@ -82,42 +85,50 @@ theorem area_triangle (A B C : ℝ × ℝ) :
   rw [h, measure_vadd, area_triangle_origin]
   simp
 
+open EuclideanGeometry in
+/-- 三角形の面積公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は ½ AB · AC sin A。
+3点が一直線上になければ Mathlib の `Affine.Triangle.volume_eq_mul_sin`（三角形の体積
+`Affine.Simplex.volume` は凸包の面積に等しい）。一直線上にあれば両辺とも 0。 -/
+theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
+  have hset : ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) = {B, A, C} := Set.insert_comm _ _ _
+  by_cases hcol : Collinear ℝ ({B, A, C} : Set (EuclideanSpace ℝ (Fin 2)))
+  · -- 3点が一直線上にあれば，凸包は直線に含まれて面積 0。右辺も B = A，C = A，sin A = 0 のいずれかで 0。
+    have hne : affineSpan ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ≠ ⊤ := by
+      intro htop
+      have hv := (AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ _ _
+        (by simp)).mp htop
+      have h1 := collinear_iff_finrank_le_one.mp (hset ▸ hcol)
+      rw [hv, finrank_top, finrank_euclideanSpace_fin] at h1
+      omega
+    rw [measure_mono_null (convexHull_subset_affineSpan _)
+      (Measure.addHaar_affineSubspace volume _ hne), ENNReal.toReal_zero]
+    rcases collinear_iff_eq_or_eq_or_sin_eq_zero.mp hcol with h | h | h
+    · simp [h]
+    · simp [h]
+    · simp [h]
+  · -- 3点が一直線上になければ三角形 BAC で，Mathlib の S = ½ BA · AC sin A を使う。
+    let t : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)) :=
+      ⟨![B, A, C], affineIndependent_iff_not_collinear_set.mpr hcol⟩
+    have h := t.volume_eq_mul_sin (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by decide)
+    have hr : Set.range t.points = {A, B, C} := by
+      simp only [t, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.union_singleton]
+      ext
+      simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    rw [Affine.Simplex.volume_eq_volume_real_closedInterior (by simp) t,
+      ← Affine.Simplex.convexHull_eq_closedInterior, hr] at h
+    rw [← measureReal_def, h]
+    simp [t, dist_comm A B]
+    ring
+
 open RealInnerProductSpace in
 /-- 三角形の面積公式（ベクトル）：座標平面上の3点 A, B, C を頂点とする三角形の面積は
-½√(|AB→|²|AC→|² - (AB→·AC→)²)。 -/
+½√(|AB→|²|AC→|² - (AB→·AC→)²)。`area_triangle_sin` の sin A を内積で表した形。 -/
 theorem area_triangle_inner (A B C : EuclideanSpace ℝ (Fin 2)) :
     (volume (convexHull ℝ {A, B, C})).toReal =
       √(‖B - A‖ ^ 2 * ‖C - A‖ ^ 2 - ⟪B - A, C - A⟫ ^ 2) / 2 := by
-  -- 座標 (x, y) ↦ !₂[x, y] は体積を保つので，`ℝ × ℝ` の場合に帰着する。
-  let e : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
-    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
-  have he : MeasurePreserving e :=
-    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
-  let L : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ × ℝ :=
-    (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 0).prod
-      (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 1)
-  have hpre : e ⁻¹' convexHull ℝ {A, B, C} = L '' convexHull ℝ {A, B, C} := by
-    rw [Set.image_eq_preimage_of_inverse (f := L) (g := e)]
-    · intro X
-      ext i
-      fin_cases i <;> rfl
-    · intro q
-      rfl
-  have hL (X : EuclideanSpace ℝ (Fin 2)) : L X = (X 0, X 1) := rfl
-  rw [← he.measure_preimage_equiv, hpre, LinearMap.image_convexHull]
-  simp only [Set.image_insert_eq, Set.image_singleton, hL]
-  rw [area_triangle, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
-    EuclideanSpace.inner_eq_star_dotProduct]
-  simp only [Fin.sum_univ_two, dotProduct, Real.norm_eq_abs, sq_abs, PiLp.sub_apply, star_trivial]
-  rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), ← Real.sqrt_sq_eq_abs]
-  congr 2
-  ring
-
-open EuclideanGeometry in
-/-- 三角形の面積公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は ½ AB · AC sin A。 -/
-theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
-    (volume (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
-  rw [area_triangle_inner, EuclideanGeometry.angle, dist_comm A B, dist_comm A C, dist_eq_norm,
+  rw [area_triangle_sin, EuclideanGeometry.angle, dist_comm A B, dist_comm A C, dist_eq_norm,
     dist_eq_norm, vsub_eq_sub, vsub_eq_sub, mul_comm (_ * _),
     InnerProductGeometry.sin_angle_mul_norm_mul_norm, real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq]
@@ -142,5 +153,19 @@ theorem area_equilateral (A B C : EuclideanSpace ℝ (Fin 2)) {a : ℝ} (hAB : d
       linear_combination -a ^ 4 / 4 * Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num),
     Real.sqrt_sq (by positivity)]
   ring
+
+open EuclideanGeometry in
+/-- ヘロンの公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は，BC = a，CA = b，AB = c，
+s = (a + b + c)/2 として √(s(s - a)(s - b)(s - c))。`area_triangle_sin` の ½ AB · AC sin A を
+Mathlib の `EuclideanGeometry.mul_sin_eq_sqrt_mul_sub_mul_sub_mul_sub` で書き直した形。 -/
+theorem area_triangle_heron (A B C : EuclideanSpace ℝ (Fin 2)) {a b c : ℝ} (hBC : dist B C = a)
+    (hCA : dist C A = b) (hAB : dist A B = c) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      √((a + b + c) / 2 * ((a + b + c) / 2 - a) * ((a + b + c) / 2 - b) *
+        ((a + b + c) / 2 - c)) := by
+  have h := mul_sin_eq_sqrt_mul_sub_mul_sub_mul_sub B A C
+  rw [dist_comm B A, hAB, dist_comm A C, hCA, hBC] at h
+  rw [area_triangle_sin, hAB, dist_comm A C, hCA]
+  convert h using 2 <;> ring
 
 end NyushiMath

@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
-import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Area
 
 /-!
 # 名古屋大学 2026年度入試 理系 第1問

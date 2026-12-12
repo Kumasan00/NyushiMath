@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -340,7 +342,7 @@ theorem part2 : (volume D).toReal = 3 * π / 8 := by
   simp_rw [sub_neg_eq_add, ← two_mul]
   rw [intervalIntegral.integral_const_mul,
     NyushiMath.integral_of_even (f := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-      (fun x ↦ by rw [abs_neg]) hc 1,
+      (fun x ↦ by rw [abs_neg]) (hc.intervalIntegrable 0 1),
     ← intervalIntegral.integral_congr astroid_eqOn_max, integral_astroid]
   ring
 
@@ -423,7 +425,7 @@ theorem part3 : (volume solid).toReal = 32 * π / 105 := by
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]
   rw [NyushiMath.integral_of_even
       (f := fun x ↦ ((max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2)) ^ 2)
-      (fun x ↦ by rw [abs_neg]) (hc.pow 2) 1,
+      (fun x ↦ by rw [abs_neg]) ((hc.pow 2).intervalIntegrable 0 1),
     ← intervalIntegral.integral_congr (f := fun x ↦ ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) ^ 2)
       (g := fun x ↦ ((max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2)) ^ 2)
       fun x hx ↦ congrArg (· ^ 2) (astroid_eqOn_max hx), integral_astroid_sq]

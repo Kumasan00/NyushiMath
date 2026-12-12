@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!

@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Polygon
-import NyushiMath.Lib.Volume
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東北大学 2025年度入試 理系 第6問

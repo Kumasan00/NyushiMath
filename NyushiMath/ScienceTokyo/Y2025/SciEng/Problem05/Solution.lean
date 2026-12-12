@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vieta
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第5問
@@ -194,23 +195,24 @@ theorem vieta {k x y z : ℝ} (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z)
     (hx : k * x ^ 3 - x ^ 2 + 1 = 0) (hy : k * y ^ 3 - y ^ 2 + 1 = 0)
     (hz : k * z ^ 3 - z ^ 2 + 1 = 0) :
     (y + z) * (x ^ 2 - 1) = x ∧ y * z = -x * (y + z) := by
-  have hA : k * (y ^ 2 + x * y + x ^ 2) = y + x := by
-    have : (y - x) * (k * (y ^ 2 + x * y + x ^ 2) - (y + x)) = 0 := by
-      linear_combination hy - hx
-    linear_combination (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hxy.symm)
-  have hB : k * (z ^ 2 + x * z + x ^ 2) = z + x := by
-    have : (z - x) * (k * (z ^ 2 + x * z + x ^ 2) - (z + x)) = 0 := by
-      linear_combination hz - hx
-    linear_combination (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hxz.symm)
-  have hC : k * (x + y + z) = 1 := by
-    have : (z - y) * (k * (x + y + z) - 1) = 0 := by linear_combination hB - hA
-    linear_combination (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hyz.symm)
+  -- k = 0 なら -t² + 1 = 0 の解は ±1 の2つだけで，相異なる3解はない。
   have hk : k ≠ 0 := by
     rintro rfl
-    simp at hC
-  refine ⟨by linear_combination (-(y + z) - x) * hx + x ^ 3 * hC, ?_⟩
-  have : k * (y * z + x * (y + z)) = 0 := by linear_combination x * hC - hA + y * hC
-  linear_combination (mul_eq_zero.1 this).resolve_left hk
+    have hxy' : x + y = 0 := by
+      have : (x - y) * (x + y) = 0 := by linear_combination hy - hx
+      exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hxy)
+    have hxz' : x + z = 0 := by
+      have : (x - z) * (x + z) = 0 := by linear_combination hz - hx
+      exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hxz)
+    exact hyz (by linear_combination hxy' - hxz')
+  obtain ⟨h1, h2, -⟩ := NyushiMath.vieta_cubic (b := -1) (c := 0) (d := 1) hk hxy hyz hxz.symm
+    (by linear_combination hx) (by linear_combination hy) (by linear_combination hz)
+  -- x + y + z = 1/k，xy + yz + zx = 0。
+  have hC : k * (x + y + z) = 1 := by
+    rw [h1, neg_neg]
+    field_simp
+  rw [zero_div] at h2
+  exact ⟨by linear_combination (-(y + z) - x) * hx + x ^ 3 * hC, by linear_combination h2⟩
 
 /-- f(x) を係数とする3次方程式 f(x)t³ - t² + 1 = 0 は t = x を解にもち，s = x/(x² - 1) として
 (t - x)(t² - st - xs) で割り切れる。 -/

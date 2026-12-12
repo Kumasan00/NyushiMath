@@ -28,14 +28,14 @@ theorem existsUnique_eq_of_strictMonoOn {h : ℝ → ℝ} {l r c : ℝ} (hlr : l
   exact ⟨hx₀, hx₀'⟩
 
 /-- 区間 [l, r] で連続かつ狭義単調減少な関数 h が h(l) ≥ c ≥ h(r) を満たせば，
-[l, r] における h(x) = c の解はただ1つ（中間値の定理と単調性）。 -/
+[l, r] における h(x) = c の解はただ1つ（中間値の定理と単調性）。
+`existsUnique_eq_of_strictMonoOn` を -h に使う。 -/
 theorem existsUnique_eq_of_strictAntiOn {h : ℝ → ℝ} {l r c : ℝ} (hlr : l ≤ r)
     (hc : ContinuousOn h (Icc l r)) (hm : StrictAntiOn h (Icc l r)) (hl : c ≤ h l)
     (hr : h r ≤ c) :
     ∃ x₀, ∀ x, x ∈ Icc l r ∧ h x = c ↔ x = x₀ := by
-  obtain ⟨x₀, hx₀, hx₀'⟩ := intermediate_value_Icc' hlr hc ⟨hr, hl⟩
-  refine ⟨x₀, fun x ↦ ⟨fun ⟨hx, hx'⟩ ↦ hm.injOn hx hx₀ (hx'.trans hx₀'.symm), ?_⟩⟩
-  rintro rfl
-  exact ⟨hx₀, hx₀'⟩
+  obtain ⟨x₀, hx₀⟩ := existsUnique_eq_of_strictMonoOn (h := fun x ↦ -h x) (c := -c) hlr hc.neg
+    hm.neg (neg_le_neg hl) (neg_le_neg hr)
+  exact ⟨x₀, fun x ↦ by simpa using hx₀ x⟩
 
 end NyushiMath

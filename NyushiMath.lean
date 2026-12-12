@@ -239,6 +239,7 @@ public import NyushiMath.Lib.Cubic
 public import NyushiMath.Lib.Distance
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
+public import NyushiMath.Lib.Polygon
 public import NyushiMath.Lib.Polyhedron
 public import NyushiMath.Lib.Recurrence
 public import NyushiMath.Lib.RiemannSum

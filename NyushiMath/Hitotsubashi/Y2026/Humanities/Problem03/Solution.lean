@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 一橋大学 2026年度入試 文系 第3問
@@ -100,5 +101,62 @@ theorem main (k : ℝ) :
     refine ⟨_, _, _, cond_of_mem hβ₁ hβ₂, ?_⟩
     rw [slope_eq (cond_of_mem hβ₁ hβ₂)]
     linear_combination (-2 : ℝ) * hsq
+
+namespace Alt.Integral
+
+/-- 条件を満たすとき，f'(x) = 3(x - α)(x - β)（f'(x) は 2 次の係数が 3 で x = α, β を解にもつ）。 -/
+theorem hasDerivAt_eval {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) (x : ℝ) :
+    HasDerivAt f.eval (3 * ((x - α) * (x - β))) x := by
+  obtain ⟨hdeg, hc, hα, hβ, -, hα₂, hβ₁, -⟩ := h
+  obtain ⟨ha, hb⟩ := coeff_eq (by linarith) (deriv_eq_zero hdeg hc hα) (deriv_eq_zero hdeg hc hβ)
+  have hf : f.eval = fun x ↦ x ^ 3 + f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 :=
+    funext (eval_eq hdeg hc)
+  rw [hf]
+  have := ((((hasDerivAt_pow 3 x).add ((hasDerivAt_pow 2 x).const_mul (f.coeff 2))).add
+    ((hasDerivAt_id x).const_mul (f.coeff 1))).add_const (f.coeff 0))
+  convert this using 1
+  · simp
+  · rw [ha, hb]
+    simp
+    ring
+
+/-- 条件を満たすとき，f(β) - f(α) = ∫_α^β f'(x) dx = 3∫_α^β (x - α)(x - β) dx = -(β - α)³/2
+（1/6公式）。 -/
+theorem eval_sub_eval {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) :
+    f.eval β - f.eval α = -(β - α) ^ 3 / 2 := by
+  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hasDerivAt_eval h x)
+    ((by fun_prop : Continuous fun x : ℝ ↦ 3 * ((x - α) * (x - β))).intervalIntegrable α β),
+    intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
+  ring
+
+/-- 条件を満たすとき，傾き k は (f(β) - f(α))/(β - α) = -(β - α)²/2 に等しい。 -/
+theorem slope_eq_neg_sq_div_two {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) :
+    (f.eval β - f.eval α) / (β - α) = -(β - α) ^ 2 / 2 := by
+  have hne : β - α ≠ 0 := by
+    obtain ⟨-, -, -, -, -, hα₂, hβ₁, -⟩ := h
+    linarith
+  rw [eval_sub_eval h, div_eq_iff hne]
+  ring
+
+/-- 別解（導関数の積分）：2点 (α, f(α)), (β, f(β)) を通る直線の傾き k のとり得る値の範囲は
+-8 ≤ k ≤ -2 である。 -/
+theorem main (k : ℝ) :
+    (∃ (f : ℝ[X]) (α β : ℝ), Cond f α β ∧ (f.eval β - f.eval α) / (β - α) = k) ↔
+      k ∈ Set.Icc (-8) (-2) := by
+  constructor
+  · rintro ⟨f, α, β, h, rfl⟩
+    rw [slope_eq_neg_sq_div_two h]
+    obtain ⟨-, -, -, -, h₁, h₂, h₃, h₄⟩ := h
+    constructor <;> nlinarith
+  · rintro ⟨h₁, h₂⟩
+    have hsq := Real.sq_sqrt (by linarith : 0 ≤ -k / 2)
+    have hnn := Real.sqrt_nonneg (-k / 2)
+    have hβ₁ : 1 ≤ Real.sqrt (-k / 2) := by nlinarith
+    have hβ₂ : Real.sqrt (-k / 2) ≤ 2 := by nlinarith
+    refine ⟨_, _, _, cond_of_mem hβ₁ hβ₂, ?_⟩
+    rw [slope_eq_neg_sq_div_two (cond_of_mem hβ₁ hβ₂)]
+    linear_combination (-2 : ℝ) * hsq
+
+end Alt.Integral
 
 end NyushiMath.Hitotsubashi.Y2026.Humanities.Problem03

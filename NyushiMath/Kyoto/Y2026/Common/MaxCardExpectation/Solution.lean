@@ -126,4 +126,175 @@ theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 
   field_simp
   ring
 
+namespace Alt.GapSymmetry
+
+/-! 3枚の札を a < b < c と並べ，4つの間隔 (a, b - a, c - b, n + 1 - c) を考える。
+間隔の組は和が n + 1 の正整数の順序付き4組であり，取り出し方と一対一に対応する。
+成分を入れ替えても間隔の組全体は変わらないので，4成分の平均は等しい。 -/
+
+/-- a < b < c のとき，{a, b, c} の一番大きな番号 X は c である。 -/
+theorem X_triple {a b c : ℕ} (hab : a < b) (hbc : b < c) : X {a, b, c} = c := by
+  refine le_antisymm ?_ (le_X (by simp))
+  have h := X_mem (s := {a, b, c}) (by simp)
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h
+  omega
+
+/-- 和が n + 1 の正整数の4組 g から，札 g₀ < g₀ + g₁ < g₀ + g₁ + g₂ の取り出し方が得られる。 -/
+theorem mem_draws_of_gaps {n : ℕ} {g : Fin 4 → ℕ}
+    (hg : g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)) :
+    {g 0, g 0 + g 1, g 0 + g 1 + g 2} ∈ draws n := by
+  rw [Finset.mem_filter, Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_four] at hg
+  obtain ⟨hsum, hpos⟩ := hg
+  have h₀ := hpos 0
+  have h₁ := hpos 1
+  have h₂ := hpos 2
+  have h₃ := hpos 3
+  rw [draws, Finset.mem_powersetCard]
+  refine ⟨fun x hx ↦ ?_, Finset.card_eq_three.2 ⟨_, _, _, by omega, by omega, by omega, rfl⟩⟩
+  rw [cards, Finset.mem_Icc]
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+  omega
+
+/-- 取り出し方 s の札を a < b < c と並べると，間隔 (a, b - a, c - b, n + 1 - c) は
+和が n + 1 の正整数の4組で，そこから s が復元される。 -/
+theorem exists_gaps {n : ℕ} {s : Finset ℕ} (hs : s ∈ draws n) :
+    ∃ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i),
+      {g 0, g 0 + g 1, g 0 + g 1 + g 2} = s := by
+  rw [draws, Finset.mem_powersetCard] at hs
+  obtain ⟨hsub, hcard⟩ := hs
+  set f := s.orderEmbOfFin hcard
+  have h₀₁ : f 0 < f 1 := f.strictMono (by decide)
+  have h₁₂ : f 1 < f 2 := f.strictMono (by decide)
+  have h₀ : f 0 ∈ Finset.Icc 1 n := hsub (s.orderEmbOfFin_mem hcard 0)
+  have h₂ : f 2 ∈ Finset.Icc 1 n := hsub (s.orderEmbOfFin_mem hcard 2)
+  rw [Finset.mem_Icc] at h₀ h₂
+  refine ⟨![f 0, f 1 - f 0, f 2 - f 1, n + 1 - f 2], ?_, ?_⟩
+  · rw [Finset.mem_filter, Finset.Nat.mem_antidiagonalTuple, Fin.sum_univ_four]
+    refine ⟨?_, fun i ↦ ?_⟩
+    · simp only [Matrix.cons_val]
+      omega
+    · fin_cases i <;> simp <;> omega
+  · simp only [Matrix.cons_val]
+    rw [show f 0 + (f 1 - f 0) = f 1 by omega, show f 1 + (f 2 - f 1) = f 2 by omega,
+      ← s.image_orderEmbOfFin_univ hcard]
+    simp [Fin.univ_succ, f]
+
+/-- a < b < c，a' < b' < c' で {a, b, c} = {a', b', c'} なら，小さい順に a = a'，b = b'，c = c'。 -/
+theorem eq_of_triple_eq {a b c a' b' c' : ℕ} (hab : a < b) (hbc : b < c) (hab' : a' < b')
+    (hbc' : b' < c') (h : ({a, b, c} : Finset ℕ) = {a', b', c'}) : a = a' ∧ b = b' ∧ c = c' := by
+  have hcard : ({a, b, c} : Finset ℕ).card = 3 :=
+    Finset.card_eq_three.2 ⟨_, _, _, by omega, by omega, by omega, rfl⟩
+  have e₁ := Finset.orderEmbOfFin_unique hcard (f := ![a, b, c])
+    (fun i ↦ by fin_cases i <;> simp)
+    (Fin.strictMono_iff_lt_succ.2 fun i ↦ by fin_cases i <;> simp <;> omega)
+  have e₂ := Finset.orderEmbOfFin_unique hcard (f := ![a', b', c'])
+    (fun i ↦ by rw [h]; fin_cases i <;> simp)
+    (Fin.strictMono_iff_lt_succ.2 fun i ↦ by fin_cases i <;> simp <;> omega)
+  have e := e₁.trans e₂.symm
+  exact ⟨by simpa using congrFun e 0, by simpa using congrFun e 1, by simpa using congrFun e 2⟩
+
+/-- 取り出し方と間隔の組の一対一対応により，X の関数の取り出し方にわたる和は，
+g₀ + g₁ + g₂ の関数の間隔の組にわたる和に等しい。 -/
+theorem sum_draws_eq (n : ℕ) (f : ℕ → ℚ) :
+    ∑ s ∈ draws n, f (X s) =
+      ∑ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i),
+        f (g 0 + g 1 + g 2) := by
+  symm
+  refine Finset.sum_bij (fun g _ ↦ {g 0, g 0 + g 1, g 0 + g 1 + g 2})
+    (fun g hg ↦ mem_draws_of_gaps hg) (fun g hg g' hg' h ↦ ?_) (fun s hs ↦ ?_) (fun g hg ↦ ?_)
+  · have hp := (Finset.mem_filter.1 hg).2
+    have hp' := (Finset.mem_filter.1 hg').2
+    have hs := Finset.Nat.mem_antidiagonalTuple.1 (Finset.mem_filter.1 hg).1
+    have hs' := Finset.Nat.mem_antidiagonalTuple.1 (Finset.mem_filter.1 hg').1
+    rw [Fin.sum_univ_four] at hs hs'
+    have := hp 1
+    have := hp 2
+    have := hp' 1
+    have := hp' 2
+    obtain ⟨e₀, e₁, e₂⟩ := eq_of_triple_eq (by omega) (by omega) (by omega) (by omega) h
+    funext i
+    fin_cases i <;> simp <;> omega
+  · obtain ⟨g, hg, h⟩ := exists_gaps hs
+    exact ⟨g, hg, h⟩
+  · have hp := (Finset.mem_filter.1 hg).2
+    have := hp 1
+    have := hp 2
+    rw [X_triple (by omega) (by omega)]
+
+/-- 取り出し方の総数は間隔の組の数に等しい。 -/
+theorem card_draws_eq (n : ℕ) :
+    ((draws n).card : ℚ) =
+      ((Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)).card := by
+  simpa using sum_draws_eq n (fun _ ↦ 1)
+
+/-- 成分 i と j を入れ替えても間隔の組全体は変わらないので，成分 i の総和と成分 j の総和は
+等しい。 -/
+theorem sum_gap_eq (n : ℕ) (i j : Fin 4) :
+    ∑ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i), (g i : ℚ) =
+      ∑ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i),
+        (g j : ℚ) := by
+  have hmem {g : Fin 4 → ℕ}
+      (hg : g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)) :
+      g ∘ Equiv.swap i j ∈
+        (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i) := by
+    rw [Finset.mem_filter, Finset.Nat.mem_antidiagonalTuple] at hg ⊢
+    exact ⟨by simp only [Function.comp_apply]; rw [Equiv.sum_comp (Equiv.swap i j) g, hg.1],
+      fun k ↦ hg.2 _⟩
+  refine Finset.sum_nbij' (fun g ↦ g ∘ Equiv.swap i j) (fun g ↦ g ∘ Equiv.swap i j)
+    (fun g hg ↦ hmem hg) (fun g hg ↦ hmem hg) (fun g _ ↦ ?_) (fun g _ ↦ ?_) (fun g _ ↦ ?_)
+  · funext k
+    simp
+  · funext k
+    simp
+  · simp
+
+/-- 4成分の和はどの組でも n + 1 で，4成分の総和は互いに等しいので，最後の成分の総和は
+(n + 1)·(組の数)/4。 -/
+theorem sum_last_gap (n : ℕ) :
+    ∑ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i), (g 3 : ℚ) =
+      ((n : ℚ) + 1) *
+        ((Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)).card / 4 := by
+  have h : ∑ g ∈ (Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i),
+      ∑ i, (g i : ℚ) =
+        ((n : ℚ) + 1) *
+          ((Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)).card := by
+    rw [Finset.sum_congr rfl (g := fun _ ↦ (n : ℚ) + 1) fun g hg ↦ ?_, Finset.sum_const,
+      nsmul_eq_mul, mul_comm]
+    have := Finset.Nat.mem_antidiagonalTuple.1 (Finset.mem_filter.1 hg).1
+    exact_mod_cast this
+  rw [Finset.sum_comm, Fin.sum_univ_four, sum_gap_eq n 0 3, sum_gap_eq n 1 3,
+    sum_gap_eq n 2 3] at h
+  linarith
+
+/-- 最後の成分は n + 1 - X なので，X の総和は 3(n + 1)·(組の数)/4。 -/
+theorem sum_X_eq (n : ℕ) :
+    ∑ s ∈ draws n, (X s : ℚ) =
+      3 * ((n : ℚ) + 1) *
+        ((Finset.Nat.antidiagonalTuple 4 (n + 1)).filter (fun g ↦ ∀ i, 0 < g i)).card / 4 := by
+  rw [sum_draws_eq n (fun x ↦ (x : ℚ))]
+  rw [Finset.sum_congr rfl (g := fun g ↦ (n : ℚ) + 1 - g 3) fun g hg ↦ ?_, Finset.sum_sub_distrib,
+    sum_last_gap, Finset.sum_const, nsmul_eq_mul]
+  · ring
+  · have := Finset.Nat.mem_antidiagonalTuple.1 (Finset.mem_filter.1 hg).1
+    rw [Fin.sum_univ_four] at this
+    have h : ((g 0 + g 1 + g 2 + g 3 : ℕ) : ℚ) = (n : ℚ) + 1 := by exact_mod_cast this
+    push_cast at h ⊢
+    linarith
+
+/-- 別解（札の間隔の対称性）：X の期待値は 3(n + 1)/4 である。 -/
+theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 := by
+  have h : ((draws n).card : ℚ) ≠ 0 := by
+    rw [card_draws]
+    have h₁ : (n : ℚ) ≠ 0 := by norm_cast; omega
+    have h₂ : (n : ℚ) - 1 ≠ 0 := by
+      rw [sub_ne_zero]; norm_cast; omega
+    have h₃ : (n : ℚ) - 2 ≠ 0 := by
+      rw [sub_ne_zero]; norm_cast; omega
+    positivity
+  rw [card_draws_eq] at h
+  rw [expectation, sum_X_eq, card_draws_eq]
+  field_simp
+
+end Alt.GapSymmetry
+
 end NyushiMath.Kyoto.Y2026.Common.MaxCardExpectation

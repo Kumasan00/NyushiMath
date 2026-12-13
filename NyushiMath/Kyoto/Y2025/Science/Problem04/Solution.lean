@@ -116,6 +116,8 @@ theorem volume_convexHull_eq {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
     (hP : P -ᵥ O = (1 / 4 : ℝ) • (A -ᵥ O) + (1 / 2 : ℝ) • (B -ᵥ O) + (3 / 4 : ℝ) • (C -ᵥ O)) :
     volume (convexHull ℝ ({P, A, B, C} : Set Space)) =
       ENNReal.ofReal (1 / 2) * volume (convexHull ℝ ({O, A, B, C} : Set Space)) := by
+  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
+  have : (volume : Measure Space).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   obtain ⟨g, hdet, hA, hB, hC⟩ := exists_linearMap_det h hP
   set c := P - g O
   have hf : ∀ S : Set Space, (fun x ↦ x + c) '' (g '' S) =

@@ -12,21 +12,31 @@ public import Mathlib
 
 namespace NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem05I
 
-/-- 図形 C：x² + y² - 1 - t(4x + 2y - 10) = 0 で表される点全体。 -/
-def C (t : ℝ) : Set (ℝ × ℝ) :=
-  {p | p.1 ^ 2 + p.2 ^ 2 - 1 - t * (4 * p.1 + 2 * p.2 - 10) = 0}
+/-- 座標平面。 -/
+abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- 条件：C が半径 1 以上 4 以下の円となる（ある中心 (a, b) と 1 ≤ r ≤ 4 について，
-C が中心 (a, b)，半径 r の円に一致する）。 -/
+/-- 図形 C：x² + y² - 1 - t(4x + 2y - 10) = 0 で表される点全体。 -/
+def C (t : ℝ) : Set Plane :=
+  {p | p 0 ^ 2 + p 1 ^ 2 - 1 - t * (4 * p 0 + 2 * p 1 - 10) = 0}
+
+/-- 条件：C が半径 1 以上 4 以下の円となる（ある中心 c と 1 ≤ r ≤ 4 について，
+C が中心 c，半径 r の円に一致する）。 -/
 def Admissible (t : ℝ) : Prop :=
-  ∃ a b r : ℝ, 1 ≤ r ∧ r ≤ 4 ∧ C t = {p | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 = r ^ 2}
+  ∃ c : Plane, ∃ r : ℝ, 1 ≤ r ∧ r ≤ 4 ∧ C t = Metric.sphere c r
 
 /-- 問いの対象：条件を満たすように t が動くとき，C が通過してできる領域。 -/
-def region : Set (ℝ × ℝ) := ⋃ (t : ℝ) (_ : Admissible t), C t
+def region : Set Plane := ⋃ (t : ℝ) (_ : Admissible t), C t
+
+/-- r ≥ 0 のとき，点 p が中心 c，半径 r の円上にある条件は
+(x - c₁)² + (y - c₂)² = r²（p = (x, y)，c = (c₁, c₂)）。 -/
+theorem mem_sphere_iff {c p : Plane} {r : ℝ} (hr : 0 ≤ r) :
+    p ∈ Metric.sphere c r ↔ (p 0 - c 0) ^ 2 + (p 1 - c 1) ^ 2 = r ^ 2 := by
+  rw [Metric.mem_sphere, ← sq_eq_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq,
+    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
 /-- C の方程式は (x - 2t)² + (y - t)² = 5t² - 10t + 1 と書ける。 -/
 theorem C_eq (t : ℝ) :
-    C t = {p | (p.1 - 2 * t) ^ 2 + (p.2 - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1} := by
+    C t = {p | (p 0 - 2 * t) ^ 2 + (p 1 - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1} := by
   ext p
   simp only [C, Set.mem_ofPred_eq]
   constructor <;> intro h <;> linarith
@@ -35,11 +45,13 @@ theorem C_eq (t : ℝ) :
 theorem admissible_iff_sq (t : ℝ) :
     Admissible t ↔ 1 ^ 2 ≤ 5 * t ^ 2 - 10 * t + 1 ∧ 5 * t ^ 2 - 10 * t + 1 ≤ 4 ^ 2 := by
   constructor
-  · rintro ⟨a, b, r, h₁, h₄, hC⟩
+  · rintro ⟨c, r, h₁, h₄, hC⟩
+    set a := c 0
+    set b := c 1
     rw [C_eq] at hC
     have hmem (x y : ℝ) (h : (x - a) ^ 2 + (y - b) ^ 2 = r ^ 2) :
         (x - 2 * t) ^ 2 + (y - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1 := by
-      have : ((x, y) : ℝ × ℝ) ∈ {p : ℝ × ℝ | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 = r ^ 2} := h
+      have : !₂[x, y] ∈ Metric.sphere c r := (mem_sphere_iff (by linarith)).2 h
       rw [← hC] at this
       exact this
     have e₁ := hmem (a + r) b (by ring)
@@ -60,12 +72,14 @@ theorem admissible_iff_sq (t : ℝ) :
     constructor <;> nlinarith
   · rintro ⟨h₁, h₄⟩
     have hD : 0 ≤ 5 * t ^ 2 - 10 * t + 1 := by nlinarith
-    refine ⟨2 * t, t, Real.sqrt (5 * t ^ 2 - 10 * t + 1), ?_, ?_, ?_⟩
+    refine ⟨!₂[2 * t, t], Real.sqrt (5 * t ^ 2 - 10 * t + 1), ?_, ?_, ?_⟩
     · calc (1 : ℝ) = Real.sqrt (1 ^ 2) := by simp
         _ ≤ _ := Real.sqrt_le_sqrt h₁
     · calc Real.sqrt (5 * t ^ 2 - 10 * t + 1) ≤ Real.sqrt (4 ^ 2) := Real.sqrt_le_sqrt h₄
         _ = 4 := Real.sqrt_sq (by norm_num)
-    · rw [C_eq, Real.sq_sqrt hD]
+    · ext p
+      rw [C_eq, Set.mem_ofPred_eq, mem_sphere_iff (Real.sqrt_nonneg _), Real.sq_sqrt hD]
+      simp
 
 /-- 1² ≤ 5t² - 10t + 1 ≤ 4² を解くと，-1 ≤ t ≤ 0 または 2 ≤ t ≤ 3。 -/
 theorem admissible_iff (t : ℝ) :
@@ -180,10 +194,12 @@ theorem right_iff (x y : ℝ) :
 合わせたもの。 -/
 theorem main :
     region =
-      {p | (p.1 + 2) ^ 2 + (p.2 + 1) ^ 2 ≤ 16 ∧ 1 ≤ p.1 ^ 2 + p.2 ^ 2} ∪
-        {p | (p.1 - 6) ^ 2 + (p.2 - 3) ^ 2 ≤ 16 ∧ 1 ≤ (p.1 - 4) ^ 2 + (p.2 - 2) ^ 2} := by
-  ext ⟨x, y⟩
-  have key : (⟨x, y⟩ : ℝ × ℝ) ∈ region ↔
+      {p | (p 0 + 2) ^ 2 + (p 1 + 1) ^ 2 ≤ 16 ∧ 1 ≤ p 0 ^ 2 + p 1 ^ 2} ∪
+        {p | (p 0 - 6) ^ 2 + (p 1 - 3) ^ 2 ≤ 16 ∧ 1 ≤ (p 0 - 4) ^ 2 + (p 1 - 2) ^ 2} := by
+  ext p
+  set x := p 0
+  set y := p 1
+  have key : p ∈ region ↔
       (∃ t ∈ Set.Icc (-1 : ℝ) 0, x ^ 2 + y ^ 2 - 1 - t * (4 * x + 2 * y - 10) = 0) ∨
         (∃ t ∈ Set.Icc (2 : ℝ) 3, x ^ 2 + y ^ 2 - 1 - t * (4 * x + 2 * y - 10) = 0) := by
     simp only [region, Set.mem_iUnion, admissible_iff, C, Set.mem_ofPred_eq, exists_prop]

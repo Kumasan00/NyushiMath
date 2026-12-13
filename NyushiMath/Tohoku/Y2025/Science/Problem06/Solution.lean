@@ -32,8 +32,12 @@ def IsRegularPentagon (A : Fin 5 → Plane) : Prop :=
 def IsCircumcenter (A : Fin 5 → Plane) (O : Plane) : Prop :=
   ∀ i, dist (A i) O = dist (A 0) O
 
-/-- P：K の周で囲まれた図形（へこみのない五角形の周とその内部，すなわち5頂点の凸包）。 -/
-def P (A : Fin 5 → Plane) : Set Plane := convexHull ℝ (Set.range A)
+/-- K の周：5辺の和集合。 -/
+def perimeter (A : Fin 5 → Plane) : Set Plane := ⋃ i, segment ℝ (A i) (A (i + 1))
+
+/-- P：K の周で囲まれた図形。K の周上にない点のうち，周の補集合で属する連結成分が有界なもの全体。 -/
+def P (A : Fin 5 → Plane) : Set Plane :=
+  {p | p ∉ perimeter A ∧ Bornology.IsBounded (connectedComponentIn (perimeter A)ᶜ p)}
 
 /-- 点 O の周りに角 θ だけ（反時計まわりに）回転させる写像。 -/
 noncomputable def rotate (O : Plane) (θ : ℝ) (p : Plane) : Plane :=
@@ -530,10 +534,10 @@ theorem fan_coeffs {c s p q qa : ℝ} (hc : 0 < c) (hc1 : c < 1) (hs : s ^ 2 = 1
     apply div_nonneg _ hc0.le
     linarith
 
-/-- 三角形 O A_k A_{k+1} の点は P に含まれる（O ∈ P と凸性）。 -/
-theorem mem_P_of_combo {A : Fin 5 → Plane} {O x : Plane} (hO : O ∈ P A) (k : Fin 5) {α β : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β ≤ 1)
-    (hx : x = (1 - α - β) • O + α • A k + β • A (k + 1)) : x ∈ P A := by
+/-- 三角形 O A_k A_{k+1} の点は5頂点の凸包に含まれる（O が凸包に含まれることと凸性）。 -/
+theorem mem_hull_of_combo {A : Fin 5 → Plane} {O x : Plane} (hO : O ∈ convexHull ℝ (Set.range A))
+    (k : Fin 5) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β ≤ 1)
+    (hx : x = (1 - α - β) • O + α • A k + β • A (k + 1)) : x ∈ convexHull ℝ (Set.range A) := by
   have h := (convex_convexHull ℝ (Set.range A)).sum_mem (t := Finset.univ)
     (w := ![1 - α - β, α, β]) (z := ![O, A k, A (k + 1)])
     (fun i _ ↦ by fin_cases i <;> simp <;> linarith)
@@ -543,16 +547,16 @@ theorem mem_P_of_combo {A : Fin 5 → Plane} {O x : Plane} (hO : O ∈ P A) (k :
       · exact hO
       · exact subset_convexHull ℝ _ (Set.mem_range_self _)
       · exact subset_convexHull ℝ _ (Set.mem_range_self _))
-  unfold P
   simpa [Fin.sum_univ_three, ← hx] using h
 
-/-- 外接円の中心は5頂点の重心なので P に含まれる。 -/
-theorem center_mem_P {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
+/-- 外接円の中心は5頂点の重心なので5頂点の凸包に含まれる。 -/
+theorem center_mem_hull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
     (hO : IsCircumcenter A O) {s : ℝ} (hs2 : s ^ 2 = sin (2 * π / 5) ^ 2) (hs : ∀ k : Fin 5,
       A (k + 1 + 1) 0 - A (k + 1) 0 =
           cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1) ∧
         A (k + 1 + 1) 1 - A (k + 1) 1 =
-          s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) : O ∈ P A := by
+          s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) :
+    O ∈ convexHull ℝ (Set.range A) := by
   have hsin : 0 < sin (2 * π / 5) :=
     sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
   have hs0 : s ≠ 0 := by rintro rfl; nlinarith
@@ -597,16 +601,16 @@ theorem center_mem_P {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane
   exact (convex_convexHull ℝ _).sum_mem (fun _ _ ↦ by norm_num) (by simp)
     fun k _ ↦ subset_convexHull ℝ _ (Set.mem_range_self k)
 
-/-- 各辺の直線に関して頂点と同じ側（s × 外積 ≥ 0 の側）にある点は P に含まれる：辺 k の直線への
+/-- 各辺の直線に関して頂点と同じ側（s × 外積 ≥ 0 の側）にある点は5頂点の凸包に含まれる：辺 k の直線への
 距離が最小になる k をとると，点は三角形 O A_k A_{k+1} に入る。 -/
-theorem mem_P_of_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
+theorem mem_hull_of_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
     (hO : IsCircumcenter A O) {s : ℝ} (hs2 : s ^ 2 = sin (2 * π / 5) ^ 2) (hs : ∀ k : Fin 5,
       A (k + 1 + 1) 0 - A (k + 1) 0 =
           cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1) ∧
         A (k + 1 + 1) 1 - A (k + 1) 1 =
           s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) {x : Plane}
     (hx : ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
-      (A (k + 1) 1 - A k 1) * (x 0 - A k 0))) : x ∈ P A := by
+      (A (k + 1) 1 - A k 1) * (x 0 - A k 0))) : x ∈ convexHull ℝ (Set.range A) := by
   have hc : 0 < cos (2 * π / 5) := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith [pi_pos]⟩
   have hc1 : cos (2 * π / 5) < 1 := by
     rw [← cos_zero]
@@ -650,7 +654,7 @@ theorem mem_P_of_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Pl
       1) 0 - A k 0) * (x 0 - O 0) + (A (k + 1) 1 - A k 1) * (x 1 - O 1)) + 1 / 2)) := by
     linear_combination hk4 + s * (x 1 - A k 1) * hu0 - s * (x 0 - A k 0) * hu1 + s ^ 2 * hd
   obtain ⟨hα, hβ, hαβ⟩ := fan_coeffs hc hc1 hsc hqa hw0 hw1 hw4
-  refine mem_P_of_combo (center_mem_P hA hO hs2 hs) k hα hβ hαβ ?_
+  refine mem_hull_of_combo (center_mem_hull hA hO hs2 hs) k hα hβ hαβ ?_
   have hc0 : 1 + cos (2 * π / 5) ≠ 0 := by linarith
   have D1 : s * (2 * (A k 0 - O 0) + (A (k + 1) 0 - A k 0)) = (1 + cos (2 * π / 5)) * (A (k + 1) 1
       - A k 1) := by
@@ -679,18 +683,18 @@ theorem mem_P_of_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Pl
   · simp
     linear_combination -hT1 - (x 1 - O 1) * hu
 
-/-- P は，各辺の直線に関して頂点と同じ側（s × 外積 ≥ 0 の側）にある点全体。 -/
-theorem P_eq_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
+/-- 5頂点の凸包は，各辺の直線に関して頂点と同じ側（s × 外積 ≥ 0 の側）にある点全体。 -/
+theorem hull_eq_inside {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
     (hO : IsCircumcenter A O) {s : ℝ} (hs2 : s ^ 2 = sin (2 * π / 5) ^ 2) (hs : ∀ k : Fin 5,
       A (k + 1 + 1) 0 - A (k + 1) 0 =
           cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1) ∧
         A (k + 1 + 1) 1 - A (k + 1) 1 =
           s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) :
-    P A = {x | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+    convexHull ℝ (Set.range A) = {x | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
       (A (k + 1) 1 - A k 1) * (x 0 - A k 0))} :=
   Set.Subset.antisymm
     (convexHull_min (Set.range_subset_iff.2 fun j k ↦ vertex_inside hA hs j k) (convex_inside A s))
-    fun _ hx ↦ mem_P_of_inside hA hO hs2 hs hx
+    fun _ hx ↦ mem_hull_of_inside hA hO hs2 hs hx
 
 
 /-- proj は角に 2π の整数倍を足しても変わらない。 -/
@@ -728,10 +732,10 @@ theorem forall_proj_neg (O : Plane) (φ r : ℝ) (x : Plane) :
     · exact (e _ _ (-1) (by simp; ring)).trans_le (h 2)
     · exact (e _ _ (-1) (by simp; ring)).trans_le (h 1)
 
-/-- P は，O からの距離が (1 + cos(2π/5))/(2 sin(2π/5))（内接円の半径）で，単位法線の角が
+/-- 5頂点の凸包は，O からの距離が (1 + cos(2π/5))/(2 sin(2π/5))（内接円の半径）で，単位法線の角が
 φ + 2πk/5（k = 0, …, 4）の5本の直線で区切られる半平面の共通部分。 -/
-theorem P_eq_proj {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
-    (hO : IsCircumcenter A O) : ∃ φ, P A = {x | ∀ k : Fin 5,
+theorem hull_eq_proj {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
+    (hO : IsCircumcenter A O) : ∃ φ, convexHull ℝ (Set.range A) = {x | ∀ k : Fin 5,
       proj O (φ + 2 * π * (k : ℕ) / 5) x ≤ (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5))} := by
   obtain ⟨s, hs2, hs⟩ := edge_rotate_all hA
   have hsin : 0 < sin (2 * π / 5) :=
@@ -776,9 +780,10 @@ theorem P_eq_proj {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
     · convert e2 using 3 <;> simp <;> ring
     · convert e3 using 3 <;> simp <;> ring
     · convert e4 using 3 <;> simp <;> ring
-  have hset : P A = {x | ∀ k : Fin 5, proj O (φ + σ * (2 * π * (k : ℕ) / 5)) x ≤
-      (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5))} := by
-    rw [P_eq_inside hA hO hs2 hs]
+  have hset : convexHull ℝ (Set.range A) =
+      {x | ∀ k : Fin 5, proj O (φ + σ * (2 * π * (k : ℕ) / 5)) x ≤
+        (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5))} := by
+    rw [hull_eq_inside hA hO hs2 hs]
     ext x
     refine forall_congr' fun k ↦ ?_
     have hc := circumcenter_cross hA hO hs k
@@ -833,6 +838,20 @@ theorem perimeter_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * π / 5)) :
   field_simp
   ring
 
+/-- P は5頂点の凸包の内部（へこみのない多角形の周で囲まれた部分は，頂点の凸包の内部）。 -/
+theorem P_eq_interior {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
+    P A = interior (convexHull ℝ (Set.range A)) := by
+  sorry
+
+/-- ℓ_θ は，5頂点の凸包とその回転の共通部分の境界の長さ：P と P_θ は凸包とその回転の内部で，
+どちらも O を含むので，内部をとっても共通部分の境界は変わらない。 -/
+theorem ℓ_eq_hull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
+    (hO : IsCircumcenter A O) (θ : ℝ) :
+    ℓ A O θ = (μH[1] (frontier (convexHull ℝ (Set.range A) ∩
+      rotate O θ '' convexHull ℝ (Set.range A)))).toReal := by
+  rw [ℓ, Pθ, P_eq_interior hA]
+  sorry
+
 /-- 0 < θ < 2π/5 のとき，P と P_θ の共通部分は，K の内接円（半径 r）に外接する十角形で，各辺は
 接点で長さ r tan(θ/2) と r tan(π/5 - θ/2) に分かれる。よって
 ℓ_θ = 10r(tan(θ/2) + tan(π/5 - θ/2)) = 10 cos(π/5)/(cos(π/5) + cos(θ - π/5))
@@ -841,17 +860,19 @@ theorem ℓ_eq {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane} (hO 
     {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * π / 5)) :
     ℓ A O θ = 10 * cos (π / 5) / (cos (π / 5) + cos (θ - π / 5)) := by
   obtain ⟨hθ0, hθ1⟩ := hθ
-  obtain ⟨φ, hP⟩ := P_eq_proj hA hO
+  obtain ⟨φ, hP⟩ := hull_eq_proj hA hO
   have hsin : 0 < sin (2 * π / 5) :=
     sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
   have hcos : 0 < cos (2 * π / 5) :=
     cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith [pi_pos]⟩
   have hr : 0 < (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5)) := by positivity
-  -- P ∩ P_θ は，法線の角が φ + 2πk/5 と φ + 2πk/5 + θ の10本の直線で区切られる半平面の共通部分
-  have hint : P A ∩ Pθ A O θ = {x | ∀ j : Fin 5 × Fin 2,
-      proj O (φ + 2 * π * (j.1 : ℕ) / 5 + (j.2 : ℕ) * θ) x ≤
-        (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5))} := by
-    rw [Pθ, hP, rotate_image]
+  -- 凸包とその回転の共通部分は，法線の角が φ + 2πk/5 と φ + 2πk/5 + θ の10本の直線で区切られる
+  -- 半平面の共通部分
+  have hint : convexHull ℝ (Set.range A) ∩ rotate O θ '' convexHull ℝ (Set.range A) =
+      {x | ∀ j : Fin 5 × Fin 2,
+        proj O (φ + 2 * π * (j.1 : ℕ) / 5 + (j.2 : ℕ) * θ) x ≤
+          (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5))} := by
+    rw [hP, rotate_image]
     ext x
     simp [Prod.forall, Fin.forall_fin_two, forall_and]
   have ha : ∀ j : Fin 5 × Fin 2, ![2 * π / 5 - θ, θ] j.2 ∈ Set.Ioo 0 π := by
@@ -911,8 +932,7 @@ theorem ℓ_eq {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane} (hO 
         mul_le_mul_of_nonneg_left hd1 pi_pos.le
       refine ⟨-m, ?_⟩
       fin_cases i <;> fin_cases i' <;> simp <;> constructor <;> linarith [pi_pos]
-  unfold ℓ
-  rw [hint]
+  rw [ℓ_eq_hull hA hO θ, hint]
   simp only [proj]
   rw [NyushiMath.hausdorffMeasure_frontier_circumscribedPolygon O _ _ _ hr ha hb hnext hprev
     hother]

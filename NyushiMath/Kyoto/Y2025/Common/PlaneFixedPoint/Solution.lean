@@ -17,7 +17,7 @@ import NyushiMath.Lib.Vector
 namespace NyushiMath.Kyoto.Y2025.Common.PlaneFixedPoint
 
 /-- 座標空間。 -/
-abbrev Space := EuclideanSpace ℝ (Fin 3)
+abbrev Space := ℝ × ℝ × ℝ
 
 /-- s, t, u は 0 でない実数で，1/s + 2/t + 3/u = 4 を満たす。 -/
 def Cond (s t u : ℝ) : Prop :=

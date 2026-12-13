@@ -12,7 +12,7 @@ public import Mathlib
 
 namespace NyushiMath.Tokyo.Y2025.Science.Problem03
 
-open EuclideanGeometry Real
+open EuclideanGeometry MeasureTheory Real
 
 /-- 平面。 -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
@@ -26,12 +26,17 @@ def Inscribed (A B C D E F G H : Plane) : Prop :=
   E ≠ F ∧ F ≠ G ∧ F - E = G - H ∧ inner ℝ (F - E) (G - F) = 0 ∧
     A ∈ segment ℝ E F ∧ B ∈ segment ℝ F G ∧ C ∈ segment ℝ G H ∧ D ∈ segment ℝ H E
 
-/-- 長方形 EFGH の面積。 -/
-noncomputable def area (E F G : Plane) : ℝ := dist E F * dist F G
+/-- 長方形 EFGH の面積（4頂点の凸包の面積）。 -/
+noncomputable def area (E F G H : Plane) : ℝ := (volume (convexHull ℝ {E, F, G, H})).toReal
 
 /-- ∠BCG = θ のときの面積 S(θ) = (b cos θ + a cos(π/6 - θ))(b sin θ + a sin(π/6 - θ))。 -/
 noncomputable def S (a b θ : ℝ) : ℝ :=
   (b * cos θ + a * cos (π / 6 - θ)) * (b * sin θ + a * sin (π / 6 - θ))
+
+/-- 長方形 EFGH（F - E = G - H，EF ⊥ FG）の面積は EF · FG。 -/
+theorem area_rect {E F G H : Plane} (hpar : F - E = G - H)
+    (horth : inner ℝ (F - E) (G - F) = 0) : area E F G H = dist E F * dist F G := by
+  sorry
 
 /-- (√3)² = 3。 -/
 theorem sqrt_three_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -95,7 +100,7 @@ theorem coords (a b : ℝ) (A B C D E F G H : Plane) (hP : IsParallelogram A B C
     (hR : Inscribed A B C D E F G H) :
     ∃ X Y u v : ℝ, 0 ≤ X ∧ 0 ≤ Y ∧ 0 ≤ u ∧ 0 ≤ v ∧ X ^ 2 + Y ^ 2 = b ^ 2 ∧
       u ^ 2 + v ^ 2 = a ^ 2 ∧ v * Y - u * X = a * b * (√3 / 2) ∧
-      area E F G = (X + u) * (Y + v) ∧ ‖G - C‖ = Y ∧ inner ℝ (B - C) (G - C) = Y ^ 2 := by
+      dist E F * dist F G = (X + u) * (Y + v) ∧ ‖G - C‖ = Y ∧ inner ℝ (B - C) (G - C) = Y ^ 2 := by
   obtain ⟨hABDC, hang, hdAB, hdBC⟩ := hP
   obtain ⟨sA, tB, tC, hsA, htB, htB1, htC, hsAtC, hpq, hP0, hQ0, hAB, hCB, hBC, hGC⟩ :=
     inscribed_repr A B C D E F G H hABDC hR
@@ -119,7 +124,7 @@ theorem coords (a b : ℝ) (A B C D E F G H : Plane) (hP : IsParallelogram A B C
       inner_comb _ _ hpq] at h
     linear_combination -h
   · -- 面積 = PQ
-    rw [area, dist_eq_norm, dist_eq_norm, norm_sub_rev F G, hsAtC]
+    rw [dist_eq_norm, dist_eq_norm, norm_sub_rev F G, hsAtC]
     ring
   · rw [hGC, zero_smul, zero_add, norm_smul, Real.norm_eq_abs, abs_neg, abs_of_nonneg htC]
   · rw [hBC, hGC, inner_comb _ _ hpq]
@@ -175,7 +180,7 @@ theorem uv_eq (a b θ X Y u v : ℝ) (hb : 0 < b) (hXY : X ^ 2 + Y ^ 2 = b ^ 2)
 /-- 面積は S(θ) で表され，θ = ∠BCG は π/6 以下。 -/
 theorem area_eq (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D E F G H : Plane)
     (hP : IsParallelogram A B C D a b) (hR : Inscribed A B C D E F G H) :
-    area E F G = S a b (∠ B C G) ∧ ∠ B C G ≤ π / 6 := by
+    area E F G H = S a b (∠ B C G) ∧ ∠ B C G ≤ π / 6 := by
   have hb : 0 < b := ha.trans_le hab
   obtain ⟨X, Y, u, v, hX, hY, hu, hv, hXY, huv, hdot, harea, hGC, hinner⟩ :=
     coords a b A B C D E F G H hP hR
@@ -191,8 +196,8 @@ theorem area_eq (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D E F G H : Plan
   obtain ⟨hu', hv'⟩ := uv_eq a b _ X Y u v hb hXY hdot
     (cross_eq a b X Y u v ha hb hX hY hu hv hXY huv hdot) hc hs
   constructor
-  · rw [harea, S, show ∠ B C G = InnerProductGeometry.angle (B - C) (G - C) from rfl, hc, hs,
-      ← hu', ← hv']
+  · rw [area_rect hR.2.2.1 hR.2.2.2.1, harea, S,
+      show ∠ B C G = InnerProductGeometry.angle (B - C) (G - C) from rfl, hc, hs, ← hu', ← hv']
     ring
   · -- u = a sin(π/6 - θ) ≥ 0 より θ ≤ π/6。
     by_contra! h
@@ -214,7 +219,7 @@ theorem pos_of_isParallelogram {A B C D : Plane} {a b : ℝ} (hP : IsParallelogr
 /-- (1) ∠BCG = θ のとき S = (b cos θ + a cos(π/6 - θ))(b sin θ + a sin(π/6 - θ))。 -/
 theorem part1 (a b : ℝ) (hab : a ≤ b) (A B C D E F G H : Plane)
     (hP : IsParallelogram A B C D a b) (hR : Inscribed A B C D E F G H) :
-    area E F G =
+    area E F G H =
       (b * cos (∠ B C G) + a * cos (π / 6 - ∠ B C G)) *
         (b * sin (∠ B C G) + a * sin (π / 6 - ∠ B C G)) :=
   (area_eq a b (pos_of_isParallelogram hP) hab A B C D E F G H hP hR).1
@@ -431,11 +436,12 @@ theorem rect_inscribed (A B C D e₁ e₂ : Plane) (he₁ : ‖e₁‖ = 1) (he�
     · rw [sub_nonneg, div_le_one hP]; linarith
     · rw [hD]; match_scalars <;> field_simp <;> ring
 
-/-- 上の長方形の面積は (X + u)(Y + v)。 -/
+/-- 上の長方形の2辺の長さの積は (X + u)(Y + v)。 -/
 theorem rect_area (B e₁ e₂ : Plane) (he₁ : ‖e₁‖ = 1) (he₂ : ‖e₂‖ = 1) (P Q u : ℝ)
     (hP : 0 < P) (hQ : 0 < Q) :
-    area (B - u • e₁ + Q • e₂) (B - u • e₁) (B - u • e₁ + P • e₁) = Q * P := by
-  rw [area, dist_eq_norm, dist_eq_norm,
+    dist (B - u • e₁ + Q • e₂) (B - u • e₁) * dist (B - u • e₁) (B - u • e₁ + P • e₁) =
+      Q * P := by
+  rw [dist_eq_norm, dist_eq_norm,
     show B - u • e₁ + Q • e₂ - (B - u • e₁) = Q • e₂ by module,
     show B - u • e₁ - (B - u • e₁ + P • e₁) = (-P) • e₁ by module, norm_smul, norm_smul, he₁,
     he₂, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hQ, abs_neg, abs_of_pos hP]
@@ -444,7 +450,7 @@ theorem rect_area (B e₁ e₂ : Plane) (he₁ : ‖e₁‖ = 1) (he₂ : ‖e�
 /-- 0 ≤ θ ≤ π/6 に対し，∠BCG = θ となるように A, B, C, D を通る長方形を作れる。 -/
 theorem exists_inscribed (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D : Plane)
     (hP : IsParallelogram A B C D a b) (θ : ℝ) (h₀ : 0 ≤ θ) (h₁ : θ ≤ π / 6) :
-    ∃ E F G H, Inscribed A B C D E F G H ∧ area E F G = S a b θ := by
+    ∃ E F G H, Inscribed A B C D E F G H ∧ area E F G H = S a b θ := by
   obtain ⟨hABDC, hang, hdAB, hdBC⟩ := hP
   have hb : 0 < b := ha.trans_le hab
   have hwn : ‖C - B‖ = b := by rw [norm_sub_rev, ← dist_eq_norm, hdBC]
@@ -469,14 +475,16 @@ theorem exists_inscribed (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (A B C D : Pla
   have hC : C = B + X • e₁ + Y • e₂ := by rw [add_assoc, ← hwrep]; abel
   have hD : D = B + (X - u) • e₁ + (Y + v) • e₂ := by
     rw [show D = C + (A - B) by rw [hABDC]; abel, hC, hzrep']; module
-  refine ⟨_, _, _, _, rect_inscribed A B C D e₁ e₂ he₁ he₂ he X Y u v hX hY.le hu hv.le hXu
-    (by positivity) hA hC hD, ?_⟩
-  rw [rect_area B e₁ e₂ he₁ he₂ (X + u) (Y + v) u hXu (by positivity), S]
+  have hR := rect_inscribed A B C D e₁ e₂ he₁ he₂ he X Y u v hX hY.le hu hv.le hXu
+    (by positivity) hA hC hD
+  refine ⟨_, _, _, _, hR, ?_⟩
+  rw [area_rect hR.2.2.1 hR.2.2.2.1,
+    rect_area B e₁ e₂ he₁ he₂ (X + u) (Y + v) u hXu (by positivity), S]
 
 /-- (2) S の最大値は，b ≤ √2 a なら ab/2 + √(a⁴ - a²b² + b⁴)/2，b > √2 a なら ab/2 + √3 b²/4。 -/
 theorem part2 (a b : ℝ) (hab : a ≤ b) (A B C D : Plane)
     (hP : IsParallelogram A B C D a b) :
-    IsGreatest {S | ∃ E F G H, Inscribed A B C D E F G H ∧ area E F G = S}
+    IsGreatest {S | ∃ E F G H, Inscribed A B C D E F G H ∧ area E F G H = S}
       (if b ≤ √2 * a then a * b / 2 + √(a ^ 4 - a ^ 2 * b ^ 2 + b ^ 4) / 2
         else a * b / 2 + √3 * b ^ 2 / 4) := by
   have ha := pos_of_isParallelogram hP

@@ -12,12 +12,15 @@ public import Mathlib
 
 namespace NyushiMath.Tokyo.Y2025.Humanities.Problem01
 
+open scoped InnerProductSpace
+
 /-- 放物線 C: y = x²。 -/
 def C (x : ℝ) : ℝ := x ^ 2
 
 /-- C 上の点 (x, x²) が，点 (p, p²) における C の接線と直交し (p, p²) を通る直線上にある：
 ベクトル (x - p, x² - p²) が接線の方向ベクトル (1, C'(p)) と直交する。 -/
-def OnNormal (p x : ℝ) : Prop := (x - p) * 1 + (C x - C p) * deriv C p = 0
+def OnNormal (p x : ℝ) : Prop :=
+  ⟪(!₂[x, C x] : EuclideanSpace ℝ (Fin 2)) - !₂[p, C p], !₂[1, deriv C p]⟫_ℝ = 0
 
 /-- (2) の対象：a がすべての正の実数を動くときの R の x 座標 r 全体。Q の x 座標を q とし，
 Q は P(a, a²) での法線と C の P 以外の交点，R は Q での法線と C の Q 以外の交点。 -/
@@ -29,9 +32,15 @@ theorem deriv_C (p : ℝ) : deriv C p = 2 * p := by
   rw [this]
   simp
 
+/-- 内積を成分で書くと，法線上にある条件は (x - p)·1 + (x² - p²)·C'(p) = 0。 -/
+theorem onNormal_iff_coord (p x : ℝ) :
+    OnNormal p x ↔ (x - p) * 1 + (C x - C p) * deriv C p = 0 := by
+  rw [OnNormal, EuclideanSpace.inner_eq_star_dotProduct]
+  simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
 /-- 法線上にある条件を因数分解すると (x - p)(1 + 2p(x + p)) = 0。 -/
 theorem onNormal_iff (p x : ℝ) : OnNormal p x ↔ (x - p) * (1 + 2 * p * (x + p)) = 0 := by
-  rw [OnNormal, deriv_C, C, C]
+  rw [onNormal_iff_coord, deriv_C, C, C]
   constructor <;> intro h <;> linear_combination h
 
 /-- p ≠ 0 のとき，点 (p, p²) での法線と C の (p, p²) 以外の交点の x 座標は -p - 1/(2p)。 -/

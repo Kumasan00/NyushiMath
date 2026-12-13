@@ -109,11 +109,17 @@ theorem exists_slope_angle (k φ : ℝ)
     ring
   rw [hs, ht]
 
-/-- O, P, Q における接線で囲まれる三角形の面積 S。3本が1点で交わるときは 0。 -/
-noncomputable def area (k p q : ℝ) : ℝ :=
-  (MeasureTheory.volume (convexHull ℝ
-    ((tangent k 0 ∩ tangent k p) ∪ (tangent k 0 ∩ tangent k q) ∪
-      (tangent k p ∩ tangent k q)))).toReal
+/-- O, P, Q における3本の接線の和集合。 -/
+def tangents (k p q : ℝ) : Set (ℝ × ℝ) := tangent k 0 ∪ tangent k p ∪ tangent k q
+
+/-- O, P, Q における3本の接線によって囲まれる部分：3本の接線上にない点のうち，
+3本の接線の和集合の補集合で属する連結成分が有界なもの全体。 -/
+def enclosed (k p q : ℝ) : Set (ℝ × ℝ) :=
+  {X | X ∉ tangents k p q ∧ Bornology.IsBounded (connectedComponentIn (tangents k p q)ᶜ X)}
+
+/-- O, P, Q における接線によって囲まれる三角形の面積 S。3本が1点で交わるときは，囲まれる部分が
+空なので S = 0。 -/
+noncomputable def area (k p q : ℝ) : ℝ := (MeasureTheory.volume (enclosed k p q)).toReal
 
 /-- 条件 (∗) を満たす点 P, Q が与える面積の集合。 -/
 def areaValues (k : ℝ) : Set ℝ := {S | ∃ p q, Cond k p q ∧ area k p q = S}
@@ -331,15 +337,19 @@ theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
     · field_simp
       ring
 
+/-- 傾きの異なる3本の接線で囲まれる部分の面積は，3交点の凸包の面積（3本が1点で交わるときは
+どちらも 0）。 -/
+theorem volume_enclosed {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
+    MeasureTheory.volume (enclosed k p q) =
+      MeasureTheory.volume (convexHull ℝ {interPt k p q, interPt k 0 p, interPt k 0 q}) := by
+  sorry
+
 /-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = (2/3) p² q² |(q - p)/(q + p)|（三角形の面積公式）。 -/
 theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
     area k p q = 2 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)| := by
-  have h0p : (0 : ℝ) ^ 2 ≠ p ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hp
-  have h0q : (0 : ℝ) ^ 2 ≠ q ^ 2 := by simpa [eq_comm] using pow_ne_zero 2 hq
   have hs : q + p ≠ 0 := fun h' ↦ hpq (by rw [show p = -q by linarith]; ring)
   have hs' : p + q ≠ 0 := by rwa [add_comm]
-  rw [area, tangent_inter h0p, tangent_inter h0q, tangent_inter hpq, Set.union_singleton,
-    Set.singleton_union, NyushiMath.area_triangle,
+  rw [area, volume_enclosed hp hq hpq, NyushiMath.area_triangle,
     show 2 / 3 * p ^ 2 * q ^ 2 * |(q - p) / (q + p)| =
       |4 / 3 * p ^ 2 * q ^ 2 * ((q - p) / (q + p))| / 2 by
         rw [abs_mul, abs_of_pos (show (0 : ℝ) < 4 / 3 * p ^ 2 * q ^ 2 by positivity)]; ring]

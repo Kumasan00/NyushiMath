@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -337,12 +338,46 @@ theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
     · field_simp
       ring
 
+/-- 接線 y = m(x - t) + f(t) を ax + by = c の形に書くと，-mx + y = f(t) - mt。 -/
+theorem tangent_eq_setOf (k t : ℝ) :
+    tangent k t = {X | -slope k t * X.1 + 1 * X.2 = curve k t - slope k t * t} := by
+  ext X
+  simp only [tangent, Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
+
+/-- s² ≠ t² のとき，交点 interPt k s t は x = t における接線上にある。 -/
+theorem interPt_mem_right {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
+    -slope k t * (interPt k s t).1 + 1 * (interPt k s t).2 = curve k t - slope k t * t := by
+  have hmem : interPt k s t ∈ tangent k s ∩ tangent k t := by rw [tangent_inter h]; rfl
+  have := hmem.2
+  rwa [tangent_eq_setOf] at this
+
+/-- s² ≠ t² のとき，交点 interPt k s t は x = s における接線上にある。 -/
+theorem interPt_mem_left {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
+    -slope k s * (interPt k s t).1 + 1 * (interPt k s t).2 = curve k s - slope k s * s := by
+  have hmem : interPt k s t ∈ tangent k s ∩ tangent k t := by rw [tangent_inter h]; rfl
+  have := hmem.1
+  rwa [tangent_eq_setOf] at this
+
 /-- 傾きの異なる3本の接線で囲まれる部分の面積は，3交点の凸包の面積（3本が1点で交わるときは
 どちらも 0）。 -/
 theorem volume_enclosed {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
     MeasureTheory.volume (enclosed k p q) =
       MeasureTheory.volume (convexHull ℝ {interPt k p q, interPt k 0 p, interPt k 0 q}) := by
-  sorry
+  -- 3本の接線（O, Q, P の順）は，傾き 3t² - k がどの2本も異なるので，どの2本も交わる
+  have h0p : (0 : ℝ) ^ 2 ≠ p ^ 2 := by rw [zero_pow two_ne_zero]; exact (pow_ne_zero 2 hp).symm
+  have h0q : (0 : ℝ) ^ 2 ≠ q ^ 2 := by rw [zero_pow two_ne_zero]; exact (pow_ne_zero 2 hq).symm
+  have hne {s t : ℝ} (h : s ^ 2 ≠ t ^ 2) : -slope k s * 1 ≠ -slope k t * 1 := by
+    rw [slope_eq, slope_eq]
+    intro h'
+    exact h (by linarith)
+  have hS : tangents k p q = {X | -slope k 0 * X.1 + 1 * X.2 = curve k 0 - slope k 0 * 0} ∪
+      {X | -slope k q * X.1 + 1 * X.2 = curve k q - slope k q * q} ∪
+      {X | -slope k p * X.1 + 1 * X.2 = curve k p - slope k p * p} := by
+    rw [tangents, tangent_eq_setOf, tangent_eq_setOf, tangent_eq_setOf, Set.union_right_comm]
+  exact NyushiMath.volume_enclosed_three_lines (hne h0q) (hne h0p) (hne hpq.symm) hS
+    (interPt_mem_right hpq) (interPt_mem_left hpq) (interPt_mem_left h0p)
+    (interPt_mem_right h0p) (interPt_mem_left h0q) (interPt_mem_right h0q)
 
 /-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = (2/3) p² q² |(q - p)/(q + p)|（三角形の面積公式）。 -/
 theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :

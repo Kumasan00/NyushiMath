@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Triangle
 
 /-!
 # 東京大学 2025年度入試 理科 第3問
@@ -35,8 +36,8 @@ noncomputable def S (a b θ : ℝ) : ℝ :=
 
 /-- 長方形 EFGH（F - E = G - H，EF ⊥ FG）の面積は EF · FG。 -/
 theorem area_rect {E F G H : Plane} (hpar : F - E = G - H)
-    (horth : inner ℝ (F - E) (G - F) = 0) : area E F G H = dist E F * dist F G := by
-  sorry
+    (horth : inner ℝ (F - E) (G - F) = 0) : area E F G H = dist E F * dist F G :=
+  NyushiMath.area_rectangle E F G H hpar horth
 
 /-- (√3)² = 3。 -/
 theorem sqrt_three_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)

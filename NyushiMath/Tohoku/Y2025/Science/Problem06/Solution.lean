@@ -838,10 +838,233 @@ theorem perimeter_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * π / 5)) :
   field_simp
   ring
 
+/-! ### 周で囲まれた部分 -/
+
+/-- 正五角形には外接円の中心がある：辺 A_kA_{k+1} の中点から内側へ垂直に
+(1 + cos(2π/5))/(2s) だけ進んだ点は k によらず，5頂点から等距離にある。 -/
+theorem exists_circumcenter {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
+    ∃ O, IsCircumcenter A O := by
+  obtain ⟨s, hs2, hs⟩ := edge_rotate_all hA
+  have hsin : 0 < sin (2 * π / 5) :=
+    sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
+  have hs0 : s ≠ 0 := by rintro rfl; nlinarith
+  have hsc : s ^ 2 = 1 - cos (2 * π / 5) ^ 2 := by rw [hs2, sin_sq]
+  obtain ⟨t, htdef⟩ : ∃ t, t = (1 + cos (2 * π / 5)) / (2 * s) := ⟨_, rfl⟩
+  have ht1 : t * s = (1 + cos (2 * π / 5)) / 2 := by rw [htdef]; field_simp
+  have ht2 : t * (1 - cos (2 * π / 5)) = s / 2 := by
+    rw [htdef]; field_simp; linear_combination -hsc
+  set F0 : Fin 5 → ℝ := fun k ↦ A k 0 + (A (k + 1) 0 - A k 0) / 2 - t * (A (k + 1) 1 - A k 1)
+    with hF0
+  set F1 : Fin 5 → ℝ := fun k ↦ A k 1 + (A (k + 1) 1 - A k 1) / 2 + t * (A (k + 1) 0 - A k 0)
+    with hF1
+  have hstep (k : Fin 5) : F0 (k + 1) = F0 k ∧ F1 (k + 1) = F1 k := by
+    obtain ⟨h0, h1⟩ := hs k
+    simp only [hF0, hF1]
+    constructor
+    · linear_combination (1 / 2) * h0 - t * h1 - (A (k + 1) 0 - A k 0) * ht1 +
+        (A (k + 1) 1 - A k 1) * ht2
+    · linear_combination (1 / 2) * h1 + t * h0 - (A (k + 1) 0 - A k 0) * ht2 -
+        (A (k + 1) 1 - A k 1) * ht1
+  have hall (k : Fin 5) : F0 k = F0 0 ∧ F1 k = F1 0 := by
+    fin_cases k
+    · exact ⟨rfl, rfl⟩
+    · exact hstep 0
+    · exact ⟨(hstep 1).1.trans (hstep 0).1, (hstep 1).2.trans (hstep 0).2⟩
+    · exact ⟨(hstep 2).1.trans ((hstep 1).1.trans (hstep 0).1),
+        (hstep 2).2.trans ((hstep 1).2.trans (hstep 0).2)⟩
+    · exact ⟨(hstep 3).1.trans ((hstep 2).1.trans ((hstep 1).1.trans (hstep 0).1)),
+        (hstep 3).2.trans ((hstep 2).2.trans ((hstep 1).2.trans (hstep 0).2))⟩
+  have hd (k : Fin 5) : dist (A k) !₂[F0 0, F1 0] ^ 2 = 1 / 4 + t ^ 2 := by
+    have c0 : (!₂[F0 0, F1 0] : Plane) 0 = F0 k := by rw [(hall k).1]; simp
+    have c1 : (!₂[F0 0, F1 0] : Plane) 1 = F1 k := by rw [(hall k).2]; simp
+    rw [dist_sq_coord, c0, c1]
+    simp only [hF0, hF1]
+    linear_combination (1 / 4 + t ^ 2) * edge_unit hA k
+  exact ⟨_, fun i ↦
+    (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 ((hd i).trans (hd 0).symm)⟩
+
+/-- 辺 A_kA_{k+1} 上の点 x は，辺 k の直線上にある：s × (辺ベクトルと A_k x の外積) = 0。 -/
+theorem inside_eq_zero_of_mem_segment (A : Fin 5 → Plane) (s : ℝ) (k : Fin 5) {x : Plane}
+    (hx : x ∈ segment ℝ (A k) (A (k + 1))) :
+    s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0)) = 0 := by
+  obtain ⟨a, b, -, -, hab, rfl⟩ := hx
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  linear_combination s * ((A (k + 1) 0 - A k 0) * A k 1 - (A (k + 1) 1 - A k 1) * A k 0) * hab
+
+/-- 辺 k の直線上の点 x（s × 外積 = 0）は，各辺の直線に関して頂点と同じ側にある点全体の内部にない：
+x から外向きの法線方向にわずかに進んだ点は，辺 k の直線の外側にある。 -/
+theorem notMem_interior_of_inside_eq_zero {A : Fin 5 → Plane} (hA : IsRegularPentagon A)
+    {s : ℝ} (hs0 : s ≠ 0) (k : Fin 5) {x : Plane}
+    (hxk : s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0)) =
+      0) :
+    x ∉ interior {x : Plane | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+      (A (k + 1) 1 - A k 1) * (x 0 - A k 0))} := by
+  intro hint
+  set v : Plane := !₂[s * (A (k + 1) 1 - A k 1), -(s * (A (k + 1) 0 - A k 0))] with hv
+  have hev : ∀ᶠ u in nhdsWithin (0 : ℝ) (Set.Ioi 0), x + u • v ∈
+      {x : Plane | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+        (A (k + 1) 1 - A k 1) * (x 0 - A k 0))} :=
+    (((continuous_const.add (continuous_id.smul continuous_const)).tendsto' (0 : ℝ) x
+      (by simp)).mono_left nhdsWithin_le_nhds).eventually (mem_interior_iff_mem_nhds.1 hint)
+  obtain ⟨u, hu, hu0⟩ := (hev.and self_mem_nhdsWithin).exists
+  have h := hu k
+  simp only [hv, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+  have hpos : 0 < u * s ^ 2 := mul_pos hu0 (by positivity)
+  have e : s * ((A (k + 1) 0 - A k 0) * (x 1 + u * -(s * (A (k + 1) 0 - A k 0)) - A k 1) -
+      (A (k + 1) 1 - A k 1) * (x 0 + u * (s * (A (k + 1) 1 - A k 1)) - A k 0)) =
+      -(u * s ^ 2) := by
+    linear_combination hxk - u * s ^ 2 * edge_unit hA k
+  linarith
+
+/-- 各辺の直線に関して頂点と同じ側にある点 x が，その全体の内部にないならば，x はいずれかの辺の
+直線上にある（どの直線上にもなければ，x は開集合 {∀ k, s × 外積 > 0} に含まれる）。 -/
+theorem exists_inside_eq_zero (A : Fin 5 → Plane) (s : ℝ) {x : Plane}
+    (hx : ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+      (A (k + 1) 1 - A k 1) * (x 0 - A k 0)))
+    (hint : x ∉ interior {x : Plane | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) *
+      (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0))}) :
+    ∃ k : Fin 5, s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+      (A (k + 1) 1 - A k 1) * (x 0 - A k 0)) = 0 := by
+  by_contra hne
+  push Not at hne
+  have hopen : IsOpen {x : Plane | ∀ k : Fin 5, 0 < s * ((A (k + 1) 0 - A k 0) *
+      (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0))} := by
+    simp only [Set.ofPred_forall]
+    exact isOpen_iInter_of_finite fun k ↦ isOpen_lt continuous_const (by fun_prop)
+  refine hint (interior_maximal ?_ hopen fun k ↦ lt_of_le_of_ne (hx k) (hne k).symm)
+  intro y hy k
+  exact (hy k).le
+
+/-- 各辺の直線に関して頂点と同じ側にあり，辺 k の直線上にある点 x は辺 A_kA_{k+1} 上にある：
+x = A_k + λ(A_{k+1} - A_k) と表すと，隣の辺 k + 1，k - 1 の直線の内側にあることから
+λ ≤ 1，λ ≥ 0。 -/
+theorem mem_segment_of_inside_eq_zero {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {s : ℝ}
+    (hs0 : s ≠ 0) (hs : ∀ k : Fin 5,
+      A (k + 1 + 1) 0 - A (k + 1) 0 =
+          cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1) ∧
+        A (k + 1 + 1) 1 - A (k + 1) 1 =
+          s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) (k : Fin 5)
+    {x : Plane} (hx : ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) -
+      (A (k + 1) 1 - A k 1) * (x 0 - A k 0)))
+    (hxk : s * ((A (k + 1) 0 - A k 0) * (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0)) =
+      0) :
+    x ∈ segment ℝ (A k) (A (k + 1)) := by
+  have hcr : (A (k + 1) 0 - A k 0) * (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0) = 0 :=
+    (mul_eq_zero.1 hxk).resolve_left hs0
+  have hu := edge_unit hA k
+  obtain ⟨l, hl⟩ : ∃ l, l = (A (k + 1) 0 - A k 0) * (x 0 - A k 0) +
+      (A (k + 1) 1 - A k 1) * (x 1 - A k 1) := ⟨_, rfl⟩
+  have hx0 : x 0 - A k 0 = l * (A (k + 1) 0 - A k 0) := by
+    rw [hl]; linear_combination -(x 0 - A k 0) * hu - (A (k + 1) 1 - A k 1) * hcr
+  have hx1 : x 1 - A k 1 = l * (A (k + 1) 1 - A k 1) := by
+    rw [hl]; linear_combination (A (k + 1) 0 - A k 0) * hcr - (x 1 - A k 1) * hu
+  have hs2 : 0 < s ^ 2 := by positivity
+  -- 辺 k + 1 の直線の内側にあるので l ≤ 1
+  have hl1 : l ≤ 1 := by
+    obtain ⟨h0, h1⟩ := hs k
+    have e : s * ((A (k + 1 + 1) 0 - A (k + 1) 0) * (x 1 - A (k + 1) 1) -
+        (A (k + 1 + 1) 1 - A (k + 1) 1) * (x 0 - A (k + 1) 0)) = s ^ 2 * (1 - l) := by
+      linear_combination s * (x 1 - A (k + 1) 1) * h0 - s * (x 0 - A (k + 1) 0) * h1 +
+        s * (cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1)) * hx1 -
+        s * (s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1)) * hx0 -
+        s ^ 2 * (l - 1) * hu
+    have h := hx (k + 1)
+    rw [e] at h
+    nlinarith
+  -- 辺 k - 1 の直線の内側にあるので l ≥ 0
+  have hl0 : 0 ≤ l := by
+    have h41 : k + 4 + 1 = k := by
+      have : ∀ j : Fin 5, j + 4 + 1 = j := by decide
+      exact this k
+    obtain ⟨h0, h1⟩ := hs (k + 4)
+    have hu4 := edge_unit hA (k + 4)
+    rw [h41] at h0 h1 hu4
+    have e : s * ((A k 0 - A (k + 4) 0) * (x 1 - A (k + 4) 1) -
+        (A k 1 - A (k + 4) 1) * (x 0 - A (k + 4) 0)) = s ^ 2 * l := by
+      linear_combination s * (A k 0 - A (k + 4) 0) * hx1 - s * (A k 1 - A (k + 4) 1) * hx0 +
+        s * l * (A k 0 - A (k + 4) 0) * h1 - s * l * (A k 1 - A (k + 4) 1) * h0 +
+        s ^ 2 * l * hu4
+    have h := hx (k + 4)
+    rw [h41, e] at h
+    nlinarith
+  refine ⟨1 - l, l, by linarith, hl0, by ring, ?_⟩
+  ext i
+  fin_cases i
+  · simp only [Fin.zero_eta, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    linear_combination -hx0
+  · simp only [Fin.mk_one, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    linear_combination -hx1
+
+/-- K の周は5頂点の凸包の境界：凸包は各辺の直線に関して頂点と同じ側にある点全体で，その境界は
+いずれかの辺の直線上にある点全体，すなわち5辺の和集合。 -/
+theorem perimeter_eq_frontier {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
+    perimeter A = frontier (convexHull ℝ (Set.range A)) := by
+  obtain ⟨O, hO⟩ := exists_circumcenter hA
+  obtain ⟨s, hs2, hs⟩ := edge_rotate_all hA
+  have hsin : 0 < sin (2 * π / 5) :=
+    sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
+  have hs0 : s ≠ 0 := by rintro rfl; nlinarith
+  have hseg (k : Fin 5) : segment ℝ (A k) (A (k + 1)) ⊆ convexHull ℝ (Set.range A) :=
+    segment_subset_convexHull (Set.mem_range_self k) (Set.mem_range_self (k + 1))
+  rw [hull_eq_inside hA hO hs2 hs] at hseg ⊢
+  have hclosed : IsClosed {x : Plane | ∀ k : Fin 5, 0 ≤ s * ((A (k + 1) 0 - A k 0) *
+      (x 1 - A k 1) - (A (k + 1) 1 - A k 1) * (x 0 - A k 0))} := by
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun k ↦ isClosed_le continuous_const (by fun_prop)
+  rw [hclosed.frontier_eq]
+  ext x
+  simp only [perimeter, Set.mem_iUnion, Set.mem_sdiff]
+  constructor
+  · rintro ⟨k, hk⟩
+    exact ⟨hseg k hk,
+      notMem_interior_of_inside_eq_zero hA hs0 k (inside_eq_zero_of_mem_segment A s k hk)⟩
+  · rintro ⟨hx, hint⟩
+    obtain ⟨k, hk⟩ := exists_inside_eq_zero A s hx hint
+    exact ⟨k, mem_segment_of_inside_eq_zero hA hs0 hs k hx hk⟩
+
+/-- 点 O の周りの回転は同相写像（逆写像は -θ の回転）。 -/
+theorem isHomeomorph_rotate (O : Plane) (θ : ℝ) : IsHomeomorph (rotate O θ) := by
+  have hc (θ : ℝ) : Continuous (rotate O θ) := by unfold rotate; fun_prop
+  exact (Homeomorph.mk ⟨rotate O θ, rotate O (-θ), rotate_neg_rotate O θ, rotate_rotate_neg O θ⟩
+    (hc θ) (hc (-θ))).isHomeomorph
+
+/-- O からの (cos α_k, sin α_k) 方向の成分が r 以下の点全体（半平面の共通部分）は凸。 -/
+theorem convex_halfPlanes {ι : Type*} (O : Plane) (α : ι → ℝ) (r : ℝ) :
+    Convex ℝ {x : Plane | ∀ k, proj O (α k) x ≤ r} := by
+  intro x hx y hy a b ha hb hab k
+  have e : proj O (α k) (a • x + b • y) = a * proj O (α k) x + b * proj O (α k) y := by
+    simp only [proj, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    linear_combination (O 0 * cos (α k) + O 1 * sin (α k)) * hab
+  rw [e]
+  calc a * proj O (α k) x + b * proj O (α k) y ≤ a * r + b * r :=
+        add_le_add (mul_le_mul_of_nonneg_left (hx k) ha) (mul_le_mul_of_nonneg_left (hy k) hb)
+    _ = r := by rw [← add_mul, hab, one_mul]
+
+/-- r > 0 のとき，O は有限個の半平面 proj O α_k x ≤ r の共通部分の内部にある。 -/
+theorem center_mem_interior_halfPlanes {ι : Type*} [Finite ι] (O : Plane) (α : ι → ℝ) {r : ℝ}
+    (hr : 0 < r) : O ∈ interior {x : Plane | ∀ k, proj O (α k) x ≤ r} := by
+  have hopen : IsOpen {x : Plane | ∀ k, proj O (α k) x < r} := by
+    simp only [Set.ofPred_forall]
+    exact isOpen_iInter_of_finite fun k ↦ isOpen_lt (by unfold proj; fun_prop) continuous_const
+  refine interior_maximal ?_ hopen fun k ↦ by simpa [proj] using hr
+  intro x hx k
+  exact (hx k).le
+
+/-- 内部が空でない凸集合 C について，C の内部の境界は C の境界（内部の閉包は C の閉包）。 -/
+theorem frontier_interior_of_convex {C : Set Plane} (hC : Convex ℝ C)
+    (hne : (interior C).Nonempty) : frontier (interior C) = frontier C := by
+  have h := hC.closure_interior_eq_closure_of_nonempty_interior hne
+  rw [frontier, frontier, interior_interior, h]
+
 /-- P は5頂点の凸包の内部（へこみのない多角形の周で囲まれた部分は，頂点の凸包の内部）。 -/
 theorem P_eq_interior {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
     P A = interior (convexHull ℝ (Set.range A)) := by
-  sorry
+  have hb : IsCompact (convexHull ℝ (Set.range A)) :=
+    (Set.finite_range A).isCompact_convexHull (𝕜 := ℝ)
+  rw [P, perimeter_eq_frontier hA]
+  exact NyushiMath.enclosed_frontier_eq_interior (convex_convexHull ℝ _) hb.isBounded
+    ⟨A 0, subset_convexHull ℝ _ (Set.mem_range_self 0)⟩
 
 /-- ℓ_θ は，5頂点の凸包とその回転の共通部分の境界の長さ：P と P_θ は凸包とその回転の内部で，
 どちらも O を含むので，内部をとっても共通部分の境界は変わらない。 -/
@@ -850,7 +1073,18 @@ theorem ℓ_eq_hull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
     ℓ A O θ = (μH[1] (frontier (convexHull ℝ (Set.range A) ∩
       rotate O θ '' convexHull ℝ (Set.range A)))).toReal := by
   rw [ℓ, Pθ, P_eq_interior hA]
-  sorry
+  obtain ⟨φ, hP⟩ := hull_eq_proj hA hO
+  have hsin : 0 < sin (2 * π / 5) :=
+    sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
+  have hcos : 0 < cos (2 * π / 5) :=
+    cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith [pi_pos]⟩
+  have hr : 0 < (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5)) := by positivity
+  rw [(isHomeomorph_rotate O θ).image_interior, ← interior_inter, frontier_interior_of_convex]
+  · rw [hP, rotate_image]
+    exact (convex_halfPlanes O _ _).inter (convex_halfPlanes O _ _)
+  · refine ⟨O, ?_⟩
+    rw [interior_inter, hP, rotate_image]
+    exact ⟨center_mem_interior_halfPlanes O _ hr, center_mem_interior_halfPlanes O _ hr⟩
 
 /-- 0 < θ < 2π/5 のとき，P と P_θ の共通部分は，K の内接円（半径 r）に外接する十角形で，各辺は
 接点で長さ r tan(θ/2) と r tan(π/5 - θ/2) に分かれる。よって

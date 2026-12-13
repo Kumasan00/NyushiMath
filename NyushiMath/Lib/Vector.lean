@@ -11,14 +11,19 @@ public import Mathlib
   逆に，4点 A, D, E, P が同一平面上にあり AD, AE が1次独立ならば AP = s AD + u AE と書ける。
 - 4点 O, A, B, C が同一平面上にないとき，OA, OB, OC は1次独立で，
   OX を OA, OB, OC で表す係数はただ一通り（係数比較）。
+
+点は実ベクトル空間 `V` の元とする（座標空間 `EuclideanSpace ℝ (Fin 3)`・`ℝ × ℝ × ℝ` のどちらにも
+使う）。
 -/
 
 @[expose] public section
 
 namespace NyushiMath
 
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
 /-- 共面条件：OX = a OL + b OM + c ON，a + b + c = 1 ならば，点 X は平面 LMN 上にある。 -/
-theorem mem_affineSpan_of_vsub_eq {O L M N X : EuclideanSpace ℝ (Fin 3)} {a b c : ℝ}
+theorem mem_affineSpan_of_vsub_eq {O L M N X : V} {a b c : ℝ}
     (habc : a + b + c = 1) (hX : X -ᵥ O = a • (L -ᵥ O) + b • (M -ᵥ O) + c • (N -ᵥ O)) :
     X ∈ affineSpan ℝ {L, M, N} := by
   have ha : a = 1 - b - c := by linarith
@@ -34,12 +39,12 @@ theorem mem_affineSpan_of_vsub_eq {O L M N X : EuclideanSpace ℝ (Fin 3)} {a b 
 
 /-- 共面条件（逆）：4点 A, D, E, P が同一平面上にあり，AD→, AE→ が1次独立ならば，
 AP→ = s AD→ + u AE→ をみたす実数 s, u がある。 -/
-theorem exists_eq_add_of_coplanar {A D E P : EuclideanSpace ℝ (Fin 3)}
-    (hc : Coplanar ℝ ({A, D, E, P} : Set (EuclideanSpace ℝ (Fin 3))))
+theorem exists_eq_add_of_coplanar {A D E P : V}
+    (hc : Coplanar ℝ ({A, D, E, P} : Set V))
     (hi : LinearIndependent ℝ ![D -ᵥ A, E -ᵥ A]) :
     ∃ s u : ℝ, P -ᵥ A = s • (D -ᵥ A) + u • (E -ᵥ A) := by
   have hle : Submodule.span ℝ {D -ᵥ A, E -ᵥ A} ≤
-      vectorSpan ℝ ({A, D, E, P} : Set (EuclideanSpace ℝ (Fin 3))) := by
+      vectorSpan ℝ ({A, D, E, P} : Set V) := by
     rw [Submodule.span_le]
     rintro _ (rfl | rfl)
     · exact vsub_mem_vectorSpan ℝ (by simp) (by simp)
@@ -59,8 +64,8 @@ theorem exists_eq_add_of_coplanar {A D E P : EuclideanSpace ℝ (Fin 3)}
 
 /-- 4点 O, A, B, C が同一平面上にないとき，OA→, OB→, OC→ は1次独立：
 x OA→ + y OB→ + z OC→ = 0 ならば x = y = z = 0。 -/
-theorem eq_zero_of_not_coplanar {O A B C : EuclideanSpace ℝ (Fin 3)}
-    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set (EuclideanSpace ℝ (Fin 3))))
+theorem eq_zero_of_not_coplanar {O A B C : V}
+    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set V))
     {x y z : ℝ} (hxyz : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) = 0) :
     x = 0 ∧ y = 0 ∧ z = 0 := by
   have hr : Set.range ![O, A, B, C] = {O, A, B, C} := by
@@ -83,8 +88,8 @@ theorem eq_zero_of_not_coplanar {O A B C : EuclideanSpace ℝ (Fin 3)}
 
 /-- 係数比較：4点 O, A, B, C が同一平面上にないとき，OX→ を OA→, OB→, OC→ で表す係数は
 ただ一通り。 -/
-theorem coeff_eq_of_not_coplanar {O A B C : EuclideanSpace ℝ (Fin 3)}
-    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set (EuclideanSpace ℝ (Fin 3))))
+theorem coeff_eq_of_not_coplanar {O A B C : V}
+    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set V))
     {x y z x' y' z' : ℝ}
     (he : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) =
       x' • (A -ᵥ O) + y' • (B -ᵥ O) + z' • (C -ᵥ O)) :

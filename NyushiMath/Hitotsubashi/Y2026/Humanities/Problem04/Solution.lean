@@ -18,28 +18,28 @@ namespace NyushiMath.Hitotsubashi.Y2026.Humanities.Problem04
 open MeasureTheory Set
 
 /-- 座標空間。 -/
-abbrev Space := EuclideanSpace ℝ (Fin 3)
+abbrev Space := ℝ × ℝ × ℝ
 
 /-- 点 O(0, 0, 0)。 -/
-def O : Space := !₂[0, 0, 0]
+def O : Space := (0, 0, 0)
 
 /-- 点 A(6, 0, 0)。 -/
-def A : Space := !₂[6, 0, 0]
+def A : Space := (6, 0, 0)
 
 /-- 点 B(0, 6, 0)。 -/
-def B : Space := !₂[0, 6, 0]
+def B : Space := (0, 6, 0)
 
 /-- 点 C(0, 0, 6)。 -/
-def C : Space := !₂[0, 0, 6]
+def C : Space := (0, 0, 6)
 
 /-- 点 D(0, 2, 6)。 -/
-def D : Space := !₂[0, 2, 6]
+def D : Space := (0, 2, 6)
 
 /-- 点 E(0, 6, 3)。 -/
-def E : Space := !₂[0, 6, 3]
+def E : Space := (0, 6, 3)
 
 /-- 点 F(3, 6, 0)。 -/
-def F : Space := !₂[3, 6, 0]
+def F : Space := (3, 6, 0)
 
 /-- OA, OB, OC を辺にもつ立方体 K（O + s OA→ + t OB→ + u OC→，0 ≤ s, t, u ≤ 1）。 -/
 def K : Set Space :=
@@ -56,15 +56,15 @@ noncomputable def crossSection : Set Space := (α : Set Space) ∩ K
 noncomputable def cone : Set Space := ⋃ P ∈ crossSection, segment ℝ O P
 
 /-- 平面 α の方程式は 4x + 3y + 4z = 30。 -/
-theorem mem_α {P : Space} : P ∈ α ↔ 4 * P 0 + 3 * P 1 + 4 * P 2 = 30 := by
+theorem mem_α {P : Space} : P ∈ α ↔ 4 * P.1 + 3 * P.2.1 + 4 * P.2.2 = 30 := by
   constructor
   · intro hP
     -- α の点を 4x + 3y + 4z に写すと，D, E, F の値 30 の張る点 {30} に入る。
     let φ : Space →ᵃ[ℝ] ℝ :=
-      ((4 : ℝ) • (EuclideanSpace.proj 0 : Space →L[ℝ] ℝ).toLinearMap +
-        (3 : ℝ) • (EuclideanSpace.proj 1 : Space →L[ℝ] ℝ).toLinearMap +
-        (4 : ℝ) • (EuclideanSpace.proj 2 : Space →L[ℝ] ℝ).toLinearMap).toAffineMap
-    have hφ (Q : Space) : φ Q = 4 * Q 0 + 3 * Q 1 + 4 * Q 2 := by simp [φ]
+      ((4 : ℝ) • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
+        (3 : ℝ) • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
+        (4 : ℝ) • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))).toAffineMap
+    have hφ (Q : Space) : φ Q = 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 := by simp [φ]
     have h : φ P ∈ α.map φ := AffineSubspace.mem_map.2 ⟨P, hP, rfl⟩
     have himg : φ '' {D, E, F} = {30} := by
       simp only [image_insert_eq, image_singleton, hφ]
@@ -74,101 +74,105 @@ theorem mem_α {P : Space} : P ∈ α ↔ 4 * P 0 + 3 * P 1 + 4 * P 2 = 30 := by
   · intro h
     -- P = aD + bE + cF（a + b + c = 1）と書ける。
     refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O)
-      (a := 1 - P 0 / 3 - ((P 1 - 2) / 4 - P 0 / 3)) (b := (P 1 - 2) / 4 - P 0 / 3)
-      (c := P 0 / 3) (by ring) ?_
-    ext i
-    fin_cases i <;> simp [O, D, E, F] <;> linarith
+      (a := 1 - P.1 / 3 - ((P.2.1 - 2) / 4 - P.1 / 3)) (b := (P.2.1 - 2) / 4 - P.1 / 3)
+      (c := P.1 / 3) (by ring) ?_
+    simp only [O, D, E, F, vsub_eq_sub, Prod.ext_iff, Prod.fst_sub, Prod.snd_sub, Prod.fst_add,
+      Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, sub_zero]
+    refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 /-- K は 0 ≤ x ≤ 6，0 ≤ y ≤ 6，0 ≤ z ≤ 6 の部分。 -/
 theorem mem_K {P : Space} :
-    P ∈ K ↔ (0 ≤ P 0 ∧ P 0 ≤ 6) ∧ (0 ≤ P 1 ∧ P 1 ≤ 6) ∧ (0 ≤ P 2 ∧ P 2 ≤ 6) := by
+    P ∈ K ↔ (0 ≤ P.1 ∧ P.1 ≤ 6) ∧ (0 ≤ P.2.1 ∧ P.2.1 ≤ 6) ∧ (0 ≤ P.2.2 ∧ P.2.2 ≤ 6) := by
   constructor
   · rintro ⟨s, ⟨hs₀, hs₁⟩, t, ⟨ht₀, ht₁⟩, u, ⟨hu₀, hu₁⟩, rfl⟩
-    simp only [Fin.isValue, O, A, B, C, PiLp.add_apply, Matrix.cons_val_zero, PiLp.smul_apply,
-      PiLp.sub_apply, sub_zero, smul_eq_mul, zero_add, sub_self, mul_zero, add_zero, Nat.ofNat_pos,
-      mul_nonneg_iff_of_pos_right, mul_le_iff_le_one_left, Matrix.cons_val_one, Matrix.cons_val]
+    simp only [O, A, B, C, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, sub_zero,
+      mul_zero, add_zero, zero_add]
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
   · rintro ⟨⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
-    refine ⟨P 0 / 6, ⟨by linarith, by linarith⟩, P 1 / 6, ⟨by linarith, by linarith⟩,
-      P 2 / 6, ⟨by linarith, by linarith⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [O, A, B, C]
+    refine ⟨P.1 / 6, ⟨by linarith, by linarith⟩, P.2.1 / 6, ⟨by linarith, by linarith⟩,
+      P.2.2 / 6, ⟨by linarith, by linarith⟩, ?_⟩
+    simp only [O, A, B, C, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, sub_zero,
+      mul_zero, add_zero, zero_add, Prod.ext_iff]
+    refine ⟨?_, ?_, ?_⟩ <;> ring
 
 /-- 錐体は x, y, z ≥ 0，4x + 3y + 4z ≤ 30 で，5x, 5y, 5z がいずれも 4x + 3y + 4z 以下の部分：
 O から点 Q を通る半直線が α と交わる点 (30/(4x + 3y + 4z))Q が K に入る条件。 -/
 theorem mem_cone {Q : Space} : Q ∈ cone ↔
-    0 ≤ Q 0 ∧ 0 ≤ Q 1 ∧ 0 ≤ Q 2 ∧ 4 * Q 0 + 3 * Q 1 + 4 * Q 2 ≤ 30 ∧
-      5 * Q 0 ≤ 4 * Q 0 + 3 * Q 1 + 4 * Q 2 ∧ 5 * Q 1 ≤ 4 * Q 0 + 3 * Q 1 + 4 * Q 2 ∧
-      5 * Q 2 ≤ 4 * Q 0 + 3 * Q 1 + 4 * Q 2 := by
+    0 ≤ Q.1 ∧ 0 ≤ Q.2.1 ∧ 0 ≤ Q.2.2 ∧ 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 ≤ 30 ∧
+      5 * Q.1 ≤ 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 ∧ 5 * Q.2.1 ≤ 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 ∧
+      5 * Q.2.2 ≤ 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 := by
   simp only [cone, crossSection, mem_iUnion, mem_inter_iff, SetLike.mem_coe, mem_α, mem_K,
     exists_prop]
   constructor
   · rintro ⟨P, ⟨hP, ⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩, a, b, ha, hb, hab, rfl⟩
-    simp only [O, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
-      mul_zero, zero_add, Matrix.cons_val_one, Matrix.cons_val]
+    simp only [O, Prod.smul_mk, Prod.smul_fst, Prod.smul_snd, Prod.fst_add,
+      Prod.snd_add, smul_eq_mul, mul_zero, zero_add]
     refine ⟨mul_nonneg hb h₀, mul_nonneg hb h₁, mul_nonneg hb h₂, ?_, ?_, ?_, ?_⟩ <;>
       nlinarith [mul_le_mul_of_nonneg_left h₀' hb, mul_le_mul_of_nonneg_left h₁' hb,
         mul_le_mul_of_nonneg_left h₂' hb]
   · rintro ⟨h₀, h₁, h₂, hl, hx, hy, hz⟩
-    rcases (show 0 ≤ 4 * Q 0 + 3 * Q 1 + 4 * Q 2 by linarith).eq_or_lt with hl₀ | hl₀
+    rcases (show 0 ≤ 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 by linarith).eq_or_lt with hl₀ | hl₀
     · -- Q = O のときは，切り口の点 D と O を結ぶ線分の端点。
       have hQ : Q = O := by
-        ext i
-        fin_cases i <;> simp [O] <;> linarith
+        simp only [O, Prod.ext_iff]
+        refine ⟨?_, ?_, ?_⟩ <;> linarith
       refine ⟨D, ⟨by norm_num [D], ?_⟩, hQ ▸ left_mem_segment ℝ O D⟩
       norm_num [D]
     · -- Q = (l/30) P，P = (30/l) Q（l = 4x + 3y + 4z）。
-      set l := 4 * Q 0 + 3 * Q 1 + 4 * Q 2 with hl_def
+      set l := 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 with hl_def
       refine ⟨(30 / l) • Q, ⟨?_, ?_⟩, 1 - l / 30, l / 30, by linarith,
         by positivity, by ring, ?_⟩
-      · simp only [PiLp.smul_apply, smul_eq_mul]
+      · simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
         field_simp
         linarith
-      · simp only [PiLp.smul_apply, smul_eq_mul]
+      · simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
         refine ⟨⟨by positivity, ?_⟩, ⟨by positivity, ?_⟩, by positivity, ?_⟩ <;>
           rw [div_mul_eq_mul_div, div_le_iff₀ hl₀] <;> linarith
-      · have hO : O = 0 := by
-          ext i
-          fin_cases i <;> simp [O]
+      · have hO : O = 0 := rfl
         rw [hO, smul_zero, zero_add, smul_smul, div_mul_div_comm, mul_comm l 30,
           div_self (by positivity), one_smul]
 
-/-- 変数変換：w = 4x + 3y + 4z，a = x，b = z とおくと，錐体は
-0 ≤ w ≤ 30，a, b ≥ 0，5a ≤ w，5b ≤ w，4(a + b) ≤ w ≤ 10(a + b) の部分に移り，
-逆変換 (w, a, b) ↦ (a, (w - 4a - 4b)/3, b) の行列式は -1/3 なので体積は 1/3 倍。 -/
+/-- 変換後の立体：0 ≤ w ≤ 30，a, b ≥ 0，5a ≤ w，5b ≤ w，4(a + b) ≤ w ≤ 10(a + b) の部分
+（座標を (w, a, b) とする）。 -/
 theorem volume_cone_eq : (volume cone).toReal =
-    (volume {u : Space | 0 ≤ u 0 ∧ u 0 ≤ 30 ∧ 0 ≤ u 1 ∧ 0 ≤ u 2 ∧ 5 * u 1 ≤ u 0 ∧
-      5 * u 2 ≤ u 0 ∧ 4 * (u 1 + u 2) ≤ u 0 ∧ u 0 ≤ 10 * (u 1 + u 2)}).toReal / 3 := by
-  set L : Space →ₗ[ℝ] Space :=
-    (EuclideanSpace.proj 0 : Space →L[ℝ] ℝ).toLinearMap.smulRight !₂[0, 1 / 3, 0] +
-      (EuclideanSpace.proj 1 : Space →L[ℝ] ℝ).toLinearMap.smulRight !₂[1, -4 / 3, 0] +
-      (EuclideanSpace.proj 2 : Space →L[ℝ] ℝ).toLinearMap.smulRight !₂[0, -4 / 3, 1] with hL
+    (volume {u : Space | 0 ≤ u.1 ∧ u.1 ≤ 30 ∧ 0 ≤ u.2.1 ∧ 0 ≤ u.2.2 ∧ 5 * u.2.1 ≤ u.1 ∧
+      5 * u.2.2 ≤ u.1 ∧ 4 * (u.2.1 + u.2.2) ≤ u.1 ∧ u.1 ≤ 10 * (u.2.1 + u.2.2)}).toReal / 3 := by
+  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
+  have : (volume : Measure Space).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  -- 逆変換 (w, a, b) ↦ (a, (w - 4a - 4b)/3, b) を，ℝ³ の行列 Mat で表す。
+  let e : (Fin 3 → ℝ) ≃ₗ[ℝ] Space :=
+    { toFun := fun v ↦ (v 0, v 1, v 2)
+      invFun := fun q ↦ ![q.1, q.2.1, q.2.2]
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      left_inv := fun v ↦ by ext i; fin_cases i <;> rfl
+      right_inv := fun _ ↦ rfl }
+  let Mat : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1 / 3, -4 / 3, -4 / 3; 0, 0, 1]
+  let L : Space →ₗ[ℝ] Space :=
+    (e : (Fin 3 → ℝ) →ₗ[ℝ] Space) ∘ₗ Matrix.toLin' Mat ∘ₗ (e.symm : Space →ₗ[ℝ] _)
   have hdet : LinearMap.det L = -1 / 3 := by
-    rw [← LinearMap.det_toMatrix (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis,
-      Matrix.det_fin_three]
-    simp [LinearMap.toMatrix_apply, hL]
-    norm_num
-  have hLu (u : Space) : L u = !₂[u 1, (u 0 - 4 * u 1 - 4 * u 2) / 3, u 2] := by
-    ext i
-    fin_cases i <;> simp [hL]
+    rw [LinearMap.det_conj, LinearMap.det_toLin', Matrix.det_fin_three]
+    norm_num [Mat]
+  have hLu (u : Space) : L u = (u.2.1, (u.1 - 4 * u.2.1 - 4 * u.2.2) / 3, u.2.2) := by
+    change (Mat.mulVec ![u.1, u.2.1, u.2.2] 0, Mat.mulVec ![u.1, u.2.1, u.2.2] 1,
+      Mat.mulVec ![u.1, u.2.1, u.2.2] 2) = _
+    simp only [Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Prod.ext_iff]
+    simp
     ring
-  have h : cone = L '' {u : Space | 0 ≤ u 0 ∧ u 0 ≤ 30 ∧ 0 ≤ u 1 ∧ 0 ≤ u 2 ∧ 5 * u 1 ≤ u 0 ∧
-      5 * u 2 ≤ u 0 ∧ 4 * (u 1 + u 2) ≤ u 0 ∧ u 0 ≤ 10 * (u 1 + u 2)} := by
+  have h : cone = L '' {u : Space | 0 ≤ u.1 ∧ u.1 ≤ 30 ∧ 0 ≤ u.2.1 ∧ 0 ≤ u.2.2 ∧
+      5 * u.2.1 ≤ u.1 ∧ 5 * u.2.2 ≤ u.1 ∧ 4 * (u.2.1 + u.2.2) ≤ u.1 ∧
+      u.1 ≤ 10 * (u.2.1 + u.2.2)} := by
     ext Q
     rw [mem_cone]
     constructor
     · rintro ⟨h₀, h₁, h₂, hl, hx, hy, hz⟩
-      refine ⟨!₂[4 * Q 0 + 3 * Q 1 + 4 * Q 2, Q 0, Q 2], ?_, ?_⟩
+      refine ⟨(4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2, Q.1, Q.2.2), ?_, ?_⟩
       · simp only [mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
       · rw [hLu]
-        ext i
-        fin_cases i <;> simp
-        ring
+        exact Prod.ext rfl (Prod.ext (by ring) rfl)
     · rintro ⟨u, ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩, rfl⟩
       simp only [hLu]
-      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
   rw [h, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, hdet,
     ENNReal.toReal_ofReal (abs_nonneg _)]
@@ -227,16 +231,14 @@ theorem area_slice {t : ℝ} (ht : 0 ≤ t) :
   simp only [intervalIntegral.integral_const, integral_id, smul_eq_mul]
   ring
 
+
 /-- 変換後の立体の体積は，断面積 19t²/800 を 0 から 30 まで積分して 855/4。 -/
 theorem volume_image :
-    (volume {u : Space | 0 ≤ u 0 ∧ u 0 ≤ 30 ∧ 0 ≤ u 1 ∧ 0 ≤ u 2 ∧ 5 * u 1 ≤ u 0 ∧
-      5 * u 2 ≤ u 0 ∧ 4 * (u 1 + u 2) ≤ u 0 ∧ u 0 ≤ 10 * (u 1 + u 2)}).toReal = 855 / 4 := by
-  set S : Set (ℝ × ℝ × ℝ) := {q | 0 ≤ q.1 ∧ q.1 ≤ 30 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-      5 * q.2.1 ≤ q.1 ∧ 5 * q.2.2 ≤ q.1 ∧ 4 * (q.2.1 + q.2.2) ≤ q.1 ∧
-      q.1 ≤ 10 * (q.2.1 + q.2.2)} with hSdef
-  have hpre : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : Space)) ⁻¹'
-      {u : Space | 0 ≤ u 0 ∧ u 0 ≤ 30 ∧ 0 ≤ u 1 ∧ 0 ≤ u 2 ∧ 5 * u 1 ≤ u 0 ∧
-        5 * u 2 ≤ u 0 ∧ 4 * (u 1 + u 2) ≤ u 0 ∧ u 0 ≤ 10 * (u 1 + u 2)} = S := rfl
+    (volume {u : Space | 0 ≤ u.1 ∧ u.1 ≤ 30 ∧ 0 ≤ u.2.1 ∧ 0 ≤ u.2.2 ∧ 5 * u.2.1 ≤ u.1 ∧
+      5 * u.2.2 ≤ u.1 ∧ 4 * (u.2.1 + u.2.2) ≤ u.1 ∧ u.1 ≤ 10 * (u.2.1 + u.2.2)}).toReal =
+      855 / 4 := by
+  set S : Set Space := {u | 0 ≤ u.1 ∧ u.1 ≤ 30 ∧ 0 ≤ u.2.1 ∧ 0 ≤ u.2.2 ∧ 5 * u.2.1 ≤ u.1 ∧
+      5 * u.2.2 ≤ u.1 ∧ 4 * (u.2.1 + u.2.2) ≤ u.1 ∧ u.1 ≤ 10 * (u.2.1 + u.2.2)} with hSdef
   have hS : MeasurableSet S := by
     simp only [hSdef, ofPred_and]
     apply_rules [MeasurableSet.inter, measurableSet_le] <;> fun_prop
@@ -259,8 +261,7 @@ theorem volume_image :
       exact h
     · intro h
       exact ⟨ht.1, ht.2, h⟩
-  rw [← NyushiMath.volume_preimage_toLp_fin_three, hpre,
-    NyushiMath.volume_eq_integral_slice hS hSb (by norm_num : (0 : ℝ) ≤ 30)
+  rw [NyushiMath.volume_eq_integral_slice hS hSb (by norm_num : (0 : ℝ) ≤ 30)
       fun q hq ↦ ⟨hq.1, hq.2.1⟩,
     intervalIntegral.integral_congr hslice, intervalIntegral.integral_div,
     intervalIntegral.integral_const_mul, integral_pow]

@@ -11,6 +11,9 @@ public import Mathlib
   直線で区切られる半平面の共通部分）で，隣り合う辺の単位法線のなす角が a，b の辺の長さは
   r(tan(a/2) + tan(b/2))，周の長さはその和。
 
+- 凸多角形の周で囲まれた部分は多角形の内部：有界な凸集合 K の境界の補集合の連結成分のうち，
+  有界なものに属する点全体は K の内部。
+
 多角形の周は境界 `frontier` の1次元ハウスドルフ測度 `μH[1]` で書く。直線 j は，単位法線
 (cos β_j, sin β_j) で O からの距離が r の直線 (x - O)·(cos β_j, sin β_j) = r。
 -/
@@ -263,5 +266,65 @@ theorem hausdorffMeasure_frontier_circumscribedPolygon {ι : Type*} [Fintype ι]
       nlinarith
     have : s = t := mul_right_cancel₀ hsin (by linarith)
     rw [this]
+
+section Enclosed
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 凸集合 K の閉包の外の点 p と K の点 c について，c から p へ向かう半直線の p より先の部分
+{c + t(p - c) | t ≥ 1} は K の閉包と交わらない（交わると，凸性から p が K の閉包に入る）。 -/
+theorem add_smul_sub_notMem_closure {K : Set E} (hK : Convex ℝ K) {c p : E} (hc : c ∈ K)
+    (hp : p ∉ closure K) {t : ℝ} (ht : 1 ≤ t) : c + t • (p - c) ∉ closure K := by
+  intro h
+  apply hp
+  have ht0 : 0 < t := by linarith
+  have hmem := hK.closure.add_smul_sub_mem (subset_closure hc) h
+    ⟨by positivity, (div_le_one ht0).2 ht⟩ (t := 1 / t)
+  convert hmem using 1
+  rw [add_sub_cancel_left, smul_smul, one_div_mul_cancel ht0.ne', one_smul, add_sub_cancel]
+
+/-- 凸多角形の周で囲まれた部分は多角形の内部：空でない有界な凸集合 K について，境界 `frontier K`
+上にない点 p のうち，p を含む `(frontier K)ᶜ` の連結成分が有界なもの全体は K の内部。
+内部の点の連結成分は内部に含まれて有界で，K の閉包の外の点の連結成分は，K の点から延ばした
+半直線を含んで有界でない。 -/
+theorem enclosed_frontier_eq_interior {K : Set E} (hK : Convex ℝ K)
+    (hb : Bornology.IsBounded K) (hne : K.Nonempty) :
+    {p | p ∉ frontier K ∧ Bornology.IsBounded (connectedComponentIn (frontier K)ᶜ p)} =
+      interior K := by
+  ext p
+  constructor
+  · rintro ⟨hp, hbd⟩
+    by_contra hpi
+    have hpc : p ∉ closure K := fun h ↦ hp ⟨h, hpi⟩
+    obtain ⟨c, hc⟩ := hne
+    have hray : (fun t : ℝ ↦ c + t • (p - c)) '' Set.Ici 1 ⊆
+        connectedComponentIn (frontier K)ᶜ p := by
+      refine (isPreconnected_Ici.image _ (by fun_prop : Continuous fun t : ℝ ↦ c + t • (p - c)
+        ).continuousOn).subset_connectedComponentIn ⟨1, Set.mem_Ici.2 le_rfl, by simp⟩ ?_
+      rintro _ ⟨t, ht, rfl⟩ hfr
+      exact add_smul_sub_notMem_closure hK hc hpc ht hfr.1
+    obtain ⟨R, hR⟩ := isBounded_iff_forall_norm_le.1 (hbd.subset hray)
+    have hpc0 : 0 < ‖p - c‖ := norm_pos_iff.2 (sub_ne_zero.2 fun h ↦ hpc (h ▸ subset_closure hc))
+    set t := max 1 ((R + ‖c‖ + 1) / ‖p - c‖)
+    have h1 := hR _ ⟨t, Set.mem_Ici.2 (le_max_left _ _), rfl⟩
+    have h2 : (R + ‖c‖ + 1) / ‖p - c‖ * ‖p - c‖ ≤ t * ‖p - c‖ :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) hpc0.le
+    rw [div_mul_cancel₀ _ hpc0.ne'] at h2
+    have h3 : ‖t • (p - c)‖ ≤ ‖c + t • (p - c)‖ + ‖c‖ := by
+      simpa using norm_sub_le (c + t • (p - c)) c
+    rw [norm_smul, Real.norm_of_nonneg (by positivity)] at h3
+    linarith
+  · intro hp
+    refine ⟨fun h ↦ h.2 hp, hb.subset ((isPreconnected_connectedComponentIn
+      |>.subset_left_of_subset_union isOpen_interior (isClosed_closure (s := K)).isOpen_compl ?_ ?_
+        ⟨p, mem_connectedComponentIn fun h ↦ h.2 hp, hp⟩).trans interior_subset)⟩
+    · exact Set.disjoint_compl_right_iff_subset.2 (interior_subset.trans subset_closure)
+    · intro x hx
+      have hx' := connectedComponentIn_subset _ _ hx
+      by_cases h : x ∈ interior K
+      · exact Or.inl h
+      · exact Or.inr fun hc ↦ hx' ⟨hc, h⟩
+
+end Enclosed
 
 end NyushiMath

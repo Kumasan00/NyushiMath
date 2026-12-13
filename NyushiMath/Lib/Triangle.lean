@@ -17,6 +17,8 @@ import NyushiMath.Lib.Area
   Mathlib には三角形（`Affine.Triangle`）の体積 `Affine.Simplex.volume` についての
   `Affine.Triangle.volume_eq_mul_sin` やヘロンの公式があり，S = ½ AB · AC sin A はそれを凸包の面積に
   書き直して示す（3点が一直線上にある場合も含める）。
+- 平行四辺形の面積公式 S = |x₁y₂ - x₂y₁|，S = √(|AB→|²|AD→|² - (AB→·AD→)²) と，
+  長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
 -/
 
 @[expose] public section
@@ -167,5 +169,98 @@ theorem area_triangle_heron (A B C : EuclideanSpace ℝ (Fin 2)) {a b c : ℝ} (
   rw [dist_comm B A, hAB, dist_comm A C, hCA, hBC] at h
   rw [area_triangle_sin, hAB, dist_comm A C, hCA]
   convert h using 2 <;> ring
+
+/-- 平行四辺形の面積公式：原点 O と 2点 P(x₁, y₁), Q(x₂, y₂) に対し，O, P, P + Q, Q を頂点とする
+平行四辺形の面積は |x₁y₂ - x₂y₁|。`area_parallelogram` で A = O の場合だが，証明ではこちらを先に示し，
+平行移動で `area_parallelogram` を導く。 -/
+theorem area_parallelogram_origin (P Q : ℝ × ℝ) :
+    (volume (convexHull ℝ {0, P, P + Q, Q})).toReal = |P.1 * Q.2 - Q.1 * P.2| := by
+  -- 基準の正方形 (0, 0), (1, 0), (1, 1), (0, 1) は [0, 1] × [0, 1] で，面積は 1。
+  have hunit :
+      (volume (convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (1, 0) + (0, 1), (0, 1)})).toReal = 1 := by
+    have hS : convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (1, 0) + (0, 1), (0, 1)} =
+        Icc 0 1 ×ˢ Icc 0 1 := by
+      have h4 : ({(0 : ℝ × ℝ), (1, 0), (1, 0) + (0, 1), (0, 1)} : Set (ℝ × ℝ)) =
+          ({0, 1} : Set ℝ) ×ˢ ({0, 1} : Set ℝ) := by
+        ext ⟨x, y⟩
+        simp only [mem_insert_iff, mem_singleton_iff, mem_prod, Prod.ext_iff, Prod.fst_zero,
+          Prod.snd_zero, Prod.fst_add, Prod.snd_add]
+        constructor
+        · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
+        · rintro ⟨rfl | rfl, rfl | rfl⟩ <;> norm_num
+      rw [h4, convexHull_prod, convexHull_pair, segment_eq_Icc zero_le_one]
+    rw [hS, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc]
+    norm_num
+  -- 基本ベクトルを OP→, OQ→ に移す線形写像 L で，基準の正方形の像になる。
+  set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+    (LinearMap.fst ℝ ℝ ℝ).smulRight P + (LinearMap.snd ℝ ℝ ℝ).smulRight Q with hL
+  have hdet : LinearMap.det L = P.1 * Q.2 - Q.1 * P.2 := by
+    rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
+    simp [LinearMap.toMatrix_apply, hL]
+  have h : convexHull ℝ {0, P, P + Q, Q} =
+      L '' convexHull ℝ {(0 : ℝ × ℝ), (1, 0), (1, 0) + (0, 1), (0, 1)} := by
+    rw [LinearMap.image_convexHull]
+    simp [Set.image_insert_eq, hL]
+  rw [h, Measure.addHaar_image_linearMap, ENNReal.toReal_mul, hdet,
+    ENNReal.toReal_ofReal (abs_nonneg _), hunit, mul_one]
+
+/-- 平行四辺形の面積公式：AB→ = DC→ である 4点 A, B, C, D を頂点とする平行四辺形 ABCD の面積は，
+AB→ = (x₁, y₁), AD→ = (x₂, y₂) として |x₁y₂ - x₂y₁|。 -/
+theorem area_parallelogram (A B C D : ℝ × ℝ) (h : B - A = C - D) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      |(B.1 - A.1) * (D.2 - A.2) - (D.1 - A.1) * (B.2 - A.2)| := by
+  -- AC→ = AB→ + AD→ なので，A を原点に移す平行移動で O, AB→, AB→ + AD→, AD→ を頂点とする
+  -- 平行四辺形に帰着する。
+  have hC : C - A = (B - A) + (D - A) := by rw [h]; abel
+  have hs : convexHull ℝ {A, B, C, D} =
+      A +ᵥ convexHull ℝ {0, B - A, (B - A) + (D - A), D - A} := by
+    rw [← convexHull_vadd, ← hC]
+    simp [Set.vadd_set_insert]
+  rw [hs, measure_vadd, area_parallelogram_origin]
+  simp
+
+open RealInnerProductSpace in
+/-- 平行四辺形の面積公式（ベクトル）：座標平面上で AB→ = DC→ である 4点 A, B, C, D を頂点とする
+平行四辺形 ABCD の面積は √(|AB→|²|AD→|² - (AB→·AD→)²)。`area_parallelogram` を
+|x₁y₂ - x₂y₁|² = (x₁² + y₁²)(x₂² + y₂²) - (x₁x₂ + y₁y₂)² で書き直した形。 -/
+theorem area_parallelogram_inner (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      √(‖B - A‖ ^ 2 * ‖D - A‖ ^ 2 - ⟪B - A, D - A⟫ ^ 2) := by
+  -- 座標 (x, y) ↦ !₂[x, y] による逆像として，`ℝ × ℝ` の平行四辺形に移す。
+  set φ : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p ↦ !₂[p.1, p.2]
+  set e : (ℝ × ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    (LinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm.toLinearEquiv
+  have he : ∀ p, e p = φ p := fun p ↦ by
+    ext i; fin_cases i <;> rfl
+  set c : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ := fun X ↦ (X 0, X 1) with hc
+  have hφc : ∀ X, φ (c X) = X := fun X ↦ by
+    ext i; fin_cases i <;> rfl
+  have hpre : φ ⁻¹' convexHull ℝ {A, B, C, D} = convexHull ℝ {c A, c B, c C, c D} := by
+    have : convexHull ℝ {A, B, C, D} = e '' convexHull ℝ {c A, c B, c C, c D} := by
+      rw [show (e : ℝ × ℝ → EuclideanSpace ℝ (Fin 2)) = e.toLinearMap from rfl,
+        LinearMap.image_convexHull]
+      simp [Set.image_insert_eq, he, hφc]
+    rw [this, show φ = e from funext fun p ↦ (he p).symm]
+    exact Set.preimage_image_eq _ e.injective
+  have hc' : c B - c A = c C - c D := by
+    simp only [hc, Prod.mk_sub_mk, ← PiLp.sub_apply, h]
+  rw [← volume_preimage_toLp_fin_two, hpre, area_parallelogram _ _ _ _ hc',
+    EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, ← Real.sqrt_sq_eq_abs]
+  congr 1
+  simp only [hc, Fin.sum_univ_two, PiLp.inner_apply, PiLp.sub_apply, Real.norm_eq_abs, sq_abs,
+    RCLike.inner_apply, conj_trivial]
+  ring
+
+open RealInnerProductSpace in
+/-- 長方形の面積：座標平面上で AB→ = DC→，AB→ ⊥ BC→ である 4点 A, B, C, D を頂点とする
+長方形 ABCD の面積は AB · BC。`area_parallelogram_inner` で AB→·AD→ = 0 の場合。 -/
+theorem area_rectangle (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D)
+    (horth : ⟪B - A, C - B⟫ = 0) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal = dist A B * dist B C := by
+  -- AD→ = BC→ なので AB→·AD→ = 0。
+  have hD : D - A = C - B := by linear_combination (norm := module) h
+  rw [area_parallelogram_inner A B C D h, hD, horth, dist_comm A B, dist_eq_norm, dist_comm B C,
+    dist_eq_norm, ← mul_pow, zero_pow two_ne_zero, sub_zero,
+    Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
 
 end NyushiMath

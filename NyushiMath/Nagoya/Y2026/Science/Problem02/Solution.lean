@@ -13,22 +13,22 @@ public import Mathlib
 namespace NyushiMath.Nagoya.Y2026.Science.Problem02
 
 /-- 座標空間。 -/
-abbrev Space := EuclideanSpace ℝ (Fin 3)
+abbrev Space := ℝ × ℝ × ℝ
 
 /-- 点 A(2, 1, 3)。 -/
-def A : Space := !₂[2, 1, 3]
+def A : Space := (2, 1, 3)
 
 /-- 点 B(a + 2, 3, 4)。 -/
-def B (a : ℝ) : Space := !₂[a + 2, 3, 4]
+def B (a : ℝ) : Space := (a + 2, 3, 4)
 
 /-- 点 C(1, 0, 0)。 -/
-def C : Space := !₂[1, 0, 0]
+def C : Space := (1, 0, 0)
 
 /-- 点 D(-1, 2, 1)。 -/
-def D : Space := !₂[-1, 2, 1]
+def D : Space := (-1, 2, 1)
 
 /-- 点 E(-3, 1, 0)。 -/
-def E : Space := !₂[-3, 1, 0]
+def E : Space := (-3, 1, 0)
 
 /-- 3 点 A, B, C を含む平面 H（A, B, C で張られるアフィン部分空間）。 -/
 noncomputable def H (a : ℝ) : AffineSubspace ℝ Space := affineSpan ℝ {A, B a, C}
@@ -41,9 +41,10 @@ theorem affineIndependent_ABC (a : ℝ) : AffineIndependent ℝ ![A, B a, C] := 
   rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hw 0,
     Finset.weightedVSubOfPoint_apply] at hs
   simp only [Fin.sum_univ_three] at hw hs
-  have h₁ := congrArg (· 1) hs
-  have h₂ := congrArg (· 2) hs
-  simp [A, B, C] at h₁ h₂
+  simp only [A, B, C, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.tail_cons, Matrix.head_cons, vsub_eq_sub, sub_zero, Prod.smul_mk, Prod.mk_add_mk,
+    smul_eq_mul, Prod.mk_eq_zero] at hs
+  obtain ⟨-, h₁, h₂⟩ := hs
   have hw₀ : w 0 = 0 := by linarith
   have hw₁ : w 1 = 0 := by linarith
   have hw₂ : w 2 = 0 := by linarith
@@ -91,20 +92,18 @@ theorem exists_mem_H_iff (a t : ℝ) :
       (2 * a - 9) * t = 5 * a + 10 := by
   constructor
   · rintro ⟨s, u, h⟩
-    have h₀ := congrArg (· 0) h
-    have h₁ := congrArg (· 1) h
-    have h₂ := congrArg (· 2) h
-    simp only [Fin.isValue, D, E, PiLp.add_apply, Matrix.cons_val_zero, PiLp.smul_apply,
-      PiLp.sub_apply, sub_neg_eq_add, smul_eq_mul, C, A, B, Matrix.cons_val_one, sub_zero, mul_one,
-      zero_add, Matrix.cons_val, zero_sub, mul_neg] at h₀ h₁ h₂
+    simp only [D, E, C, A, B, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
+      Prod.mk.injEq] at h
+    obtain ⟨h₀, h₁, h₂⟩ := h
     have hs : s = t / 5 - 1 := by linarith
     have hu : u = 1 - 2 * t / 5 := by linarith
     subst hs hu
     linarith
   · intro h
     refine ⟨t / 5 - 1, 1 - 2 * t / 5, ?_⟩
-    ext i
-    fin_cases i <;> simp [A, B, C, D, E] <;> linarith
+    simp only [D, E, C, A, B, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
+      Prod.mk.injEq]
+    refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 /-- (2a - 9)t = 5a + 10 を満たす実数 t が存在するための条件は a ≠ 9/2。 -/
 theorem exists_t_iff (a : ℝ) : (∃ t : ℝ, (2 * a - 9) * t = 5 * a + 10) ↔ a ≠ 9 / 2 := by

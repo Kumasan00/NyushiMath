@@ -21,42 +21,65 @@ open MeasureTheory Set Real
 /-! ### (1) 円板が通過する領域の面積 -/
 
 /-- C：xy 平面内で，点 (1, 0) を中心にもつ半径 r の円周およびその内部。 -/
-def C (r : ℝ) : Set (ℝ × ℝ) := {p | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2}
+noncomputable def C (r : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall !₂[1, 0] r
 
 /-- 原点 (0, 0) を中心に反時計まわりに角度 θ だけ回転させる写像。 -/
-noncomputable def rotate (θ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
-  (p.1 * cos θ - p.2 * sin θ, p.1 * sin θ + p.2 * cos θ)
+noncomputable def rotate (θ : ℝ) (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+  !₂[p 0 * cos θ - p 1 * sin θ, p 0 * sin θ + p 1 * cos θ]
 
 /-- C を原点を中心に反時計まわりに角度 α だけ回転させるとき C が通過する領域：
 0 ≤ θ ≤ α の各 θ だけ回転させた C の和集合。 -/
-noncomputable def sweptC (r α : ℝ) : Set (ℝ × ℝ) := ⋃ θ ∈ Icc 0 α, rotate θ '' C r
+noncomputable def sweptC (r α : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  ⋃ θ ∈ Icc 0 α, rotate θ '' C r
+
+/-- r ≥ 0 のとき，点 p = (x, y) が中心 c = (a, b)，半径 r の円周およびその内部にある条件は
+(x - a)² + (y - b)² ≤ r²。 -/
+theorem mem_closedBall_iff_two {c p : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hr : 0 ≤ r) :
+    p ∈ Metric.closedBall c r ↔ (p 0 - c 0) ^ 2 + (p 1 - c 1) ^ 2 ≤ r ^ 2 := by
+  rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq,
+    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
 /-- C を角度 θ だけ回転させたものは，点 (cos θ, sin θ) を中心とする半径 r の円周およびその内部。 -/
-theorem mem_rotate_image_C {r θ : ℝ} {p : ℝ × ℝ} :
-    p ∈ rotate θ '' C r ↔ (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2 := by
+theorem mem_rotate_image_C {r θ : ℝ} (hr : 0 ≤ r) {p : EuclideanSpace ℝ (Fin 2)} :
+    p ∈ rotate θ '' C r ↔ (p 0 - cos θ) ^ 2 + (p 1 - sin θ) ^ 2 ≤ r ^ 2 := by
   constructor
   · rintro ⟨q, hq, rfl⟩
-    have e : (q.1 * cos θ - q.2 * sin θ - cos θ) ^ 2 + (q.1 * sin θ + q.2 * cos θ - sin θ) ^ 2 =
-        (q.1 - 1) ^ 2 + q.2 ^ 2 := by
-      linear_combination ((q.1 - 1) ^ 2 + q.2 ^ 2) * sin_sq_add_cos_sq θ
-    simp only [rotate, e]
-    exact hq
+    rw [C, mem_closedBall_iff_two hr] at hq
+    have e : (q 0 * cos θ - q 1 * sin θ - cos θ) ^ 2 + (q 0 * sin θ + q 1 * cos θ - sin θ) ^ 2 =
+        (q 0 - 1) ^ 2 + q 1 ^ 2 := by
+      linear_combination ((q 0 - 1) ^ 2 + q 1 ^ 2) * sin_sq_add_cos_sq θ
+    simp only [rotate, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, e]
+    simpa using hq
   · intro h
-    refine ⟨(p.1 * cos θ + p.2 * sin θ, -p.1 * sin θ + p.2 * cos θ), ?_, ?_⟩
-    · have e : (p.1 * cos θ + p.2 * sin θ - 1) ^ 2 + (-p.1 * sin θ + p.2 * cos θ) ^ 2 =
-          (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 := by
-        linear_combination (p.1 ^ 2 + p.2 ^ 2 - 1) * sin_sq_add_cos_sq θ
-      simp only [C, mem_ofPred_eq, e]
-      exact h
-    · simp only [rotate]
-      ext
-      · linear_combination p.1 * sin_sq_add_cos_sq θ
-      · linear_combination p.2 * sin_sq_add_cos_sq θ
+    refine ⟨!₂[p 0 * cos θ + p 1 * sin θ, -p 0 * sin θ + p 1 * cos θ], ?_, ?_⟩
+    · have e : (p 0 * cos θ + p 1 * sin θ - 1) ^ 2 + (-p 0 * sin θ + p 1 * cos θ) ^ 2 =
+          (p 0 - cos θ) ^ 2 + (p 1 - sin θ) ^ 2 := by
+        linear_combination (p 0 ^ 2 + p 1 ^ 2 - 1) * sin_sq_add_cos_sq θ
+      rw [C, mem_closedBall_iff_two hr]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero]
+      linarith [e, h]
+    · ext i
+      fin_cases i
+      · simp only [rotate]
+        simp
+        linear_combination p 0 * sin_sq_add_cos_sq θ
+      · simp only [rotate]
+        simp
+        linear_combination p 1 * sin_sq_add_cos_sq θ
 
 /-- C が通過する領域の点は，0 ≤ θ ≤ α のある θ について点 (cos θ, sin θ) からの距離が r 以下の点。 -/
-theorem mem_sweptC {r α : ℝ} {p : ℝ × ℝ} :
-    p ∈ sweptC r α ↔ ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2 := by
-  simp only [sweptC, mem_iUnion₂, mem_rotate_image_C, exists_prop]
+theorem mem_sweptC {r α : ℝ} (hr : 0 ≤ r) {p : EuclideanSpace ℝ (Fin 2)} :
+    p ∈ sweptC r α ↔ ∃ θ ∈ Icc 0 α, (p 0 - cos θ) ^ 2 + (p 1 - sin θ) ^ 2 ≤ r ^ 2 := by
+  simp only [sweptC, mem_iUnion₂, mem_rotate_image_C hr, exists_prop]
+
+/-- C が通過する領域を座標 (x, y) ∈ ℝ × ℝ で表すと，0 ≤ θ ≤ α のある θ について
+(x - cos θ)² + (y - sin θ)² ≤ r² を満たす点全体。 -/
+theorem preimage_sweptC {r α : ℝ} (hr : 0 ≤ r) :
+    (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' sweptC r α =
+      {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α,
+        (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} := by
+  ext p
+  simp [mem_sweptC hr]
 
 /-- 極形式（偏角を長さ 2π の区間 (a, a + 2π] にとる）：平面の任意の点 p は，t ≥ 0 と
 a < φ ≤ a + 2π を用いて p = (t cos φ, t sin φ) と書ける。 -/
@@ -76,32 +99,33 @@ theorem exists_polar_Ioc (p : ℝ × ℝ) (a : ℝ) :
   · exact hx
   · exact hy
 
-/-- 領域の分解（⊇）：扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上 α 以下），
+/-- 領域の分解（⊇）（座標で表した通過領域，`preimage_sweptC`）：扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上 α 以下），
 C の下半分，回転後の C の外側半分（原点から (cos α, sin α) へ向かう直線の左側）は，いずれも
 C が通過する領域に含まれる。 -/
-theorem union_subset_sweptC {r α : ℝ} (hα₀ : 0 ≤ α) :
+theorem union_subset_sweptC_coord {r α : ℝ} (hα₀ : 0 ≤ α) :
     {p : ℝ × ℝ | ∃ ρ ∈ Icc (1 - r) (1 + r), ∃ θ ∈ Icc 0 α, p = (ρ * cos θ, ρ * sin θ)} ∪
       {p | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} ∪
       {p | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧ 0 ≤ -p.1 * sin α + p.2 * cos α} ⊆
-      sweptC r α := by
+      {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} := by
   rintro p ((⟨ρ, ⟨hρ₁, hρ₂⟩, θ, hθ, rfl⟩ | ⟨h, -⟩) | ⟨h, -⟩)
-  · refine mem_sweptC.2 ⟨θ, hθ, ?_⟩
+  · refine ⟨θ, hθ, ?_⟩
     have e : (ρ * cos θ - cos θ) ^ 2 + (ρ * sin θ - sin θ) ^ 2 = (ρ - 1) ^ 2 := by
       linear_combination (ρ - 1) ^ 2 * sin_sq_add_cos_sq θ
     simp only [e]
     nlinarith
-  · exact mem_sweptC.2 ⟨0, ⟨le_rfl, hα₀⟩, by simpa using h⟩
-  · exact mem_sweptC.2 ⟨α, ⟨hα₀, le_rfl⟩, h⟩
+  · exact ⟨0, ⟨le_rfl, hα₀⟩, by simpa using h⟩
+  · exact ⟨α, ⟨hα₀, le_rfl⟩, h⟩
 
-/-- 領域の分解（⊆）：C が通過する領域の点 p = (t cos φ, t sin φ)（α/2 - π < φ ≤ α/2 + π）は，
+/-- 領域の分解（⊆）（座標で表した通過領域，`preimage_sweptC`）：C が通過する領域の点
+p = (t cos φ, t sin φ)（α/2 - π < φ ≤ α/2 + π）は，
 0 ≤ φ ≤ α なら扇形環に，φ < 0 なら C の下半分に，φ > α なら回転後の C の外側半分に入る。 -/
-theorem sweptC_subset_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
-    sweptC r α ⊆
+theorem sweptC_coord_subset_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
+    {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} ⊆
       {p : ℝ × ℝ | ∃ ρ ∈ Icc (1 - r) (1 + r), ∃ θ ∈ Icc 0 α, p = (ρ * cos θ, ρ * sin θ)} ∪
       {p | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} ∪
       {p | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧ 0 ≤ -p.1 * sin α + p.2 * cos α} := by
   intro p hp
-  obtain ⟨θ, ⟨hθ₀, hθα⟩, h⟩ := mem_sweptC.1 hp
+  obtain ⟨θ, ⟨hθ₀, hθα⟩, h⟩ := hp
   obtain ⟨t, ht, φ, ⟨hφ₁, hφ₂⟩, rfl⟩ := exists_polar_Ioc p (α / 2 - π)
   -- 点 (cos β, sin β) からの距離の2乗は t² + 1 - 2t cos(φ - β)
   have hd (β : ℝ) : (t * cos φ - cos β) ^ 2 + (t * sin φ - sin β) ^ 2 =
@@ -148,14 +172,14 @@ theorem sweptC_subset_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α) (
       simp only [e]
       exact mul_nonneg ht (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
 
-/-- 領域の分解：C が通過する領域は，扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上
+/-- 領域の分解（座標で表した通過領域，`preimage_sweptC`）：C が通過する領域は，扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上
 α 以下），C の下半分，回転後の C の外側半分（原点から (cos α, sin α) へ向かう直線の左側）の和集合。 -/
-theorem sweptC_eq_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
-    sweptC r α =
+theorem sweptC_coord_eq_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
+    {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} =
       {p : ℝ × ℝ | ∃ ρ ∈ Icc (1 - r) (1 + r), ∃ θ ∈ Icc 0 α, p = (ρ * cos θ, ρ * sin θ)} ∪
       {p | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} ∪
       {p | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧ 0 ≤ -p.1 * sin α + p.2 * cos α} :=
-  (sweptC_subset_union hr₀ hα₀ hα₁).antisymm (union_subset_sweptC hα₀)
+  (sweptC_coord_subset_union hr₀ hα₀ hα₁).antisymm (union_subset_sweptC_coord hα₀)
 
 /-- 回転で面積は変わらない：原点のまわりに角 -a だけ回転させる写像による逆像の面積は，もとの面積に
 等しい。 -/
@@ -194,12 +218,13 @@ theorem volume_line_eq_zero (a : ℝ) :
   rw [volume_snd_eq_zero] at h
   exact h
 
-/-- C の面積は πr²。 -/
-theorem volume_C {r : ℝ} (hr : 0 ≤ r) : volume (C r) = ENNReal.ofReal (π * r ^ 2) := by
-  have e : C r = (fun p : ℝ × ℝ ↦ p + (-1, 0)) ⁻¹'
+/-- C の面積は πr²（座標で表した C：(x - 1)² + y² ≤ r²）。 -/
+theorem volume_disk {r : ℝ} (hr : 0 ≤ r) :
+    volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2} = ENNReal.ofReal (π * r ^ 2) := by
+  have e : {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2} = (fun p : ℝ × ℝ ↦ p + (-1, 0)) ⁻¹'
       {w : ℝ × ℝ | (0 : ℝ) ^ 2 ≤ w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ r ^ 2} := by
     ext p
-    simp only [C, mem_ofPred_eq, mem_preimage, Prod.fst_add, Prod.snd_add, add_zero,
+    simp only [mem_ofPred_eq, mem_preimage, Prod.fst_add, Prod.snd_add, add_zero,
       ← sub_eq_add_neg]
     exact ⟨fun h ↦ ⟨by nlinarith [sq_nonneg (p.1 - 1), sq_nonneg p.2], h⟩, fun h ↦ h.2⟩
   rw [e, measure_preimage_add_right, NyushiMath.volume_annulus le_rfl hr]
@@ -218,10 +243,10 @@ theorem volume_C_lower_add_upper {r : ℝ} (hr : 0 ≤ r) :
   have hd : AEDisjoint volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0}
       {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} :=
     measure_mono_null (fun p hp ↦ (le_antisymm hp.1.2 hp.2.2 : p.2 = 0)) volume_snd_eq_zero
-  rw [← measure_union₀ hm.nullMeasurableSet hd, ← volume_C hr]
+  rw [← measure_union₀ hm.nullMeasurableSet hd, ← volume_disk hr]
   congr 1
   ext p
-  simp only [C, mem_union, mem_ofPred_eq]
+  simp only [mem_union, mem_ofPred_eq]
   constructor
   · rintro (h | h) <;> exact h.1
   · intro h
@@ -294,10 +319,11 @@ theorem lower_inter_outer_subset {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1
   nlinarith [mul_nonpos_of_nonneg_of_nonpos hx hc, mul_nonpos_of_nonpos_of_nonneg hy hs,
     sq_nonneg p.1, mul_pos_of_neg_of_neg hy' hy']
 
-/-- C が通過する領域の面積（0 ≤ r ≤ 1 で成り立つ形）：扇形環の面積 2rα と，C の下半分・回転後の
-C の外側半分の面積の和 πr² を足して πr² + 2rα。 -/
-theorem volume_sweptC {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
-    volume (sweptC r α) = ENNReal.ofReal (π * r ^ 2 + 2 * r * α) := by
+/-- C が通過する領域の面積（座標で表した通過領域，0 ≤ r ≤ 1 で成り立つ形）：扇形環の面積 2rα と，
+C の下半分・回転後の C の外側半分の面積の和 πr² を足して πr² + 2rα。 -/
+theorem volume_sweptC_coord {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
+    volume {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} =
+      ENNReal.ofReal (π * r ^ 2 + 2 * r * α) := by
   have hm₂ : MeasurableSet {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} := by
     rw [ofPred_and]
     exact MeasurableSet.inter (measurableSet_le (by fun_prop) (by fun_prop))
@@ -317,12 +343,18 @@ theorem volume_sweptC {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ :
     rw [union_inter_distrib_right]
     exact union_subset_union (annularSector_inter_outer_subset hr₁ hα₁)
       (lower_inter_outer_subset hr₀ hr₁ hα₀ hα₁)
-  rw [sweptC_eq_union hr₀ hα₀ hα₁, measure_union₀ hm₃.nullMeasurableSet hd₃,
+  rw [sweptC_coord_eq_union hr₀ hα₀ hα₁, measure_union₀ hm₃.nullMeasurableSet hd₃,
     measure_union₀ hm₂.nullMeasurableSet hd₂, volume_annularSector_piece hr₀ hr₁ hα₀ hα₁,
     volume_outer_half, add_assoc, volume_C_lower_add_upper hr₀,
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   congr 1
   ring
+
+/-- C が通過する領域の面積（0 ≤ r ≤ 1 で成り立つ形）：座標で表した通過領域の面積に等しい。 -/
+theorem volume_sweptC {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
+    volume (sweptC r α) = ENNReal.ofReal (π * r ^ 2 + 2 * r * α) := by
+  rw [← NyushiMath.volume_preimage_toLp_fin_two, preimage_sweptC hr₀,
+    volume_sweptC_coord hr₀ hr₁ hα₀ hα₁]
 
 /-- (1) C が通過する領域の面積は πr² + 2rα。 -/
 theorem part1 (r α : ℝ) (hr₀ : 0 < r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
@@ -332,74 +364,72 @@ theorem part1 (r α : ℝ) (hr₀ : 0 < r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α)
 /-! ### (2) 球が通過する領域の体積 -/
 
 /-- B：xyz 空間で，点 (1, 0, 0) を中心にもつ半径 R の球面およびその内部。 -/
-def B (R : ℝ) : Set (ℝ × ℝ × ℝ) := {q | (q.1 - 1) ^ 2 + q.2.1 ^ 2 + q.2.2 ^ 2 ≤ R ^ 2}
+noncomputable def B (R : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) := Metric.closedBall !₂[1, 0, 0] R
 
 /-- z 軸のまわりに角度 θ だけ回転させる写像。向きは (1, 0, 0) を (cos θ, sin θ, 0) に移す向き
 （`rotateZ_center`）。 -/
-noncomputable def rotateZ (θ : ℝ) (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
-  (q.1 * cos θ - q.2.1 * sin θ, q.1 * sin θ + q.2.1 * cos θ, q.2.2)
+noncomputable def rotateZ (θ : ℝ) (q : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  !₂[q 0 * cos θ - q 1 * sin θ, q 0 * sin θ + q 1 * cos θ, q 2]
 
 /-- 回転の向きの確認：角度 α の回転で B の中心 (1, 0, 0) は (cos α, sin α, 0) に移る。 -/
-theorem rotateZ_center (α : ℝ) : rotateZ α (1, 0, 0) = (cos α, sin α, 0) := by
-  simp [rotateZ]
+theorem rotateZ_center (α : ℝ) : rotateZ α !₂[1, 0, 0] = !₂[cos α, sin α, 0] := by
+  ext i
+  fin_cases i <;> simp [rotateZ]
 
 /-- B を z 軸のまわりに角度 α だけ回転させるとき B が通過する領域：
 0 ≤ θ ≤ α の各 θ だけ回転させた B の和集合。 -/
-noncomputable def sweptB (R α : ℝ) : Set (ℝ × ℝ × ℝ) := ⋃ θ ∈ Icc 0 α, rotateZ θ '' B R
+noncomputable def sweptB (R α : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  ⋃ θ ∈ Icc 0 α, rotateZ θ '' B R
+
+/-- R ≥ 0 のとき，点 q = (x, y, z) が中心 c = (a, b, d)，半径 R の球面およびその内部にある条件は
+(x - a)² + (y - b)² + (z - d)² ≤ R²。 -/
+theorem mem_closedBall_iff_three {c q : EuclideanSpace ℝ (Fin 3)} {R : ℝ} (hR : 0 ≤ R) :
+    q ∈ Metric.closedBall c R ↔ (q 0 - c 0) ^ 2 + (q 1 - c 1) ^ 2 + (q 2 - c 2) ^ 2 ≤ R ^ 2 := by
+  rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg hR, EuclideanSpace.dist_sq_eq,
+    Fin.sum_univ_three, Real.dist_eq, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs, sq_abs]
 
 /-- B を z 軸のまわりに角度 θ だけ回転させたものは，点 (cos θ, sin θ, 0) を中心とする半径 R の
 球面およびその内部。 -/
-theorem mem_rotateZ_image_B {R θ : ℝ} {q : ℝ × ℝ × ℝ} :
-    q ∈ rotateZ θ '' B R ↔ (q.1 - cos θ) ^ 2 + (q.2.1 - sin θ) ^ 2 + q.2.2 ^ 2 ≤ R ^ 2 := by
+theorem mem_rotateZ_image_B {R θ : ℝ} (hR : 0 ≤ R) {q : EuclideanSpace ℝ (Fin 3)} :
+    q ∈ rotateZ θ '' B R ↔ (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 + q 2 ^ 2 ≤ R ^ 2 := by
   constructor
   · rintro ⟨q, hq, rfl⟩
-    have e : (q.1 * cos θ - q.2.1 * sin θ - cos θ) ^ 2 +
-        (q.1 * sin θ + q.2.1 * cos θ - sin θ) ^ 2 = (q.1 - 1) ^ 2 + q.2.1 ^ 2 := by
-      linear_combination ((q.1 - 1) ^ 2 + q.2.1 ^ 2) * sin_sq_add_cos_sq θ
-    simp only [rotateZ, e]
-    exact hq
+    rw [B, mem_closedBall_iff_three hR] at hq
+    have e : (q 0 * cos θ - q 1 * sin θ - cos θ) ^ 2 +
+        (q 0 * sin θ + q 1 * cos θ - sin θ) ^ 2 = (q 0 - 1) ^ 2 + q 1 ^ 2 := by
+      linear_combination ((q 0 - 1) ^ 2 + q 1 ^ 2) * sin_sq_add_cos_sq θ
+    simp only [rotateZ, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, e]
+    simpa using hq
   · intro h
-    refine ⟨(q.1 * cos θ + q.2.1 * sin θ, -q.1 * sin θ + q.2.1 * cos θ, q.2.2), ?_, ?_⟩
-    · have e : (q.1 * cos θ + q.2.1 * sin θ - 1) ^ 2 + (-q.1 * sin θ + q.2.1 * cos θ) ^ 2 =
-          (q.1 - cos θ) ^ 2 + (q.2.1 - sin θ) ^ 2 := by
-        linear_combination (q.1 ^ 2 + q.2.1 ^ 2 - 1) * sin_sq_add_cos_sq θ
-      simp only [B, mem_ofPred_eq, e]
-      exact h
-    · simp only [rotateZ]
-      ext
-      · linear_combination q.1 * sin_sq_add_cos_sq θ
-      · linear_combination q.2.1 * sin_sq_add_cos_sq θ
-      · rfl
+    refine ⟨!₂[q 0 * cos θ + q 1 * sin θ, -q 0 * sin θ + q 1 * cos θ, q 2], ?_, ?_⟩
+    · have e : (q 0 * cos θ + q 1 * sin θ - 1) ^ 2 + (-q 0 * sin θ + q 1 * cos θ) ^ 2 =
+          (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 := by
+        linear_combination (q 0 ^ 2 + q 1 ^ 2 - 1) * sin_sq_add_cos_sq θ
+      rw [B, mem_closedBall_iff_three hR]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons, sub_zero]
+      linarith [e, h]
+    · ext i
+      fin_cases i
+      · simp only [rotateZ]
+        simp
+        linear_combination q 0 * sin_sq_add_cos_sq θ
+      · simp only [rotateZ]
+        simp
+        linear_combination q 1 * sin_sq_add_cos_sq θ
+      · simp [rotateZ]
 
 /-- B が通過する領域の点は，0 ≤ θ ≤ α のある θ について点 (cos θ, sin θ, 0) からの距離が R 以下の点。 -/
-theorem mem_sweptB {R α : ℝ} {q : ℝ × ℝ × ℝ} :
+theorem mem_sweptB {R α : ℝ} (hR : 0 ≤ R) {q : EuclideanSpace ℝ (Fin 3)} :
     q ∈ sweptB R α ↔
-      ∃ θ ∈ Icc 0 α, (q.1 - cos θ) ^ 2 + (q.2.1 - sin θ) ^ 2 + q.2.2 ^ 2 ≤ R ^ 2 := by
-  simp only [sweptB, mem_iUnion₂, mem_rotateZ_image_B, exists_prop]
-
-/-- B はコンパクト（直方体に含まれる閉集合）。 -/
-theorem isCompact_B (R : ℝ) : IsCompact (B R) := by
-  refine (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc) :
-    IsCompact (Icc (1 - |R|) (1 + |R|) ×ˢ (Icc (-|R|) |R| ×ˢ Icc (-|R|) |R|))).of_isClosed_subset
-    (isClosed_le (by fun_prop) (by fun_prop)) fun q hq ↦ ?_
-  simp only [B, mem_ofPred_eq] at hq
-  have h₁ : (q.1 - 1) ^ 2 ≤ |R| ^ 2 := by
-    rw [sq_abs]
-    nlinarith [sq_nonneg q.2.1, sq_nonneg q.2.2]
-  have h₂ : q.2.1 ^ 2 ≤ |R| ^ 2 := by
-    rw [sq_abs]
-    nlinarith [sq_nonneg (q.1 - 1), sq_nonneg q.2.2]
-  have h₃ : q.2.2 ^ 2 ≤ |R| ^ 2 := by
-    rw [sq_abs]
-    nlinarith [sq_nonneg (q.1 - 1), sq_nonneg q.2.1]
-  obtain ⟨a₁, b₁⟩ := abs_le.1 (abs_le_of_sq_le_sq h₁ (abs_nonneg R))
-  obtain ⟨a₂, b₂⟩ := abs_le.1 (abs_le_of_sq_le_sq h₂ (abs_nonneg R))
-  obtain ⟨a₃, b₃⟩ := abs_le.1 (abs_le_of_sq_le_sq h₃ (abs_nonneg R))
-  exact ⟨⟨by linarith, by linarith⟩, ⟨a₂, b₂⟩, ⟨a₃, b₃⟩⟩
+      ∃ θ ∈ Icc 0 α, (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 + q 2 ^ 2 ≤ R ^ 2 := by
+  simp only [sweptB, mem_iUnion₂, mem_rotateZ_image_B hR, exists_prop]
 
 /-- B が通過する領域は可測（コンパクト集合 [0, α] × B の連続写像 (θ, q) ↦ rotateZ θ q による像）。 -/
 theorem measurableSet_sweptB (R α : ℝ) : MeasurableSet (sweptB R α) := by
-  have e : sweptB R α = (fun x : ℝ × (ℝ × ℝ × ℝ) ↦ rotateZ x.1 x.2) '' (Icc 0 α ×ˢ B R) := by
+  have e : sweptB R α =
+      (fun x : ℝ × EuclideanSpace ℝ (Fin 3) ↦ rotateZ x.1 x.2) '' (Icc 0 α ×ˢ B R) := by
     ext q
     simp only [sweptB, mem_iUnion₂, mem_image, exists_prop]
     constructor
@@ -408,53 +438,50 @@ theorem measurableSet_sweptB (R α : ℝ) : MeasurableSet (sweptB R α) := by
     · rintro ⟨⟨θ, q'⟩, ⟨hθ, hq'⟩, rfl⟩
       exact ⟨θ, hθ, q', hq', rfl⟩
   rw [e]
-  exact ((isCompact_Icc.prod (isCompact_B R)).image
+  exact ((isCompact_Icc.prod (isCompact_closedBall _ R)).image
     (by unfold rotateZ; fun_prop)).isClosed.measurableSet
 
 /-- B が通過する領域の体積は，平面 z = t による断面の面積の t についての積分。 -/
 theorem volume_sweptB_eq_lintegral (R α : ℝ) :
-    volume (sweptB R α) = ∫⁻ t, volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} := by
-  set S' : Set (EuclideanSpace ℝ (Fin 3)) := {v | (v 0, v 1, v 2) ∈ sweptB R α} with hS'
-  have h₁ := NyushiMath.volume_preimage_toLp_fin_three S'
-  have h₂ := NyushiMath.volume_preimage_toLp_fin_three_rotate S'
-  have e₁ : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S' =
-      sweptB R α := by
-    ext q
-    simp [hS']
-  have e₂ : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S' =
-      {q : ℝ × ℝ × ℝ | (q.2.1, q.2.2, q.1) ∈ sweptB R α} := by
-    ext q
-    simp [hS']
-  have hm : MeasurableSet {q : ℝ × ℝ × ℝ | (q.2.1, q.2.2, q.1) ∈ sweptB R α} :=
+    volume (sweptB R α) =
+      ∫⁻ t, volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} := by
+  have hm : MeasurableSet
+      ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
+        sweptB R α) :=
     (measurableSet_sweptB R α).preimage (by fun_prop)
-  rw [e₁] at h₁
-  rw [e₂] at h₂
-  rw [h₁, ← h₂, Measure.volume_eq_prod, Measure.prod_apply hm]
+  rw [← NyushiMath.volume_preimage_toLp_fin_three_rotate, Measure.volume_eq_prod,
+    Measure.prod_apply hm]
   rfl
 
 /-- 平面 z = t（|t| ≤ R）による断面の面積：断面は (1) で半径を √(R² - t²) とした円板が通過する
 領域なので，面積は π(R² - t²) + 2α√(R² - t²)。 -/
 theorem volume_slice_of_sq_le {R α t : ℝ} (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α)
     (hα₁ : α < π) (ht : t ^ 2 ≤ R ^ 2) :
-    volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} =
+    volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} =
       ENNReal.ofReal (π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α) := by
-  have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = sweptC √(R ^ 2 - t ^ 2) α := by
+  have e : {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} =
+      {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α,
+        (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ √(R ^ 2 - t ^ 2) ^ 2} := by
     ext w
-    rw [mem_ofPred_eq, mem_sweptB, mem_sweptC, Real.sq_sqrt (by linarith)]
+    rw [mem_ofPred_eq, mem_sweptB hR₀.le, mem_ofPred_eq, Real.sq_sqrt (by linarith)]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons]
     constructor
     · rintro ⟨θ, hθ, h⟩
-      exact ⟨θ, hθ, by simp only at h; linarith⟩
+      exact ⟨θ, hθ, by linarith⟩
     · rintro ⟨θ, hθ, h⟩
-      exact ⟨θ, hθ, by simp only; linarith⟩
-  rw [e, volume_sweptC (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 (by nlinarith)) hα₀ hα₁,
+      exact ⟨θ, hθ, by linarith⟩
+  rw [e, volume_sweptC_coord (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 (by nlinarith)) hα₀ hα₁,
     Real.sq_sqrt (by linarith)]
 
 /-- |t| > R のとき，平面 z = t による断面は空なので，面積は 0。 -/
-theorem volume_slice_of_lt_sq {R α t : ℝ} (ht : R ^ 2 < t ^ 2) :
-    volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = 0 := by
-  have e : {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α} = ∅ := by
+theorem volume_slice_of_lt_sq {R α t : ℝ} (hR : 0 ≤ R) (ht : R ^ 2 < t ^ 2) :
+    volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} = 0 := by
+  have e : {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} = ∅ := by
     ext w
-    simp only [mem_ofPred_eq, mem_sweptB, mem_empty_iff_false, iff_false, not_exists, not_and]
+    simp only [mem_ofPred_eq, mem_sweptB hR, mem_empty_iff_false, iff_false, not_exists, not_and,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons]
     intro θ _ h
     nlinarith [sq_nonneg (w.1 - cos θ), sq_nonneg (w.2 - sin θ)]
   rw [e, measure_empty]
@@ -484,13 +511,15 @@ theorem part2 (R α : ℝ) (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α)
   rw [volume_sweptB_eq_lintegral]
   -- |t| > R では断面積は 0 なので，積分は -R ≤ t ≤ R の範囲でよい
   have hsupp : Function.support
-      (fun t : ℝ ↦ volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ sweptB R α}) ⊆ Icc (-R) R := by
+      (fun t : ℝ ↦
+        volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α}) ⊆
+        Icc (-R) R := by
     intro t ht
     by_contra h
     have h' : R ^ 2 < t ^ 2 := by
       rw [mem_Icc, not_and_or, not_le, not_le] at h
       rcases h with h | h <;> nlinarith
-    exact ht (volume_slice_of_lt_sq h')
+    exact ht (volume_slice_of_lt_sq hR₀.le h')
   rw [← setLIntegral_eq_of_support_subset hsupp,
     setLIntegral_congr_fun measurableSet_Icc fun t ht ↦
       volume_slice_of_sq_le hR₀ hR₁ hα₀ hα₁ (by nlinarith [ht.1, ht.2])]

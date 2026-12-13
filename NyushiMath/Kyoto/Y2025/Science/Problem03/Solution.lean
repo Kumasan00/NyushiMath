@@ -12,6 +12,8 @@ public import Mathlib
 
 namespace NyushiMath.Kyoto.Y2025.Science.Problem03
 
+open scoped InnerProductSpace
+
 /-- f(x) = x² log x（問題文では x > 1/√e で定義）。 -/
 noncomputable def f (x : ℝ) : ℝ := x ^ 2 * Real.log x
 
@@ -20,8 +22,14 @@ noncomputable def g (x : ℝ) : ℝ := x ^ 2 * Real.log x - 1 / (1 + 2 * Real.lo
 
 /-- 直線 l_t：点 (t, g(t)) を通り，曲線 y = f(x) の点 (t, f(t)) における接線に垂直な直線。
 ベクトル (X - t, Y - g(t)) が接線の方向ベクトル (1, f'(t)) と直交する点 (X, Y) 全体。 -/
-noncomputable def l (t : ℝ) : Set (ℝ × ℝ) :=
-  {X | (X.1 - t) * 1 + (X.2 - g t) * deriv f t = 0}
+noncomputable def l (t : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  {X | ⟪X - !₂[t, g t], !₂[1, deriv f t]⟫_ℝ = 0}
+
+/-- 内積を成分で書くと，点 (x, y) が l_t 上にある条件は (x - t)·1 + (y - g(t))·f'(t) = 0。 -/
+theorem mem_l_iff_coord (t x y : ℝ) :
+    !₂[x, y] ∈ l t ↔ (x - t) * 1 + (y - g t) * deriv f t = 0 := by
+  rw [l, Set.mem_ofPred_eq, EuclideanSpace.inner_eq_star_dotProduct]
+  simp [dotProduct, Fin.sum_univ_two, mul_comm]
 
 /-- t > 0 のとき f'(t) = 2t log t + t。 -/
 theorem deriv_f {t : ℝ} (ht : 0 < t) : deriv f t = 2 * t * Real.log t + t := by
@@ -48,7 +56,7 @@ theorem one_add_two_mul_log_pos {t : ℝ} (ht : 1 / Real.sqrt (Real.exp 1) < t) 
 
 /-- t > 1/√e のとき，l_t と x 軸の交点はただ1つで，その x 座標は p(t) = t³ log t (1 + 2 log t)。 -/
 theorem mem_l_iff {t : ℝ} (ht : 1 / Real.sqrt (Real.exp 1) < t) (x : ℝ) :
-    (x, 0) ∈ l t ↔ x = t ^ 3 * Real.log t * (1 + 2 * Real.log t) := by
+    !₂[x, 0] ∈ l t ↔ x = t ^ 3 * Real.log t * (1 + 2 * Real.log t) := by
   have ht₀ : 0 < t := lt_trans (by positivity) ht
   have hL := one_add_two_mul_log_pos ht
   have key : (x - t) * 1 + (0 - g t) * deriv f t =
@@ -56,7 +64,7 @@ theorem mem_l_iff {t : ℝ} (ht : 1 / Real.sqrt (Real.exp 1) < t) (x : ℝ) :
     have h : 1 / (1 + 2 * Real.log t) * (1 + 2 * Real.log t) = 1 := one_div_mul_cancel hL.ne'
     rw [deriv_f ht₀, g]
     linear_combination t * h
-  simp only [l, Set.mem_ofPred_eq, key, sub_eq_zero]
+  rw [mem_l_iff_coord, key, sub_eq_zero]
 
 /-- p'(t) = t² (6 log t + 1)(log t + 1)。 -/
 theorem hasDerivAt_p {t : ℝ} (ht : 0 < t) :
@@ -163,7 +171,7 @@ theorem p_le {t : ℝ} (ht : t ∈ Set.Ioc (1 / Real.sqrt (Real.exp 1)) (Real.ex
 
 /-- p(t) のとりうる値の範囲は -1/(9√e) ≤ p(t) ≤ 3e³。 -/
 theorem main (p : ℝ) :
-    (∃ t, t ∈ Set.Ioc (1 / Real.sqrt (Real.exp 1)) (Real.exp 1) ∧ (p, 0) ∈ l t) ↔
+    (∃ t, t ∈ Set.Ioc (1 / Real.sqrt (Real.exp 1)) (Real.exp 1) ∧ !₂[p, 0] ∈ l t) ↔
       p ∈ Set.Icc (-1 / (9 * Real.sqrt (Real.exp 1))) (3 * Real.exp 1 ^ 3) := by
   constructor
   · rintro ⟨t, ht, hl⟩

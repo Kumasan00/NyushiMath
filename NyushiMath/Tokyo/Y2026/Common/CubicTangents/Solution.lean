@@ -356,32 +356,6 @@ theorem preimage_tangent (k t : ℝ) :
   ext X
   simp [tangent, tangentXY]
 
-/-- 平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) とみなしても，囲まれた部分（B 上にない点のうち，
-Bᶜ の連結成分が有界なもの全体）は変わらない（この対応は連続な線形同型）。 -/
-theorem preimage_enclosed (B : Set Plane) :
-    (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹'
-        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
-      {p | p ∉ (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B ∧ Bornology.IsBounded
-        (connectedComponentIn ((fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B)ᶜ p)} := by
-  let e : (ℝ × ℝ) ≃L[ℝ] Plane :=
-    (ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm
-  change e ⁻¹' _ = {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)}
-  ext p
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-  refine and_congr_right fun hp ↦ ?_
-  have h : connectedComponentIn Bᶜ (e p) = e '' connectedComponentIn (e ⁻¹' B)ᶜ p := by
-    have := e.toHomeomorph.image_connectedComponentIn (s := (e ⁻¹' B)ᶜ) hp
-    rw [← Set.preimage_compl] at this
-    simp only [ContinuousLinearEquiv.coe_toHomeomorph] at this
-    rw [Set.image_preimage_eq _ e.surjective] at this
-    rw [← Set.preimage_compl, this]
-  rw [h]
-  constructor
-  · intro hb
-    have := e.antilipschitzWith.isBounded_preimage hb
-    rwa [Set.preimage_image_eq _ e.injective] at this
-  · exact e.lipschitzWith.isBounded_image
-
 /-- 接点の x 座標が s, t の2接線の交点（s² ≠ t² のとき）。 -/
 noncomputable def interPt (k s t : ℝ) : ℝ × ℝ :=
   (2 * (s ^ 2 + s * t + t ^ 2) / (3 * (s + t)),
@@ -450,7 +424,8 @@ theorem volume_enclosed {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2
       {X | -slope k p * X.1 + 1 * X.2 = curve k p - slope k p * p} := by
     rw [tangents, Set.preimage_union, Set.preimage_union, preimage_tangent, preimage_tangent,
       preimage_tangent, tangent_eq_setOf, tangent_eq_setOf, tangent_eq_setOf, Set.union_right_comm]
-  rw [← NyushiMath.volume_preimage_toLp_fin_two, enclosed, preimage_enclosed]
+  rw [← NyushiMath.volume_preimage_toLp_fin_two, enclosed,
+    NyushiMath.preimage_toLp_fin_two_enclosed]
   exact NyushiMath.volume_enclosed_three_lines (hne h0q) (hne h0p) (hne hpq.symm) hS
     (interPt_mem_right hpq) (interPt_mem_left hpq) (interPt_mem_left h0p)
     (interPt_mem_right h0p) (interPt_mem_left h0q) (interPt_mem_right h0q)

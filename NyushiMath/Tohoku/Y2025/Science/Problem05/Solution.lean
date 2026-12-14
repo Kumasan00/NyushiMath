@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sphere
 
 /-!
 # 東北大学 2025年度入試 理系 第5問
@@ -50,8 +51,7 @@ theorem eq_coord (X : Space) : X = !₂[X 0, X 1, X 2] := by
 
 /-- 球面 S の方程式は x² + y² + z² = 1。 -/
 theorem mem_S_iff (X : Space) : X ∈ S ↔ X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 = 1 := by
-  rw [S, mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq, Real.sqrt_eq_one, Fin.sum_univ_three]
-  simp [sq_abs]
+  rw [S, NyushiMath.mem_sphere_zero_iff_fin_three zero_le_one, one_pow]
 
 /-- 球面 S 上の点で z 座標が 1 となるものは点 N に限られる。 -/
 theorem eq_N_of_mem_S {X : Space} (hX : X ∈ S) (h : X 2 = 1) : X = N := by

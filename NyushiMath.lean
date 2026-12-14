@@ -246,6 +246,7 @@ public import NyushiMath.Lib.Polyhedron
 public import NyushiMath.Lib.Recurrence
 public import NyushiMath.Lib.RegionBetween
 public import NyushiMath.Lib.RiemannSum
+public import NyushiMath.Lib.Sphere
 public import NyushiMath.Lib.Sum
 public import NyushiMath.Lib.Tetrahedron
 public import NyushiMath.Lib.Triangle

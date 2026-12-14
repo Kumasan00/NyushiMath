@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sphere
 
 /-!
 # 球面上の内積の和と円（東北大学 2026年度入試 後期 理系 第1問 (2)(3)・文系 第1問）
@@ -56,8 +57,7 @@ theorem w_eq_coord (P : Space) :
 
 /-- P(x, y, z) が球面 S 上にあることは x² + y² + z² = 1 と同値。 -/
 theorem mem_S_iff_coord (P : Space) : P ∈ S ↔ P 0 ^ 2 + P 1 ^ 2 + P 2 ^ 2 = 1 := by
-  rw [S, mem_sphere_zero_iff_norm, ← sq_eq_sq₀ (norm_nonneg P) zero_le_one,
-    EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, one_pow]
+  rw [S, NyushiMath.mem_sphere_zero_iff_fin_three zero_le_one, one_pow]
 
 /-- |OP| = 1 を代入すると，球面 S 上の点 P(x, y, z) で w = 3 - 2(x + y + z)。 -/
 theorem w_eq_of_mem_S {P : Space} (hP : P ∈ S) : w P = 3 - 2 * (P 0 + P 1 + P 2) := by

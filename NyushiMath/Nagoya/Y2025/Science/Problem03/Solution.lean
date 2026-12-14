@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
@@ -32,19 +33,12 @@ noncomputable def rotate (θ : ℝ) (p : EuclideanSpace ℝ (Fin 2)) : Euclidean
 noncomputable def sweptC (r α : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   ⋃ θ ∈ Icc 0 α, rotate θ '' C r
 
-/-- r ≥ 0 のとき，点 p = (x, y) が中心 c = (a, b)，半径 r の円周およびその内部にある条件は
-(x - a)² + (y - b)² ≤ r²。 -/
-theorem mem_closedBall_iff_two {c p : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (hr : 0 ≤ r) :
-    p ∈ Metric.closedBall c r ↔ (p 0 - c 0) ^ 2 + (p 1 - c 1) ^ 2 ≤ r ^ 2 := by
-  rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq,
-    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-
 /-- C を角度 θ だけ回転させたものは，点 (cos θ, sin θ) を中心とする半径 r の円周およびその内部。 -/
 theorem mem_rotate_image_C {r θ : ℝ} (hr : 0 ≤ r) {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ rotate θ '' C r ↔ (p 0 - cos θ) ^ 2 + (p 1 - sin θ) ^ 2 ≤ r ^ 2 := by
   constructor
   · rintro ⟨q, hq, rfl⟩
-    rw [C, mem_closedBall_iff_two hr] at hq
+    rw [C, NyushiMath.mem_closedBall_iff_fin_two hr] at hq
     have e : (q 0 * cos θ - q 1 * sin θ - cos θ) ^ 2 + (q 0 * sin θ + q 1 * cos θ - sin θ) ^ 2 =
         (q 0 - 1) ^ 2 + q 1 ^ 2 := by
       linear_combination ((q 0 - 1) ^ 2 + q 1 ^ 2) * sin_sq_add_cos_sq θ
@@ -55,7 +49,7 @@ theorem mem_rotate_image_C {r θ : ℝ} (hr : 0 ≤ r) {p : EuclideanSpace ℝ (
     · have e : (p 0 * cos θ + p 1 * sin θ - 1) ^ 2 + (-p 0 * sin θ + p 1 * cos θ) ^ 2 =
           (p 0 - cos θ) ^ 2 + (p 1 - sin θ) ^ 2 := by
         linear_combination (p 0 ^ 2 + p 1 ^ 2 - 1) * sin_sq_add_cos_sq θ
-      rw [C, mem_closedBall_iff_two hr]
+      rw [C, NyushiMath.mem_closedBall_iff_fin_two hr]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero]
       linarith [e, h]
     · ext i
@@ -381,20 +375,13 @@ theorem rotateZ_center (α : ℝ) : rotateZ α !₂[1, 0, 0] = !₂[cos α, sin 
 noncomputable def sweptB (R α : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   ⋃ θ ∈ Icc 0 α, rotateZ θ '' B R
 
-/-- R ≥ 0 のとき，点 q = (x, y, z) が中心 c = (a, b, d)，半径 R の球面およびその内部にある条件は
-(x - a)² + (y - b)² + (z - d)² ≤ R²。 -/
-theorem mem_closedBall_iff_three {c q : EuclideanSpace ℝ (Fin 3)} {R : ℝ} (hR : 0 ≤ R) :
-    q ∈ Metric.closedBall c R ↔ (q 0 - c 0) ^ 2 + (q 1 - c 1) ^ 2 + (q 2 - c 2) ^ 2 ≤ R ^ 2 := by
-  rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg hR, EuclideanSpace.dist_sq_eq,
-    Fin.sum_univ_three, Real.dist_eq, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs, sq_abs]
-
 /-- B を z 軸のまわりに角度 θ だけ回転させたものは，点 (cos θ, sin θ, 0) を中心とする半径 R の
 球面およびその内部。 -/
 theorem mem_rotateZ_image_B {R θ : ℝ} (hR : 0 ≤ R) {q : EuclideanSpace ℝ (Fin 3)} :
     q ∈ rotateZ θ '' B R ↔ (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 + q 2 ^ 2 ≤ R ^ 2 := by
   constructor
   · rintro ⟨q, hq, rfl⟩
-    rw [B, mem_closedBall_iff_three hR] at hq
+    rw [B, NyushiMath.mem_closedBall_iff_fin_three hR] at hq
     have e : (q 0 * cos θ - q 1 * sin θ - cos θ) ^ 2 +
         (q 0 * sin θ + q 1 * cos θ - sin θ) ^ 2 = (q 0 - 1) ^ 2 + q 1 ^ 2 := by
       linear_combination ((q 0 - 1) ^ 2 + q 1 ^ 2) * sin_sq_add_cos_sq θ
@@ -406,7 +393,7 @@ theorem mem_rotateZ_image_B {R θ : ℝ} (hR : 0 ≤ R) {q : EuclideanSpace ℝ 
     · have e : (q 0 * cos θ + q 1 * sin θ - 1) ^ 2 + (-q 0 * sin θ + q 1 * cos θ) ^ 2 =
           (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 := by
         linear_combination (q 0 ^ 2 + q 1 ^ 2 - 1) * sin_sq_add_cos_sq θ
-      rw [B, mem_closedBall_iff_three hR]
+      rw [B, NyushiMath.mem_closedBall_iff_fin_three hR]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, sub_zero]
       linarith [e, h]

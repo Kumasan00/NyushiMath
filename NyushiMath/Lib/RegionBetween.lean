@@ -15,6 +15,9 @@ public import Mathlib
 - S と交わらずにいくらでも遠くへ行く道（半直線）が出る点を含む Sᶜ の連結成分は有界でない。
 - 以上をまとめて，囲まれた部分 = 2曲線で挟まれた部分。
 
+平面 `EuclideanSpace ℝ (Fin 2)` で書いた囲まれた部分を `ℝ × ℝ` の定理で扱うために，囲まれた部分が
+連続な線形同型で移ること（座標平面の囲まれた部分を `ℝ × ℝ` で考えてよいこと）も置く。
+
 3直線で囲まれた三角形についても，同じ言葉で書いた定理を置く。
 
 - どの2本も交わる3直線で囲まれた部分は，3交点を頂点とする三角形の内部（3本が1点で交わるときは空）。
@@ -163,6 +166,42 @@ theorem enclosed_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     refine ⟨hRS hp, ?_⟩
     rw [connectedComponentIn_eq_regionBetween hu hv huv hRS hKS hp]
     exact isBounded_regionBetween hu hv a b
+
+/-! ### 座標平面の囲まれた部分の言い換え -/
+
+/-- 囲まれた部分は連続な線形同型で移る：連続な線形同型 e : E → F による，B で囲まれた部分
+（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体）の逆像は，e⁻¹(B) で囲まれた部分。 -/
+theorem preimage_enclosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (e : E ≃L[ℝ] F) (B : Set F) :
+    e ⁻¹' {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)} := by
+  ext p
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+  refine and_congr_right fun hp ↦ ?_
+  have h : connectedComponentIn Bᶜ (e p) = e '' connectedComponentIn (e ⁻¹' B)ᶜ p := by
+    have := e.toHomeomorph.image_connectedComponentIn (s := (e ⁻¹' B)ᶜ) hp
+    rw [← Set.preimage_compl] at this
+    simp only [ContinuousLinearEquiv.coe_toHomeomorph] at this
+    rw [Set.image_preimage_eq _ e.surjective] at this
+    rw [← Set.preimage_compl, this]
+  rw [h]
+  constructor
+  · intro hb
+    have := e.antilipschitzWith.isBounded_preimage hb
+    rwa [Set.preimage_image_eq _ e.injective] at this
+  · exact e.lipschitzWith.isBounded_image
+
+/-- 座標平面の囲まれた部分は `ℝ × ℝ` で考えてよい：平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) と
+みなしても，B で囲まれた部分（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体）は変わらない。
+`preimage_enclosed` で e が (x, y) ↦ (x, y) の場合。 -/
+theorem preimage_toLp_fin_two_enclosed (B : Set (EuclideanSpace ℝ (Fin 2))) :
+    (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹'
+        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      {p | p ∉ (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' B ∧
+        Bornology.IsBounded (connectedComponentIn
+          ((fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' B)ᶜ p)} :=
+  preimage_enclosed
+    ((ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm) B
 
 /-! ### 3直線で囲まれた三角形 -/
 

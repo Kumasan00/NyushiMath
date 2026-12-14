@@ -114,32 +114,6 @@ theorem mem_boundary_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x y : ℝ) :
   simp only [boundary, Set.mem_union, mem_line_iff ha, mem_line_iff hb, or_assoc]
   rfl
 
-/-- 平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) とみなしても，囲まれた部分（B 上にない点のうち，
-Bᶜ の連結成分が有界なもの全体）は変わらない（この対応は連続な線形同型）。 -/
-theorem preimage_enclosed (B : Set Plane) :
-    (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹'
-        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
-      {p | p ∉ (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B ∧ Bornology.IsBounded
-        (connectedComponentIn ((fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B)ᶜ p)} := by
-  let e : (ℝ × ℝ) ≃L[ℝ] Plane :=
-    (ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm
-  change e ⁻¹' _ = {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)}
-  ext p
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-  refine and_congr_right fun hp ↦ ?_
-  have h : connectedComponentIn Bᶜ (e p) = e '' connectedComponentIn (e ⁻¹' B)ᶜ p := by
-    have := e.toHomeomorph.image_connectedComponentIn (s := (e ⁻¹' B)ᶜ) hp
-    rw [← Set.preimage_compl] at this
-    simp only [ContinuousLinearEquiv.coe_toHomeomorph] at this
-    rw [Set.image_preimage_eq _ e.surjective] at this
-    rw [← Set.preimage_compl, this]
-  rw [h]
-  constructor
-  · intro hb
-    have := e.antilipschitzWith.isBounded_preimage hb
-    rwa [Set.preimage_image_eq _ e.injective] at this
-  · exact e.lipschitzWith.isBounded_image
-
 /-- x > 0 のとき，min(x/a², 1/max(x, a)) = min(x/a², 1/x)（左辺は x ≤ 0 でも分母が正の，
 ℝ 全体で連続な関数）。 -/
 theorem min_one_div_max {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
@@ -252,7 +226,7 @@ theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   have hcont : Continuous fun x : ℝ ↦ min (x / a ^ 2) (1 / max x a) :=
     (continuous_id.div_const _).min (continuous_const.div (continuous_id.max continuous_const)
       fun x ↦ (ha.trans_le (le_max_right x a)).ne')
-  rw [region, preimage_enclosed, ← hv]
+  rw [region, NyushiMath.preimage_toLp_fin_two_enclosed, ← hv]
   refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hcont ?_ ?_ ?_ ?_
   · -- 0 < x < b で x/b² < min(x/a², 1/x)
     intro x hx

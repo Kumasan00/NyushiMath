@@ -55,6 +55,35 @@ theorem part1 (a b c : ℤ) (h : a ^ 2 + b ^ 2 = c ^ 2) : 4 ∣ a * b := by
       exact ⟨x * y, by ring⟩
     · exact (four_dvd_of_even_of_odd (c := c) (by linear_combination h) hb ha).mul_left a
 
+namespace Alt.TripleClassification
+
+/-- 整数 m, n について mn(m - n)(m + n) は偶数：m, n がともに奇数なら m - n が偶数，
+そうでなければ mn が偶数。 -/
+theorem even_mul_mul_sub_mul_add (m n : ℤ) : Even (m * n * (m - n) * (m + n)) := by
+  rcases Int.even_or_odd m with hm | hm <;> rcases Int.even_or_odd n with hn | hn
+  · exact ((hm.mul_right n).mul_right _).mul_right _
+  · exact ((hm.mul_right n).mul_right _).mul_right _
+  · exact ((hn.mul_left m).mul_right _).mul_right _
+  · exact ((hm.sub_odd hn).mul_left _).mul_right _
+
+/-- a = k(m² - n²)，b = 2kmn のとき，ab = 2k² · mn(m - n)(m + n) は 4 の倍数。 -/
+theorem four_dvd_mul (k m n : ℤ) : 4 ∣ k * (m ^ 2 - n ^ 2) * (k * (2 * m * n)) := by
+  obtain ⟨t, ht⟩ := even_mul_mul_sub_mul_add m n
+  exact ⟨k ^ 2 * t, by linear_combination (2 * k ^ 2) * ht⟩
+
+/-- (1) 別解（ピタゴラス数の分類）：整数 a, b, c が a² + b² = c² を満たすとき，ab は 4 の倍数。
+ピタゴラス数の分類より，a, b は（入れかえて）k(m² - n²)，2kmn と書ける。 -/
+theorem part1 (a b c : ℤ) (h : a ^ 2 + b ^ 2 = c ^ 2) : 4 ∣ a * b := by
+  have hp : PythagoreanTriple a b c := by
+    unfold PythagoreanTriple
+    linear_combination h
+  obtain ⟨k, m, n, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩ := PythagoreanTriple.classification.1 hp
+  · exact four_dvd_mul k m n
+  · rw [mul_comm]
+    exact four_dvd_mul k m n
+
+end Alt.TripleClassification
+
 /-- 平面。 -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 

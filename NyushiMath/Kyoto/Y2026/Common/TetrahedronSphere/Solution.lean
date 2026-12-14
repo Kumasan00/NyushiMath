@@ -21,6 +21,17 @@ abbrev Space := EuclideanSpace ℝ (Fin 3)
 def IsRegularTetrahedron (O A B C : Space) : Prop :=
   dist O A = 1 ∧ dist O B = 1 ∧ dist O C = 1 ∧ dist A B = 1 ∧ dist A C = 1 ∧ dist B C = 1
 
+/-- 1辺の長さが1の正四面体が存在する：a = √2/2 として O(0, 0, 0)，A(a, a, 0)，B(a, 0, a)，
+C(0, a, a)。 -/
+theorem exists_isRegularTetrahedron : ∃ O A B C : Space, IsRegularTetrahedron O A B C := by
+  have h2 : (√2 / 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  refine ⟨0, !₂[√2 / 2, √2 / 2, 0], !₂[√2 / 2, 0, √2 / 2], !₂[0, √2 / 2, √2 / 2],
+    ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [EuclideanSpace.dist_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs, PiLp.zero_apply,
+      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.tail_cons, Matrix.head_cons] <;>
+    rw [Real.sqrt_eq_one] <;> linear_combination 2 * h2
+
 /-- 点 P が辺 OA 上のどこにあっても，P を中心とする半径 r の球面が辺 BC と共有点をもたない。
 辺は両端を含む（`segment`）。 -/
 def Cond (O A B C : Space) (r : ℝ) : Prop :=

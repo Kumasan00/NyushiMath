@@ -28,6 +28,11 @@ def IsRegularPentagon (A : Fin 5 → Plane) : Prop :=
     (∀ i, dist (A i) (A (i + 1)) = 1) ∧
     ∀ i j, ∠ (A (i - 1)) (A i) (A (i + 1)) = ∠ (A (j - 1)) (A j) (A (j + 1))
 
+/-- 1辺の長さが1の正五角形が存在する（受験で証明なしに使う事実）。外接円の中心の存在は
+`exists_circumcenter`。 -/
+theorem exists_isRegularPentagon : ∃ A : Fin 5 → Plane, IsRegularPentagon A := by
+  sorry
+
 /-- O は K の外接円の中心：5つの頂点から等距離にある点。 -/
 def IsCircumcenter (A : Fin 5 → Plane) (O : Plane) : Prop :=
   ∀ i, dist (A i) O = dist (A 0) O

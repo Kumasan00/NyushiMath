@@ -2344,6 +2344,12 @@ theorem nApartPair_three : nApartPair 3 = 2 := by
   rw [nApartPair_eq, apart_three]
   decide +kernel
 
+/-- 1つの面が xy 平面と平行な正二十面体が存在する（(1) の仮定が空でないことの確認）。
+正二十面体は面を水平にして置けるという，受験で証明なしに使われる事実で，証明は未完（`sorry`）。 -/
+theorem exists_isRegularIcosahedron_horizontal :
+    ∃ I, IsRegularIcosahedron I ∧ ∃ F ∈ Faces I, ∃ c : ℝ, ∀ p ∈ F, p 2 = c := by
+  sorry
+
 /-- (1) I の1つの面が xy 平面と平行なとき，I' は，外周が正六角形 H₀H₁…H₅ で，その内部に
 向きが互いに逆の2つの正三角形 S₀S₂S₄，S₁S₃S₅ が六芒星の形に重なり，各 S_k が外周の隣り合う
 3頂点 H_{k-1}, H_k, H_{k+1} と線分で結ばれた図形と相似である。ここで S_k，H_k は xy 平面上の

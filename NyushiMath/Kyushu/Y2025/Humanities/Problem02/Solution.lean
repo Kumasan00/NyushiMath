@@ -26,6 +26,19 @@ def Setting (O A B : Plane) : Prop := A ∈ C O ∧ B ∈ C O ∧ dist A B = √
 /-- 点 P に対する AP² + BP²。 -/
 noncomputable def f (A B P : Plane) : ℝ := dist A P ^ 2 + dist B P ^ 2
 
+/-- 問題の条件をみたす点 O，A，B が存在する：O(0, 0)，A(1, 0)，B(-1/2, √3/2)。 -/
+theorem exists_setting : ∃ O A B : Plane, Setting O A B := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  refine ⟨0, !₂[1, 0], !₂[-1 / 2, √3 / 2], ?_, ?_, ?_⟩ <;>
+    simp only [C, mem_sphere, EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs,
+      PiLp.zero_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
+  · norm_num
+  · rw [Real.sqrt_eq_one]
+    linear_combination h3 / 4
+  · congr 1
+    linear_combination h3 / 4
+
 /-- P が円周 C 上を動くとき，AP² + BP² の最大値は 6。 -/
 theorem main {O A B : Plane} (h : Setting O A B) : IsGreatest (f A B '' C O) 6 := by
   sorry

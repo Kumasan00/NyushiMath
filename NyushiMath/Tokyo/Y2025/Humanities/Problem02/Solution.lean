@@ -36,6 +36,20 @@ def SidesCovered (A B C : Plane) (r : ℝ) : Prop :=
 /-- 三角形 ABC（周と内部）が D_r に含まれる。 -/
 def TriangleCovered (A B C : Plane) (r : ℝ) : Prop := convexHull ℝ {A, B, C} ⊆ D A B C r
 
+/-- 0 ≤ θ ≤ π ならば，AB = AC = 1，∠BAC = θ の二等辺三角形 ABC が存在する：A(0, 0)，B(1, 0)，
+C(cos θ, sin θ)。 -/
+theorem exists_isoTriangle {θ : ℝ} (h₀ : 0 ≤ θ) (h₁ : θ ≤ π) :
+    ∃ A B C : Plane, IsoTriangle A B C θ := by
+  have hC : ‖!₂[cos θ, sin θ]‖ = 1 := by
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  refine ⟨0, !₂[1, 0], !₂[cos θ, sin θ], ?_, ?_, ?_⟩
+  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+  · rw [dist_comm, dist_zero_right, hC]
+  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simp only [vsub_eq_sub, sub_zero, hC]
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct,
+      EuclideanSpace.norm_eq, arccos_cos h₀ h₁]
+
 /-! ### 斜交座標 -/
 
 /-- 斜交座標 (x, y) の点 A + x AB→ + y AC→。 -/

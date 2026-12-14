@@ -34,6 +34,29 @@ noncomputable def area (E F G H : Plane) : ℝ := (volume (convexHull ℝ {E, F,
 noncomputable def S (a b θ : ℝ) : ℝ :=
   (b * cos θ + a * cos (π / 6 - θ)) * (b * sin θ + a * sin (π / 6 - θ))
 
+/-- a, b > 0 ならば，∠ABC = π/6，AB = a，BC = b の平行四辺形 ABCD が存在する：
+B(0, 0)，C(b, 0)，A(√3a/2, a/2)，D = A + C。 -/
+theorem exists_isParallelogram {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ∃ A B C D : Plane, IsParallelogram A B C D a b := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hA : ‖!₂[√3 * a / 2, a / 2]‖ = a := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos ha]
+    simp [Fin.sum_univ_two]
+    linear_combination (-a ^ 2 / 4) * h3
+  have hC : ‖!₂[b, 0]‖ = b := by
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.sqrt_sq hb.le]
+  refine ⟨!₂[√3 * a / 2, a / 2], 0, !₂[b, 0], !₂[√3 * a / 2, a / 2] + !₂[b, 0], ?_, ?_, ?_, ?_⟩
+  · simp
+  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simp only [vsub_eq_sub, sub_zero, hA, hC]
+    have : inner ℝ !₂[√3 * a / 2, a / 2] !₂[b, 0] / (a * b) = cos (π / 6) := by
+      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct,
+        cos_pi_div_six]
+      field_simp
+    rw [this, arccos_cos (by positivity) (by linarith [pi_pos])]
+  · rw [dist_zero_right, hA]
+  · rw [dist_comm, dist_zero_right, hC]
+
 /-- 長方形 EFGH（F - E = G - H，EF ⊥ FG）の面積は EF · FG。 -/
 theorem area_rect {E F G H : Plane} (hpar : F - E = G - H)
     (horth : inner ℝ (F - E) (G - F) = 0) : area E F G H = dist E F * dist F G :=

@@ -749,6 +749,22 @@ theorem c_eq_h (n : ℕ) : (c n : ℤ) = h n := by
   rw [c_eq_g, g_eq_h n]
   simp
 
+/-- h(k) ≥ 1 かつ h(k) ≤ h(k + 1)（h(k + 2) = 4h(k + 1) - 2h(k) ≥ 2h(k + 1)）。 -/
+theorem one_le_h_and_le_succ (k : ℕ) : 1 ≤ h k ∧ h k ≤ h (k + 1) := by
+  induction k with
+  | zero => simp [h]
+  | succ k ih =>
+    have : h (k + 2) = 4 * h (k + 1) - 2 * h k := rfl
+    constructor <;> linarith
+
+/-- 操作の後に小さい順に並ぶ最初の並びが存在する：c_n = h(n) ≥ 1。 -/
+theorem exists_sorts (n : ℕ) : ∃ A, Sorts n A := by
+  have h1 := (one_le_h_and_le_succ n).1
+  have hc : c n ≠ 0 := by
+    have := c_eq_h n
+    omega
+  exact Set.nonempty_of_ncard_ne_zero hc
+
 /-- (1) A₁ と A₂ のうち少なくとも一方は2以下。 -/
 theorem part1 (n : ℕ) (x y : ℕ) (l : List ℕ) (h : Sorts n (x :: y :: l)) : x ≤ 2 ∨ y ≤ 2 := by
   rw [sorts_iff] at h

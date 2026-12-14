@@ -93,6 +93,12 @@ theorem isLeast_of_one_lt {a : ℝ} (ha1 : 1 < a) :
   · exact antitoneOn_f ha ⟨hx.1, h⟩ ⟨h0, le_rfl⟩ h
   · exact monotoneOn_f ha (le_refl (1 / a)) h h
 
+/-- a > 0 のとき，f(x) の 0 ≤ x ≤ 1 における最小値が存在する。 -/
+theorem exists_isLeast {a : ℝ} (ha : 0 < a) : ∃ m, IsLeast (f a '' Icc 0 1) m := by
+  rcases le_or_gt a 1 with ha1 | ha1
+  · exact ⟨_, isLeast_of_le_one ha ha1⟩
+  · exact ⟨_, isLeast_of_one_lt ha1⟩
+
 /-- f(1) = (4a² - 6a + 1)/a。 -/
 theorem f_one {a : ℝ} (ha : 0 < a) : f a 1 = (4 * a ^ 2 - 6 * a + 1) / a := by
   rw [f_eq ha.ne']

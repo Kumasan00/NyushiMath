@@ -36,6 +36,30 @@ def Setting (s t : ℝ) (O A B D E F : Plane) : Prop := IsDE s t O A B D E ∧ I
 /-- (3) の対象：平面上の点 P で |OP→|² + 2 FP→ · AB→ = 4 を満たすもの全体。 -/
 def locus (O A B F : Plane) : Set Plane := {P | ‖P - O‖ ^ 2 + 2 * ⟪P - F, B - A⟫ = 4}
 
+/-- 問題の条件をみたす三角形 OAB が存在する：O(0, 0)，A(1, 1)，B(2, -1)。 -/
+theorem exists_triangle : ∃ O A B : Plane, Triangle O A B := by
+  refine ⟨0, !₂[1, 1], !₂[2, -1], ?_, ?_, ?_, ?_⟩
+  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
+    rintro ⟨v, hv⟩
+    obtain ⟨r₁, e₁⟩ := hv !₂[1, 1] (by simp)
+    obtain ⟨r₂, e₂⟩ := hv !₂[2, -1] (by simp)
+    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
+    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
+    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
+    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₀ e₂₁
+    have hr₁ : r₁ ≠ 0 := by rintro rfl; simp at e₁₀
+    have hv : v.ofLp 0 = v.ofLp 1 := mul_left_cancel₀ hr₁ (e₁₀.symm.trans e₁₁)
+    rw [hv] at e₂₀
+    linarith
+  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    norm_num
+  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    norm_num
+  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    norm_num
+
 /-- 三角形の条件から a→ · a→ = 2，b→ · b→ = 5，a→ · b→ = 1。 -/
 theorem inner_values {O A B : Plane} (h : Triangle O A B) :
     ⟪A - O, A - O⟫ = 2 ∧ ⟪B - O, B - O⟫ = 5 ∧ ⟪A - O, B - O⟫ = 1 := by

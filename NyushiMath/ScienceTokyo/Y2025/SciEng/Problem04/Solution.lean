@@ -71,6 +71,12 @@ theorem b_eq_arctan (a b : ℕ → ℝ) (hb : SeqB a b) : ∀ n ≥ 1, b n = arc
   obtain ⟨htan, hpos, hlt⟩ := hb n hn
   rw [← htan, arctan_tan (by linarith [pi_pos]) hlt]
 
+/-- {aₙ} に対して条件をみたす {bₙ} が存在する：aₙ ≥ 1 > 0 なので bₙ = arctan(1/aₙ) とおける。 -/
+theorem exists_seqB (a : ℕ → ℝ) (ha : SeqA a) : ∃ b, SeqB a b := by
+  refine ⟨fun n ↦ arctan (1 / a n), fun n hn ↦ ⟨tan_arctan _, ?_, arctan_lt_pi_div_two _⟩⟩
+  have : 0 < a n := by linarith [(one_le_and_le_succ a ha n hn).1]
+  exact arctan_pos.2 (by positivity)
+
 /-- m ≥ 1 に対して a_{2m+1} a_{2m+2} - 1 = a_{2m} a_{2m+3}（(1) で n = 2m+1 とした式から）。 -/
 theorem mul_sub_one_eq (a : ℕ → ℝ) (ha : SeqA a) :
     ∀ m ≥ 1, a (2 * m + 1) * a (2 * m + 2) - 1 = a (2 * m) * a (2 * m + 3) := by

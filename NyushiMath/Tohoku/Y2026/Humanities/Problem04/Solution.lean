@@ -530,6 +530,34 @@ theorem integral_T (α : ℝ) : ∫ x in -α..α, (f α - f x) = 4 / 15 * α ^ 3
   unfold f
   ring
 
+/-- (3) の直線 ℓ，m が存在する：ℓ は y = -1/4，m は y = 2（m と曲線の共有点は (±√2, 2) の
+2つ）。 -/
+theorem exists_isSecant : ∃ ℓ m, IsDoubleTangent ℓ ∧ IsSecant ℓ m := by
+  refine ⟨{X | X.2 = -1 / 4}, {X | X.2 = 2}, (part2 _).2 rfl, ?_, ?_, ⟨2, rfl⟩⟩
+  · intro h
+    have : ((0 : ℝ), (2 : ℝ)) ∈ ({X : ℝ × ℝ | X.2 = 2}) := rfl
+    rw [h] at this
+    norm_num at this
+  · have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have : {X : ℝ × ℝ | X.2 = 2} ∩ curve = {(√2, 2), (-√2, 2)} := by
+      ext ⟨x, y⟩
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, curve, f, Set.mem_insert_iff,
+        Set.mem_singleton_iff, Prod.mk.injEq]
+      constructor
+      · rintro ⟨rfl, h⟩
+        have hx : x ^ 2 = √2 ^ 2 := by nlinarith [sq_nonneg x]
+        rcases sq_eq_sq_iff_eq_or_eq_neg.1 hx with hx | hx
+        · exact Or.inl ⟨hx, rfl⟩
+        · exact Or.inr ⟨hx, rfl⟩
+      · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> refine ⟨rfl, ?_⟩
+        · linear_combination (-(√2 ^ 2) - 1) * h2
+        · linear_combination (-(√2 ^ 2) - 1) * h2
+    rw [this, Set.encard_pair]
+    intro h
+    have h' : √2 = -√2 := congrArg Prod.fst h
+    have : 0 < √2 := by positivity
+    linarith
+
 /-- (3) 直線 ℓ と曲線で囲まれる部分の面積 S，直線 m と曲線で囲まれる部分の面積 T について，
 T/S > √2 が成り立つ。 -/
 theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSecant ℓ m) :

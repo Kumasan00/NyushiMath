@@ -23,6 +23,29 @@ def Base (O A B C : Space) : Prop :=
   dist O A = 1 ∧ dist O B = 1 ∧ dist O C = 1 ∧
     ∠ A O B = π / 2 ∧ ∠ A O C = π / 2 ∧ ∠ B O C = π / 3
 
+/-- 条件をみたす 4 点 O, A, B, C が存在する：O(0, 0, 0)，A(0, 0, 1)，B(1, 0, 0)，
+C(1/2, √3/2, 0)。 -/
+theorem exists_base : ∃ O A B C : Space, Base O A B C := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hC : ‖!₂[1 / 2, √3 / 2, (0 : ℝ)]‖ = 1 := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]
+    simp [Fin.sum_univ_three]
+    linear_combination h3 / 4
+  have hA : ‖!₂[0, 0, (1 : ℝ)]‖ = 1 := by simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  have hB : ‖!₂[1, 0, (0 : ℝ)]‖ = 1 := by simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  refine ⟨0, !₂[0, 0, 1], !₂[1, 0, 0], !₂[1 / 2, √3 / 2, 0], ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [dist_comm, dist_zero_right, hA]
+  · rw [dist_comm, dist_zero_right, hB]
+  · rw [dist_comm, dist_zero_right, hC]
+  all_goals
+    rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simp only [vsub_eq_sub, sub_zero, hA, hB, hC]
+  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · have : inner ℝ !₂[1, 0, (0 : ℝ)] !₂[1 / 2, √3 / 2, 0] / (1 * 1) = cos (π / 3) := by
+      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    rw [this, arccos_cos (by positivity) (by linarith [pi_pos])]
+
 /-- t は正の実数で，D, E は OD→ = t OB→，OE→ = (2t + 1) OC→ をみたす点。 -/
 def IsDE (t : ℝ) (O B C D E : Space) : Prop :=
   0 < t ∧ D - O = t • (B - O) ∧ E - O = (2 * t + 1) • (C - O)

@@ -34,6 +34,10 @@ x 軸（y = 0）と y = f(x) の間にある点全体。 -/
 def region (b c p q t : ℝ) : Set (ℝ × ℝ) :=
   {X | X.1 ∈ uIcc (r p q t) (s p q t) ∧ X.2 ∈ uIcc 0 (f b c X.1)}
 
+/-- 仮定をみたす b，c，p，q，t が存在する：放物線 y = x² - 1 は (-1, 0)，(1, 0) を通り，t = 1。 -/
+theorem exists_cond : ∃ b c p q t : ℝ, Cond b c p q t :=
+  ⟨0, -1, -1, 1, 1, by norm_num [Cond, f]⟩
+
 /-- 解と係数の関係：p，q は x² + bx + c = 0 の相異なる2解なので p + q = -b，pq = c。 -/
 theorem add_eq_and_mul_eq {b c p q t : ℝ} (h : Cond b c p q t) : p + q = -b ∧ p * q = c := by
   obtain ⟨hp, hq, hpq, -, -⟩ := h

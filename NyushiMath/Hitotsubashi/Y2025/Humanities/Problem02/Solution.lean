@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sphere
 
 /-!
 # 一橋大学 2025年度入試 文系 第2問
@@ -27,20 +28,13 @@ def OnLine (P : Plane) : Prop := P 0 = 2
 /-- C₁ と C₂ が共有点を 2 つ持つ。 -/
 def TwoCommon (P : Plane) : Prop := (C₁ ∩ C₂ P).ncard = 2
 
-/-- 2 点の距離が r ≥ 0 であることは，座標の差の 2 乗の和が r² であることと同値。 -/
-theorem dist_eq_iff {X Y : Plane} {r : ℝ} (hr : 0 ≤ r) :
-    dist X Y = r ↔ (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 = r ^ 2 := by
-  rw [← sq_eq_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
-    Real.dist_eq, sq_abs, sq_abs]
-
 /-- P = (2, t) のとき，C₁ と C₂ の共有点は，円 x² + y² = 9 と直線 4x + 2ty = 12 + t² の
 共有点（2 円の方程式の差をとる）。 -/
 theorem mem_inter_iff {P X : Plane} (hP : OnLine P) :
     X ∈ C₁ ∩ C₂ P ↔ X 0 ^ 2 + X 1 ^ 2 = 9 ∧ 4 * X 0 + 2 * P 1 * X 1 = 12 + P 1 ^ 2 := by
   unfold OnLine at hP
-  rw [Set.mem_inter_iff, C₁, C₂, Metric.mem_sphere, Metric.mem_sphere,
-    dist_eq_iff (by norm_num), dist_eq_iff zero_le_one, hP]
-  simp only [PiLp.zero_apply, sub_zero]
+  rw [Set.mem_inter_iff, C₁, C₂, NyushiMath.mem_sphere_zero_iff_fin_two (by norm_num),
+    NyushiMath.mem_sphere_iff_fin_two zero_le_one, hP]
   constructor
   · rintro ⟨h₁, h₂⟩
     exact ⟨by linear_combination h₁, by linear_combination h₁ - h₂⟩

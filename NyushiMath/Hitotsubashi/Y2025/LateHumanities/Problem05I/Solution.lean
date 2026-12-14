@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sphere
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第5問 [I]
@@ -27,13 +28,6 @@ def Admissible (t : ℝ) : Prop :=
 /-- 問いの対象：条件を満たすように t が動くとき，C が通過してできる領域。 -/
 def region : Set Plane := ⋃ (t : ℝ) (_ : Admissible t), C t
 
-/-- r ≥ 0 のとき，点 p が中心 c，半径 r の円上にある条件は
-(x - c₁)² + (y - c₂)² = r²（p = (x, y)，c = (c₁, c₂)）。 -/
-theorem mem_sphere_iff {c p : Plane} {r : ℝ} (hr : 0 ≤ r) :
-    p ∈ Metric.sphere c r ↔ (p 0 - c 0) ^ 2 + (p 1 - c 1) ^ 2 = r ^ 2 := by
-  rw [Metric.mem_sphere, ← sq_eq_sq₀ dist_nonneg hr, EuclideanSpace.dist_sq_eq,
-    Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-
 /-- C の方程式は (x - 2t)² + (y - t)² = 5t² - 10t + 1 と書ける。 -/
 theorem C_eq (t : ℝ) :
     C t = {p | (p 0 - 2 * t) ^ 2 + (p 1 - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1} := by
@@ -51,7 +45,8 @@ theorem admissible_iff_sq (t : ℝ) :
     rw [C_eq] at hC
     have hmem (x y : ℝ) (h : (x - a) ^ 2 + (y - b) ^ 2 = r ^ 2) :
         (x - 2 * t) ^ 2 + (y - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1 := by
-      have : !₂[x, y] ∈ Metric.sphere c r := (mem_sphere_iff (by linarith)).2 h
+      have : !₂[x, y] ∈ Metric.sphere c r :=
+        (NyushiMath.mem_sphere_iff_fin_two (by linarith)).2 h
       rw [← hC] at this
       exact this
     have e₁ := hmem (a + r) b (by ring)
@@ -78,7 +73,8 @@ theorem admissible_iff_sq (t : ℝ) :
     · calc Real.sqrt (5 * t ^ 2 - 10 * t + 1) ≤ Real.sqrt (4 ^ 2) := Real.sqrt_le_sqrt h₄
         _ = 4 := Real.sqrt_sq (by norm_num)
     · ext p
-      rw [C_eq, Set.mem_ofPred_eq, mem_sphere_iff (Real.sqrt_nonneg _), Real.sq_sqrt hD]
+      rw [C_eq, Set.mem_ofPred_eq, NyushiMath.mem_sphere_iff_fin_two (Real.sqrt_nonneg _),
+        Real.sq_sqrt hD]
       simp
 
 /-- 1² ≤ 5t² - 10t + 1 ≤ 4² を解くと，-1 ≤ t ≤ 0 または 2 ≤ t ≤ 3。 -/

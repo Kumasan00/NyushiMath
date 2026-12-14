@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
 
@@ -40,8 +41,7 @@ theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) 
 
 /-- 点 P が S 上にあることは x² + y² = 1 と同値。 -/
 theorem mem_S_iff (P : Plane) : P ∈ S ↔ P 0 ^ 2 + P 1 ^ 2 = 1 := by
-  rw [S, Metric.mem_sphere, ← sq_eq_sq₀ dist_nonneg zero_le_one, dist_sq_eq]
-  simp
+  rw [S, NyushiMath.mem_sphere_zero_iff_fin_two zero_le_one, one_pow]
 
 /-- 点 X が (u, v) であることは，X の x 座標が u，y 座標が v であること。 -/
 theorem eq_iff_coord (X : Plane) (u v : ℝ) : X = !₂[u, v] ↔ X 0 = u ∧ X 1 = v := by

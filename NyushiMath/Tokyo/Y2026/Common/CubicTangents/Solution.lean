@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 
@@ -24,20 +25,53 @@ def curve (k x : ℝ) : ℝ := x ^ 3 - k * x
 /-- C の x = t における接線の傾き（微分係数）。 -/
 noncomputable def slope (k t : ℝ) : ℝ := deriv (curve k) t
 
-/-- C の x = t における接線。 -/
-def tangent (k t : ℝ) : Set (ℝ × ℝ) := {X | X.2 = slope k t * (X.1 - t) + curve k t}
+/-- 平面。 -/
+abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- 傾き m₁, m₂ の2直線のなす角（0 以上 π/2 以下）。傾き m の直線の傾斜角は arctan m。 -/
-noncomputable def lineAngle (m₁ m₂ : ℝ) : ℝ :=
-  min |arctan m₁ - arctan m₂| (π - |arctan m₁ - arctan m₂|)
+/-- C の x = t における接線：点 (t, f(t)) を通り傾き f'(t) の直線。 -/
+def tangent (k t : ℝ) : Set Plane := {X | X 1 = slope k t * (X 0 - t) + curve k t}
+
+/-- C の x = t における接線の方向ベクトル (1, f'(t))。 -/
+noncomputable def dir (k t : ℝ) : Plane := !₂[1, slope k t]
+
+/-- 方向ベクトルが u, v の2直線のなす角（0 以上 π/2 以下）：u, v のなす角 θ（0 ≤ θ ≤ π）を，
+π/2 を超えるときは π - θ に折り返したもの。 -/
+noncomputable def lineAngle (u v : Plane) : ℝ :=
+  min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v)
 
 /-- 条件 (∗)：O, P, Q は相異なり，O, P, Q における接線はどの2本も交わり，なす角はすべて π/3。 -/
 def Cond (k p q : ℝ) : Prop :=
   p ≠ 0 ∧ q ≠ 0 ∧ p ≠ q ∧
     (tangent k 0 ∩ tangent k p).Nonempty ∧ (tangent k 0 ∩ tangent k q).Nonempty ∧
     (tangent k p ∩ tangent k q).Nonempty ∧
-    lineAngle (slope k 0) (slope k p) = π / 3 ∧ lineAngle (slope k 0) (slope k q) = π / 3 ∧
-    lineAngle (slope k p) (slope k q) = π / 3
+    lineAngle (dir k 0) (dir k p) = π / 3 ∧ lineAngle (dir k 0) (dir k q) = π / 3 ∧
+    lineAngle (dir k p) (dir k q) = π / 3
+
+/-- 傾き m₁, m₂ の2直線のなす角を傾斜角 arctan m₁, arctan m₂ で表したもの。 -/
+noncomputable def slopeAngle (m₁ m₂ : ℝ) : ℝ :=
+  min |arctan m₁ - arctan m₂| (π - |arctan m₁ - arctan m₂|)
+
+/-- 方向ベクトル (1, a), (1, b) のなす角は，傾斜角の差の絶対値 |arctan a - arctan b|：
+cos(arctan a - arctan b) = (1 + ab)/(√(1 + a²)√(1 + b²)) で，差は -π と π の間にある。 -/
+theorem angle_dir (a b : ℝ) :
+    InnerProductGeometry.angle (!₂[1, a] : Plane) !₂[1, b] = |arctan a - arctan b| := by
+  have hin : inner ℝ (!₂[1, a] : Plane) !₂[1, b] = 1 + a * b := by
+    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+  have hn (c : ℝ) : ‖(!₂[1, c] : Plane)‖ = √(1 + c ^ 2) := by
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  have hcos : cos (arctan a - arctan b) = (1 + a * b) / (√(1 + a ^ 2) * √(1 + b ^ 2)) := by
+    rw [cos_sub, cos_arctan, cos_arctan, sin_arctan, sin_arctan]
+    field_simp
+  have hπ : |arctan a - arctan b| ≤ π := by
+    rw [abs_le]
+    constructor <;> linarith [neg_pi_div_two_lt_arctan a, arctan_lt_pi_div_two a,
+      neg_pi_div_two_lt_arctan b, arctan_lt_pi_div_two b]
+  rw [InnerProductGeometry.angle, hin, hn, hn, ← hcos, ← cos_abs, arccos_cos (abs_nonneg _) hπ]
+
+/-- 接線のなす角は，傾きで書いたなす角 `slopeAngle` に等しい。 -/
+theorem lineAngle_dir (k s t : ℝ) :
+    lineAngle (dir k s) (dir k t) = slopeAngle (slope k s) (slope k t) := by
+  rw [lineAngle, dir, dir, angle_dir, slopeAngle]
 
 /-- 接線の傾きは 3t² - k。 -/
 theorem slope_eq (k t : ℝ) : slope k t = 3 * t ^ 2 - k := by
@@ -52,23 +86,24 @@ theorem inter_nonempty {k s t : ℝ} (h : slope k s ≠ slope k t) :
   set x := (slope k s * s - curve k s - (slope k t * t - curve k t)) / (slope k s - slope k t)
   have hx : x * (slope k s - slope k t) =
       slope k s * s - curve k s - (slope k t * t - curve k t) := div_mul_cancel₀ _ hd
-  refine ⟨(x, slope k s * (x - s) + curve k s), rfl, ?_⟩
-  change slope k s * (x - s) + curve k s = slope k t * (x - t) + curve k t
+  refine ⟨!₂[x, slope k s * (x - s) + curve k s], ?_, ?_⟩ <;>
+    simp only [tangent, Set.mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one]
   linear_combination hx
 
 /-- なす角が π/3 の2直線の傾きは異なる。 -/
-theorem ne_of_lineAngle {m₁ m₂ : ℝ} (h : lineAngle m₁ m₂ = π / 3) : m₁ ≠ m₂ := by
+theorem ne_of_slopeAngle {m₁ m₂ : ℝ} (h : slopeAngle m₁ m₂ = π / 3) : m₁ ≠ m₂ := by
   rintro rfl
-  rw [lineAngle, sub_self, abs_zero, sub_zero, min_eq_left pi_pos.le] at h
+  rw [slopeAngle, sub_self, abs_zero, sub_zero, min_eq_left pi_pos.le] at h
   linarith [pi_pos]
 
 /-- 傾きが増える順に並べたとき，なす角が π/3 なら傾斜角の差は π/3 または 2π/3。 -/
-theorem lineAngle_eq_iff {m₁ m₂ : ℝ} (hm : m₁ ≤ m₂) :
-    lineAngle m₁ m₂ = π / 3 ↔
+theorem slopeAngle_eq_iff {m₁ m₂ : ℝ} (hm : m₁ ≤ m₂) :
+    slopeAngle m₁ m₂ = π / 3 ↔
       arctan m₂ - arctan m₁ = π / 3 ∨ arctan m₂ - arctan m₁ = 2 * π / 3 := by
   let d := arctan m₂ - arctan m₁
   have hd : arctan m₁ - arctan m₂ = -d := by dsimp [d]; ring
-  rw [lineAngle, hd, abs_neg, abs_of_nonneg (sub_nonneg.mpr (arctan_mono hm))]
+  rw [slopeAngle, hd, abs_neg, abs_of_nonneg (sub_nonneg.mpr (arctan_mono hm))]
   change min d (π - d) = π / 3 ↔ d = π / 3 ∨ d = 2 * π / 3
   by_cases h : d ≤ π - d
   · rw [min_eq_left h]
@@ -111,11 +146,11 @@ theorem exists_slope_angle (k φ : ℝ)
   rw [hs, ht]
 
 /-- O, P, Q における3本の接線の和集合。 -/
-def tangents (k p q : ℝ) : Set (ℝ × ℝ) := tangent k 0 ∪ tangent k p ∪ tangent k q
+def tangents (k p q : ℝ) : Set Plane := tangent k 0 ∪ tangent k p ∪ tangent k q
 
 /-- O, P, Q における3本の接線によって囲まれる部分：3本の接線上にない点のうち，
 3本の接線の和集合の補集合で属する連結成分が有界なもの全体。 -/
-def enclosed (k p q : ℝ) : Set (ℝ × ℝ) :=
+def enclosed (k p q : ℝ) : Set Plane :=
   {X | X ∉ tangents k p q ∧ Bornology.IsBounded (connectedComponentIn (tangents k p q)ᶜ X)}
 
 /-- O, P, Q における接線によって囲まれる三角形の面積 S。3本が1点で交わるときは，囲まれる部分が
@@ -142,10 +177,11 @@ theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := 
   change (∃ p q, Cond k p q) ↔ √3 / 3 < k
   constructor
   · rintro ⟨p, q, _, _, _, _, _, _, hp, hq, hpq⟩
-    have hne := ne_of_lineAngle hpq
+    rw [lineAngle_dir] at hp hq hpq
+    have hne := ne_of_slopeAngle hpq
     apply hthreshold.mp
-    rcases (lineAngle_eq_iff (slope_origin_le k p)).mp hp with hp | hp
-    · rcases (lineAngle_eq_iff (slope_origin_le k q)).mp hq with hq | hq
+    rcases (slopeAngle_eq_iff (slope_origin_le k p)).mp hp with hp | hp
+    · rcases (slopeAngle_eq_iff (slope_origin_le k q)).mp hq with hq | hq
       · exact (hne (arctan_injective (by linarith))).elim
       · linarith [arctan_lt_pi_div_two (slope k q)]
     · linarith [arctan_lt_pi_div_two (slope k p)]
@@ -160,12 +196,12 @@ theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := 
     have h₃ : slope k p < slope k q := arctan_lt_arctan_iff.mp (by linarith)
     refine ⟨p, q, hp.ne', hq.ne', fun h ↦ h₃.ne (congrArg (slope k) h), inter_nonempty h₁.ne,
       inter_nonempty h₂.ne, inter_nonempty h₃.ne,
-      (lineAngle_eq_iff h₁.le).mpr (Or.inl (by linarith)),
-      (lineAngle_eq_iff h₂.le).mpr (Or.inr (by linarith)),
-      (lineAngle_eq_iff h₃.le).mpr (Or.inl (by linarith))⟩
+      (lineAngle_dir k 0 p).trans ((slopeAngle_eq_iff h₁.le).mpr (Or.inl (by linarith))),
+      (lineAngle_dir k 0 q).trans ((slopeAngle_eq_iff h₂.le).mpr (Or.inr (by linarith))),
+      (lineAngle_dir k p q).trans ((slopeAngle_eq_iff h₃.le).mpr (Or.inl (by linarith)))⟩
 
 /-- 原点の接線となす角が π/3 となる接点の x 座標は，高々4個。 -/
-theorem finite_angle_points (k : ℝ) : {t | lineAngle (slope k 0) (slope k t) = π / 3}.Finite := by
+theorem finite_angle_points (k : ℝ) : {t | slopeAngle (slope k 0) (slope k t) = π / 3}.Finite := by
   let coordinate (d : ℝ) := √((tan (arctan (slope k 0) + d) + k) / 3)
   have hcoord {t d : ℝ} (h : arctan (slope k t) - arctan (slope k 0) = d) :
       t = coordinate d ∨ t = -coordinate d := by
@@ -183,7 +219,7 @@ theorem finite_angle_points (k : ℝ) : {t | lineAngle (slope k 0) (slope k t) =
       -coordinate (2 * π / 3)})
   · simp
   · intro t ht
-    rcases (lineAngle_eq_iff (slope_origin_le k t)).mp ht with h | h
+    rcases (slopeAngle_eq_iff (slope_origin_le k t)).mp ht with h | h
     · rcases hcoord h with h | h <;> simp [h]
     · rcases hcoord h with h | h <;> simp [h]
 
@@ -192,7 +228,7 @@ theorem finite_areaValues (k : ℝ) : (areaValues k).Finite := by
   have h := finite_angle_points k
   refine ((h.prod h).image (fun pq ↦ area k pq.1 pq.2)).subset ?_
   rintro S ⟨p, q, ⟨_, _, _, _, _, _, hp, hq, _⟩, rfl⟩
-  exact ⟨(p, q), ⟨hp, hq⟩, rfl⟩
+  exact ⟨(p, q), ⟨(lineAngle_dir k 0 p).symm.trans hp, (lineAngle_dir k 0 q).symm.trans hq⟩, rfl⟩
 
 /-- 許容されるすべての k に対し，面積 S は最大値と最小値をとる。 -/
 theorem area_extrema (k : ℝ) (hk : √3 / 3 < k) :
@@ -254,17 +290,18 @@ theorem t_lt {k : ℝ} (hk : √3 / 3 < k) : -k < t₁ k ∧ t₁ k < t₂ k := 
   · exact arctan_lt_arctan_iff.mp (by linarith [pi_pos])
 
 /-- なす角は対称。 -/
-theorem lineAngle_comm (m₁ m₂ : ℝ) : lineAngle m₁ m₂ = lineAngle m₂ m₁ := by
-  rw [lineAngle, lineAngle, abs_sub_comm]
+theorem slopeAngle_comm (m₁ m₂ : ℝ) : slopeAngle m₁ m₂ = slopeAngle m₂ m₁ := by
+  rw [slopeAngle, slopeAngle, abs_sub_comm]
 
 /-- O での接線となす角が π/3 であることは，傾きが t₁ か t₂ であることと同値。 -/
 theorem angle_iff {k : ℝ} (hk : √3 / 3 < k) (t : ℝ) :
-    lineAngle (slope k 0) (slope k t) = π / 3 ↔ slope k t = t₁ k ∨ slope k t = t₂ k := by
+    lineAngle (dir k 0) (dir k t) = π / 3 ↔ slope k t = t₁ k ∨ slope k t = t₂ k := by
   have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
   have h0 : slope k 0 = -k := by simp [slope_eq]
   have e₁ : slope k t = t₁ k ↔ arctan (slope k t) = arctan (t₁ k) := arctan_injective.eq_iff.symm
   have e₂ : slope k t = t₂ k ↔ arctan (slope k t) = arctan (t₂ k) := arctan_injective.eq_iff.symm
-  rw [lineAngle_eq_iff (slope_origin_le k t), h0, e₁, e₂, arctan_t₁ hk0, arctan_t₂ hk]
+  rw [lineAngle_dir, slopeAngle_eq_iff (slope_origin_le k t), h0, e₁, e₂, arctan_t₁ hk0,
+    arctan_t₂ hk]
   constructor
   · rintro (h | h)
     · left; linarith
@@ -281,15 +318,15 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
   have h0 : slope k 0 = -k := by simp [slope_eq]
   constructor
   · rintro ⟨-, -, -, -, -, -, hp, hq, hpq⟩
-    replace hpq := ne_of_lineAngle hpq
+    replace hpq := ne_of_slopeAngle ((lineAngle_dir k p q).symm.trans hpq)
     rcases (angle_iff hk p).1 hp with hp | hp <;> rcases (angle_iff hk q).1 hq with hq | hq
     · exact (hpq (hp.trans hq.symm)).elim
     · exact Or.inl ⟨hp, hq⟩
     · exact Or.inr ⟨hp, hq⟩
     · exact (hpq (hp.trans hq.symm)).elim
   · -- t₁, t₂ の接線のなす角も π/3
-    have h₁₂' : lineAngle (t₁ k) (t₂ k) = π / 3 :=
-      (lineAngle_eq_iff h₁₂.le).2 (Or.inl (by rw [arctan_t₁ hk0, arctan_t₂ hk]; ring))
+    have h₁₂' : slopeAngle (t₁ k) (t₂ k) = π / 3 :=
+      (slopeAngle_eq_iff h₁₂.le).2 (Or.inl (by rw [arctan_t₁ hk0, arctan_t₂ hk]; ring))
     have hne {t : ℝ} (h : slope k t ≠ -k) : t ≠ 0 := by rintro rfl; exact h h0
     rintro (⟨hp, hq⟩ | ⟨hp, hq⟩)
     · have hp' : slope k p ≠ -k := by rw [hp]; exact h₀₁.ne'
@@ -297,17 +334,53 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
       have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne
       refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
         inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
-        (angle_iff hk p).2 (Or.inl hp), (angle_iff hk q).2 (Or.inr hq), by rw [hp, hq]; exact h₁₂'⟩
+        (angle_iff hk p).2 (Or.inl hp), (angle_iff hk q).2 (Or.inr hq),
+        by rw [lineAngle_dir, hp, hq]; exact h₁₂'⟩
     · have hp' : slope k p ≠ -k := by rw [hp]; linarith
       have hq' : slope k q ≠ -k := by rw [hq]; exact h₀₁.ne'
       have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne'
       refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
         inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
         (angle_iff hk p).2 (Or.inr hp), (angle_iff hk q).2 (Or.inl hq), ?_⟩
-      rw [hp, hq, lineAngle_comm]
+      rw [lineAngle_dir, hp, hq, slopeAngle_comm]
       exact h₁₂'
 
 /-! ### 接線の交点と面積 S -/
+
+/-- 接線を `ℝ × ℝ` の点集合として書いたもの：点 (x, y) で y = f'(t)(x - t) + f(t)。 -/
+def tangentXY (k t : ℝ) : Set (ℝ × ℝ) := {X | X.2 = slope k t * (X.1 - t) + curve k t}
+
+/-- 平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) とみなすと，接線は `tangentXY`。 -/
+theorem preimage_tangent (k t : ℝ) :
+    (fun X : ℝ × ℝ ↦ !₂[X.1, X.2]) ⁻¹' tangent k t = tangentXY k t := by
+  ext X
+  simp [tangent, tangentXY]
+
+/-- 平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) とみなしても，囲まれた部分（B 上にない点のうち，
+Bᶜ の連結成分が有界なもの全体）は変わらない（この対応は連続な線形同型）。 -/
+theorem preimage_enclosed (B : Set Plane) :
+    (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹'
+        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      {p | p ∉ (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B ∧ Bornology.IsBounded
+        (connectedComponentIn ((fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' B)ᶜ p)} := by
+  let e : (ℝ × ℝ) ≃L[ℝ] Plane :=
+    (ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm
+  change e ⁻¹' _ = {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)}
+  ext p
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+  refine and_congr_right fun hp ↦ ?_
+  have h : connectedComponentIn Bᶜ (e p) = e '' connectedComponentIn (e ⁻¹' B)ᶜ p := by
+    have := e.toHomeomorph.image_connectedComponentIn (s := (e ⁻¹' B)ᶜ) hp
+    rw [← Set.preimage_compl] at this
+    simp only [ContinuousLinearEquiv.coe_toHomeomorph] at this
+    rw [Set.image_preimage_eq _ e.surjective] at this
+    rw [← Set.preimage_compl, this]
+  rw [h]
+  constructor
+  · intro hb
+    have := e.antilipschitzWith.isBounded_preimage hb
+    rwa [Set.preimage_image_eq _ e.injective] at this
+  · exact e.lipschitzWith.isBounded_image
 
 /-- 接点の x 座標が s, t の2接線の交点（s² ≠ t² のとき）。 -/
 noncomputable def interPt (k s t : ℝ) : ℝ × ℝ :=
@@ -316,12 +389,12 @@ noncomputable def interPt (k s t : ℝ) : ℝ × ℝ :=
 
 /-- 傾きの異なる2接線はただ1点で交わる。 -/
 theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
-    tangent k s ∩ tangent k t = {interPt k s t} := by
+    tangentXY k s ∩ tangentXY k t = {interPt k s t} := by
   have hst : s + t ≠ 0 := fun h' ↦ h (by rw [show t = -s by linarith]; ring)
   have hst' : s - t ≠ 0 := fun h' ↦ h (by rw [show t = s by linarith])
   ext ⟨x, y⟩
-  simp only [tangent, slope_eq, curve, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
-    interPt, Prod.mk.injEq]
+  simp only [tangentXY, slope_eq, curve, Set.mem_inter_iff, Set.mem_ofPred_eq,
+    Set.mem_singleton_iff, interPt, Prod.mk.injEq]
   constructor
   · rintro ⟨h₁, h₂⟩
     -- 2式の差から 3(s - t)(s + t) x = 2(s - t)(s² + st + t²)
@@ -340,22 +413,22 @@ theorem tangent_inter {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
 
 /-- 接線 y = m(x - t) + f(t) を ax + by = c の形に書くと，-mx + y = f(t) - mt。 -/
 theorem tangent_eq_setOf (k t : ℝ) :
-    tangent k t = {X | -slope k t * X.1 + 1 * X.2 = curve k t - slope k t * t} := by
+    tangentXY k t = {X | -slope k t * X.1 + 1 * X.2 = curve k t - slope k t * t} := by
   ext X
-  simp only [tangent, Set.mem_ofPred_eq]
+  simp only [tangentXY, Set.mem_ofPred_eq]
   constructor <;> intro h <;> linarith
 
 /-- s² ≠ t² のとき，交点 interPt k s t は x = t における接線上にある。 -/
 theorem interPt_mem_right {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
     -slope k t * (interPt k s t).1 + 1 * (interPt k s t).2 = curve k t - slope k t * t := by
-  have hmem : interPt k s t ∈ tangent k s ∩ tangent k t := by rw [tangent_inter h]; rfl
+  have hmem : interPt k s t ∈ tangentXY k s ∩ tangentXY k t := by rw [tangent_inter h]; rfl
   have := hmem.2
   rwa [tangent_eq_setOf] at this
 
 /-- s² ≠ t² のとき，交点 interPt k s t は x = s における接線上にある。 -/
 theorem interPt_mem_left {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) :
     -slope k s * (interPt k s t).1 + 1 * (interPt k s t).2 = curve k s - slope k s * s := by
-  have hmem : interPt k s t ∈ tangent k s ∩ tangent k t := by rw [tangent_inter h]; rfl
+  have hmem : interPt k s t ∈ tangentXY k s ∩ tangentXY k t := by rw [tangent_inter h]; rfl
   have := hmem.1
   rwa [tangent_eq_setOf] at this
 
@@ -371,10 +444,13 @@ theorem volume_enclosed {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2
     rw [slope_eq, slope_eq]
     intro h'
     exact h (by linarith)
-  have hS : tangents k p q = {X | -slope k 0 * X.1 + 1 * X.2 = curve k 0 - slope k 0 * 0} ∪
+  have hS : (fun X : ℝ × ℝ ↦ !₂[X.1, X.2]) ⁻¹' tangents k p q =
+      {X | -slope k 0 * X.1 + 1 * X.2 = curve k 0 - slope k 0 * 0} ∪
       {X | -slope k q * X.1 + 1 * X.2 = curve k q - slope k q * q} ∪
       {X | -slope k p * X.1 + 1 * X.2 = curve k p - slope k p * p} := by
-    rw [tangents, tangent_eq_setOf, tangent_eq_setOf, tangent_eq_setOf, Set.union_right_comm]
+    rw [tangents, Set.preimage_union, Set.preimage_union, preimage_tangent, preimage_tangent,
+      preimage_tangent, tangent_eq_setOf, tangent_eq_setOf, tangent_eq_setOf, Set.union_right_comm]
+  rw [← NyushiMath.volume_preimage_toLp_fin_two, enclosed, preimage_enclosed]
   exact NyushiMath.volume_enclosed_three_lines (hne h0q) (hne h0p) (hne hpq.symm) hS
     (interPt_mem_right hpq) (interPt_mem_left hpq) (interPt_mem_left h0p)
     (interPt_mem_right h0p) (interPt_mem_left h0q) (interPt_mem_right h0q)
@@ -502,7 +578,7 @@ theorem area_cases {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) :
   have hinv : (√(sqB k) + √(sqA k)) / (√(sqB k) - √(sqA k)) = (ratio k)⁻¹ := by
     rw [ratio, inv_div]
   obtain ⟨hp0, hq0, -, -, -, -, -, -, hpq⟩ := id hc
-  replace hpq := ne_of_lineAngle hpq
+  replace hpq := ne_of_slopeAngle ((lineAngle_dir k p q).symm.trans hpq)
   have hpq2 : p ^ 2 ≠ q ^ 2 := fun h ↦ hpq (by rw [slope_eq, slope_eq, h])
   rw [area_eq hp0 hq0 hpq2, coef, ratio]
   rcases (cond_iff hk p q).1 hc with ⟨hp, hq⟩ | ⟨hp, hq⟩

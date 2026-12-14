@@ -19,8 +19,9 @@ open MeasureTheory Set
 def f (x : ℝ) : ℝ := x ^ 3
 
 /-- 4 点 (k - 1, f(k - 1)), (k + 1, f(k - 1)), (k + 1, f(k + 1)), (k - 1, f(k + 1)) を頂点とする
-長方形（周と内部）。 -/
-def rect (k : ℝ) : Set (ℝ × ℝ) := Icc (k - 1) (k + 1) ×ˢ Icc (f (k - 1)) (f (k + 1))
+長方形（4頂点の凸包。周と内部）。 -/
+def rect (k : ℝ) : Set (ℝ × ℝ) :=
+  convexHull ℝ {(k - 1, f (k - 1)), (k + 1, f (k - 1)), (k + 1, f (k + 1)), (k - 1, f (k + 1))}
 
 /-- 長方形の中で y = f(x) のグラフの下側にある部分。 -/
 def below (k : ℝ) : Set (ℝ × ℝ) := {p | p ∈ rect k ∧ p.2 ≤ f p.1}
@@ -40,12 +41,23 @@ def IsMaximizer (k : ℝ) : Prop := IsGreatest (m '' univ) (m k)
 /-- f は単調増加。 -/
 theorem f_mono : Monotone f := fun _ _ h ↦ (Odd.strictMono_pow (by decide)).monotone h
 
+/-- 長方形は k - 1 ≤ x ≤ k + 1，f(k - 1) ≤ y ≤ f(k + 1) の部分（f が単調増加なので
+f(k - 1) ≤ f(k + 1)）。 -/
+theorem rect_eq (k : ℝ) : rect k = Icc (k - 1) (k + 1) ×ˢ Icc (f (k - 1)) (f (k + 1)) := by
+  have h4 : ({(k - 1, f (k - 1)), (k + 1, f (k - 1)), (k + 1, f (k + 1)), (k - 1, f (k + 1))} :
+      Set (ℝ × ℝ)) = ({k - 1, k + 1} : Set ℝ) ×ˢ ({f (k - 1), f (k + 1)} : Set ℝ) := by
+    ext ⟨x, y⟩
+    simp only [mem_insert_iff, mem_singleton_iff, mem_prod, Prod.mk.injEq]
+    tauto
+  rw [rect, h4, convexHull_prod, convexHull_pair, convexHull_pair, segment_eq_Icc (by linarith),
+    segment_eq_Icc (f_mono (by linarith))]
+
 /-- グラフの下側の部分は，k - 1 ≤ x ≤ k + 1 で f(k - 1) ≤ y ≤ f(x) の部分（f が単調増加なので
 y ≤ f(k + 1) は自動的に満たされる）。 -/
 theorem below_eq (k : ℝ) :
     below k = {p : ℝ × ℝ | p.1 ∈ Icc (k - 1) (k + 1) ∧ p.2 ∈ Icc (f (k - 1)) (f p.1)} := by
   ext p
-  simp only [below, rect, mem_ofPred_eq, mem_prod, mem_Icc]
+  simp only [below, rect_eq, mem_ofPred_eq, mem_prod, mem_Icc]
   constructor
   · rintro ⟨⟨hx, hy₁, -⟩, hy₂⟩
     exact ⟨hx, hy₁, hy₂⟩
@@ -54,7 +66,7 @@ theorem below_eq (k : ℝ) :
 
 /-- 長方形の面積は S = 2(f(k + 1) - f(k - 1)) = 4(3k² + 1)。 -/
 theorem S_eq (k : ℝ) : S k = 4 * (3 * k ^ 2 + 1) := by
-  rw [S, rect, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, Real.volume_Icc,
+  rw [S, rect_eq, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, Real.volume_Icc,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith),
     ENNReal.toReal_ofReal (sub_nonneg.2 (f_mono (by linarith)))]
   unfold f

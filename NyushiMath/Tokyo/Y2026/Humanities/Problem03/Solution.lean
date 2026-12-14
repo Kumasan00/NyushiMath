@@ -18,46 +18,49 @@ open Set
 /-- f(x) = (a/8)(x - 1)² + 2/a - 3。 -/
 noncomputable def f (a x : ℝ) : ℝ := a / 8 * (x - 1) ^ 2 + 2 / a - 3
 
-/-- 関数 g。問題文の定義どおりであることは `g_spec` で示す。
-（実装では，x を含む区間 [2n, 2n + 2) の n として ⌊x/2⌋ をとる。） -/
-noncomputable def g (x : ℝ) : ℝ :=
-  let n := ⌊x / 2⌋
-  if x < 2 * n + 1 then x - 2 * n else -x + 2 * n + 2
+/-- g の条件：整数 n に対し，2n ≤ x < 2n + 1 のとき g(x) = x - 2n，
+2n + 1 ≤ x < 2n + 2 のとき g(x) = -x + 2n + 2。 -/
+def IsG (g : ℝ → ℝ) : Prop :=
+  ∀ (n : ℤ) (x : ℝ), (2 * n ≤ x ∧ x < 2 * n + 1 → g x = x - 2 * n) ∧
+    (2 * n + 1 ≤ x ∧ x < 2 * n + 2 → g x = -x + 2 * n + 2)
 
 /-! ### g の性質 -/
 
 /-- 2n ≤ x ≤ 2n + 1 では g(x) = x - 2n（右端 x = 2n + 1 でも値は一致する）。 -/
-theorem g_of_rise (n : ℤ) {x : ℝ} (h₁ : 2 * n ≤ x) (h₂ : x ≤ 2 * n + 1) : g x = x - 2 * n := by
+theorem g_of_rise {g : ℝ → ℝ} (hg : IsG g) (n : ℤ) {x : ℝ} (h₁ : 2 * n ≤ x)
+    (h₂ : x ≤ 2 * n + 1) : g x = x - 2 * n := by
   rcases h₂.lt_or_eq with h₂ | rfl
-  · have hn : ⌊x / 2⌋ = n := by rw [Int.floor_eq_iff]; constructor <;> linarith
-    simp only [g, hn, h₂, ↓reduceIte]
-  · have hn : ⌊(2 * n + 1 : ℝ) / 2⌋ = n := by rw [Int.floor_eq_iff]; constructor <;> linarith
-    simp only [g, hn, lt_irrefl, ↓reduceIte]
+  · exact (hg n x).1 ⟨h₁, h₂⟩
+  · rw [(hg n _).2 ⟨le_rfl, by linarith⟩]
     ring
 
 /-- 2n + 1 ≤ x ≤ 2n + 2 では g(x) = -x + 2n + 2（右端 x = 2n + 2 でも値は一致する）。 -/
-theorem g_of_fall (n : ℤ) {x : ℝ} (h₁ : 2 * n + 1 ≤ x) (h₂ : x ≤ 2 * n + 2) :
-    g x = -x + 2 * n + 2 := by
+theorem g_of_fall {g : ℝ → ℝ} (hg : IsG g) (n : ℤ) {x : ℝ} (h₁ : 2 * n + 1 ≤ x)
+    (h₂ : x ≤ 2 * n + 2) : g x = -x + 2 * n + 2 := by
   rcases h₂.lt_or_eq with h₂ | rfl
-  · have hn : ⌊x / 2⌋ = n := by rw [Int.floor_eq_iff]; constructor <;> linarith
-    simp only [g, hn, not_lt.2 h₁, ↓reduceIte]
-  · rw [g_of_rise (n + 1) (by push_cast; linarith) (by push_cast; linarith)]
+  · exact (hg n x).2 ⟨h₁, h₂⟩
+  · rw [g_of_rise hg (n + 1) (by push_cast; linarith) (by push_cast; linarith)]
     push_cast
     ring
 
-/-- g は問題文の定義を満たす：整数 n に対し，2n ≤ x < 2n + 1 で g(x) = x - 2n，
-2n + 1 ≤ x < 2n + 2 で g(x) = -x + 2n + 2。 -/
-theorem g_spec (n : ℤ) (x : ℝ) :
-    (2 * n ≤ x ∧ x < 2 * n + 1 → g x = x - 2 * n) ∧
-      (2 * n + 1 ≤ x ∧ x < 2 * n + 2 → g x = -x + 2 * n + 2) :=
-  ⟨fun h ↦ g_of_rise n h.1 h.2.le, fun h ↦ g_of_fall n h.1 h.2.le⟩
-
-/-- g(x) ≤ 1。 -/
-theorem g_le_one (x : ℝ) : g x ≤ 1 := by
+/-- g(x) ≤ 1（x を含む区間 [2n, 2n + 2) の n として ⌊x/2⌋ をとる）。 -/
+theorem g_le_one {g : ℝ → ℝ} (hg : IsG g) (x : ℝ) : g x ≤ 1 := by
   have h₁ := Int.floor_le (x / 2)
   have h₂ := Int.lt_floor_add_one (x / 2)
-  simp only [g]
-  split_ifs <;> linarith
+  rcases lt_or_ge x (2 * ⌊x / 2⌋ + 1) with h | h
+  · rw [g_of_rise hg ⌊x / 2⌋ (by linarith) h.le]
+    linarith
+  · rw [g_of_fall hg ⌊x / 2⌋ h (by linarith)]
+    linarith
+
+/-- 条件を満たす g は存在する：x を含む区間 [2n, 2n + 2) の n として ⌊x/2⌋ をとればよい。 -/
+theorem exists_isG : ∃ g, IsG g := by
+  refine ⟨fun x ↦ if x < 2 * ⌊x / 2⌋ + 1 then x - 2 * ⌊x / 2⌋ else -x + 2 * ⌊x / 2⌋ + 2,
+    fun n x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
+  · have hn : ⌊x / 2⌋ = n := by rw [Int.floor_eq_iff]; constructor <;> linarith
+    simp only [hn, h.2, ↓reduceIte]
+  · have hn : ⌊x / 2⌋ = n := by rw [Int.floor_eq_iff]; constructor <;> linarith
+    simp only [hn, not_lt.2 h.1, ↓reduceIte]
 
 /-! ### (1) -/
 
@@ -68,17 +71,18 @@ theorem f_sub_line (a x : ℝ) (ha : a ≠ 0) : f a x - (x - 4) = a / 8 * (x - 1
   ring
 
 /-- (1) x ≥ 4 において f(x) > g(x)。 -/
-theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) (x : ℝ) (hx : 4 ≤ x) : g x < f a x := by
+theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) (g : ℝ → ℝ) (hg : IsG g) (x : ℝ) (hx : 4 ≤ x) :
+    g x < f a x := by
   have key := f_sub_line a x ha₀.ne'
   have h4a : 4 < 4 / a := by rw [lt_div_iff₀ ha₀]; linarith
   rcases le_or_gt x 5 with h5 | h5
   · -- 4 ≤ x ≤ 5 では g(x) = x - 4 < f(x)（接点 x = 1 + 4/a は 5 より右）
-    rw [g_of_rise 2 (by push_cast; linarith) (by push_cast; linarith)]
+    rw [g_of_rise hg 2 (by push_cast; linarith) (by push_cast; linarith)]
     have ht : x - 1 - 4 / a < 0 := by linarith
     push_cast
     nlinarith [mul_pos_of_neg_of_neg ht ht]
   · -- x > 5 では g(x) ≤ 1 < x - 4 ≤ f(x)
-    nlinarith [g_le_one x, sq_nonneg (x - 1 - 4 / a)]
+    nlinarith [g_le_one hg x, sq_nonneg (x - 1 - 4 / a)]
 
 /-! ### (2) -/
 
@@ -102,31 +106,31 @@ def Low (a x : ℝ) : Prop := (x ∈ Icc 0 1 ∧ f a x = x) ∨ (x ∈ Icc 1 2 �
 def High (a x : ℝ) : Prop := (x ∈ Icc 2 3 ∧ f a x = x - 2) ∨ (x ∈ Icc 3 4 ∧ f a x = 4 - x)
 
 /-- (1) より x ≥ 0 の共有点は 0 ≤ x < 4 にあり，g の4本の線分に分けて調べればよい。 -/
-theorem mem_iff (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) (x : ℝ) :
+theorem mem_iff (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) {g : ℝ → ℝ} (hg : IsG g) (x : ℝ) :
     (0 ≤ x ∧ f a x = g x) ↔ Low a x ∨ High a x := by
   constructor
   · rintro ⟨h0, hfg⟩
-    have h4 : x < 4 := not_le.1 fun h ↦ (part1 a ha₀ ha₁ x h).ne' hfg
+    have h4 : x < 4 := not_le.1 fun h ↦ (part1 a ha₀ ha₁ g hg x h).ne' hfg
     rcases le_total x 1 with h1 | h1
     · refine .inl (.inl ⟨⟨h0, h1⟩, ?_⟩)
-      rw [hfg, g_of_rise 0 (by push_cast; linarith) (by push_cast; linarith)]; simp
+      rw [hfg, g_of_rise hg 0 (by push_cast; linarith) (by push_cast; linarith)]; simp
     rcases le_total x 2 with h2 | h2
     · refine .inl (.inr ⟨⟨h1, h2⟩, ?_⟩)
-      rw [hfg, g_of_fall 0 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [hfg, g_of_fall hg 0 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
     rcases le_total x 3 with h3 | h3
     · refine .inr (.inl ⟨⟨h2, h3⟩, ?_⟩)
-      rw [hfg, g_of_rise 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [hfg, g_of_rise hg 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
     · refine .inr (.inr ⟨⟨h3, h4.le⟩, ?_⟩)
-      rw [hfg, g_of_fall 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [hfg, g_of_fall hg 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
   · rintro ((⟨⟨h0, h1⟩, h⟩ | ⟨⟨h1, h2⟩, h⟩) | (⟨⟨h2, h3⟩, h⟩ | ⟨⟨h3, h4⟩, h⟩))
     · refine ⟨h0, ?_⟩
-      rw [h, g_of_rise 0 (by push_cast; linarith) (by push_cast; linarith)]; simp
+      rw [h, g_of_rise hg 0 (by push_cast; linarith) (by push_cast; linarith)]; simp
     · refine ⟨by linarith, ?_⟩
-      rw [h, g_of_fall 0 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [h, g_of_fall hg 0 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
     · refine ⟨by linarith, ?_⟩
-      rw [h, g_of_rise 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [h, g_of_rise hg 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
     · refine ⟨by linarith, ?_⟩
-      rw [h, g_of_fall 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
+      rw [h, g_of_fall hg 1 (by push_cast; linarith) (by push_cast; linarith)]; push_cast; ring
 
 /-- 1/2 < a < 2/3 なら f(0) = f(2) > 0，0 < f(1) < 1，f(4) > 0。 -/
 theorem f_values (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) :
@@ -250,7 +254,7 @@ theorem f_three_eq_one_iff (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) :
   · exact fun h ↦ .inl (.inl h)
 
 /-- (2) x ≥ 0 における共有点の個数は，a < 4 - 2√3 で 2，a = 4 - 2√3 で 3，a > 4 - 2√3 で 4。 -/
-theorem part2 (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) :
+theorem part2 (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) (g : ℝ → ℝ) (hg : IsG g) :
     {x | 0 ≤ x ∧ f a x = g x}.ncard =
       if a < 4 - 2 * √3 then 2 else if a = 4 - 2 * √3 then 3 else 4 := by
   have ha : 0 < a := by linarith
@@ -258,7 +262,7 @@ theorem part2 (a : ℝ) (ha₀ : 1 / 2 < a) (ha₁ : a < 2 / 3) :
   have hS : {x | 0 ≤ x ∧ f a x = g x} = insert x₁ (insert x₂ {x | High a x}) := by
     ext x
     simp only [mem_ofPred_eq, mem_insert_iff]
-    rw [mem_iff a ha (by linarith), hlow, or_assoc]
+    rw [mem_iff a ha (by linarith) hg, hlow, or_assoc]
   -- a と 4 - 2√3 の大小を f(3) と 1 の大小に読み替える
   have hgt := one_lt_f_three_iff a ha (by linarith)
   have heq := f_three_eq_one_iff a ha (by linarith)

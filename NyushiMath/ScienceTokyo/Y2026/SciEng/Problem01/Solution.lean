@@ -140,4 +140,135 @@ theorem part2 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
   · rintro ⟨rfl, rfl, rfl⟩
     exact part2_root x a b n h
 
+namespace Alt.Minpoly
+
+open Polynomial
+
+/-- X² - 2aX + (a² - b²n) は有理数の根をもたない
+（根 r があれば (r - a)² = (b√n)² より r - a = ±b√n で，x = r または x = 2a - r が有理数になる）。 -/
+theorem part1_not_isRoot {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * Real.sqrt n) (r : ℚ) :
+    ¬(X ^ 2 + C (-2 * a) * X + C (a ^ 2 - b ^ 2 * n) : ℚ[X]).IsRoot r := by
+  intro hr
+  have hr' : ((r ^ 2 + -2 * a * r + (a ^ 2 - b ^ 2 * n) : ℚ) : ℝ) = 0 := by
+    exact_mod_cast (by simpa using hr : r ^ 2 + -2 * a * r + (a ^ 2 - b ^ 2 * n) = 0)
+  push_cast at hr'
+  have hs := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) n)
+  have hsq : ((r : ℝ) - a) ^ 2 = (b * Real.sqrt n) ^ 2 := by
+    linear_combination hr' - (b : ℝ) ^ 2 * hs
+  rcases sq_eq_sq_iff_eq_or_eq_neg.1 hsq with h₁ | h₁
+  · exact hx ⟨r, by rw [h]; linarith⟩
+  · exact hx ⟨2 * a - r, by rw [h]; push_cast; linarith⟩
+
+/-- X² - 2aX + (a² - b²n) は2次で有理数の根をもたないので，ℚ[X] で既約。 -/
+theorem part1_irreducible {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * Real.sqrt n) :
+    Irreducible (X ^ 2 + C (-2 * a) * X + C (a ^ 2 - b ^ 2 * n) : ℚ[X]) :=
+  irreducible_of_degree_le_three_of_not_isRoot
+    (by rw [show natDegree (X ^ 2 + C (-2 * a) * X + C (a ^ 2 - b ^ 2 * n) : ℚ[X]) = 2 by
+      compute_degree!]; decide)
+    (part1_not_isRoot hx h)
+
+/-- 既約でモニックで x を根にもつので，
+X² - 2aX + (a² - b²n) は x の ℚ 上の最小多項式。 -/
+theorem part1_minpoly {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * Real.sqrt n) :
+    minpoly ℚ x = X ^ 2 + C (-2 * a) * X + C (a ^ 2 - b ^ 2 * n) :=
+  (minpoly.eq_of_irreducible_of_monic (part1_irreducible hx h)
+    (by simpa using part1_root x a b n h) (by monicity!)).symm
+
+/-- x² + px + q = 0 なら，X² + pX + q はモニックで x を根にもち，
+次数が最小多項式と同じ 2 なので最小多項式に等しい。 -/
+theorem part1_eq_minpoly {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * Real.sqrt n) {p q : ℚ} (h₀ : x ^ 2 + p * x + q = 0) :
+    (X ^ 2 + C p * X + C q : ℚ[X]) = minpoly ℚ x :=
+  minpoly.unique_of_degree_le_degree_minpoly _ _ (by monicity!) (by simpa using h₀) (by
+    rw [part1_minpoly hx h, show degree (X ^ 2 + C (-2 * a) * X + C (a ^ 2 - b ^ 2 * n) : ℚ[X]) = 2
+      by compute_degree!]
+    compute_degree)
+
+/-- (1) 別解（最小多項式）：無理数 x = a + b√n について，x² + px + q = 0 をみたす有理数 p, q は
+p = -2a, q = a² - b²n のただ一組である。 -/
+theorem part1 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
+    (h : x = a + b * Real.sqrt n) (p q : ℚ) :
+    x ^ 2 + p * x + q = 0 ↔ p = -2 * a ∧ q = a ^ 2 - b ^ 2 * n := by
+  constructor
+  · intro h₀
+    -- X² + pX + q と X² - 2aX + (a² - b²n) はともに最小多項式に等しいので係数が一致する
+    have he := (part1_eq_minpoly hx h h₀).trans (part1_minpoly hx h)
+    have h1 := congrArg (fun f : ℚ[X] => f.coeff 1) he
+    have h0 := congrArg (fun f : ℚ[X] => f.coeff 0) he
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h1 h0
+    norm_num at h1 h0
+    exact ⟨by rw [h1]; ring, h0⟩
+  · rintro ⟨rfl, rfl⟩
+    exact part1_root x a b n h
+
+/-- X³ - 3aX² + 3a²X - (a³ + b³n) は有理数の根をもたない
+（根 r があれば (r - a)³ = (b∛n)³ より r - a = b∛n で，x = r が有理数になる）。 -/
+theorem part2_not_isRoot {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) (r : ℚ) :
+    ¬(X ^ 3 + C (-3 * a) * X ^ 2 + C (3 * a ^ 2) * X + C (-a ^ 3 - b ^ 3 * n) : ℚ[X]).IsRoot r := by
+  intro hr
+  have hr' : ((r ^ 3 + -3 * a * r ^ 2 + 3 * a ^ 2 * r + (-a ^ 3 - b ^ 3 * n) : ℚ) : ℝ) = 0 := by
+    exact_mod_cast
+      (by simpa using hr : r ^ 3 + -3 * a * r ^ 2 + 3 * a ^ 2 * r + (-a ^ 3 - b ^ 3 * n) = 0)
+  push_cast at hr'
+  have hc := cbrt_pow_three n
+  have hcube : ((r : ℝ) - a) ^ 3 = (b * (n : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 := by
+    linear_combination hr' - (b : ℝ) ^ 3 * hc
+  have h₁ := (Odd.pow_inj (by decide : Odd 3)).1 hcube
+  exact hx ⟨r, by rw [h]; linarith⟩
+
+/-- X³ - 3aX² + 3a²X - (a³ + b³n) は3次で有理数の根をもたないので，
+ℚ[X] で既約。 -/
+theorem part2_irreducible {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) :
+    Irreducible (X ^ 3 + C (-3 * a) * X ^ 2 + C (3 * a ^ 2) * X + C (-a ^ 3 - b ^ 3 * n) : ℚ[X]) :=
+  irreducible_of_degree_le_three_of_not_isRoot
+    (by rw [show natDegree (X ^ 3 + C (-3 * a) * X ^ 2 + C (3 * a ^ 2) * X +
+      C (-a ^ 3 - b ^ 3 * n) : ℚ[X]) = 3 by compute_degree!]; decide)
+    (part2_not_isRoot hx h)
+
+/-- 既約でモニックで x を根にもつので，
+X³ - 3aX² + 3a²X - (a³ + b³n) は x の ℚ 上の最小多項式。 -/
+theorem part2_minpoly {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) :
+    minpoly ℚ x = X ^ 3 + C (-3 * a) * X ^ 2 + C (3 * a ^ 2) * X + C (-a ^ 3 - b ^ 3 * n) :=
+  (minpoly.eq_of_irreducible_of_monic (part2_irreducible hx h)
+    (by simpa using part2_root x a b n h) (by monicity!)).symm
+
+/-- x³ + px² + qx + r = 0 なら，X³ + pX² + qX + r はモニックで x を根にもち，
+次数が最小多項式と同じ 3 なので最小多項式に等しい。 -/
+theorem part2_eq_minpoly {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) {p q r : ℚ}
+    (h₀ : x ^ 3 + p * x ^ 2 + q * x + r = 0) :
+    (X ^ 3 + C p * X ^ 2 + C q * X + C r : ℚ[X]) = minpoly ℚ x :=
+  minpoly.unique_of_degree_le_degree_minpoly _ _ (by monicity!) (by simpa using h₀) (by
+    rw [part2_minpoly hx h, show degree (X ^ 3 + C (-3 * a) * X ^ 2 + C (3 * a ^ 2) * X +
+      C (-a ^ 3 - b ^ 3 * n) : ℚ[X]) = 3 by compute_degree!]
+    compute_degree)
+
+/-- (2) 別解（最小多項式）：無理数 x = a + b∛n について，x³ + px² + qx + r = 0 をみたす有理数 p, q, r は
+p = -3a, q = 3a², r = -a³ - b³n のただ一組である。 -/
+theorem part2 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) (p q r : ℚ) :
+    x ^ 3 + p * x ^ 2 + q * x + r = 0 ↔
+      p = -3 * a ∧ q = 3 * a ^ 2 ∧ r = -a ^ 3 - b ^ 3 * n := by
+  constructor
+  · intro h₀
+    -- X³ + pX² + qX + r と X³ - 3aX² + 3a²X - (a³ + b³n) はともに最小多項式に等しいので
+    -- 係数が一致する
+    have he := (part2_eq_minpoly hx h h₀).trans (part2_minpoly hx h)
+    have h2 := congrArg (fun f : ℚ[X] => f.coeff 2) he
+    have h1 := congrArg (fun f : ℚ[X] => f.coeff 1) he
+    have h0 := congrArg (fun f : ℚ[X] => f.coeff 0) he
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h2 h1 h0
+    norm_num at h2 h1 h0
+    exact ⟨by rw [h2]; ring, h1, h0⟩
+  · rintro ⟨rfl, rfl, rfl⟩
+    exact part2_root x a b n h
+
+end Alt.Minpoly
+
 end NyushiMath.ScienceTokyo.Y2026.SciEng.Problem01

@@ -163,4 +163,64 @@ theorem main : IsLeast {k : ℕ | 0 < k ∧ IneqHolds k} 4 := by
     interval_cases k <;> norm_num [Nat.factorial]
   linarith [integral_pow_mul_exp_le k]
 
+namespace Alt.RiemannLebesgue
+
+open MeasureTheory
+
+/-- Riemann–Lebesgue の補題により，f が [a, b] で積分可能なとき，
+lim_{n→∞} ∫_a^b f(x) cos(2nx) dx = 0。
+f に [a, b] の指示関数をかけた g の Fourier 変換 ∫ e^{-2πitx} g(x) dx が t → ∞ で 0 に収束することを，
+t = n/π として実部に適用する。 -/
+theorem tendsto_integral_mul_cos {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : IntervalIntegrable f volume a b) :
+    Tendsto (fun n : ℕ ↦ ∫ x in a..b, f x * Real.cos (2 * n * x)) atTop (𝓝 0) := by
+  set g : ℝ → ℂ := (Set.Ioc a b).indicator fun x ↦ (f x : ℂ)
+  have hg : Integrable g :=
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hf).ofReal.integrable_indicator
+      measurableSet_Ioc
+  have hw : Tendsto (fun n : ℕ ↦ (n : ℝ) / Real.pi) atTop (cocompact ℝ) :=
+    (tendsto_natCast_atTop_atTop.atTop_div_const Real.pi_pos).mono_right atTop_le_cocompact
+  have h := (Complex.continuous_re.tendsto 0).comp
+    ((Real.tendsto_integral_exp_smul_cocompact g).comp hw)
+  rw [Complex.zero_re] at h
+  refine h.congr fun n ↦ ?_
+  simp only [Function.comp_apply, Circle.smul_def, smul_eq_mul]
+  have hc : Continuous fun v : ℝ ↦ (Real.fourierChar (-(v * (n / Real.pi))) : ℂ) := by fun_prop
+  rw [← RCLike.re_eq_complex_re, ← integral_re (hg.bdd_mul (c := 1) hc.aestronglyMeasurable
+    (ae_of_all _ fun v ↦ by simp)), intervalIntegral.integral_of_le hab,
+    ← integral_indicator measurableSet_Ioc]
+  congr 1
+  funext v
+  by_cases hv : v ∈ Set.Ioc a b
+  · have harg : 2 * Real.pi * -(v * (n / Real.pi)) = -(2 * n * v) := by
+      field_simp
+    simp only [g, Set.indicator_of_mem hv, Real.fourierChar_apply, harg]
+    rw [RCLike.re_eq_complex_re, Complex.re_mul_ofReal, Complex.exp_ofReal_mul_I_re, Real.cos_neg,
+      mul_comm]
+  · simp [g, hv]
+
+/-- lim_{n→∞} ∫_0^100 x^k e^{-x} sin²(nx) dx = (1/2)∫_0^100 x^k e^{-x} dx
+（cos(2nx) の項を Riemann–Lebesgue の補題で 0 に収束させる）。 -/
+theorem tendsto_integral_mul_sin_sq (k : ℕ) :
+    Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..100, x ^ k * Real.exp (-x) * Real.sin (n * x) ^ 2)
+      atTop (𝓝 ((∫ x in (0 : ℝ)..100, x ^ k * Real.exp (-x)) / 2)) := by
+  simp_rw [integral_mul_sin_sq]
+  have := ((tendsto_integral_mul_cos (by norm_num : (0 : ℝ) ≤ 100)
+    ((by fun_prop : Continuous fun x : ℝ ↦ x ^ k * Real.exp (-x)).intervalIntegrable _ _)).div_const
+      2).const_sub ((∫ x in (0 : ℝ)..100, x ^ k * Real.exp (-x)) / 2)
+  simpa using this
+
+/-- 別解（Riemann–Lebesgue の補題）：不等式をみたす最小の正の整数 k は 4 である。 -/
+theorem main : IsLeast {k : ℕ | 0 < k ∧ IneqHolds k} 4 := by
+  refine ⟨⟨by norm_num, _, tendsto_integral_mul_sin_sq 4, ?_⟩, ?_⟩
+  · linarith [integral_pow_four_mul_exp_gt]
+  rintro k ⟨hk, L, hL, h10⟩
+  by_contra! h
+  have hL' := tendsto_nhds_unique hL (tendsto_integral_mul_sin_sq k)
+  have hfac : (k.factorial : ℝ) ≤ 6 := by
+    interval_cases k <;> norm_num [Nat.factorial]
+  linarith [integral_pow_mul_exp_le k]
+
+end Alt.RiemannLebesgue
+
 end NyushiMath.ScienceTokyo.Y2026.SciEng.Problem05

@@ -156,4 +156,36 @@ theorem part3 (a b : ℕ → ℝ) (ha : SeqA a) (hb : SeqB a b) :
   rw [sub_zero] at h
   exact h.congr fun N ↦ (sum_eq a b ha hb N).symm
 
+namespace Alt.Determinant
+
+/-- n ≥ 2 に対して，Q = [[1, 1], [1, 0]] の n 乗は Qⁿ = [[a_{n+1}, aₙ], [aₙ, a_{n-1}]]
+（Q² = [[2, 1], [1, 1]] から，右から Q を掛けて帰納法）。 -/
+theorem pow_eq (a : ℕ → ℝ) (ha : SeqA a) :
+    ∀ n ≥ 2, (!![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ n =
+      !![a (n + 1), a n; a n, a (n - 1)] := by
+  obtain ⟨h1, h2, hrec⟩ := ha
+  intro n hn
+  induction n, hn using Nat.le_induction with
+  | base =>
+    rw [hrec 1 le_rfl, h1, h2, sq, Matrix.mul_fin_two]
+    norm_num
+  | succ n hn ih =>
+    rw [pow_succ, ih, hrec n (by omega), show n + 1 - 1 = n by omega]
+    have e := hrec (n - 1) (by omega)
+    rw [show n - 1 + 2 = n + 1 by omega, show n - 1 + 1 = n by omega] at e
+    rw [e, Matrix.mul_fin_two]
+    simp only [mul_one, mul_zero, add_zero]
+
+/-- (1) 別解（行列式）：n ≥ 2 に対して a_{n+1} a_{n-1} - aₙ² = (-1)ⁿ。 -/
+theorem part1 (a : ℕ → ℝ) (ha : SeqA a) :
+    ∀ n ≥ 2, a (n + 1) * a (n - 1) - a n ^ 2 = (-1) ^ n := by
+  intro n hn
+  -- det(Qⁿ) = (det Q)ⁿ = (-1)ⁿ
+  have h := Matrix.det_pow (!![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) n
+  rw [pow_eq a ha n hn, Matrix.det_fin_two_of, Matrix.det_fin_two_of] at h
+  rw [sq, h]
+  norm_num
+
+end Alt.Determinant
+
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem04

@@ -142,6 +142,13 @@ theorem isLocalMin_neg_add {p m s : ℝ} (hs : 0 < s) (hD : s ^ 2 = p ^ 2 - m) :
     mul_nonneg (sq_nonneg _) (by linarith)
   linarith
 
+/-- m < p² ならば，f が x = α で極大値，x = β で極小値をとるような α，β が存在する：
+s = √(p² - m) として α = -p - s，β = -p + s。 -/
+theorem exists_cond {p m : ℝ} (h : m < p ^ 2) : ∃ α β, Cond p m α β := by
+  have hs : 0 < √(p ^ 2 - m) := Real.sqrt_pos.2 (by linarith)
+  have hD : √(p ^ 2 - m) ^ 2 = p ^ 2 - m := Real.sq_sqrt (by linarith)
+  exact ⟨_, _, isLocalMax_neg_sub hs hD, isLocalMin_neg_add hs hD⟩
+
 /-- f(α) - f(β) = 4 ならば p² - m = 1。 -/
 theorem sub_eq_one {p m α β : ℝ} (h : Cond p m α β) (h₄ : f p m α - f p m β = 4) :
     p ^ 2 - m = 1 := by

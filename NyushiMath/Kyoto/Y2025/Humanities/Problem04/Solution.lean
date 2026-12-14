@@ -343,6 +343,14 @@ theorem integral_right : ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) = 27 / 8
   · norm_num [integral_pow]
   all_goals apply Continuous.intervalIntegrable; fun_prop
 
+/-- (2) の l₂，P，α，Q，R が存在する：l₂: y = -x - 9/4，P(-3/2, -3/4)，α = -3/2，
+Q(3/2, -15/4)，R(3/2, -3/4)。 -/
+theorem exists_PQR : ∃ (l₂ : Set (ℝ × ℝ)) (P : ℝ × ℝ) (α : ℝ) (Q R : ℝ × ℝ),
+    IsL₂ l₂ ∧ P ∈ C₁ ∩ l₂ ∧ P.1 = α ∧ Q ∈ l₁ ∩ l₂ ∧ R ∈ C₁ ∩ l₁ := by
+  refine ⟨_, (-3 / 2, -3 / 4), -3 / 2, (3 / 2, -15 / 4), (3 / 2, -3 / 4), (isL₂_iff _).2 rfl,
+    ?_, rfl, ?_, ?_⟩ <;>
+    norm_num [C₁, f₁, l₁, abs_of_neg, abs_of_pos]
+
 /-- (2) (1) の直線 l₂ について，C₁ と l₂ の共有点を P，その x 座標を α，l₁ と l₂ の共有点を Q，
 C₁ と l₁ の共有点を R とすると，図形の面積は 9/2 である。 -/
 theorem part2 (l₂ : Set (ℝ × ℝ)) (hl₂ : IsL₂ l₂) (P : ℝ × ℝ) (α : ℝ) (Q R : ℝ × ℝ)

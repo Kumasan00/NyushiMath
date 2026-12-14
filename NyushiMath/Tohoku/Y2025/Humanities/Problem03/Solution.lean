@@ -51,6 +51,54 @@ theorem D_eq {A B C D : Space} (hD : IsD A B C D) :
   simp only [vsub_eq_sub] at hD
   linear_combination (norm := module) hD
 
+/-- 1辺の長さが1の正四面体 OABC と点 D で，問題の設定をみたすものが存在する：a = √2/2 として
+O(0, 0, 0)，A(a, a, 0)，B(a, 0, a)，C(0, a, a)，D = -4A + 3B + 2C。 -/
+theorem exists_setting :
+    ∃ O A B C D : Space, Setting O A B C D ∧ IsRegularTetrahedron O A B C := by
+  set a := √2 / 2 with ha_def
+  have h2 : a ^ 2 = 1 / 2 := by rw [ha_def, div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have ha : a ≠ 0 := by positivity
+  set A : Space := !₂[a, a, 0]
+  set B : Space := !₂[a, 0, a]
+  set C : Space := !₂[0, a, a]
+  refine ⟨0, A, B, C, (-4 : ℝ) • A + (3 : ℝ) • B + (2 : ℝ) • C, ⟨?_, ?_⟩, ?_⟩
+  · -- AB→，AC→ は1次独立で，OA→ は AB→，AC→ の1次結合で書けないので，同一平面上にない。
+    intro hc
+    have hi : LinearIndependent ℝ ![A -ᵥ 0, B -ᵥ 0] := by
+      rw [LinearIndependent.pair_iff]
+      intro s t hst
+      have e₀ := congrArg (fun p : Space ↦ p.ofLp 1) hst
+      have e₂ := congrArg (fun p : Space ↦ p.ofLp 2) hst
+      simp [A, B] at e₀ e₂
+      exact ⟨e₀.resolve_right ha, e₂.resolve_right ha⟩
+    obtain ⟨s, u, hsu⟩ := NyushiMath.exists_eq_add_of_coplanar hc hi
+    have e₀ := congrArg (fun p : Space ↦ p.ofLp 0) hsu
+    have e₁ := congrArg (fun p : Space ↦ p.ofLp 1) hsu
+    have e₂ := congrArg (fun p : Space ↦ p.ofLp 2) hsu
+    simp only [Fin.isValue, vsub_eq_sub, sub_zero, Matrix.cons_val_zero, PiLp.add_apply,
+      PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_one, mul_zero, add_zero, Matrix.cons_val,
+      zero_add, C, A, B] at e₀ e₁ e₂
+    have hs : s = 1 := mul_right_cancel₀ ha (by linarith)
+    have hu : u = 1 := mul_right_cancel₀ ha (by linarith)
+    rw [hs, hu] at e₀
+    exact ha (by linarith)
+  · unfold IsD
+    simp only [vsub_eq_sub]
+    module
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      simp only [A, B, C, EuclideanSpace.dist_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs,
+        PiLp.zero_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] <;>
+      rw [Real.sqrt_eq_one] <;> linear_combination 2 * h2
+
+/-- 線分 AD と線分 BC は交わる（(3) の交点 P が存在する）：P = (3/5)B + (2/5)C。 -/
+theorem exists_isP {O A B C D : Space} (h : Setting O A B C D) : ∃ P, IsP A B C D P := by
+  have hD := D_eq h.2
+  refine ⟨(3 / 5 : ℝ) • B + (2 / 5 : ℝ) • C, ⟨4 / 5, 1 / 5, by norm_num, by norm_num, by norm_num,
+    ?_⟩, ⟨3 / 5, 2 / 5, by norm_num, by norm_num, by norm_num, rfl⟩⟩
+  rw [hD]
+  module
+
 /-- 4点の凸包の点は，和が 1 の非負の重みによる4点の重み付き和で書ける。 -/
 theorem exists_of_mem_convexHull_four {P₀ P₁ P₂ P₃ x : Space}
     (hx : x ∈ convexHull ℝ ({P₀, P₁, P₂, P₃} : Set Space)) :

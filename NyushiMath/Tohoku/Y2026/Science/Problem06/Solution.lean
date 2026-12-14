@@ -28,6 +28,29 @@ def Setting (A B C D O P Q : Space) : Prop :=
 /-- 平面 α：3 点 A，B，P が定める平面。 -/
 noncomputable def α (A B P : Space) : AffineSubspace ℝ Space := affineSpan ℝ {A, B, P}
 
+/-- 問題の設定をみたす点が存在する：O(0, 0, 0)，A(1, 0, 0)，P(3, 0, 0)，B(2, 1, 0)，
+C = Q(6/5, 3/5, 0)，D(2, -1, 0)。5 点 A，B，C，D，P は中心 (2, 0, 0)，半径 1 の球面上にあり，
+a = 3，b = 3/5。 -/
+theorem exists_setting : ∃ A B C D O P Q : Space, Setting A B C D O P Q := by
+  refine ⟨!₂[1, 0, 0], !₂[2, 1, 0], !₂[6 / 5, 3 / 5, 0], !₂[2, -1, 0], 0, !₂[3, 0, 0],
+    !₂[6 / 5, 3 / 5, 0], ?_, ⟨!₂[2, 0, 0], 1, ?_⟩, left_mem_affineSpan_pair ℝ _ _,
+    ⟨3, 3 / 5, ?_, ?_, ?_⟩⟩
+  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, and_true, not_false_eq_true]
+    and_intros <;>
+    · intro h
+      have h0 := congrArg (fun X : Space ↦ X 0) h
+      have h1 := congrArg (fun X : Space ↦ X 1) h
+      norm_num at *
+  · rintro X (rfl | rfl | rfl | rfl | rfl) <;>
+      simp [EuclideanSpace.dist_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs] <;> norm_num
+  · ext i
+    fin_cases i <;> simp
+  · ext i
+    fin_cases i <;> norm_num
+  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+    norm_num
+
 /-- 6 点 A，B，C，D，O，P が相異なることから，A ≠ P かつ C ≠ D。 -/
 theorem ne_of_nodup {A B C D O P : Space} (h : [A, B, C, D, O, P].Nodup) : A ≠ P ∧ C ≠ D := by
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h

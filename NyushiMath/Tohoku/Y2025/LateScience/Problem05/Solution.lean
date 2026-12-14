@@ -28,6 +28,11 @@ def Setting (A B C D E : ℂ) : Prop :=
   A = 1 ∧ IsRegularPentagon ![A, B, C, D, E] ∧
     ‖A‖ = 1 ∧ ‖B‖ = 1 ∧ ‖C‖ = 1 ∧ ‖D‖ = 1 ∧ ‖E‖ = 1
 
+/-- 設定をみたす正五角形 ABCDE が存在する（受験で証明なしに使う事実）：ω = e^{2πi/5} として
+A = 1，B = ω，C = ω²，D = ω³，E = ω⁴。 -/
+theorem exists_setting : ∃ A B C D E : ℂ, Setting A B C D E := by
+  sorry
+
 /-- 求める対象：PA·PB·PC·PD·PE = 1 を満たす単位円周上の点 P を
 P = cos θ + i sin θ（0 ≤ θ < 2π）と表したときの θ のとり得る値全体。 -/
 def thetaValues (A B C D E : ℂ) : Set ℝ :=

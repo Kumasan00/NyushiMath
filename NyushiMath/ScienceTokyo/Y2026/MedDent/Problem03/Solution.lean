@@ -60,6 +60,14 @@ theorem region_eq {r c w : ℝ} (hc : 0 ≤ c) (hw : 0 ≤ w) (hw₂ : w ^ 2 = r
     have := pow_le_pow_left₀ (by positivity) hy' 2
     linarith
 
+/-- 0 ≤ c < r のとき，cos θ = c/r (0 < θ ≤ π/2) をみたす θ が存在する：θ = arccos(c/r)。 -/
+theorem exists_theta_of_nonneg {r c : ℝ} (hr : 0 < r) (hc₀ : 0 ≤ c) (hc₁ : c < r) :
+    ∃ θ ∈ Ioc 0 (π / 2), cos θ = c / r := by
+  have h₀ : 0 ≤ c / r := by positivity
+  have h₁ : c / r < 1 := by rw [div_lt_one hr]; exact hc₁
+  exact ⟨arccos (c / r), ⟨arccos_pos.2 h₁, arccos_le_pi_div_two.2 h₀⟩,
+    cos_arccos (by linarith) h₁.le⟩
+
 /-- (1) 0 ≤ c < r のとき，cos θ = c/r (0 < θ ≤ π/2) とすると S = 2r²(θ - sin θ cos θ)。 -/
 theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (_hc₁ : c < r)
     (hθ : θ ∈ Ioc 0 (π / 2)) (hcos : cos θ = c / r) :
@@ -92,6 +100,14 @@ theorem region_neg (r c : ℝ) : region r (-c) = region r c := by
   ext p
   simp only [region, mem_ofPred_eq, sub_neg_eq_add, ← sub_eq_add_neg]
   exact and_comm
+
+/-- -r < c ≤ 0 のとき，cos θ = c/r (π/2 ≤ θ < π) をみたす θ が存在する：θ = arccos(c/r)。 -/
+theorem exists_theta_of_nonpos {r c : ℝ} (hr : 0 < r) (hc₀ : -r < c) (hc₁ : c ≤ 0) :
+    ∃ θ ∈ Ico (π / 2) π, cos θ = c / r := by
+  have h₀ : c / r ≤ 0 := div_nonpos_of_nonpos_of_nonneg hc₁ hr.le
+  have h₁ : -1 < c / r := by rw [lt_div_iff₀ hr]; linarith
+  exact ⟨arccos (c / r), ⟨pi_div_two_le_arccos.2 h₀, arccos_lt_pi.2 h₁⟩,
+    cos_arccos h₁.le (by linarith)⟩
 
 /-- (2) -r < c ≤ 0 のとき，cos θ = c/r (π/2 ≤ θ < π) とすると
 S = 2r²(π - θ + sin θ cos θ)。 -/

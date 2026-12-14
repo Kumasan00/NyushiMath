@@ -102,6 +102,42 @@ def HasSide2025 (A B C : Plane) : Prop :=
 /-- 三角形 ABC（周と内部）の面積。 -/
 noncomputable def area (A B C : Plane) : ℝ := (volume (convexHull ℝ {A, B, C})).toReal
 
+/-- 3辺の長さがすべて整数で，1辺の長さが 2025 である直角三角形が存在する：A(0, 0)，
+B(2025, 0)，C(0, 2700)（3辺は 2025，2700，3375）。 -/
+theorem exists_triangle :
+    ∃ A B C : Plane, IsRightTriangle A B C ∧ IntSides A B C ∧ HasSide2025 A B C := by
+  have hBC : dist !₂[(2025 : ℝ), 0] !₂[0, 2700] = 3375 := by
+    rw [EuclideanSpace.dist_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hCA : dist !₂[(0 : ℝ), 2700] 0 = 2700 := by
+    rw [dist_zero_right, EuclideanSpace.norm_eq,
+      Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hAB : dist (0 : Plane) !₂[2025, 0] = 2025 := by
+    simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+  refine ⟨0, !₂[2025, 0], !₂[0, 2700], ⟨?_, Or.inl ?_⟩,
+    ⟨⟨3375, by rw [hBC]; norm_num⟩, ⟨2700, by rw [hCA]; norm_num⟩, ⟨2025, by rw [hAB]; norm_num⟩⟩,
+    Or.inr (Or.inr hAB)⟩
+  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
+    rintro ⟨v, hv⟩
+    obtain ⟨r₁, e₁⟩ := hv !₂[2025, 0] (by simp)
+    obtain ⟨r₂, e₂⟩ := hv !₂[0, 2700] (by simp)
+    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
+    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
+    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
+    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₀ e₂₁
+    have hr₁ : r₁ ≠ 0 := by rintro rfl; norm_num at e₁₀
+    have hr₂ : r₂ ≠ 0 := by rintro rfl; norm_num at e₂₁
+    have hv₁ : v.ofLp 1 = 0 := (mul_eq_zero.1 e₁₁.symm).resolve_left hr₁
+    rw [hv₁, mul_zero] at e₂₁
+    norm_num at e₂₁
+  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+
 /-- 三角形の面積公式：AB→ = (x₁, y₁), AC→ = (x₂, y₂) として面積は ½|x₁y₂ - x₂y₁|。 -/
 theorem area_eq (A B C : Plane) :
     area A B C = |(B 0 - A 0) * (C 1 - A 1) - (C 0 - A 0) * (B 1 - A 1)| / 2 := by

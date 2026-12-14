@@ -78,6 +78,100 @@ theorem exists_midpoint {O A B M N : Plane} (h : Setting O A B M N) :
   obtain ⟨h₁, rfl⟩ := eq_of_inner hk ha hm hn
   exact ⟨s, hs, ht, ha ▸ h₁⟩
 
+open Real in
+/-- 問題の設定をみたす点 O，A，B，M，N が存在する：O(0, 0)，A(1, 0)，B(5/12, 7√5/12)，
+M(5/6, √5/6)，N(2/3, √5/3)。c = √30/6 として ∠AOM = ∠MON = ∠NOB = arccos c，
+∠AOB = arccos(c/3) = 3 arccos c（cos 3θ = 4cos³θ - 3cos θ）。 -/
+theorem exists_setting : ∃ O A B M N : Plane, Setting O A B M N := by
+  have h5 : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have h30 : √30 ^ 2 = 30 := Real.sq_sqrt (by norm_num)
+  have h30pos : 0 < √30 := by positivity
+  set c := √30 / 6 with hc
+  set A : Plane := !₂[1, 0]
+  set B : Plane := !₂[5 / 12, 7 * √5 / 12]
+  set M : Plane := !₂[5 / 6, √5 / 6]
+  set N : Plane := !₂[2 / 3, √5 / 3]
+  have hnA : ‖A‖ = 1 := by simp [A, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  have hnB : ‖B‖ = √30 / 4 := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity)]
+    simp [B, Fin.sum_univ_two]
+    linear_combination h30 / 16 - 49 * h5 / 144
+  have hnM : ‖M‖ = c := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity)]
+    simp [M, Fin.sum_univ_two]
+    linear_combination h30 / 36 - h5 / 36
+  have hnN : ‖N‖ = 1 := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]
+    simp [N, Fin.sum_univ_two]
+    linear_combination h5 / 9
+  -- 3つの角の余弦はすべて c，∠AOB の余弦は c/3。
+  have angle_eq {X Y : Plane} {x y : ℝ} (hX : ‖X‖ = x) (hY : ‖Y‖ = y) :
+      ∠ X 0 Y = arccos (inner ℝ X Y / (x * y)) := by
+    rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simp only [vsub_eq_sub, sub_zero, hX, hY]
+  have hAOM : ∠ A 0 M = arccos c := by
+    rw [angle_eq hnA hnM]
+    congr 1
+    rw [div_eq_iff (by positivity)]
+    simp [A, M, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination -h30 / 36
+  have hMON : ∠ M 0 N = arccos c := by
+    rw [angle_eq hnM hnN]
+    congr 1
+    rw [div_eq_iff (by positivity)]
+    simp [M, N, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination h5 / 18 - h30 / 36
+  have hNOB : ∠ N 0 B = arccos c := by
+    rw [angle_eq hnN hnB]
+    congr 1
+    rw [div_eq_iff (by positivity)]
+    simp [N, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination 7 * h5 / 36 - h30 / 24
+  have hAOB : ∠ A 0 B = arccos (c / 3) := by
+    rw [angle_eq hnA hnB]
+    congr 1
+    rw [div_eq_iff (by positivity)]
+    simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination -h30 / 72
+  have hc₁ : c ≤ 1 := by rw [hc]; nlinarith
+  have hc₂ : 1 / 2 ≤ c := by rw [hc]; nlinarith
+  have harc : arccos c ≤ π / 3 := by
+    rw [← arccos_cos (by positivity) (by linarith [Real.pi_pos] : π / 3 ≤ π), cos_pi_div_three]
+    exact arccos_le_arccos hc₂
+  have h3 : arccos (c / 3) = 3 * arccos c := by
+    have : cos (3 * arccos c) = c / 3 := by
+      rw [cos_three_mul, cos_arccos (by linarith) hc₁, hc]
+      linear_combination (4 * (√30 / 6) / 36) * h30
+    rw [← this, arccos_cos (by positivity [arccos_nonneg c]) (by linarith)]
+  refine ⟨0, A, B, M, N, ?_, ⟨5 / 7, 2 / 7, by norm_num, by norm_num, by norm_num, ?_⟩,
+    ⟨3 / 7, 4 / 7, by norm_num, by norm_num, by norm_num, ?_⟩,
+    ⟨by rw [hAOM, hMON], by rw [hMON, hNOB], by rw [hNOB, hAOB, h3]; ring⟩,
+    ⟨5 / 12, by norm_num, ?_, ?_, ?_⟩⟩
+  · rw [IsTriangle, affineIndependent_iff_not_collinear_set,
+      collinear_iff_of_mem (p₀ := 0) (by simp)]
+    rintro ⟨v, hv⟩
+    obtain ⟨r₁, e₁⟩ := hv A (by simp)
+    obtain ⟨r₂, e₂⟩ := hv B (by simp)
+    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
+    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
+    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
+    simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₁
+    have hr₁ : r₁ ≠ 0 := by rintro rfl; norm_num at e₁₀
+    have hv₁ : v.ofLp 1 = 0 := (mul_eq_zero.1 e₁₁.symm).resolve_left hr₁
+    rw [hv₁, mul_zero] at e₂₁
+    have : 0 < √5 := by positivity
+    linarith
+  · ext i
+    fin_cases i <;> simp [A, B, M] <;> ring
+  · ext i
+    fin_cases i <;> simp [A, B, N] <;> ring
+  · simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · simp [M, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination 7 * h5 / 72
+  · simp [N, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    linear_combination 7 * h5 / 36
+
 /-- (1) OM→ = (1/2) OA→ + (1/2) ON→。 -/
 theorem part1 {O A B M N : Plane} (h : Setting O A B M N) :
     M - O = (1 / 2 : ℝ) • (A - O) + (1 / 2 : ℝ) • (N - O) := by

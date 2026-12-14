@@ -201,6 +201,20 @@ theorem circle_of_mem_α {p q : ℝ}
   field_simp at h
   linarith
 
+/-- 平面 α と球面 S の交わりには N 以外の点がある：P(2√3/5, -3√3/10, 1/2)。 -/
+theorem exists_isP_mem_α : ∃ P, IsP P ∧ P ∈ α := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  refine ⟨!₂[2 * √3 / 5, -3 * √3 / 10, 1 / 2], ⟨?_, ?_⟩, ?_⟩
+  · rw [S, mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq, Real.sqrt_eq_one]
+    simp [Fin.sum_univ_three]
+    linear_combination h3 / 4
+  · intro h
+    have := congrArg (fun X : Space ↦ X 2) h
+    norm_num [N] at this
+  · rw [mem_α_iff]
+    simp
+    ring
+
 /-- (3) 点 P が平面 α と球面 S の交わりを動くとき，点 Q は xy 平面上のある円周上を動く。 -/
 theorem part3 :
     ∃ C ∈ xyPlane, ∃ r : ℝ, 0 < r ∧

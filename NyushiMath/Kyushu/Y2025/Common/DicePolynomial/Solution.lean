@@ -320,4 +320,129 @@ theorem part2 : prob (fun (a, b, c) ↦ {n : ℕ | 1 ≤ n ∧ f a b c n = 0}.nc
   rw [hS, ncard_part2]
   norm_num
 
+namespace Alt.Discriminant
+
+/-- x² - ax + b = 0 が異なる 2 つの自然数解 p < q をもつ（a = p + q，b = pq）なら，判別式
+a² - 4b は正の平方数（(q - p)²）である。 -/
+theorem discrim_pos_isSquare {p q : ℕ} (hpq : p < q) :
+    4 * (p * q) < (p + q) ^ 2 ∧ IsSquare ((p + q) ^ 2 - 4 * (p * q)) := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hpq
+  have h : (p + (p + d + 1)) ^ 2 = 4 * (p * (p + d + 1)) + (d + 1) ^ 2 := by ring
+  rw [h, Nat.add_sub_cancel_left]
+  exact ⟨Nat.lt_add_of_pos_right (by positivity), ⟨d + 1, sq (d + 1)⟩⟩
+
+/-- 判別式の表：1 ≤ a, b ≤ 6 のうち判別式 a² - 4b が正の平方数となるのは，(a, b) = (3, 2),
+(4, 3), (5, 4), (5, 6), (6, 5) の 5 組（順に D = 1, 4, 9, 1, 16）。 -/
+theorem discrim_table :
+    (Finset.Icc 1 6 ×ˢ Finset.Icc 1 6).filter
+        (fun ab : ℕ × ℕ ↦ 4 * ab.2 < ab.1 ^ 2 ∧ IsSquare (ab.1 ^ 2 - 4 * ab.2)) =
+      {(3, 2), (4, 3), (5, 4), (5, 6), (6, 5)} := by
+  decide +kernel
+
+/-- 解の公式：a² - 4b = k² のとき，自然数 n が x² - ax + b = 0 の解であるのは
+n = (a - k)/2 または n = (a + k)/2，すなわち 2n + k = a または 2n = a + k のとき。 -/
+theorem quad_eq_zero_iff_of_discrim {a b k n : ℕ} (hD : a ^ 2 = 4 * b + k ^ 2) :
+    n ^ 2 + b = a * n ↔ 2 * n + k = a ∨ 2 * n = a + k := by
+  have hD' : (a : ℤ) ^ 2 = 4 * b + k ^ 2 := by exact_mod_cast hD
+  have : n ^ 2 + b = a * n ↔ ((2 * n + k : ℤ) - a) * (2 * n - (a + k)) = 0 := by
+    constructor
+    · intro h
+      have h' : ((n ^ 2 + b : ℕ) : ℤ) = (a * n : ℕ) := by rw [h]
+      push_cast at h'
+      linear_combination 4 * h' + hD'
+    · intro h
+      have h4 : (4 : ℤ) * (n ^ 2 + b) = 4 * (a * n) := by linear_combination h - hD'
+      have h' : ((n ^ 2 + b : ℕ) : ℤ) = (a * n : ℕ) := by
+        push_cast
+        exact mul_left_cancel₀ (by norm_num) h4
+      exact_mod_cast h'
+  rw [this, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+  norm_cast
+
+/-- 表の 5 組 (a, b) について，x² - ax + b = 0 の異なる 2 つの自然数解 p < q は，解の公式より
+順に (1, 2), (1, 3), (1, 4), (2, 3), (1, 5)。 -/
+theorem roots_of_mem_table {p q : ℕ} (hpq : p < q)
+    (h : (p + q, p * q) ∈ ({(3, 2), (4, 3), (5, 4), (5, 6), (6, 5)} : Finset (ℕ × ℕ))) :
+    (p, q) = (1, 2) ∨ (p, q) = (1, 3) ∨ (p, q) = (1, 4) ∨ (p, q) = (2, 3) ∨ (p, q) = (1, 5) := by
+  have hp : p ^ 2 + p * q = (p + q) * p := by ring
+  have hq : q ^ 2 + p * q = (p + q) * q := by ring
+  simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h
+  rcases h with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · have hD : (p + q) ^ 2 = 4 * (p * q) + 1 ^ 2 := by rw [ha, hb]; norm_num
+    have := (quad_eq_zero_iff_of_discrim hD).1 hp
+    have := (quad_eq_zero_iff_of_discrim hD).1 hq
+    simp only [Prod.mk.injEq]
+    omega
+  · have hD : (p + q) ^ 2 = 4 * (p * q) + 2 ^ 2 := by rw [ha, hb]; norm_num
+    have := (quad_eq_zero_iff_of_discrim hD).1 hp
+    have := (quad_eq_zero_iff_of_discrim hD).1 hq
+    simp only [Prod.mk.injEq]
+    omega
+  · have hD : (p + q) ^ 2 = 4 * (p * q) + 3 ^ 2 := by rw [ha, hb]; norm_num
+    have := (quad_eq_zero_iff_of_discrim hD).1 hp
+    have := (quad_eq_zero_iff_of_discrim hD).1 hq
+    simp only [Prod.mk.injEq]
+    omega
+  · have hD : (p + q) ^ 2 = 4 * (p * q) + 1 ^ 2 := by rw [ha, hb]; norm_num
+    have := (quad_eq_zero_iff_of_discrim hD).1 hp
+    have := (quad_eq_zero_iff_of_discrim hD).1 hq
+    simp only [Prod.mk.injEq]
+    omega
+  · have hD : (p + q) ^ 2 = 4 * (p * q) + 4 ^ 2 := by rw [ha, hb]; norm_num
+    have := (quad_eq_zero_iff_of_discrim hD).1 hp
+    have := (quad_eq_zero_iff_of_discrim hD).1 hq
+    simp only [Prod.mk.injEq]
+    omega
+
+/-- (2) の条件をみたす目の組は，判別式の表の 5 組 (a, b) それぞれについて c が 2 つの解以外の
+4 通りで，5 × 4 = 20 通り。 -/
+theorem ncard_part2 :
+    {t ∈ (outcomes : Set (ℕ × ℕ × ℕ)) |
+      ∃ p q : ℕ, 1 ≤ p ∧ p < q ∧ t.1 = p + q ∧ t.2.1 = p * q ∧ t.2.2 ≠ p ∧ t.2.2 ≠ q}.ncard =
+      20 := by
+  have hS : {t ∈ (outcomes : Set (ℕ × ℕ × ℕ)) |
+      ∃ p q : ℕ, 1 ≤ p ∧ p < q ∧ t.1 = p + q ∧ t.2.1 = p * q ∧ t.2.2 ≠ p ∧ t.2.2 ≠ q} =
+      ↑({3} ×ˢ {2} ×ˢ {3, 4, 5, 6} ∪ {4} ×ˢ {3} ×ˢ {2, 4, 5, 6} ∪ {5} ×ˢ {4} ×ˢ {2, 3, 5, 6} ∪
+        {5} ×ˢ {6} ×ˢ {1, 4, 5, 6} ∪ ({6} ×ˢ {5} ×ˢ {2, 3, 4, 6} : Finset (ℕ × ℕ × ℕ))) := by
+    ext ⟨a, b, c⟩
+    simp only [Set.mem_ofPred_eq, Finset.coe_union, Set.mem_union, Finset.mem_coe, outcomes,
+      Finset.mem_product, Finset.mem_Icc, Finset.mem_singleton, Finset.mem_insert]
+    constructor
+    · rintro ⟨⟨⟨ha₁, ha₂⟩, ⟨hb₁, hb₂⟩, ⟨hc₁, hc₂⟩⟩, p, q, hp, hpq, rfl, rfl, hcp, hcq⟩
+      -- 判別式 (p + q)² - 4pq が正の平方数なので，(a, b) は表の 5 組のどれか
+      have hab : (p + q, p * q) ∈ ({(3, 2), (4, 3), (5, 4), (5, 6), (6, 5)} : Finset (ℕ × ℕ)) := by
+        rw [← discrim_table, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+          Finset.mem_Icc]
+        exact ⟨⟨⟨ha₁, ha₂⟩, hb₁, hb₂⟩, discrim_pos_isSquare hpq⟩
+      rcases roots_of_mem_table hpq hab with h | h | h | h | h <;>
+        simp only [Prod.mk.injEq] at h <;> obtain ⟨rfl, rfl⟩ := h <;> omega
+    · rintro ((((⟨rfl, rfl, hc⟩ | ⟨rfl, rfl, hc⟩) | ⟨rfl, rfl, hc⟩) | ⟨rfl, rfl, hc⟩) |
+        ⟨rfl, rfl, hc⟩)
+      · exact ⟨by omega, 1, 2, by omega⟩
+      · exact ⟨by omega, 1, 3, by omega⟩
+      · exact ⟨by omega, 1, 4, by omega⟩
+      · exact ⟨by omega, 2, 3, by omega⟩
+      · exact ⟨by omega, 1, 5, by omega⟩
+  rw [hS, Set.ncard_coe_finset]
+  -- (a, b) の異なる 5 つの部分に分けて数える
+  repeat rw [Finset.card_union_of_disjoint (by simp [Finset.disjoint_left])]
+  simp
+
+/-- (2) 別解（判別式）：f(x) = 0 をみたす自然数 x の個数が 3 個である確率は 5/54。 -/
+theorem part2 : prob (fun (a, b, c) ↦ {n : ℕ | 1 ≤ n ∧ f a b c n = 0}.ncard = 3) = 5 / 54 := by
+  have hS : {t ∈ (outcomes : Set (ℕ × ℕ × ℕ)) |
+      (fun (a, b, c) ↦ {n : ℕ | 1 ≤ n ∧ f a b c n = 0}.ncard = 3) t} =
+      {t ∈ (outcomes : Set (ℕ × ℕ × ℕ)) |
+        ∃ p q : ℕ, 1 ≤ p ∧ p < q ∧ t.1 = p + q ∧ t.2.1 = p * q ∧ t.2.2 ≠ p ∧ t.2.2 ≠ q} := by
+    ext ⟨a, b, c⟩
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, and_congr_right_iff]
+    intro ht
+    simp only [outcomes, Finset.mem_product, Finset.mem_Icc] at ht
+    exact ncard_eq_three_iff ht.2.2.1
+  unfold prob
+  rw [hS, ncard_part2]
+  norm_num
+
+end Alt.Discriminant
+
 end NyushiMath.Kyushu.Y2025.Common.DicePolynomial

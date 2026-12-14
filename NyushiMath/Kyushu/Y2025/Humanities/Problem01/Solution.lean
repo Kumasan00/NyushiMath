@@ -110,4 +110,55 @@ theorem main (l : Set (ℝ × ℝ)) :
       · rw [tangent_f]; norm_num
       · rw [tangent_g]; norm_num
 
+namespace Alt.Discriminant
+
+/-- 直線 y = mx + n が y = x² に接する（ある点での接線になる）のは，x² = mx + n すなわち
+x² - mx - n = 0 が重解をもつとき，つまり判別式 m² + 4n = 0 のときに限る。 -/
+theorem exists_tangent_g_iff (m n : ℝ) :
+    (∃ b, {X : ℝ × ℝ | X.2 = m * X.1 + n} = tangent g b) ↔ m ^ 2 + 4 * n = 0 := by
+  simp only [tangent_g, line_eq_iff]
+  constructor
+  · rintro ⟨b, h₁, h₂⟩
+    rw [h₁, h₂]
+    ring
+  · intro h
+    refine ⟨m / 2, by ring, ?_⟩
+    linear_combination h / 4
+
+/-- x = t における接線 y = (3t² + 2t - 1)x - 2t³ - t² - 1 について，x² - (3t² + 2t - 1)x
++ 2t³ + t² + 1 = 0 の判別式は D = 9t⁴ + 4t³ - 6t² - 4t - 3。 -/
+theorem discrim_eq (t : ℝ) :
+    (3 * t ^ 2 + 2 * t - 1) ^ 2 + 4 * (-2 * t ^ 3 - t ^ 2 - 1) =
+      9 * t ^ 4 + 4 * t ^ 3 - 6 * t ^ 2 - 4 * t - 3 := by
+  ring
+
+/-- 別解（判別式）：2つの曲線の両方に接する直線は，y = 0 と y = 4x - 4 の2本である。 -/
+theorem main (l : Set (ℝ × ℝ)) :
+    IsCommonTangent l ↔ l = {X | X.2 = 0} ∨ l = {X | X.2 = 4 * X.1 - 4} := by
+  have hzero : ({X | X.2 = 0} : Set (ℝ × ℝ)) = {X | X.2 = 0 * X.1 + 0} := by
+    ext X; simp
+  have hfour : ({X | X.2 = 4 * X.1 - 4} : Set (ℝ × ℝ)) = {X | X.2 = 4 * X.1 + -4} := by
+    ext X; simp [sub_eq_add_neg]
+  rw [hzero, hfour]
+  constructor
+  · rintro ⟨⟨t, rfl⟩, hg⟩
+    rw [tangent_f] at hg ⊢
+    -- x² = (3t² + 2t - 1)x - 2t³ - t² - 1 が重解をもつので D = 0
+    have hD := (exists_tangent_g_iff _ _).1 hg
+    rw [discrim_eq] at hD
+    rcases eq_one_or_eq_neg_one hD with rfl | rfl
+    · right; norm_num
+    · left; norm_num
+  · rintro (rfl | rfl)
+    · -- x = -1 で y = x³ + x² - x - 1 に接し，x² = 0 の判別式は 0
+      refine ⟨⟨-1, ?_⟩, ?_⟩
+      · rw [tangent_f]; norm_num
+      · exact (exists_tangent_g_iff 0 0).2 (by norm_num)
+    · -- x = 1 で y = x³ + x² - x - 1 に接し，x² = 4x - 4 の判別式は 0
+      refine ⟨⟨1, ?_⟩, ?_⟩
+      · rw [tangent_f]; norm_num
+      · exact (exists_tangent_g_iff 4 (-4)).2 (by norm_num)
+
+end Alt.Discriminant
+
 end NyushiMath.Kyushu.Y2025.Humanities.Problem01

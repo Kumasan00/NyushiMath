@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -235,103 +236,6 @@ theorem part1 {O A B C D : Plane} (h : Setting O A B C D) : ∠ A C B = π / 8 :
 theorem part2 {O A B C D : Plane} (h : Setting O A B C D) : dist B C = √(2 - √2) := by
   rw [← sqrt_sq dist_nonneg, (dist_sq_A_B_and_B_C h).2]
 
-/-- 線分 AC と線分 BD の交点 E は CE→ = (√2 - 1)CA→ をみたす（AE : EC = √2 : 1）。 -/
-theorem eq_of_mem_inter {O A B C D E : Plane} (h : Setting O A B C D)
-    (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) : E = C + (√2 - 1) • (A - C) := by
-  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
-  obtain ⟨a, hA, hB, hC, hD⟩ := exists_angles h
-  obtain ⟨hA0, hA1⟩ := coord_of_sub_eq hA
-  obtain ⟨hB0, hB1⟩ := coord_of_sub_eq hB
-  obtain ⟨hC0, hC1⟩ := coord_of_sub_eq hC
-  obtain ⟨hD0, hD1⟩ := coord_of_sub_eq hD
-  rw [cos_add, cos_pi_div_four, sin_pi_div_four] at hB0
-  rw [sin_add, cos_pi_div_four, sin_pi_div_four] at hB1
-  rw [cos_add_pi_div_two] at hC0
-  rw [sin_add_pi_div_two] at hC1
-  rw [cos_add_pi] at hD0
-  rw [sin_add_pi] at hD1
-  -- E = pA + qC = p'B + q'D と表す。
-  obtain ⟨p, q, -, -, hpq, rfl⟩ := hE.1
-  obtain ⟨p', q', -, -, hpq', hE'⟩ := hE.2
-  obtain rfl : p = 1 - q := by linarith
-  obtain rfl : p' = 1 - q' := by linarith
-  have e0 := congrArg (fun v : Plane ↦ v 0) hE'
-  have e1 := congrArg (fun v : Plane ↦ v 1) hE'
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at e0 e1
-  rw [hA0, hB0, hC0, hD0] at e0
-  rw [hA1, hB1, hC1, hD1] at e1
-  -- OA→ = (cos a, sin a)，OC→ = (-sin a, cos a) の係数を比べる。
-  have hu : (1 - q') * (√2 / 2) - q' = 1 - q := by
-    linear_combination cos a * e0 + sin a * e1 +
-      -((1 - q') * (√2 / 2) - q' - (1 - q)) * sin_sq_add_cos_sq a
-  have hw : (1 - q') * (√2 / 2) = q := by
-    linear_combination -sin a * e0 + cos a * e1 - ((1 - q') * (√2 / 2) - q) * sin_sq_add_cos_sq a
-  -- q' を消去して q(1 + √2) = √2，すなわち q = 2 - √2。
-  have hq : (q - (2 - √2)) * (1 + √2) = 0 := by
-    linear_combination (-(1 + √2 / 2)) * hw + (√2 / 2) * hu + hr
-  obtain rfl : q = 2 - √2 := by
-    have := (mul_eq_zero.1 hq).resolve_right (by positivity)
-    linarith
-  module
-
-/-- (3) 線分 AC と線分 BD の交点を E とすると，三角形 BCE の面積は (3 - 2√2)/2。 -/
-theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
-    (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) :
-    (volume (convexHull ℝ {B, C, E})).toReal = (3 - 2 * √2) / 2 := by
-  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
-  have hlt : 0 < 2 - √2 := by nlinarith [sqrt_nonneg 2]
-  have hpos : 0 < √2 - 1 := by linarith [one_lt_sqrt_two]
-  have hCE : E - C = (√2 - 1) • (A - C) := by
-    rw [eq_of_mem_inter h hE]
-    abel
-  -- ∠BCE = ∠BCA = π/8。
-  have hangle : ∠ B C E = π / 8 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hpos, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, angle_comm, part1 h]
-  -- CE = (√2 - 1)CA = 2 - √2。
-  have hdCE : dist C E = 2 - √2 := by
-    rw [dist_comm, dist_eq_norm, hCE, norm_smul, Real.norm_eq_abs, abs_of_pos hpos,
-      ← dist_eq_norm, dist_A_C h]
-    linear_combination hr
-  -- △BCE = ½ CB · CE sin∠BCE。
-  rw [Set.insert_comm, NyushiMath.area_triangle_sin, dist_comm, part2 h, hdCE, hangle,
-    sin_pi_div_eight]
-  linear_combination (2 - √2) / 4 * sq_sqrt hlt.le + 1 / 4 * hr
-
-namespace Alt.LawOfCosines
-
-/-- (1) 別解（余弦定理）：∠ACB = π/8（22.5°）。余弦定理で cos∠ACB = cos(π/8) を示す。 -/
-theorem part1 {O A B C D : Plane} (h : Setting O A B C D) : ∠ A C B = π / 8 := by
-  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
-  have hlt : 0 < 2 - √2 := by nlinarith [sqrt_nonneg 2]
-  obtain ⟨hAB, hBC⟩ := dist_sq_A_B_and_B_C h
-  have hAC := dist_A_C h
-  have hBC' : dist B C = √(2 - √2) := by rw [← sqrt_sq dist_nonneg, hBC]
-  -- 余弦定理：AB² = CA² + CB² - 2 CA · CB cos∠ACB より √2 · √(2 - √2) cos∠ACB = 1。
-  have hlaw := law_cos A C B
-  rw [hAC, hBC'] at hlaw
-  have hk : 0 < √2 * √(2 - √2) := by positivity
-  have hcos : √2 * √(2 - √2) * cos (∠ A C B) = 1 := by
-    nlinarith [sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), sq_sqrt hlt.le]
-  -- cos(π/8) = √(2 + √2)/2 も √2 · √(2 - √2) cos(π/8) = 1 をみたす。
-  have hcos8 : √2 * √(2 - √2) * cos (π / 8) = 1 := by
-    have hm : √(2 - √2) * √(2 + √2) = √2 := by
-      rw [← sqrt_mul hlt.le]
-      congr 1
-      linear_combination -hr
-    rw [cos_pi_div_eight, show √2 * √(2 - √2) * (√(2 + √2) / 2) =
-      √2 * (√(2 - √2) * √(2 + √2)) / 2 by ring, hm, mul_self_sqrt (by norm_num)]
-    norm_num
-  have heq : cos (∠ A C B) = cos (π / 8) :=
-    mul_left_cancel₀ hk.ne' (hcos.trans hcos8.symm)
-  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
-    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ heq
-
-end Alt.LawOfCosines
-
-namespace Alt.AngleBisector
-
 /-- AD = 2，CD = √2，BD² = 2 + √2。 -/
 theorem dists_D {O A B C D : Plane} (h : Setting O A B C D) :
     dist A D = 2 ∧ dist C D = √2 ∧ dist B D ^ 2 = 2 + √2 := by
@@ -489,8 +393,7 @@ theorem dist_C_E {O A B C D E : Plane} (h : Setting O A B C D)
   have := (mul_eq_zero.1 hk).resolve_right (by positivity)
   linarith
 
-/-- (3) 別解（角の二等分線の定理）：線分 AC と線分 BD の交点を E とすると，三角形 BCE の面積は
-(3 - 2√2)/2。 -/
+/-- (3) 線分 AC と線分 BD の交点を E とすると，三角形 BCE の面積は (3 - 2√2)/2。 -/
 theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
     (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) :
     (volume (convexHull ℝ {B, C, E})).toReal = (3 - 2 * √2) / 2 := by
@@ -505,12 +408,308 @@ theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
   have hangle : ∠ B C E = π / 8 := by
     rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE',
       InnerProductGeometry.angle_smul_right_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, angle_comm, Problem04.part1 h]
+      ← EuclideanGeometry.angle, angle_comm, part1 h]
   -- △BCE = ½ CB · CE sin∠BCE。
   rw [Set.insert_comm, NyushiMath.area_triangle_sin, dist_comm, part2 h, hCE, hangle,
     sin_pi_div_eight]
   linear_combination (2 - √2) / 4 * sq_sqrt hlt.le + 1 / 4 * hr
 
-end Alt.AngleBisector
+namespace Alt.LawOfCosines
+
+/-- (1) 別解（余弦定理）：∠ACB = π/8（22.5°）。余弦定理で cos∠ACB = cos(π/8) を示す。 -/
+theorem part1 {O A B C D : Plane} (h : Setting O A B C D) : ∠ A C B = π / 8 := by
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hlt : 0 < 2 - √2 := by nlinarith [sqrt_nonneg 2]
+  obtain ⟨hAB, hBC⟩ := dist_sq_A_B_and_B_C h
+  have hAC := dist_A_C h
+  have hBC' : dist B C = √(2 - √2) := by rw [← sqrt_sq dist_nonneg, hBC]
+  -- 余弦定理：AB² = CA² + CB² - 2 CA · CB cos∠ACB より √2 · √(2 - √2) cos∠ACB = 1。
+  have hlaw := law_cos A C B
+  rw [hAC, hBC'] at hlaw
+  have hk : 0 < √2 * √(2 - √2) := by positivity
+  have hcos : √2 * √(2 - √2) * cos (∠ A C B) = 1 := by
+    nlinarith [sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), sq_sqrt hlt.le]
+  -- cos(π/8) = √(2 + √2)/2 も √2 · √(2 - √2) cos(π/8) = 1 をみたす。
+  have hcos8 : √2 * √(2 - √2) * cos (π / 8) = 1 := by
+    have hm : √(2 - √2) * √(2 + √2) = √2 := by
+      rw [← sqrt_mul hlt.le]
+      congr 1
+      linear_combination -hr
+    rw [cos_pi_div_eight, show √2 * √(2 - √2) * (√(2 + √2) / 2) =
+      √2 * (√(2 - √2) * √(2 + √2)) / 2 by ring, hm, mul_self_sqrt (by norm_num)]
+    norm_num
+  have heq : cos (∠ A C B) = cos (π / 8) :=
+    mul_left_cancel₀ hk.ne' (hcos.trans hcos8.symm)
+  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
+    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ heq
+
+end Alt.LawOfCosines
+
+namespace Alt.CyclicQuadrilateral
+
+/-- 円周角：中心 O の単位円周上の点 P，Q，R の偏角 p，q，r が p < q < r < p + 2π をみたす
+（P から反時計回りに Q，R の順に並ぶ）とき，∠PQR = π - (r - p)/2。 -/
+theorem angle_eq_pi_sub {O P Q R : Plane} {p q r : ℝ} (hpq : p < q) (hqr : q < r)
+    (hrp : r < p + 2 * π) (hP : P - O = !₂[cos p, sin p]) (hQ : Q - O = !₂[cos q, sin q])
+    (hR : R - O = !₂[cos r, sin r]) : ∠ P Q R = π - (r - p) / 2 := by
+  -- p = q - 2x，r = q + 2y（0 < x，0 < y，x + y < π）とおく。
+  obtain ⟨x, rfl⟩ : ∃ x, p = q - 2 * x := ⟨(q - p) / 2, by ring⟩
+  obtain ⟨y, rfl⟩ : ∃ y, r = q + 2 * y := ⟨(r - q) / 2, by ring⟩
+  have hx : 0 < sin x := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hy : 0 < sin y := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  -- QP = 2sin x，QR = 2sin y。
+  have hQP : dist Q P = 2 * sin x := by
+    rw [← pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero, dist_sq_eq hQ hP,
+      show q - (q - 2 * x) = 2 * x by ring, cos_two_mul]
+    linear_combination -4 * sin_sq_add_cos_sq x
+  have hQR : dist Q R = 2 * sin y := by
+    rw [← pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero, dist_sq_eq hQ hR,
+      show q - (q + 2 * y) = -(2 * y) by ring, cos_neg, cos_two_mul]
+    linear_combination -4 * sin_sq_add_cos_sq y
+  -- QP · QR cos∠PQR = QP→ · QR→ = -4 sin x sin y cos(x + y)。
+  have hcos := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two Q P R
+  obtain ⟨hP0, hP1⟩ := coord_of_sub_eq hP
+  obtain ⟨hQ0, hQ1⟩ := coord_of_sub_eq hQ
+  obtain ⟨hR0, hR1⟩ := coord_of_sub_eq hR
+  rw [hQP, hQR, hP0, hP1, hQ0, hQ1, hR0, hR1] at hcos
+  have hinner : (O 0 + cos (q - 2 * x) - (O 0 + cos q)) * (O 0 + cos (q + 2 * y) - (O 0 + cos q)) +
+      (O 1 + sin (q - 2 * x) - (O 1 + sin q)) * (O 1 + sin (q + 2 * y) - (O 1 + sin q)) =
+      cos (π - (x + y)) * (2 * sin x * (2 * sin y)) := by
+    rw [cos_pi_sub, cos_sub, sin_sub, cos_add q, sin_add q, cos_two_mul, sin_two_mul,
+      cos_two_mul, sin_two_mul, cos_add x]
+    linear_combination
+      (4 * (1 - cos x ^ 2) * (1 - cos y ^ 2) - 4 * sin x * sin y * cos x * cos y) *
+        sin_sq_add_cos_sq q + (-2 * sin y ^ 2 - 2 + 2 * cos y ^ 2) * sin_sq_add_cos_sq x +
+      (-2 + 2 * cos x ^ 2 - 2 * sin x ^ 2) * sin_sq_add_cos_sq y
+  have heq : cos (∠ P Q R) = cos (π - (x + y)) :=
+    mul_right_cancel₀ (by positivity) (hcos.trans hinner)
+  rw [show π - (q + 2 * y - (q - 2 * x)) / 2 = π - (x + y) by ring]
+  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
+    ⟨by linarith, by linarith⟩ heq
+
+/-- 円に内接する四角形の対角の和は π：中心 O の単位円周上に反時計回りに A，B，C，D が並ぶとき，
+∠ABC + ∠CDA = π。受験では証明なしに使う事実で，ここでは偏角の計算（`angle_eq_pi_sub`）で示す。 -/
+theorem angle_add_angle_eq_pi {O A B C D : Plane} (h : CCWOrder O A B C D) :
+    ∠ A B C + ∠ C D A = π := by
+  obtain ⟨a, b, c, d, hab, hbc, hcd, hda, hA, hB, hC, hD⟩ := h
+  -- A の偏角を a + 2π ととり直す。
+  have hA' : A - O = !₂[cos (a + 2 * π), sin (a + 2 * π)] := by
+    rw [cos_add_two_pi, sin_add_two_pi]
+    exact hA
+  rw [angle_eq_pi_sub hab hbc (by linarith) hA hB hC,
+    angle_eq_pi_sub hcd hda (by linarith) hC hD hA']
+  ring
+
+/-- AD は直径なので ∠ACD = π/2（直径に対する円周角）で，AC = CD より △ACD は直角二等辺三角形。
+よって ∠CDA = π/4。 -/
+theorem angle_C_D_A {O A B C D : Plane} (h : Setting O A B C D) : ∠ C D A = π / 4 := by
+  have hAC := dist_A_C h
+  have hCA : C ≠ A := fun h' ↦ by
+    rw [h', dist_self] at hAC
+    exact absurd hAC.symm (by positivity)
+  have hACD : ∠ A C D = π / 2 :=
+    (Sphere.angle_eq_pi_div_two_iff_mem_sphere_of_isDiameter (s := ⟨O, 1⟩)
+      ⟨h.1, h.2.2.2.2.2.1⟩).2 h.2.2.1
+  have hiso : ∠ C A D = ∠ C D A := angle_eq_angle_of_dist_eq (by
+    rw [dist_comm C A]
+    exact h.2.2.2.2.2.2.1)
+  have hsum := angle_add_angle_add_angle_eq_pi D hCA
+  rw [angle_comm D A C, hiso, hACD] at hsum
+  linarith
+
+/-- 円に内接する四角形 ABCD の対角の和は π なので，∠ABC = π - ∠CDA = 3π/4。 -/
+theorem angle_A_B_C {O A B C D : Plane} (h : Setting O A B C D) : ∠ A B C = 3 * π / 4 := by
+  linarith [angle_add_angle_eq_pi h.2.2.2.2.1, angle_C_D_A h]
+
+/-- (1) 別解（円に内接する四角形）：∠ACB = π/8（22.5°）。対角の和から ∠ABC = 3π/4 で，
+△ABC は AB = BC の二等辺三角形。 -/
+theorem part1 {O A B C D : Plane} (h : Setting O A B C D) : ∠ A C B = π / 8 := by
+  have hAC := dist_A_C h
+  have hCA : C ≠ A := fun h' ↦ by
+    rw [h', dist_self] at hAC
+    exact absurd hAC.symm (by positivity)
+  -- 底角 ∠BAC = ∠BCA。
+  have hiso : ∠ B A C = ∠ B C A := angle_eq_angle_of_dist_eq (by
+    rw [dist_comm B A]
+    exact h.2.2.2.2.2.2.2)
+  have hsum := angle_add_angle_add_angle_eq_pi B hCA
+  rw [angle_comm C B A, angle_A_B_C h, hiso, angle_comm B C A] at hsum
+  linarith
+
+/-- (2) 別解（円に内接する四角形）：BC = √(2 - √2)。△ABC の余弦定理
+AC² = AB² + BC² - 2 AB · BC cos∠ABC に AB = BC，AC = √2，∠ABC = 3π/4 を代入する。 -/
+theorem part2 {O A B C D : Plane} (h : Setting O A B C D) : dist B C = √(2 - √2) := by
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hlaw := law_cos A B C
+  rw [dist_A_C h, h.2.2.2.2.2.2.2, dist_comm C B, angle_A_B_C h,
+    show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four] at hlaw
+  -- BC²(2 + √2) = 2 より BC² = 2 - √2。
+  have hk : (dist B C ^ 2 - (2 - √2)) * (2 + √2) = 0 := by
+    linear_combination -hlaw + 2 * hr
+  have := (mul_eq_zero.1 hk).resolve_right (by positivity)
+  rw [← sqrt_sq dist_nonneg, show dist B C ^ 2 = 2 - √2 by linarith]
+
+end Alt.CyclicQuadrilateral
+
+namespace Alt.Coordinate
+
+/-- 線分 AC と線分 BD の交点 E は CE→ = (√2 - 1)CA→ をみたす（AE : EC = √2 : 1）。 -/
+theorem eq_of_mem_inter {O A B C D E : Plane} (h : Setting O A B C D)
+    (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) : E = C + (√2 - 1) • (A - C) := by
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  obtain ⟨a, hA, hB, hC, hD⟩ := exists_angles h
+  obtain ⟨hA0, hA1⟩ := coord_of_sub_eq hA
+  obtain ⟨hB0, hB1⟩ := coord_of_sub_eq hB
+  obtain ⟨hC0, hC1⟩ := coord_of_sub_eq hC
+  obtain ⟨hD0, hD1⟩ := coord_of_sub_eq hD
+  rw [cos_add, cos_pi_div_four, sin_pi_div_four] at hB0
+  rw [sin_add, cos_pi_div_four, sin_pi_div_four] at hB1
+  rw [cos_add_pi_div_two] at hC0
+  rw [sin_add_pi_div_two] at hC1
+  rw [cos_add_pi] at hD0
+  rw [sin_add_pi] at hD1
+  -- E = pA + qC = p'B + q'D と表す。
+  obtain ⟨p, q, -, -, hpq, rfl⟩ := hE.1
+  obtain ⟨p', q', -, -, hpq', hE'⟩ := hE.2
+  obtain rfl : p = 1 - q := by linarith
+  obtain rfl : p' = 1 - q' := by linarith
+  have e0 := congrArg (fun v : Plane ↦ v 0) hE'
+  have e1 := congrArg (fun v : Plane ↦ v 1) hE'
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at e0 e1
+  rw [hA0, hB0, hC0, hD0] at e0
+  rw [hA1, hB1, hC1, hD1] at e1
+  -- OA→ = (cos a, sin a)，OC→ = (-sin a, cos a) の係数を比べる。
+  have hu : (1 - q') * (√2 / 2) - q' = 1 - q := by
+    linear_combination cos a * e0 + sin a * e1 +
+      -((1 - q') * (√2 / 2) - q' - (1 - q)) * sin_sq_add_cos_sq a
+  have hw : (1 - q') * (√2 / 2) = q := by
+    linear_combination -sin a * e0 + cos a * e1 - ((1 - q') * (√2 / 2) - q) * sin_sq_add_cos_sq a
+  -- q' を消去して q(1 + √2) = √2，すなわち q = 2 - √2。
+  have hq : (q - (2 - √2)) * (1 + √2) = 0 := by
+    linear_combination (-(1 + √2 / 2)) * hw + (√2 / 2) * hu + hr
+  obtain rfl : q = 2 - √2 := by
+    have := (mul_eq_zero.1 hq).resolve_right (by positivity)
+    linarith
+  module
+
+/-- (3) 別解（座標）：線分 AC と線分 BD の交点を E とすると，三角形 BCE の面積は (3 - 2√2)/2。 -/
+theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
+    (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) :
+    (volume (convexHull ℝ {B, C, E})).toReal = (3 - 2 * √2) / 2 := by
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hlt : 0 < 2 - √2 := by nlinarith [sqrt_nonneg 2]
+  have hpos : 0 < √2 - 1 := by linarith [one_lt_sqrt_two]
+  have hCE : E - C = (√2 - 1) • (A - C) := by
+    rw [eq_of_mem_inter h hE]
+    abel
+  -- ∠BCE = ∠BCA = π/8。
+  have hangle : ∠ B C E = π / 8 := by
+    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hpos, ← vsub_eq_sub, ← vsub_eq_sub,
+      ← EuclideanGeometry.angle, angle_comm, part1 h]
+  -- CE = (√2 - 1)CA = 2 - √2。
+  have hdCE : dist C E = 2 - √2 := by
+    rw [dist_comm, dist_eq_norm, hCE, norm_smul, Real.norm_eq_abs, abs_of_pos hpos,
+      ← dist_eq_norm, dist_A_C h]
+    linear_combination hr
+  -- △BCE = ½ CB · CE sin∠BCE。
+  rw [Set.insert_comm, NyushiMath.area_triangle_sin, dist_comm, part2 h, hdCE, hangle,
+    sin_pi_div_eight]
+  linear_combination (2 - √2) / 4 * sq_sqrt hlt.le + 1 / 4 * hr
+
+end Alt.Coordinate
+
+namespace Alt.LawOfSines
+
+/-- 中心角 ∠COD = π/2（余弦定理 CD² = OC² + OD² - 2 OC · OD cos∠COD から）。 -/
+theorem angle_C_O_D {O A B C D : Plane} (h : Setting O A B C D) : ∠ C O D = π / 2 := by
+  have hCO : dist C O = 1 := h.2.2.1
+  have hDO : dist D O = 1 := h.2.2.2.1
+  have hlaw := law_cos C O D
+  rw [hCO, hDO, (dists_D h).2.1, mul_self_sqrt (by norm_num)] at hlaw
+  have hcos : cos (∠ C O D) = cos (π / 2) := by
+    rw [cos_pi_div_two]
+    linarith
+  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
+    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ hcos
+
+/-- 円周角の定理より ∠CBD = π/4（弦 CD に対する中心角 ∠COD = π/2 の半分）。 -/
+theorem angle_C_B_D {O A B C D : Plane} (h : Setting O A B C D) : ∠ C B D = π / 4 := by
+  have : Fact (Module.finrank ℝ Plane = 2) := ⟨finrank_euclideanSpace_fin⟩
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  obtain ⟨-, hCD, hBD⟩ := dists_D h
+  have hBC := (dist_sq_A_B_and_B_C h).2
+  have hBC0 : B ≠ C := fun h' ↦ by
+    rw [h', dist_self] at hBC
+    nlinarith
+  have hBD0 : B ≠ D := fun h' ↦ by
+    rw [h', dist_self] at hBD
+    nlinarith [sqrt_nonneg 2]
+  have hc := Sphere.angle_center_eq_two_mul_angle_of_two_mul_angle_le_pi
+    (s := ⟨O, 1⟩) (p₁ := C) (p₂ := B) (p₃ := D) h.2.2.1 h.2.1 h.2.2.2.1 hBC0 hBD0
+    (two_mul_angle_le_pi hBC0.symm hBD0.symm (by
+      rw [hCD, dist_comm C B, hBC, dist_comm D B, hBD]
+      linarith))
+  change ∠ C O D = _ at hc
+  rw [angle_C_O_D h] at hc
+  linarith
+
+/-- (3) 別解（正弦定理）：線分 AC と線分 BD の交点を E とすると，三角形 BCE の面積は
+(3 - 2√2)/2。△BCE で ∠BCE = π/8，∠CBE = π/4，∠BEC = 5π/8 から正弦定理で CE を求める。 -/
+theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
+    (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) :
+    (volume (convexHull ℝ {B, C, E})).toReal = (3 - 2 * √2) / 2 := by
+  have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hlt : 0 < 2 - √2 := by nlinarith [sqrt_nonneg 2]
+  have hBC := part2 h
+  -- E ≠ B：B が線分 AC 上なら AB + BC = AC，すなわち 2√(2 - √2) = √2 となり矛盾。
+  have hEB : E ≠ B := by
+    rintro rfl
+    have h1 := dist_add_dist_of_mem_segment hE.1
+    rw [h.2.2.2.2.2.2.2, hBC, dist_A_C h] at h1
+    have h2 : (√(2 - √2) + √(2 - √2)) ^ 2 = √2 ^ 2 := by rw [h1]
+    nlinarith [sq_sqrt hlt.le]
+  -- E は線分 BD 上にあるので ∠CBE = ∠CBD = π/4。
+  obtain ⟨p, hp, hBE⟩ := exists_pos_smul_of_mem_segment (segment_symm ℝ B D ▸ hE.2) hEB
+  have hCBE : ∠ C B E = π / 4 := by
+    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hBE,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
+      ← EuclideanGeometry.angle, angle_C_B_D h]
+  -- E ≠ C（∠CBE ≠ 0）。
+  have hEC : E ≠ C := by
+    rintro rfl
+    rw [angle_self_of_ne hEB] at hCBE
+    linarith [pi_pos]
+  -- E は線分 CA 上にあるので ∠BCE = ∠BCA = π/8。
+  obtain ⟨q, hq, hCE'⟩ := exists_pos_smul_of_mem_segment hE.1 hEC
+  have hBCE : ∠ B C E = π / 8 := by
+    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE',
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hq, ← vsub_eq_sub, ← vsub_eq_sub,
+      ← EuclideanGeometry.angle, angle_comm, part1 h]
+  -- ∠BEC = π - π/8 - π/4 = 5π/8。
+  have hsum := angle_add_angle_add_angle_eq_pi C hEB
+  rw [angle_comm E C B, hBCE, hCBE] at hsum
+  have hBEC : ∠ B E C = π / 8 + π / 2 := by linarith
+  -- 正弦定理：CE sin∠BEC = BC sin∠CBE，sin(5π/8) = cos(π/8) = √(2 + √2)/2。
+  have hsine := sin_angle_mul_dist_eq_sin_angle_mul_dist B E C
+  rw [hBEC, sin_add_pi_div_two, cos_pi_div_eight, hCBE, sin_pi_div_four, dist_comm C B,
+    hBC] at hsine
+  have hm : √(2 - √2) * √(2 + √2) = √2 := by
+    rw [← sqrt_mul hlt.le]
+    congr 1
+    linear_combination -hr
+  -- CE(2 + √2) = 2 より CE = 2 - √2。
+  have hk : (dist E C - (2 - √2)) * (2 + √2) = 0 := by
+    have ht : √(2 + √2) ^ 2 = 2 + √2 := sq_sqrt (by positivity)
+    linear_combination 2 * √(2 + √2) * hsine - dist E C * ht + √2 * hm + 2 * hr
+  have hCE : dist C E = 2 - √2 := by
+    rw [dist_comm]
+    linarith [(mul_eq_zero.1 hk).resolve_right (by positivity)]
+  -- △BCE = ½ CB · CE sin∠BCE。
+  rw [Set.insert_comm, NyushiMath.area_triangle_sin, dist_comm, hBC, hCE, hBCE,
+    sin_pi_div_eight]
+  linear_combination (2 - √2) / 4 * sq_sqrt hlt.le + 1 / 4 * hr
+
+end Alt.LawOfSines
 
 end NyushiMath.Kyushu.Y2025.Science.Problem04

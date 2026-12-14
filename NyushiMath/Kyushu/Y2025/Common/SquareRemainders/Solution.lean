@@ -17,11 +17,23 @@ def IsSolution (m n : ℕ) : Prop := 2 ^ m = n ^ 2 + 3
 
 /-- (1) 整数 n について，n² を 8 で割った余りは 0，1，4 のいずれかである。 -/
 theorem part1 (n : ℤ) : n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
-  -- n を 8 で割った余り r（0 ≤ r < 8）で場合分けする（n² ≡ r² (mod 8)）
-  have h0 : 0 ≤ n % 8 := Int.emod_nonneg n (by norm_num)
-  have h8 : n % 8 < 8 := Int.emod_lt_of_pos n (by norm_num)
-  rw [pow_two, Int.mul_emod]
-  interval_cases n % 8 <;> norm_num
+  -- n を 4 で割った余りで分類し，n = 4k + r（k = n / 4）とおく
+  have hn : n = 4 * (n / 4) + n % 4 := by omega
+  set k := n / 4
+  have hr : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+  rcases hr with hr | hr | hr | hr <;> rw [hr] at hn
+  · -- n = 4k のとき n² = 8 · 2k²
+    have h : n ^ 2 = 8 * (2 * k ^ 2) := by rw [hn]; ring
+    omega
+  · -- n = 4k + 1 のとき n² = 8(2k² + k) + 1
+    have h : n ^ 2 = 8 * (2 * k ^ 2 + k) + 1 := by rw [hn]; ring
+    omega
+  · -- n = 4k + 2 のとき n² = 8(2k² + 2k) + 4
+    have h : n ^ 2 = 8 * (2 * k ^ 2 + 2 * k) + 4 := by rw [hn]; ring
+    omega
+  · -- n = 4k + 3 のとき n² = 8(2k² + 3k + 1) + 1
+    have h : n ^ 2 = 8 * (2 * k ^ 2 + 3 * k + 1) + 1 := by rw [hn]; ring
+    omega
 
 /-- m ≥ 3 のとき，2^m は 8 で割り切れる。 -/
 theorem two_pow_emod_eight {m : ℕ} (hm : 3 ≤ m) : (2 : ℤ) ^ m % 8 = 0 := by
@@ -59,6 +71,18 @@ theorem part2 : {(m, n) : ℕ × ℕ | IsSolution m n} = {(2, 1)} := by
     · exact isSolution_of_le_two (by omega) h
   · rintro ⟨rfl, rfl⟩
     norm_num [IsSolution]
+
+namespace Alt.ModEight
+
+/-- (1) 別解（8 で割った余り）：整数 n について，n² を 8 で割った余りは 0，1，4 のいずれかである。 -/
+theorem part1 (n : ℤ) : n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
+  -- n を 8 で割った余り r（0 ≤ r < 8）で場合分けする（n² ≡ r² (mod 8)）
+  have h0 : 0 ≤ n % 8 := Int.emod_nonneg n (by norm_num)
+  have h8 : n % 8 < 8 := Int.emod_lt_of_pos n (by norm_num)
+  rw [pow_two, Int.mul_emod]
+  interval_cases n % 8 <;> norm_num
+
+end Alt.ModEight
 
 namespace Alt.Parity
 
@@ -111,5 +135,72 @@ theorem part2 : {(m, n) : ℕ × ℕ | IsSolution m n} = {(2, 1)} := by
     norm_num [IsSolution]
 
 end Alt.Parity
+
+namespace Alt.ModThree
+
+/-- 整数 n について，n² を 3 で割った余りは 0，1 のいずれかである。 -/
+theorem sq_emod_three (n : ℤ) : n ^ 2 % 3 = 0 ∨ n ^ 2 % 3 = 1 := by
+  -- n を 3 で割った余り r（0 ≤ r < 3）で場合分けする（n² ≡ r² (mod 3)）
+  have h0 : 0 ≤ n % 3 := Int.emod_nonneg n (by norm_num)
+  have h3 : n % 3 < 3 := Int.emod_lt_of_pos n (by norm_num)
+  rw [pow_two, Int.mul_emod]
+  interval_cases n % 3 <;> norm_num
+
+/-- m が奇数のとき，2^m を 3 で割った余りは 2 である（2^m = 2 · 4^j で，4^j ≡ 1 (mod 3)）。 -/
+theorem two_pow_emod_three_of_odd {m : ℕ} (hm : Odd m) : (2 : ℤ) ^ m % 3 = 2 := by
+  obtain ⟨j, rfl⟩ := hm
+  have h4 : (4 : ℤ) ^ j ≡ 1 [ZMOD 3] := by
+    simpa using (show (4 : ℤ) ≡ 1 [ZMOD 3] by decide).pow j
+  have h : (2 : ℤ) ^ (2 * j + 1) = 2 * 4 ^ j := by rw [pow_succ, pow_mul]; ring
+  rw [h, Int.mul_emod, h4]
+  norm_num
+
+/-- 2^m = n² + 3 ならば m は偶数（両辺を 3 で割った余りを比べる）。 -/
+theorem even_of_isSolution {m n : ℕ} (h : IsSolution m n) : Even m := by
+  have hz : (2 : ℤ) ^ m = (n : ℤ) ^ 2 + 3 := by exact_mod_cast h
+  by_contra hm
+  have h2 := two_pow_emod_three_of_odd (Nat.not_even_iff_odd.1 hm)
+  rw [hz] at h2
+  rcases sq_emod_three n with h1 | h1 <;> omega
+
+/-- m = 2k のとき，2^m = n² + 3 は (2^k - n)(2^k + n) = 3 と因数分解できる。 -/
+theorem sub_mul_add_eq_three {k n : ℕ} (h : IsSolution (2 * k) n) :
+    ((2 : ℤ) ^ k - n) * (2 ^ k + n) = 3 := by
+  have hz : (2 : ℤ) ^ (2 * k) = (n : ℤ) ^ 2 + 3 := by exact_mod_cast h
+  rw [pow_mul'] at hz
+  linear_combination hz
+
+/-- 整数 x，y が xy = 3，y > 0，x ≤ y をみたすならば x = 1，y = 3。 -/
+theorem eq_one_and_eq_three {x y : ℤ} (h : x * y = 3) (hy : 0 < y) (hxy : x ≤ y) :
+    x = 1 ∧ y = 3 := by
+  -- 積が正で y > 0 だから x > 0，よって x ≥ 1 で y ≤ xy = 3
+  have hx : 0 < x := by
+    by_contra hx
+    nlinarith
+  have hy3 : y ≤ 3 := by nlinarith
+  interval_cases y <;> omega
+
+/-- (2) 別解（3 で割った余りと因数分解）：2^m = n² + 3 をみたす 0 以上の整数の組 (m, n) は (2, 1) のみ。 -/
+theorem part2 : {(m, n) : ℕ × ℕ | IsSolution m n} = {(2, 1)} := by
+  ext ⟨m, n⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · intro h
+    -- m は偶数なので m = 2k とおく
+    obtain ⟨k, rfl⟩ := even_of_isSolution h
+    rw [← two_mul] at h ⊢
+    -- (2^k - n)(2^k + n) = 3 で，2^k + n > 0，2^k - n ≤ 2^k + n
+    have hpos : (0 : ℤ) < 2 ^ k + n := by positivity
+    have hle : (2 : ℤ) ^ k - n ≤ 2 ^ k + n := by have := Int.natCast_nonneg n; linarith
+    obtain ⟨h1, h3⟩ := eq_one_and_eq_three (sub_mul_add_eq_three h) hpos hle
+    -- 辺々加えて 2 · 2^k = 4，よって 2^k = 2 で k = 1，n = 1
+    have hk : (2 : ℤ) ^ k = 2 ^ 1 := by linarith
+    have hk' : k = 1 := Nat.pow_right_injective le_rfl (by exact_mod_cast hk)
+    subst hk'
+    exact ⟨rfl, by omega⟩
+  · rintro ⟨rfl, rfl⟩
+    norm_num [IsSolution]
+
+end Alt.ModThree
 
 end NyushiMath.Kyushu.Y2025.Common.SquareRemainders

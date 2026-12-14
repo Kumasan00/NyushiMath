@@ -74,6 +74,38 @@ theorem hasDerivAt_of_eventuallyEq {f u v : ℝ → ℝ} {f' x₀ : ℝ} (hu : H
   exact (hu.hasDerivWithinAt.congr_of_eventuallyEq hl hux).union
     (hv.hasDerivWithinAt.congr_of_eventuallyEq hr hvx)
 
+/-- f が x = ±1 で微分可能ならば，つなぎ目で外側の式 g(x) = 3x⁴ + ax³ + bx² + cx + d と
+内側の式 p(x) = 8x³ - 6x² + 2 の値と微分係数が一致する：g(1) = p(1) = 4，g'(1) = p'(1) = 12，
+g(-1) = p(-1) = -12，g'(-1) = p'(-1) = 36。 -/
+theorem glue {a b c d : ℝ} (hd : Differentiable ℝ (f a b c d)) :
+    3 + a + b + c + d = 4 ∧ 12 + 3 * a + 2 * b + c = 12 ∧
+      3 - a + b - c + d = -12 ∧ -12 + 3 * a - 2 * b + c = 36 := by
+  have hlt : (-1 : ℝ) < 1 := by norm_num
+  have hf₁ : f a b c d 1 = 4 := by norm_num [f]
+  have hf₂ : f a b c d (-1) = -12 := by norm_num [f]
+  -- x = 1 の左側では内側の式，右側では外側の式
+  obtain ⟨h₁, h₁'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio 1) (hd 1) (hasDerivAt_inner 1)
+    (f := f a b c d) (by
+      filter_upwards [Ioo_mem_nhdsLT hlt] with x hx
+      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
+  obtain ⟨h₂, h₂'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi 1) (hd 1)
+    (hasDerivAt_outer a b c d 1) (f := f a b c d) (by
+      filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
+      exact f_of_one_lt_abs (hx.trans_le (le_abs_self x)))
+  -- x = -1 の左側では外側の式，右側では内側の式
+  obtain ⟨h₃, h₃'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio (-1)) (hd (-1))
+    (hasDerivAt_outer a b c d (-1)) (f := f a b c d) (by
+      filter_upwards [self_mem_nhdsWithin] with x (hx : x < -1)
+      exact f_of_one_lt_abs (by linarith [neg_le_abs x]))
+  obtain ⟨h₄, h₄'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi (-1)) (hd (-1))
+    (hasDerivAt_inner (-1)) (f := f a b c d) (by
+      filter_upwards [Ioo_mem_nhdsGT hlt] with x hx
+      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
+  rw [hf₁] at h₁ h₂
+  rw [hf₂] at h₃ h₄
+  norm_num at h₁ h₂ h₃ h₄ h₁' h₂' h₃' h₄'
+  refine ⟨by linarith, by linarith, by linarith, by linarith⟩
+
 /-- つなぎ目 x = ±1 での値と微分係数の一致の4条件を解くと a = 8，b = -12，c = 0，d = 5。 -/
 theorem coeffs_of_glue {a b c d : ℝ} (h₁ : 3 + a + b + c + d = 4)
     (h₂ : 12 + 3 * a + 2 * b + c = 12) (h₃ : 3 - a + b - c + d = -12)
@@ -87,31 +119,8 @@ theorem part1 (a b c d : ℝ) :
     Differentiable ℝ (f a b c d) ↔ a = 8 ∧ b = -12 ∧ c = 0 ∧ d = 5 := by
   constructor
   · intro hd
-    have hlt : (-1 : ℝ) < 1 := by norm_num
-    have hf₁ : f a b c d 1 = 4 := by norm_num [f]
-    have hf₂ : f a b c d (-1) = -12 := by norm_num [f]
-    -- x = 1 の左側では内側の式，右側では外側の式
-    obtain ⟨h₁, h₁'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio 1) (hd 1) (hasDerivAt_inner 1)
-      (f := f a b c d) (by
-        filter_upwards [Ioo_mem_nhdsLT hlt] with x hx
-        exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
-    obtain ⟨h₂, h₂'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi 1) (hd 1)
-      (hasDerivAt_outer a b c d 1) (f := f a b c d) (by
-        filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
-        exact f_of_one_lt_abs (hx.trans_le (le_abs_self x)))
-    -- x = -1 の左側では外側の式，右側では内側の式
-    obtain ⟨h₃, h₃'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio (-1)) (hd (-1))
-      (hasDerivAt_outer a b c d (-1)) (f := f a b c d) (by
-        filter_upwards [self_mem_nhdsWithin] with x (hx : x < -1)
-        exact f_of_one_lt_abs (by linarith [neg_le_abs x]))
-    obtain ⟨h₄, h₄'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi (-1)) (hd (-1))
-      (hasDerivAt_inner (-1)) (f := f a b c d) (by
-        filter_upwards [Ioo_mem_nhdsGT hlt] with x hx
-        exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
-    rw [hf₁] at h₁ h₂
-    rw [hf₂] at h₃ h₄
-    norm_num at h₁ h₂ h₃ h₄ h₁' h₂' h₃' h₄'
-    apply coeffs_of_glue <;> linarith
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := glue hd
+    exact coeffs_of_glue h₁ h₂ h₃ h₄
   · rintro ⟨rfl, rfl, rfl, rfl⟩ x
     rcases lt_trichotomy |x| 1 with hx | hx | hx
     · -- |x| < 1 の近くでは内側の式
@@ -354,5 +363,86 @@ theorem part2 (a b c d : ℝ) (h : Differentiable ℝ (f a b c d)) :
     exact hleast
 
 end Alt.Factorization
+
+namespace Alt.DoubleRoot
+
+open Polynomial
+
+/-- 差 h = g - p について，つなぎ目の4条件から h(1) = 0，h'(1) = 0，h(-1) = 0，h'(-1) = 0
+が従う。 -/
+theorem isRoot_of_glue {a b c d : ℝ} {h : ℝ[X]}
+    (hh : h = C 3 * X ^ 4 + C a * X ^ 3 + C b * X ^ 2 + C c * X + C d -
+      (C 8 * X ^ 3 - C 6 * X ^ 2 + C 2))
+    (h₁ : 3 + a + b + c + d = 4) (h₂ : 12 + 3 * a + 2 * b + c = 12)
+    (h₃ : 3 - a + b - c + d = -12) (h₄ : -12 + 3 * a - 2 * b + c = 36) :
+    h.IsRoot 1 ∧ (derivative h).IsRoot 1 ∧ h.IsRoot (-1) ∧ (derivative h).IsRoot (-1) := by
+  subst hh
+  simp only [IsRoot, derivative_sub, derivative_add, derivative_C_mul_X_pow, derivative_C_mul_X,
+    derivative_C, eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_X]
+  norm_num
+  refine ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+/-- h(t) = 0，h'(t) = 0（x = t が重根）ならば，h は (x - t)² で割り切れる。 -/
+theorem sq_dvd_of_isRoot {h : ℝ[X]} {t : ℝ} (h0 : h ≠ 0) (hr : h.IsRoot t)
+    (hr' : (derivative h).IsRoot t) : (X - C t) ^ 2 ∣ h :=
+  (pow_dvd_pow _ ((one_lt_rootMultiplicity_iff_isRoot h0).2 ⟨hr, hr'⟩)).trans
+    (pow_rootMultiplicity_dvd h t)
+
+/-- (x - 1)² と (x + 1)² は互いに素なので，h が両方で割り切れれば (x - 1)²(x + 1)² で割り切れる。 -/
+theorem mul_dvd_of_sq_dvd {h : ℝ[X]} (h₁ : (X - C 1) ^ 2 ∣ h) (h₂ : (X - C (-1)) ^ 2 ∣ h) :
+    (X - C 1) ^ 2 * (X - C (-1)) ^ 2 ∣ h :=
+  (isCoprime_X_sub_C_of_isUnit_sub (by norm_num : IsUnit ((1 : ℝ) - -1))).pow.mul_dvd h₁ h₂
+
+/-- h は 4 次以下の式で (x - 1)²(x + 1)²（最高次の係数 1 の 4 次式）で割り切れるので，
+h = k(x - 1)²(x + 1)²（k は h の最高次の係数）。 -/
+theorem eq_C_mul_of_dvd {a b c d : ℝ} {h : ℝ[X]}
+    (hh : h = C 3 * X ^ 4 + C a * X ^ 3 + C b * X ^ 2 + C c * X + C d -
+      (C 8 * X ^ 3 - C 6 * X ^ 2 + C 2))
+    (hdvd : (X - C 1) ^ 2 * (X - C (-1)) ^ 2 ∣ h) :
+    h = C h.leadingCoeff * ((X - C 1) ^ 2 * (X - C (-1)) ^ 2) := by
+  refine eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le (by monicity!) hdvd ?_
+  have hdeg : ((X - C (1 : ℝ)) ^ 2 * (X - C (-1)) ^ 2).natDegree = 4 := by compute_degree!
+  rw [hdeg, hh]
+  compute_degree
+
+/-- h = k(x - 1)²(x + 1)² = k(x⁴ - 2x² + 1) の係数を比べると k = 3，a = 8，b = -12，c = 0，d = 5。 -/
+theorem coeffs_of_eq {a b c d k : ℝ} {h : ℝ[X]}
+    (hh : h = C 3 * X ^ 4 + C a * X ^ 3 + C b * X ^ 2 + C c * X + C d -
+      (C 8 * X ^ 3 - C 6 * X ^ 2 + C 2))
+    (he : h = C k * ((X - C 1) ^ 2 * (X - C (-1)) ^ 2)) :
+    k = 3 ∧ a = 8 ∧ b = -12 ∧ c = 0 ∧ d = 5 := by
+  have hP : (X - C (1 : ℝ)) ^ 2 * (X - C (-1)) ^ 2 = X ^ 4 - C 2 * X ^ 2 + 1 := by
+    simp only [map_neg, map_one, map_ofNat]
+    ring
+  rw [hP, hh] at he
+  have e n := congrArg (fun p : ℝ[X] ↦ p.coeff n) he
+  have e₄ := e 4
+  have e₃ := e 3
+  have e₂ := e 2
+  have e₁ := e 1
+  have e₀ := e 0
+  simp [coeff_X, coeff_C, coeff_X_pow, coeff_one] at e₄ e₃ e₂ e₁ e₀
+  refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+/-- (1) 別解（重根による因数分解）：f がすべての x で微分可能であるのは，a = 8，b = -12，c = 0，
+d = 5 のときに限る。 -/
+theorem part1 (a b c d : ℝ) :
+    Differentiable ℝ (f a b c d) ↔ a = 8 ∧ b = -12 ∧ c = 0 ∧ d = 5 := by
+  refine ⟨fun hd ↦ ?_, (Problem03.part1 a b c d).2⟩
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := glue hd
+  -- h = g - p とおく
+  set h : ℝ[X] := C 3 * X ^ 4 + C a * X ^ 3 + C b * X ^ 2 + C c * X + C d -
+    (C 8 * X ^ 3 - C 6 * X ^ 2 + C 2) with hh
+  obtain ⟨r₁, r₁', r₂, r₂'⟩ := isRoot_of_glue hh h₁ h₂ h₃ h₄
+  -- h の x⁴ の係数は 3 なので h ≠ 0
+  have h0 : h ≠ 0 := by
+    intro h0
+    have := congrArg (fun p : ℝ[X] ↦ p.coeff 4) h0
+    simp [hh, coeff_X_pow] at this
+  have hdvd := mul_dvd_of_sq_dvd (sq_dvd_of_isRoot h0 r₁ r₁') (sq_dvd_of_isRoot h0 r₂ r₂')
+  obtain ⟨-, hc⟩ := coeffs_of_eq hh (eq_C_mul_of_dvd hh hdvd)
+  exact hc
+
+end Alt.DoubleRoot
 
 end NyushiMath.Tohoku.Y2026.Science.Problem03

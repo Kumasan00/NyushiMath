@@ -26,9 +26,88 @@ noncomputable def tangent (h : ℝ → ℝ) (t : ℝ) : Set (ℝ × ℝ) :=
 def IsCommonTangent (l : Set (ℝ × ℝ)) : Prop :=
   (∃ a, l = tangent f a) ∧ ∃ b, l = tangent g b
 
+/-- f'(x) = 3x² + 2x - 1。 -/
+theorem deriv_f (a : ℝ) : deriv f a = 3 * a ^ 2 + 2 * a - 1 := by
+  have : HasDerivAt f (3 * a ^ 2 + 2 * a - 1) a := by
+    have := (((hasDerivAt_pow 3 a).add (hasDerivAt_pow 2 a)).sub (hasDerivAt_id a)).sub_const 1
+    convert this using 1
+    · ext x; simp [f]
+    · simp
+  exact this.deriv
+
+/-- g'(x) = 2x。 -/
+theorem deriv_g (b : ℝ) : deriv g b = 2 * b := by
+  have : HasDerivAt g (2 * b) b := by
+    convert hasDerivAt_pow 2 b using 1
+    · ext x; simp [g]
+    · simp
+  exact this.deriv
+
+/-- y = x³ + x² - x - 1 の x = a における接線は y = (3a² + 2a - 1)x - 2a³ - a² - 1。 -/
+theorem tangent_f (a : ℝ) :
+    tangent f a = {X | X.2 = (3 * a ^ 2 + 2 * a - 1) * X.1 + (-2 * a ^ 3 - a ^ 2 - 1)} := by
+  ext X
+  simp only [tangent, deriv_f, f, Set.mem_ofPred_eq]
+  constructor <;> intro h <;> rw [h] <;> ring
+
+/-- y = x² の x = b における接線は y = 2bx - b²。 -/
+theorem tangent_g (b : ℝ) : tangent g b = {X | X.2 = 2 * b * X.1 + -b ^ 2} := by
+  ext X
+  simp only [tangent, deriv_g, g, Set.mem_ofPred_eq]
+  constructor <;> intro h <;> rw [h] <;> ring
+
+/-- 2直線 y = m₁x + c₁，y = m₂x + c₂ が一致するのは，傾きと y 切片がともに等しいときに限る。 -/
+theorem line_eq_iff {m₁ c₁ m₂ c₂ : ℝ} :
+    {X : ℝ × ℝ | X.2 = m₁ * X.1 + c₁} = {X | X.2 = m₂ * X.1 + c₂} ↔ m₁ = m₂ ∧ c₁ = c₂ := by
+  constructor
+  · intro h
+    have h₀ : ((0 : ℝ), c₁) ∈ {X : ℝ × ℝ | X.2 = m₂ * X.1 + c₂} := by
+      rw [← h]; simp
+    have h₁ : ((1 : ℝ), m₁ + c₁) ∈ {X : ℝ × ℝ | X.2 = m₂ * X.1 + c₂} := by
+      rw [← h]; simp
+    simp only [Set.mem_ofPred_eq] at h₀ h₁
+    constructor <;> linarith
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
+/-- 接点の x 座標 a が満たす方程式 9a⁴ + 4a³ - 6a² - 4a - 3 = 0 の実数解は a = ±1。 -/
+theorem eq_one_or_eq_neg_one {a : ℝ} (h : 9 * a ^ 4 + 4 * a ^ 3 - 6 * a ^ 2 - 4 * a - 3 = 0) :
+    a = 1 ∨ a = -1 := by
+  have hfac : (a - 1) * (a + 1) * (9 * a ^ 2 + 4 * a + 3) = 0 := by linear_combination h
+  have hpos : 9 * a ^ 2 + 4 * a + 3 ≠ 0 := by nlinarith [sq_nonneg (9 * a + 2)]
+  rcases mul_eq_zero.1 hfac with h | h
+  · rcases mul_eq_zero.1 h with h | h
+    · left; linarith
+    · right; linarith
+  · exact absurd h hpos
+
 /-- 2つの曲線の両方に接する直線は，y = 0 と y = 4x - 4 の2本である。 -/
 theorem main (l : Set (ℝ × ℝ)) :
     IsCommonTangent l ↔ l = {X | X.2 = 0} ∨ l = {X | X.2 = 4 * X.1 - 4} := by
-  sorry
+  have hzero : ({X | X.2 = 0} : Set (ℝ × ℝ)) = {X | X.2 = 0 * X.1 + 0} := by
+    ext X; simp
+  have hfour : ({X | X.2 = 4 * X.1 - 4} : Set (ℝ × ℝ)) = {X | X.2 = 4 * X.1 + -4} := by
+    ext X; simp [sub_eq_add_neg]
+  rw [hzero, hfour]
+  constructor
+  · rintro ⟨⟨a, rfl⟩, b, hb⟩
+    rw [tangent_f, tangent_g, line_eq_iff] at hb
+    obtain ⟨h₁, h₂⟩ := hb
+    -- 傾きの式から 2b = 3a² + 2a - 1，y 切片の式に代入して a の4次方程式を得る
+    have hq : 9 * a ^ 4 + 4 * a ^ 3 - 6 * a ^ 2 - 4 * a - 3 = 0 := by
+      linear_combination (3 * a ^ 2 + 2 * a - 1 + 2 * b) * h₁ + 4 * h₂
+    rw [tangent_f]
+    rcases eq_one_or_eq_neg_one hq with rfl | rfl
+    · right; norm_num
+    · left; norm_num
+  · rintro (rfl | rfl)
+    · -- x = -1 で y = x³ + x² - x - 1 に，x = 0 で y = x² に接する
+      refine ⟨⟨-1, ?_⟩, 0, ?_⟩
+      · rw [tangent_f]; norm_num
+      · rw [tangent_g]; norm_num
+    · -- x = 1 で y = x³ + x² - x - 1 に，x = 2 で y = x² に接する
+      refine ⟨⟨1, ?_⟩, 2, ?_⟩
+      · rw [tangent_f]; norm_num
+      · rw [tangent_g]; norm_num
 
 end NyushiMath.Kyushu.Y2025.Humanities.Problem01

@@ -17,10 +17,99 @@ def IsSolution (m n : ℕ) : Prop := 2 ^ m = n ^ 2 + 3
 
 /-- (1) 整数 n について，n² を 8 で割った余りは 0，1，4 のいずれかである。 -/
 theorem part1 (n : ℤ) : n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
-  sorry
+  -- n を 8 で割った余り r（0 ≤ r < 8）で場合分けする（n² ≡ r² (mod 8)）
+  have h0 : 0 ≤ n % 8 := Int.emod_nonneg n (by norm_num)
+  have h8 : n % 8 < 8 := Int.emod_lt_of_pos n (by norm_num)
+  rw [pow_two, Int.mul_emod]
+  interval_cases n % 8 <;> norm_num
+
+/-- m ≥ 3 のとき，2^m は 8 で割り切れる。 -/
+theorem two_pow_emod_eight {m : ℕ} (hm : 3 ≤ m) : (2 : ℤ) ^ m % 8 = 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  rw [pow_add]
+  norm_num
+
+/-- m ≥ 3 のとき，2^m = n² + 3 をみたす n はない（n² を 8 で割った余りが 5 になり，(1) に反する）。 -/
+theorem not_isSolution_of_three_le {m n : ℕ} (hm : 3 ≤ m) : ¬IsSolution m n := by
+  intro h
+  have hz : (2 : ℤ) ^ m = (n : ℤ) ^ 2 + 3 := by exact_mod_cast h
+  have h5 : ((n : ℤ) ^ 2 + 3) % 8 = 0 := hz ▸ two_pow_emod_eight hm
+  rcases part1 n with h1 | h1 | h1 <;> omega
+
+/-- m ≤ 2 のとき，2^m = n² + 3 をみたすのは (m, n) = (2, 1) のみ。 -/
+theorem isSolution_of_le_two {m n : ℕ} (hm : m ≤ 2) (h : IsSolution m n) : m = 2 ∧ n = 1 := by
+  unfold IsSolution at h
+  interval_cases m
+  · -- 1 = n² + 3 は不可能
+    omega
+  · -- 2 = n² + 3 は不可能
+    omega
+  · -- 4 = n² + 3 より n² = 1，n ≥ 0 だから n = 1
+    have hn : n ^ 2 = 1 := by omega
+    exact ⟨rfl, (pow_eq_one_iff.1 hn).resolve_right two_ne_zero⟩
 
 /-- (2) 2^m = n² + 3 をみたす 0 以上の整数の組 (m, n) は (2, 1) のみ。 -/
 theorem part2 : {(m, n) : ℕ × ℕ | IsSolution m n} = {(2, 1)} := by
-  sorry
+  ext ⟨m, n⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · intro h
+    by_cases hm : 3 ≤ m
+    · exact absurd h (not_isSolution_of_three_le hm)
+    · exact isSolution_of_le_two (by omega) h
+  · rintro ⟨rfl, rfl⟩
+    norm_num [IsSolution]
+
+namespace Alt.Parity
+
+/-- 2^m = n² + 3 ならば n は奇数で，n = 2k + 1 とおくと 2^m = 4(k² + k + 1)。 -/
+theorem exists_eq_four_mul {m n : ℕ} (h : IsSolution m n) :
+    ∃ k, n = 2 * k + 1 ∧ 2 ^ m = 4 * (k ^ 2 + k + 1) := by
+  unfold IsSolution at h
+  cases m with
+  | zero =>
+    -- 1 = n² + 3 は不可能
+    omega
+  | succ m =>
+    -- 2^(m+1) は偶数だから n² + 3 も偶数で，n は奇数
+    rw [pow_succ] at h
+    rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
+    · have : (2 * j) ^ 2 = 4 * j ^ 2 := by ring
+      omega
+    · exact ⟨j, rfl, by rw [pow_succ, h]; ring⟩
+
+/-- k² + k + 1 は奇数（k² + k = k(k + 1) は偶数）。 -/
+theorem odd_sq_add_add_one (k : ℕ) : Odd (k ^ 2 + k + 1) := by
+  have h : k ^ 2 + k = k * (k + 1) := by ring
+  rw [h]
+  exact (Nat.even_mul_succ_self k).add_one
+
+/-- 2^m = 4q（q は奇数）ならば m = 2，q = 1。 -/
+theorem eq_two_of_two_pow_eq_four_mul {m q : ℕ} (hq : Odd q) (h : 2 ^ m = 4 * q) :
+    m = 2 ∧ q = 1 := by
+  obtain ⟨r, rfl⟩ := hq
+  have hm : m ≤ 2 := by
+    -- m ≥ 3 なら 2^m = 8 · 2^(m-3) で，q = 2 · 2^(m-3) は偶数になる
+    by_contra hm
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le (show 3 ≤ m by omega)
+    rw [pow_add] at h
+    norm_num at h
+    omega
+  interval_cases m <;> norm_num at h ⊢ <;> omega
+
+/-- (2) 別解（偶奇）：2^m = n² + 3 をみたす 0 以上の整数の組 (m, n) は (2, 1) のみ。 -/
+theorem part2 : {(m, n) : ℕ × ℕ | IsSolution m n} = {(2, 1)} := by
+  ext ⟨m, n⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · intro h
+    obtain ⟨k, rfl, hk⟩ := exists_eq_four_mul h
+    obtain ⟨rfl, hq⟩ := eq_two_of_two_pow_eq_four_mul (odd_sq_add_add_one k) hk
+    -- k² + k + 1 = 1 より k = 0
+    exact ⟨rfl, by omega⟩
+  · rintro ⟨rfl, rfl⟩
+    norm_num [IsSolution]
+
+end Alt.Parity
 
 end NyushiMath.Kyushu.Y2025.Common.SquareRemainders

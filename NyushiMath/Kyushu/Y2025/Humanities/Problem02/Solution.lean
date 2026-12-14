@@ -12,4 +12,22 @@ public import Mathlib
 
 namespace NyushiMath.Kyushu.Y2025.Humanities.Problem02
 
+open Metric Real
+
+/-- 平面。 -/
+abbrev Plane := EuclideanSpace ℝ (Fin 2)
+
+/-- 点 O を中心とする半径 1 の円周 C。 -/
+noncomputable def C (O : Plane) : Set Plane := sphere O 1
+
+/-- 円周 C 上の 2 点 A，B は AB = √3 をみたす。 -/
+def Setting (O A B : Plane) : Prop := A ∈ C O ∧ B ∈ C O ∧ dist A B = √3
+
+/-- 点 P に対する AP² + BP²。 -/
+noncomputable def f (A B P : Plane) : ℝ := dist A P ^ 2 + dist B P ^ 2
+
+/-- P が円周 C 上を動くとき，AP² + BP² の最大値は 6。 -/
+theorem main {O A B : Plane} (h : Setting O A B) : IsGreatest (f A B '' C O) 6 := by
+  sorry
+
 end NyushiMath.Kyushu.Y2025.Humanities.Problem02

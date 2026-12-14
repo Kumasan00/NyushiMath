@@ -26,11 +26,13 @@ def EndsAtLast (l : List Bool) : Prop :=
   [false, false] <:+ l ∧ ¬[false, false] <:+: l.dropLast
 
 open Classical in
-/-- Q_n：ゲームが終わったときに n 点（表が n 回出た）となっている確率。ゲームが L 回目で
-終わり，そのとき n 点となる結果の確率の和を，L = 0, 1, 2, … について足し合わせたもの。 -/
-noncomputable def Q (p : ℝ) (n : ℕ) : ℝ :=
-  ∑' L : ℕ, ∑ s : Fin L → Bool with EndsAtLast (List.ofFn s) ∧ (List.ofFn s).count true = n,
-    prob p s
+/-- ゲームが L 回目で終わり，そのとき n 点（表が n 回出た）となる確率：そのような結果の確率の和。 -/
+noncomputable def probEnd (p : ℝ) (n L : ℕ) : ℝ :=
+  ∑ s : Fin L → Bool with EndsAtLast (List.ofFn s) ∧ (List.ofFn s).count true = n, prob p s
+
+/-- Q の条件：Q_n はゲームが終わったときに n 点となっている確率，すなわちゲームが L 回目で終わり
+n 点となる確率の，L = 0, 1, 2, … についての和。 -/
+def IsQ (p : ℝ) (Q : ℕ → ℝ) : Prop := ∀ n, HasSum (probEnd p n) (Q n)
 
 /-- 1回目が b，2回目以降が t となる確率は，1回目の確率と2回目以降の確率の積。 -/
 theorem prob_cons (p : ℝ) {L : ℕ} (b : Bool) (t : Fin L → Bool) :
@@ -140,54 +142,57 @@ theorem sum_eq_zero_of_le (p : ℝ) (n : ℕ) :
     rw [sum_add_two_succ, ih (L + 1) (by omega), ih L (by omega)]
     ring
 
-open Classical in
-/-- Q_n を定める級数は（有限個の項を除いて 0 なので）収束する。 -/
-theorem summable_sum (p : ℝ) (n : ℕ) :
-    Summable fun L ↦
-      ∑ s : Fin L → Bool with EndsAtLast (List.ofFn s) ∧ (List.ofFn s).count true = n,
-        prob p s :=
-  summable_of_ne_finset_zero (s := range (2 * n + 3)) fun L hL ↦
-    sum_eq_zero_of_le p n L (by simpa using hL)
+/-- Q_n を定める級数は（有限個の項を除いて 0 なので）収束する。したがって条件を満たす Q が存在する。 -/
+theorem exists_isQ (p : ℝ) : ∃ Q, IsQ p Q :=
+  ⟨fun n ↦ ∑' L, probEnd p n L, fun n ↦
+    (summable_of_ne_finset_zero (s := range (2 * n + 3)) fun L hL ↦
+      sum_eq_zero_of_le p n L (by simpa using hL)).hasSum⟩
 
 /-- Q₀ = (1 - p)²：0 点で終わるのは1回目から裏が2回続くときに限る。 -/
-theorem Q_zero (p : ℝ) : Q p 0 = (1 - p) ^ 2 := by
-  rw [Q, tsum_eq_single 2]
-  · simpa using sum_add_two_zero p 0
-  · intro L hL
-    rcases L with _ | _ | L
+theorem Q_zero {p : ℝ} {Q : ℕ → ℝ} (hQ : IsQ p Q) : Q 0 = (1 - p) ^ 2 := by
+  refine (hQ 0).unique ?_
+  convert hasSum_single (f := probEnd p 0) 2 fun L hL ↦ ?_ using 1
+  · rw [probEnd, sum_add_two_zero, ite_eq_left rfl]
+  · rcases L with _ | _ | L
     · exact sum_eq_zero_of_lt_two p 0 (by omega)
     · exact sum_eq_zero_of_lt_two p 0 (by omega)
-    · rw [sum_add_two_zero, ite_eq_right_iff]
+    · rw [probEnd, sum_add_two_zero, ite_eq_right_iff]
       omega
 
 /-- Q_{n+1} = p Q_n + p(1 - p) Q_n：1回目が表のときと，1回目が裏で2回目が表のときに分ける。 -/
-theorem Q_succ (p : ℝ) (n : ℕ) : Q p (n + 1) = p * Q p n + p * (1 - p) * Q p n := by
-  have h₀ := summable_sum p n
-  have h₁ := summable_sum p (n + 1)
-  unfold Q
-  rw [← h₁.sum_add_tsum_nat_add 2]
-  simp only [sum_add_two_succ]
-  rw [Summable.tsum_add (((summable_nat_add_iff 1).2 h₀).mul_left p) (h₀.mul_left _),
-    tsum_mul_left, tsum_mul_left, h₀.tsum_eq_zero_add, Finset.sum_range_succ,
-    Finset.sum_range_one, sum_eq_zero_of_lt_two p (n + 1) (L := 0) (by norm_num),
-    sum_eq_zero_of_lt_two p (n + 1) (L := 1) (by norm_num),
-    sum_eq_zero_of_lt_two p n (L := 0) (by norm_num)]
+theorem Q_succ {p : ℝ} {Q : ℕ → ℝ} (hQ : IsQ p Q) (n : ℕ) :
+    Q (n + 1) = p * Q n + p * (1 - p) * Q n := by
+  -- 3回以上投げて終わる場合：1回目で場合分けした式の各項の和
+  have h₁ : HasSum (fun L ↦ probEnd p n (L + 1)) (Q n) := by
+    have := (hasSum_nat_add_iff' 1).2 (hQ n)
+    rwa [Finset.sum_range_one, probEnd, sum_eq_zero_of_lt_two p n (L := 0) (by norm_num),
+      sub_zero] at this
+  have h₂ : HasSum (fun L ↦ probEnd p (n + 1) (L + 2)) (p * Q n + (1 - p) * p * Q n) := by
+    simp only [probEnd, sum_add_two_succ]
+    exact (h₁.mul_left p).add ((hQ n).mul_left _)
+  -- 2回以下で n + 1 点で終わることはない
+  have h₃ : HasSum (probEnd p (n + 1)) (p * Q n + (1 - p) * p * Q n) := by
+    refine (hasSum_nat_add_iff' 2).1 ?_
+    rwa [Finset.sum_range_succ, Finset.sum_range_one, probEnd, probEnd,
+      sum_eq_zero_of_lt_two p (n + 1) (L := 0) (by norm_num),
+      sum_eq_zero_of_lt_two p (n + 1) (L := 1) (by norm_num), add_zero, sub_zero]
+  rw [(hQ (n + 1)).unique h₃]
   ring
 
 /-- (1) Q₁ = p(1 - p)²(2 - p)，Q₂ = p²(1 - p)²(2 - p)²。 -/
-theorem part1 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) :
-    Q p 1 = p * (1 - p) ^ 2 * (2 - p) ∧ Q p 2 = p ^ 2 * (1 - p) ^ 2 * (2 - p) ^ 2 := by
-  have h₁ : Q p 1 = p * Q p 0 + p * (1 - p) * Q p 0 := Q_succ p 0
-  have h₂ : Q p 2 = p * Q p 1 + p * (1 - p) * Q p 1 := Q_succ p 1
-  rw [h₂, h₁, Q_zero]
+theorem part1 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : IsQ p Q) :
+    Q 1 = p * (1 - p) ^ 2 * (2 - p) ∧ Q 2 = p ^ 2 * (1 - p) ^ 2 * (2 - p) ^ 2 := by
+  have h₁ : Q 1 = p * Q 0 + p * (1 - p) * Q 0 := Q_succ hQ 0
+  have h₂ : Q 2 = p * Q 1 + p * (1 - p) * Q 1 := Q_succ hQ 1
+  rw [h₂, h₁, Q_zero hQ]
   constructor <;> ring
 
 /-- (2) Qₙ = (1 - p)² pⁿ (2 - p)ⁿ。 -/
-theorem part2 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (n : ℕ) :
-    Q p n = (1 - p) ^ 2 * p ^ n * (2 - p) ^ n := by
+theorem part2 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : IsQ p Q) (n : ℕ) :
+    Q n = (1 - p) ^ 2 * p ^ n * (2 - p) ^ n := by
   induction n with
-  | zero => rw [Q_zero]; ring
-  | succ n ih => rw [Q_succ, ih]; ring
+  | zero => rw [Q_zero hQ]; ring
+  | succ n ih => rw [Q_succ hQ, ih]; ring
 
 /-- (3) 0 < x < 1 のとき，Σ_{n=0}^∞ (n + 1)xⁿ は 1/(1 - x)² に収束する。 -/
 theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
@@ -198,15 +203,15 @@ theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
   exact (tendsto_add_atTop_iff_nat 1).2 h.tendsto_sum_nat
 
 /-- (4) Σ_{n=0}^∞ n Qₙ は p(2 - p)/(1 - p)² に収束する。 -/
-theorem part4 (p : ℝ) (hp₀ : 0 < p) (hp₁ : p < 1) :
-    Tendsto (fun N ↦ ∑ n ∈ range (N + 1), n * Q p n) atTop
+theorem part4 (p : ℝ) (hp₀ : 0 < p) (hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : IsQ p Q) :
+    Tendsto (fun N ↦ ∑ n ∈ range (N + 1), n * Q n) atTop
       (𝓝 (p * (2 - p) / (1 - p) ^ 2)) := by
   have hr₀ : 0 < p * (2 - p) := mul_pos hp₀ (by linarith)
   have hr₁ : p * (2 - p) < 1 := by nlinarith
-  have key (N : ℕ) : ∑ n ∈ range (N + 1 + 1), (n : ℝ) * Q p n =
+  have key (N : ℕ) : ∑ n ∈ range (N + 1 + 1), (n : ℝ) * Q n =
       (1 - p) ^ 2 * (p * (2 - p)) * ∑ n ∈ range (N + 1), (n + 1) * (p * (2 - p)) ^ n := by
     rw [Finset.sum_range_succ', Finset.mul_sum]
-    simp only [part2 p hp₀ hp₁, Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_mul, add_zero]
+    simp only [part2 p hp₀ hp₁ Q hQ, Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_mul, add_zero]
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [mul_pow]
     ring

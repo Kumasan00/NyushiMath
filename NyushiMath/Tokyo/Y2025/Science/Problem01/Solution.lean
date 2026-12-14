@@ -26,25 +26,23 @@ def A : ℝ × ℝ := (0, 0)
 @[inherit_doc A] def C : ℝ × ℝ := (1, 1)
 @[inherit_doc A] def D : ℝ × ℝ := (1, 0)
 
-/-- P_t, Q_t, R_t から S_t, T_t を経て得られる点 U_t。この式で t = 0, 1 とした値は
-問題文の U_0 = A, U_1 = D と一致する（`U_zero`, `U_one`）。 -/
-def U (t : ℝ) : ℝ × ℝ :=
-  let P := divide A B t
-  let Q := divide B C t
-  let R := divide C D t
-  divide (divide P Q t) (divide Q R t) t
-
-/-- 定義式の t = 0 での値は A（問題文の U_0 = A と整合する）。 -/
-theorem U_zero : U 0 = A := by
-  ext <;> simp [U, divide, A]
-
-/-- 定義式の t = 1 での値は D（問題文の U_1 = D と整合する）。 -/
-theorem U_one : U 1 = D := by
-  ext <;> simp [U, divide, D]
+/-- 点 U_t：0 < t < 1 では P_t, Q_t, R_t から S_t, T_t を経て得られる点，U_0 = A，U_1 = D。 -/
+noncomputable def U (t : ℝ) : ℝ × ℝ :=
+  if t = 0 then A
+  else if t = 1 then D
+  else
+    let P := divide A B t
+    let Q := divide B C t
+    let R := divide C D t
+    divide (divide P Q t) (divide Q R t) t
 
 /-- U_t の座標の式はすべての実数 t で成り立つ。 -/
 theorem U_eq (t : ℝ) : U t = (3 * t ^ 2 - 2 * t ^ 3, 3 * t - 3 * t ^ 2) := by
-  ext <;> simp [U, divide, A, B, C, D] <;> ring
+  unfold U
+  split_ifs with h₀ h₁
+  · subst h₀; ext <;> simp [A]
+  · subst h₁; ext <;> norm_num [D]
+  · ext <;> simp [divide, A, B, C, D] <;> ring
 
 /-- (1) U_t = (3t² - 2t³, 3t - 3t²)。 -/
 theorem part1 (t : ℝ) (_ht₀ : 0 < t) (_ht₁ : t < 1) :
@@ -54,7 +52,7 @@ theorem part1 (t : ℝ) (_ht₀ : 0 < t) (_ht₁ : t < 1) :
 /-! ### (2) 面積 -/
 
 /-- t が 0 ≤ t ≤ 1 の範囲を動くときに点 U_t が描く曲線と，線分 AD の和集合。 -/
-def boundary : Set (ℝ × ℝ) := U '' Set.Icc 0 1 ∪ segment ℝ A D
+noncomputable def boundary : Set (ℝ × ℝ) := U '' Set.Icc 0 1 ∪ segment ℝ A D
 
 /-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分：曲線上にも線分 AD 上にもない点のうち，
 曲線と線分 AD を横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。

@@ -194,13 +194,42 @@ theorem part2 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (Q : ℕ → ℝ) (hQ 
   | zero => rw [Q_zero hQ]; ring
   | succ n ih => rw [Q_succ hQ, ih]; ring
 
+/-- S_N = Σ_{n=0}^{N} (n + 1)xⁿ とおくと，S_N - xS_N = Σ_{n=0}^{N} xⁿ - (N + 1)x^{N+1}。 -/
+theorem sum_sub_mul_sum (x : ℝ) (N : ℕ) :
+    ∑ n ∈ range (N + 1), (n + 1) * x ^ n - x * ∑ n ∈ range (N + 1), (n + 1) * x ^ n =
+      ∑ n ∈ range (N + 1), x ^ n - (N + 1) * x ^ (N + 1) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [sum_range_succ, sum_range_succ (fun n ↦ x ^ n)]
+    push_cast
+    linear_combination ih
+
+/-- 等比数列の和の公式を使って (1 - x) で割ると，
+S_N = (1 - x^{N+1})/(1 - x)² - (N + 1)x^{N+1}/(1 - x)。 -/
+theorem sum_succ_mul_pow_eq {x : ℝ} (hx : x ≠ 1) (N : ℕ) :
+    ∑ n ∈ range (N + 1), (n + 1) * x ^ n =
+      (1 - x ^ (N + 1)) / (1 - x) ^ 2 - (N + 1) * x ^ (N + 1) / (1 - x) := by
+  have h := sum_sub_mul_sum x N
+  rw [geom_sum_eq hx] at h
+  field_simp
+  field_simp at h
+  linear_combination -h
+
+/-- lim n xⁿ = 0（問題文が証明なしで使ってよいとする事実）より，(N + 1)x^{N+1} → 0。 -/
+theorem tendsto_succ_mul_pow {x : ℝ} (hx₀ : 0 < x) (hx₁ : x < 1) :
+    Tendsto (fun N : ℕ ↦ (N + 1) * x ^ (N + 1)) atTop (𝓝 0) := by
+  simpa using (tendsto_add_atTop_iff_nat 1).2 (tendsto_self_mul_const_pow_of_lt_one hx₀.le hx₁)
+
 /-- (3) 0 < x < 1 のとき，Σ_{n=0}^∞ (n + 1)xⁿ は 1/(1 - x)² に収束する。 -/
 theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
     Tendsto (fun N ↦ ∑ n ∈ range (N + 1), (n + 1) * x ^ n) atTop (𝓝 (1 / (1 - x) ^ 2)) := by
-  have h := hasSum_choose_mul_geometric_of_norm_lt_one 1 (r := x)
-    (by rw [Real.norm_eq_abs, abs_lt]; constructor <;> linarith)
-  simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_one] at h
-  exact (tendsto_add_atTop_iff_nat 1).2 h.tendsto_sum_nat
+  have hp : Tendsto (fun N : ℕ ↦ x ^ (N + 1)) atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat 1).2 (tendsto_pow_atTop_nhds_zero_of_lt_one hx₀.le hx₁)
+  simp_rw [sum_succ_mul_pow_eq hx₁.ne]
+  convert ((tendsto_const_nhds.sub hp).div_const ((1 - x) ^ 2)).sub
+    ((tendsto_succ_mul_pow hx₀ hx₁).div_const (1 - x)) using 2
+  simp
 
 /-- (4) Σ_{n=0}^∞ n Qₙ は p(2 - p)/(1 - p)² に収束する。 -/
 theorem part4 (p : ℝ) (hp₀ : 0 < p) (hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : IsQ p Q) :
@@ -221,5 +250,17 @@ theorem part4 (p : ℝ) (hp₀ : 0 < p) (hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : 
   · have : (1 - p) ≠ 0 := by linarith
     rw [show 1 - p * (2 - p) = (1 - p) ^ 2 by ring]
     field_simp
+
+namespace Alt.ChooseGeometric
+
+/-- (3) 別解（負の二項級数）：0 < x < 1 のとき，Σ_{n=0}^∞ (n + 1)xⁿ は 1/(1 - x)² に収束する。 -/
+theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
+    Tendsto (fun N ↦ ∑ n ∈ range (N + 1), (n + 1) * x ^ n) atTop (𝓝 (1 / (1 - x) ^ 2)) := by
+  have h := hasSum_choose_mul_geometric_of_norm_lt_one 1 (r := x)
+    (by rw [Real.norm_eq_abs, abs_lt]; constructor <;> linarith)
+  simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_one] at h
+  exact (tendsto_add_atTop_iff_nat 1).2 h.tendsto_sum_nat
+
+end Alt.ChooseGeometric
 
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem03

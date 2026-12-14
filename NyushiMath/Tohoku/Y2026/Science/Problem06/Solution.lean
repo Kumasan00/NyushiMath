@@ -128,4 +128,121 @@ theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q 
   exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp))
     (mem_sphere_of_power hQO hpow (hK B (by simp)))
 
+namespace Alt.ConversePower
+
+open EuclideanGeometry
+
+/-- 球面上の相異なる 3 点 A，B，P は同一直線上にない（平面 α を定める）。 -/
+theorem affineIndependent_of_setting {A B C D O P Q : Space} (h : Setting A B C D O P Q) :
+    AffineIndependent ℝ ![A, B, P] := by
+  obtain ⟨hnd, hS, -⟩ := h
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at hnd
+  exact hS.affineIndependent_of_mem_of_ne (by simp) (by simp) (by simp)
+    hnd.1.1 hnd.1.2.2.2.2 hnd.2.1.2.2.2
+
+/-- 平面 α は空でない（A を含む）。 -/
+instance nonempty_α (A B P : Space) : Nonempty (α A B P) :=
+  ⟨⟨A, subset_affineSpan ℝ _ (by simp)⟩⟩
+
+/-- 三角形 ABP の頂点の集合は {A, B, P}。 -/
+theorem range_points {A B P : Space} (hind : AffineIndependent ℝ ![A, B, P]) :
+    Set.range (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space).points = {A, B, P} := by
+  simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
+
+/-- A，B，P から等距離にある点 Z から平面 α に下ろした垂線の足は，三角形 ABP の外心。 -/
+theorem orthogonalProjection_eq_circumcenter {A B P Z : Space}
+    (hind : AffineIndependent ℝ ![A, B, P]) {r : ℝ} (hA : dist A Z = r) (hB : dist B Z = r)
+    (hP : dist P Z = r) :
+    (orthogonalProjection (α A B P) Z : Space) =
+      (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space).circumcenter := by
+  set t : Affine.Triangle ℝ Space := ⟨![A, B, P], hind⟩
+  set H : Space := (orthogonalProjection (α A B P) Z : Space)
+  have key : ∀ X ∈ ({A, B, P} : Set Space), dist X Z = r → dist X H ^ 2 = r ^ 2 - dist Z H ^ 2 :=
+    fun X hX hXZ ↦ by
+      have hXα : X ∈ α A B P := subset_affineSpan ℝ _ hX
+      have := dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq Z hXα
+      rw [hXZ] at this
+      simp only [sq]
+      linarith
+  refine t.eq_circumcenter_of_dist_eq (r := dist A H) ?_ ?_
+  · rw [range_points]
+    exact (orthogonalProjection (α A B P) Z).2
+  · have hA' := key A (by simp) hA
+    have hB' := key B (by simp) hB
+    have hP' := key P (by simp) hP
+    intro i
+    fin_cases i
+    · rfl
+    · exact (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 (hB'.trans hA'.symm)
+    · exact (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 (hP'.trans hA'.symm)
+
+/-- 方べきの定理の逆：OP→ = a OA→，OQ→ = b OB→，a|OA→|² = b|OB→|²（OA→・OP→ = OB→・OQ→）で，
+Q が平面 α 上にあれば，4 点 A，B，P，Q は同一円周上にある。 -/
+theorem concyclic_of_power {A B O P Q : Space} {a b : ℝ} (hind : AffineIndependent ℝ ![A, B, P])
+    (hP : P - O = a • (A - O)) (hQ : Q - O = b • (B - O))
+    (hab : a * ‖A - O‖ ^ 2 = b * ‖B - O‖ ^ 2) (ha : a ≠ 1) (hQα : Q ∈ α A B P) :
+    Concyclic ({A, B, P, Q} : Set Space) := by
+  set t : Affine.Triangle ℝ Space := ⟨![A, B, P], hind⟩
+  have h : ∀ i, ‖t.points i - t.circumcenter‖ ^ 2 = t.circumradius ^ 2 := fun i ↦ by
+    rw [← dist_eq_norm, t.dist_circumcenter_eq_circumradius i]
+  -- 三角形 ABP の外接円に関する点 O の方べき
+  have hpow := power_eq hP ha (h 0) (h 2)
+  rw [hab] at hpow
+  have hQc := mem_sphere_of_power hQ hpow (h 1)
+  refine ⟨⟨t.circumcenter, t.circumradius, ?_⟩, ?_⟩
+  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    rintro X (rfl | rfl | rfl | rfl)
+    · exact t.dist_circumcenter_eq_circumradius 0
+    · exact t.dist_circumcenter_eq_circumradius 1
+    · exact t.dist_circumcenter_eq_circumradius 2
+    · rw [dist_eq_norm]
+      exact (pow_left_inj₀ (norm_nonneg _) t.circumradius_nonneg two_ne_zero).1 hQc
+  · have e : ({A, B, P, Q} : Set Space) = {Q, A, B, P} := by
+      rw [Set.pair_comm P Q, Set.insert_comm B Q, Set.insert_comm A Q]
+    rw [e, coplanar_insert_iff_of_mem_affineSpan hQα]
+    exact coplanar_triple ℝ A B P
+
+/-- 平面 α と球面 S（中心 K，半径 R）の交わりは A，B，P を通る円：α 上の点 X について，
+A，B，P，X が同一円周上にあれば X は S 上にある。 -/
+theorem mem_sphere_of_concyclic {A B P X K : Space} {R : ℝ}
+    (hind : AffineIndependent ℝ ![A, B, P]) (hA : dist A K = R) (hB : dist B K = R)
+    (hP : dist P K = R) (hXα : X ∈ α A B P) (hc : Concyclic ({A, B, P, X} : Set Space)) :
+    ‖X - K‖ ^ 2 = R ^ 2 := by
+  obtain ⟨⟨K₁, r₁, h₁⟩, -⟩ := hc
+  set c := (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space).circumcenter
+  have hAα : A ∈ α A B P := subset_affineSpan ℝ _ (by simp)
+  -- 三平方の定理：α 上の点 Y と点 Z について，Z から α に下ろした垂線の足が c ならば
+  -- YZ² = Yc² + Zc²。
+  have pyth : ∀ Y ∈ α A B P, ∀ Z : Space, (orthogonalProjection (α A B P) Z : Space) = c →
+      dist Y Z ^ 2 = dist Y c ^ 2 + dist Z c ^ 2 := fun Y hY Z hZ ↦ by
+    have := dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq Z hY
+    rw [hZ] at this
+    simpa only [sq] using this
+  have hK := orthogonalProjection_eq_circumcenter hind hA hB hP
+  have hK₁ := orthogonalProjection_eq_circumcenter hind (h₁ A (by simp)) (h₁ B (by simp))
+    (h₁ P (by simp))
+  have e₁ := pyth X hXα K₁ hK₁
+  have e₂ := pyth A hAα K₁ hK₁
+  have e₃ := pyth X hXα K hK
+  have e₄ := pyth A hAα K hK
+  rw [h₁ X (by simp)] at e₁
+  rw [h₁ A (by simp)] at e₂
+  rw [← dist_eq_norm, e₃, ← hA, e₄]
+  linarith
+
+/-- (2) 別解（方べきの定理の逆）：点 Q は点 C または点 D に等しい。 -/
+theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q = D := by
+  have hind := affineIndependent_of_setting h
+  have hQα := part1 h
+  obtain ⟨hnd, ⟨K, R, hS⟩, hQ, a, b, hP, hQO, hab⟩ := h
+  obtain ⟨hAP, hCD⟩ := ne_of_nodup hnd
+  have hc := concyclic_of_power hind hP hQO hab (ne_one hP hAP) hQα
+  have hQK := mem_sphere_of_concyclic hind (hS A (by simp)) (hS B (by simp)) (hS P (by simp))
+    hQα hc
+  have hK : ∀ X ∈ ({A, B, C, D, P} : Set Space), ‖X - K‖ ^ 2 = R ^ 2 := fun X hX ↦ by
+    rw [← dist_eq_norm, hS X hX]
+  exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp)) hQK
+
+end Alt.ConversePower
+
 end NyushiMath.Tohoku.Y2026.Science.Problem06

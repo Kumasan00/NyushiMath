@@ -159,4 +159,147 @@ theorem part2 (n : ℕ) (_hn : 0 < n) :
       rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_even_add_two, ih, pow_succ]
       ring
 
+namespace Alt.Permutation
+
+open Equiv Complex
+
+/-- 文字列を 3 文字の置換とみる（橋渡し）：表の操作は互換 (0 1)，裏の操作は互換 (1 2) を右から
+掛けることにあたる。コインの列 c₁，…，cₙ に対する操作後の文字列は，各位置 i に ABC の σ(i)
+文字目を置いたもの（σ = τ_{c₁} τ_{c₂} ⋯ τ_{cₙ}，τ_表 = (0 1)，τ_裏 = (1 2)）。 -/
+theorem after_eq_ofFn (l : List Bool) :
+    after l = List.ofFn fun i ↦ !['A', 'B', 'C']
+      ((l.map fun c ↦ if c then swap (0 : Fin 3) 1 else swap 1 2).prod i) := by
+  induction l using List.reverseRecOn with
+  | nil => simp [after, List.ofFn_succ]
+  | append_singleton l c ih =>
+    rw [after_concat, ih, List.map_append, List.prod_append]
+    cases c <;> simp [op, List.ofFn_succ, Perm.mul_apply, swap_apply_of_ne_of_ne]
+
+/-- 2つの操作はどちらも互換なので，n 回後の置換の符号は (-1)ⁿ（`sign` は準同型）。 -/
+theorem sign_prod (l : List Bool) :
+    Perm.sign (l.map fun c ↦ if c then swap (0 : Fin 3) 1 else swap 1 2).prod =
+      (-1) ^ l.length := by
+  rw [map_list_prod, List.map_map]
+  have h (c : Bool) : (Perm.sign ∘ fun c ↦ if c then swap (0 : Fin 3) 1 else swap 1 2) c = -1 := by
+    cases c <;> simp
+  rw [List.map_congr_left fun c _ ↦ h c, List.map_const', List.prod_replicate]
+
+/-- 文字列が ABC になるのは，置換が恒等置換（偶置換）のときだけ（3! = 6 通りの置換を調べる）。 -/
+theorem sign_eq_one_of_ABC (σ : Perm (Fin 3))
+    (h : (List.ofFn fun i ↦ !['A', 'B', 'C'] (σ i)) = ['A', 'B', 'C']) : Perm.sign σ = 1 := by
+  revert σ
+  decide
+
+/-- 偶置換は恒等置換と2つの3-サイクル（交代群 A₃）なので，置換が偶置換なら文字列は
+ABC，BCA，CAB のいずれか（3! = 6 通りの置換を調べる）。 -/
+theorem ofFn_mem_of_sign_eq_one (σ : Perm (Fin 3)) (h : Perm.sign σ = 1) :
+    (List.ofFn fun i ↦ !['A', 'B', 'C'] (σ i)) = ['A', 'B', 'C'] ∨
+      (List.ofFn fun i ↦ !['A', 'B', 'C'] (σ i)) = ['B', 'C', 'A'] ∨
+      (List.ofFn fun i ↦ !['A', 'B', 'C'] (σ i)) = ['C', 'A', 'B'] := by
+  revert σ
+  decide
+
+/-- 奇数回の操作のあとの置換は奇置換なので，文字列は ABC でない。 -/
+theorem after_ne_ABC (l : List Bool) (hl : Odd l.length) : after l ≠ ['A', 'B', 'C'] := by
+  rw [after_eq_ofFn]
+  intro h
+  have h₁ := sign_eq_one_of_ABC _ h
+  rw [sign_prod, hl.neg_one_pow] at h₁
+  exact absurd h₁ (by decide)
+
+/-- 偶数回の操作のあとの置換は偶置換なので，文字列は ABC，BCA，CAB のいずれか。 -/
+theorem after_mem (l : List Bool) (hl : Even l.length) :
+    after l = ['A', 'B', 'C'] ∨ after l = ['B', 'C', 'A'] ∨ after l = ['C', 'A', 'B'] := by
+  rw [after_eq_ofFn]
+  exact ofFn_mem_of_sign_eq_one _ (by rw [sign_prod, hl.neg_one_pow])
+
+/-- n が奇数なら p_n = 0（n 回後の文字列は ABC にならない）。 -/
+theorem p_of_odd (n : ℕ) (hn : Odd n) : p n = 0 := by
+  rw [p, prob, div_eq_zero_iff]
+  left
+  simp only [Nat.cast_eq_zero, card_eq_zero, filter_eq_empty_iff]
+  intro s _
+  exact after_ne_ABC _ (by rwa [List.length_ofFn])
+
+/-- n が偶数なら p_n + q_n + r_n = 1（n 回後の文字列は ABC，BCA，CAB のいずれか）。
+ここで r_n は CAB である確率。 -/
+theorem p_add_q_add_r_of_even (n : ℕ) (hn : Even n) :
+    p n + q n + prob n ['C', 'A', 'B'] = 1 := by
+  have hcard : #{s : Fin n → Bool | after (List.ofFn s) = ['A', 'B', 'C']} +
+      #{s : Fin n → Bool | after (List.ofFn s) = ['B', 'C', 'A']} +
+      #{s : Fin n → Bool | after (List.ofFn s) = ['C', 'A', 'B']} = 2 ^ n := by
+    simp only [card_filter, ← sum_add_distrib]
+    have h : ∀ s : Fin n → Bool,
+        ((if after (List.ofFn s) = ['A', 'B', 'C'] then 1 else 0) +
+          (if after (List.ofFn s) = ['B', 'C', 'A'] then 1 else 0) +
+          (if after (List.ofFn s) = ['C', 'A', 'B'] then 1 else 0) : ℕ) = 1 := by
+      intro s
+      rcases after_mem (List.ofFn s) (by rwa [List.length_ofFn]) with h | h | h <;> simp [h]
+    simp [h]
+  simp only [p, q, prob]
+  rw [← add_div, ← add_div, div_eq_one_iff_eq (by positivity)]
+  exact_mod_cast hcard
+
+/-- ℤ/3 の指標による分解：ω² + ω + 1 = 0（ω は 1 の虚数 3 乗根）に対し，
+x_n = p_n + ω q_n + ω² r_n は2回の操作で 1/4 倍になる（固有値 1/2 + (1/4)(ω + ω²) = 1/4）。 -/
+theorem char_add_two (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0) (n : ℕ) :
+    (p (n + 2) : ℂ) + ω * q (n + 2) + ω ^ 2 * prob (n + 2) ['C', 'A', 'B'] =
+      (p n + ω * q n + ω ^ 2 * prob n ['C', 'A', 'B']) / 4 := by
+  simp only [p, q, prob_add_two_ABC, prob_add_two_BCA, prob_add_two_CAB]
+  push_cast
+  linear_combination ((prob n ['A', 'B', 'C'] : ℂ) + prob n ['B', 'C', 'A'] +
+    prob n ['C', 'A', 'B']) / 4 * hω
+
+/-- 指標の成分：p_{2k} + ω q_{2k} + ω² r_{2k} = (1/4)^k。 -/
+theorem char_even (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0) (k : ℕ) :
+    (p (2 * k) : ℂ) + ω * q (2 * k) + ω ^ 2 * prob (2 * k) ['C', 'A', 'B'] = (1 / 4) ^ k := by
+  induction k with
+  | zero => simp [p, q, prob_zero]
+  | succ k ih =>
+    rw [show 2 * (k + 1) = 2 * k + 2 by ring, char_add_two ω hω, ih, pow_succ]
+    ring
+
+/-- 2つの非自明な指標（ω と，もう一方の根 -1 - ω）の成分を比べると，q_{2k} = r_{2k}，
+p_{2k} - q_{2k} = (1/4)^k。 -/
+theorem q_eq_r_and_p_sub_q (k : ℕ) :
+    q (2 * k) = prob (2 * k) ['C', 'A', 'B'] ∧ p (2 * k) - q (2 * k) = (1 / 4) ^ k := by
+  have h3 : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by
+    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
+  obtain ⟨ω, hω⟩ : ∃ ω : ℂ, ω ^ 2 + ω + 1 = 0 :=
+    ⟨(-1 + √3 * I) / 2, by linear_combination (I ^ 2 * h3 + 3 * I_sq) / 4⟩
+  have h₁ := char_even ω hω k
+  have h₂ := char_even (-1 - ω) (by linear_combination hω) k
+  have hω' : 2 * ω + 1 ≠ 0 := by
+    intro h
+    have h' : (2 * ω + 1) ^ 2 = -3 := by linear_combination 4 * hω
+    rw [h] at h'
+    norm_num at h'
+  have hqr : (q (2 * k) : ℂ) = prob (2 * k) ['C', 'A', 'B'] := by
+    have h : (2 * ω + 1) * (q (2 * k) - prob (2 * k) ['C', 'A', 'B']) = 0 := by
+      linear_combination h₁ - h₂
+    exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hω')
+  refine ⟨by exact_mod_cast hqr, ?_⟩
+  refine Rat.cast_injective (α := ℂ) ?_
+  push_cast
+  linear_combination h₁ - (q (2 * k) : ℂ) * hω + ω ^ 2 * hqr
+
+/-- (1) 別解（置換と指標）：正の整数 k に対し，p_{2k} - q_{2k} = (1/4)^k。 -/
+theorem part1 (k : ℕ) (_hk : 0 < k) : p (2 * k) - q (2 * k) = (1 / 4) ^ k :=
+  (q_eq_r_and_p_sub_q k).2
+
+/-- (2) 別解（置換の符号と指標）：正の整数 n に対し，p_n は n が奇数なら 0，
+偶数なら 1/3 + (2/3)(1/2)^n。 -/
+theorem part2 (n : ℕ) (_hn : 0 < n) :
+    (Odd n → p n = 0) ∧ (Even n → p n = 1 / 3 + 2 / 3 * (1 / 2) ^ n) := by
+  refine ⟨p_of_odd n, fun hn ↦ ?_⟩
+  obtain ⟨k, rfl⟩ := hn
+  rw [← two_mul, pow_mul]
+  obtain ⟨hqr, hpq⟩ := q_eq_r_and_p_sub_q k
+  have hsum := p_add_q_add_r_of_even (2 * k) (even_two_mul k)
+  norm_num
+  linear_combination hsum / 3 + 2 / 3 * hpq + hqr / 3
+
+end Alt.Permutation
+
 end NyushiMath.Osaka.Y2025.Science.Problem05

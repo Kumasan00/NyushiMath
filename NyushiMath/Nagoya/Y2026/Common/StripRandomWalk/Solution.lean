@@ -256,4 +256,127 @@ theorem part4 : ∀ n ≥ 1, (P n : ℝ) ≤ ((1 + √2) / 3) ^ (n - 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   simpa using (key k).1
 
+namespace Alt.TransitionMatrix
+
+open Matrix
+
+/-- (2) より，n ≥ 1 に対して (a_{n+1}, b_{n+1})ᵀ = M (a_n, b_n)ᵀ
+（M = (1/3)[[1, 1], [2, 1]] は推移行列）。 -/
+theorem vec_succ (K : Type*) [Field K] [CharZero K] {n : ℕ} (hn : 1 ≤ n) :
+    ![(a (n + 1) : K), (b (n + 1) : K)] =
+      !![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3] *ᵥ ![(a n : K), (b n : K)] := by
+  obtain ⟨ha, hb⟩ := part2 n hn
+  rw [ha, hb]
+  ext i
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+
+/-- (a_{k+1}, b_{k+1})ᵀ = Mᵏ (a_1, b_1)ᵀ。 -/
+theorem vec_eq (K : Type*) [Field K] [CharZero K] (k : ℕ) :
+    ![(a (k + 1) : K), (b (k + 1) : K)] =
+      !![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3] ^ k *ᵥ ![(a 1 : K), (b 1 : K)] := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [vec_succ K (by omega), ih, mulVec_mulVec, ← pow_succ']
+
+/-- P_{k+1} = a_{k+1} + b_{k+1} = (1, 1) Mᵏ (a_1, b_1)ᵀ。 -/
+theorem P_eq_dot (K : Type*) [Field K] [CharZero K] (k : ℕ) :
+    (P (k + 1) : K) =
+      ![1, 1] ⬝ᵥ (!![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3] ^ k *ᵥ ![(a 1 : K), (b 1 : K)]) := by
+  rw [← vec_eq, P_eq_add]
+  simp [dotProduct, Fin.sum_univ_two]
+
+/-- Cayley–Hamilton の定理：M の固有多項式は X² - (2/3)X - 1/9 なので，
+M² = (2/3)M + (1/9)I。 -/
+theorem M_sq (K : Type*) [Field K] [CharZero K] :
+    !![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3] ^ 2 =
+      (2 / 3 : K) • !![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3] + (1 / 9 : K) • 1 := by
+  have h := aeval_self_charpoly (!![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3])
+  have htr : (!![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3]).trace = 2 / 3 := by
+    rw [trace_fin_two]; simp; norm_num
+  have hdet : (!![(1 / 3 : K), 1 / 3; 2 / 3, 1 / 3]).det = -1 / 9 := by
+    rw [det_fin_two]; simp; norm_num
+  rw [charpoly_fin_two, htr, hdet] at h
+  simp only [map_add, map_sub, map_pow, Polynomial.aeval_X, map_mul,
+    Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one] at h
+  rw [← sub_eq_zero, ← h]
+  simp only [smul_mul_assoc, one_mul]
+  module
+
+/-- (3) 別解（推移行列）：P_{n+2} = (2/3)P_{n+1} + (1/9)P_n。 -/
+theorem part3 : ∀ n ≥ 1, P (n + 2) = 2 / 3 * P (n + 1) + 1 / 9 * P n := by
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have h := P_eq_dot ℚ (k + 2)
+  rw [pow_add, M_sq, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one,
+    ← pow_succ, add_mulVec, smul_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul,
+    dotProduct_smul, ← P_eq_dot, ← P_eq_dot] at h
+  simp only [Rat.cast_id, smul_eq_mul] at h
+  rw [show k + 1 + 2 = k + 2 + 1 by omega, h]
+
+/-- Mᵏ と固有ベクトル：A u = c u なら Aᵏ u = cᵏ u。 -/
+theorem pow_mulVec_of_eigen {A : Matrix (Fin 2) (Fin 2) ℝ} {u : Fin 2 → ℝ} {c : ℝ}
+    (h : A *ᵥ u = c • u) (k : ℕ) : A ^ k *ᵥ u = c ^ k • u := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [pow_succ, ← mulVec_mulVec, h, mulVec_smul, ih, smul_smul, pow_succ']
+
+/-- M の固有値 α = (1 + √2)/3 の固有ベクトルは (1, √2)ᵀ。 -/
+theorem M_mulVec_alpha :
+    !![(1 / 3 : ℝ), 1 / 3; 2 / 3, 1 / 3] *ᵥ ![1, √2] = ((1 + √2) / 3) • ![1, √2] := by
+  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  ext i
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two] <;> nlinarith
+
+/-- M の固有値 β = (1 - √2)/3 の固有ベクトルは (1, -√2)ᵀ。 -/
+theorem M_mulVec_beta :
+    !![(1 / 3 : ℝ), 1 / 3; 2 / 3, 1 / 3] *ᵥ ![1, -√2] = ((1 - √2) / 3) • ![1, -√2] := by
+  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  ext i
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two] <;> nlinarith
+
+/-- (a_1, b_1)ᵀ = (1/3, 2/3)ᵀ を固有ベクトルで表すと
+((1 + √2)/6)(1, √2)ᵀ + ((1 - √2)/6)(1, -√2)ᵀ。 -/
+theorem vec_one_eq :
+    ![(a 1 : ℝ), (b 1 : ℝ)] = ((1 + √2) / 6) • ![1, √2] + ((1 - √2) / 6) • ![1, -√2] := by
+  have ha : a 1 = 1 / 3 := by rw [a_succ 0, a_zero, b_zero]; norm_num
+  have hb : b 1 = 2 / 3 := by rw [b_succ 0, a_zero, b_zero]; norm_num
+  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  rw [ha, hb]
+  ext i
+  fin_cases i <;> simp <;> nlinarith
+
+/-- M を対角化して，P_{k+1} = ((3 + 2√2)/6)αᵏ + ((3 - 2√2)/6)βᵏ。 -/
+theorem P_eq (k : ℕ) :
+    (P (k + 1) : ℝ) =
+      (3 + 2 * √2) / 6 * ((1 + √2) / 3) ^ k + (3 - 2 * √2) / 6 * ((1 - √2) / 3) ^ k := by
+  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  rw [P_eq_dot, vec_one_eq, mulVec_add, mulVec_smul, mulVec_smul,
+    pow_mulVec_of_eigen M_mulVec_alpha, pow_mulVec_of_eigen M_mulVec_beta]
+  simp [dotProduct, Fin.sum_univ_two]
+  linear_combination (((1 + √2) / 3) ^ k + ((1 - √2) / 3) ^ k) / 6 * h2
+
+/-- |β| ≤ α なので βᵏ ≤ αᵏ。 -/
+theorem beta_pow_le (k : ℕ) : ((1 - √2) / 3) ^ k ≤ ((1 + √2) / 3) ^ k := by
+  have h1 : (1 : ℝ) ≤ √2 := Real.one_le_sqrt.mpr (by norm_num)
+  have hab : |(1 - √2) / 3| ≤ (1 + √2) / 3 := by
+    rw [abs_le]; constructor <;> linarith
+  calc ((1 - √2) / 3) ^ k ≤ |((1 - √2) / 3) ^ k| := le_abs_self _
+    _ = |(1 - √2) / 3| ^ k := abs_pow _ _
+    _ ≤ ((1 + √2) / 3) ^ k := pow_le_pow_left₀ (abs_nonneg _) hab k
+
+/-- (4) 別解（推移行列の対角化）：α = (1 + √2)/3 とおくと，1 以上のすべての整数 n に対して
+P_n ≤ α^(n-1)。 -/
+theorem part4 : ∀ n ≥ 1, (P n : ℝ) ≤ ((1 + √2) / 3) ^ (n - 1) := by
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [P_eq, Nat.add_sub_cancel]
+  -- αᵏ - P_{k+1} = ((3 - 2√2)/6)(αᵏ - βᵏ) ≥ 0
+  have h : (0 : ℝ) ≤ 3 - 2 * √2 := by
+    have : √2 ≤ 3 / 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+    linarith
+  nlinarith [beta_pow_le k]
+
+end Alt.TransitionMatrix
+
 end NyushiMath.Nagoya.Y2026.Common.StripRandomWalk

@@ -3,6 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.ArcLength
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.LocalExtremum
+import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -95,24 +97,6 @@ theorem P_zero : P 0 = !₂[-1, 0] := by simp [P, xC, yC]
 /-- θ = π に対応する点は (1, π)。 -/
 theorem P_pi : P π = !₂[1, π] := by simp [P, xC, yC]
 
-/-- 点 θ の右側の近くで f の値が f(θ) より大きければ，f は θ で極大でない。 -/
-theorem not_isLocalMax_of_right {f : ℝ → ℝ} {θ : ℝ} (h : ∀ᶠ y in 𝓝[>] θ, f θ < f y) :
-    ¬IsLocalMax f θ := fun hm ↦ by
-  obtain ⟨y, h₁, h₂⟩ := ((hm.filter_mono nhdsWithin_le_nhds).and h).exists
-  exact absurd h₂ (not_lt.2 h₁)
-
-/-- 点 θ の左側の近くで f の値が f(θ) より大きければ，f は θ で極大でない。 -/
-theorem not_isLocalMax_of_left {f : ℝ → ℝ} {θ : ℝ} (h : ∀ᶠ y in 𝓝[<] θ, f θ < f y) :
-    ¬IsLocalMax f θ := fun hm ↦ by
-  obtain ⟨y, h₁, h₂⟩ := ((hm.filter_mono nhdsWithin_le_nhds).and h).exists
-  exact absurd h₂ (not_lt.2 h₁)
-
-/-- 点 θ の左側の近くで f の値が f(θ) より小さければ，f は θ で極小でない。 -/
-theorem not_isLocalMin_of_left {f : ℝ → ℝ} {θ : ℝ} (h : ∀ᶠ y in 𝓝[<] θ, f y < f θ) :
-    ¬IsLocalMin f θ := fun hm ↦ by
-  obtain ⟨y, h₁, h₂⟩ := ((hm.filter_mono nhdsWithin_le_nhds).and h).exists
-  exact absurd h₂ (not_lt.2 h₁)
-
 /-- 0 ≤ θ ≤ π で接線が y 軸に平行になるのは θ = π/2 のときだけ（θ = 0 では x'(θ) = y'(θ) = 0 で
 接線が直線にならない）。 -/
 theorem isVertical_tangent_iff {θ : ℝ} (hθ : θ ∈ Icc 0 π) : IsVertical (tangent θ) ↔ θ = π / 2 := by
@@ -168,18 +152,16 @@ theorem part1 :
     · exact xC_strictMonoOn.monotoneOn ⟨le_rfl, by linarith⟩ ⟨h, hy.2.le⟩ h
   · intro θ hθ
     rcases le_or_gt θ (π / 2) with h | h
-    · refine not_isLocalMax_of_left ?_
+    · refine NyushiMath.not_isLocalMax_of_left ?_
       filter_upwards [Ioo_mem_nhdsLT hθ.1] with y hy
       exact xC_strictAntiOn ⟨hy.1.le, by linarith [hy.2]⟩ ⟨hθ.1.le, h⟩ hy.2
-    · refine not_isLocalMax_of_right ?_
+    · refine NyushiMath.not_isLocalMax_of_right ?_
       filter_upwards [Ioo_mem_nhdsGT hθ.2] with y hy
       exact xC_strictMonoOn ⟨h.le, hθ.2.le⟩ ⟨by linarith [hy.1], hy.2.le⟩ hy.1
-  · intro θ hθ
-    refine ⟨not_isLocalMin_of_left ?_, not_isLocalMax_of_right ?_⟩
-    · filter_upwards [Ioo_mem_nhdsLT hθ.1] with y hy
-      exact yC_strictMonoOn ⟨hy.1.le, by linarith [hy.2, hθ.2]⟩ ⟨hθ.1.le, hθ.2.le⟩ hy.2
-    · filter_upwards [Ioo_mem_nhdsGT hθ.2] with y hy
-      exact yC_strictMonoOn ⟨hθ.1.le, hθ.2.le⟩ ⟨by linarith [hy.1, hθ.1], hy.2.le⟩ hy.1
+  · -- y は θ の前後で増加し続ける
+    intro θ hθ
+    exact ⟨NyushiMath.not_isLocalMin_of_strictMonoOn hθ yC_strictMonoOn,
+      NyushiMath.not_isLocalMax_of_strictMonoOn hθ yC_strictMonoOn⟩
   · ext Q
     simp only [mem_ofPred_eq, mem_singleton_iff]
     constructor
@@ -335,44 +317,9 @@ theorem exists_yC_eq {a : ℝ} (ha : a ∈ Icc 0 π) : ∃ θ ∈ Icc 0 π, yC �
 
 /-- C は x = X(y) の形のグラフ（X は連続）：y は θ について単調増加なので，θ を y の関数とみて
 x を y の連続関数として表せる。 -/
-theorem exists_graph : ∃ X : ℝ → ℝ, Continuous X ∧ ∀ θ ∈ Icc 0 π, X (yC θ) = xC θ := by
-  have hπ := pi_pos
-  -- y を [0, π] の外へ傾き 1 の直線でのばした連続な狭義単調増加関数 g
-  set c : ℝ → ℝ := fun θ ↦ max 0 (min θ π) with hc_def
-  have hc : ∀ θ, c θ ∈ Icc 0 π := fun θ ↦ ⟨le_max_left _ _, max_le hπ.le (min_le_right _ _)⟩
-  have hc_id : ∀ θ ∈ Icc 0 π, c θ = θ := fun θ hθ ↦ by
-    simp only [hc_def, min_eq_left hθ.2, max_eq_right hθ.1]
-  have hc_le : ∀ θ θ', θ ≤ θ' → c θ ≤ c θ' ∧ c θ' - c θ ≤ θ' - θ := by
-    intro θ θ' h
-    simp only [hc_def, max_def, min_def]
-    constructor <;> split_ifs <;> linarith
-  set g : ℝ → ℝ := fun θ ↦ yC (c θ) + (θ - c θ) with hg_def
-  have hg_cont : Continuous g := by
-    simp only [hg_def, hc_def]
-    exact (continuous_yC.comp (by fun_prop)).add (by fun_prop)
-  have hg_mono : StrictMono g := by
-    intro θ θ' h
-    obtain ⟨h₁, h₂⟩ := hc_le θ θ' h.le
-    rcases h₁.lt_or_eq with h' | h'
-    · have := yC_strictMonoOn (hc θ) (hc θ') h'
-      simp only [hg_def]
-      linarith
-    · simp only [hg_def, h']
-      linarith
-  have hbound : ∀ θ, θ - π ≤ g θ ∧ g θ ≤ θ + π := fun θ ↦ by
-    obtain ⟨h₁, h₂⟩ := yC_mem_Icc (hc θ)
-    obtain ⟨h₃, h₄⟩ := hc θ
-    simp only [hg_def]
-    constructor <;> linarith
-  have hsurj : Function.Surjective g := hg_cont.surjective
-    (tendsto_atTop_mono (fun θ ↦ (hbound θ).1) (tendsto_atTop_add_const_right _ _ tendsto_id))
-    (tendsto_atBot_mono (fun θ ↦ (hbound θ).2) (tendsto_atBot_add_const_right _ _ tendsto_id))
-  set G := StrictMono.orderIsoOfSurjective g hg_mono hsurj
-  refine ⟨fun a ↦ xC (G.symm a), continuous_xC.comp G.symm.continuous, fun θ hθ ↦ ?_⟩
-  have : G θ = yC θ := by
-    rw [StrictMono.coe_orderIsoOfSurjective]
-    simp only [hg_def, hc_id θ hθ, sub_self, add_zero]
-  simp only [← this, OrderIso.symm_apply_apply]
+theorem exists_graph : ∃ X : ℝ → ℝ, Continuous X ∧ ∀ θ ∈ Icc 0 π, X (yC θ) = xC θ :=
+  NyushiMath.exists_continuous_comp_eq_of_strictMonoOn pi_pos.le continuous_xC.continuousOn
+    continuous_yC.continuousOn yC_strictMonoOn
 
 /-- π/2 ≤ θ₁ ≤ π で x(θ₁) < 0 なら，θ₁ < θ < π に x(θ) = 0 となる θ（C と y 軸の交点）がある。 -/
 theorem exists_xC_eq_zero {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx₁ : xC θ₁ < 0) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 東北大学 2026年度入試 理系 第4問
@@ -75,32 +76,6 @@ theorem pos_fst_add_snd {n : ℕ} (s : Fin n → Move) (t : ℕ) :
   push_cast
   ring
 
-/-- 同じものを含む順列の公式：k a 個ずつの a（a ∈ α，k a の和が n）を 1 列に並べる仕方，すなわち
-各 a の現れる回数が k a である s : Fin n → α は n! / ∏ (k a)! 通り（多項係数）。
-（X a の和の n 乗を展開した各項 ∏ X (s i) の，単項式 ∏ X a ^ k a の係数を比べる。） -/
-theorem card_eq_multinomial {α : Type*} [Fintype α] [DecidableEq α] (n : ℕ) (k : α → ℕ)
-    (hk : ∑ a, k a = n) :
-    #{s : Fin n → α | ∀ a, #{i | s i = a} = k a} = Nat.multinomial univ k := by
-  have h := MvPolynomial.coeff_sum_X_pow_of_fintype (R := ℕ) (Finsupp.equivFunOnFinite.symm k) n
-  have hd : ((Finsupp.equivFunOnFinite.symm k).sum fun _ m ↦ m) = n := by
-    rw [Finsupp.sum_fintype _ _ fun _ ↦ rfl]
-    exact hk
-  rw [ite_eq_left hd, Finsupp.multinomial_eq_of_support_subset (subset_univ _),
-    Finsupp.coe_equivFunOnFinite_symm] at h
-  have hexp : (∑ a, MvPolynomial.X a : MvPolynomial α ℕ) ^ n =
-      ∑ s : Fin n → α, MvPolynomial.monomial (∑ i, Finsupp.single (s i) 1) 1 := by
-    rw [← Fin.prod_const, Fintype.prod_sum]
-    congr 1
-    ext1 s
-    rw [MvPolynomial.monomial_sum_one]
-    rfl
-  rw [hexp, MvPolynomial.coeff_sum] at h
-  simp only [MvPolynomial.coeff_monomial, sum_boole, Nat.cast_id] at h
-  rw [← h]
-  congr 1
-  ext s
-  simp [Finsupp.ext_iff, Finsupp.single_apply]
-
 /-- 時刻 n の点 P の位置は（右の回数 - 左の回数，上の回数 - 下の回数）。 -/
 theorem pos_self_eq {n : ℕ} (s : Fin n → Move) :
     pos s n = ((#{i | s i = .right} : ℤ) - #{i | s i = .left},
@@ -138,7 +113,7 @@ theorem card_counts (n r l u d : ℕ) (h : r + l + u + d = n) :
     simp [k, ← h, add_assoc]
   have hm : Nat.multinomial univ k = Nat.multinomial univ ![r, l, u, d] := by
     simp [Nat.multinomial, hu, k, Fin.sum_univ_four, Fin.prod_univ_four, add_assoc, mul_assoc]
-  rw [← hm, ← card_eq_multinomial n k hk]
+  rw [← hm, ← NyushiMath.card_eq_multinomial n k hk]
   congr 1
   ext s
   simp only [mem_filter, mem_univ, true_and, Prod.mk.injEq]

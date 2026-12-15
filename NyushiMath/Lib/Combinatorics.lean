@@ -3,14 +3,18 @@ module
 public import Mathlib
 
 /-!
-# 重複組合せ
+# 重複組合せ・同じものを含む順列
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - x₁ + x₂ + ⋯ + xₖ = n を満たす0以上の整数の組 (x₁, …, xₖ) の個数は ₙ₊ₖ₋₁Cₙ（= ₖHₙ）。
 - x₁ + x₂ + ⋯ + xₖ = n を満たす正の整数の組の個数は ₙ₋₁Cₖ₋₁。
+- 同じものを含む順列：各 a を k a 個ずつ（合計 n 個）1 列に並べる仕方は n! / ∏ (k a)! 通り。
+  2 種類なら ₙCᵣ 通り。
 
-Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose` だけがある。
+重複組合せについて，Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose`
+だけがある。同じものを含む順列について，Mathlib には多項係数 `Nat.multinomial` と多項定理
+`MvPolynomial.coeff_sum_X_pow_of_fintype` はあるが，並べ方の個数としての形はない。
 -/
 
 @[expose] public section
@@ -72,5 +76,46 @@ theorem ncard_sum_eq_of_pos {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq,
       show n - k + k - 1 = n - 1 by omega,
       Nat.choose_symm_of_eq_add (show n - 1 = (n - k) + (k - 1) by omega)]
+
+/-- 同じものを含む順列：k a 個ずつの a（a ∈ α，k a の和が n）を 1 列に並べる仕方，すなわち
+各 a の現れる回数が k a である s : Fin n → α は n! / ∏ (k a)! 通り（多項係数）。
+（X a の和の n 乗を展開した各項 ∏ X (s i) の，単項式 ∏ X a ^ k a の係数を比べる。） -/
+theorem card_eq_multinomial {α : Type*} [Fintype α] [DecidableEq α] (n : ℕ) (k : α → ℕ)
+    (hk : ∑ a, k a = n) :
+    #{s : Fin n → α | ∀ a, #{i | s i = a} = k a} = Nat.multinomial univ k := by
+  have h := MvPolynomial.coeff_sum_X_pow_of_fintype (R := ℕ) (Finsupp.equivFunOnFinite.symm k) n
+  have hd : ((Finsupp.equivFunOnFinite.symm k).sum fun _ m ↦ m) = n := by
+    rw [Finsupp.sum_fintype _ _ fun _ ↦ rfl]
+    exact hk
+  rw [ite_eq_left hd, Finsupp.multinomial_eq_of_support_subset (subset_univ _),
+    Finsupp.coe_equivFunOnFinite_symm] at h
+  have hexp : (∑ a, MvPolynomial.X a : MvPolynomial α ℕ) ^ n =
+      ∑ s : Fin n → α, MvPolynomial.monomial (∑ i, Finsupp.single (s i) 1) 1 := by
+    rw [← Fin.prod_const, Fintype.prod_sum]
+    congr 1
+    ext1 s
+    rw [MvPolynomial.monomial_sum_one]
+    rfl
+  rw [hexp, MvPolynomial.coeff_sum] at h
+  simp only [MvPolynomial.coeff_monomial, sum_boole, Nat.cast_id] at h
+  rw [← h]
+  congr 1
+  ext s
+  simp [Finsupp.ext_iff, Finsupp.single_apply]
+
+/-- 同じものを含む順列（2 種類）：0 を r 個，1 を m 個（r + m = n）1 列に並べる仕方は ₙCᵣ 通り。
+`card_eq_multinomial` で α = `Fin 2` の場合。 -/
+theorem card_eq_choose (n r m : ℕ) (h : r + m = n) :
+    #{s : Fin n → Fin 2 | #{i | s i = 0} = r ∧ #{i | s i = 1} = m} = n.choose r := by
+  have hk : ∑ a, ![r, m] a = n := by simp [h]
+  have hc := card_eq_multinomial n ![r, m] hk
+  rw [show (univ : Finset (Fin 2)) = {0, 1} from rfl,
+    Nat.binomial_eq_choose (f := ![r, m]) (by decide)] at hc
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, h] at hc
+  rw [← hc]
+  congr 1
+  ext s
+  simp only [mem_filter, mem_univ, true_and, Fin.forall_fin_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
 
 end NyushiMath

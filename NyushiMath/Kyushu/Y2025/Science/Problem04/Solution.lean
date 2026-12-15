@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.AngleBisector
+import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -307,36 +309,6 @@ theorem angle_A_D_B_and_B_D_C {O A B C D : Plane} (h : Setting O A B C D) :
   rw [angle_B_O_C h] at h2
   constructor <;> linarith
 
-/-- 角の二等分線の定理：E が線分 AC 上（両端を除く）にあり，DE が ∠ADC を2等分するならば
-AE : EC = DA : DC。△DAE，△DCE の面積を2通りに表して示す。 -/
-theorem angle_bisector {A C D E : Plane} (hE : Sbtw ℝ A E C) (hθ : ∠ A D E = ∠ E D C)
-    (hDA : D ≠ A) (hDE : D ≠ E) (hsin : sin (∠ A D E) ≠ 0) :
-    dist A E * dist D C = dist E C * dist D A := by
-  have hS₁ : ({D, A, E} : Set Plane) = {E, A, D} := by
-    ext; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; tauto
-  have hS₂ : ({D, C, E} : Set Plane) = {E, C, D} := by
-    ext; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; tauto
-  have h₁ := NyushiMath.area_triangle_sin D A E
-  have h₂ := NyushiMath.area_triangle_sin D C E
-  rw [hS₁, NyushiMath.area_triangle_sin] at h₁
-  rw [hS₂, NyushiMath.area_triangle_sin] at h₂
-  -- ∠AED + ∠DEC = π なので sin∠AED = sin∠CED。
-  have hpi := angle_add_angle_eq_pi_of_angle_eq_pi D hE.angle₁₂₃_eq_pi
-  have hsin' : sin (∠ C E D) = sin (∠ A E D) := by
-    rw [angle_comm C E D, show ∠ D E C = π - ∠ D E A by linarith, sin_pi_sub, angle_comm]
-  rw [hsin', angle_comm C D E, ← hθ] at h₂
-  set X := dist D E * sin (∠ A D E)
-  set Y := dist E D * sin (∠ A E D)
-  have e₁ : dist D A * X = dist E A * Y := by linarith
-  have e₂ : dist D C * X = dist E C * Y := by linarith
-  have hX : dist D A * X ≠ 0 :=
-    mul_ne_zero (dist_ne_zero.2 hDA) (mul_ne_zero (dist_ne_zero.2 hDE) hsin)
-  have hY : Y ≠ 0 := fun hY ↦ hX (by rw [e₁, hY, mul_zero])
-  have : (dist E A * dist D C - dist E C * dist D A) * Y = 0 := by
-    linear_combination dist D A * e₂ - dist D C * e₁
-  rw [dist_comm A E]
-  linarith [(mul_eq_zero.1 this).resolve_right hY]
-
 /-- E が線分 BD 上にあり E ≠ D ならば，DE→ は DB→ の正の数倍。 -/
 theorem exists_pos_smul_of_mem_segment {B D E : Plane} (hE : E ∈ segment ℝ B D) (hED : E ≠ D) :
     ∃ p : ℝ, 0 < p ∧ E - D = p • (B - D) := by
@@ -370,8 +342,15 @@ theorem dist_C_E {O A B C D E : Plane} (h : Setting O A B C D)
     rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hDE,
       InnerProductGeometry.angle_smul_left_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
       ← EuclideanGeometry.angle, hBDC]
-  have hsin : sin (π / 8) ≠ 0 := (sin_pos_of_pos_of_lt_pi (by positivity)
-    (by linarith [pi_pos])).ne'
+  -- D は直線 AC 上にない：AD = 2，AC = CD = √2 で，どの2辺の和も残りの1辺と等しくない。
+  have hcol : ¬Collinear ℝ {D, A, C} := by
+    intro hc
+    have h2 : 0 < √2 := by positivity
+    have := dist_comm D A
+    have := dist_comm D C
+    have := dist_comm A C
+    rcases hc.wbtw_or_wbtw_or_wbtw with hw | hw | hw <;> have := hw.dist_add_dist <;>
+      nlinarith
   -- E は A，C と異なる（∠ADE，∠EDC は 0 でない）。
   have hEA : E ≠ A := by
     rintro rfl
@@ -382,7 +361,7 @@ theorem dist_C_E {O A B C D E : Plane} (h : Setting O A B C D)
     rw [angle_self_of_ne hED] at h₂
     linarith [pi_pos]
   have hsbtw : Sbtw ℝ A E C := ⟨mem_segment_iff_wbtw.1 hE.1, hEA, hEC⟩
-  have hbis := angle_bisector hsbtw (h₁.trans h₂.symm) hDA hED.symm (h₁ ▸ hsin)
+  have hbis := NyushiMath.dist_mul_dist_eq_of_angle_eq_angle hcol hsbtw (h₁.trans h₂.symm)
   have hsum := dist_add_dist_of_mem_segment hE.1
   rw [dist_comm D C, hCD, dist_comm D A, hAD] at hbis
   rw [hAC] at hsum
@@ -447,58 +426,13 @@ end Alt.LawOfCosines
 
 namespace Alt.CyclicQuadrilateral
 
-/-- 円周角：中心 O の単位円周上の点 P，Q，R の偏角 p，q，r が p < q < r < p + 2π をみたす
-（P から反時計回りに Q，R の順に並ぶ）とき，∠PQR = π - (r - p)/2。 -/
-theorem angle_eq_pi_sub {O P Q R : Plane} {p q r : ℝ} (hpq : p < q) (hqr : q < r)
-    (hrp : r < p + 2 * π) (hP : P - O = !₂[cos p, sin p]) (hQ : Q - O = !₂[cos q, sin q])
-    (hR : R - O = !₂[cos r, sin r]) : ∠ P Q R = π - (r - p) / 2 := by
-  -- p = q - 2x，r = q + 2y（0 < x，0 < y，x + y < π）とおく。
-  obtain ⟨x, rfl⟩ : ∃ x, p = q - 2 * x := ⟨(q - p) / 2, by ring⟩
-  obtain ⟨y, rfl⟩ : ∃ y, r = q + 2 * y := ⟨(r - q) / 2, by ring⟩
-  have hx : 0 < sin x := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-  have hy : 0 < sin y := sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-  -- QP = 2sin x，QR = 2sin y。
-  have hQP : dist Q P = 2 * sin x := by
-    rw [← pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero, dist_sq_eq hQ hP,
-      show q - (q - 2 * x) = 2 * x by ring, cos_two_mul]
-    linear_combination -4 * sin_sq_add_cos_sq x
-  have hQR : dist Q R = 2 * sin y := by
-    rw [← pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero, dist_sq_eq hQ hR,
-      show q - (q + 2 * y) = -(2 * y) by ring, cos_neg, cos_two_mul]
-    linear_combination -4 * sin_sq_add_cos_sq y
-  -- QP · QR cos∠PQR = QP→ · QR→ = -4 sin x sin y cos(x + y)。
-  have hcos := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two Q P R
-  obtain ⟨hP0, hP1⟩ := coord_of_sub_eq hP
-  obtain ⟨hQ0, hQ1⟩ := coord_of_sub_eq hQ
-  obtain ⟨hR0, hR1⟩ := coord_of_sub_eq hR
-  rw [hQP, hQR, hP0, hP1, hQ0, hQ1, hR0, hR1] at hcos
-  have hinner : (O 0 + cos (q - 2 * x) - (O 0 + cos q)) * (O 0 + cos (q + 2 * y) - (O 0 + cos q)) +
-      (O 1 + sin (q - 2 * x) - (O 1 + sin q)) * (O 1 + sin (q + 2 * y) - (O 1 + sin q)) =
-      cos (π - (x + y)) * (2 * sin x * (2 * sin y)) := by
-    rw [cos_pi_sub, cos_sub, sin_sub, cos_add q, sin_add q, cos_two_mul, sin_two_mul,
-      cos_two_mul, sin_two_mul, cos_add x]
-    linear_combination
-      (4 * (1 - cos x ^ 2) * (1 - cos y ^ 2) - 4 * sin x * sin y * cos x * cos y) *
-        sin_sq_add_cos_sq q + (-2 * sin y ^ 2 - 2 + 2 * cos y ^ 2) * sin_sq_add_cos_sq x +
-      (-2 + 2 * cos x ^ 2 - 2 * sin x ^ 2) * sin_sq_add_cos_sq y
-  have heq : cos (∠ P Q R) = cos (π - (x + y)) :=
-    mul_right_cancel₀ (by positivity) (hcos.trans hinner)
-  rw [show π - (q + 2 * y - (q - 2 * x)) / 2 = π - (x + y) by ring]
-  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
-    ⟨by linarith, by linarith⟩ heq
-
 /-- 円に内接する四角形の対角の和は π：中心 O の単位円周上に反時計回りに A，B，C，D が並ぶとき，
-∠ABC + ∠CDA = π。受験では証明なしに使う事実で，ここでは偏角の計算（`angle_eq_pi_sub`）で示す。 -/
+∠ABC + ∠CDA = π。 -/
 theorem angle_add_angle_eq_pi {O A B C D : Plane} (h : CCWOrder O A B C D) :
     ∠ A B C + ∠ C D A = π := by
   obtain ⟨a, b, c, d, hab, hbc, hcd, hda, hA, hB, hC, hD⟩ := h
-  -- A の偏角を a + 2π ととり直す。
-  have hA' : A - O = !₂[cos (a + 2 * π), sin (a + 2 * π)] := by
-    rw [cos_add_two_pi, sin_add_two_pi]
-    exact hA
-  rw [angle_eq_pi_sub hab hbc (by linarith) hA hB hC,
-    angle_eq_pi_sub hcd hda (by linarith) hC hD hA']
-  ring
+  exact NyushiMath.angle_add_angle_eq_pi_of_arg one_pos hab hbc hcd hda
+    (by rwa [one_smul]) (by rwa [one_smul]) (by rwa [one_smul]) (by rwa [one_smul])
 
 /-- AD は直径なので ∠ACD = π/2（直径に対する円周角）で，AC = CD より △ACD は直角二等辺三角形。
 よって ∠CDA = π/4。 -/

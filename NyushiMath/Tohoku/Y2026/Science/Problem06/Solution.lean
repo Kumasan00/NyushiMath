@@ -12,6 +12,8 @@ public import Mathlib
 
 namespace NyushiMath.Tohoku.Y2026.Science.Problem06
 
+open EuclideanGeometry
+
 /-- 空間。 -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
@@ -85,7 +87,7 @@ theorem norm_smul_add_sq (t : ℝ) (u w : Space) :
   simp only [conj_trivial]
   ring
 
-/-- 直線 OA に適用：A，P が球面（中心 K，半径 R）上にあり，OP→ = a OA→，a ≠ 1 ならば，
+/-- 直線 OA に適用：A，P が中心 K，半径 R の球面（または円）上にあり，OP→ = a OA→，a ≠ 1 ならば，
 a|OA→|² = |OK→|² - R²（点 O の方べき）。 -/
 theorem power_eq {A O P K : Space} {a R : ℝ} (hP : P - O = a • (A - O)) (ha : a ≠ 1)
     (hA : ‖A - K‖ ^ 2 = R ^ 2) (hPK : ‖P - K‖ ^ 2 = R ^ 2) :
@@ -99,8 +101,8 @@ theorem power_eq {A O P K : Space} {a R : ℝ} (hP : P - O = a • (A - O)) (ha 
   have h' := (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 ha)
   linear_combination h' - hA
 
-/-- 直線 OB に適用：B が球面上にあり，OQ→ = b OB→，b|OB→|² = |OK→|² - R² ならば，
-Q も球面上にある。 -/
+/-- 直線 OB に適用：B が中心 K，半径 R の球面（または円）上にあり，OQ→ = b OB→，
+b|OB→|² = |OK→|² - R² ならば，Q も同じ球面（円）上にある。 -/
 theorem mem_sphere_of_power {B O Q K : Space} {b R : ℝ} (hQ : Q - O = b • (B - O))
     (hpow : b * ‖B - O‖ ^ 2 = ‖O - K‖ ^ 2 - R ^ 2) (hB : ‖B - K‖ ^ 2 = R ^ 2) :
     ‖Q - K‖ ^ 2 = R ^ 2 := by
@@ -139,21 +141,6 @@ theorem part1 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q ∈ α A B
   rw [hQ']
   exact AffineSubspace.vadd_mem_of_mem_direction
     (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction hB hO)) hO
-
-/-- (2) 点 Q は点 C または点 D に等しい。 -/
-theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q = D := by
-  obtain ⟨hnd, ⟨K, R, hS⟩, hQ, a, b, hP, hQO, hab⟩ := h
-  obtain ⟨hAP, hCD⟩ := ne_of_nodup hnd
-  have hK : ∀ X ∈ ({A, B, C, D, P} : Set Space), ‖X - K‖ ^ 2 = R ^ 2 := fun X hX ↦ by
-    rw [← dist_eq_norm, hS X hX]
-  have hpow := power_eq hP (ne_one hP hAP) (hK A (by simp)) (hK P (by simp))
-  rw [hab] at hpow
-  exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp))
-    (mem_sphere_of_power hQO hpow (hK B (by simp)))
-
-namespace Alt.ConversePower
-
-open EuclideanGeometry
 
 /-- 球面上の相異なる 3 点 A，B，P は同一直線上にない（平面 α を定める）。 -/
 theorem affineIndependent_of_setting {A B C D O P Q : Space} (h : Setting A B C D O P Q) :
@@ -253,7 +240,7 @@ theorem mem_sphere_of_concyclic {A B P X K : Space} {R : ℝ}
   rw [← dist_eq_norm, e₃, ← hA, e₄]
   linarith
 
-/-- (2) 別解（方べきの定理の逆）：点 Q は点 C または点 D に等しい。 -/
+/-- (2) 点 Q は点 C または点 D に等しい。 -/
 theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q = D := by
   have hind := affineIndependent_of_setting h
   have hQα := part1 h
@@ -266,6 +253,19 @@ theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q 
     rw [← dist_eq_norm, hS X hX]
   exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp)) hQK
 
-end Alt.ConversePower
+namespace Alt.SpherePower
+
+/-- (2) 別解（球面に関する点 O の方べき）：点 Q は点 C または点 D に等しい。 -/
+theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q = D := by
+  obtain ⟨hnd, ⟨K, R, hS⟩, hQ, a, b, hP, hQO, hab⟩ := h
+  obtain ⟨hAP, hCD⟩ := ne_of_nodup hnd
+  have hK : ∀ X ∈ ({A, B, C, D, P} : Set Space), ‖X - K‖ ^ 2 = R ^ 2 := fun X hX ↦ by
+    rw [← dist_eq_norm, hS X hX]
+  have hpow := power_eq hP (ne_one hP hAP) (hK A (by simp)) (hK P (by simp))
+  rw [hab] at hpow
+  exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp))
+    (mem_sphere_of_power hQO hpow (hK B (by simp)))
+
+end Alt.SpherePower
 
 end NyushiMath.Tohoku.Y2026.Science.Problem06

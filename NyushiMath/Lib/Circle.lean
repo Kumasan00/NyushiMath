@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Distance
 
 /-!
 # 円と直線・2円の位置関係
@@ -11,9 +12,11 @@ public import Mathlib
   d = r なら接し（共有点1個），d > r なら共有点をもたない。
 - 2円の位置関係：半径 r₁, r₂ の2円の中心間の距離 d について，|r₁ - r₂| < d < r₁ + r₂ なら
   2点で交わり，d = r₁ + r₂（外接）または d = |r₁ - r₂|（内接）なら共有点1個，それ以外は0個。
+- 円が直線に接する条件：円と直線が接することと，中心と直線の距離が半径に等しいことは同値
+  （球と平面も同じ）。接することは `EuclideanGeometry.Sphere.IsTangent` で書く。
 
-円は `Metric.sphere`，共有点の個数は `Set.encard` で書く。`ℝ × ℝ` の距離は max 距離なので，
-座標平面は `EuclideanSpace ℝ (Fin 2)` で書く。
+円は `Metric.sphere`（接する条件では `EuclideanGeometry.Sphere`），共有点の個数は `Set.encard` で
+書く。`ℝ × ℝ` の距離は max 距離なので，座標平面は `EuclideanSpace ℝ (Fin 2)` で書く。
 -/
 
 @[expose] public section
@@ -242,5 +245,159 @@ theorem encard_sphere_inter_sphere {O₁ O₂ : EuclideanSpace ℝ (Fin 2)} (hO 
   rw [hk, hs, abs_neg]
   exact if_congr (radicalAxis_dist_lt_iff hD h₁ h₂) rfl
     (if_congr (radicalAxis_dist_eq_iff hD h₁ h₂) rfl rfl)
+
+section Tangent
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 球面と超平面が接する条件：a ≠ 0 のとき，球面 s と超平面 ℓ: ⟪a, x⟫ + c = 0 が接することと，
+中心と ℓ の距離 |⟪a, 中心⟫ + c|/‖a‖ が半径に等しいことは同値。接点は中心から ℓ へ下ろした垂線の足。 -/
+theorem isTangent_hyperplane_iff (s : EuclideanGeometry.Sphere E) {a : E} (ha : a ≠ 0) (c : ℝ)
+    (ℓ : AffineSubspace ℝ E) (hℓ : (ℓ : Set E) = {x | ⟪a, x⟫ + c = 0}) :
+    s.IsTangent ℓ ↔ |⟪a, s.center⟫ + c| / ‖a‖ = s.radius := by
+  constructor
+  · intro h
+    rw [← infDist_hyperplane ha, ← hℓ]
+    exact h.infDist_eq_radius
+  · intro h
+    have hna : 0 < ‖a‖ := norm_pos_iff.mpr ha
+    set t := (⟪a, s.center⟫ + c) / ‖a‖ ^ 2 with ht
+    -- 接点は垂線の足 q = 中心 - t a。
+    set q := s.center - t • a
+    have hq : ⟪a, q⟫ + c = 0 := by
+      simp only [q, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, ht]
+      field_simp
+      ring
+    have hqℓ : q ∈ ℓ := by
+      rw [← SetLike.mem_coe, hℓ]
+      exact hq
+    refine ⟨q, ?_, hqℓ, fun x hx ↦ ?_⟩
+    · rw [EuclideanGeometry.mem_sphere, dist_eq_norm, show q - s.center = -(t • a) by simp [q],
+        norm_neg, norm_smul, Real.norm_eq_abs, ht, abs_div, abs_of_pos (pow_pos hna 2), ← h]
+      field_simp
+    · have hx' : ⟪a, x⟫ + c = 0 := by
+        rw [← SetLike.mem_coe, hℓ] at hx
+        exact hx
+      rw [EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, vsub_eq_sub, vsub_eq_sub,
+        show q - s.center = -(t • a) by simp [q], inner_neg_right, inner_smul_right,
+        real_inner_comm, inner_sub_right]
+      linear_combination (-t) * (hx' - hq)
+
+/-- 円と直線が接する条件：a ≠ 0 または b ≠ 0 のとき，座標平面の円 s と直線 ℓ: ax + by + c = 0 が
+接することと，中心 (x₀, y₀) と ℓ の距離 |ax₀ + by₀ + c|/√(a² + b²) が半径に等しいことは同値。
+球面と超平面が接する条件（`isTangent_hyperplane_iff`）で座標平面の場合。 -/
+theorem isTangent_line_iff (s : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2)))
+    {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c : ℝ) (ℓ : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)))
+    (hℓ : (ℓ : Set (EuclideanSpace ℝ (Fin 2))) = {X | a * X 0 + b * X 1 + c = 0}) :
+    s.IsTangent ℓ ↔ |a * s.center 0 + b * s.center 1 + c| / √(a ^ 2 + b ^ 2) = s.radius := by
+  have hv : (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) ≠ 0 := by
+    intro h
+    have h0 := congrArg (· 0) h
+    have h1 := congrArg (· 1) h
+    simp at h0 h1
+    tauto
+  have hs : {X : EuclideanSpace ℝ (Fin 2) | a * X 0 + b * X 1 + c = 0} =
+      {X | ⟪!₂[a, b], X⟫ + c = 0} := by
+    ext X
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, mul_comm]
+  rw [isTangent_hyperplane_iff s hv c ℓ (hℓ.trans hs), EuclideanSpace.norm_eq]
+  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, mul_comm]
+
+/-- 球と平面が接する条件：a, b, c のいずれかが 0 でないとき，座標空間の球面 s と
+平面 ℓ: ax + by + cz + d = 0 が接することと，中心 (x₀, y₀, z₀) と ℓ の距離
+|ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²) が半径に等しいことは同値。
+球面と超平面が接する条件（`isTangent_hyperplane_iff`）で座標空間の場合。 -/
+theorem isTangent_plane_iff (s : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 3)))
+    {a b c : ℝ} (habc : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) (d : ℝ)
+    (ℓ : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3)))
+    (hℓ : (ℓ : Set (EuclideanSpace ℝ (Fin 3))) = {X | a * X 0 + b * X 1 + c * X 2 + d = 0}) :
+    s.IsTangent ℓ ↔
+      |a * s.center 0 + b * s.center 1 + c * s.center 2 + d| / √(a ^ 2 + b ^ 2 + c ^ 2) =
+        s.radius := by
+  have hv : (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) ≠ 0 := by
+    intro h
+    have h0 := congrArg (· 0) h
+    have h1 := congrArg (· 1) h
+    have h2 := congrArg (· 2) h
+    simp at h0 h1 h2
+    tauto
+  have hs : {X : EuclideanSpace ℝ (Fin 3) | a * X 0 + b * X 1 + c * X 2 + d = 0} =
+      {X | ⟪!₂[a, b, c], X⟫ + d = 0} := by
+    ext X
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct, mul_comm]
+  rw [isTangent_hyperplane_iff s hv d ℓ (hℓ.trans hs), EuclideanSpace.norm_eq]
+  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct, mul_comm,
+    add_assoc]
+
+/-- 2点を通る直線の方程式：A ≠ B のとき，座標平面の2点 A(x₁, y₁)，B(x₂, y₂) を通る直線は
+(y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0。 -/
+theorem coe_affineSpan_pair_eq {A B : EuclideanSpace ℝ (Fin 2)} (hAB : A ≠ B) :
+    (line[ℝ, A, B] : Set (EuclideanSpace ℝ (Fin 2))) =
+      {X | (B 1 - A 1) * (X 0 - A 0) - (B 0 - A 0) * (X 1 - A 1) = 0} := by
+  have hAB' : B 0 - A 0 ≠ 0 ∨ B 1 - A 1 ≠ 0 := by
+    by_contra! h
+    refine hAB ?_
+    ext i
+    fin_cases i
+    · exact (sub_eq_zero.mp h.1).symm
+    · exact (sub_eq_zero.mp h.2).symm
+  ext X
+  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨r, rfl⟩
+    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    ring
+  · intro h
+    rcases hAB' with h0 | h1
+    · refine ⟨(X 0 - A 0) / (B 0 - A 0), ?_⟩
+      ext i
+      fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        ring
+      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        linear_combination h
+    · refine ⟨(X 1 - A 1) / (B 1 - A 1), ?_⟩
+      ext i
+      fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        linear_combination (-1 : ℝ) * h
+      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        ring
+
+/-- 円と2点を通る直線が接する条件：A ≠ B のとき，座標平面の円 s と2点 A(x₁, y₁)，B(x₂, y₂) を
+通る直線が接することと，中心 (x₀, y₀) と直線 AB の距離
+|(y₂ - y₁)(x₀ - x₁) - (x₂ - x₁)(y₀ - y₁)|/√((x₂ - x₁)² + (y₂ - y₁)²) が半径に等しいことは同値。
+円と直線が接する条件（`isTangent_line_iff`）で，直線を2点で与えた場合。 -/
+theorem isTangent_affineSpan_pair_iff (s : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2)))
+    {A B : EuclideanSpace ℝ (Fin 2)} (hAB : A ≠ B) :
+    s.IsTangent line[ℝ, A, B] ↔
+      |(B 1 - A 1) * (s.center 0 - A 0) - (B 0 - A 0) * (s.center 1 - A 1)| /
+        √((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2) = s.radius := by
+  have hAB' : B 1 - A 1 ≠ 0 ∨ -(B 0 - A 0) ≠ 0 := by
+    by_contra! h
+    refine hAB ?_
+    ext i
+    fin_cases i
+    · exact (sub_eq_zero.mp (neg_eq_zero.mp h.2)).symm
+    · exact (sub_eq_zero.mp h.1).symm
+  have hℓ : (line[ℝ, A, B] : Set (EuclideanSpace ℝ (Fin 2))) =
+      {X | (B 1 - A 1) * X 0 + -(B 0 - A 0) * X 1 +
+        ((B 0 - A 0) * A 1 - (B 1 - A 1) * A 0) = 0} := by
+    rw [coe_affineSpan_pair_eq hAB]
+    ext X
+    simp only [Set.mem_ofPred_eq]
+    ring_nf
+  rw [isTangent_line_iff s hAB' _ _ hℓ, neg_sq, add_comm ((B 1 - A 1) ^ 2)]
+  ring_nf
+
+end Tangent
 
 end NyushiMath

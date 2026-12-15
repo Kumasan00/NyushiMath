@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ParametricCurve
 
 /-!
 # 体積
@@ -9,6 +10,9 @@ import NyushiMath.Lib.Area
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - 回転体の体積 V = π∫_a^b (f(x)² - g(x)²) dx。
+- 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
+  立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
+  V = π∫ PH² d(OH)（斜回転体の公式）。
 - 体積 = 断面積の積分 V = ∫_a^b S(x) dx。
   座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないことも示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
@@ -18,7 +22,7 @@ import NyushiMath.Lib.Area
 
 namespace NyushiMath
 
-open MeasureTheory Set Real
+open MeasureTheory Set Real RealInnerProductSpace
 
 /-- 回転体の体積：a ≤ b で，a ≤ x ≤ b において 0 ≤ g(x) ≤ f(x) のとき，
 a ≤ x ≤ b で x 軸からの距離が g(x) 以上 f(x) 以下の点全体（2曲線 y = f(x), y = g(x) の間を
@@ -202,5 +206,128 @@ theorem volume_shell {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), ENNReal.toReal_ofReal (by positivity),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   ring
+
+/-- 斜めの軸のまわりの回転体の体積：点 O を通り単位ベクトル u の向きの直線を軸 l とし，
+点 q から l へ下ろした垂線の足を H = O + t u（t = ⟪u, q - O⟫ は l 上の座標 OH）とする。
+a ≤ b で，a ≤ t ≤ b において 0 ≤ g(t) ≤ f(t) のとき，a ≤ t ≤ b で l からの距離 qH が g(t) 以上
+f(t) 以下の点全体（l を含む平面上で l からの距離が g(t) 以上 f(t) 以下の領域を l のまわりに
+1回転してできる立体）の体積は π∫_a^b (f(t)² - g(t)²) dt。 -/
+theorem volume_solid_of_revolution_axis {O u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1)
+    {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ} (hab : a ≤ b)
+    (hg₀ : ∀ t ∈ Icc a b, 0 ≤ g t) (hgf : ∀ t ∈ Icc a b, g t ≤ f t) :
+    (volume {q : EuclideanSpace ℝ (Fin 3) | ⟪u, q - O⟫ ∈ Icc a b ∧
+        g ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧
+        dist q (O + ⟪u, q - O⟫ • u) ≤ f ⟪u, q - O⟫}).toReal =
+      π * ∫ t in a..b, (f t ^ 2 - g t ^ 2) := by
+  set S := {q : EuclideanSpace ℝ (Fin 3) | ⟪u, q - O⟫ ∈ Icc a b ∧
+    g ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧ dist q (O + ⟪u, q - O⟫ • u) ≤ f ⟪u, q - O⟫}
+  -- x 軸の向きの単位ベクトル e₀ を u に移す鏡映 R。
+  set e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+  have he₀ : ‖e₀‖ = ‖u‖ := by simp [e₀, hu]
+  set R := Submodule.reflection (ℝ ∙ (e₀ - u))ᗮ
+  have hRe : R e₀ = u := Submodule.reflection_sub he₀
+  -- 平行移動と鏡映で軸を x 軸に移すと，立体は x 軸のまわりの回転体になる。
+  have hpre : (fun p ↦ R p) ⁻¹' ((fun p ↦ O + p) ⁻¹' S) =
+      {p | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧ ‖p - p 0 • e₀‖ ≤ f (p 0)} := by
+    have ht (p : EuclideanSpace ℝ (Fin 3)) : ⟪u, O + R p - O⟫ = p 0 := by
+      rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
+        EuclideanSpace.inner_single_left]
+      simp
+    have hd (p : EuclideanSpace ℝ (Fin 3)) :
+        dist (O + R p) (O + p 0 • u) = ‖p - p 0 • e₀‖ := by
+      rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
+        ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
+    ext p
+    simp only [S, mem_preimage, mem_ofPred_eq, ht, hd]
+  have hvol : volume S =
+      volume {p : EuclideanSpace ℝ (Fin 3) | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧
+        ‖p - p 0 • e₀‖ ≤ f (p 0)} := by
+    rw [← hpre, (R.measurePreserving).measure_preimage_emb R.toHomeomorph.measurableEmbedding,
+      measure_preimage_add]
+  -- ℝ × ℝ × ℝ に移すと `volume_solid_of_revolution` の形になる。
+  have hset : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
+      {p : EuclideanSpace ℝ (Fin 3) | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧
+        ‖p - p 0 • e₀‖ ≤ f (p 0)} =
+      {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
+        g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
+    ext q
+    have hn : ‖(!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) - q.1 • e₀‖ ^ 2 =
+        q.2.1 ^ 2 + q.2.2 ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+      simp [e₀]
+    simp only [mem_preimage, mem_ofPred_eq, Matrix.cons_val_zero]
+    constructor
+    · rintro ⟨hq, h1, h2⟩
+      refine ⟨hq, ?_, ?_⟩
+      · rw [← hn]
+        exact pow_le_pow_left₀ (hg₀ _ hq) h1 2
+      · rw [← hn]
+        exact pow_le_pow_left₀ (norm_nonneg _) h2 2
+    · rintro ⟨hq, h1, h2⟩
+      rw [← hn] at h1 h2
+      exact ⟨hq, (pow_le_pow_iff_left₀ (hg₀ _ hq) (norm_nonneg _) two_ne_zero).mp h1,
+        (pow_le_pow_iff_left₀ (norm_nonneg _) ((hg₀ _ hq).trans (hgf _ hq)) two_ne_zero).mp h2⟩
+  rw [hvol, ← volume_preimage_toLp_fin_three, hset,
+    volume_solid_of_revolution hf hg hab hg₀ hgf]
+
+/-- 斜回転体の公式：点 O を通り単位ベクトル u の向きの直線を軸 l とする。曲線上の点 P(x)
+（a ≤ x ≤ b）から l へ下ろした垂線の足を H(x) とし，OH = φ(x)（l 上の座標），PH = r(x) とする。
+φ が狭義単調増加で微分可能，r ≥ 0 のとき，曲線と l の間の部分（線分 PH の全体）を l のまわりに
+1回転してできる立体（l 上の座標が φ(x) で l からの距離が r(x) 以下の点全体）の体積は
+π∫_a^b r(x)² φ'(x) dx（π∫ PH² d(OH)）。
+斜めの軸のまわりの回転体の体積（`volume_solid_of_revolution_axis`）で g = 0 とし，
+t = φ(x) と置換した場合。 -/
+theorem volume_solid_of_revolution_axis_param {O u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1)
+    {φ φ' r : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hφ : ContinuousOn φ (Icc a b))
+    (hφ' : ∀ x ∈ Ioo a b, HasDerivAt φ (φ' x) x) (hφ'c : ContinuousOn φ' (Icc a b))
+    (hmono : StrictMonoOn φ (Icc a b)) (hr : ContinuousOn r (Icc a b))
+    (hr₀ : ∀ x ∈ Icc a b, 0 ≤ r x) :
+    (volume {q : EuclideanSpace ℝ (Fin 3) | ∃ x ∈ Icc a b, ⟪u, q - O⟫ = φ x ∧
+        dist q (O + ⟪u, q - O⟫ • u) ≤ r x}).toReal =
+      π * ∫ x in a..b, r x ^ 2 * φ' x := by
+  -- 曲線を l 上の座標 t の関数 F で表す：F(φ(x)) = r(x)。
+  obtain ⟨F, hFc, hF⟩ := exists_continuous_comp_eq_of_strictMonoOn hab hr hφ hmono
+  -- l 上の座標 t は φ(a) から φ(b) までを動く（中間値の定理）。
+  have himg (t : ℝ) : t ∈ Icc (φ a) (φ b) ↔ ∃ x ∈ Icc a b, φ x = t := by
+    constructor
+    · intro ht
+      exact intermediate_value_Icc hab hφ ht
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨hmono.monotoneOn ⟨le_rfl, hab⟩ hx hx.1, hmono.monotoneOn hx ⟨hab, le_rfl⟩ hx.2⟩
+  have hF₀ : ∀ t ∈ Icc (φ a) (φ b), (0 : ℝ) ≤ F t := by
+    intro t ht
+    obtain ⟨x, hx, rfl⟩ := (himg t).1 ht
+    rw [hF x hx]
+    exact hr₀ x hx
+  have hset : {q : EuclideanSpace ℝ (Fin 3) | ∃ x ∈ Icc a b, ⟪u, q - O⟫ = φ x ∧
+      dist q (O + ⟪u, q - O⟫ • u) ≤ r x} =
+      {q | ⟪u, q - O⟫ ∈ Icc (φ a) (φ b) ∧
+        (fun _ ↦ (0 : ℝ)) ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧
+        dist q (O + ⟪u, q - O⟫ • u) ≤ F ⟪u, q - O⟫} := by
+    ext q
+    constructor
+    · rintro ⟨x, hx, ht, hd⟩
+      exact ⟨(himg _).2 ⟨x, hx, ht.symm⟩, dist_nonneg, hd.trans_eq (by rw [ht, hF x hx])⟩
+    · rintro ⟨ht, -, hd⟩
+      obtain ⟨x, hx, hxt⟩ := (himg _).1 ht
+      refine ⟨x, hx, hxt.symm, ?_⟩
+      rw [← hF x hx, hxt]
+      exact hd
+  have hφab : φ a ≤ φ b := hmono.monotoneOn ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
+  rw [hset, volume_solid_of_revolution_axis hu hFc continuous_const hφab (fun _ _ ↦ le_rfl) hF₀]
+  congr 1
+  -- t = φ(x) と置換する。
+  rw [← intervalIntegral.integral_comp_mul_deriv'' (f := φ) (f' := φ')
+    (g := fun t ↦ F t ^ 2 - (0 : ℝ) ^ 2)]
+  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [uIcc_of_le hab] at hx
+    simp only [Function.comp_apply, hF x hx]
+    ring
+  · rwa [uIcc_of_le hab]
+  · intro x hx
+    rw [min_eq_left hab, max_eq_right hab] at hx
+    exact (hφ' x hx).hasDerivWithinAt
+  · rwa [uIcc_of_le hab]
+  · exact (by fun_prop : Continuous fun t ↦ F t ^ 2 - (0 : ℝ) ^ 2).continuousOn
 
 end NyushiMath

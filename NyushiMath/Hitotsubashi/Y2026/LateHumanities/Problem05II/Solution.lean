@@ -84,6 +84,135 @@ theorem V_eq_integral (n : ℕ) :
 
 /-! ### 積分の計算 -/
 
+/-- 端点 x = kπ（k は整数）では cos 2x = 1，sin 2x = 0。 -/
+theorem cos_sin_two_mul_int_mul_pi (k : ℤ) :
+    cos (2 * (k * π)) = 1 ∧ sin (2 * (k * π)) = 0 := by
+  constructor
+  · rw [show 2 * ((k : ℝ) * π) = k * (2 * π) by ring]
+    exact cos_int_mul_two_pi k
+  · rw [show 2 * ((k : ℝ) * π) = ((2 * k : ℤ) : ℝ) * π by push_cast; ring]
+    exact sin_int_mul_pi _
+
+/-- A = ∫_a^b e^{-2x} dx = (e^{-2a} - e^{-2b})/2。 -/
+theorem integral_exp_neg_two_mul (a b : ℝ) :
+    ∫ x in a..b, exp (-2 * x) = (exp (-2 * a) - exp (-2 * b)) / 2 := by
+  rw [intervalIntegral.integral_comp_mul_left (fun x ↦ exp x) (by norm_num : (-2 : ℝ) ≠ 0),
+    integral_exp, smul_eq_mul]
+  ring
+
+/-- -(1/2)e^{-2x} は e^{-2x} の原始関数。 -/
+theorem hasDerivAt_neg_exp_div_two (x : ℝ) :
+    HasDerivAt (fun x ↦ -exp (-2 * x) / 2) (exp (-2 * x)) x := by
+  have h₁ : HasDerivAt (fun x ↦ -2 * x) (-2) x := by
+    simpa using (hasDerivAt_id x).const_mul (-2)
+  convert h₁.exp.neg.div_const 2 using 1
+  ring
+
+/-- 部分積分：端点で cos 2x = 1 なら，J = ∫_a^b cos 2x · e^{-2x} dx について
+J = [-(1/2)e^{-2x} cos 2x]_a^b - K = A - K（K = ∫_a^b sin 2x · e^{-2x} dx）。 -/
+theorem integral_cos_mul_exp {a b : ℝ} (ha : cos (2 * a) = 1) (hb : cos (2 * b) = 1) :
+    ∫ x in a..b, cos (2 * x) * exp (-2 * x) =
+      (exp (-2 * a) - exp (-2 * b)) / 2 - ∫ x in a..b, sin (2 * x) * exp (-2 * x) := by
+  have hu : ∀ x, HasDerivAt (fun x ↦ cos (2 * x)) (-sin (2 * x) * 2) x := fun x ↦ by
+    simpa using ((hasDerivAt_id x).const_mul 2).cos
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := a) (b := b)
+    (fun x _ ↦ hu x) (fun x _ ↦ hasDerivAt_neg_exp_div_two x)
+    ((by fun_prop : Continuous fun x ↦ -sin (2 * x) * 2).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun x ↦ exp (-2 * x)).intervalIntegrable _ _)
+  have hK : ∫ x in a..b, -sin (2 * x) * 2 * (-exp (-2 * x) / 2) =
+      ∫ x in a..b, sin (2 * x) * exp (-2 * x) :=
+    intervalIntegral.integral_congr fun x _ ↦ by ring
+  rw [h, hK, ha, hb]
+  ring
+
+/-- 部分積分：端点で sin 2x = 0 なら，K = [-(1/2)e^{-2x} sin 2x]_a^b + J = J。 -/
+theorem integral_sin_mul_exp {a b : ℝ} (ha : sin (2 * a) = 0) (hb : sin (2 * b) = 0) :
+    ∫ x in a..b, sin (2 * x) * exp (-2 * x) = ∫ x in a..b, cos (2 * x) * exp (-2 * x) := by
+  have hu : ∀ x, HasDerivAt (fun x ↦ sin (2 * x)) (cos (2 * x) * 2) x := fun x ↦ by
+    simpa using ((hasDerivAt_id x).const_mul 2).sin
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := a) (b := b)
+    (fun x _ ↦ hu x) (fun x _ ↦ hasDerivAt_neg_exp_div_two x)
+    ((by fun_prop : Continuous fun x ↦ cos (2 * x) * 2).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun x ↦ exp (-2 * x)).intervalIntegrable _ _)
+  have hJ : ∫ x in a..b, cos (2 * x) * 2 * (-exp (-2 * x) / 2) =
+      -∫ x in a..b, cos (2 * x) * exp (-2 * x) := by
+    rw [← intervalIntegral.integral_neg]
+    exact intervalIntegral.integral_congr fun x _ ↦ by ring
+  rw [h, hJ, ha, hb]
+  ring
+
+/-- J = A - K，K = J より J = A/2 = (e^{-2a} - e^{-2b})/4。 -/
+theorem integral_cos_mul_exp_eq {a b : ℝ} (hca : cos (2 * a) = 1) (hcb : cos (2 * b) = 1)
+    (hsa : sin (2 * a) = 0) (hsb : sin (2 * b) = 0) :
+    ∫ x in a..b, cos (2 * x) * exp (-2 * x) = (exp (-2 * a) - exp (-2 * b)) / 4 := by
+  have h₁ := integral_cos_mul_exp hca hcb
+  have h₂ := integral_sin_mul_exp hsa hsb
+  linarith
+
+/-- 半角公式 sin²x = (1 - cos 2x)/2 より ∫_a^b sin²x · e^{-2x} dx = (A - J)/2 = A/4。 -/
+theorem integral_sin_sq_mul_exp {a b : ℝ} (hca : cos (2 * a) = 1) (hcb : cos (2 * b) = 1)
+    (hsa : sin (2 * a) = 0) (hsb : sin (2 * b) = 0) :
+    ∫ x in a..b, sin x ^ 2 * exp (-2 * x) = (exp (-2 * a) - exp (-2 * b)) / 8 := by
+  have hA := integral_exp_neg_two_mul a b
+  have hJ := integral_cos_mul_exp_eq hca hcb hsa hsb
+  have hc₁ : Continuous fun x ↦ exp (-2 * x) := by fun_prop
+  have hc₂ : Continuous fun x ↦ cos (2 * x) * exp (-2 * x) := by fun_prop
+  calc ∫ x in a..b, sin x ^ 2 * exp (-2 * x)
+      = ∫ x in a..b, (1 / 2 * exp (-2 * x) - 1 / 2 * (cos (2 * x) * exp (-2 * x))) :=
+        intervalIntegral.integral_congr fun x _ ↦ by rw [sin_sq_eq_half_sub]; ring
+    _ = 1 / 2 * (∫ x in a..b, exp (-2 * x)) -
+          1 / 2 * ∫ x in a..b, cos (2 * x) * exp (-2 * x) := by
+        rw [intervalIntegral.integral_sub ((hc₁.intervalIntegrable _ _).const_mul _)
+            ((hc₂.intervalIntegrable _ _).const_mul _),
+          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+    _ = (exp (-2 * a) - exp (-2 * b)) / 8 := by
+        rw [hA, hJ]
+        ring
+
+/-- ∫_{(n-1)π}^{nπ} sin²x · e^{-2x} dx = (e^{-2(n-1)π} - e^{-2nπ})/8
+（a = (n - 1)π，b = nπ では cos 2a = cos 2b = 1，sin 2a = sin 2b = 0）。 -/
+theorem integral_eq (n : ℕ) :
+    ∫ x in ((n : ℝ) - 1) * π..n * π, sin x ^ 2 * exp (-2 * x) =
+      (exp (-2 * ((n : ℝ) - 1) * π) - exp (-2 * n * π)) / 8 := by
+  obtain ⟨hca, hsa⟩ := cos_sin_two_mul_int_mul_pi ((n : ℤ) - 1)
+  obtain ⟨hcb, hsb⟩ := cos_sin_two_mul_int_mul_pi n
+  push_cast at hca hsa hcb hsb
+  rw [integral_sin_sq_mul_exp hca hcb hsa hsb]
+  ring_nf
+
+/-- (1) 正の整数 n に対し，V_n = (π/8)(e^{-2(n-1)π} - e^{-2nπ})。 -/
+theorem part1 (n : ℕ) (_hn : 1 ≤ n) :
+    V n = π / 8 * (exp (-2 * ((n : ℝ) - 1) * π) - exp (-2 * n * π)) := by
+  rw [V_eq_integral n, integral_eq]
+  ring
+
+/-! ### 無限級数 -/
+
+/-- 部分和は ∑_{n=1}^N V_n = (π/8)(1 - e^{-2Nπ})（隣り合う項が打ち消し合う）。 -/
+theorem sum_V (N : ℕ) : ∑ n ∈ Finset.Icc 1 N, V n = π / 8 * (1 - exp (-2 * N * π)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_Icc_succ_top (by omega), ih, part1 (N + 1) (by omega)]
+    push_cast
+    ring_nf
+
+/-- (2) 無限級数 ∑_{n=1}^∞ V_n の和は π/8。 -/
+theorem part2 :
+    Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, V n) atTop (𝓝 (π / 8)) := by
+  have h : Tendsto (fun N : ℕ ↦ exp (-2 * N * π)) atTop (𝓝 0) := by
+    refine tendsto_exp_atBot.comp ?_
+    have : Tendsto (fun N : ℕ ↦ (N : ℝ) * (2 * π)) atTop atTop :=
+      tendsto_natCast_atTop_atTop.atTop_mul_const (by positivity)
+    convert tendsto_neg_atTop_atBot.comp this using 2 with N
+    simp only [Function.comp_apply]
+    ring
+  simp_rw [sum_V]
+  simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub h).const_mul (π / 8)
+
+
+namespace Alt.Antiderivative
+
 /-- G(x) = -e^{-2x}(3 sin²x + 2 sin x cos x + cos²x)/8 は sin²x · e^{-2x} の原始関数。 -/
 theorem hasDerivAt_antideriv (x : ℝ) :
     HasDerivAt (fun x ↦ -exp (-2 * x) * (3 * sin x ^ 2 + 2 * sin x * cos x + cos x ^ 2) / 8)
@@ -117,34 +246,12 @@ theorem integral_eq (n : ℕ) :
   rw [antideriv_at h₁, antideriv_at h₂]
   ring_nf
 
-/-- (1) 正の整数 n に対し，V_n = (π/8)(e^{-2(n-1)π} - e^{-2nπ})。 -/
+/-- (1) 別解（原始関数）：正の整数 n に対し，V_n = (π/8)(e^{-2(n-1)π} - e^{-2nπ})。 -/
 theorem part1 (n : ℕ) (_hn : 1 ≤ n) :
     V n = π / 8 * (exp (-2 * ((n : ℝ) - 1) * π) - exp (-2 * n * π)) := by
   rw [V_eq_integral n, integral_eq]
   ring
 
-/-! ### 無限級数 -/
-
-/-- 部分和は ∑_{n=1}^N V_n = (π/8)(1 - e^{-2Nπ})（隣り合う項が打ち消し合う）。 -/
-theorem sum_V (N : ℕ) : ∑ n ∈ Finset.Icc 1 N, V n = π / 8 * (1 - exp (-2 * N * π)) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih, part1 (N + 1) (by omega)]
-    push_cast
-    ring_nf
-
-/-- (2) 無限級数 ∑_{n=1}^∞ V_n の和は π/8。 -/
-theorem part2 :
-    Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, V n) atTop (𝓝 (π / 8)) := by
-  have h : Tendsto (fun N : ℕ ↦ exp (-2 * N * π)) atTop (𝓝 0) := by
-    refine tendsto_exp_atBot.comp ?_
-    have : Tendsto (fun N : ℕ ↦ (N : ℝ) * (2 * π)) atTop atTop :=
-      tendsto_natCast_atTop_atTop.atTop_mul_const (by positivity)
-    convert tendsto_neg_atTop_atBot.comp this using 2 with N
-    simp only [Function.comp_apply]
-    ring
-  simp_rw [sum_V]
-  simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub h).const_mul (π / 8)
+end Alt.Antiderivative
 
 end NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem05II

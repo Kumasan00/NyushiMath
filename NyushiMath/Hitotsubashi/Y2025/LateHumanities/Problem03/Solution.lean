@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.AngleBisector
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第3問
@@ -303,5 +304,158 @@ theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
   rw [eq_two_sevenths hk hm₁ (hm₂.trans hn) hs] at hN
   rw [hN]
   module
+
+namespace Alt.Trigonometry
+
+/-- 設定のもとで，辺 AB 上の M, N は AM→ = s AB→，AN→ = 2s AB→（0 < s < 1/2）と表せる
+（(1) より M は AN の中点。M = A なら OM→·OB→ = OA→·OB→，N = B なら ∠AOB = 3∠NOB = 0 と
+なって矛盾）。 -/
+theorem exists_param {O A B M N : Plane} (h : Setting O A B M N) :
+    ∃ s : ℝ, M = A + s • (B - A) ∧ N = A + (2 * s) • (B - A) ∧ 0 < s ∧ 2 * s < 1 := by
+  have hmid := part1 h
+  obtain ⟨hT, hM, hN, ⟨-, -, h₃⟩, k, hk, ha, hm, -⟩ := h
+  have hli := linearIndependent_of_isTriangle hT
+  have hB0 : B ≠ O := by simpa [sub_eq_zero] using hli.ne_zero 1
+  have hAB : B - A ≠ 0 := by
+    intro h0
+    obtain rfl := sub_eq_zero.1 h0
+    have := LinearIndependent.pair_iff.1 hli 1 (-1) (by module)
+    exact one_ne_zero this.1
+  obtain ⟨x, s, -, hs, hxs, rfl⟩ := hM
+  obtain rfl : x = 1 - s := by linarith
+  obtain ⟨y, t, hy, -, hyt, rfl⟩ := hN
+  obtain rfl : y = 1 - t := by linarith
+  obtain rfl : t = 2 * s := by
+    have : (s - t / 2) • (B - A) = 0 := by linear_combination (norm := module) hmid
+    rcases smul_eq_zero.1 this with h0 | h0
+    · linarith
+    · exact absurd h0 hAB
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    simp only [sub_zero, one_smul, zero_smul, add_zero] at hm
+    exact hk (by linarith)
+  have hs1 : 2 * s ≠ 1 := by
+    intro h1
+    rw [h1, sub_self, zero_smul, one_smul, zero_add, angle_self_of_ne hB0] at h₃
+    have hcol := collinear_of_angle_eq_zero (by linarith : ∠ A O B = 0)
+    rw [IsTriangle, affineIndependent_iff_not_collinear_set] at hT
+    exact hT (by rwa [Set.insert_comm])
+  exact ⟨s, by module, by module, lt_of_le_of_ne hs (Ne.symm hs0), lt_of_le_of_ne (by linarith) hs1⟩
+
+/-- OM→ ⊥ AB→：(1) より M は AN の中点で ∠AOM = ∠MON なので OA = ON，よって OM→ ⊥ AN→。 -/
+theorem inner_eq_zero {O A B M N : Plane} {s : ℝ} (hT : IsTriangle O A B)
+    (hM : M = A + s • (B - A)) (hN : N = A + (2 * s) • (B - A)) (hs : s ≠ 0)
+    (h₁ : ∠ A O M = ∠ M O N) : inner ℝ (M - O) (B - A) = 0 := by
+  have hli := linearIndependent_of_isTriangle hT
+  have hN' : N - O = (A - O) + (2 * s) • ((B - O) - (A - O)) := by rw [hN]; module
+  have hli' : LinearIndependent ℝ ![A - O, N - O] := by
+    rw [hN']
+    exact linearIndependent_add_smul hli hs
+  have hmid : M - O = (1 / 2 : ℝ) • (A - O) + (1 / 2 : ℝ) • (N - O) := by rw [hM, hN]; module
+  simp only [EuclideanGeometry.angle, vsub_eq_sub] at h₁
+  have hna := norm_eq_of_angle_eq hli' hmid h₁
+  rw [show N - O = (A - O) + (2 * s) • (B - A) by rw [hN]; module] at hna
+  have := inner_eq_zero_of_norm_eq hs hna
+  rwa [show (A - O) + s • (B - A) = M - O by rw [hM]; module] at this
+
+/-- O, A, B が三角形の3頂点で，M が辺 AB 上の B 以外の点（AM→ = s AB→，s < 1）ならば
+O, M, B は一直線上にない。 -/
+theorem not_collinear {O A B M : Plane} {s : ℝ} (hT : IsTriangle O A B)
+    (hM : M = A + s • (B - A)) (hs : s < 1) : ¬Collinear ℝ {O, M, B} := by
+  have hli := linearIndependent_of_isTriangle hT
+  rw [collinear_iff_of_mem (p₀ := O) (by simp)]
+  rintro ⟨v, hv⟩
+  obtain ⟨r₁, e₁⟩ := hv M (by simp)
+  obtain ⟨r₂, e₂⟩ := hv B (by simp)
+  rw [vadd_eq_add] at e₁ e₂
+  have := LinearIndependent.pair_iff.1 hli (r₂ * (1 - s)) (r₂ * s - r₁)
+    (by linear_combination (norm := module) r₂ • e₁ - r₂ • hM - r₁ • e₂)
+  have hr₂ : r₂ = 0 := (mul_eq_zero.1 this.1).resolve_right (by linarith)
+  rw [hr₂, zero_smul, zero_add] at e₂
+  exact hli.ne_zero 1 (by simp [e₂])
+
+/-- 直角三角形 OMB，OMN（∠OMB = ∠OMN = 90°）で c = cos∠MOB，d = cos∠MON = cos∠NOB と
+おくと |OM| = c|OB| = d|ON|。これと OM→·OB→ = c|OM||OB| = 2k，ON→·OB→ = d|ON||OB| = 3k
+（k ≠ 0）から c = 2/3（|OB|²c = 3k，|OB|²c² = 2k）。 -/
+theorem cos_eq_two_thirds {m b n c d k : ℝ} (hk : k ≠ 0) (hm : c * b = m) (hn : d * n = m)
+    (h₂ : c * (m * b) = 2 * k) (h₃ : d * (n * b) = 3 * k) : c = 2 / 3 := by
+  have e₃ : b ^ 2 * c = 3 * k := by linear_combination h₃ - b * hn + b * hm
+  have : k * (3 * c - 2) = 0 := by linear_combination (-c) * e₃ + h₂ + c * b * hm
+  linarith [(mul_eq_zero.1 this).resolve_left hk]
+
+/-- 三角形 OMB で ON は ∠MOB の二等分線なので MN : NB = OM : OB = 2 : 3。
+MN = s|AB→|，NB = (1 - 2s)|AB→| から s = 2/7。 -/
+theorem eq_two_sevenths_of_dist {s l b m : ℝ} (hl : l ≠ 0) (hb : b ≠ 0) (hm : 2 / 3 * b = m)
+    (h : s * l * b = (1 - 2 * s) * l * m) : s = 2 / 7 := by
+  rw [← hm] at h
+  have : l * b * (7 * s - 2) = 0 := by linear_combination 3 * h
+  linarith [(mul_eq_zero.1 this).resolve_left (mul_ne_zero hl hb)]
+
+/-- (2) 別解（三角比）：ON→ = (3/7) OA→ + (4/7) OB→。 -/
+theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
+    N - O = (3 / 7 : ℝ) • (A - O) + (4 / 7 : ℝ) • (B - O) := by
+  obtain ⟨s, hM, hN, hs0, hs1⟩ := exists_param h
+  obtain ⟨hT, -, hNs, ⟨h₁, h₂, -⟩, k, hk, -, hm, hn⟩ := h
+  have hli := linearIndependent_of_isTriangle hT
+  have hB0 : B ≠ O := by simpa [sub_eq_zero] using hli.ne_zero 1
+  have hAB : B - A ≠ 0 := by
+    intro h0
+    obtain rfl := sub_eq_zero.1 h0
+    have := LinearIndependent.pair_iff.1 hli 1 (-1) (by module)
+    exact one_ne_zero this.1
+  -- ∠OMB = ∠OMN = 90°。
+  have hperp : inner ℝ (B - A) (M - O) = 0 := by
+    rw [real_inner_comm]
+    exact inner_eq_zero hT hM hN hs0.ne' h₁
+  have hBMO : ∠ B M O = Real.pi / 2 := by
+    rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
+      vsub_eq_sub, vsub_eq_sub, show B - M = (1 - s) • (B - A) by rw [hM]; module,
+      show O - M = -(M - O) by abel, inner_neg_right, inner_smul_left, hperp]
+    simp
+  have hNMO : ∠ N M O = Real.pi / 2 := by
+    rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
+      vsub_eq_sub, vsub_eq_sub, show N - M = s • (B - A) by rw [hM, hN]; module,
+      show O - M = -(M - O) by abel, inner_neg_right, inner_smul_left, hperp]
+    simp
+  -- |OM| = |OB| cos∠MOB = |ON| cos∠NOB。
+  have hc₁ := EuclideanGeometry.cos_angle_mul_dist_of_angle_eq_pi_div_two hBMO
+  have hc₂ := EuclideanGeometry.cos_angle_mul_dist_of_angle_eq_pi_div_two hNMO
+  rw [h₂] at hc₂
+  -- OM→·OB→ = |OM||OB| cos∠MOB，ON→·OB→ = |ON||OB| cos∠NOB。
+  have e₁ : Real.cos (∠ M O B) * (dist O M * dist B O) = inner ℝ (M - O) (B - O) := by
+    rw [dist_comm O M, dist_eq_norm, dist_eq_norm]
+    exact InnerProductGeometry.cos_angle_mul_norm_mul_norm _ _
+  have e₂ : Real.cos (∠ N O B) * (dist N O * dist B O) = inner ℝ (N - O) (B - O) := by
+    rw [dist_eq_norm, dist_eq_norm]
+    exact InnerProductGeometry.cos_angle_mul_norm_mul_norm _ _
+  have hc := cos_eq_two_thirds hk hc₁ hc₂ (e₁.trans hm) (e₂.trans hn)
+  rw [hc] at hc₁
+  -- 角の二等分線の定理：MN · OB = NB · OM。
+  have hsb : Sbtw ℝ M N B := by
+    refine ⟨(mem_segment_iff_wbtw.1 hNs).trans_left_right
+      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, by rw [AffineMap.lineMap_apply_module, hM, hN]; module⟩,
+      ?_, ?_⟩
+    · intro e
+      rw [hM, hN] at e
+      have : s • (B - A) = 0 := by linear_combination (norm := module) e
+      exact hAB ((smul_eq_zero.1 this).resolve_left hs0.ne')
+    · intro e
+      rw [hN] at e
+      have : (1 - 2 * s) • (B - A) = 0 := by linear_combination (norm := module) -e
+      exact hAB ((smul_eq_zero.1 this).resolve_left (by linarith))
+  have hbis := NyushiMath.dist_mul_dist_eq_of_angle_eq_angle
+    (not_collinear hT hM (by linarith)) hsb h₂
+  have hMN : dist M N = s * ‖B - A‖ := by
+    rw [dist_eq_norm, show M - N = (-s) • (B - A) by rw [hM, hN]; module, norm_smul,
+      Real.norm_eq_abs, abs_neg, abs_of_pos hs0]
+  have hNB : dist N B = (1 - 2 * s) * ‖B - A‖ := by
+    rw [dist_eq_norm, show N - B = (-(1 - 2 * s)) • (B - A) by rw [hN]; module, norm_smul,
+      Real.norm_eq_abs, abs_neg, abs_of_pos (by linarith)]
+  rw [hMN, hNB, dist_comm O B] at hbis
+  have hs := eq_two_sevenths_of_dist (norm_ne_zero_iff.2 hAB) (dist_ne_zero.2 hB0) hc₁ hbis
+  rw [hN, hs]
+  module
+
+end Alt.Trigonometry
 
 end NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem03

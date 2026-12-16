@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Circle
 
 /-!
 # 一橋大学 2025年度入試 文系 第2問
@@ -251,5 +252,58 @@ theorem part2 :
     · simp [h4t, t]
       field_simp
       ring
+
+namespace Alt.CenterDistance
+
+/-- P が直線 x = 2 上にあるとき，C₁ と C₂ が共有点を 2 つ持つことは，中心間の距離 OP が
+3 - 1 < OP < 3 + 1 を満たすことと同値（2 円の位置関係）。 -/
+theorem twoCommon_iff_dist {P : Plane} (hP : OnLine P) :
+    TwoCommon P ↔ 2 < dist (0 : Plane) P ∧ dist (0 : Plane) P < 4 := by
+  have h0P : (0 : Plane) ≠ P := by
+    intro h
+    unfold OnLine at hP
+    rw [← h] at hP
+    simp at hP
+  have hcard := NyushiMath.encard_sphere_inter_sphere h0P (r₁ := 3) (r₂ := 1)
+    (by norm_num) (by norm_num)
+  have h31 : |(3 : ℝ) - 1| = 2 := by norm_num [abs_of_pos]
+  rw [h31, show (3 : ℝ) + 1 = 4 by norm_num] at hcard
+  rw [TwoCommon, C₁, C₂, Set.ncard_eq_two, ← Set.encard_eq_two, hcard]
+  split_ifs with h₁ h₂
+  · simpa using h₁
+  · exact iff_of_false (by simp) h₁
+  · exact iff_of_false (by simp) h₁
+
+/-- P = (2, t) のとき OP² = 4 + t²。 -/
+theorem dist_sq {P : Plane} (hP : OnLine P) : dist (0 : Plane) P ^ 2 = 4 + P 1 ^ 2 := by
+  unfold OnLine at hP
+  rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two, Real.dist_eq,
+    Real.dist_eq, sq_abs, sq_abs, hP]
+  norm_num
+
+/-- OP ≥ 0，OP² = 4 + t² のとき，2 < OP < 4 は 0 < t² < 12 と同値。 -/
+theorem dist_bounds_iff {d t : ℝ} (hd : 0 ≤ d) (h : d ^ 2 = 4 + t ^ 2) :
+    2 < d ∧ d < 4 ↔ 0 < t ^ 2 ∧ t ^ 2 < 12 := by
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    constructor <;> nlinarith
+  · rintro ⟨h₁, h₂⟩
+    constructor <;> nlinarith
+
+/-- (1) 別解（中心間の距離）：C₁ と C₂ が共有点を 2 つ持つような P の y 座標の範囲は
+-2√3 < y < 0，0 < y < 2√3。 -/
+theorem part1 (s : ℝ) :
+    (∃ P, OnLine P ∧ TwoCommon P ∧ P 1 = s) ↔
+      s ∈ Set.Ioo (-2 * √3) 0 ∪ Set.Ioo 0 (2 * √3) := by
+  rw [mem_range_iff]
+  constructor
+  · rintro ⟨P, hP, h2, rfl⟩
+    exact (dist_bounds_iff dist_nonneg (dist_sq hP)).1 ((twoCommon_iff_dist hP).1 h2)
+  · intro h
+    have hP : OnLine !₂[2, s] := by simp [OnLine]
+    refine ⟨!₂[2, s], hP, (twoCommon_iff_dist hP).2 ?_, by simp⟩
+    exact (dist_bounds_iff dist_nonneg (dist_sq hP)).2 (by simpa using h)
+
+end Alt.CenterDistance
 
 end NyushiMath.Hitotsubashi.Y2025.Humanities.Problem02

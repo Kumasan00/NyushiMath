@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Sum
 
 /-!
 # 一橋大学 2026年度入試 後期 文系 第3問
@@ -140,6 +142,186 @@ theorem exists_of_cond {n : ℕ} {s : Fin n → Bool} {m : ℕ} (hm : 1 ≤ m) (
     · exact hA j h₁ h₂
     · exact hB j h₁ h₂
 
+/-- 条件を満たす m が存在する硬貨の出方は，1 ≤ m，a + m < b，b + m ≤ n を満たす (m, a, b) と
+1 対 1 に対応する（表が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目に出る）。 -/
+theorem ncard_eq (n : ℕ) :
+    {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m}.ncard =
+      #(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) := by
+  have hset : {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m} =
+      ↑((((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)).image
+        (fun t (j : Fin n) ↦ decide (t.2.1 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.1 + t.1 ∨
+          t.2.2 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.2 + t.1))) := by
+    ext s
+    simp only [Set.mem_ofPred_eq, coe_image, coe_filter, Set.mem_image]
+    constructor
+    · rintro ⟨m, hm, h⟩
+      obtain ⟨a, b, hab, hbn, hs⟩ := exists_of_cond hm h
+      refine ⟨(m, a, b), ?_, ?_⟩
+      · simp; omega
+      · funext j
+        rw [Bool.eq_iff_iff, decide_eq_true_iff, hs]
+    · rintro ⟨⟨m, a, b⟩, ht, rfl⟩
+      simp only [mem_product, mem_range] at ht
+      exact ⟨m, ht.2.1, cond_of ht.2.1 ht.2.2.1 ht.2.2.2 (fun j ↦ by simp)⟩
+  rw [hset, Set.ncard_coe_finset, card_image_of_injOn]
+  -- 単射性：同じ出方からは，m 回の表の連続の長さ m と開始位置 a, b が決まる
+  rintro ⟨m, a, b⟩ ht ⟨m', a', b'⟩ ht' heq
+  simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht ht'
+  set s := fun j : Fin n ↦ decide (a ≤ (j : ℕ) ∧ (j : ℕ) < a + m ∨ b ≤ (j : ℕ) ∧ (j : ℕ) < b + m)
+  have hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m :=
+    fun j ↦ by simp [s]
+  have hs' : ∀ j : Fin n, s j = true ↔ a' ≤ j ∧ (j : ℕ) < a' + m' ∨ b' ≤ j ∧ (j : ℕ) < b' + m' :=
+    fun j ↦ by rw [show s = _ from heq]; simp
+  obtain ⟨hA, hB⟩ := headsRun_of ht.2.1 ht.2.2.1 ht.2.2.2 hs
+  obtain ⟨hA', hB'⟩ := headsRun_of ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs'
+  have hmm : m = m' := by
+    rcases le_total m m' with h | h
+    · exact (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs h hA').2.symm
+    · exact (eq_of_headsRun ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs' h hA).2
+  subst hmm
+  have h₁ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hA').1
+  have h₂ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hB').1
+  simp only [Prod.mk.injEq, true_and]
+  omega
+
+/-- m を固定する（1 ≤ m，2m + 1 ≤ n）。表を H，裏を T とすると，条件を満たす出方は
+TᵃHᵐTᵇHᵐTᶜ（a, c ≥ 0，b ≥ 1，a + b + c = n - 2m）と一意に表せる。b' = b - 1 とおくと
+(a, b', c) は a + b' + c = n - 2m - 1 の 0 以上の整数解と 1 対 1 に対応するから，その個数は
+(n-2m+1)C2 である。ここで出方は，2 つの表の連が a + 1 回目と a + m + b + 1 回目から始まることを
+組 (m, a, a + m + b) で表している。 -/
+theorem card_fiber {n m : ℕ} (hm : 1 ≤ m) (h : 2 * m + 1 ≤ n) :
+    #{t ∈ ((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n) | t.1 = m} =
+      (n - 2 * m + 1).choose 2 := by
+  have hsol := NyushiMath.ncard_sum_eq 3 (n - 2 * m - 1)
+  rw [show n - 2 * m - 1 + 3 - 1 = n - 2 * m + 1 by omega,
+    Nat.choose_symm_of_eq_add (show n - 2 * m + 1 = (n - 2 * m - 1) + 2 by omega)] at hsol
+  rw [← hsol, ← Set.ncard_coe_finset]
+  apply Set.ncard_congr (fun t _ ↦ ![t.2.1, t.2.2 - t.2.1 - m - 1, n - t.2.2 - m])
+  · intro t ht
+    simp only [coe_filter, mem_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht
+    simp only [Set.mem_ofPred_eq, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    omega
+  · rintro ⟨m₁, a, b⟩ ⟨m₂, a', b'⟩ ht ht' heq
+    simp only [coe_filter, mem_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht ht'
+    have h₀ := congrFun heq 0
+    have h₁ := congrFun heq 1
+    simp at h₀ h₁
+    simp only [Prod.mk.injEq]
+    omega
+  · intro x hx
+    simp only [Set.mem_ofPred_eq, Fin.sum_univ_three] at hx
+    refine ⟨(m, x 0, x 0 + m + x 1 + 1), ?_, ?_⟩
+    · simp only [coe_filter, mem_filter, mem_product, mem_range, Set.mem_ofPred_eq, and_true]
+      omega
+    · funext i
+      fin_cases i <;> simp
+      all_goals omega
+
+/-- 条件を満たす出方の個数は，m ごとの個数 (n-2m+1)C2 を 1 ≤ m ≤ (n - 1)/2 の範囲で
+足したものである（2 つの表の連の間に裏が 1 回以上入るので 2m + 1 ≤ n）。 -/
+theorem card_triples_eq_sum (n : ℕ) :
+    #(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
+      (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) =
+      ∑ m ∈ (range (n + 1)).filter (fun m ↦ 1 ≤ m ∧ 2 * m + 1 ≤ n), (n - 2 * m + 1).choose 2 := by
+  rw [card_eq_sum_card_fiberwise (f := Prod.fst)
+    (t := (range (n + 1)).filter (fun m ↦ 1 ≤ m ∧ 2 * m + 1 ≤ n))]
+  · refine sum_congr rfl fun m hm ↦ ?_
+    simp only [mem_filter, mem_range] at hm
+    exact card_fiber hm.2.1 hm.2.2
+  · intro t ht
+    simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
+    omega
+
+/-- n = 2r のとき，j = r - m とおくと Σ_{m=1}^{r-1} (2r-2m+1)C2 = Σ_{j=1}^{r-1} (2j+1)C2
+= Σ_{j=1}^{r-1} (2j² + j) = r(r - 1)(4r + 1)/6。 -/
+theorem sum_even (r : ℕ) :
+    ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℝ) = r * (r - 1) * (4 * r + 1) / 6 := by
+  -- j = r - m とおく
+  have hj : ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℝ) =
+      ∑ j ∈ Ico 1 r, (((2 * j + 1).choose 2 : ℕ) : ℝ) := by
+    apply sum_nbij' (fun m ↦ r - m) (fun j ↦ r - j)
+    · intro m hm; simp at hm ⊢; omega
+    · intro j hj; simp at hj ⊢; omega
+    · intro m hm; simp at hm; omega
+    · intro j hj; simp at hj; omega
+    · intro m hm
+      simp only [mem_Ico] at hm
+      congr 3
+      omega
+  rw [hj]
+  rcases r with _ | r
+  · simp
+  rw [Finset.Ico_add_one_right_eq_Icc]
+  -- (2j+1)C2 = 2j² + j
+  have hc : ∀ j : ℕ, (((2 * j + 1).choose 2 : ℕ) : ℝ) = 2 * (j : ℝ) ^ 2 + j := fun j ↦ by
+    rw [Nat.cast_choose_two]; push_cast; ring
+  simp only [hc, sum_add_distrib, ← mul_sum, NyushiMath.sum_Icc_sq, NyushiMath.sum_Icc_id]
+  push_cast
+  ring
+
+/-- n = 2r + 1 のとき，j = r - m + 1 とおくと Σ_{m=1}^{r} (2r-2m+2)C2 = Σ_{j=1}^{r} (2j)C2
+= Σ_{j=1}^{r} (2j² - j) = r(r + 1)(4r - 1)/6。 -/
+theorem sum_odd (r : ℕ) :
+    ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℝ) =
+      r * (r + 1) * (4 * r - 1) / 6 := by
+  -- j = r - m + 1 とおく
+  have hj : ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℝ) =
+      ∑ j ∈ Icc 1 r, (((2 * j).choose 2 : ℕ) : ℝ) := by
+    apply sum_nbij' (fun m ↦ r + 1 - m) (fun j ↦ r + 1 - j)
+    · intro m hm; simp at hm ⊢; omega
+    · intro j hj; simp at hj ⊢; omega
+    · intro m hm; simp at hm; omega
+    · intro j hj; simp at hj; omega
+    · intro m hm
+      simp only [mem_Icc] at hm
+      congr 3
+      omega
+  rw [hj]
+  -- (2j)C2 = 2j² - j
+  have hc : ∀ j : ℕ, (((2 * j).choose 2 : ℕ) : ℝ) = 2 * (j : ℝ) ^ 2 - j := fun j ↦ by
+    rw [Nat.cast_choose_two]; push_cast; ring
+  simp only [hc, sum_sub_distrib, ← mul_sum, NyushiMath.sum_Icc_sq, NyushiMath.sum_Icc_id]
+  ring
+
+/-- 求める確率は，n が偶数なら n(n - 2)(2n + 1)/(3·2^(n+3))，
+奇数なら (n - 1)(n + 1)(2n - 3)/(3·2^(n+3)) である。 -/
+theorem main (n : ℕ) :
+    (Even n → p n = n * (n - 2) * (2 * n + 1) / (3 * 2 ^ (n + 3))) ∧
+      (Odd n → p n = (n - 1) * (n + 1) * (2 * n - 3) / (3 * 2 ^ (n + 3))) := by
+  unfold p
+  rw [ncard_eq, card_triples_eq_sum]
+  refine ⟨fun ⟨r, hr⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ?_⟩
+  · -- n = 2r のとき，m の範囲は 1 ≤ m ≤ r - 1
+    subst hr
+    have hm : (range (r + r + 1)).filter (fun m ↦ 1 ≤ m ∧ 2 * m + 1 ≤ r + r) = Ico 1 r := by
+      ext m; simp; omega
+    have hs := sum_even r
+    rw [show 2 * r = r + r by ring] at hs
+    rw [hm]
+    apply Rat.cast_injective (α := ℝ)
+    push_cast
+    rw [hs]
+    field_simp
+    ring
+  · -- n = 2r + 1 のとき，m の範囲は 1 ≤ m ≤ r
+    subst hr
+    have hm : (range (2 * r + 1 + 1)).filter (fun m ↦ 1 ≤ m ∧ 2 * m + 1 ≤ 2 * r + 1) =
+        Icc 1 r := by
+      ext m; simp; omega
+    rw [hm]
+    apply Rat.cast_injective (α := ℝ)
+    push_cast
+    rw [sum_odd r]
+    field_simp
+    ring
+
+namespace Alt.Recursion
+
 /-- a + 1 < b を満たす 0 ≤ a, b ≤ n + 1 の組 (a, b) の個数の 2 倍は n(n + 1)
 （個数は (n + 1)C2）。 -/
 theorem card_pairs (n : ℕ) :
@@ -222,51 +404,7 @@ theorem card_triples (n : ℕ) :
     · rw [ih.2 (by simpa [Nat.odd_add] using h)]
       push_cast; ring
 
-/-- 条件を満たす m が存在する硬貨の出方は，1 ≤ m，a + m < b，b + m ≤ n を満たす (m, a, b) と
-1 対 1 に対応する（表が a + 1 回目から a + m 回目と b + 1 回目から b + m 回目に出る）。 -/
-theorem ncard_eq (n : ℕ) :
-    {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m}.ncard =
-      #(((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
-        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)) := by
-  have hset : {s : Fin n → Bool | ∃ m, 1 ≤ m ∧ Cond s m} =
-      ↑((((range (n + 1)) ×ˢ (range (n + 1)) ×ˢ (range (n + 1))).filter
-        (fun t : ℕ × ℕ × ℕ ↦ 1 ≤ t.1 ∧ t.2.1 + t.1 < t.2.2 ∧ t.2.2 + t.1 ≤ n)).image
-        (fun t (j : Fin n) ↦ decide (t.2.1 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.1 + t.1 ∨
-          t.2.2 ≤ (j : ℕ) ∧ (j : ℕ) < t.2.2 + t.1))) := by
-    ext s
-    simp only [Set.mem_ofPred_eq, coe_image, coe_filter, Set.mem_image]
-    constructor
-    · rintro ⟨m, hm, h⟩
-      obtain ⟨a, b, hab, hbn, hs⟩ := exists_of_cond hm h
-      refine ⟨(m, a, b), ?_, ?_⟩
-      · simp; omega
-      · funext j
-        rw [Bool.eq_iff_iff, decide_eq_true_iff, hs]
-    · rintro ⟨⟨m, a, b⟩, ht, rfl⟩
-      simp only [mem_product, mem_range] at ht
-      exact ⟨m, ht.2.1, cond_of ht.2.1 ht.2.2.1 ht.2.2.2 (fun j ↦ by simp)⟩
-  rw [hset, Set.ncard_coe_finset, card_image_of_injOn]
-  -- 単射性：同じ出方からは，m 回の表の連続の長さ m と開始位置 a, b が決まる
-  rintro ⟨m, a, b⟩ ht ⟨m', a', b'⟩ ht' heq
-  simp only [coe_filter, mem_product, mem_range, Set.mem_ofPred_eq] at ht ht'
-  set s := fun j : Fin n ↦ decide (a ≤ (j : ℕ) ∧ (j : ℕ) < a + m ∨ b ≤ (j : ℕ) ∧ (j : ℕ) < b + m)
-  have hs : ∀ j : Fin n, s j = true ↔ a ≤ j ∧ (j : ℕ) < a + m ∨ b ≤ j ∧ (j : ℕ) < b + m :=
-    fun j ↦ by simp [s]
-  have hs' : ∀ j : Fin n, s j = true ↔ a' ≤ j ∧ (j : ℕ) < a' + m' ∨ b' ≤ j ∧ (j : ℕ) < b' + m' :=
-    fun j ↦ by rw [show s = _ from heq]; simp
-  obtain ⟨hA, hB⟩ := headsRun_of ht.2.1 ht.2.2.1 ht.2.2.2 hs
-  obtain ⟨hA', hB'⟩ := headsRun_of ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs'
-  have hmm : m = m' := by
-    rcases le_total m m' with h | h
-    · exact (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs h hA').2.symm
-    · exact (eq_of_headsRun ht'.2.1 ht'.2.2.1 ht'.2.2.2 hs' h hA).2
-  subst hmm
-  have h₁ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hA').1
-  have h₂ := (eq_of_headsRun ht.2.1 ht.2.2.1 ht.2.2.2 hs le_rfl hB').1
-  simp only [Prod.mk.injEq, true_and]
-  omega
-
-/-- 求める確率は，n が偶数なら n(n - 2)(2n + 1)/(3·2^(n+3))，
+/-- 別解（漸化式）：求める確率は，n が偶数なら n(n - 2)(2n + 1)/(3·2^(n+3))，
 奇数なら (n - 1)(n + 1)(2n - 3)/(3·2^(n+3)) である。 -/
 theorem main (n : ℕ) :
     (Even n → p n = n * (n - 2) * (2 * n + 1) / (3 * 2 ^ (n + 3))) ∧
@@ -277,5 +415,7 @@ theorem main (n : ℕ) :
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [h₁ h]; field_simp; ring
   · rw [h₂ h]; field_simp; ring
+
+end Alt.Recursion
 
 end NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem03

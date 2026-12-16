@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東京大学 2026年度入試 理科 第3問
@@ -318,21 +319,9 @@ theorem part2 :
 
 /-! ### 別解 -/
 
-namespace Alt
+namespace Alt.ExternalDivision
 
 open Real
-
-/-- 円 a² + b² = r²（r ≥ 0）上の点は (r cos θ, r sin θ) と表せる。 -/
-theorem exists_angle {a b r : ℝ} (hr : 0 ≤ r) (h : a ^ 2 + b ^ 2 = r ^ 2) :
-    ∃ θ : ℝ, a = r * cos θ ∧ b = r * sin θ := by
-  have hn : ‖(⟨a, b⟩ : ℂ)‖ = r := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) hr, Complex.sq_norm, Complex.normSq_mk, ← h]
-    ring
-  refine ⟨Complex.arg ⟨a, b⟩, ?_, ?_⟩
-  · rw [← hn, Complex.norm_mul_cos_arg]
-  · rw [← hn, Complex.norm_mul_sin_arg]
-
-namespace ExternalDivision
 
 /-- 重心 G(2, 0, 1)。 -/
 abbrev G : Space := !₂[2, 0, 1]
@@ -345,7 +334,7 @@ theorem exists_R {P Q R : Space} (h : Cond P Q R) :
   have hR' := eq_of_centroid hP2 hQ2 hG
   have h2 : R 2 = 3 := by rw [hR']; simp
   rw [norm_eq_five_iff, h2] at hR
-  obtain ⟨θ, h0, h1⟩ := exists_angle (a := R 0) (b := R 1) (r := 4) (by norm_num) (by linarith)
+  obtain ⟨θ, h0, h1⟩ := NyushiMath.exists_polar (x := R 0) (y := R 1) (t := 4) (by linarith)
   refine ⟨θ, ?_⟩
   ext i
   fin_cases i <;> simp [h0, h1, h2]
@@ -405,24 +394,21 @@ theorem part1 :
     obtain ⟨p, q, h, hm, -⟩ := exists_chord X hX hne
     exact ⟨_, _, _, cond_lineMap h hm, by rw [midpoint_onXY, hm]⟩
 
-end ExternalDivision
+end Alt.ExternalDivision
 
-namespace Composition
+namespace Alt.Composition
 
-/-- 三角関数の合成：A sin θ + B cos θ = √(A² + B²) sin(θ + α) となる α がある。 -/
-theorem composition (A B : ℝ) :
-    ∃ α : ℝ, ∀ θ, A * sin θ + B * cos θ = √(A ^ 2 + B ^ 2) * sin (θ + α) := by
-  obtain ⟨α, hA, hB⟩ := exists_angle (Real.sqrt_nonneg (A ^ 2 + B ^ 2))
-    (Real.sq_sqrt (by positivity : 0 ≤ A ^ 2 + B ^ 2)).symm
-  refine ⟨α, fun θ ↦ ?_⟩
-  rw [sin_add]
-  linear_combination sin θ * hA + cos θ * hB
+open Real
 
 /-- A² + B² > 0 のとき，A sin θ + B cos θ = D を満たす θ があるのは D² ≤ A² + B² のとき。
 合成して sin(θ + α) = D/√(A² + B²) とし，右辺の絶対値が 1 以下である条件を見る。 -/
 theorem exists_eq_iff {A B D : ℝ} (h : 0 < A ^ 2 + B ^ 2) :
     (∃ θ, A * sin θ + B * cos θ = D) ↔ D ^ 2 ≤ A ^ 2 + B ^ 2 := by
-  obtain ⟨α, hα⟩ := composition A B
+  have hAB : A ≠ 0 ∨ B ≠ 0 := by
+    by_contra! h0
+    obtain ⟨rfl, rfl⟩ := h0
+    norm_num at h
+  obtain ⟨α, -, -, -, -, hα⟩ := NyushiMath.exists_sin_add A B hAB
   set r := √(A ^ 2 + B ^ 2) with hr
   have hr0 : 0 < r := Real.sqrt_pos.2 h
   have hr2 : r ^ 2 = A ^ 2 + B ^ 2 := Real.sq_sqrt h.le
@@ -444,7 +430,7 @@ theorem exists_eq_iff {A B D : ℝ} (h : 0 < A ^ 2 + B ^ 2) :
 /-- 円 C 上の点は M = (3 + 2 cos θ, 2 sin θ) とおける。 -/
 theorem exists_angle_circle {M : ℝ × ℝ} (hM : (M.1 - 3) ^ 2 + M.2 ^ 2 = 4) :
     ∃ θ : ℝ, M = (3 + 2 * cos θ, 2 * sin θ) := by
-  obtain ⟨θ, h1, h2⟩ := exists_angle (a := M.1 - 3) (b := M.2) (r := 2) (by norm_num) (by linarith)
+  obtain ⟨θ, h1, h2⟩ := NyushiMath.exists_polar (x := M.1 - 3) (y := M.2) (t := 2) (by linarith)
   exact ⟨θ, Prod.ext (by simp; linarith) (by simpa using h2)⟩
 
 /-- M = (3 + 2 cos θ, 2 sin θ) のとき，直線 PQ：Y·M = |M|² の方程式は
@@ -508,9 +494,11 @@ theorem part2 :
     exact ⟨_, _, _, (cond_iff _ _ _).2 ⟨p, q, rfl, rfl, rfl, h⟩,
       (mem_segment_onXY X p q).2 (hseg X ((line_iff θ X).2 hθ) hd)⟩
 
-end Composition
+end Alt.Composition
 
-namespace TwoCircles
+namespace Alt.TwoCircles
+
+open Real
 
 /-- d² ≤ ρ²(a² + b²)，a² + b² > 0 なら u² + v² = ρ²，ua + vb = d を満たす (u, v) がある。
 N = a² + b²，e = √(ρ²N - d²) として u = (ad - be)/N，v = (bd + ae)/N。 -/
@@ -640,8 +628,6 @@ theorem part2 :
     exact ⟨_, _, _, (cond_iff _ _ _).2 ⟨p, q, rfl, rfl, rfl, h⟩,
       (mem_segment_onXY X p q).2 (hseg X hl hd)⟩
 
-end TwoCircles
-
-end Alt
+end Alt.TwoCircles
 
 end NyushiMath.Tokyo.Y2026.Science.Problem03

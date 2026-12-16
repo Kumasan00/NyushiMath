@@ -89,6 +89,11 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 同じファイルの主定理の後、問題の namespace の中に、手法名の namespace `Alt.{手法名}`（`Alt.Complex`、`Alt.Brute` など。UpperCamelCase の英語）で置く。
 - 定理名は主定理と同じ（`Alt.Complex.part2`）にし、docstring は `(2) 別解（複素数平面）：…` と手法を括弧で書く。
 - 別解だけで使う補題も同じ namespace に置き、補題の切り方は主証明と同じ（その解法の1ステップ）。
+- 主証明では使わず、2つ以上の別解で使う補題は、問題の namespace の直下に置かず、次のように置く。
+  - ある解法の1ステップなら、その別解の namespace に置き、ほかの別解からは完全修飾名で呼ぶ（例：`NyushiMath/Tokyo/Y2025/Science/Problem04` の `Alt.Factorization.isSquare_f_iff`）。
+  - どの解法にも属さず、Lib に置く条件（「Lib」節）を満たすなら Lib に置く。すでに Lib にあれば Lib の定理を使う。
+  - どの解法にも属さず、その問題に固有なら `Alt` の直下に置く（例：`NyushiMath/Tokyo/Y2025/Science/Problem06` の `Alt.mem_region_iff`）。
+- 上の2つの例外：別解だけで使う補題でも、主証明で使う補題と組になっているもの（場合ごとに並べた補題など）は、組を分けずに問題の namespace の直下に置いてよい（例：`NyushiMath/Tokyo/Y2025/Humanities/Problem03` の `count_tf`・`stateProb_succ_tf`。組のほかの `_tt`・`_ft`・`_ff` は主証明で使う）。
 - 主証明がまだ `sorry` でも、別解を先に置いてよい。
 - 別解にも主証明と同じく `sorry` を残してよい（証明が終わっていないもの、受験で証明なしに使う事実）。ただし「`sorry` の回避」の別解は `sorry` に依存しない。
 

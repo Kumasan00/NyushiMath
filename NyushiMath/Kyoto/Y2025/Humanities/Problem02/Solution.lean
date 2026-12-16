@@ -115,4 +115,81 @@ theorem main :
   · exact cond_of_a_eq_zero b
   · exact cond_of_b_eq a
 
+namespace Alt.Symmetry
+
+/-- 恒等式 x⁴/8 + ax³ + bx² = f(f(x)) + c の x⁴，x³ の係数比較から，p = 1/2，q = 2a。 -/
+theorem coeffs_of_identity {a b p q r c : ℝ}
+    (h : ∀ x : ℝ, 1 / 8 * x ^ 4 + a * x ^ 3 + b * x ^ 2 =
+      p ^ 3 * x ^ 4 + 2 * p ^ 2 * q * x ^ 3 + (p * q ^ 2 + 2 * p ^ 2 * r + p * q) * x ^ 2 +
+        (2 * p * q * r + q ^ 2) * x + (p * r ^ 2 + q * r + r) + c) :
+    p = 1 / 2 ∧ q = 2 * a := by
+  obtain ⟨h₄, h₃, -, -, -⟩ := coeffs_eq_zero_of_forall
+    (A₄ := p ^ 3 - 1 / 8) (A₃ := 2 * p ^ 2 * q - a)
+    (A₂ := p * q ^ 2 + 2 * p ^ 2 * r + p * q - b) (A₁ := 2 * p * q * r + q ^ 2)
+    (A₀ := p * r ^ 2 + q * r + r + c) (fun x ↦ by linear_combination -(h x))
+  have hp := eq_half_of_pow_three_eq (p := p) (by linarith)
+  subst hp
+  exact ⟨rfl, by linarith⟩
+
+/-- f(x) = x²/2 + 2ax + r は f(x) = (1/2)(x + 2a)² + s（s = r - 2a²）と平方完成できる。 -/
+theorem eval_eq_sq_add {f : ℝ[X]} {a r : ℝ}
+    (hf : ∀ x, f.eval x = 1 / 2 * x ^ 2 + 2 * a * x + r) (x : ℝ) :
+    f.eval x = 1 / 2 * (x + 2 * a) ^ 2 + (r - 2 * a ^ 2) := by
+  rw [hf]
+  ring
+
+/-- f(x) = (1/2)(x + 2a)² + s のとき，f(f(x)) + c は u = x + 2a の偶関数：
+x = -u - 2a と x = u - 2a での値が等しい。 -/
+theorem eval_eval_neg {f : ℝ[X]} {a s : ℝ}
+    (hf : ∀ x, f.eval x = 1 / 2 * (x + 2 * a) ^ 2 + s) (c u : ℝ) :
+    f.eval (f.eval (-u - 2 * a)) + c = f.eval (f.eval (u - 2 * a)) + c := by
+  have : f.eval (-u - 2 * a) = f.eval (u - 2 * a) := by
+    rw [hf, hf]
+    ring
+  rw [this]
+
+/-- 左辺 x⁴/8 + ax³ + bx² に x = u - 2a を代入すると，
+u⁴/8 + (b - 3a²)u² + 4a(2a² - b)u + (4a²b - 6a⁴) となり，u の係数は 4a(2a² - b)。 -/
+theorem lhs_eq (a b u : ℝ) :
+    1 / 8 * (u - 2 * a) ^ 4 + a * (u - 2 * a) ^ 3 + b * (u - 2 * a) ^ 2 =
+      1 / 8 * u ^ 4 + (b - 3 * a ^ 2) * u ^ 2 + 4 * a * (2 * a ^ 2 - b) * u +
+        (4 * a ^ 2 * b - 6 * a ^ 4) := by
+  ring
+
+/-- 左辺も u = x + 2a の偶関数でなければならないので，u の係数 4a(2a² - b) は 0。 -/
+theorem linear_coeff_eq_zero {a b : ℝ}
+    (h : ∀ u : ℝ, 1 / 8 * (-u - 2 * a) ^ 4 + a * (-u - 2 * a) ^ 3 + b * (-u - 2 * a) ^ 2 =
+      1 / 8 * (u - 2 * a) ^ 4 + a * (u - 2 * a) ^ 3 + b * (u - 2 * a) ^ 2) :
+    4 * a * (2 * a ^ 2 - b) = 0 := by
+  have h₁ := h 1
+  rw [lhs_eq a b (-1), lhs_eq a b 1] at h₁
+  linear_combination (-1 / 2) * h₁
+
+/-- 条件 (∗) を満たせば a = 0 または b = 2a²。 -/
+theorem eq_zero_or_eq_of_cond {a b : ℝ} (h : Cond a b) : a = 0 ∨ b = 2 * a ^ 2 := by
+  obtain ⟨f, hf, c, hc⟩ := h
+  have hf₂ := eval_eq_of_natDegree_eq_two hf
+  obtain ⟨hp, hq⟩ := coeffs_of_identity (fun x ↦ by rw [hc x, eval_eval_eq hf₂ x])
+  have hf' := eval_eq_sq_add (f := f) (a := a) (r := f.coeff 0) (fun x ↦ by
+    rw [hf₂, hp, hq])
+  have h₀ := linear_coeff_eq_zero (a := a) (b := b) (fun u ↦ by
+    rw [hc, hc]
+    exact eval_eval_neg hf' c u)
+  rcases mul_eq_zero.1 h₀ with h₀ | h₀
+  · left; linarith
+  · right; linarith
+
+/-- 別解（軸に関する対称性）：条件 (∗) を満たす点 (a, b) 全体は，
+直線 a = 0 と放物線 b = 2a² の和集合である。 -/
+theorem main :
+    {p : ℝ × ℝ | Cond p.1 p.2} = {p | p.1 = 0 ∨ p.2 = 2 * p.1 ^ 2} := by
+  ext ⟨a, b⟩
+  simp only [Set.mem_ofPred_eq]
+  refine ⟨eq_zero_or_eq_of_cond, ?_⟩
+  rintro (rfl | rfl)
+  · exact cond_of_a_eq_zero b
+  · exact cond_of_b_eq a
+
+end Alt.Symmetry
+
 end NyushiMath.Kyoto.Y2025.Humanities.Problem02

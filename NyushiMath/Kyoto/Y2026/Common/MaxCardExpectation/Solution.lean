@@ -297,4 +297,105 @@ theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 
 
 end Alt.GapSymmetry
 
+namespace Alt.TailSum
+
+/-! X は 1 ≤ k ≤ X を満たす k の個数なので，X の総和は X ≥ k となる取り出し方の数の
+k = 1, …, n にわたる和である。X ≥ k の余事象は3枚とも k - 1 以下となることである。 -/
+
+/-- 取り出し方 s の X は，1 ≤ k ≤ n のうち k ≤ X を満たす k の個数である。 -/
+theorem X_eq_card {n : ℕ} {s : Finset ℕ} (hs : s ∈ draws n) :
+    X s = ((Finset.Icc 1 n).filter (· ≤ X s)).card := by
+  have h := Finset.mem_Icc.1 (X_mem_Icc hs)
+  have e : (Finset.Icc 1 n).filter (· ≤ X s) = Finset.Icc 1 (X s) := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    omega
+  rw [e, Nat.card_Icc, Nat.add_sub_cancel]
+
+/-- 和の順序を入れ替えて，X の総和は X ≥ k となる取り出し方の数の k = 1, …, n にわたる和。 -/
+theorem sum_X_eq_sum_card (n : ℕ) :
+    ∑ s ∈ draws n, X s = ∑ k ∈ Finset.Icc 1 n, ((draws n).filter (k ≤ X ·)).card := by
+  rw [Finset.sum_congr rfl fun s hs ↦ X_eq_card hs]
+  simp only [Finset.card_filter]
+  exact Finset.sum_comm
+
+/-- 取り出し方の総数は ₙC₃ 通り。 -/
+theorem card_draws_eq_choose (n : ℕ) : (draws n).card = n.choose 3 := by
+  rw [draws, Finset.card_powersetCard, cards, Nat.card_Icc, Nat.add_sub_cancel]
+
+/-- X < k (1 ≤ k ≤ n) となる取り出し方は，3枚とも k - 1 以下の札を取り出すときなので，
+ₖ₋₁C₃ 通り。 -/
+theorem card_X_lt {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    ((draws n).filter (X · < k)).card = (k - 1).choose 3 := by
+  have e : (draws n).filter (X · < k) = (Finset.Icc 1 (k - 1)).powersetCard 3 := by
+    ext s
+    simp only [Finset.mem_filter, draws, cards, Finset.mem_powersetCard]
+    constructor
+    · rintro ⟨⟨hsub, hcard⟩, hX⟩
+      refine ⟨fun a ha ↦ ?_, hcard⟩
+      have h₁ := le_X ha
+      have h₂ := Finset.mem_Icc.1 (hsub ha)
+      rw [Finset.mem_Icc]
+      omega
+    · rintro ⟨hsub, hcard⟩
+      refine ⟨⟨fun a ha ↦ ?_, hcard⟩, ?_⟩
+      · have := Finset.mem_Icc.1 (hsub ha)
+        rw [Finset.mem_Icc]
+        omega
+      · have := Finset.mem_Icc.1 (hsub (X_mem (Finset.card_pos.1 (by omega))))
+        omega
+  rw [e, Finset.card_powersetCard, Nat.card_Icc, Nat.add_sub_cancel]
+
+/-- X ≥ k (1 ≤ k ≤ n) となる取り出し方は，余事象を除いて ₙC₃ - ₖ₋₁C₃ 通り。 -/
+theorem card_X_ge {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    (((draws n).filter (k ≤ X ·)).card : ℚ) = n.choose 3 - (k - 1).choose 3 := by
+  have h := Finset.card_filter_add_card_filter_not (s := draws n) (fun s ↦ k ≤ X s)
+  simp only [not_le] at h
+  rw [card_X_lt hk hkn, card_draws_eq_choose] at h
+  rw [← h]
+  push_cast
+  ring
+
+/-- ∑_{k=1}^{n} ₖ₋₁C₃ = ₙC₄（ホッケースティック恒等式）。 -/
+theorem sum_choose_sub_one {n : ℕ} (hn : 1 ≤ n) :
+    ∑ k ∈ Finset.Icc 1 n, (k - 1).choose 3 = n.choose 4 := by
+  have h₁ : ∑ k ∈ Finset.Icc 4 n, (k - 1).choose 3 = ∑ k ∈ Finset.Icc 1 n, (k - 1).choose 3 := by
+    refine Finset.sum_subset (Finset.Icc_subset_Icc (by norm_num) le_rfl) fun k hk hk' ↦ ?_
+    rw [Finset.mem_Icc] at hk
+    rw [Finset.mem_Icc, not_and_or] at hk'
+    exact Nat.choose_eq_zero_of_lt (by omega)
+  have h₂ : Finset.Icc 4 n = (Finset.Icc 3 (n - 1)).map (addRightEmbedding 1) := by
+    rw [Finset.map_add_right_Icc, Nat.sub_add_cancel hn]
+  rw [← h₁, h₂, Finset.sum_map]
+  simp only [addRightEmbedding_apply, Nat.add_sub_cancel]
+  rw [Nat.sum_Icc_choose, Nat.sub_add_cancel hn]
+
+/-- X ≥ k となる取り出し方の数の和は ∑_{k=1}^{n} (ₙC₃ - ₖ₋₁C₃) = n · ₙC₃ - ₙC₄。 -/
+theorem sum_card_X_ge {n : ℕ} (hn : 3 ≤ n) :
+    ∑ k ∈ Finset.Icc 1 n, (((draws n).filter (k ≤ X ·)).card : ℚ) =
+      n * n.choose 3 - n.choose 4 := by
+  rw [Finset.sum_congr rfl fun k hk ↦ card_X_ge (Finset.mem_Icc.1 hk).1 (Finset.mem_Icc.1 hk).2,
+    Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul,
+    ← Nat.cast_sum, sum_choose_sub_one (by omega)]
+
+/-- ₙC₄ = ₙC₃ · (n - 3)/4。 -/
+theorem choose_four {n : ℕ} (hn : 3 ≤ n) :
+    (n.choose 4 : ℚ) = n.choose 3 * ((n : ℚ) - 3) / 4 := by
+  have h : ((n.choose 4 * 4 : ℕ) : ℚ) = ((n.choose 3 * (n - 3) : ℕ) : ℚ) := by
+    rw [Nat.choose_succ_right_eq n 3]
+  push_cast [Nat.cast_sub hn] at h
+  linarith
+
+/-- 別解（E[X] = Σ P(X ≥ k)）：X の期待値は 3(n + 1)/4 である。 -/
+theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 := by
+  have hsum : ∑ s ∈ draws n, (X s : ℚ) = n * n.choose 3 - n.choose 4 := by
+    rw [← sum_card_X_ge hn]
+    exact_mod_cast sum_X_eq_sum_card n
+  have hc : (n.choose 3 : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hn).ne'
+  rw [expectation, hsum, card_draws_eq_choose, choose_four hn]
+  field_simp
+  ring
+
+end Alt.TailSum
+
 end NyushiMath.Kyoto.Y2026.Common.MaxCardExpectation

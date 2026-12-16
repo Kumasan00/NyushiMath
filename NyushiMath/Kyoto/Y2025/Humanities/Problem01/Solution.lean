@@ -69,4 +69,66 @@ theorem part2 (n : ℕ) :
     rcases eq_of_dvd (by exact_mod_cast hn) h with h | h | h <;> simp <;> omega
   · rintro (rfl | rfl | rfl) <;> norm_num
 
+namespace Alt.Divisor
+
+/-- (11 - n)(n + 12) = 135 - (n² + n + 3)。 -/
+theorem factor_eq (n : ℤ) : (11 - n) * (n + 12) = 135 - (n ^ 2 + n + 3) := by
+  ring
+
+/-- 11 - n が n² + n + 3 で割り切れるならば，135 = (11 - n)(n + 12) + (n² + n + 3) より
+n² + n + 3 は 135 の約数。 -/
+theorem dvd_135 {n : ℤ} (h : n ^ 2 + n + 3 ∣ 11 - n) : n ^ 2 + n + 3 ∣ 135 := by
+  have e : (135 : ℤ) = (11 - n) * (n + 12) + (n ^ 2 + n + 3) := by rw [factor_eq]; ring
+  rw [e]
+  exact dvd_add (dvd_mul_of_dvd_left h _) dvd_rfl
+
+/-- 135 = 3³·5 より，135 の正の約数は 3³ の約数 1, 3, 9, 27 と 5 の約数 1, 5 の積で，
+1, 3, 5, 9, 15, 27, 45, 135。 -/
+theorem divisors_135 : Nat.divisors 135 = {1, 3, 5, 9, 15, 27, 45, 135} := by
+  rw [show (135 : ℕ) = 3 ^ 3 * 5 by norm_num, Nat.divisors_mul,
+    Nat.divisors_prime_pow (by norm_num), Nat.Prime.divisors (by norm_num)]
+  -- {1, 3, 9, 27} と {1, 5} の積の 8 通りを計算する
+  decide
+
+/-- 正の整数 n について，n² + n + 3 が 135 の約数ならば，n² + n + 3 ≥ 5 から
+n² + n + 3 は 5, 9, 15, 27, 45, 135 のいずれかで，n = 1, 2, 3, 6, 11。 -/
+theorem eq_of_dvd_135 {n : ℕ} (hn : 0 < n) (h : n ^ 2 + n + 3 ∣ 135) :
+    n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 6 ∨ n = 11 := by
+  have hmem : n ^ 2 + n + 3 ∈ Nat.divisors 135 := Nat.mem_divisors.2 ⟨h, by norm_num⟩
+  rw [divisors_135] at hmem
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with h | h | h | h | h | h | h | h
+  -- n ≥ 1 より n² + n + 3 ≥ 5 なので，1，3 にはならない
+  · nlinarith
+  · nlinarith
+  -- n² + n + 3 = 5, 9, 15 のとき n = 1, 2, 3
+  · left; nlinarith
+  · right; left; nlinarith
+  · right; right; left; nlinarith
+  -- 4² + 4 + 3 = 23 < 27 < 33 = 5² + 5 + 3 なので，27 にはならない
+  · rcases le_or_gt n 4 with h' | h' <;> nlinarith
+  -- n² + n + 3 = 45, 135 のとき n = 6, 11
+  · right; right; right; left; nlinarith
+  · right; right; right; right; nlinarith
+
+/-- 問2 別解（約数）：n⁴ + 6n² + 23 が n² + n + 3 で割り切れる正の整数 n は 1, 2, 11 である。 -/
+theorem part2 (n : ℕ) :
+    (0 < n ∧ n ^ 2 + n + 3 ∣ n ^ 4 + 6 * n ^ 2 + 23) ↔ n ∈ ({1, 2, 11} : Set ℕ) := by
+  rw [← Int.natCast_dvd_natCast]
+  push_cast
+  rw [dvd_quartic_iff]
+  constructor
+  · rintro ⟨hn, h⟩
+    have h135 : n ^ 2 + n + 3 ∣ 135 := by exact_mod_cast dvd_135 h
+    rcases eq_of_dvd_135 hn h135 with rfl | rfl | rfl | rfl | rfl
+    · simp
+    · simp
+    -- n = 3 のとき 15 ∤ 8，n = 6 のとき 45 ∤ 5 で不適
+    · norm_num at h
+    · norm_num at h
+    · simp
+  · rintro (rfl | rfl | rfl) <;> norm_num
+
+end Alt.Divisor
+
 end NyushiMath.Kyoto.Y2025.Humanities.Problem01

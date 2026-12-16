@@ -132,6 +132,8 @@ theorem part3 :
     rw [le_div_iff₀ hpos]
     rcases le_total γ.re 0 with h | h <;> nlinarith [sq_nonneg γ.im, sq_nonneg (γ.re + 4)]
 
+namespace Alt
+
 /-- (2) の言い換え：w = x + yi が範囲に属することは，2 - (s² + t²) = x，2(s + t) = y を満たす
 相異なる実数 s, t が存在することと同値（1/α = 1 + si，1/β = 1 + ti とおく）。 -/
 theorem mem_region_iff (w : ℂ) :
@@ -160,6 +162,8 @@ theorem mem_region_iff (w : ℂ) :
       apply Complex.ext <;>
         simp only [add_re, add_im, ofReal_re, ofReal_im, mul_re, mul_im, I_re, I_im] <;>
         linarith
+
+end Alt
 
 namespace Alt.PolarForm
 

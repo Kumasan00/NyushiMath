@@ -53,7 +53,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 
    出力が `sorry` を含む行と、仮定名に `_` を前置しただけの行なら OK（別解は追加だけなので、ここには出ない）。`theorem … := by sorry` のように主張と `sorry` が同じ行にあると、このチェックは主張の書き換えを見逃す。その場合は `git diff <基準commit> -- <file>` で、該当する定理の主張を目で照合する。
 2. 残った `sorry`：`grep -n sorry <file>`。
-3. 別解があれば（`grep -n '^namespace Alt' <file>`）、`lake build <module>` してから（同時に走らせる `lake build` は自分の1つだけにする）、スクラッチパッドに次のファイルを書いて `lake env lean` で確かめる。別解ごとに2行足す。
+3. 別解があれば（`grep -n '^namespace Alt\.' <file>`）、`lake build <module>` してから（同時に走らせる `lake build` は自分の1つだけにする）、スクラッチパッドに次のファイルを書いて `lake env lean` で確かめる。別解ごとに2行足す。
 
    ```lean
    import <module>

@@ -35,8 +35,8 @@ noncomputable def yAxis : AffineSubspace ℝ Plane := line[ℝ, !₂[0, 0], !₂
 
 /-- 円 C₁ の条件：直線 AB と x 軸および y 軸に接し，中心は直線 AB に関して点 O と反対側にある。 -/
 def IsC₁ (C₁ : Sphere Plane) : Prop :=
-  C₁.IsTangent line[ℝ, A, B] ∧ C₁.IsTangent xAxis ∧ C₁.IsTangent yAxis ∧
-    line[ℝ, A, B].SOppSide O C₁.center
+  ((line[ℝ, A, B] : Set Plane) ∩ C₁).encard = 1 ∧ ((xAxis : Set Plane) ∩ C₁).encard = 1 ∧
+    ((yAxis : Set Plane) ∩ C₁).encard = 1 ∧ line[ℝ, A, B].SOppSide O C₁.center
 
 /-- 座標平面の2点の距離の2乗は，座標の差の2乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
@@ -57,8 +57,8 @@ theorem mem_lineAB_iff {X : Plane} : X ∈ line[ℝ, A, B] ↔ 3 * X 0 + 4 * X 1
 
 /-- 円が直線 AB，x 軸，y 軸に接するので，中心 (p, q) とこれらの直線の距離が半径 r に等しい：
 |3p + 4q - 12|/5 = r，|q| = r，|p| = r。 -/
-theorem abs_eq_radius {C₁ : Sphere Plane} (hAB : C₁.IsTangent line[ℝ, A, B])
-    (hx : C₁.IsTangent xAxis) (hy : C₁.IsTangent yAxis) :
+theorem abs_eq_radius {C₁ : Sphere Plane} (hAB : ((line[ℝ, A, B] : Set Plane) ∩ C₁).encard = 1)
+    (hx : ((xAxis : Set Plane) ∩ C₁).encard = 1) (hy : ((yAxis : Set Plane) ∩ C₁).encard = 1) :
     |3 * C₁.center 0 + 4 * C₁.center 1 - 12| = 5 * C₁.radius ∧ |C₁.center 1| = C₁.radius ∧
       |C₁.center 0| = C₁.radius := by
   have h₀₁ : (!₂[0, 0] : Plane) ≠ !₂[1, 0] := by
@@ -69,9 +69,9 @@ theorem abs_eq_radius {C₁ : Sphere Plane} (hAB : C₁.IsTangent line[ℝ, A, B
     intro h
     have := congrArg (· 1) h
     simp at this
-  rw [NyushiMath.isTangent_affineSpan_pair_iff C₁ A_ne_B] at hAB
-  rw [xAxis, NyushiMath.isTangent_affineSpan_pair_iff C₁ h₀₁] at hx
-  rw [yAxis, NyushiMath.isTangent_affineSpan_pair_iff C₁ h₀₂] at hy
+  rw [NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ A_ne_B] at hAB
+  rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ h₀₁] at hx
+  rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ h₀₂] at hy
   simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one] at hAB hx hy
   norm_num at hAB hx hy
@@ -140,13 +140,13 @@ theorem exists_isC₁ : ∃ C₁ : Sphere Plane, IsC₁ C₁ := by
     have := congrArg (· 1) h
     simp at this
   refine ⟨⟨!₂[6, 6], 6⟩, ?_, ?_, ?_, ?_⟩
-  · rw [NyushiMath.isTangent_affineSpan_pair_iff _ A_ne_B]
+  · rw [NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ A_ne_B]
     simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]
     norm_num
-  · rw [xAxis, NyushiMath.isTangent_affineSpan_pair_iff _ h₀₁]
+  · rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ h₀₁]
     norm_num
-  · rw [yAxis, NyushiMath.isTangent_affineSpan_pair_iff _ h₀₂]
+  · rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ h₀₂]
     norm_num
   · -- O と (6, 6) を結ぶ線分上の点 (12/7, 12/7) が直線 AB 上にある
     refine Sbtw.sOppSide_of_notMem_of_mem (y := AffineMap.lineMap O !₂[6, 6] (2 / 7 : ℝ))
@@ -165,15 +165,16 @@ theorem exists_isC₁ : ∃ C₁ : Sphere Plane, IsC₁ C₁ := by
       norm_num
 
 /-- 円 C₁ と直線 AB との接点 P が存在する。 -/
-theorem exists_P {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) : ∃ P, C₁.IsTangentAt P line[ℝ, A, B] :=
-  hC₁.1
+theorem exists_P {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
+    ∃ P, (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P} :=
+  Set.encard_eq_one.mp hC₁.1
 
 /-- 円 C₁ 上に PQ = 12 となる点 Q が存在する（PQ は直径）。 -/
 theorem exists_Q {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) : ∃ Q ∈ C₁, dist P Q = 12 := by
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) : ∃ Q ∈ C₁, dist P Q = 12 := by
   -- P と中心 (6, 6) に関して対称な点 (12 - x, 12 - y) をとる
   have hc := coe_eq hC₁
-  have hPc : P ∈ (C₁ : Set Plane) := Sphere.mem_coe.2 hP.mem_sphere
+  have hPc : P ∈ (C₁ : Set Plane) := (Set.singleton_subset_iff.mp hP.ge).2
   rw [hc, Set.mem_ofPred_eq] at hPc
   refine ⟨!₂[12 - P 0, 12 - P 1], ?_, ?_⟩
   · rw [← Sphere.mem_coe, hc, Set.mem_ofPred_eq]
@@ -188,7 +189,9 @@ theorem exists_Q {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
 /-- (2) の解答：接点 P は中心 (6, 6) から直線 AB に下ろした垂線の足なので，ベクトル (P - 中心) は
 直線 AB の方向 (-4, 3) に垂直：-4(x - 6) + 3(y - 6) = 0。 -/
 theorem perp_AB {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) : -4 * (P 0 - 6) + 3 * (P 1 - 6) = 0 := by
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) : -4 * (P 0 - 6) + 3 * (P 1 - 6) = 0 := by
+  -- 接線は接点を通る半径に垂直
+  replace hP := (NyushiMath.inter_sphere_eq_singleton_iff _ _ _).mp hP
   have hA := hP.inner_left_eq_zero_of_mem (left_mem_affineSpan_pair ℝ A B)
   have hB := hP.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ A B)
   rw [(center_radius hC₁).1] at hA hB
@@ -198,9 +201,9 @@ theorem perp_AB {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
 /-- (2) の解答：垂線 -4(x - 6) + 3(y - 6) = 0 と直線 AB: 3x + 4y - 12 = 0 の交点として
 P(12/5, 6/5)。 -/
 theorem eq_P {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) : P = !₂[12 / 5, 6 / 5] := by
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) : P = !₂[12 / 5, 6 / 5] := by
   have h₁ := perp_AB hC₁ hP
-  have h₂ := mem_lineAB_iff.1 hP.mem_space
+  have h₂ := mem_lineAB_iff.1 (Set.singleton_subset_iff.mp hP.ge).1
   ext i
   fin_cases i
   · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
@@ -228,9 +231,9 @@ theorem add_eq_twelve {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane} 
 
 /-- (3) の解答：Q は中心 (6, 6) に関して P(12/5, 6/5) と対称な点 (48/5, 54/5)。 -/
 theorem eq_Q {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
     Q = !₂[48 / 5, 54 / 5] := by
-  obtain ⟨h₀, h₁⟩ := add_eq_twelve hC₁ hP.mem_sphere hQ hPQ
+  obtain ⟨h₀, h₁⟩ := add_eq_twelve hC₁ (Set.singleton_subset_iff.mp hP.ge).2 hQ hPQ
   rw [eq_P hC₁ hP] at h₀ h₁
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one] at h₀ h₁
@@ -253,7 +256,7 @@ def parts (C₁ : Sphere Plane) (a s t : ℝ) : Set (Set Plane) :=
 
 /-- 放物線 C₂（s，t は Q の x 座標，y 座標）が点 P を通るような定数 a が存在する。 -/
 theorem exists_a {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
     ∃ a, P ∈ C₂ a (Q 0) (Q 1) := by
   refine ⟨-5 / 27, ?_⟩
   rw [eq_P hC₁ hP, eq_Q hC₁ hP hQ hPQ]
@@ -268,12 +271,12 @@ theorem part1 (C₁ : Sphere Plane) (hC₁ : IsC₁ C₁) :
 
 /-- (2) 円 C₁ と直線 AB との接点は P(12/5, 6/5)。 -/
 theorem part2 (C₁ : Sphere Plane) (hC₁ : IsC₁ C₁) (P : Plane)
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) : P = !₂[12 / 5, 6 / 5] := by
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) : P = !₂[12 / 5, 6 / 5] := by
   exact eq_P hC₁ hP
 
 /-- (3) 円 C₁ 上の PQ = 12 となる点は Q(48/5, 54/5)。 -/
 theorem part3 (C₁ : Sphere Plane) (hC₁ : IsC₁ C₁) (P Q : Plane)
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) :
     Q = !₂[48 / 5, 54 / 5] := by
   exact eq_Q hC₁ hP hQ hPQ
 
@@ -284,7 +287,7 @@ a = -5/27 のとき放物線 C₂ は y = f(x)，f(x) = -(5/27)(x - 48/5)² + 54
 
 /-- (4) の解答：放物線 y = a(x - 48/5)² + 54/5 が P(12/5, 6/5) を通るので a = -5/27。 -/
 theorem eq_a {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane}
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) {a : ℝ}
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) {a : ℝ}
     (ha : P ∈ C₂ a (Q 0) (Q 1)) : a = -5 / 27 := by
   rw [eq_P hC₁ hP, eq_Q hC₁ hP hQ hPQ] at ha
   simp only [C₂, Set.mem_ofPred_eq, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -911,7 +914,7 @@ theorem volume_lower :
 /-- (4) a = -5/27 であり，円 C₁ と放物線 C₂ で囲まれた領域の面積は 18π - 288/25（小さい方）と
 18π + 288/25（大きい方）。 -/
 theorem part4 (C₁ : Sphere Plane) (hC₁ : IsC₁ C₁) (P Q : Plane)
-    (hP : C₁.IsTangentAt P line[ℝ, A, B]) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) (a : ℝ)
+    (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) (hQ : Q ∈ C₁) (hPQ : dist P Q = 12) (a : ℝ)
     (ha : P ∈ C₂ a (Q 0) (Q 1)) :
     a = -5 / 27 ∧
       (fun U ↦ (volume U).toReal) '' parts C₁ a (Q 0) (Q 1) =

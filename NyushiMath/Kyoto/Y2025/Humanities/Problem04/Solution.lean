@@ -365,4 +365,157 @@ theorem part2 (l₂ : Set (ℝ × ℝ)) (hl₂ : IsL₂ l₂) (P : ℝ × ℝ) (
   rw [area_eq_integral, integral_left, integral_right]
   norm_num
 
+namespace Alt.Discriminant
+
+/-- 曲線 y = f(x) の x = t における接線は，傾き f'(t)，切片 f(t) - f'(t)t の直線
+y = f'(t)x + (f(t) - f'(t)t)。 -/
+theorem tangent_eq_line (f : ℝ → ℝ) (t : ℝ) :
+    tangent f t = {X | X.2 = deriv f t * X.1 + (f t - deriv f t * t)} := by
+  ext X
+  simp only [tangent, Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linear_combination h
+
+/-- x = t の近くで f と g が一致するならば，y = f(x) と y = g(x) の x = t における接線は一致する。 -/
+theorem tangent_congr {f g : ℝ → ℝ} {t : ℝ} (h : f =ᶠ[nhds t] g) : tangent f t = tangent g t := by
+  simp only [tangent, h.deriv_eq, h.eq_of_nhds]
+
+/-- 放物線 y = x² + px + q の x = t における接線が直線 y = mx + k であることは，
+x² + px + q - (mx + k) = (x - t)² が恒等的に成り立つ（x = t を重解にもつ）ことと同値。 -/
+theorem line_eq_tangent_iff (p q m k t : ℝ) :
+    {X : ℝ × ℝ | X.2 = m * X.1 + k} = tangent (fun x ↦ x ^ 2 + p * x + q) t ↔
+      ∀ x, x ^ 2 + p * x + q - (m * x + k) = (x - t) ^ 2 := by
+  have hd : deriv (fun x ↦ x ^ 2 + p * x + q) t = 2 * t + p := by
+    have := ((hasDerivAt_pow 2 t).fun_add ((hasDerivAt_id' t).const_mul p)).add_const q
+    rw [this.deriv]
+    ring
+  rw [tangent_eq_line, hd]
+  constructor
+  · intro h
+    obtain ⟨hm, hk⟩ := line_eq h
+    intro x
+    rw [hm, hk]
+    ring
+  · intro h
+    have h₀ := h 0
+    have h₁ := h 1
+    have hm : m = 2 * t + p := by linarith
+    have hk : k = t ^ 2 + p * t + q - (2 * t + p) * t := by linarith
+    rw [hm, hk]
+
+/-- x² + px + q - (mx + k) = (x - t)² が恒等的に成り立つことは，係数を比べて，
+重解が t = (m - p)/2 で判別式 (p - m)² - 4(q - k) が 0 であることと同値。 -/
+theorem forall_sq_iff (p q m k t : ℝ) :
+    (∀ x, x ^ 2 + p * x + q - (m * x + k) = (x - t) ^ 2) ↔
+      t = (m - p) / 2 ∧ (p - m) ^ 2 = 4 * (q - k) := by
+  constructor
+  · intro h
+    have h₀ := h 0
+    have h₁ := h 1
+    have ht : t = (m - p) / 2 := by linarith
+    refine ⟨ht, ?_⟩
+    subst ht
+    linear_combination (-4 : ℝ) * h₀
+  · rintro ⟨rfl, h⟩ x
+    linear_combination (-1 / 4 : ℝ) * h
+
+/-- 直線 y = mx + k が C₂ と接する条件：x² - (5 + m)x + 7/4 - k = 0 が重解をもつ，
+すなわち (5 + m)² = 7 - 4k。 -/
+theorem exists_tangent_f₂_iff (m k : ℝ) :
+    (∃ t, {X : ℝ × ℝ | X.2 = m * X.1 + k} = tangent f₂ t) ↔ (5 + m) ^ 2 = 7 - 4 * k := by
+  have hf : f₂ = fun x ↦ x ^ 2 + -5 * x + 7 / 4 := by
+    funext x
+    simp only [f₂]
+    ring
+  simp only [hf, line_eq_tangent_iff, forall_sq_iff]
+  constructor
+  · rintro ⟨t, -, h⟩
+    linear_combination h
+  · intro h
+    exact ⟨_, rfl, by linear_combination h⟩
+
+/-- 直線 y = mx + k が C₁ の x < 0 の部分 y = x² + 2x と接する条件：x² + (2 - m)x - k = 0 が
+重解 x = (m - 2)/2 をもち，それが x < 0 を満たす，すなわち (2 - m)² = -4k かつ (m - 2)/2 < 0。 -/
+theorem exists_tangent_f₁_neg_iff (m k : ℝ) :
+    (∃ a < 0, {X : ℝ × ℝ | X.2 = m * X.1 + k} = tangent f₁ a) ↔
+      (2 - m) ^ 2 = -4 * k ∧ (m - 2) / 2 < 0 := by
+  have he {a : ℝ} (ha : a < 0) : tangent f₁ a = tangent (fun x ↦ x ^ 2 + 2 * x + 0) a :=
+    tangent_congr <| (gt_mem_nhds ha).mono fun x hx ↦ by simp [f₁, abs_of_neg hx]
+  constructor
+  · rintro ⟨a, ha, h⟩
+    rw [he ha, line_eq_tangent_iff, forall_sq_iff] at h
+    obtain ⟨rfl, h⟩ := h
+    exact ⟨by linear_combination h, ha⟩
+  · rintro ⟨h, ha⟩
+    refine ⟨_, ha, ?_⟩
+    rw [he ha, line_eq_tangent_iff, forall_sq_iff]
+    exact ⟨rfl, by linear_combination h⟩
+
+/-- 直線 y = mx + k が C₁ の x > 0 の部分 y = x² - 2x と接する条件：x² - (2 + m)x - k = 0 が
+重解 x = (m + 2)/2 をもち，それが x > 0 を満たす，すなわち (2 + m)² = -4k かつ (m + 2)/2 > 0。 -/
+theorem exists_tangent_f₁_pos_iff (m k : ℝ) :
+    (∃ b > 0, {X : ℝ × ℝ | X.2 = m * X.1 + k} = tangent f₁ b) ↔
+      (2 + m) ^ 2 = -4 * k ∧ 0 < (m + 2) / 2 := by
+  have he {b : ℝ} (hb : 0 < b) : tangent f₁ b = tangent (fun x ↦ x ^ 2 + -2 * x + 0) b :=
+    tangent_congr <| (lt_mem_nhds hb).mono fun x hx ↦ by simp [f₁, abs_of_pos hx]; ring
+  constructor
+  · rintro ⟨b, hb, h⟩
+    rw [he hb, line_eq_tangent_iff, forall_sq_iff] at h
+    obtain ⟨rfl, h⟩ := h
+    refine ⟨by linear_combination h, ?_⟩
+    linarith
+  · rintro ⟨h, hb⟩
+    refine ⟨(m - -2) / 2, by linarith, ?_⟩
+    rw [he (by linarith), line_eq_tangent_iff, forall_sq_iff]
+    exact ⟨rfl, by linear_combination h⟩
+
+/-- (5 + m)² = 7 - 4k，(2 - m)² = -4k ならば，2式の差から m = -1，k = -9/4。 -/
+theorem eq_of_neg {m k : ℝ} (h₂ : (5 + m) ^ 2 = 7 - 4 * k) (h₁ : (2 - m) ^ 2 = -4 * k) :
+    m = -1 ∧ k = -9 / 4 := by
+  have hm : m = -1 := by linear_combination (h₂ - h₁) / 14
+  subst hm
+  constructor
+  · rfl
+  · linear_combination h₁ / 4
+
+/-- (5 + m)² = 7 - 4k，(2 + m)² = -4k ならば，2式の差から m = -7/3。 -/
+theorem eq_of_pos {m k : ℝ} (h₂ : (5 + m) ^ 2 = 7 - 4 * k) (h₁ : (2 + m) ^ 2 = -4 * k) :
+    m = -7 / 3 := by
+  linear_combination (h₂ - h₁) / 6
+
+/-- 直線 l₂ の条件を満たすのは直線 y = -x - 9/4 だけである。 -/
+theorem isL₂_iff (l : Set (ℝ × ℝ)) : IsL₂ l ↔ l = {X | X.2 = -X.1 - 9 / 4} := by
+  have hl : {X : ℝ × ℝ | X.2 = -X.1 - 9 / 4} = {X | X.2 = -1 * X.1 + -9 / 4} := by
+    ext X
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linear_combination h
+  constructor
+  · rintro ⟨⟨a, ha0, rfl⟩, ht⟩
+    have ha : a ≠ 0 := by
+      rintro rfl
+      exact ha0 (by simp [f₁])
+    rw [tangent_eq_line] at ht ⊢
+    set m := deriv f₁ a
+    set k := f₁ a - m * a
+    have hC₂ := (exists_tangent_f₂_iff m k).1 (ht.imp fun _ h ↦ h)
+    rcases ha.lt_or_gt with ha | ha
+    · obtain ⟨h₁, -⟩ := (exists_tangent_f₁_neg_iff m k).1 ⟨a, ha, (tangent_eq_line f₁ a).symm⟩
+      obtain ⟨hm, hk⟩ := eq_of_neg hC₂ h₁
+      rw [hl, hm, hk]
+    · obtain ⟨h₁, h₀⟩ := (exists_tangent_f₁_pos_iff m k).1 ⟨a, ha, (tangent_eq_line f₁ a).symm⟩
+      have hm := eq_of_pos hC₂ h₁
+      rw [hm] at h₀
+      norm_num at h₀
+  · rintro rfl
+    rw [hl]
+    obtain ⟨a, ha, h⟩ := (exists_tangent_f₁_neg_iff (-1) (-9 / 4)).2 ⟨by norm_num, by norm_num⟩
+    refine ⟨⟨a, fun h₀ ↦ ha.ne (congrArg Prod.fst h₀), h⟩, ?_⟩
+    exact (exists_tangent_f₂_iff (-1) (-9 / 4)).2 (by norm_num)
+
+/-- (1) 別解（判別式）：点 (0, 0) と異なる点で C₁ と接し，さらに C₂ とも接する直線 l₂ はただ一つ
+存在する。 -/
+theorem part1 : ∃! l : Set (ℝ × ℝ), IsL₂ l :=
+  ⟨_, (isL₂_iff _).2 rfl, fun l hl ↦ (isL₂_iff l).1 hl⟩
+
+end Alt.Discriminant
+
 end NyushiMath.Kyoto.Y2025.Humanities.Problem04

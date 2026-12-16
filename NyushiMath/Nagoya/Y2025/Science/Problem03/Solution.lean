@@ -197,19 +197,11 @@ theorem volume_preimage_rotate (a : ℝ) (s : Set (ℝ × ℝ)) :
   rw [← hfun, Measure.addHaar_preimage_linearMap _ (by rw [hdet]; norm_num), hdet]
   simp
 
-/-- 直線 y = 0 の面積は 0。 -/
-theorem volume_snd_eq_zero : volume {p : ℝ × ℝ | p.2 = 0} = 0 := by
-  have e : {p : ℝ × ℝ | p.2 = 0} = univ ×ˢ {0} := by
-    ext p
-    simp
-  rw [e, Measure.volume_eq_prod, Measure.prod_prod]
-  simp
-
 /-- 原点を通る直線 -x sin a + y cos a = 0 の面積は 0。 -/
 theorem volume_line_eq_zero (a : ℝ) :
     volume {p : ℝ × ℝ | -p.1 * sin a + p.2 * cos a = 0} = 0 := by
   have h := volume_preimage_rotate a {p : ℝ × ℝ | p.2 = 0}
-  rw [volume_snd_eq_zero] at h
+  rw [NyushiMath.volume_xAxis] at h
   exact h
 
 /-- C の面積は πr²（座標で表した C：(x - 1)² + y² ≤ r²）。 -/
@@ -236,7 +228,8 @@ theorem volume_C_lower_add_upper {r : ℝ} (hr : 0 ≤ r) :
       (measurableSet_le (by fun_prop) (by fun_prop))
   have hd : AEDisjoint volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0}
       {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} :=
-    measure_mono_null (fun p hp ↦ (le_antisymm hp.1.2 hp.2.2 : p.2 = 0)) volume_snd_eq_zero
+    measure_mono_null (fun p hp ↦ (le_antisymm hp.1.2 hp.2.2 : p.2 = 0))
+      NyushiMath.volume_xAxis
   rw [← measure_union₀ hm.nullMeasurableSet hd, ← volume_disk hr]
   congr 1
   ext p
@@ -327,13 +320,14 @@ theorem volume_sweptC_coord {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (h�
     rw [ofPred_and]
     exact MeasurableSet.inter (measurableSet_le (by fun_prop) (by fun_prop))
       (measurableSet_le (by fun_prop) (by fun_prop))
-  have hd₂ := measure_mono_null (annularSector_inter_lower_subset hr₁ hα₁) volume_snd_eq_zero
+  have hd₂ :=
+    measure_mono_null (annularSector_inter_lower_subset hr₁ hα₁) NyushiMath.volume_xAxis
   have hd₃ : AEDisjoint volume
       ({p : ℝ × ℝ | ∃ ρ ∈ Icc (1 - r) (1 + r), ∃ θ ∈ Icc 0 α, p = (ρ * cos θ, ρ * sin θ)} ∪
         {p | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0})
       {p | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧ 0 ≤ -p.1 * sin α + p.2 * cos α} := by
     refine measure_mono_null ?_
-      (measure_union_null (volume_line_eq_zero α) volume_snd_eq_zero)
+      (measure_union_null (volume_line_eq_zero α) NyushiMath.volume_xAxis)
     rw [union_inter_distrib_right]
     exact union_subset_union (annularSector_inter_outer_subset hr₁ hα₁)
       (lower_inter_outer_subset hr₀ hr₁ hα₀ hα₁)

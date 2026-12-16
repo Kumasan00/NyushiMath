@@ -196,14 +196,99 @@ theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
 
 /-! ### (3) -/
 
-/-- (3) 四面体 ABCP（4 点 A，B，C，P の凸包）の体積は 8/3。 -/
+/-- A，B，C は一直線上にない：AB→ = (1, 1, -1)，AC→ = (3, 1, 1) は平行でない。 -/
+theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
+  rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (Set.mem_insert A _)]
+  rintro ⟨v, hv⟩
+  obtain ⟨r, hr⟩ := hv B (by simp)
+  obtain ⟨q, hq⟩ := hv C (by simp)
+  have hr0 : r * v 0 = 1 := by
+    have := congrArg (· 0) hr
+    simp [A, B] at this
+    linarith
+  have hr1 : r * v 1 = 1 := by
+    have := congrArg (· 1) hr
+    simp [A, B] at this
+    linarith
+  have hq0 : q * v 0 = 3 := by
+    have := congrArg (· 0) hq
+    simp [A, C] at this
+    linarith
+  have hq1 : q * v 1 = 1 := by
+    have := congrArg (· 1) hq
+    simp [A, C] at this
+    linarith
+  -- r v→ = AB→ = (1, 1, -1)，q v→ = AC→ = (3, 1, 1) の x，y 成分から q = 3r かつ q = r
+  have e₀ : q * (r * v 0) = r * (q * v 0) := by ring
+  have e₁ : q * (r * v 1) = r * (q * v 1) := by ring
+  rw [hr0, hq0] at e₀
+  rw [hr1, hq1] at e₁
+  have hr : r = 0 := by linarith
+  rw [hr, zero_mul] at hr0
+  exact zero_ne_one hr0
+
+/-- △ABC の面積は (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) = (1/2)√(3·11 - 3²) = √6。 -/
+theorem area_ABC :
+    1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2) = √6 := by
+  have hB : ‖B -ᵥ A‖ ^ 2 = 3 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [A, B, Fin.sum_univ_three]
+    norm_num
+  have hC : ‖C -ᵥ A‖ ^ 2 = 11 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [A, C, Fin.sum_univ_three]
+    norm_num
+  have hBC : inner ℝ (B -ᵥ A) (C -ᵥ A) = 3 := by
+    simp [A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    norm_num
+  rw [hB, hC, hBC, show (3 * 11 - 3 ^ 2 : ℝ) = 2 ^ 2 * 6 by norm_num,
+    Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  ring
+
+/-- P と α の距離は垂線の長さ PH：α 上の点 X について，PH→ ⟂ HX→ より PX² = PH² + HX² ≥ PH²。 -/
+theorem infDist_α_eq_dist {P H : Space} (hH : IsH P H) : Metric.infDist P α = dist P H := by
+  have hPH : P -ᵥ H ∈ α.directionᗮ := by
+    rw [← neg_vsub_eq_vsub_rev]
+    exact Submodule.neg_mem _ (AffineSubspace.mem_mk'.1 hH.1)
+  refine le_antisymm (Metric.infDist_le_dist_of_mem hH.2)
+    ((Metric.le_infDist ⟨H, hH.2⟩).2 fun X hX ↦ ?_)
+  have horth : inner ℝ (P - H) (X - H) = 0 :=
+    Submodule.inner_left_of_mem_orthogonal (AffineSubspace.vsub_mem_direction hX hH.2) hPH
+  rw [dist_eq_norm, dist_eq_norm, show P - X = (P - H) - (X - H) by abel]
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+  rw [norm_sub_sq_real (P - H), horth]
+  nlinarith [sq_nonneg ‖X - H‖]
+
+/-- P(1, -2, -1) のとき，H = A + (1/6)AB→ - (1/2)AC→ = (-1/3, 2/3, 1/3) で PH→ = -(4/3)n→
+（n→ = (1, -2, -1)）なので，PH = (4/3)|n→| = 4√6/3。 -/
+theorem dist_PH {H : Space} (hH : IsH !₂[1, -2, -1] H) : dist !₂[1, -2, -1] H = 4 * √6 / 3 := by
+  have hAH := vsub_A_of_isH hH
+  have hH' : H = !₂[-1 / 3, 2 / 3, 1 / 3] := by
+    ext i
+    have := congrArg (· i) hAH
+    fin_cases i <;> simp [A, B, C] at this ⊢ <;> linarith
+  have hPH : (!₂[1, -2, -1] : Space) - H = (4 / 3 : ℝ) • !₂[1, -2, -1] := by
+    rw [hH']
+    ext i
+    fin_cases i <;> simp <;> norm_num
+  have hn : ‖(!₂[1, -2, -1] : Space)‖ = √6 := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Fin.sum_univ_three]
+    norm_num
+  rw [dist_eq_norm, hPH, norm_smul, hn, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+  ring
+
+/-- (3) 四面体 ABCP（4 点 A，B，C，P の凸包）の体積は 8/3：底面 △ABC の面積 √6，高さ PH = 4√6/3
+（H は P から α に下ろした垂線と α の交点）として (1/3)·√6·(4√6/3) = 8/3。 -/
 theorem part3 {P : Space} (hP : IsP P) :
     (volume (convexHull ℝ ({A, B, C, P} : Set Space))).toReal = 8 / 3 := by
-  -- 四面体の体積公式 (1/6)|det(AB→, AC→, AP→)| で，AB→ = (1, 1, -1)，AC→ = (3, 1, 1)，
-  -- AP→ = (0, -3, -2) より det = 16
-  rw [(part1 P).1 hP, NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
-  simp [A, B, C]
-  norm_num
+  obtain ⟨H, hH⟩ := exists_isH P
+  rw [(part1 P).1 hP] at hH ⊢
+  rw [NyushiMath.volume_tetrahedron_base_height A B C _ affineIndependent_ABC]
+  change 1 / 3 * (1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2)) *
+    Metric.infDist _ (α : Set Space) = 8 / 3
+  rw [area_ABC, infDist_α_eq_dist hH, dist_PH hH]
+  linear_combination (4 / 9 : ℝ) * Real.mul_self_sqrt (show (0 : ℝ) ≤ 6 by norm_num)
 
 /-! ### 別解 -/
 
@@ -262,5 +347,17 @@ theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
     fin_cases i <;> simp [O, A, B, C] <;> norm_num
 
 end Alt.PlaneEquation
+
+namespace Alt.Determinant
+
+/-- (3) 別解（行列式）：四面体 ABCP の体積は，四面体の体積公式 (1/6)|det(AB→, AC→, AP→)| で
+AB→ = (1, 1, -1)，AC→ = (3, 1, 1)，AP→ = (0, -3, -2) より det = 16 なので 8/3。 -/
+theorem part3 {P : Space} (hP : IsP P) :
+    (volume (convexHull ℝ ({A, B, C, P} : Set Space))).toReal = 8 / 3 := by
+  rw [(part1 P).1 hP, NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+  simp [A, B, C]
+  norm_num
+
+end Alt.Determinant
 
 end NyushiMath.Kyushu.Y2026.Humanities.Problem02

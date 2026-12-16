@@ -142,18 +142,12 @@ theorem exists_triangle :
 theorem area_eq (A B C : Plane) :
     area A B C = |(B 0 - A 0) * (C 1 - A 1) - (C 0 - A 0) * (B 1 - A 1)| / 2 := by
   -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
-  let L' : Plane ≃ₗ[ℝ] ℝ × ℝ :=
-    (EuclideanSpace.equiv (Fin 2) ℝ).toLinearEquiv.trans (LinearEquiv.finTwoArrow ℝ ℝ)
-  let L : Plane →ₗ[ℝ] ℝ × ℝ := L'.toLinearMap
-  have hpre : (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' convexHull ℝ {A, B, C} =
-      L '' convexHull ℝ {A, B, C} := by
-    rw [LinearEquiv.coe_toLinearMap, L'.image_eq_preimage_symm]
-    rfl
-  rw [area, ← NyushiMath.volume_preimage_toLp_fin_two, hpre, LinearMap.image_convexHull]
-  simp only [LinearEquiv.coe_coe, LinearEquiv.trans_apply,
-    ContinuousLinearEquiv.coe_toLinearEquiv, LinearEquiv.finTwoArrow_apply, Fin.isValue,
-    PiLp.continuousLinearEquiv_apply, Set.image_insert_eq, Set.image_singleton, L, L']
-  rw [NyushiMath.area_triangle]
+  have e (X : Plane) : (!₂[X 0, X 1] : Plane) = X := by
+    ext i
+    fin_cases i <;> rfl
+  have h := NyushiMath.volume_convexHull_triangle_toLp_fin_two (A 0, A 1) (B 0, B 1) (C 0, C 1)
+  simp only [e] at h
+  rw [area, ← h, NyushiMath.area_triangle]
 
 /-- 頂点を入れ替えても三角形の面積は変わらない：△ABC = △BCA。 -/
 theorem area_rotate (A B C : Plane) : area A B C = area B C A := by

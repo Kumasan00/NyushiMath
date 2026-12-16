@@ -238,6 +238,7 @@ public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Area
 public import NyushiMath.Lib.Circle
 public import NyushiMath.Lib.Combinatorics
+public import NyushiMath.Lib.ConvexHull
 public import NyushiMath.Lib.Distance
 public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.InscribedAngle
@@ -258,6 +259,7 @@ public import NyushiMath.Lib.Trigonometric
 public import NyushiMath.Lib.Vector
 public import NyushiMath.Lib.Vieta
 public import NyushiMath.Lib.Volume
+public import NyushiMath.Lib.VolumeRatio
 public import NyushiMath.Nagoya.Y2025.Common.CoinFlips.Solution
 public import NyushiMath.Nagoya.Y2025.Common.DifferenceOfSquares.Solution
 public import NyushiMath.Nagoya.Y2025.Humanities.Problem01.Solution

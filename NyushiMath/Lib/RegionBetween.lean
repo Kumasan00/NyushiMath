@@ -11,6 +11,8 @@ public import Mathlib
 一致することを示すための定理。
 
 - 2曲線で挟まれた部分は連結かつ有界。
+- S 上にない点の集合 F に含まれ，F の中を通って外へ出られない連結な開集合は，F の連結成分
+  （囲まれた部分を，それをなす不等式などで書いた集合と見なしてよいこと）。
 - S と交わらず，境界のうち S 上にない点を含まない2曲線で挟まれた部分は，Sᶜ の連結成分。
 - S と交わらずにいくらでも遠くへ行く道（半直線）が出る点を含む Sᶜ の連結成分は有界でない。
 - 以上をまとめて，囲まれた部分 = 2曲線で挟まれた部分。
@@ -69,9 +71,26 @@ theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Co
   rw [Real.norm_eq_abs, abs_le] at e₁ e₂
   exact Set.mk_mem_prod hx' ⟨by linarith, by linarith⟩
 
+/-- 囲まれた部分は，その部分をなす連結な開集合に一致する：F（S 上にない点の集合）の点 p を含む
+連結成分は，p を含む連結な開集合 U に一致する。ただし U ⊆ F で，U を含む閉集合 K について
+F ∩ K ⊆ U とする（F の中を通って U の外へ出られない）。 -/
+theorem connectedComponentIn_eq_of_isOpen {α : Type*} [TopologicalSpace α] {F U K : Set α}
+    (hU : IsOpen U) (hK : IsClosed K) (hUK : U ⊆ K) (hUF : U ⊆ F) (hFK : F ∩ K ⊆ U)
+    (hc : IsPreconnected U) {p : α} (hp : p ∈ U) : connectedComponentIn F p = U := by
+  apply Set.Subset.antisymm
+  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hU hK.isOpen_compl
+      (Set.disjoint_compl_right_iff_subset.2 hUK)
+      (fun q hq ↦ by
+        by_cases hqK : q ∈ K
+        · exact Or.inl (hFK ⟨connectedComponentIn_subset _ _ hq, hqK⟩)
+        · exact Or.inr hqK)
+      ⟨p, mem_connectedComponentIn (hUF hp), hp⟩
+  · exact hc.subset_connectedComponentIn hp hUF
+
 /-- S 上の点を除いた集合で p を含む連結成分は，p を含む領域 R（連続な2曲線 y = u(x)，y = v(x) で
 挟まれた a < x < b の部分）に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち R に
-入らない点はすべて S 上にあるとする。 -/
+入らない点はすべて S 上にあるとする。`connectedComponentIn_eq_of_isOpen` で U が2曲線で挟まれた
+部分の場合。 -/
 theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
     (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
@@ -79,25 +98,17 @@ theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ 
       q ∈ regionBetween u v (Set.Ioo a b))
     {p : ℝ × ℝ} (hp : p ∈ regionBetween u v (Set.Ioo a b)) :
     connectedComponentIn Sᶜ p = regionBetween u v (Set.Ioo a b) := by
-  let K : Set (ℝ × ℝ) := {q | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)}
   have hRo : IsOpen (regionBetween u v (Set.Ioo a b)) :=
     (isOpen_Ioo.preimage continuous_fst).inter
       ((isOpen_lt (hu.comp continuous_fst) continuous_snd).inter
         (isOpen_lt continuous_snd (hv.comp continuous_fst)))
-  have hKc : IsClosed K :=
+  have hKc : IsClosed {q : ℝ × ℝ | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)} :=
     (isClosed_Icc.preimage continuous_fst).inter
       ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
         (isClosed_le continuous_snd (hv.comp continuous_fst)))
-  apply Set.Subset.antisymm
-  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hRo hKc.isOpen_compl
-      (Set.disjoint_compl_right_iff_subset.2 fun q hq ↦
-        ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩)
-      (fun q hq ↦ by
-        by_cases hqK : q ∈ K
-        · exact Or.inl (hKS q hqK.1 hqK.2 (connectedComponentIn_subset _ _ hq))
-        · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hRS hp), hp⟩
-  · exact (isPreconnected_regionBetween hu hv huv).subset_connectedComponentIn hp hRS
+  exact connectedComponentIn_eq_of_isOpen hRo hKc
+    (fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩) hRS
+    (fun q ⟨hqS, hqK⟩ ↦ hKS q hqK.1 hqK.2 hqS) (isPreconnected_regionBetween hu hv huv) hp
 
 /-- p から出る連続な道 φ(t)（t ≥ 0）が S と交わらず，いくらでも遠くへ行くならば，S 上の点を除いた
 集合で p を含む連結成分は有界でない。 -/

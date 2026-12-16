@@ -14,8 +14,10 @@ import NyushiMath.Lib.ParametricCurve
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
 - 体積 = 断面積の積分 V = ∫_a^b S(x) dx。
-  座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないことも示す。
+  座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないこと
+  （多面体の凸包の形も）を示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
+- 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
 -/
 
 @[expose] public section
@@ -329,5 +331,43 @@ theorem volume_solid_of_revolution_axis_param {O u : EuclideanSpace ℝ (Fin 3)}
     exact (hφ' x hx).hasDerivWithinAt
   · rwa [uIcc_of_le hab]
   · exact (by fun_prop : Continuous fun t ↦ F t ^ 2 - (0 : ℝ) ^ 2).continuousOn
+
+/-- 座標空間の多面体の体積は，点を `ℝ × ℝ × ℝ` とみても `EuclideanSpace ℝ (Fin 3)` とみても同じ：
+`ℝ × ℝ × ℝ` の点集合 s の凸包の体積は，s の点を空間の点とみた凸包の体積に等しい。 -/
+theorem volume_convexHull_toLp_fin_three (s : Set (ℝ × ℝ × ℝ)) :
+    volume (convexHull ℝ s) =
+      volume (convexHull ℝ ((fun q : ℝ × ℝ × ℝ ↦
+        (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) '' s)) := by
+  let φ : ℝ × ℝ × ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    { toFun := fun q ↦ !₂[q.1, q.2.1, q.2.2]
+      map_add' := fun p q ↦ by ext i; fin_cases i <;> simp
+      map_smul' := fun c p ↦ by ext i; fin_cases i <;> simp }
+  have hφ : Function.Injective φ := fun p q h ↦ by
+    have h₀ : p.1 = q.1 := by simpa [φ] using congrArg (· 0) h
+    have h₁ : p.2.1 = q.2.1 := by simpa [φ] using congrArg (· 1) h
+    have h₂ : p.2.2 = q.2.2 := by simpa [φ] using congrArg (· 2) h
+    exact Prod.ext h₀ (Prod.ext h₁ h₂)
+  change volume (convexHull ℝ s) = volume (convexHull ℝ (φ '' s))
+  rw [← LinearMap.image_convexHull, ← volume_preimage_toLp_fin_three]
+  change volume (convexHull ℝ s) = volume (φ ⁻¹' (φ '' convexHull ℝ s))
+  rw [hφ.preimage_image]
+
+/-- 平面の体積は 0：座標空間の平面 ax + by + cz = d（(a, b, c) ≠ (0, 0, 0)）の体積は 0。
+`addHaar_setOf_linear_eq` で f(x, y, z) = ax + by + cz の場合。 -/
+theorem volume_plane {a b c : ℝ} (h : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) (d : ℝ) :
+    volume {q : ℝ × ℝ × ℝ | a * q.1 + b * q.2.1 + c * q.2.2 = d} = 0 := by
+  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
+  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let f : ℝ × ℝ × ℝ →ₗ[ℝ] ℝ :=
+    a • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
+      b • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
+      c • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))
+  have hf : f ≠ 0 := fun hf ↦ by
+    have h₁ := LinearMap.congr_fun hf (1, 0, 0)
+    have h₂ := LinearMap.congr_fun hf (0, 1, 0)
+    have h₃ := LinearMap.congr_fun hf (0, 0, 1)
+    simp [f] at h₁ h₂ h₃
+    rcases h with h | h | h <;> contradiction
+  simpa [f] using addHaar_setOf_linear_eq volume hf d
 
 end NyushiMath

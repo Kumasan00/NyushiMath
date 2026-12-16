@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
@@ -133,34 +134,6 @@ theorem mem_cone {Q : Space} : Q ∈ cone ↔
         rw [hO, smul_zero, zero_add, smul_smul, div_mul_div_comm, mul_comm l 30,
           div_self (by positivity), one_smul]
 
-/-- O と3点 P, Q, R を頂点とする四面体の点は，係数が 0 以上で和が 1 以下の
-1次結合 a OP→ + b OQ→ + c OR→ で表される点。 -/
-theorem mem_convexHull_zero_iff {P Q R p : EuclideanSpace ℝ (Fin 3)} :
-    p ∈ convexHull ℝ {0, P, Q, R} ↔
-      ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c ≤ 1 ∧ p = a • P + b • Q + c • R := by
-  constructor
-  -- 右辺は4頂点を含む凸集合。
-  · intro hp
-    refine convexHull_min (t := {p | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c ≤ 1 ∧
-      p = a • P + b • Q + c • R}) ?_ ?_ hp
-    · rintro q (rfl | rfl | rfl | rfl)
-      · exact ⟨0, 0, 0, le_rfl, le_rfl, le_rfl, by norm_num, by simp⟩
-      · exact ⟨1, 0, 0, zero_le_one, le_rfl, le_rfl, by norm_num, by simp⟩
-      · exact ⟨0, 1, 0, le_rfl, zero_le_one, le_rfl, by norm_num, by simp⟩
-      · exact ⟨0, 0, 1, le_rfl, le_rfl, zero_le_one, by norm_num, by simp⟩
-    · rintro _ ⟨a, b, c, ha, hb, hc, h, rfl⟩ _ ⟨a', b', c', ha', hb', hc', h', rfl⟩ s t hs ht hst
-      refine ⟨s * a + t * a', s * b + t * b', s * c + t * c', by positivity, by positivity,
-        by positivity, ?_, by module⟩
-      nlinarith [mul_le_mul_of_nonneg_left h hs, mul_le_mul_of_nonneg_left h' ht]
-  -- p = (1 - a - b - c)O + aP + bQ + cR と4頂点の凸結合で書ける。
-  · rintro ⟨a, b, c, ha, hb, hc, h, rfl⟩
-    have := (convex_convexHull ℝ ({0, P, Q, R} : Set (EuclideanSpace ℝ (Fin 3)))).sum_mem
-      (t := Finset.univ) (w := ![1 - a - b - c, a, b, c]) (z := ![0, P, Q, R])
-      (fun i _ ↦ by fin_cases i <;> simp <;> linarith)
-      (by simp [Fin.sum_univ_four]; ring)
-      (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
-    simpa [Fin.sum_univ_four] using this
-
 /-- 四面体 OPQR（P(15/2, 0, 0)，Q(0, 10, 0)，R(0, 0, 15/2) は α と x, y, z 軸の交点）は
 x, y, z ≥ 0，4x + 3y + 4z ≤ 30 の部分で，体積は (1/3)·(1/2)·(15/2)·10·(15/2) = 375/4。 -/
 theorem volume_OPQR : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
@@ -170,7 +143,7 @@ theorem volume_OPQR : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
         convexHull ℝ {0, !₂[15 / 2, 0, 0], !₂[0, 10, 0], !₂[0, 0, 15 / 2]} := by
     ext q
-    simp only [mem_preimage, mem_convexHull_zero_iff, mem_ofPred_eq]
+    simp only [mem_preimage, NyushiMath.mem_convexHull_tetrahedron_zero_iff, mem_ofPred_eq]
     constructor
     · rintro ⟨h₀, h₁, h₂, h⟩
       refine ⟨2 * q.1 / 15, q.2.1 / 10, 2 * q.2.2 / 15, by linarith, by linarith, by linarith,
@@ -198,7 +171,7 @@ theorem volume_OPGH : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
         convexHull ℝ {0, !₂[15 / 2, 0, 0], !₂[6, 2, 0], !₂[6, 0, 3 / 2]} := by
     ext q
-    simp only [mem_preimage, mem_convexHull_zero_iff, mem_ofPred_eq]
+    simp only [mem_preimage, NyushiMath.mem_convexHull_tetrahedron_zero_iff, mem_ofPred_eq]
     constructor
     · rintro ⟨h₀, h₁, h₂, h, hx⟩
       refine ⟨2 * (q.1 - 3 * q.2.1 - 4 * q.2.2) / 15, q.2.1 / 2, 2 * q.2.2 / 3, by linarith,
@@ -225,7 +198,7 @@ theorem volume_OQFE : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
         convexHull ℝ {0, !₂[0, 10, 0], !₂[3, 6, 0], !₂[0, 6, 3]} := by
     ext q
-    simp only [mem_preimage, mem_convexHull_zero_iff, mem_ofPred_eq]
+    simp only [mem_preimage, NyushiMath.mem_convexHull_tetrahedron_zero_iff, mem_ofPred_eq]
     constructor
     · rintro ⟨h₀, h₁, h₂, h, hy⟩
       refine ⟨(q.2.1 - 2 * q.1 - 2 * q.2.2) / 10, q.1 / 3, q.2.2 / 3, by linarith,
@@ -253,7 +226,7 @@ theorem volume_ORID : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
         convexHull ℝ {0, !₂[0, 0, 15 / 2], !₂[3 / 2, 0, 6], !₂[0, 2, 6]} := by
     ext q
-    simp only [mem_preimage, mem_convexHull_zero_iff, mem_ofPred_eq]
+    simp only [mem_preimage, NyushiMath.mem_convexHull_tetrahedron_zero_iff, mem_ofPred_eq]
     constructor
     · rintro ⟨h₀, h₁, h₂, h, hz⟩
       refine ⟨2 * (q.2.2 - 4 * q.1 - 3 * q.2.1) / 15, 2 * q.1 / 3, q.2.1 / 2, by linarith,
@@ -269,27 +242,6 @@ theorem volume_ORID : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
   rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron,
     Matrix.det_fin_three]
   norm_num
-
-/-- 原点を通る平面 ax + by + cz = 0（(a, b, c) ≠ (0, 0, 0)）の体積は 0。 -/
-theorem volume_plane {a b c : ℝ} (h : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) :
-    volume {q : Space | a * q.1 + b * q.2.1 + c * q.2.2 = 0} = 0 := by
-  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
-  have : (volume : Measure Space).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
-  -- 平面は線形写像 (x, y, z) ↦ ax + by + cz の核。
-  let φ : Space →ₗ[ℝ] ℝ :=
-    a • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
-      b • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
-      c • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))
-  have hφ : {q : Space | a * q.1 + b * q.2.1 + c * q.2.2 = 0} = (LinearMap.ker φ : Set Space) := by
-    ext q
-    simp [φ]
-  rw [hφ]
-  refine Measure.addHaar_submodule _ _ fun htop ↦ ?_
-  have h₁ := htop ▸ Submodule.mem_top (x := ((1, 0, 0) : Space))
-  have h₂ := htop ▸ Submodule.mem_top (x := ((0, 1, 0) : Space))
-  have h₃ := htop ▸ Submodule.mem_top (x := ((0, 0, 1) : Space))
-  simp [φ] at h₁ h₂ h₃
-  rcases h with h | h | h <;> contradiction
 
 /-- 四面体 OPQR は，錐体と四面体 OPGH（5x ≥ 4x + 3y + 4z の部分），OQFE（5y ≥ 4x + 3y + 4z の部分），
 ORID（5z ≥ 4x + 3y + 4z の部分）に分かれる。それらの重なりは平面 5x = 4x + 3y + 4z などに含まれて
@@ -337,7 +289,8 @@ theorem volume_OPQR_eq :
     apply_rules [MeasurableSet.inter, measurableSet_le] <;> fun_prop
   -- 錐体と四面体 OPGH の共通部分は平面 5x = 4x + 3y + 4z に含まれる。
   have hd₁ : AEDisjoint volume cone T₁ := by
-    refine measure_mono_null ?_ (volume_plane (a := 1) (b := -3) (c := -4) (by norm_num))
+    refine measure_mono_null ?_
+      (NyushiMath.volume_plane (a := 1) (b := -3) (c := -4) (by norm_num) 0)
     rintro q ⟨hq, h₀, h₁, h₂, hl, hx⟩
     rw [mem_cone] at hq
     simp only [mem_ofPred_eq]
@@ -345,7 +298,8 @@ theorem volume_OPQR_eq :
   -- 四面体 OQFE と錐体，OPGH の共通部分は平面 5y = 4x + 3y + 4z に含まれる
   -- （OPGH との共通部分は原点だけ）。
   have hd₂ : AEDisjoint volume (cone ∪ T₁) T₂ := by
-    refine measure_mono_null ?_ (volume_plane (a := -4) (b := 2) (c := -4) (by norm_num))
+    refine measure_mono_null ?_
+      (NyushiMath.volume_plane (a := -4) (b := 2) (c := -4) (by norm_num) 0)
     rintro q ⟨hq | ⟨h₀, h₁, h₂, hl, hx⟩, -, -, -, -, hy⟩
     · rw [mem_cone] at hq
       simp only [mem_ofPred_eq]
@@ -355,7 +309,8 @@ theorem volume_OPQR_eq :
   -- 四面体 ORID と錐体，OPGH，OQFE の共通部分は平面 5z = 4x + 3y + 4z に含まれる
   -- （OPGH，OQFE との共通部分は原点だけ）。
   have hd₃ : AEDisjoint volume (cone ∪ T₁ ∪ T₂) T₃ := by
-    refine measure_mono_null ?_ (volume_plane (a := -4) (b := -3) (c := 1) (by norm_num))
+    refine measure_mono_null ?_
+      (NyushiMath.volume_plane (a := -4) (b := -3) (c := 1) (by norm_num) 0)
     rintro q ⟨(hq | ⟨h₀, h₁, h₂, hl, hx⟩) | ⟨h₀, h₁, h₂, hl, hy⟩, -, -, -, -, hz⟩
     · rw [mem_cone] at hq
       simp only [mem_ofPred_eq]

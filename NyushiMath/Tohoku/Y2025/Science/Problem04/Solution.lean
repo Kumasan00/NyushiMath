@@ -41,9 +41,10 @@ def curveG (n : ℕ) (a : ℝ) : Set (ℝ × ℝ) := {p | p.2 = g n a p.1}
 def xAxis : Set (ℝ × ℝ) := {p | p.2 = 0}
 
 /-- 2つの曲線と x 軸で囲まれた部分：2つの曲線，x 軸のどれの上にもない点のうち，これらを横切らずに
-行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない（面積は変わらない）。 -/
+行ける範囲（和集合の補集合の連結成分）が有界であるもの全体の閉包（囲まれた部分は境界を
+含む）。 -/
 def region (n : ℕ) (a : ℝ) : Set (ℝ × ℝ) :=
-  {p | p ∉ curveF n ∪ curveG n a ∪ xAxis ∧
+  closure {p | p ∉ curveF n ∪ curveG n a ∪ xAxis ∧
     Bornology.IsBounded (connectedComponentIn (curveF n ∪ curveG n a ∪ xAxis)ᶜ p)}
 
 /-- 囲まれた部分の面積。 -/
@@ -489,13 +490,13 @@ theorem not_isBounded {n : ℕ} (hn : 0 < n) (p : ℝ × ℝ)
         linarith
     exact not_isBounded_of_gt hn hxt hf' hg
 
-/-- n > 0，a = 1/e のとき，囲まれた部分は 0 < x < e^(1/n) で f(max(x, 1)) < y < g(x) の部分
-（下側は 0 < x ≤ 1 で x 軸，1 ≤ x で y = f(x)）。 -/
+/-- n > 0，a = 1/e のとき，囲まれた部分は 0 ≤ x ≤ e^(1/n) で f(max(x, 1)) ≤ y ≤ g(x) の部分
+（下側は 0 ≤ x ≤ 1 で x 軸，1 ≤ x で y = f(x)）。 -/
 theorem region_eq {n : ℕ} (hn : 0 < n) :
-    region n (1 / exp 1) =
-      regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) := by
+    region n (1 / exp 1) = {p | p.1 ∈ Set.Icc 0 (exp (1 / n)) ∧
+      p.2 ∈ Set.Icc (f n (max p.1 1)) (g n (1 / exp 1) p.1)} := by
   have hgc : Continuous (g n (1 / exp 1)) := by unfold g; fun_prop
-  refine NyushiMath.enclosed_eq_regionBetween (continuous_f_max n) hgc (fun x hx ↦ ?_)
+  refine NyushiMath.closure_enclosed_eq_between (continuous_f_max n) hgc (exp_pos _) (fun x hx ↦ ?_)
     regionBetween_subset (mem_regionBetween hn) (not_isBounded hn)
   rcases le_total x 1 with hx1 | hx1
   · rw [max_eq_right hx1, show f n 1 = 0 by simp [f]]
@@ -505,18 +506,20 @@ theorem region_eq {n : ℕ} (hn : 0 < n) :
   · rw [max_eq_left hx1]
     exact f_lt_g hn hx.1 hx.2.ne
 
-/-- 0 ≤ a，1 ≤ t で，1 ≤ x ≤ t において f(x) ≤ g(x) のとき，0 < x < t で
-f(max(x, 1)) < y < g(x) の部分の面積は ∫_0^t g(x) dx - ∫_1^t f(x) dx。 -/
+/-- 0 ≤ a，1 ≤ t で，1 ≤ x ≤ t において f(x) ≤ g(x) のとき，0 ≤ x ≤ t で
+f(max(x, 1)) ≤ y ≤ g(x) の部分の面積は ∫_0^t g(x) dx - ∫_1^t f(x) dx。 -/
 theorem area_eq_integral (n : ℕ) {a t : ℝ} (ha : 0 ≤ a) (ht : 1 ≤ t)
     (hfg : ∀ x ∈ Set.Icc 1 t, f n x ≤ g n a x) :
-    (volume (regionBetween (fun x ↦ f n (max x 1)) (g n a) (Set.Ioo 0 t))).toReal =
+    (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧
+        p.2 ∈ Set.Icc (f n (max p.1 1)) (g n a p.1)}).toReal =
       (∫ x in (0 : ℝ)..t, g n a x) - ∫ x in (1 : ℝ)..t, f n x := by
   have hgc : Continuous (g n a) := by unfold g; fun_prop
   have hfc := continuous_f_max n
   have hf1 : f n 1 = 0 := by simp [f]
-  rw [NyushiMath.area_regionBetween (zero_le_one.trans ht) hfc.integrableOn_Icc
-    hgc.integrableOn_Icc ?_, intervalIntegral.integral_sub (hgc.intervalIntegrable 0 t)
-    (hfc.intervalIntegrable 0 t), ← intervalIntegral.integral_add_adjacent_intervals
+  rw [NyushiMath.area_between hfc.measurable hgc.measurable (zero_le_one.trans ht)
+    hfc.integrableOn_Icc hgc.integrableOn_Icc ?_,
+    intervalIntegral.integral_sub (hgc.intervalIntegrable 0 t) (hfc.intervalIntegrable 0 t),
+    ← intervalIntegral.integral_add_adjacent_intervals
     (hfc.intervalIntegrable 0 1) (hfc.intervalIntegrable 1 t)]
   · -- 0 ≤ x ≤ 1 では f(max(x, 1)) = f(1) = 0，1 ≤ x ≤ t では f(max(x, 1)) = f(x)。
     have e₁ : ∫ x in (0 : ℝ)..1, f n (max x 1) = 0 := by
@@ -533,9 +536,9 @@ theorem area_eq_integral (n : ℕ) {a t : ℝ} (ha : 0 ≤ a) (ht : 1 ≤ t)
     rcases le_total x 1 with h | h
     · rw [max_eq_right h, hf1]
       unfold g
-      exact mul_nonneg ha (pow_nonneg hx.1.le n)
+      exact mul_nonneg ha (pow_nonneg hx.1 n)
     · rw [max_eq_left h]
-      exact hfg x ⟨h, hx.2.le⟩
+      exact hfg x ⟨h, hx.2⟩
 
 /-- ∫_0^t g(x) dx = a tⁿ⁺¹/(n + 1)。 -/
 theorem integral_g (n : ℕ) (a t : ℝ) :
@@ -629,22 +632,22 @@ end Alt.LogInequality
 
 namespace Alt.IntegralInY
 
-/-- f(max(x, 1)) < y ⟺ 0 < y かつ x < e^(y/n)（n log(max(x, 1)) < y ⟺ max(x, 1) < e^(y/n)）。 -/
-theorem f_max_lt_iff {n : ℕ} (hn : 0 < n) (x y : ℝ) :
-    f n (max x 1) < y ↔ 0 < y ∧ x < exp (y / n) := by
+/-- f(max(x, 1)) ≤ y ⟺ 0 ≤ y かつ x ≤ e^(y/n)（n log(max(x, 1)) ≤ y ⟺ max(x, 1) ≤ e^(y/n)）。 -/
+theorem f_max_le_iff {n : ℕ} (hn : 0 < n) (x y : ℝ) :
+    f n (max x 1) ≤ y ↔ 0 ≤ y ∧ x ≤ exp (y / n) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   unfold f
-  rw [← lt_div_iff₀' hn', log_lt_iff_lt_exp (zero_lt_one.trans_le (le_max_right x 1)),
-    max_lt_iff, one_lt_exp_iff, div_pos_iff_of_pos_right hn', and_comm]
+  rw [← le_div_iff₀' hn', log_le_iff_le_exp (zero_lt_one.trans_le (le_max_right x 1)),
+    max_le_iff, one_le_exp_iff, le_div_iff₀ hn', zero_mul, and_comm]
 
-/-- x ≥ 0，y ≥ 0 のとき，a = 1/e で y < g(x) ⟺ (ey)^(1/n) < x
+/-- x ≥ 0，y ≥ 0 のとき，a = 1/e で y ≤ g(x) ⟺ (ey)^(1/n) ≤ x
 （y = xⁿ/e を x ≥ 0 について解くと x = (ey)^(1/n)）。 -/
-theorem lt_g_iff {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    y < g n (1 / exp 1) x ↔ (exp 1 * y) ^ (n : ℝ)⁻¹ < x := by
+theorem le_g_iff {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    y ≤ g n (1 / exp 1) x ↔ (exp 1 * y) ^ (n : ℝ)⁻¹ ≤ x := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   unfold g
-  rw [one_div_mul_eq_div, lt_div_iff₀' (exp_pos 1),
-    rpow_inv_lt_iff_of_pos (mul_nonneg (exp_pos 1).le hy) hx hn', rpow_natCast]
+  rw [one_div_mul_eq_div, le_div_iff₀' (exp_pos 1),
+    rpow_inv_le_iff_of_pos (mul_nonneg (exp_pos 1).le hy) hx hn', rpow_natCast]
 
 /-- y ≥ 0 で ey ≤ e^y（e^(y - 1) ≥ (y - 1) + 1）より (ey)^(1/n) ≤ e^(y/n)。 -/
 theorem rpow_le_exp {n : ℕ} (hn : 0 < n) {y : ℝ} (hy : 0 ≤ y) :
@@ -658,32 +661,32 @@ theorem rpow_le_exp {n : ℕ} (hn : 0 < n) {y : ℝ} (hy : 0 ≤ y) :
   rw [div_eq_mul_inv, exp_mul]
   exact rpow_le_rpow (mul_nonneg (exp_pos 1).le hy) h (inv_pos.2 hn').le
 
-/-- 0 < x < e^(1/n) で f(max(x, 1)) < y < g(x) の部分（a = 1/e）は，0 < y < 1 で
-(ey)^(1/n) < x < e^(y/n) の部分。 -/
-theorem regionBetween_eq_swap {n : ℕ} (hn : 0 < n) :
-    regionBetween (fun x ↦ f n (max x 1)) (g n (1 / exp 1)) (Set.Ioo 0 (exp (1 / n))) =
-      Prod.swap ⁻¹' regionBetween (fun y ↦ (exp 1 * y) ^ (n : ℝ)⁻¹) (fun y ↦ exp (y / n))
-        (Set.Ioo 0 1) := by
+/-- 0 ≤ x ≤ e^(1/n) で f(max(x, 1)) ≤ y ≤ g(x) の部分（a = 1/e）は，0 ≤ y ≤ 1 で
+(ey)^(1/n) ≤ x ≤ e^(y/n) の部分。 -/
+theorem between_eq_between_y {n : ℕ} (hn : 0 < n) :
+    {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 (exp (1 / n)) ∧
+        p.2 ∈ Set.Icc (f n (max p.1 1)) (g n (1 / exp 1) p.1)} =
+      {p | p.2 ∈ Set.Icc 0 1 ∧ p.1 ∈ Set.Icc ((exp 1 * p.2) ^ (n : ℝ)⁻¹) (exp (p.2 / n))} := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   ext ⟨x, y⟩
-  simp only [regionBetween, Set.mem_preimage, Prod.swap_prod_mk, Set.mem_ofPred_eq, Set.mem_Ioo]
+  simp only [Set.mem_ofPred_eq, Set.mem_Icc]
   constructor
   · rintro ⟨⟨hx, hxt⟩, hf, hg⟩
-    obtain ⟨hy, hxe⟩ := (f_max_lt_iff hn x y).1 hf
-    -- x < e^(1/n) より y < xⁿ/e < 1。
-    have hxn : x ^ n < exp 1 := by
+    obtain ⟨hy, hxe⟩ := (f_max_le_iff hn x y).1 hf
+    -- x ≤ e^(1/n) より y ≤ xⁿ/e ≤ 1。
+    have hxn : x ^ n ≤ exp 1 := by
       rw [← exp_one_div_pow hn]
-      exact pow_lt_pow_left₀ hxt hx.le hn.ne'
-    have hy1 : y < 1 := by
+      exact pow_le_pow_left₀ hx hxt n
+    have hy1 : y ≤ 1 := by
       unfold g at hg
-      calc y < 1 / exp 1 * x ^ n := hg
-        _ < 1 / exp 1 * exp 1 := by gcongr
+      calc y ≤ 1 / exp 1 * x ^ n := hg
+        _ ≤ 1 / exp 1 * exp 1 := by gcongr
         _ = 1 := one_div_mul_cancel (exp_pos 1).ne'
-    exact ⟨⟨hy, hy1⟩, (lt_g_iff hn hx.le hy.le).1 hg, hxe⟩
+    exact ⟨⟨hy, hy1⟩, (le_g_iff hn hx hy).1 hg, hxe⟩
   · rintro ⟨⟨hy, hy1⟩, hl, hu⟩
-    have hx : 0 < x := (rpow_pos_of_pos (mul_pos (exp_pos 1) hy) _).trans hl
-    have hyt : exp (y / n) < exp (1 / n) := exp_lt_exp.2 (by gcongr)
-    exact ⟨⟨hx, hu.trans hyt⟩, (f_max_lt_iff hn x y).2 ⟨hy, hu⟩, (lt_g_iff hn hx.le hy.le).2 hl⟩
+    have hx : 0 ≤ x := (rpow_nonneg (mul_nonneg (exp_pos 1).le hy) _).trans hl
+    have hyt : exp (y / n) ≤ exp (1 / n) := exp_le_exp.2 (by gcongr)
+    exact ⟨⟨hx, hu.trans hyt⟩, (f_max_le_iff hn x y).2 ⟨hy, hu⟩, (le_g_iff hn hx hy).2 hl⟩
 
 /-- 面積を y で積分すると ∫_0^1 e^(y/n) dy - ∫_0^1 (ey)^(1/n) dy。 -/
 theorem area_eq_integral {n : ℕ} (hn : 0 < n) :
@@ -693,12 +696,9 @@ theorem area_eq_integral {n : ℕ} (hn : 0 < n) :
   have hfc : Continuous fun y : ℝ ↦ (exp 1 * y) ^ (n : ℝ)⁻¹ :=
     (continuous_const.mul continuous_id).rpow_const fun _ ↦ Or.inr (inv_pos.2 hn').le
   have hgc : Continuous fun y : ℝ ↦ exp (y / n) := by fun_prop
-  rw [area, region_eq hn, IntegralInY.regionBetween_eq_swap hn, Measure.volume_eq_prod,
-    (Measure.measurePreserving_swap).measure_preimage (measurableSet_regionBetween
-      hfc.measurable hgc.measurable measurableSet_Ioo).nullMeasurableSet,
-    ← Measure.volume_eq_prod,
-    NyushiMath.area_regionBetween zero_le_one hfc.integrableOn_Icc hgc.integrableOn_Icc
-      fun y hy ↦ rpow_le_exp hn hy.1.le,
+  rw [area, region_eq hn, between_eq_between_y hn,
+    NyushiMath.area_between_y hfc.measurable hgc.measurable zero_le_one hfc.integrableOn_Icc
+      hgc.integrableOn_Icc fun y hy ↦ rpow_le_exp hn hy.1,
     intervalIntegral.integral_sub (hgc.intervalIntegrable 0 1) (hfc.intervalIntegrable 0 1)]
 
 /-- ∫_0^1 e^(y/n) dy = n(e^(1/n) - 1)。 -/

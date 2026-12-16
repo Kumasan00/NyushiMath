@@ -55,10 +55,10 @@ theorem part1 (t : ℝ) (_ht₀ : 0 < t) (_ht₁ : t < 1) :
 noncomputable def boundary : Set (ℝ × ℝ) := U '' Set.Icc 0 1 ∪ segment ℝ A D
 
 /-- 曲線 U_t (0 ≤ t ≤ 1) と線分 AD で囲まれた部分：曲線上にも線分 AD 上にもない点のうち，
-曲線と線分 AD を横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（面積は変わらない）。 -/
+曲線と線分 AD を横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def enclosed : Set (ℝ × ℝ) :=
-  {p | p ∉ boundary ∧ Bornology.IsBounded (connectedComponentIn boundaryᶜ p)}
+  closure {p | p ∉ boundary ∧ Bornology.IsBounded (connectedComponentIn boundaryᶜ p)}
 
 /-- U_t の x 座標 x(t) = 3t² - 2t³。 -/
 def xU (t : ℝ) : ℝ := 3 * t ^ 2 - 2 * t ^ 3
@@ -240,14 +240,15 @@ theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
   unfold g yU
   constructor <;> nlinarith [sq_nonneg (xInv u - 1 / 2)]
 
-/-- 囲まれた部分は 0 < u < 1, 0 < v < g(u) と表せる。 -/
-theorem enclosed_eq : enclosed = regionBetween (fun _ ↦ 0) g (Ioo 0 1) := by
+/-- 囲まれた部分は 0 ≤ u ≤ 1, 0 ≤ v ≤ g(u) と表せる。 -/
+theorem enclosed_eq : enclosed = {p | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
   have hRS : regionBetween (fun _ ↦ 0) g (Ioo 0 1) ⊆ boundaryᶜ := by
     rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ h
     rcases ((mem_boundary _).1 h).2 with h | h
     · exact h₂.ne h
     · exact h₁.ne' h
-  refine NyushiMath.enclosed_eq_regionBetween continuous_const continuous_g g_pos hRS ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between continuous_const continuous_g zero_lt_one g_pos hRS
+    ?_ ?_
   · rintro ⟨x, y⟩ hx ⟨hy₀, hy₁⟩ hq
     rw [mem_compl_iff, mem_boundary] at hq
     have hy : y ≠ g x := fun h ↦ hq ⟨hx, Or.inl h⟩
@@ -322,12 +323,8 @@ theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
 
 /-- (2) 囲まれた部分の面積は 3/5。 -/
 theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
-  have hint : IntegrableOn g (Icc 0 1) :=
-    Measure.integrableOn_of_bounded (M := 1) (by simp) measurable_g.aestronglyMeasurable
-      (ae_of_all _ fun u ↦ by
-        rw [Real.norm_eq_abs, abs_of_nonneg (g_mem u).1]; exact (g_mem u).2)
-  rw [enclosed_eq, NyushiMath.area_regionBetween zero_le_one continuous_const.integrableOn_Icc
-    hint fun u _ ↦ (g_mem u).1]
+  rw [enclosed_eq, NyushiMath.area_between measurable_const measurable_g zero_le_one
+    continuous_const.integrableOn_Icc continuous_g.integrableOn_Icc fun u _ ↦ (g_mem u).1]
   simp only [sub_zero, integral_g]
 
 /-! ### (3) 曲線の長さ -/

@@ -33,9 +33,11 @@ def C (k α β : ℝ) : Set (ℝ × ℝ) := {p | p.2 = parabola k α β p.1}
 def xAxis : Set (ℝ × ℝ) := {p | p.2 = 0}
 
 /-- C と x 軸で囲まれる図形：C 上にも x 軸上にもない点のうち，C と x 軸を横切らずに行ける範囲
-（C と x 軸の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない（面積は変わらない）。 -/
+（C と x 軸の和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def region (k α β : ℝ) : Set (ℝ × ℝ) :=
-  {p | p ∉ C k α β ∪ xAxis ∧ Bornology.IsBounded (connectedComponentIn (C k α β ∪ xAxis)ᶜ p)}
+  closure {p | p ∉ C k α β ∪ xAxis ∧
+    Bornology.IsBounded (connectedComponentIn (C k α β ∪ xAxis)ᶜ p)}
 
 /-- 図形の面積 S。 -/
 noncomputable def area (k α β : ℝ) : ℝ := (volume (region k α β)).toReal
@@ -58,9 +60,9 @@ theorem mem_Icc_of_nonneg {k α β x : ℝ} (hk : 0 < k) (hab : α ≤ β)
   · nlinarith [mul_pos (mul_pos hk (sub_pos.2 hx)) (by linarith : 0 < β - x)]
   · nlinarith [mul_pos (mul_pos hk (by linarith : 0 < x - α)) (sub_pos.2 hx)]
 
-/-- k > 0，α ≤ β のとき，図形は α < x < β で 0 < y < k(x - α)(β - x) の部分。 -/
-theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
-    region k α β = regionBetween (fun _ ↦ 0) (parabola k α β) (Set.Ioo α β) := by
+/-- k > 0，α < β のとき，図形は α ≤ x ≤ β で 0 ≤ y ≤ k(x - α)(β - x) の部分。 -/
+theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) :
+    region k α β = {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc 0 (parabola k α β p.1)} := by
   have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
   have hRS : regionBetween (fun _ ↦ 0) (parabola k α β) (Set.Ioo α β) ⊆ (C k α β ∪ xAxis)ᶜ := by
     rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ (h | h)
@@ -68,7 +70,7 @@ theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
       exact absurd h h₂.ne
     · change y = 0 at h
       exact absurd h h₁.ne'
-  refine NyushiMath.enclosed_eq_regionBetween continuous_const hc ?_ hRS ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between continuous_const hc hab ?_ hRS ?_ ?_
   · -- α < x < β で C は x 軸より上
     rintro x ⟨hx₁, hx₂⟩
     exact mul_pos (mul_pos hk (sub_pos.2 hx₁)) (sub_pos.2 hx₂)
@@ -101,7 +103,7 @@ theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
         linarith
     · -- 0 < y < k(x - α)(β - x) ならば α < x < β で，図形に入る
       exfalso
-      have hx := mem_Icc_of_nonneg hk hab (by linarith : 0 ≤ parabola k α β x)
+      have hx := mem_Icc_of_nonneg hk hab.le (by linarith : 0 ≤ parabola k α β x)
       refine hR ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hl, hC⟩
       · rintro rfl
         simp only [parabola, sub_self, mul_zero, zero_mul] at hC
@@ -150,12 +152,12 @@ theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) :
       · change y + t = 0 at hq
         linarith
 
-/-- k > 0，α ≤ β のとき，面積は k(β - α)³/6。 -/
-theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α ≤ β) : area k α β = k * (β - α) ^ 3 / 6 := by
+/-- k > 0，α < β のとき，面積は k(β - α)³/6。 -/
+theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) : area k α β = k * (β - α) ^ 3 / 6 := by
   have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  rw [area, region_eq hk hab, NyushiMath.area_regionBetween hab continuous_const.integrableOn_Icc
-    hc.integrableOn_Icc (fun x hx ↦
-      mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1.le)) (sub_nonneg.2 hx.2.le)),
+  rw [area, region_eq hk hab, NyushiMath.area_between measurable_const hc.measurable hab.le
+    continuous_const.integrableOn_Icc hc.integrableOn_Icc (fun x hx ↦
+      mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)),
     ← integral_parabola]
   simp
 

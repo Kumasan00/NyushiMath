@@ -34,10 +34,10 @@ def parabola (x : ℝ) : ℝ := 2 - x ^ 2
 def curve : Set (ℝ × ℝ) := {X | X.2 = parabola X.1}
 
 /-- 放物線と直線 l で囲まれる図形：放物線上にも l 上にもない点のうち，放物線と l を横切らずに
-行ける範囲（放物線と l の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
-（面積は変わらない）。 -/
+行ける範囲（放物線と l の和集合の補集合の連結成分）が有界であるもの全体の閉包（囲まれた
+部分は境界を含む）。 -/
 def region (l : AffineSubspace ℝ (ℝ × ℝ)) : Set (ℝ × ℝ) :=
-  {X | X ∉ curve ∪ l ∧ Bornology.IsBounded (connectedComponentIn (curve ∪ l)ᶜ X)}
+  closure {X | X ∉ curve ∪ l ∧ Bornology.IsBounded (connectedComponentIn (curve ∪ l)ᶜ X)}
 
 /-- 図形の面積 S。 -/
 noncomputable def area (l : AffineSubspace ℝ (ℝ × ℝ)) : ℝ := (volume (region l)).toReal
@@ -144,16 +144,16 @@ theorem isTangent_mk' {t : ℝ} {P : ℝ × ℝ} (hP : IsP t P) :
 theorem discr_pos (t : ℝ) : 0 < 7 * t ^ 2 - 4 * t + 1 := by
   nlinarith [sq_nonneg (t - 2 / 7)]
 
-/-- l と放物線の交点の x 座標は t x² - s x + (1 - 2t) = 0 の2解 α ≤ β で，
+/-- l と放物線の交点の x 座標は t x² - s x + (1 - 2t) = 0 の2解 α < β で，
 β - α = √D / t（D = s² - 4t(1 - 2t) = 7t² - 4t + 1）。 -/
 theorem exists_roots {t : ℝ} {P : ℝ × ℝ} (hP : IsP t P) :
-    ∃ α β, α ≤ β ∧ (∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) ∧
+    ∃ α β, α < β ∧ (∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) ∧
       β - α = Real.sqrt (7 * t ^ 2 - 4 * t + 1) / t := by
   obtain ⟨hC, rfl, -, ht⟩ := hP
   simp only [C, Set.mem_ofPred_eq] at hC
   have hD := discr_pos P.2
   have hsq := Real.sq_sqrt hD.le
-  have hs0 := Real.sqrt_nonneg (7 * P.2 ^ 2 - 4 * P.2 + 1)
+  have hs0 := Real.sqrt_pos.2 hD
   refine ⟨(P.1 - Real.sqrt (7 * P.2 ^ 2 - 4 * P.2 + 1)) / (2 * P.2),
     (P.1 + Real.sqrt (7 * P.2 ^ 2 - 4 * P.2 + 1)) / (2 * P.2), ?_, fun x ↦ ?_, ?_⟩
   · gcongr
@@ -172,11 +172,12 @@ theorem sub_sq_eq {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
-/-- 図形は α < x < β で (1 - s x)/t < y < 2 - x² の部分。 -/
+/-- 図形は α ≤ x ≤ β で (1 - s x)/t ≤ y ≤ 2 - x² の部分。 -/
 theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
-    (hl : IsTangent P l) (hab : α ≤ β)
+    (hl : IsTangent P l) (hab : α < β)
     (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
-    region l = regionBetween (fun x ↦ (1 - P.1 * x) / t) parabola (Set.Ioo α β) := by
+    region l =
+      {X | X.1 ∈ Set.Icc α β ∧ X.2 ∈ Set.Icc ((1 - P.1 * X.1) / t) (parabola X.1)} := by
   have ht : 0 < t := hP.2.1 ▸ hP.2.2.2
   have hs : 0 < P.1 := hP.2.2.1
   -- l 上の点は y = (1 - s x)/t
@@ -194,7 +195,7 @@ theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ 
     · change y = parabola x at h
       exact absurd h h₂.ne
     · exact absurd ((hT _).1 h) h₁.ne'
-  refine NyushiMath.enclosed_eq_regionBetween hu hc ?_ hRS ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between hu hc hab ?_ hRS ?_ ?_
   · -- α < x < β で放物線は l より上
     rintro x ⟨hx₁, hx₂⟩
     show (1 - P.1 * x) / t < parabola x
@@ -284,18 +285,18 @@ theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ 
 
 /-- 面積は S = ∫_α^β {-(x - α)(x - β)} dx = (β - α)³/6。 -/
 theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
-    (hl : IsTangent P l) (hab : α ≤ β)
+    (hl : IsTangent P l) (hab : α < β)
     (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
     area l = (β - α) ^ 3 / 6 := by
   have hf : Continuous fun x : ℝ ↦ (1 - P.1 * x) / t := by fun_prop
   have hg : Continuous parabola := by unfold parabola; fun_prop
-  rw [area, region_eq hP hl hab hαβ, NyushiMath.area_regionBetween hab hf.integrableOn_Icc
-    hg.integrableOn_Icc ?_]
+  rw [area, region_eq hP hl hab hαβ, NyushiMath.area_between hf.measurable hg.measurable hab.le
+    hf.integrableOn_Icc hg.integrableOn_Icc ?_]
   · simp only [hαβ, intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
     ring
   · intro x hx
     have := hαβ x
-    nlinarith [mul_nonneg (sub_nonneg.2 hx.1.le) (sub_nonneg.2 hx.2.le)]
+    nlinarith [mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
 
 /-- β - α ≥ 0，(β - α)² ≥ 3 ならば (β - α)³/6 ≥ (√3)³/6 = √3/2。 -/
 theorem le_cube_div_six {d : ℝ} (hd : 0 ≤ d) (h : 3 ≤ d ^ 2) :
@@ -324,13 +325,13 @@ theorem main :
     norm_num at hsq
     rw [area_eq hP (isTangent_mk' hP) hab hαβ]
     have hd' : β - α = Real.sqrt 3 := by
-      rw [← hsq, Real.sqrt_sq (sub_nonneg.2 hab)]
+      rw [← hsq, Real.sqrt_sq (sub_nonneg.2 hab.le)]
     rw [hd']
     nlinarith
   · rintro S ⟨t, ht, P, hP, l, hl, rfl⟩
     obtain ⟨α, β, hab, hαβ, hd⟩ := exists_roots hP
     rw [area_eq hP hl hab hαβ]
-    apply le_cube_div_six (sub_nonneg.2 hab)
+    apply le_cube_div_six (sub_nonneg.2 hab.le)
     rw [hd, sub_sq_eq ht.1]
     nlinarith [sq_nonneg (1 / t - 2)]
 

@@ -149,9 +149,10 @@ theorem exists_slope_angle (k φ : ℝ)
 def tangents (k p q : ℝ) : Set Plane := tangent k 0 ∪ tangent k p ∪ tangent k q
 
 /-- O, P, Q における3本の接線によって囲まれる部分：3本の接線上にない点のうち，
-3本の接線の和集合の補集合で属する連結成分が有界なもの全体。 -/
+3本の接線の和集合の補集合で属する連結成分が有界なもの全体の閉包（囲まれた部分は境界を含む）。 -/
 def enclosed (k p q : ℝ) : Set Plane :=
-  {X | X ∉ tangents k p q ∧ Bornology.IsBounded (connectedComponentIn (tangents k p q)ᶜ X)}
+  closure {X | X ∉ tangents k p q ∧
+    Bornology.IsBounded (connectedComponentIn (tangents k p q)ᶜ X)}
 
 /-- O, P, Q における接線によって囲まれる三角形の面積 S。3本が1点で交わるときは，囲まれる部分が
 空なので S = 0。 -/
@@ -425,8 +426,8 @@ theorem volume_enclosed {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2
     rw [tangents, Set.preimage_union, Set.preimage_union, preimage_tangent, preimage_tangent,
       preimage_tangent, tangent_eq_setOf, tangent_eq_setOf, tangent_eq_setOf, Set.union_right_comm]
   rw [← NyushiMath.volume_preimage_toLp_fin_two, enclosed,
-    NyushiMath.preimage_toLp_fin_two_enclosed]
-  exact NyushiMath.volume_enclosed_three_lines (hne h0q) (hne h0p) (hne hpq.symm) hS
+    NyushiMath.preimage_toLp_fin_two_closure_enclosed]
+  exact NyushiMath.volume_closure_enclosed_three_lines (hne h0q) (hne h0p) (hne hpq.symm) hS
     (interPt_mem_right hpq) (interPt_mem_left hpq) (interPt_mem_left h0p)
     (interPt_mem_right h0p) (interPt_mem_left h0q) (interPt_mem_right h0q)
 

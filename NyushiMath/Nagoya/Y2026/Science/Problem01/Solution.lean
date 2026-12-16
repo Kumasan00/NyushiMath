@@ -40,10 +40,10 @@ noncomputable def boundary (a b : ℝ) : Set Plane :=
   (line[ℝ, O, pt a] : Set Plane) ∪ line[ℝ, O, pt b] ∪ C
 
 /-- 2直線 OA，OB と C で囲まれた部分：2直線 OA，OB，C のどれの上にもない点のうち，これらを
-横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
-（面積は変わらない）。 -/
+横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体の閉包
+（囲まれた部分は境界を含む）。 -/
 noncomputable def region (a b : ℝ) : Set Plane :=
-  {P | P ∉ boundary a b ∧ Bornology.IsBounded (connectedComponentIn (boundary a b)ᶜ P)}
+  closure {P | P ∉ boundary a b ∧ Bornology.IsBounded (connectedComponentIn (boundary a b)ᶜ P)}
 
 /-- 面積 S。 -/
 noncomputable def S (a b : ℝ) : ℝ := (volume (region a b)).toReal
@@ -204,15 +204,23 @@ theorem not_isBounded_of_not_mem {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ
         nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * t + t ^ 2) (by linarith : 0 ≤ x * y)]
       exact hpC ⟨hx, hy, by field_simp; linarith⟩
 
-/-- 0 < a < b のとき，図形（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 < x < b で
-x/b² < y < min(x/a², 1/x) の部分（下側は直線 OB，上側は 0 < x ≤ a で直線 OA，a ≤ x < b で曲線 C）。 -/
+/-- 上側の境界 min(x/a², 1/max(x, a)) は連続。 -/
+theorem continuous_upper {a : ℝ} (ha : 0 < a) :
+    Continuous fun x : ℝ ↦ min (x / a ^ 2) (1 / max x a) :=
+  (continuous_id.div_const _).min (continuous_const.div (continuous_id.max continuous_const)
+    fun x ↦ (ha.trans_le (le_max_right x a)).ne')
+
+/-- 0 < a < b のとき，図形（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 ≤ x ≤ b で
+x/b² ≤ y ≤ min(x/a², 1/max(x, a)) の部分（下側は直線 OB，上側は 0 ≤ x ≤ a で直線 OA，a ≤ x ≤ b で
+曲線 C）。 -/
 theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' region a b =
-      regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b) := by
+      {p | p.1 ∈ Set.Icc 0 b ∧
+        p.2 ∈ Set.Icc (p.1 / b ^ 2) (min (p.1 / a ^ 2) (1 / max p.1 a))} := by
   have hb : 0 < b := ha.trans hab
   have hmem := mem_boundary_iff ha hb
   have hab2 : a ^ 2 < b ^ 2 := by nlinarith
-  -- 上側の境界を ℝ 全体で連続な関数 min(x/a², 1/max(x, a)) に取り替える（0 < x では一致する）
+  -- 上側の境界 min(x/a², 1/max(x, a)) は，0 < x では min(x/a², 1/x) に一致する
   have hv : regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / max x a))
       (Set.Ioo 0 b) =
       regionBetween (fun x ↦ x / b ^ 2) (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Ioo 0 b) := by
@@ -223,11 +231,9 @@ theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
       exact ⟨hx, h₁, by rwa [← min_one_div_max ha hx.1]⟩
     · rintro ⟨hx, h₁, h₂⟩
       exact ⟨hx, h₁, by rwa [min_one_div_max ha hx.1]⟩
-  have hcont : Continuous fun x : ℝ ↦ min (x / a ^ 2) (1 / max x a) :=
-    (continuous_id.div_const _).min (continuous_const.div (continuous_id.max continuous_const)
-      fun x ↦ (ha.trans_le (le_max_right x a)).ne')
-  rw [region, NyushiMath.preimage_toLp_fin_two_enclosed, ← hv]
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hcont ?_ ?_ ?_ ?_
+  rw [region, NyushiMath.preimage_toLp_fin_two_closure_enclosed]
+  refine NyushiMath.closure_enclosed_eq_between (u := fun x ↦ x / b ^ 2) (by fun_prop)
+    (continuous_upper ha) hb ?_ ?_ ?_ ?_
   · -- 0 < x < b で x/b² < min(x/a², 1/x)
     intro x hx
     simp only [min_one_div_max ha hx.1]
@@ -272,54 +278,38 @@ theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     rw [hv] at hR
     exact not_isBounded_of_not_mem ha hab p hp hR
 
-/-- 0 < a ≤ x のとき，曲線 C は直線 OA の下側にある：min(x/a², 1/x) = 1/x。 -/
+/-- 0 < a ≤ x のとき，曲線 C は直線 OA の下側にある：min(x/a², 1/max(x, a)) = 1/x。 -/
 theorem min_eq_right_of_le {a x : ℝ} (ha : 0 < a) (hx : a ≤ x) :
-    min (x / a ^ 2) (1 / x) = 1 / x := by
+    min (x / a ^ 2) (1 / max x a) = 1 / x := by
   have hx0 : 0 < x := ha.trans_le hx
+  rw [max_eq_left hx]
   refine min_eq_right ?_
   rw [div_le_div_iff₀ hx0 (by positivity)]
   nlinarith
 
-/-- 0 ≤ x ≤ a のとき，直線 OA は曲線 C の下側にある：min(x/a², 1/x) = x/a²。 -/
-theorem min_eq_left_of_le {a x : ℝ} (ha : 0 < a) (hx₀ : 0 ≤ x) (hx : x ≤ a) :
-    min (x / a ^ 2) (1 / x) = x / a ^ 2 := by
-  rcases hx₀.eq_or_lt with rfl | hx0
-  · simp
+/-- 0 < a，x ≤ a のとき，上側の境界は直線 OA：min(x/a², 1/max(x, a)) = x/a²（x/a² ≤ 1/a）。 -/
+theorem min_eq_left_of_le {a x : ℝ} (ha : 0 < a) (hx : x ≤ a) :
+    min (x / a ^ 2) (1 / max x a) = x / a ^ 2 := by
+  rw [max_eq_right hx]
   refine min_eq_left ?_
-  rw [div_le_div_iff₀ (by positivity) hx0]
+  rw [div_le_div_iff₀ (by positivity) ha]
   nlinarith
 
-/-- 上側の境界 min(x/a², 1/x) は [0, b] で積分可能。 -/
-theorem integrableOn_upper {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    IntegrableOn (fun x ↦ min (x / a ^ 2) (1 / x)) (Set.Icc 0 b) := by
-  rw [← Set.Icc_union_Icc_eq_Icc ha.le hab.le]
-  refine IntegrableOn.union ?_ ?_
-  · refine (Continuous.integrableOn_Icc (by fun_prop : Continuous fun x : ℝ ↦ x / a ^ 2)).congr_fun
-      (fun x hx ↦ (min_eq_left_of_le ha hx.1 hx.2).symm) measurableSet_Icc
-  · refine (ContinuousOn.integrableOn_Icc ?_).congr_fun
-      (fun x hx ↦ (min_eq_right_of_le ha hx.1).symm) measurableSet_Icc
-    exact continuousOn_const.div continuousOn_id fun x hx ↦ (ha.trans_le hx.1).ne'
-
-/-- 面積の計算：∫_0^b (min(x/a², 1/x) - x/b²) dx
+/-- 面積の計算：∫_0^b (min(x/a², 1/max(x, a)) - x/b²) dx
 = ∫_0^a (x/a² - x/b²) dx + ∫_a^b (1/x - x/b²) dx = log b - log a。 -/
 theorem integral_upper_sub_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    ∫ x in (0 : ℝ)..b, (min (x / a ^ 2) (1 / x) - x / b ^ 2) = log b - log a := by
+    ∫ x in (0 : ℝ)..b, (min (x / a ^ 2) (1 / max x a) - x / b ^ 2) = log b - log a := by
   have hb : 0 < b := ha.trans hab
-  have hi : IntegrableOn (fun x ↦ min (x / a ^ 2) (1 / x) - x / b ^ 2) (Set.Icc 0 b) :=
-    (integrableOn_upper ha hab).sub (Continuous.integrableOn_Icc (by fun_prop))
-  have hi₁ : IntervalIntegrable (fun x ↦ min (x / a ^ 2) (1 / x) - x / b ^ 2) volume 0 a :=
-    (hi.mono_set (by rw [Set.uIcc_of_le ha.le]; exact Set.Icc_subset_Icc_right hab.le)
-      ).intervalIntegrable
-  have hi₂ : IntervalIntegrable (fun x ↦ min (x / a ^ 2) (1 / x) - x / b ^ 2) volume a b :=
-    (hi.mono_set (by rw [Set.uIcc_of_le hab.le]; exact Set.Icc_subset_Icc_left ha.le)
-      ).intervalIntegrable
-  rw [← intervalIntegral.integral_add_adjacent_intervals hi₁ hi₂]
-  have e₁ : ∫ x in (0 : ℝ)..a, (min (x / a ^ 2) (1 / x) - x / b ^ 2) =
+  have hi : Continuous fun x ↦ min (x / a ^ 2) (1 / max x a) - x / b ^ 2 :=
+    (continuous_upper ha).sub (by fun_prop)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi.intervalIntegrable 0 a)
+    (hi.intervalIntegrable a b)]
+  have e₁ : ∫ x in (0 : ℝ)..a, (min (x / a ^ 2) (1 / max x a) - x / b ^ 2) =
       ∫ x in (0 : ℝ)..a, (x / a ^ 2 - x / b ^ 2) := by
     refine intervalIntegral.integral_congr fun x hx ↦ ?_
     rw [Set.uIcc_of_le ha.le] at hx
-    simp only [min_eq_left_of_le ha hx.1 hx.2]
-  have e₂ : ∫ x in a..b, (min (x / a ^ 2) (1 / x) - x / b ^ 2) =
+    simp only [min_eq_left_of_le ha hx.2]
+  have e₂ : ∫ x in a..b, (min (x / a ^ 2) (1 / max x a) - x / b ^ 2) =
       ∫ x in a..b, (1 / x - x / b ^ 2) := by
     refine intervalIntegral.integral_congr fun x hx ↦ ?_
     rw [Set.uIcc_of_le hab.le] at hx
@@ -340,12 +330,14 @@ theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
   obtain ⟨ha, -, hab⟩ := h
   -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
   rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab,
-    NyushiMath.area_regionBetween (ha.trans hab).le (Continuous.integrableOn_Icc (by fun_prop))
-      (integrableOn_upper ha hab) ?_, integral_upper_sub_lower ha hab]
+    NyushiMath.area_between (f := fun x ↦ x / b ^ 2) (by fun_prop)
+      (continuous_upper ha).measurable (ha.trans hab).le
+      (Continuous.integrableOn_Icc (by fun_prop)) (continuous_upper ha).integrableOn_Icc ?_,
+    integral_upper_sub_lower ha hab]
   intro x hx
   rcases le_total x a with hxa | hxa
-  · rw [min_eq_left_of_le ha hx.1.le hxa]
-    exact div_le_div_of_nonneg_left hx.1.le (by positivity) (by nlinarith)
+  · rw [min_eq_left_of_le ha hxa]
+    exact div_le_div_of_nonneg_left hx.1 (by positivity) (by nlinarith)
   · rw [min_eq_right_of_le ha hxa, div_le_div_iff₀ (pow_pos (ha.trans hab) 2) (ha.trans_le hxa)]
     nlinarith [hx.2, ha.trans_le hxa]
 

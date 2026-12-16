@@ -248,11 +248,12 @@ theorem eq_Q {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane}
 /-- 放物線 C₂: y = a(x - s)² + t。 -/
 def C₂ (a s t : ℝ) : Set Plane := {X | X 1 = a * (X 0 - s) ^ 2 + t}
 
-/-- 円 C₁ と放物線 C₂ で囲まれた領域：平面から C₁ と C₂ を除いた集合の連結成分のうち，有界なもの全体。
-境界は含めない（面積は変わらない）。 -/
+/-- 円 C₁ と放物線 C₂ で囲まれた領域：平面から C₁ と C₂ を除いた集合の連結成分のうち，有界なものの閉包全体
+（囲まれた領域は境界を含む）。 -/
 def parts (C₁ : Sphere Plane) (a s t : ℝ) : Set (Set Plane) :=
-  {U | (∃ p ∈ ((C₁ : Set Plane) ∪ C₂ a s t)ᶜ,
-      U = connectedComponentIn ((C₁ : Set Plane) ∪ C₂ a s t)ᶜ p) ∧ Bornology.IsBounded U}
+  {U | ∃ p ∈ ((C₁ : Set Plane) ∪ C₂ a s t)ᶜ,
+    Bornology.IsBounded (connectedComponentIn ((C₁ : Set Plane) ∪ C₂ a s t)ᶜ p) ∧
+      U = closure (connectedComponentIn ((C₁ : Set Plane) ∪ C₂ a s t)ᶜ p)}
 
 /-- 放物線 C₂（s，t は Q の x 座標，y 座標）が点 P を通るような定数 a が存在する。 -/
 theorem exists_a {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P Q : Plane}
@@ -337,12 +338,22 @@ theorem lt_parabola_of_ge {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 < 36) (hx 
   have hf : 0 ≤ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 - 6 := by nlinarith
   nlinarith
 
-/-- 円の内部の点 (x, y) が直径 PQ（直線 y = 4x/3 - 2）上または下側にあれば 12/5 < x
-（下側の半円は P より右にある）。 -/
-theorem gt_of_le_line {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 < 36)
-    (hy : y ≤ 4 / 3 * x - 2) : 12 / 5 < x := by
+/-- 円の周上または内部の点 (x, y) で 48/5 < x ならば，y < f(x)。 -/
+theorem lt_parabola_of_gt {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36) (hx : 48 / 5 < x) :
+    y < -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 := by
+  have h := circle_sub_on_parabola x
+  have hpos : 0 < 25 / 729 * (x - 12 / 5) * (x - 48 / 5) * ((x - 66 / 5) ^ 2 + 81 / 5) :=
+    mul_pos (mul_pos (by linarith) (by linarith)) (by positivity)
+  have hx12 : x ≤ 12 := by nlinarith
+  have hf : 0 ≤ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 - 6 := by nlinarith
+  nlinarith
+
+/-- 円の周上または内部の点 (x, y) が直径 PQ（直線 y = 4x/3 - 2）上または下側にあれば 12/5 ≤ x
+（下側の半円は P より左に出ない）。 -/
+theorem ge_of_le_line {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36)
+    (hy : y ≤ 4 / 3 * x - 2) : 12 / 5 ≤ x := by
   by_contra hx
-  have hx' : x ≤ 12 / 5 := not_lt.1 hx
+  have hx' : x < 12 / 5 := not_le.1 hx
   nlinarith
 
 /-- c より小さい2数の重み a，b（a, b ≥ 0，a + b = 1）の平均も c より小さい。 -/
@@ -652,24 +663,107 @@ theorem dist_lt_of_lt {X : Plane} (h : (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36) :
     Matrix.cons_val_fin_one] at hd
   nlinarith [dist_nonneg (x := X) (y := !₂[6, 6])]
 
-/-- 円 C₁ と放物線 C₂ で囲まれた領域は，円の内部で放物線より上の部分と下の部分の2つ：円の内部の点を
-含む連結成分はそのどちらかで，円の外部の点を含む連結成分は有界でない。 -/
+/-- 円の内部の点 (x₁, y₁) と，円の周上または内部の点 (x₂, y₂) を結ぶ線分の点は，(x₂, y₂) を除いて
+円の内部にある。 -/
+theorem disk_combo_of_le {x₁ y₁ x₂ y₂ a b : ℝ} (h₁ : (x₁ - 6) ^ 2 + (y₁ - 6) ^ 2 < 36)
+    (h₂ : (x₂ - 6) ^ 2 + (y₂ - 6) ^ 2 ≤ 36) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    (a * x₁ + b * x₂ - 6) ^ 2 + (a * y₁ + b * y₂ - 6) ^ 2 < 36 := by
+  have hq : (a * x₁ + b * x₂ - 6) ^ 2 + (a * y₁ + b * y₂ - 6) ^ 2 =
+      a * ((x₁ - 6) ^ 2 + (y₁ - 6) ^ 2) + b * ((x₂ - 6) ^ 2 + (y₂ - 6) ^ 2) -
+        a * b * ((x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2) := by
+    rw [show b = 1 - a by linarith]
+    ring
+  have h₃ : 0 ≤ a * b * ((x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2) := by positivity
+  nlinarith [mul_lt_mul_of_pos_left h₁ ha, mul_le_mul_of_nonneg_left h₂ hb.le]
+
+/-- 放物線より上の部分に境界を含めたもの：閉包は，円の周上または内部で放物線上または上側の部分。
+その部分のどの点 X も，点 (24/5, 11) と X を結ぶ線分上の点（X を除いて，円の内部で放物線より上に
+ある）の極限になる。 -/
+theorem closure_upper :
+    closure {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
+      -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 < X 1} =
+      {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+        -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 ≤ X 1} := by
+  refine Set.Subset.antisymm (closure_minimal (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩) ?_) ?_
+  · rw [Set.ofPred_and]
+    exact (isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop))
+  · rintro X ⟨hd, hf⟩
+    refine closure_mono ?_
+      (segment_subset_closure_openSegment (right_mem_segment ℝ !₂[24 / 5, 11] X))
+    rintro _ ⟨a, b, ha, hb, hab, rfl⟩
+    simp only [Set.mem_ofPred_eq, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    refine ⟨disk_combo_of_le (by norm_num) hd ha hb hab, ?_⟩
+    -- 0 ≤ x ≤ 48/5 なので (x - 24/5)² ≤ (24/5)²
+    have hx₀ : 0 ≤ X 0 := by nlinarith
+    have hx₁ : X 0 ≤ 48 / 5 := by
+      by_contra hx
+      exact absurd hf (not_le.2 (lt_parabola_of_gt hd (not_le.1 hx)))
+    have hsq : (24 / 5 - X 0) ^ 2 ≤ (24 / 5) ^ 2 := by nlinarith
+    -- f(a·24/5 + bx) = af(24/5) + bf(x) + (5/27)ab(24/5 - x)² < 11a + by
+    have he : -5 / 27 * (a * (24 / 5) + b * X 0 - 48 / 5) ^ 2 + 54 / 5 =
+        a * (-5 / 27 * (24 / 5 - 48 / 5) ^ 2 + 54 / 5) +
+          b * (-5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5) +
+            5 / 27 * a * b * (24 / 5 - X 0) ^ 2 := by
+      rw [show b = 1 - a by linarith]
+      ring
+    have h₁ : b * (-5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5) ≤ b * X 1 :=
+      mul_le_mul_of_nonneg_left hf hb.le
+    have h₂ : 5 / 27 * a * b * (24 / 5 - X 0) ^ 2 ≤ 5 / 27 * a * (24 / 5) ^ 2 := by
+      calc 5 / 27 * a * b * (24 / 5 - X 0) ^ 2 ≤ 5 / 27 * a * 1 * (24 / 5) ^ 2 := by
+            gcongr
+            linarith
+        _ = 5 / 27 * a * (24 / 5) ^ 2 := by ring
+    rw [he]
+    linarith
+
+/-- 放物線より下の部分に境界を含めたもの：閉包は，円の周上または内部で放物線上または下側の部分。
+その部分のどの点 X も，中心 (6, 6) と X を結ぶ線分上の点（X を除いて，円の内部で放物線より下に
+ある）の極限になる。 -/
+theorem closure_lower :
+    closure {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
+        X 1 < -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5} =
+      {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+        X 1 ≤ -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5} := by
+  refine Set.Subset.antisymm (closure_minimal (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩) ?_) ?_
+  · rw [Set.ofPred_and]
+    exact (isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop))
+  · rintro X ⟨hd, hf⟩
+    refine closure_mono ?_ (segment_subset_closure_openSegment (right_mem_segment ℝ !₂[6, 6] X))
+    rintro _ ⟨a, b, ha, hb, hab, rfl⟩
+    simp only [Set.mem_ofPred_eq, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    refine ⟨disk_combo_of_le (by norm_num) hd ha hb hab, ?_⟩
+    have he : -5 / 27 * (a * 6 + b * X 0 - 48 / 5) ^ 2 + 54 / 5 =
+        a * (-5 / 27 * (6 - 48 / 5) ^ 2 + 54 / 5) +
+          b * (-5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5) + 5 / 27 * a * b * (6 - X 0) ^ 2 := by
+      rw [show b = 1 - a by linarith]
+      ring
+    have h₁ : b * X 1 ≤ b * (-5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5) :=
+      mul_le_mul_of_nonneg_left hf hb.le
+    have h₂ : 0 ≤ 5 / 27 * a * b * (6 - X 0) ^ 2 := by positivity
+    rw [he]
+    linarith
+
+/-- 円 C₁ と放物線 C₂ で囲まれた領域は，円の周上または内部で，放物線上または上側の部分と，放物線上
+または下側の部分の2つ：円の内部の点を含む連結成分は，円の内部で放物線より上の部分か下の部分で，
+円の外部の点を含む連結成分は有界でない。 -/
 theorem parts_eq {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
     parts C₁ (-5 / 27) (48 / 5) (54 / 5) =
-      {{X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
-          -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 < X 1},
-        {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
-          X 1 < -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5}} := by
+      {{X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+          -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 ≤ X 1},
+        {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+          X 1 ≤ -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5}} := by
   ext U
   unfold parts
   rw [coe_eq hC₁, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
-  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
+  · rintro ⟨p, hp, hb, rfl⟩
     rw [mem_compl_iff] at hp
     rcases lt_trichotomy ((p 0 - 6) ^ 2 + (p 1 - 6) ^ 2) 36 with hd | hd | hd
     · rcases lt_or_gt_of_ne hp.2 with hf | hf
-      · exact Or.inr (connectedComponentIn_lower ⟨hd, hf⟩)
-      · exact Or.inl (connectedComponentIn_upper ⟨hd, hf⟩)
+      · exact Or.inr (by rw [connectedComponentIn_lower ⟨hd, hf⟩, closure_lower])
+      · exact Or.inl (by rw [connectedComponentIn_upper ⟨hd, hf⟩, closure_upper])
     · exact absurd hd hp.1
     · rcases lt_or_gt_of_ne hp.2 with hf | hf
       · exact absurd hb (not_isBounded_of_below hd hf)
@@ -680,55 +774,69 @@ theorem parts_eq {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
         simp only [Set.mem_ofPred_eq, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_fin_one]
         norm_num
-      refine ⟨⟨_, mem_compl_iff.2 ⟨hp.1.ne, hp.2.ne'⟩, (connectedComponentIn_upper hp).symm⟩,
-        (Metric.isBounded_ball (x := (!₂[6, 6] : Plane)) (r := 6)).subset
-          fun X hX ↦ dist_lt_of_lt hX.1⟩
+      refine ⟨_, mem_compl_iff.2 ⟨hp.1.ne, hp.2.ne'⟩, ?_, ?_⟩
+      · rw [connectedComponentIn_upper hp]
+        exact (Metric.isBounded_ball (x := (!₂[6, 6] : Plane)) (r := 6)).subset
+          fun X hX ↦ dist_lt_of_lt hX.1
+      · rw [connectedComponentIn_upper hp, closure_upper]
     · have hp : (!₂[6, 6] : Plane) ∈ {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
           X 1 < -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5} := by
         simp only [Set.mem_ofPred_eq, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_fin_one]
         norm_num
-      refine ⟨⟨_, mem_compl_iff.2 ⟨hp.1.ne, hp.2.ne⟩, (connectedComponentIn_lower hp).symm⟩,
-        (Metric.isBounded_ball (x := (!₂[6, 6] : Plane)) (r := 6)).subset
-          fun X hX ↦ dist_lt_of_lt hX.1⟩
+      refine ⟨_, mem_compl_iff.2 ⟨hp.1.ne, hp.2.ne⟩, ?_, ?_⟩
+      · rw [connectedComponentIn_lower hp]
+        exact (Metric.isBounded_ball (x := (!₂[6, 6] : Plane)) (r := 6)).subset
+          fun X hX ↦ dist_lt_of_lt hX.1
+      · rw [connectedComponentIn_lower hp, closure_lower]
 
-/-! #### 面積 -/
+/-! #### 面積
 
-/-- A ⊆ B ⊆ A ∪ N で N の面積が 0 ならば，A と B の面積は等しい。 -/
-theorem volume_eq_of_subset {A B N : Set (ℝ × ℝ)} (h₁ : A ⊆ B) (h₂ : B ⊆ A ∪ N)
-    (hN : volume N = 0) : volume B = volume A :=
-  le_antisymm ((measure_mono h₂).trans ((measure_union_le _ _).trans (by rw [hN, add_zero])))
-    (measure_mono h₁)
+以下の図形は境界を含む。図形を2つに分けたときに両方に含まれる境界の線分・放物線の弧の面積は 0。 -/
 
-/-- 円 C₁ の内部の面積は 36π。 -/
+/-- 円 C₁ の面積は 36π。 -/
 theorem volume_disk :
-    volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36} = ENNReal.ofReal (36 * π) := by
-  have : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36} =
-      (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' Metric.ball !₂[6, 6] 6 := by
+    volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} = ENNReal.ofReal (36 * π) := by
+  have : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} =
+      (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' Metric.closedBall !₂[6, 6] 6 := by
     ext p
     have hd := dist_sq_eq !₂[p.1, p.2] !₂[6, 6]
     simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one] at hd
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Metric.mem_ball]
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Metric.mem_closedBall]
     constructor
     · intro h
       nlinarith [dist_nonneg (x := (!₂[p.1, p.2] : Plane)) (y := !₂[6, 6])]
     · intro h
       nlinarith [dist_nonneg (x := (!₂[p.1, p.2] : Plane)) (y := !₂[6, 6])]
-  rw [this, NyushiMath.volume_preimage_toLp_fin_two, EuclideanSpace.volume_ball_fin_two,
+  rw [this, NyushiMath.volume_preimage_toLp_fin_two, EuclideanSpace.volume_closedBall_fin_two,
     ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
   norm_num
 
-/-- 直径 PQ（直線 y = 4x/3 - 2）で円の内部を分けた2つの半円の面積は等しい：中心 (6, 6) に関する
+/-- 円 C₁ の部分の面積は有限。 -/
+theorem volume_ne_top {s : Set (ℝ × ℝ)}
+    (hs : ∀ p ∈ s, (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36) : volume s ≠ ⊤ :=
+  ne_top_of_le_ne_top (by rw [volume_disk]; exact ENNReal.ofReal_ne_top)
+    (measure_mono (show s ⊆ {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} from hs))
+
+/-- 円 C₁ の部分 s，t（t は可測）の共通部分の面積が 0 ならば，s ∪ t の面積は s と t の面積の和。 -/
+theorem volume_union {s t : Set (ℝ × ℝ)} (hm : MeasurableSet t)
+    (hs : ∀ p ∈ s, (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36)
+    (ht : ∀ p ∈ t, (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36) (h₀ : volume (s ∩ t) = 0) :
+    (volume (s ∪ t)).toReal = (volume s).toReal + (volume t).toReal := by
+  rw [measure_union₀ hm.nullMeasurableSet h₀,
+    ENNReal.toReal_add (volume_ne_top hs) (volume_ne_top ht)]
+
+/-- 直径 PQ（直線 y = 4x/3 - 2）で円を分けた2つの半円の面積は等しい：中心 (6, 6) に関する
 対称移動で入れ替わる。 -/
 theorem volume_half_lower :
-    volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ p.2 < 4 / 3 * p.1 - 2} =
-      volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2} := by
+    volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} =
+      volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} := by
   have hm : MeasurableSet
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2} := by
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} := by
     rw [Set.ofPred_and]
-    exact (measurableSet_lt (by fun_prop) (by fun_prop)).inter
-      (measurableSet_lt (by fun_prop) (by fun_prop))
+    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
+      (measurableSet_le (by fun_prop) (by fun_prop))
   rw [← ((volume : Measure (ℝ × ℝ)).measurePreserving_sub_left ((12, 12) : ℝ × ℝ)).measure_preimage
     hm.nullMeasurableSet]
   congr 1
@@ -736,178 +844,167 @@ theorem volume_half_lower :
   simp only [Set.mem_ofPred_eq, Set.mem_preimage, Prod.fst_sub, Prod.snd_sub]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> nlinarith
 
-/-- 半円の面積は 18π（円の面積 36π の半分。直径 PQ 上の点の面積は 0）。 -/
+/-- 半円の面積は 18π（円の面積 36π の半分）。 -/
 theorem volume_half_upper :
-    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2}).toReal =
+    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2}).toReal =
       18 * π := by
   have hm : MeasurableSet
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ p.2 < 4 / 3 * p.1 - 2} := by
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} := by
     rw [Set.ofPred_and]
-    exact (measurableSet_lt (by fun_prop) (by fun_prop)).inter
-      (measurableSet_lt (by fun_prop) (by fun_prop))
-  have hunion := measure_union (μ := volume)
-    (s₁ := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2})
-    (Set.disjoint_left.2 fun p h₁ h₂ ↦ by linarith [h₁.2, h₂.2]) hm
-  rw [volume_half_lower] at hunion
-  have heq := volume_eq_of_subset (N := {p : ℝ × ℝ | p.2 = 4 / 3 * p.1 - 2})
-    (A := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2} ∪
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ p.2 < 4 / 3 * p.1 - 2})
-    (B := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36})
-    (Set.union_subset (fun p h ↦ h.1) (fun p h ↦ h.1))
-    (fun p hp ↦ by
-      rcases lt_trichotomy (4 / 3 * p.1 - 2) p.2 with h | h | h
-      · exact Or.inl (Or.inl ⟨hp, h⟩)
-      · exact Or.inr h.symm
-      · exact Or.inl (Or.inr ⟨hp, h⟩))
-    (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
-  rw [volume_disk, hunion] at heq
-  have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2} ≠
-      ⊤ := by
-    intro h
-    rw [h, top_add] at heq
-    exact ENNReal.ofReal_ne_top heq
-  have := congrArg ENNReal.toReal heq
-  rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_add hfin hfin] at this
+    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
+      (measurableSet_le (by fun_prop) (by fun_prop))
+  have hunion := volume_union
+    (s := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2})
+    hm (fun p hp ↦ hp.1) (fun p hp ↦ hp.1)
+    (measure_mono_null (fun p hp ↦ le_antisymm hp.2.2 hp.1.2)
+      (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop)))
+  have heq : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} ∪
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} =
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} := by
+    ext p
+    simp only [Set.mem_union, Set.mem_ofPred_eq, ← and_or_left, le_total, and_true]
+  rw [heq, volume_disk, volume_half_lower, ENNReal.toReal_ofReal (by positivity)] at hunion
   linarith
 
-/-- 放物線 C₂ と直径 PQ で囲まれた部分 E（12/5 < x < 48/5，4x/3 - 2 < y < f(x)）の面積は，
+/-- 放物線 C₂ と直径 PQ で囲まれた部分 E（12/5 ≤ x ≤ 48/5，4x/3 - 2 ≤ y ≤ f(x)）の面積は，
 1/6公式により (5/27)·(48/5 - 12/5)³/6 = 288/25。 -/
 theorem volume_lens :
-    (volume (regionBetween (fun x ↦ 4 / 3 * x - 2) (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5)
-      (Set.Ioo (12 / 5) (48 / 5)))).toReal = 288 / 25 := by
-  rw [NyushiMath.area_regionBetween (by norm_num) (by fun_prop : Continuous _).integrableOn_Icc
-    (by fun_prop : Continuous _).integrableOn_Icc (fun x hx ↦ by
+    (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (12 / 5) (48 / 5) ∧
+      p.2 ∈ Set.Icc (4 / 3 * p.1 - 2) (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5)}).toReal =
+        288 / 25 := by
+  rw [NyushiMath.area_between (f := fun x ↦ 4 / 3 * x - 2)
+    (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop) (by fun_prop) (by norm_num)
+    (by fun_prop : Continuous _).integrableOn_Icc (by fun_prop : Continuous _).integrableOn_Icc
+    (fun x hx ↦ by
       have := sub_line x
       nlinarith [hx.1, hx.2])]
   simp only [sub_line, mul_assoc]
   rw [intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
   norm_num
 
-/-- 12/5 < x < 48/5 で直径 PQ と放物線の間にある点 (x, y) は円の内部にある（直径上の点 (x, 4x/3 - 2)
-と放物線上の点 (x, f(x)) がともに内部にある）。 -/
-theorem disk_of_mem_lens {x y : ℝ} (hx : x ∈ Set.Ioo (12 / 5) (48 / 5))
-    (h₁ : 4 / 3 * x - 2 < y) (h₂ : y < -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) :
-    (x - 6) ^ 2 + (y - 6) ^ 2 < 36 := by
-  have hL : (x - 6) ^ 2 + (4 / 3 * x - 2 - 6) ^ 2 < 36 := by nlinarith [hx.1, hx.2]
-  have hF := parabola_lt_of_mem_Ioo hx
-  nlinarith [mul_pos (sub_pos.2 h₁) (sub_pos.2 h₂), mul_pos (sub_pos.2 h₂) (sub_pos.2 hL),
-    mul_pos (sub_pos.2 h₁) (sub_pos.2 hF)]
+/-- E は可測。 -/
+theorem measurableSet_lens :
+    MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc (12 / 5) (48 / 5) ∧
+      p.2 ∈ Set.Icc (4 / 3 * p.1 - 2) (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5)} :=
+  measurableSet_region_between_cc (f := fun x ↦ 4 / 3 * x - 2)
+    (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop) (by fun_prop) measurableSet_Icc
 
-/-- 直径 PQ と放物線 y = f(x) で 4x/3 - 2 < y < f(x) となる点 (x, y) は 12/5 < x < 48/5 にある。 -/
-theorem mem_Ioo_of_between {x y : ℝ} (h₁ : 4 / 3 * x - 2 < y)
-    (h₂ : y < -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) : x ∈ Set.Ioo (12 / 5) (48 / 5) := by
+/-- 12/5 ≤ x ≤ 48/5 で直径 PQ と放物線の間にある点 (x, y) は円の周上または内部にある（直径上の点
+(x, 4x/3 - 2) と放物線上の点 (x, f(x)) がともに周上または内部にある）。 -/
+theorem disk_of_mem_lens {x y : ℝ} (hx : x ∈ Set.Icc (12 / 5) (48 / 5))
+    (h₁ : 4 / 3 * x - 2 ≤ y) (h₂ : y ≤ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) :
+    (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36 := by
+  have hL : (x - 6) ^ 2 + (4 / 3 * x - 2 - 6) ^ 2 ≤ 36 := by nlinarith [hx.1, hx.2]
+  have hF : (x - 6) ^ 2 + (-5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 - 6) ^ 2 ≤ 36 := by
+    have h := circle_sub_on_parabola x
+    have : 25 / 729 * (x - 12 / 5) * (x - 48 / 5) * ((x - 66 / 5) ^ 2 + 81 / 5) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos (by linarith [hx.1]) (by linarith [hx.2])) (by positivity)
+    linarith
+  -- (y - 6)² は y について下に凸なので，両端の値の大きいほう以下
+  rcases le_total y 6 with hy | hy
+  · nlinarith
+  · nlinarith
+
+/-- 円の周上または内部で放物線上または上側の点は，直径 PQ 上または上側にある。 -/
+theorem line_le_of_parabola_le {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36)
+    (hf : -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 ≤ y) : 4 / 3 * x - 2 ≤ y := by
+  by_contra hl
+  have hl' := not_le.1 hl
+  have hx := ge_of_le_line hd hl'.le
   have h := sub_line x
-  have : (x - 12 / 5) * (x - 48 / 5) < 0 := by nlinarith
+  have hx' : 48 / 5 < x := by
+    by_contra hx'
+    nlinarith [not_lt.1 hx']
+  exact absurd hf (not_le.2 (lt_parabola_of_gt hd hx'))
+
+/-- 円の周上または内部で直径 PQ 上または下側の点は，放物線上または下側にある。 -/
+theorem le_parabola_of_le_line {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36)
+    (hl : y ≤ 4 / 3 * x - 2) : y ≤ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5 := by
+  have hx := ge_of_le_line hd hl
+  rcases le_or_gt x (48 / 5) with hx' | hx'
+  · have h := sub_line x
+    nlinarith
+  · exact (lt_parabola_of_gt hd hx').le
+
+/-- 4x/3 - 2 ≤ y ≤ f(x) となる点 (x, y) は 12/5 ≤ x ≤ 48/5 にある。 -/
+theorem mem_Icc_of_between {x y : ℝ} (h₁ : 4 / 3 * x - 2 ≤ y)
+    (h₂ : y ≤ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) : x ∈ Set.Icc (12 / 5) (48 / 5) := by
+  have h := sub_line x
+  have : (x - 12 / 5) * (x - 48 / 5) ≤ 0 := by nlinarith
   constructor
   · by_contra hx
-    nlinarith [not_lt.1 hx]
+    nlinarith [not_le.1 hx]
   · by_contra hx
-    nlinarith [not_lt.1 hx]
+    nlinarith [not_le.1 hx]
 
-/-- 放物線より上の部分の面積：直径 PQ より上の半円から E を除いた部分なので 18π - 288/25。 -/
+/-- 放物線より上の部分の面積：直径 PQ より上の半円は，この部分と E を合わせたものなので
+18π - 288/25。 -/
 theorem volume_upper_prod :
-    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-      -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 < p.2}).toReal = 18 * π - 288 / 25 := by
-  have hR : MeasurableSet (regionBetween (fun x ↦ 4 / 3 * x - 2)
-      (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5))) :=
-    measurableSet_regionBetween (by fun_prop) (by fun_prop) measurableSet_Ioo
-  have hunion := measure_union (μ := volume)
-    (s₁ := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-      -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 < p.2})
-    (Set.disjoint_left.2 fun p h₁ h₂ ↦ by linarith [h₁.2, h₂.2.2]) hR
-  have heq := volume_eq_of_subset (N := {p : ℝ × ℝ | p.2 = -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5})
-    (A := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-      -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 < p.2} ∪ regionBetween (fun x ↦ 4 / 3 * x - 2)
-        (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5)))
-    (B := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2})
-    (Set.union_subset (fun p ⟨hd, hf⟩ ↦ ⟨hd, ?_⟩)
-      (fun p ⟨hx, h₁, h₂⟩ ↦ ⟨disk_of_mem_lens hx h₁ h₂, h₁⟩))
-    (fun p ⟨hd, hl⟩ ↦ by
-      rcases lt_trichotomy p.2 (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5) with h | h | h
-      · exact Or.inl (Or.inr ⟨mem_Ioo_of_between hl h, hl, h⟩)
-      · exact Or.inr h
-      · exact Or.inl (Or.inl ⟨hd, h⟩))
-    (NyushiMath.volume_graph (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop))
-  · rw [hunion] at heq
-    have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-        -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 < p.2} ≠ ⊤ :=
-      ne_top_of_le_ne_top (by rw [volume_disk]; exact ENNReal.ofReal_ne_top)
-        (measure_mono fun p hp ↦ hp.1)
-    have hRfin : volume (regionBetween (fun x ↦ 4 / 3 * x - 2)
-        (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5))) ≠ ⊤ := by
-      intro h
-      have := volume_lens
-      rw [h] at this
-      norm_num at this
-    have := congrArg ENNReal.toReal heq
-    rw [ENNReal.toReal_add hfin hRfin, volume_lens, volume_half_upper] at this
-    linarith
-  · -- 円の内部で放物線より上の点は直径 PQ より上
-    by_contra hl
-    have hl' := not_lt.1 hl
-    have hx := gt_of_le_line hd hl'
-    have h := sub_line p.1
-    have hx' : 48 / 5 < p.1 := by
-      by_contra hx'
-      nlinarith [not_lt.1 hx']
-    exact absurd hf (not_lt.2 (lt_parabola_of_ge hd hx'.le).le)
+    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧
+      -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 ≤ p.2}).toReal = 18 * π - 288 / 25 := by
+  have hunion := volume_union
+    (s := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧
+      -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 ≤ p.2})
+    measurableSet_lens (fun p hp ↦ hp.1) (fun p hp ↦ disk_of_mem_lens hp.1 hp.2.1 hp.2.2)
+    (measure_mono_null (fun p hp ↦ le_antisymm hp.2.2.2 hp.1.2)
+      (NyushiMath.volume_graph (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop)))
+  have heq : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧
+        -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 ≤ p.2} ∪
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (12 / 5) (48 / 5) ∧
+        p.2 ∈ Set.Icc (4 / 3 * p.1 - 2) (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5)} =
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} := by
+    ext p
+    constructor
+    · rintro (⟨hd, hf⟩ | ⟨hx, h₁, h₂⟩)
+      · exact ⟨hd, line_le_of_parabola_le hd hf⟩
+      · exact ⟨disk_of_mem_lens hx h₁ h₂, h₁⟩
+    · rintro ⟨hd, hl⟩
+      rcases le_total (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5) p.2 with h | h
+      · exact Or.inl ⟨hd, h⟩
+      · exact Or.inr ⟨mem_Icc_of_between hl h, hl, h⟩
+  rw [heq, volume_half_upper, volume_lens] at hunion
+  linarith
 
-/-- 放物線より下の部分の面積：直径 PQ より下の半円に E を加えた部分なので 18π + 288/25。 -/
+/-- 放物線より下の部分の面積：直径 PQ より下の半円と E を合わせたものなので 18π + 288/25。 -/
 theorem volume_lower_prod :
-    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-      p.2 < -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5}).toReal = 18 * π + 288 / 25 := by
-  have hR : MeasurableSet (regionBetween (fun x ↦ 4 / 3 * x - 2)
-      (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5))) :=
-    measurableSet_regionBetween (by fun_prop) (by fun_prop) measurableSet_Ioo
-  have hunion := measure_union (μ := volume)
-    (s₁ := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ p.2 < 4 / 3 * p.1 - 2})
-    (Set.disjoint_left.2 fun p h₁ h₂ ↦ by linarith [h₁.2, h₂.2.1]) hR
-  have heq := volume_eq_of_subset (N := {p : ℝ × ℝ | p.2 = 4 / 3 * p.1 - 2})
-    (A := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ p.2 < 4 / 3 * p.1 - 2} ∪
-      regionBetween (fun x ↦ 4 / 3 * x - 2)
-        (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5)))
-    (B := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-      p.2 < -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5})
-    (Set.union_subset (fun p ⟨hd, hl⟩ ↦ ⟨hd, ?_⟩)
-      (fun p ⟨hx, h₁, h₂⟩ ↦ ⟨disk_of_mem_lens hx h₁ h₂, h₂⟩))
-    (fun p ⟨hd, hf⟩ ↦ by
-      rcases lt_trichotomy p.2 (4 / 3 * p.1 - 2) with h | h | h
-      · exact Or.inl (Or.inl ⟨hd, h⟩)
-      · exact Or.inr h
-      · exact Or.inl (Or.inr ⟨mem_Ioo_of_between h hf, h, hf⟩))
-    (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
-  · rw [← heq] at hunion
-    have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
-        p.2 < 4 / 3 * p.1 - 2} ≠ ⊤ :=
-      ne_top_of_le_ne_top (by rw [volume_disk]; exact ENNReal.ofReal_ne_top)
-        (measure_mono fun p hp ↦ hp.1)
-    have hRfin : volume (regionBetween (fun x ↦ 4 / 3 * x - 2)
-        (fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (Set.Ioo (12 / 5) (48 / 5))) ≠ ⊤ := by
-      intro h
-      have := volume_lens
-      rw [h] at this
-      norm_num at this
-    rw [hunion, ENNReal.toReal_add hfin hRfin, volume_lens, volume_half_lower, volume_half_upper]
-  · -- 円の内部で直径 PQ より下の点は放物線より下
-    have hx := gt_of_le_line hd hl.le
-    rcases lt_or_ge p.1 (48 / 5) with hx' | hx'
-    · have h := sub_line p.1
-      nlinarith
-    · exact lt_parabola_of_ge hd hx'
+    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧
+      p.2 ≤ -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5}).toReal = 18 * π + 288 / 25 := by
+  have hunion := volume_union
+    (s := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2})
+    measurableSet_lens (fun p hp ↦ hp.1) (fun p hp ↦ disk_of_mem_lens hp.1 hp.2.1 hp.2.2)
+    (measure_mono_null (fun p hp ↦ le_antisymm hp.1.2 hp.2.2.1)
+      (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop)))
+  have heq : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} ∪
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (12 / 5) (48 / 5) ∧
+        p.2 ∈ Set.Icc (4 / 3 * p.1 - 2) (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5)} =
+      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧
+        p.2 ≤ -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5} := by
+    ext p
+    constructor
+    · rintro (⟨hd, hl⟩ | ⟨hx, h₁, h₂⟩)
+      · exact ⟨hd, le_parabola_of_le_line hd hl⟩
+      · exact ⟨disk_of_mem_lens hx h₁ h₂, h₂⟩
+    · rintro ⟨hd, hf⟩
+      rcases le_total p.2 (4 / 3 * p.1 - 2) with h | h
+      · exact Or.inl ⟨hd, h⟩
+      · exact Or.inr ⟨mem_Icc_of_between h hf, h, hf⟩
+  rw [heq, volume_half_lower, volume_half_upper, volume_lens] at hunion
+  exact hunion
 
 /-- 放物線より上の部分の面積は 18π - 288/25（平面の点 (x, y) を `ℝ × ℝ` の元とみなした
 `volume_upper_prod`）。 -/
 theorem volume_upper :
-    (volume {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
-      -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 < X 1}).toReal = 18 * π - 288 / 25 := by
+    (volume {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+      -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 ≤ X 1}).toReal = 18 * π - 288 / 25 := by
   rw [← NyushiMath.volume_preimage_toLp_fin_two]
   exact volume_upper_prod
 
 /-- 放物線より下の部分の面積は 18π + 288/25（平面の点 (x, y) を `ℝ × ℝ` の元とみなした
 `volume_lower_prod`）。 -/
 theorem volume_lower :
-    (volume {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36 ∧
-      X 1 < -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5}).toReal = 18 * π + 288 / 25 := by
+    (volume {X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 ≤ 36 ∧
+      X 1 ≤ -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5}).toReal = 18 * π + 288 / 25 := by
   rw [← NyushiMath.volume_preimage_toLp_fin_two]
   exact volume_lower_prod
 

@@ -796,4 +796,437 @@ theorem part2 (n : ℕ) (hn : 4 ≤ n) : (c n : ℤ) = 4 * c (n - 1) - 2 * c (n 
   rw [c_eq_h, c_eq_h, c_eq_h, show k + 2 - 1 = k + 1 by omega, show k + 2 - 2 = k by omega]
   rfl
 
+namespace Alt.InclusionExclusion
+
+/-! s の最小値を m₁，2番目に小さい値を m₂ とし，A₁ = m₁，A₂ = m₁，A₁ = m₂，A₂ = m₂ の
+4つの事象について包除原理で数える。 -/
+
+section Count
+
+variable (s : Finset ℕ) (m₁ m₂ : ℕ) (h₁ : m₁ ∈ s) (h₂ : m₂ ∈ s) (h₁₂ : m₁ ≠ m₂)
+  (hmin₁ : ∀ z ∈ s, z ≠ m₁ → m₁ < z) (hmin₂ : ∀ z ∈ s, z ≠ m₁ → z ≠ m₂ → m₂ < z)
+
+include h₁ h₂ h₁₂ hmin₁ hmin₂
+
+/-- 先頭が m₂ のとき，m₂ を取り除いても整列可能性は変わらない（2枚目が m₁ でもよい）。 -/
+theorem good_head_m₂ (B : List ℕ) (hB : IsArrangement (s.erase m₂) B) :
+    Good (m₂ :: B) ↔ Good B := by
+  have hA := (isArrangement_cons s m₂ B).2 ⟨h₂, hB⟩
+  have hne : (s.erase m₂).Nonempty := ⟨m₁, Finset.mem_erase.2 ⟨h₁₂, h₁⟩⟩
+  match B, ne_nil_of_isArrangement _ hne B hB with
+  | y :: l, _ =>
+    have hys : y ∈ s ∧ y ≠ m₂ := by
+      obtain ⟨hy₂, hys⟩ := Finset.mem_erase.1 ((hB.2 y).1 (by simp))
+      exact ⟨hys, hy₂⟩
+    have hl : ∀ z ∈ l, z ∈ s ∧ z ≠ m₂ ∧ z ≠ y := fun z hz ↦ by
+      obtain ⟨hz₂, hzs⟩ := Finset.mem_erase.1 ((hB.2 z).1 (by simp [hz]))
+      exact ⟨hzs, hz₂, fun e ↦ (List.nodup_cons.1 hB.1).1 (e ▸ hz)⟩
+    by_cases hy : y = m₁
+    · -- 2枚目が m₁ のとき：m₁，m₂ を取り除けば両辺とも l の整列可能性になる。
+      subst hy
+      have hl₁ : ∀ z ∈ l, y < z := fun z hz ↦ hmin₁ z (hl z hz).1 (hl z hz).2.2
+      have hl₂ : ∀ z ∈ l, m₂ < z := fun z hz ↦ hmin₂ z (hl z hz).1 (hl z hz).2.2 (hl z hz).2.1
+      have h12 : y < m₂ := hmin₁ m₂ h₂ h₁₂.symm
+      rw [good_ins_min y m₂ l hA.1 (by
+          rintro z (_ | ⟨_, hz⟩)
+          · exact h12
+          · exact hl₁ z hz),
+        good_cons_min m₂ l (hA.1.sublist (by simp)) hl₂, good_cons_min y l hB.1 hl₁]
+    · -- 2枚目が m₁ でないとき：m₂ < A₂ なので，A₂ 以降の整列可能性になる。
+      have hlt : m₂ < y := hmin₂ y hys.1 hy hys.2
+      rw [good_iff_of_few _ _ _ hA.1, max_eq_right hlt.le]
+      rw [min_eq_left hlt.le]
+      exact few_m₂ s m₁ m₂ hmin₂ l fun z hz ↦ (hl z hz).1
+
+/-- 2枚目が m₂ のとき，m₂ を取り除いても整列可能性は変わらない（先頭が m₁ でもよい）。 -/
+theorem good_second_m₂ (x : ℕ) (l : List ℕ) (hB : IsArrangement (s.erase m₂) (x :: l)) :
+    Good (x :: m₂ :: l) ↔ Good (x :: l) := by
+  have hA := (isArrangement_ins s m₂ x l).2 ⟨h₂, hB⟩
+  have hxs : x ∈ s ∧ x ≠ m₂ := by
+    obtain ⟨hx₂, hxs⟩ := Finset.mem_erase.1 ((hB.2 x).1 (by simp))
+    exact ⟨hxs, hx₂⟩
+  have hl : ∀ z ∈ l, z ∈ s ∧ z ≠ m₂ ∧ z ≠ x := fun z hz ↦ by
+    obtain ⟨hz₂, hzs⟩ := Finset.mem_erase.1 ((hB.2 z).1 (by simp [hz]))
+    exact ⟨hzs, hz₂, fun e ↦ (List.nodup_cons.1 hB.1).1 (e ▸ hz)⟩
+  by_cases hx : x = m₁
+  · -- 先頭が m₁ のとき：m₁，m₂ を取り除けば両辺とも l の整列可能性になる。
+    subst hx
+    have hl₁ : ∀ z ∈ l, x < z := fun z hz ↦ hmin₁ z (hl z hz).1 (hl z hz).2.2
+    have hl₂ : ∀ z ∈ l, m₂ < z := fun z hz ↦ hmin₂ z (hl z hz).1 (hl z hz).2.2 (hl z hz).2.1
+    have h12 : x < m₂ := hmin₁ m₂ h₂ h₁₂.symm
+    rw [good_cons_min x (m₂ :: l) hA.1 (by
+        rintro z (_ | ⟨_, hz⟩)
+        · exact h12
+        · exact hl₁ z hz),
+      good_cons_min m₂ l (List.nodup_cons.1 hA.1).2 hl₂, good_cons_min x l hB.1 hl₁]
+  · -- 先頭が m₁ でないとき：m₂ < A₁ なので，最初の (T₁) で m₂ が先頭に来る。
+    have hlt : m₂ < x := hmin₂ x hxs.1 hx hxs.2
+    rw [good_iff_of_few _ _ _ hA.1, max_eq_left hlt.le]
+    rw [min_eq_right hlt.le]
+    exact few_m₂ s m₁ m₂ hmin₂ l fun z hz ↦ (hl z hz).1
+
+/-- A₁ = m₂ となるもの ⟷ s ∖ {m₂} の整列される並べかえ。 -/
+theorem filter_head_m₂ :
+    (P s).filter (fun A ↦ A.head? = some m₂) =
+      (P (s.erase m₂)).map ⟨(m₂ :: ·), List.cons_injective⟩ := by
+  ext A
+  simp only [Finset.mem_filter, Finset.mem_map, mem_P, Function.Embedding.coeFn_mk]
+  constructor
+  · rintro ⟨⟨hA, hg⟩, hh⟩
+    match A, hh with
+    | _ :: B, rfl =>
+      have hB := ((isArrangement_cons s _ B).1 hA).2
+      exact ⟨B, ⟨hB, (good_head_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ B hB).1 hg⟩, rfl⟩
+  · rintro ⟨B, ⟨hB, hg⟩, rfl⟩
+    exact ⟨⟨(isArrangement_cons s m₂ B).2 ⟨h₂, hB⟩,
+      (good_head_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ B hB).2 hg⟩, rfl⟩
+
+/-- A₂ = m₂ となるもの ⟷ s ∖ {m₂} の整列される並べかえ。 -/
+theorem filter_second_m₂ :
+    (P s).filter (fun A ↦ A.tail.head? = some m₂) = (P (s.erase m₂)).image (ins m₂) := by
+  ext A
+  simp only [Finset.mem_filter, Finset.mem_image, mem_P]
+  have hne : (s.erase m₂).Nonempty := ⟨m₁, Finset.mem_erase.2 ⟨h₁₂, h₁⟩⟩
+  constructor
+  · rintro ⟨⟨hA, hg⟩, hh⟩
+    match A, hh with
+    | x :: _ :: l, rfl =>
+      have hB := ((isArrangement_ins s _ x l).1 hA).2
+      exact ⟨x :: l, ⟨hB, (good_second_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ x l hB).1 hg⟩, rfl⟩
+  · rintro ⟨B, ⟨hB, hg⟩, rfl⟩
+    match B, ne_nil_of_isArrangement _ hne B hB with
+    | x :: l, _ =>
+      exact ⟨⟨(isArrangement_ins s m₂ x l).2 ⟨h₂, hB⟩,
+        (good_second_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ x l hB).2 hg⟩, rfl⟩
+
+/-- (A₁, A₂) = (m₁, m₂) となるものの個数は g(s ∖ {m₁, m₂})。 -/
+theorem card_head_m₁_second_m₂ :
+    ((P s).filter (fun A ↦ A.head? = some m₁ ∧ A.tail.head? = some m₂)).card =
+      g ((s.erase m₂).erase m₁) := by
+  have h₂' : m₂ ∈ s.erase m₁ := Finset.mem_erase.2 ⟨h₁₂.symm, h₂⟩
+  have hmin₂' : ∀ z ∈ s.erase m₁, z ≠ m₂ → m₂ < z := fun z hz hz₂ ↦
+    hmin₂ z (Finset.mem_of_mem_erase hz) (Finset.ne_of_mem_erase hz) hz₂
+  rw [← Finset.filter_filter, filter_head_min s m₁ h₁ hmin₁, Finset.filter_map, Finset.card_map]
+  have : (P (s.erase m₁)).filter ((fun A : List ℕ ↦ A.tail.head? = some m₂) ∘
+      (⟨(m₁ :: ·), List.cons_injective⟩ : List ℕ ↪ List ℕ)) =
+      (P (s.erase m₁)).filter (fun B ↦ B.head? = some m₂) :=
+    Finset.filter_congr fun B _ ↦ by cases B <;> simp
+  rw [this, filter_head_min _ m₂ h₂' hmin₂', Finset.card_map, Finset.erase_right_comm, g]
+
+/-- (A₁, A₂) = (m₂, m₁) となるものの個数は g(s ∖ {m₁, m₂})。 -/
+theorem card_head_m₂_second_m₁ :
+    ((P s).filter (fun A ↦ A.head? = some m₂ ∧ A.tail.head? = some m₁)).card =
+      g ((s.erase m₂).erase m₁) := by
+  have h₁' : m₁ ∈ s.erase m₂ := Finset.mem_erase.2 ⟨h₁₂, h₁⟩
+  have hmin₁' : ∀ z ∈ s.erase m₂, z ≠ m₁ → m₁ < z := fun z hz ↦
+    hmin₁ z (Finset.mem_of_mem_erase hz)
+  rw [← Finset.filter_filter, filter_head_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂, Finset.filter_map,
+    Finset.card_map]
+  have : (P (s.erase m₂)).filter ((fun A : List ℕ ↦ A.tail.head? = some m₁) ∘
+      (⟨(m₂ :: ·), List.cons_injective⟩ : List ℕ ↪ List ℕ)) =
+      (P (s.erase m₂)).filter (fun B ↦ B.head? = some m₁) :=
+    Finset.filter_congr fun B _ ↦ by cases B <;> simp
+  rw [this, filter_head_min _ m₁ h₁' hmin₁', Finset.card_map, g]
+
+/-- 包除原理による漸化式 g(s) = 2g(s ∖ {m₁}) + 2g(s ∖ {m₂}) - 2g(s ∖ {m₁, m₂})。 -/
+theorem g_rec :
+    (g s : ℤ) = 2 * g (s.erase m₁) + 2 * g (s.erase m₂) - 2 * g ((s.erase m₂).erase m₁) := by
+  have hd := head_ne_second s
+  have hne₁ : (s.erase m₁).Nonempty := ⟨m₂, Finset.mem_erase.2 ⟨h₁₂.symm, h₂⟩⟩
+  have hsome : some m₁ ≠ some m₂ := by simpa using h₁₂
+  -- X：m₁ が先頭2枚にあるもの，Y：m₂ が先頭2枚にあるもの。
+  set X := (P s).filter (fun A ↦ A.head? = some m₁ ∨ A.tail.head? = some m₁)
+  set Y := (P s).filter (fun A ↦ A.head? = some m₂ ∨ A.tail.head? = some m₂)
+  -- #X = 2g(s ∖ {m₁})。
+  have hX : X.card = 2 * g (s.erase m₁) := by
+    simp only [X]
+    rw [Finset.filter_or, Finset.card_union_of_disjoint
+      (Finset.disjoint_left.2 fun A hA hA' ↦
+        hd A (Finset.mem_filter.1 hA).1 m₁ (Finset.mem_filter.1 hA).2 (Finset.mem_filter.1 hA').2),
+      filter_head_min s m₁ h₁ hmin₁, filter_second_min s m₁ h₁ hmin₁ hne₁, Finset.card_map,
+      Finset.card_image_of_injective _ (ins_injective _), g]
+    ring
+  -- #Y = 2g(s ∖ {m₂})。
+  have hY : Y.card = 2 * g (s.erase m₂) := by
+    simp only [Y]
+    rw [Finset.filter_or, Finset.card_union_of_disjoint
+      (Finset.disjoint_left.2 fun A hA hA' ↦
+        hd A (Finset.mem_filter.1 hA).1 m₂ (Finset.mem_filter.1 hA).2 (Finset.mem_filter.1 hA').2),
+      filter_head_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂, filter_second_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂,
+      Finset.card_map, Finset.card_image_of_injective _ (ins_injective _), g]
+    ring
+  -- X ∪ Y はすべて（(1) の一般化）。
+  have hXY : X ∪ Y = P s := by
+    simp only [X, Y]
+    rw [Finset.filter_union_right]
+    refine Finset.filter_true_of_mem fun A hA ↦ ?_
+    obtain ⟨hA', hg⟩ := (mem_P s A).1 hA
+    match A, ne_nil_of_isArrangement s ⟨m₁, h₁⟩ A hA' with
+    | [x], _ =>
+      have := (hA'.2 m₂).2 h₂
+      have := (hA'.2 m₁).2 h₁
+      simp_all
+    | x :: y :: l, _ =>
+      rcases cover s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ x y l hA' hg with h | h | ⟨h, _⟩ | ⟨h, _⟩ <;>
+        simp [h]
+  -- X ∩ Y は (A₁, A₂) = (m₁, m₂), (m₂, m₁) となるもの。
+  have hXY' : (X ∩ Y).card = 2 * g ((s.erase m₂).erase m₁) := by
+    simp only [X, Y]
+    rw [← Finset.filter_and]
+    have : (P s).filter (fun A ↦ (A.head? = some m₁ ∨ A.tail.head? = some m₁) ∧
+        (A.head? = some m₂ ∨ A.tail.head? = some m₂)) =
+        (P s).filter (fun A ↦ A.head? = some m₁ ∧ A.tail.head? = some m₂) ∪
+          (P s).filter (fun A ↦ A.head? = some m₂ ∧ A.tail.head? = some m₁) := by
+      rw [← Finset.filter_or]
+      refine Finset.filter_congr fun A _ ↦ ?_
+      constructor
+      · rintro ⟨ha | ha, hb | hb⟩
+        · exact absurd (ha.symm.trans hb) hsome
+        · exact Or.inl ⟨ha, hb⟩
+        · exact Or.inr ⟨hb, ha⟩
+        · exact absurd (ha.symm.trans hb) hsome
+      · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
+        · exact ⟨Or.inl ha, Or.inr hb⟩
+        · exact ⟨Or.inr hb, Or.inl ha⟩
+    rw [this, Finset.card_union_of_disjoint
+      (Finset.disjoint_left.2 fun A hA hA' ↦
+        hsome ((Finset.mem_filter.1 hA).2.1.symm.trans (Finset.mem_filter.1 hA').2.1)),
+      card_head_m₁_second_m₂ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂,
+      card_head_m₂_second_m₁ s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂]
+    ring
+  have := Finset.card_union_add_card_inter X Y
+  rw [hXY, hX, hY, hXY'] at this
+  unfold g at this ⊢
+  zify at this
+  linarith
+
+end Count
+
+/-- g(s) は s の要素数だけで決まり，h(#s) に等しい（包除原理による漸化式から）。 -/
+theorem g_eq_h (k : ℕ) : ∀ s : Finset ℕ, s.card = k → (g s : ℤ) = h k := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro s hs
+    match k, ih, hs with
+    | 0, _, hs =>
+      rw [Finset.card_eq_zero.1 hs, g_empty]; rfl
+    | 1, _, hs =>
+      obtain ⟨a, rfl⟩ := Finset.card_eq_one.1 hs
+      rw [g_singleton]; rfl
+    | k + 2, ih, hs =>
+      have hne : s.Nonempty := Finset.card_pos.1 (by omega)
+      set m₁ := s.min' hne
+      have h₁ : m₁ ∈ s := s.min'_mem hne
+      have hne' : (s.erase m₁).Nonempty :=
+        Finset.card_pos.1 (by rw [Finset.card_erase_of_mem h₁]; omega)
+      set m₂ := (s.erase m₁).min' hne'
+      have h₂' : m₂ ∈ s.erase m₁ := (s.erase m₁).min'_mem hne'
+      have h₂ : m₂ ∈ s := Finset.mem_of_mem_erase h₂'
+      have h₁₂ : m₁ ≠ m₂ := (Finset.ne_of_mem_erase h₂').symm
+      have hmin₁ : ∀ z ∈ s, z ≠ m₁ → m₁ < z := fun z hz hz₁ ↦
+        s.min'_lt_of_mem_erase_min' hne (Finset.mem_erase.2 ⟨hz₁, hz⟩)
+      have hmin₂ : ∀ z ∈ s, z ≠ m₁ → z ≠ m₂ → m₂ < z := fun z hz hz₁ hz₂ ↦
+        (s.erase m₁).min'_lt_of_mem_erase_min' hne'
+          (Finset.mem_erase.2 ⟨hz₂, Finset.mem_erase.2 ⟨hz₁, hz⟩⟩)
+      rw [g_rec s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂,
+        ih (k + 1) (by omega) _ (by rw [Finset.card_erase_of_mem h₁, hs]; rfl),
+        ih (k + 1) (by omega) _ (by rw [Finset.card_erase_of_mem h₂, hs]; rfl),
+        ih k (by omega) _ (by
+          rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨h₁₂, h₁⟩),
+            Finset.card_erase_of_mem h₂, hs]; rfl)]
+      simp only [h]
+      ring
+
+/-- c_n = h(n)。 -/
+theorem c_eq_h (n : ℕ) : (c n : ℤ) = h n := by
+  rw [c_eq_g, g_eq_h n]
+  simp
+
+/-- (2) 別解（包除原理）：n ≥ 4 のとき c_n = 4c_{n-1} - 2c_{n-2}。 -/
+theorem part2 (n : ℕ) (hn : 4 ≤ n) : (c n : ℤ) = 4 * c (n - 1) - 2 * c (n - 2) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+  rw [c_eq_h, c_eq_h, c_eq_h, show k + 2 - 1 = k + 1 by omega, show k + 2 - 2 = k by omega]
+  rfl
+
+end Alt.InclusionExclusion
+
+namespace Alt.Sorted
+
+/-! 先頭2枚を入れかえても最初の (T₁) の後は同じ状態になるので，先頭2枚が昇順の並びだけを数えて
+2倍する。昇順のとき，先頭は最小値 m₁ か2番目に小さい値 m₂ である。 -/
+
+/-- 先頭2枚を入れかえる。 -/
+def swap12 : List ℕ → List ℕ
+  | x :: y :: l => y :: x :: l
+  | l => l
+
+/-- 先頭2枚が昇順か。 -/
+def asc : List ℕ → Bool
+  | x :: y :: _ => decide (x < y)
+  | _ => false
+
+/-- 先頭2枚の入れかえを2回行うと元に戻る。 -/
+theorem swap12_swap12 (A : List ℕ) : swap12 (swap12 A) = A := by
+  rcases A with _ | ⟨x, _ | ⟨y, l⟩⟩ <;> rfl
+
+/-- 先頭2枚を入れかえても，最初の (T₁) の後は同じなので整列可能性は変わらない。 -/
+theorem good_swap (x y : ℕ) (l : List ℕ) : Good (x :: y :: l) ↔ Good (y :: x :: l) := by
+  unfold Good
+  rw [fwd_cons_cons, fwd_cons_cons, min_comm, max_comm]
+
+/-- 整列される並べかえの先頭2枚を入れかえても，整列される並べかえ。 -/
+theorem swap12_mem_P (s : Finset ℕ) (A : List ℕ) (hA : A ∈ P s) : swap12 A ∈ P s := by
+  rcases A with _ | ⟨x, _ | ⟨y, l⟩⟩
+  · exact hA
+  · exact hA
+  · rw [mem_P] at hA ⊢
+    exact ⟨(isArrangement_perm s (List.Perm.swap x y l)).2 hA.1, (good_swap x y l).1 hA.2⟩
+
+section Count
+
+variable (s : Finset ℕ) (m₁ m₂ : ℕ) (h₁ : m₁ ∈ s) (h₂ : m₂ ∈ s) (h₁₂ : m₁ ≠ m₂)
+  (hmin₁ : ∀ z ∈ s, z ≠ m₁ → m₁ < z) (hmin₂ : ∀ z ∈ s, z ≠ m₁ → z ≠ m₂ → m₂ < z)
+
+include h₁ h₂ h₁₂
+
+/-- 整列される並べかえの個数は，先頭2枚が昇順のものの個数の2倍。 -/
+theorem card_P_eq_two_mul : (P s).card = 2 * ((P s).filter (fun A ↦ asc A = true)).card := by
+  -- 先頭2枚が降順のもの ⟷ 昇順のもの（先頭2枚の入れかえ）。
+  have hcard : ((P s).filter (fun A ↦ asc (swap12 A) = true)).card =
+      ((P s).filter (fun A ↦ asc A = true)).card := by
+    refine Finset.card_nbij' swap12 swap12 (fun A hA ↦ ?_) (fun A hA ↦ ?_)
+      (fun A _ ↦ swap12_swap12 A) (fun A _ ↦ swap12_swap12 A)
+    · obtain ⟨hP, ha⟩ := Finset.mem_filter.1 hA
+      exact Finset.mem_filter.2 ⟨swap12_mem_P s A hP, ha⟩
+    · obtain ⟨hP, ha⟩ := Finset.mem_filter.1 hA
+      exact Finset.mem_filter.2 ⟨swap12_mem_P s A hP, by rw [swap12_swap12]; exact ha⟩
+  -- 整列される並べかえは，先頭2枚が昇順か降順のどちらか一方。
+  have hunion : P s = (P s).filter (fun A ↦ asc A = true) ∪
+      (P s).filter (fun A ↦ asc (swap12 A) = true) := by
+    rw [Finset.filter_union_right]
+    refine (Finset.filter_true_of_mem fun A hA ↦ ?_).symm
+    obtain ⟨hA', _⟩ := (mem_P s A).1 hA
+    match A, ne_nil_of_isArrangement s ⟨m₁, h₁⟩ A hA' with
+    | [x], _ =>
+      have := (hA'.2 m₂).2 h₂
+      have := (hA'.2 m₁).2 h₁
+      simp_all
+    | x :: y :: l, _ =>
+      have hxy : x ≠ y := fun e ↦ (List.nodup_cons.1 hA'.1).1 (by simp [e])
+      simp only [asc, swap12, decide_eq_true_eq]
+      omega
+  have hdisj : Disjoint ((P s).filter (fun A ↦ asc A = true))
+      ((P s).filter (fun A ↦ asc (swap12 A) = true)) := by
+    refine Finset.disjoint_left.2 fun A hA hA' ↦ ?_
+    have h1 := (Finset.mem_filter.1 hA).2
+    have h2 := (Finset.mem_filter.1 hA').2
+    rcases A with _ | ⟨x, _ | ⟨y, l⟩⟩
+    · simp [asc] at h1
+    · simp [asc] at h1
+    · simp only [asc, swap12, decide_eq_true_eq] at h1 h2
+      omega
+  conv_lhs => rw [hunion]
+  rw [Finset.card_union_of_disjoint hdisj, hcard]
+  ring
+
+include hmin₁ hmin₂
+
+/-- 先頭2枚が昇順のものは，先頭が m₁ のものと，先頭が m₂ で2枚目が m₁ でないものに分かれる。 -/
+theorem filter_asc_eq :
+    (P s).filter (fun A ↦ asc A = true) = (P s).filter (fun A ↦ A.head? = some m₁) ∪
+      (P s).filter (fun A ↦ A.head? = some m₂ ∧ A.tail.head? ≠ some m₁) := by
+  rw [Finset.filter_union_right]
+  refine Finset.filter_congr fun A hA ↦ ?_
+  obtain ⟨hA', hg⟩ := (mem_P s A).1 hA
+  match A, ne_nil_of_isArrangement s ⟨m₁, h₁⟩ A hA' with
+  | [x], _ =>
+    have := (hA'.2 m₂).2 h₂
+    have := (hA'.2 m₁).2 h₁
+    simp_all
+  | x :: y :: l, _ =>
+    have hxy : x ≠ y := fun e ↦ (List.nodup_cons.1 hA'.1).1 (by simp [e])
+    have hxs : x ∈ s := (hA'.2 x).1 (by simp)
+    have hys : y ∈ s := (hA'.2 y).1 (by simp)
+    simp only [asc, decide_eq_true_eq, List.head?_cons, List.tail_cons, Option.some.injEq, ne_eq]
+    constructor
+    · intro hlt
+      -- (1) の一般化により，先頭2枚の小さい方 x は m₁ か m₂。
+      rcases cover s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂ x y l hA' hg with h | h | ⟨h, h'⟩ | ⟨h, h'⟩
+      · exact Or.inl h
+      · exact absurd (hmin₁ x hxs (by omega)) (by omega)
+      · exact Or.inr ⟨h, h'⟩
+      · exact absurd (hmin₂ x hxs h' (by omega)) (by omega)
+    · rintro (h | ⟨h, h'⟩)
+      · exact h ▸ hmin₁ y hys (by omega)
+      · exact h ▸ hmin₂ y hys h' (by omega)
+
+/-- 先頭2枚を昇順に限る数え方による漸化式 g(s) = 2{g(s ∖ {m₁}) + (g(s ∖ {m₂}) - g(s ∖ {m₁, m₂}))}。 -/
+theorem g_rec :
+    (g s : ℤ) = 2 * (g (s.erase m₁) + (g (s.erase m₂) - g ((s.erase m₂).erase m₁))) := by
+  have hc₁ := congrArg Finset.card (filter_head_min s m₁ h₁ hmin₁)
+  have hc₃ := congrArg Finset.card (filter_head_second s m₁ m₂ h₁ h₂ h₁₂ hmin₂)
+  rw [Finset.card_map] at hc₁ hc₃
+  have hdisj : Disjoint ((P s).filter (fun A ↦ A.head? = some m₁))
+      ((P s).filter (fun A ↦ A.head? = some m₂ ∧ A.tail.head? ≠ some m₁)) :=
+    Finset.disjoint_left.2 fun A hA hA' ↦ h₁₂ (Option.some.inj
+      ((Finset.mem_filter.1 hA).2.symm.trans (Finset.mem_filter.1 hA').2.1))
+  have := card_P_eq_two_mul s m₁ m₂ h₁ h₂ h₁₂
+  rw [filter_asc_eq s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂, Finset.card_union_of_disjoint hdisj,
+    hc₁, hc₃] at this
+  have hQ := card_filter_head_ne s m₁ m₂ h₁ h₁₂ hmin₁
+  unfold g at hQ ⊢
+  rw [this]
+  push_cast
+  rw [hQ]
+
+end Count
+
+/-- g(s) は s の要素数だけで決まり，h(#s) に等しい（先頭2枚を昇順に限る数え方による漸化式から）。 -/
+theorem g_eq_h (k : ℕ) : ∀ s : Finset ℕ, s.card = k → (g s : ℤ) = h k := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro s hs
+    match k, ih, hs with
+    | 0, _, hs =>
+      rw [Finset.card_eq_zero.1 hs, g_empty]; rfl
+    | 1, _, hs =>
+      obtain ⟨a, rfl⟩ := Finset.card_eq_one.1 hs
+      rw [g_singleton]; rfl
+    | k + 2, ih, hs =>
+      have hne : s.Nonempty := Finset.card_pos.1 (by omega)
+      set m₁ := s.min' hne
+      have h₁ : m₁ ∈ s := s.min'_mem hne
+      have hne' : (s.erase m₁).Nonempty :=
+        Finset.card_pos.1 (by rw [Finset.card_erase_of_mem h₁]; omega)
+      set m₂ := (s.erase m₁).min' hne'
+      have h₂' : m₂ ∈ s.erase m₁ := (s.erase m₁).min'_mem hne'
+      have h₂ : m₂ ∈ s := Finset.mem_of_mem_erase h₂'
+      have h₁₂ : m₁ ≠ m₂ := (Finset.ne_of_mem_erase h₂').symm
+      have hmin₁ : ∀ z ∈ s, z ≠ m₁ → m₁ < z := fun z hz hz₁ ↦
+        s.min'_lt_of_mem_erase_min' hne (Finset.mem_erase.2 ⟨hz₁, hz⟩)
+      have hmin₂ : ∀ z ∈ s, z ≠ m₁ → z ≠ m₂ → m₂ < z := fun z hz hz₁ hz₂ ↦
+        (s.erase m₁).min'_lt_of_mem_erase_min' hne'
+          (Finset.mem_erase.2 ⟨hz₂, Finset.mem_erase.2 ⟨hz₁, hz⟩⟩)
+      rw [g_rec s m₁ m₂ h₁ h₂ h₁₂ hmin₁ hmin₂,
+        ih (k + 1) (by omega) _ (by rw [Finset.card_erase_of_mem h₁, hs]; rfl),
+        ih (k + 1) (by omega) _ (by rw [Finset.card_erase_of_mem h₂, hs]; rfl),
+        ih k (by omega) _ (by
+          rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨h₁₂, h₁⟩),
+            Finset.card_erase_of_mem h₂, hs]; rfl)]
+      simp only [h]
+      ring
+
+/-- c_n = h(n)。 -/
+theorem c_eq_h (n : ℕ) : (c n : ℤ) = h n := by
+  rw [c_eq_g, g_eq_h n]
+  simp
+
+/-- (2) 別解（先頭2枚を昇順に限って2倍）：n ≥ 4 のとき c_n = 4c_{n-1} - 2c_{n-2}。 -/
+theorem part2 (n : ℕ) (hn : 4 ≤ n) : (c n : ℤ) = 4 * c (n - 1) - 2 * c (n - 2) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+  rw [c_eq_h, c_eq_h, c_eq_h, show k + 2 - 1 = k + 1 by omega, show k + 2 - 2 = k by omega]
+  rfl
+
+end Alt.Sorted
+
 end NyushiMath.Tokyo.Y2025.Science.Problem05

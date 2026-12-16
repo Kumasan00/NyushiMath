@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Triangle
 
 /-!
 # 東京大学 2026年度入試 理科 第5問
@@ -124,12 +125,14 @@ theorem part1 (s : ℝ) :
 def Cond (α : ℂ) : Prop :=
   (∃ w ∈ D α, w.im = 0 ∧ 0 < w.re) ∧ (∃ w ∈ D α, w.im = 0 ∧ w.re < 0)
 
-/-! ### (2) 星形の面積
+/-! ### (2) 六芒星の面積
 
 R(α) の動く範囲は，2つの正三角形
 `T₊ = {y ≥ -1, √3|x| + y ≤ 2}` と `T₋ = {y ≤ 1, √3|x| - y ≤ 2}` の和集合（六芒星）である。
-面積は y で積分して求める：高さ y での切り口は `{x | √3|x| ≤ h(y)}` なので，
-右端 h(y)/√3 と左端 -h(y)/√3 の差を積分する（`NyushiMath.area_between_y`）。 -/
+六芒星を，原点 O，内側の正六角形の隣り合う2頂点 H_k, H_{k+1}，先端 H_k + H_{k+1} を頂点とする
+ひし形 6 個に分ける（各ひし形は高さ 1，一辺 2/√3 の正三角形 2 個からなる）。
+ひし形どうしの重なりは原点を通る直線に含まれるので面積 0 で，
+面積は 6 × 2/√3 = 4√3（平行四辺形の面積公式 `NyushiMath.area_parallelogram_origin`）。 -/
 
 open MeasureTheory Set
 
@@ -147,135 +150,182 @@ theorem isClosed_star : IsClosed Star := by
     exact (isClosed_le continuous_snd continuous_const).inter
       (isClosed_le (by fun_prop) continuous_const)
 
-/-- 高さ y での切り口の半幅の √3 倍：|y| ≤ 1 なら 2 + |y|，そうでなければ 2 - |y|。 -/
-noncomputable def h (y : ℝ) : ℝ := if |y| ≤ 1 then 2 + |y| else 2 - |y|
+/-- 内側の正六角形の頂点 H₀, …, H₅：原点から偏角 0°, 60°, …, 300° の向きに距離 2/√3 の点。
+H_k + H_{k+1} は六芒星の先端になる。 -/
+noncomputable def H : Fin 6 → ℝ × ℝ :=
+  ![(2 * √3 / 3, 0), (√3 / 3, 1), (-(√3 / 3), 1), (-(2 * √3 / 3), 0), (-(√3 / 3), -1),
+    (√3 / 3, -1)]
 
-/-- 高さ y での切り口は区間 [-h(y)/√3, h(y)/√3]。 -/
-theorem slice_star (y : ℝ) :
-    (fun x ↦ (x, y)) ⁻¹' Star = Icc (-(h y / √3)) (h y / √3) := by
-  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
-  ext x
-  simp only [Star, Set.mem_preimage, Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc]
-  rw [← abs_le, le_div_iff₀ hs, mul_comm |x|, h]
-  split_ifs with hy
-  · rcases le_total 0 y with h0 | h0
-    · rw [abs_of_nonneg h0] at hy ⊢
-      constructor
-      · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> linarith
-      · intro h; exact Or.inr ⟨hy, by linarith⟩
-    · rw [abs_of_nonpos h0] at hy ⊢
-      constructor
-      · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> linarith
-      · intro h; exact Or.inl ⟨by linarith, by linarith⟩
-  · rcases le_total 0 y with h0 | h0
-    · rw [abs_of_nonneg h0] at hy ⊢
-      constructor
-      · rintro (⟨_, h⟩ | ⟨h1, _⟩)
-        · linarith
-        · exact absurd h1 hy
-      · intro h; exact Or.inl ⟨by linarith, by linarith⟩
-    · rw [abs_of_nonpos h0] at hy ⊢
-      constructor
-      · rintro (⟨h1, _⟩ | ⟨_, h⟩)
-        · exact absurd h1 (by linarith)
-        · linarith
-      · intro h; exact Or.inr ⟨by linarith, by linarith⟩
+/-- 1次式 (x, y) ↦ ax + by。 -/
+def lin (a b : ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ := a • LinearMap.fst ℝ ℝ ℝ + b • LinearMap.snd ℝ ℝ ℝ
 
-/-- ∫ₐᵇ (c + d y) dy = c(b - a) + d(b² - a²)/2。 -/
-theorem integral_affine (a b c d : ℝ) :
-    ∫ y in a..b, (c + d * y) = c * (b - a) + d * (b ^ 2 - a ^ 2) / 2 := by
-  rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_id]
-  · simp
-    ring
-  all_goals apply Continuous.intervalIntegrable; fun_prop
+/-- `lin a b` の値。 -/
+@[simp] theorem lin_apply (a b : ℝ) (p : ℝ × ℝ) : lin a b p = a * p.1 + b * p.2 := rfl
 
-/-- 六芒星は -2 ≤ y ≤ 2 で -h(y)/√3 ≤ x ≤ h(y)/√3 の部分。 -/
-theorem star_eq :
-    Star = {p : ℝ × ℝ | p.2 ∈ Icc (-2) 2 ∧ p.1 ∈ Icc (-(h p.2 / √3)) (h p.2 / √3)} := by
-  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
-  ext ⟨x, y⟩
-  have hx := Set.ext_iff.1 (slice_star y) x
-  rw [mem_preimage] at hx
-  rw [hx]
-  change x ∈ Icc _ _ ↔ y ∈ Icc (-2) 2 ∧ x ∈ Icc _ _
-  refine ⟨fun hx ↦ ⟨?_, hx⟩, fun hx ↦ hx.2⟩
-  -- 切り口が空でなければ h(y) ≥ 0 なので |y| ≤ 2
-  have h0 : 0 ≤ h y := by
-    have : 0 ≤ h y / √3 := by linarith [hx.1.trans hx.2]
-    simpa [hs.ne'] using mul_nonneg this hs.le
-  simp only [h] at h0
-  split_ifs at h0 with h1
-  · exact ⟨by linarith [(abs_le.1 h1).1], by linarith [(abs_le.1 h1).2]⟩
-  · exact abs_le.1 (by linarith)
+/-- 直線 OH_k 上で 0，H_{k+1} で 1 になる1次式 L_k。
+p = -L_{k+1}(p) H_k + L_k(p) H_{k+1} と表したときの係数になる（`rep`）。 -/
+noncomputable def L : Fin 6 → ℝ × ℝ →ₗ[ℝ] ℝ :=
+  ![lin 0 1, lin (-(√3 / 2)) (1 / 2), lin (-(√3 / 2)) (-(1 / 2)), lin 0 (-1),
+    lin (√3 / 2) (-(1 / 2)), lin (√3 / 2) (1 / 2)]
 
-/-- h は可測。 -/
-theorem measurable_h : Measurable h :=
-  Measurable.ite (measurableSet_le (by fun_prop) measurable_const) (by fun_prop) (by fun_prop)
+/-- L_k(H_k) = 0。 -/
+theorem L_H_self (k : Fin 6) : L k (H k) = 0 := by
+  have hs : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
+  fin_cases k <;> simp [L, H] <;> linarith
 
-/-- h は [-2, 2] 上で積分可能（有界で可測）。 -/
-theorem integrableOn_h : IntegrableOn h (Icc (-2) 2) := by
-  refine Measure.integrableOn_of_bounded (M := 4) (by simp) measurable_h.aestronglyMeasurable
-    (ae_restrict_of_forall_mem measurableSet_Icc fun y hy ↦ ?_)
-  have hy' : |y| ≤ 2 := abs_le.2 hy
-  rw [Real.norm_eq_abs, abs_le, h]
-  split_ifs <;> constructor <;> linarith [abs_nonneg y]
+/-- L_k(H_{k+1}) = 1。 -/
+theorem L_H_succ (k : Fin 6) : L k (H (k + 1)) = 1 := by
+  have hs : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
+  fin_cases k <;> simp [L, H] <;> linarith
 
-/-- ∫_{-2}^2 h(y) dy = 6（4つの区間で h は1次式）。 -/
-theorem integral_h : ∫ y in (-2 : ℝ)..2, h y = 6 := by
-  have hii {a b : ℝ} (ha : a ∈ Icc (-2 : ℝ) 2) (hb : b ∈ Icc (-2 : ℝ) 2) :
-      IntervalIntegrable h volume a b :=
-    (integrableOn_h.mono_set (uIcc_subset_Icc ha hb)).intervalIntegrable
-  -- 端点 y = ±1 で h は不連続なので，両端の区間では開区間上で一致することを使う
-  have e₁ : ∫ y in (-2 : ℝ)..(-1), h y = ∫ y in (-2 : ℝ)..(-1), (2 + 1 * y) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num),
-      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
-    have hy0 : y < 0 := by linarith [hy.2]
-    simp only [h, abs_of_neg hy0, ite_eq_right (show ¬ -y ≤ 1 by linarith [hy.2])]
-    ring
-  have e₂ : ∫ y in (-1 : ℝ)..0, h y = ∫ y in (-1 : ℝ)..0, (2 + (-1) * y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hy
-    simp only [h, abs_of_nonpos hy.2, ite_eq_left (show -y ≤ 1 by linarith [hy.1])]
-    ring
-  have e₃ : ∫ y in (0 : ℝ)..1, h y = ∫ y in (0 : ℝ)..1, (2 + 1 * y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hy
-    simp only [h, abs_of_nonneg hy.1, ite_eq_left hy.2]
-    ring
-  have e₄ : ∫ y in (1 : ℝ)..2, h y = ∫ y in (1 : ℝ)..2, (2 + (-1) * y) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num)]
-    refine setIntegral_congr_fun measurableSet_Ioc fun y hy ↦ ?_
-    have hy0 : 0 < y := by linarith [hy.1]
-    simp only [h, abs_of_pos hy0, ite_eq_right (show ¬ y ≤ 1 by linarith [hy.1])]
-    ring
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1) (hii (by norm_num) (by norm_num))
-      (hii (by norm_num) (by norm_num)),
-    ← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hii (by norm_num) (by norm_num))
-      (hii (by norm_num) (by norm_num)),
-    ← intervalIntegral.integral_add_adjacent_intervals (b := -1) (hii (by norm_num) (by norm_num))
-      (hii (by norm_num) (by norm_num)),
-    e₁, e₂, e₃, e₄, integral_affine, integral_affine, integral_affine, integral_affine]
-  norm_num
+/-- L_{k+1}(H_k) = -1。 -/
+theorem L_succ_H (k : Fin 6) : L (k + 1) (H k) = -1 := by
+  have hs : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
+  fin_cases k <;> simp [L, H] <;> linarith
 
-/-- 六芒星の面積は 4√3。y で積分する（右端 h(y)/√3，左端 -h(y)/√3）。 -/
+/-- 平面の点 p は p = -L_{k+1}(p) H_k + L_k(p) H_{k+1} と表せる。 -/
+theorem rep (k : Fin 6) (p : ℝ × ℝ) : (-L (k + 1)) p • H k + L k p • H (k + 1) = p := by
+  have hs : √3 ^ 2 = (3 : ℝ) := Real.sq_sqrt (by norm_num)
+  fin_cases k <;> ext <;> simp [L, H] <;> ring_nf <;> simp only [hs] <;> ring
+
+/-- 0 ≤ a ≤ 1，0 ≤ b ≤ 1 なら aP + bQ は平行四辺形 O, P, P + Q, Q（4頂点の凸包）に属する。 -/
+theorem mem_parallelogram {P Q : ℝ × ℝ} {a b : ℝ} (ha : a ∈ Icc 0 1) (hb : b ∈ Icc 0 1) :
+    a • P + b • Q ∈ convexHull ℝ {0, P, P + Q, Q} := by
+  have hc := convex_convexHull ℝ ({0, P, P + Q, Q} : Set (ℝ × ℝ))
+  have hv : ∀ v ∈ ({0, P, P + Q, Q} : Set (ℝ × ℝ)), v ∈ convexHull ℝ {0, P, P + Q, Q} :=
+    fun v hv ↦ subset_convexHull ℝ _ hv
+  -- aP は辺 OP 上，aP + Q は辺 Q(P + Q) 上にあり，aP + bQ はその2点を b : 1 - b に内分する。
+  have h1 : a • P ∈ convexHull ℝ {0, P, P + Q, Q} := by
+    simpa using hc (hv 0 (by simp)) (hv P (by simp)) (sub_nonneg.2 ha.2) ha.1 (by ring)
+  have h2 : a • P + Q ∈ convexHull ℝ {0, P, P + Q, Q} := by
+    convert hc (hv Q (by simp)) (hv (P + Q) (by simp)) (sub_nonneg.2 ha.2) ha.1 (by ring) using 1
+    module
+  convert hc h1 h2 (sub_nonneg.2 hb.2) hb.1 (by ring) using 1
+  module
+
+/-- 1次式 f, g が p = f(p) P + g(p) Q を与えるとき，平行四辺形 O, P, P + Q, Q は
+0 ≤ f ≤ 1，0 ≤ g ≤ 1 の部分。 -/
+theorem convexHull_parallelogram {P Q : ℝ × ℝ} (f g : ℝ × ℝ →ₗ[ℝ] ℝ) (hfP : f P = 1)
+    (hfQ : f Q = 0) (hgP : g P = 0) (hgQ : g Q = 1) (hrep : ∀ p, f p • P + g p • Q = p) :
+    convexHull ℝ {0, P, P + Q, Q} = f ⁻¹' Icc 0 1 ∩ g ⁻¹' Icc 0 1 := by
+  apply Subset.antisymm
+  · refine convexHull_min ?_
+      (((convex_Icc 0 1).linear_preimage f).inter ((convex_Icc 0 1).linear_preimage g))
+    rintro p (rfl | rfl | rfl | rfl) <;> simp [hfP, hfQ, hgP, hgQ]
+  · rintro p ⟨hf, hg⟩
+    rw [← hrep p]
+    exact mem_parallelogram hf hg
+
+/-- ひし形 O, H_k, H_k + H_{k+1}, H_{k+1}（4頂点の凸包）。一辺 2/√3 で，高さ 1 の正三角形
+O H_k H_{k+1} と H_k (H_k + H_{k+1}) H_{k+1} を合わせたもの。 -/
+noncomputable def rhombus (k : Fin 6) : Set (ℝ × ℝ) :=
+  convexHull ℝ {0, H k, H k + H (k + 1), H (k + 1)}
+
+/-- ひし形 k は 0 ≤ -L_{k+1} ≤ 1，0 ≤ L_k ≤ 1 の部分。 -/
+theorem rhombus_eq (k : Fin 6) : rhombus k = (-L (k + 1)) ⁻¹' Icc 0 1 ∩ L k ⁻¹' Icc 0 1 :=
+  convexHull_parallelogram _ _ (by simp [L_succ_H]) (by simp [L_H_self]) (L_H_self k)
+    (L_H_succ k) (rep k)
+
+/-- 六芒星は6個のひし形の和集合。y，√3x - y，√3x + y の符号で p の入る 60° の扇形を決め，
+その扇形のひし形に入ることを確かめる。 -/
+theorem star_eq_iUnion : Star = ⋃ k, rhombus k := by
+  have hs0 : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
+  ext p
+  have habs : √3 * |p.1| = |√3 * p.1| := by rw [abs_mul, abs_of_pos hs0]
+  simp only [Star, mem_union, mem_ofPred_eq, mem_iUnion, rhombus_eq, mem_inter_iff, mem_preimage,
+    mem_Icc, habs]
+  constructor
+  · intro hS
+    have h1 := le_abs_self (√3 * p.1)
+    have h2 := neg_abs_le (√3 * p.1)
+    rcases le_total 0 p.2 with hy | hy
+    · rcases le_total 0 (√3 * p.1 - p.2) with ha | ha
+      -- 0° から 60° まで
+      · refine ⟨0, ?_⟩
+        simp only [L, one_div, Fin.isValue, zero_add, Matrix.cons_val_one, Matrix.cons_val_zero,
+          LinearMap.neg_apply, lin_apply, neg_mul, neg_add_rev, neg_neg, le_neg_add_iff_add_le,
+          add_zero, neg_add_le_iff_le_add, zero_mul, one_mul]
+        rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+      · rcases le_total 0 (√3 * p.1 + p.2) with hb | hb
+        -- 60° から 120° まで
+        · refine ⟨1, ?_⟩
+          simp only [L, one_div, Fin.isValue, Fin.reduceAdd, Matrix.cons_val, LinearMap.neg_apply,
+            lin_apply, neg_mul, neg_add_rev, neg_neg, Matrix.cons_val_one, Matrix.cons_val_zero,
+            le_neg_add_iff_add_le, add_zero, neg_add_le_iff_le_add]
+          rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+        -- 120° から 180° まで
+        · refine ⟨2, ?_⟩
+          simp only [L, one_div, Fin.isValue, Fin.reduceAdd, Matrix.cons_val, LinearMap.neg_apply,
+            lin_apply, zero_mul, neg_mul, one_mul, zero_add, neg_neg, le_add_neg_iff_add_le,
+            add_neg_le_iff_le_add]
+          rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+    · rcases le_total (√3 * p.1 - p.2) 0 with ha | ha
+      -- 180° から 240° まで
+      · refine ⟨3, ?_⟩
+        simp only [L, one_div, Fin.isValue, Fin.reduceAdd, Matrix.cons_val, LinearMap.neg_apply,
+          lin_apply, neg_mul, neg_add_rev, neg_neg, le_add_neg_iff_add_le, zero_add,
+          add_neg_le_iff_le_add, zero_mul, one_mul, Left.nonneg_neg_iff]
+        rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+      · rcases le_total (√3 * p.1 + p.2) 0 with hb | hb
+        -- 240° から 300° まで
+        · refine ⟨4, ?_⟩
+          simp only [L, one_div, Fin.isValue, Fin.reduceAdd, Matrix.cons_val, LinearMap.neg_apply,
+            lin_apply, neg_add_rev, le_add_neg_iff_add_le, zero_add, add_neg_le_iff_le_add,
+            neg_mul]
+          rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+        -- 300° から 360° まで
+        · refine ⟨5, ?_⟩
+          simp only [L, one_div, Fin.isValue, Fin.reduceAdd, Matrix.cons_val_zero,
+            LinearMap.neg_apply, lin_apply, zero_mul, one_mul, zero_add, Left.nonneg_neg_iff,
+            Matrix.cons_val]
+          rcases hS with h | h <;> refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h.1, h.2]
+  -- 先端が上・左下・右下のひし形は T₊，下・左上・右上のひし形は T₋ に入る。
+  · rintro ⟨k, ⟨h1, h2⟩, h3, h4⟩
+    rcases abs_choice (√3 * p.1) with h | h <;> rw [h] <;>
+      fin_cases k <;> simp [L] at h1 h2 h3 h4 <;>
+      first
+      | (left; constructor <;> linarith)
+      | (right; constructor <;> linarith)
+
+/-- 異なる2つのひし形の共通部分は，原点を通る直線 L_k = 0 のどれかに含まれる
+（隣り合うひし形は辺を，そうでないひし形は原点だけを共有する）。 -/
+theorem inter_rhombus_subset {i j : Fin 6} (hij : i ≠ j) :
+    rhombus i ∩ rhombus j ⊆ ⋃ k, (LinearMap.ker (L k) : Set (ℝ × ℝ)) := by
+  rintro p ⟨hi, hj⟩
+  rw [rhombus_eq] at hi hj
+  obtain ⟨⟨hi1, hi2⟩, hi3, hi4⟩ := hi
+  obtain ⟨⟨hj1, hj2⟩, hj3, hj4⟩ := hj
+  simp only [mem_iUnion, SetLike.mem_coe, LinearMap.mem_ker]
+  fin_cases i <;> fin_cases j <;> (try exact absurd rfl hij) <;>
+    simp [L] at hi1 hi2 hi3 hi4 hj1 hj2 hj3 hj4 <;>
+    first
+    | exact ⟨0, by simp [L]; linarith⟩
+    | exact ⟨1, by simp [L]; linarith⟩
+    | exact ⟨2, by simp [L]; linarith⟩
+
+/-- 直線 L_k = 0 の面積は 0（L_k ≠ 0 なので核は平面全体でない部分空間）。 -/
+theorem volume_ker_L (k : Fin 6) : volume (LinearMap.ker (L k) : Set (ℝ × ℝ)) = 0 := by
+  refine Measure.addHaar_submodule _ _ fun h ↦ ?_
+  have := h ▸ Submodule.mem_top (x := H (k + 1))
+  rw [LinearMap.mem_ker, L_H_succ] at this
+  exact one_ne_zero this
+
+/-- ひし形 k の面積は 2/√3 = 2√3/3（平行四辺形の面積公式）。 -/
+theorem area_rhombus (k : Fin 6) : (volume (rhombus k)).toReal = 2 * √3 / 3 := by
+  have hc : (H k).1 * (H (k + 1)).2 - (H (k + 1)).1 * (H k).2 = 2 * √3 / 3 := by
+    fin_cases k <;> simp [H] <;> ring
+  rw [rhombus, NyushiMath.area_parallelogram_origin, hc, abs_of_pos (by positivity)]
+
+/-- 六芒星の面積は 4√3。一辺 2/√3 のひし形 6 個に分け（重なりは面積 0），6 × 2/√3 とする。 -/
 theorem volume_star : (volume Star).toReal = 4 * √3 := by
-  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
-  have hs2 : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
-  have hle : ∀ y ∈ Icc (-2 : ℝ) 2, -(h y / √3) ≤ h y / √3 := fun y hy ↦ by
-    have hy' : |y| ≤ 2 := abs_le.2 hy
-    have : 0 ≤ h y := by simp only [h]; split_ifs <;> linarith [abs_nonneg y]
-    linarith [div_nonneg this hs.le]
-  rw [star_eq, NyushiMath.area_between_y (f := fun y ↦ -(h y / √3)) (g := fun y ↦ h y / √3)
-    (measurable_h.div_const _).neg
-    (measurable_h.div_const _) (by norm_num) (integrableOn_h.div_const _).neg
-    (integrableOn_h.div_const _) hle,
-    show (fun y ↦ h y / √3 - -(h y / √3)) = fun y ↦ 2 / √3 * h y by funext y; ring,
-    intervalIntegral.integral_const_mul, integral_h]
-  field_simp
-  linarith
+  have hcpt (k : Fin 6) : IsCompact (rhombus k) := (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
+  have hdisj : Pairwise fun i j ↦ AEDisjoint volume (rhombus i) (rhombus j) := fun i j hij ↦
+    measure_mono_null (inter_rhombus_subset hij) (measure_iUnion_null fun k ↦ volume_ker_L k)
+  rw [star_eq_iUnion,
+    measure_iUnion₀ hdisj fun k ↦ (hcpt k).isClosed.measurableSet.nullMeasurableSet,
+    tsum_fintype, ENNReal.toReal_sum fun k _ ↦ (hcpt k).measure_lt_top.ne]
+  simp only [area_rhombus, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
 
 /-! ### (2) 条件の言い換え
 
@@ -596,5 +646,153 @@ theorem part2 : (MeasureTheory.volume {α | Cond α}).toReal = 4 * √3 := by
     exact cond_iff_star α
   rw [hset, Complex.volume_preserving_equiv_real_prod.measure_preimage
     isClosed_star.measurableSet.nullMeasurableSet, volume_star]
+
+/-! ### (2) 別解：y についての積分
+
+六芒星の面積を y で積分して求める：高さ y での切り口は `{x | √3|x| ≤ h(y)}` なので，
+右端 h(y)/√3 と左端 -h(y)/√3 の差を積分する（`NyushiMath.area_between_y`）。
+条件の言い換え（`cond_iff_star`）は主証明と共有する。 -/
+
+namespace Alt.Integral
+
+/-- 高さ y での切り口の半幅の √3 倍：|y| ≤ 1 なら 2 + |y|，そうでなければ 2 - |y|。 -/
+noncomputable def h (y : ℝ) : ℝ := if |y| ≤ 1 then 2 + |y| else 2 - |y|
+
+/-- 高さ y での切り口は区間 [-h(y)/√3, h(y)/√3]。 -/
+theorem slice_star (y : ℝ) :
+    (fun x ↦ (x, y)) ⁻¹' Star = Icc (-(h y / √3)) (h y / √3) := by
+  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
+  ext x
+  simp only [Star, Set.mem_preimage, Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc]
+  rw [← abs_le, le_div_iff₀ hs, mul_comm |x|, h]
+  split_ifs with hy
+  · rcases le_total 0 y with h0 | h0
+    · rw [abs_of_nonneg h0] at hy ⊢
+      constructor
+      · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> linarith
+      · intro h; exact Or.inr ⟨hy, by linarith⟩
+    · rw [abs_of_nonpos h0] at hy ⊢
+      constructor
+      · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> linarith
+      · intro h; exact Or.inl ⟨by linarith, by linarith⟩
+  · rcases le_total 0 y with h0 | h0
+    · rw [abs_of_nonneg h0] at hy ⊢
+      constructor
+      · rintro (⟨_, h⟩ | ⟨h1, _⟩)
+        · linarith
+        · exact absurd h1 hy
+      · intro h; exact Or.inl ⟨by linarith, by linarith⟩
+    · rw [abs_of_nonpos h0] at hy ⊢
+      constructor
+      · rintro (⟨h1, _⟩ | ⟨_, h⟩)
+        · exact absurd h1 (by linarith)
+        · linarith
+      · intro h; exact Or.inr ⟨by linarith, by linarith⟩
+
+/-- ∫ₐᵇ (c + d y) dy = c(b - a) + d(b² - a²)/2。 -/
+theorem integral_affine (a b c d : ℝ) :
+    ∫ y in a..b, (c + d * y) = c * (b - a) + d * (b ^ 2 - a ^ 2) / 2 := by
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_id]
+  · simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
+
+/-- 六芒星は -2 ≤ y ≤ 2 で -h(y)/√3 ≤ x ≤ h(y)/√3 の部分。 -/
+theorem star_eq :
+    Star = {p : ℝ × ℝ | p.2 ∈ Icc (-2) 2 ∧ p.1 ∈ Icc (-(h p.2 / √3)) (h p.2 / √3)} := by
+  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
+  ext ⟨x, y⟩
+  have hx := Set.ext_iff.1 (slice_star y) x
+  rw [mem_preimage] at hx
+  rw [hx]
+  change x ∈ Icc _ _ ↔ y ∈ Icc (-2) 2 ∧ x ∈ Icc _ _
+  refine ⟨fun hx ↦ ⟨?_, hx⟩, fun hx ↦ hx.2⟩
+  -- 切り口が空でなければ h(y) ≥ 0 なので |y| ≤ 2
+  have h0 : 0 ≤ h y := by
+    have : 0 ≤ h y / √3 := by linarith [hx.1.trans hx.2]
+    simpa [hs.ne'] using mul_nonneg this hs.le
+  simp only [h] at h0
+  split_ifs at h0 with h1
+  · exact ⟨by linarith [(abs_le.1 h1).1], by linarith [(abs_le.1 h1).2]⟩
+  · exact abs_le.1 (by linarith)
+
+/-- h は可測。 -/
+theorem measurable_h : Measurable h :=
+  Measurable.ite (measurableSet_le (by fun_prop) measurable_const) (by fun_prop) (by fun_prop)
+
+/-- h は [-2, 2] 上で積分可能（有界で可測）。 -/
+theorem integrableOn_h : IntegrableOn h (Icc (-2) 2) := by
+  refine Measure.integrableOn_of_bounded (M := 4) (by simp) measurable_h.aestronglyMeasurable
+    (ae_restrict_of_forall_mem measurableSet_Icc fun y hy ↦ ?_)
+  have hy' : |y| ≤ 2 := abs_le.2 hy
+  rw [Real.norm_eq_abs, abs_le, h]
+  split_ifs <;> constructor <;> linarith [abs_nonneg y]
+
+/-- ∫_{-2}^2 h(y) dy = 6（4つの区間で h は1次式）。 -/
+theorem integral_h : ∫ y in (-2 : ℝ)..2, h y = 6 := by
+  have hii {a b : ℝ} (ha : a ∈ Icc (-2 : ℝ) 2) (hb : b ∈ Icc (-2 : ℝ) 2) :
+      IntervalIntegrable h volume a b :=
+    (integrableOn_h.mono_set (uIcc_subset_Icc ha hb)).intervalIntegrable
+  -- 端点 y = ±1 で h は不連続なので，両端の区間では開区間上で一致することを使う
+  have e₁ : ∫ y in (-2 : ℝ)..(-1), h y = ∫ y in (-2 : ℝ)..(-1), (2 + 1 * y) := by
+    rw [intervalIntegral.integral_of_le (by norm_num),
+      intervalIntegral.integral_of_le (by norm_num),
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
+    have hy0 : y < 0 := by linarith [hy.2]
+    simp only [h, abs_of_neg hy0, ite_eq_right (show ¬ -y ≤ 1 by linarith [hy.2])]
+    ring
+  have e₂ : ∫ y in (-1 : ℝ)..0, h y = ∫ y in (-1 : ℝ)..0, (2 + (-1) * y) := by
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
+    simp only [h, abs_of_nonpos hy.2, ite_eq_left (show -y ≤ 1 by linarith [hy.1])]
+    ring
+  have e₃ : ∫ y in (0 : ℝ)..1, h y = ∫ y in (0 : ℝ)..1, (2 + 1 * y) := by
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
+    simp only [h, abs_of_nonneg hy.1, ite_eq_left hy.2]
+    ring
+  have e₄ : ∫ y in (1 : ℝ)..2, h y = ∫ y in (1 : ℝ)..2, (2 + (-1) * y) := by
+    rw [intervalIntegral.integral_of_le (by norm_num),
+      intervalIntegral.integral_of_le (by norm_num)]
+    refine setIntegral_congr_fun measurableSet_Ioc fun y hy ↦ ?_
+    have hy0 : 0 < y := by linarith [hy.1]
+    simp only [h, abs_of_pos hy0, ite_eq_right (show ¬ y ≤ 1 by linarith [hy.1])]
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    ← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    ← intervalIntegral.integral_add_adjacent_intervals (b := -1) (hii (by norm_num) (by norm_num))
+      (hii (by norm_num) (by norm_num)),
+    e₁, e₂, e₃, e₄, integral_affine, integral_affine, integral_affine, integral_affine]
+  norm_num
+
+/-- 六芒星の面積は 4√3。y で積分する（右端 h(y)/√3，左端 -h(y)/√3）。 -/
+theorem volume_star : (volume Star).toReal = 4 * √3 := by
+  have hs : (0 : ℝ) < √3 := Real.sqrt_pos.2 (by norm_num)
+  have hs2 : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
+  have hle : ∀ y ∈ Icc (-2 : ℝ) 2, -(h y / √3) ≤ h y / √3 := fun y hy ↦ by
+    have hy' : |y| ≤ 2 := abs_le.2 hy
+    have : 0 ≤ h y := by simp only [h]; split_ifs <;> linarith [abs_nonneg y]
+    linarith [div_nonneg this hs.le]
+  rw [star_eq, NyushiMath.area_between_y (f := fun y ↦ -(h y / √3)) (g := fun y ↦ h y / √3)
+    (measurable_h.div_const _).neg
+    (measurable_h.div_const _) (by norm_num) (integrableOn_h.div_const _).neg
+    (integrableOn_h.div_const _) hle,
+    show (fun y ↦ h y / √3 - -(h y / √3)) = fun y ↦ 2 / √3 * h y by funext y; ring,
+    intervalIntegral.integral_const_mul, integral_h]
+  field_simp
+  linarith
+
+/-- (2) 別解（y についての積分）：R(α) が動きうる範囲の面積は 4√3。 -/
+theorem part2 : (MeasureTheory.volume {α | Cond α}).toReal = 4 * √3 := by
+  have hset : {α | Cond α} = Complex.measurableEquivRealProd ⁻¹' Star := by
+    ext α
+    exact cond_iff_star α
+  rw [hset, Complex.volume_preserving_equiv_real_prod.measure_preimage
+    isClosed_star.measurableSet.nullMeasurableSet, Alt.Integral.volume_star]
+
+end Alt.Integral
 
 end NyushiMath.Tokyo.Y2026.Science.Problem05

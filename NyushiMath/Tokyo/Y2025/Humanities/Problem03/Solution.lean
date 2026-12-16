@@ -10,10 +10,13 @@ public import Mathlib
 白玉を `true`，黒玉を `false` で表す。コインの表を `true`（白玉をおく），裏を `false` とする。
 玉の並びは **右から順に** 並べたリストで持つ（先頭が一番右の玉）。
 
-解答は右端2つの玉の色の組 (右から1番目, 右から2番目) の推移を追う（模範解答の別解）。
-右端2つが (白, 白)，(白, 黒)，(黒, 白)，(黒, 黒) となるコインの出方の数をそれぞれ
-aₙ, bₙ, cₙ, dₙ とおくと，
-aₙ₊₁ = aₙ + bₙ + cₙ, bₙ₊₁ = dₙ, cₙ₊₁ = aₙ, dₙ₊₁ = dₙ + bₙ + cₙ が成り立つ。
+解答は右端2つの玉の色の組 (右から1番目, 右から2番目) の推移を追う。
+手順 (∗) を n 回行った時点で右端2つが (白, 白)，(白, 黒)，(黒, 白)，(黒, 黒) である確率を
+それぞれ aₙ, bₙ, cₙ, dₙ とおくと，
+aₙ₊₁ = (aₙ + bₙ + cₙ)/2，bₙ₊₁ = dₙ/2，cₙ₊₁ = aₙ/2，dₙ₊₁ = (bₙ + cₙ + dₙ)/2 が成り立つ。
+差 aₙ - dₙ と和 aₙ + dₙ の漸化式を解いて aₙ を求める。
+`count_tt` などは，同じ漸化式をコインの出方の数（確率の 2ⁿ 倍）について述べたもので，
+その docstring の aₙ, bₙ, cₙ, dₙ は出方の数を表す。`stateProb_succ_tt` などはそれを 2ⁿ⁺¹ で割る。
 -/
 
 @[expose] public section
@@ -138,6 +141,150 @@ theorem count_zero (v : Bool × Bool) : count 0 v = if v = (true, true) then 1 e
   revert v
   decide
 
+/-- 手順 (∗) を n 回行った時点で右端2つが v である確率。
+v = (白, 白)，(白, 黒)，(黒, 白)，(黒, 黒) のものが aₙ, bₙ, cₙ, dₙ。 -/
+def stateProb (n : ℕ) (v : Bool × Bool) : ℚ := prob n (fun l ↦ top2 l = v)
+
+/-- 右端2つが v である確率は，そうなるコインの出方の数を 2ⁿ で割ったもの。 -/
+theorem stateProb_eq (n : ℕ) (v : Bool × Bool) : stateProb n v = count n v / 2 ^ n := rfl
+
+/-- 初期状態：a₀ = 1，b₀ = c₀ = d₀ = 0。 -/
+theorem stateProb_zero (v : Bool × Bool) : stateProb 0 v = if v = (true, true) then 1 else 0 := by
+  rw [stateProb_eq, count_zero]
+  split_ifs <;> norm_num
+
+/-- 確率の和：aₙ + bₙ + cₙ + dₙ = 1。 -/
+theorem stateProb_sum (n : ℕ) :
+    stateProb n (true, true) + stateProb n (true, false) + stateProb n (false, true) +
+      stateProb n (false, false) = 1 := by
+  have h := card_filter_top2 n (fun _ ↦ True)
+  have h2 : (univ.filter fun _ : Fin n → Bool ↦ True).card = 2 ^ n := by simp
+  simp only [ite_true, Fintype.sum_prod_type, Fintype.sum_bool, h2] at h
+  simp only [stateProb_eq, ← add_div]
+  rw [div_eq_one_iff_eq (by positivity)]
+  exact_mod_cast (by rw [h]; ring : count n (true, true) + count n (true, false) +
+    count n (false, true) + count n (false, false) = 2 ^ n)
+
+/-- aₙ₊₁ = (aₙ + bₙ + cₙ)/2。 -/
+theorem stateProb_succ_tt (n : ℕ) : stateProb (n + 1) (true, true) =
+    (stateProb n (true, true) + stateProb n (true, false) + stateProb n (false, true)) / 2 := by
+  simp only [stateProb_eq, count_tt]
+  push_cast
+  rw [pow_succ]
+  ring
+
+/-- bₙ₊₁ = dₙ/2。 -/
+theorem stateProb_succ_tf (n : ℕ) :
+    stateProb (n + 1) (true, false) = stateProb n (false, false) / 2 := by
+  simp only [stateProb_eq, count_tf]
+  rw [pow_succ]
+  ring
+
+/-- cₙ₊₁ = aₙ/2。 -/
+theorem stateProb_succ_ft (n : ℕ) :
+    stateProb (n + 1) (false, true) = stateProb n (true, true) / 2 := by
+  simp only [stateProb_eq, count_ft]
+  rw [pow_succ]
+  ring
+
+/-- dₙ₊₁ = (bₙ + cₙ + dₙ)/2。 -/
+theorem stateProb_succ_ff (n : ℕ) : stateProb (n + 1) (false, false) =
+    (stateProb n (true, false) + stateProb n (false, true) + stateProb n (false, false)) / 2 := by
+  simp only [stateProb_eq, count_ff]
+  push_cast
+  rw [pow_succ]
+  ring
+
+/-- 差の漸化式：aₙ₊₁ - dₙ₊₁ = (aₙ - dₙ)/2。 -/
+theorem stateProb_sub_succ (n : ℕ) :
+    stateProb (n + 1) (true, true) - stateProb (n + 1) (false, false) =
+      (stateProb n (true, true) - stateProb n (false, false)) / 2 := by
+  rw [stateProb_succ_tt, stateProb_succ_ff]
+  ring
+
+/-- aₙ - dₙ = (1/2)ⁿ。 -/
+theorem stateProb_sub (n : ℕ) :
+    stateProb n (true, true) - stateProb n (false, false) = (1 / 2) ^ n := by
+  induction n with
+  | zero => simp [stateProb_zero]
+  | succ n ih => rw [stateProb_sub_succ, ih, pow_succ]; ring
+
+/-- 和の漸化式：aₙ₊₁ + dₙ₊₁ = 1 - (aₙ + dₙ)/2（bₙ + cₙ = 1 - (aₙ + dₙ) を代入）。 -/
+theorem stateProb_add_succ (n : ℕ) :
+    stateProb (n + 1) (true, true) + stateProb (n + 1) (false, false) =
+      1 - (stateProb n (true, true) + stateProb n (false, false)) / 2 := by
+  rw [stateProb_succ_tt, stateProb_succ_ff]
+  linear_combination stateProb_sum n
+
+/-- aₙ + dₙ = 2/3 + (1/3)(-1/2)ⁿ。 -/
+theorem stateProb_add (n : ℕ) :
+    stateProb n (true, true) + stateProb n (false, false) = 2 / 3 + 1 / 3 * (-1 / 2) ^ n := by
+  induction n with
+  | zero => simp [stateProb_zero]; norm_num
+  | succ n ih => rw [stateProb_add_succ, ih, pow_succ]; ring
+
+/-- aₙ = 1/3 + (1/2)ⁿ⁺¹ - (1/3)(-1/2)ⁿ⁺¹（差と和を足して2で割る）。 -/
+theorem stateProb_tt (n : ℕ) :
+    stateProb n (true, true) = 1 / 3 + (1 / 2) ^ (n + 1) - 1 / 3 * (-1 / 2) ^ (n + 1) := by
+  linear_combination (stateProb_sub n + stateProb_add n) / 2
+
+/-- aₙ₊₁ + cₙ₊₁ = 1/2 + (aₙ - dₙ)/2（bₙ + cₙ = 1 - aₙ - dₙ を代入）。 -/
+theorem stateProb_second_white_succ (n : ℕ) :
+    stateProb (n + 1) (true, true) + stateProb (n + 1) (false, true) =
+      1 / 2 + (stateProb n (true, true) - stateProb n (false, false)) / 2 := by
+  rw [stateProb_succ_tt, stateProb_succ_ft]
+  linear_combination stateProb_sum n / 2
+
+/-- 右から2番目の玉が白玉であるのは，右端2つが (白, 白) か (黒, 白) のとき。
+その確率は aₙ + cₙ。 -/
+theorem prob_second_white (n : ℕ) : prob n (fun l ↦ l[1]? = some true) =
+    stateProb n (true, true) + stateProb n (false, true) := by
+  have : (univ.filter fun s : Fin n → Bool ↦ (balls (List.ofFn s))[1]? = some true) =
+      univ.filter fun s ↦ (top2 (balls (List.ofFn s))).2 = true := by
+    refine filter_congr fun s _ ↦ ?_
+    obtain ⟨x, y, l, h⟩ := balls_shape (List.ofFn s)
+    rw [h]
+    simp [top2]
+  rw [prob, this, card_filter_top2 n (fun v ↦ v.2 = true), stateProb_eq, stateProb_eq, ← add_div]
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
+  push_cast
+  ring
+
+/-- 右から1番目と2番目の玉がともに白玉である確率は aₙ。 -/
+theorem prob_top_two_white (n : ℕ) :
+    prob n (fun l ↦ l.take 2 = [true, true]) = stateProb n (true, true) := by
+  have : (univ.filter fun s : Fin n → Bool ↦ (balls (List.ofFn s)).take 2 = [true, true]) =
+      univ.filter fun s ↦ top2 (balls (List.ofFn s)) = (true, true) := by
+    refine filter_congr fun s _ ↦ ?_
+    obtain ⟨x, y, l, h⟩ := balls_shape (List.ofFn s)
+    rw [h]
+    simp [top2]
+  rw [prob, this, stateProb_eq, ← count]
+
+/-- (1) n = 3 のとき，右から2番目の玉が白玉である確率は 5/8。 -/
+theorem part1 : prob 3 (fun l ↦ l[1]? = some true) = 5 / 8 := by
+  rw [prob, show (univ.filter fun s : Fin 3 → Bool ↦ (balls (List.ofFn s))[1]? = some true).card
+    = 5 by decide]
+  norm_num
+
+/-- (2) 右から2番目の玉が白玉である確率は 1/2 + 1/2ⁿ。 -/
+theorem part2 (n : ℕ) (hn : 0 < n) :
+    prob n (fun l ↦ l[1]? = some true) = 1 / 2 + 1 / 2 ^ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
+  rw [zero_add, prob_second_white, stateProb_second_white_succ, stateProb_sub, one_div_pow,
+    pow_succ]
+  ring
+
+/-- (3) 右から1番目と2番目の玉がともに白玉である確率は 1/3 + 1/2ⁿ⁺¹ + (-1)ⁿ/(6·2ⁿ)。 -/
+theorem part3 (n : ℕ) (_hn : 0 < n) :
+    prob n (fun l ↦ l.take 2 = [true, true]) =
+      1 / 3 + 1 / 2 ^ (n + 1) + (-1) ^ n / (6 * 2 ^ n) := by
+  rw [prob_top_two_white, stateProb_tt, div_pow, div_pow, one_pow, pow_succ, pow_succ]
+  field_simp
+  ring
+
+namespace Alt.Induction
+
 /-- aₙ = 2ⁿ/3 + 1/2 + (-1)ⁿ/6，dₙ = 2ⁿ/3 - 1/2 + (-1)ⁿ/6，bₙ + cₙ = 2ⁿ/3 - (-1)ⁿ/3。 -/
 theorem count_formula (n : ℕ) :
     (count n (true, true) : ℚ) = 2 ^ n / 3 + 1 / 2 + (-1) ^ n / 6 ∧
@@ -155,13 +302,7 @@ theorem count_formula (n : ℕ) :
     · rw [pow_succ, pow_succ]
       linear_combination hd + ha
 
-/-- (1) n = 3 のとき，右から2番目の玉が白玉である確率は 5/8。 -/
-theorem part1 : prob 3 (fun l ↦ l[1]? = some true) = 5 / 8 := by
-  rw [prob, show (univ.filter fun s : Fin 3 → Bool ↦ (balls (List.ofFn s))[1]? = some true).card
-    = 5 by decide]
-  norm_num
-
-/-- (2) 右から2番目の玉が白玉である確率は 1/2 + 1/2ⁿ。 -/
+/-- (2) 別解（一般項の推測と帰納法）：右から2番目の玉が白玉である確率は 1/2 + 1/2ⁿ。 -/
 theorem part2 (n : ℕ) (hn : 0 < n) :
     prob n (fun l ↦ l[1]? = some true) = 1 / 2 + 1 / 2 ^ n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
@@ -180,7 +321,7 @@ theorem part2 (n : ℕ) (hn : 0 < n) :
   field_simp
   ring
 
-/-- (3) 右から1番目と2番目の玉がともに白玉である確率は 1/3 + 1/2ⁿ⁺¹ + (-1)ⁿ/(6·2ⁿ)。 -/
+/-- (3) 別解（一般項の推測と帰納法）：右から1番目と2番目の玉がともに白玉である確率は 1/3 + 1/2ⁿ⁺¹ + (-1)ⁿ/(6·2ⁿ)。 -/
 theorem part3 (n : ℕ) (_hn : 0 < n) :
     prob n (fun l ↦ l.take 2 = [true, true]) =
       1 / 3 + 1 / 2 ^ (n + 1) + (-1) ^ n / (6 * 2 ^ n) := by
@@ -194,5 +335,197 @@ theorem part3 (n : ℕ) (_hn : 0 < n) :
   rw [this, ← count, (count_formula n).1]
   field_simp
   ring
+
+end Alt.Induction
+
+namespace Alt.StateSum
+
+/-- 右端の玉が白である確率：n ≥ 1 のとき aₙ + bₙ = 1/2（aₙ₊₁ + bₙ₊₁ = (aₙ + bₙ + cₙ + dₙ)/2）。 -/
+theorem stateProb_first_white (n : ℕ) :
+    stateProb (n + 1) (true, true) + stateProb (n + 1) (true, false) = 1 / 2 := by
+  rw [stateProb_succ_tt, stateProb_succ_tf]
+  linear_combination stateProb_sum n / 2
+
+/-- xₙ = aₙ + cₙ とおくと，n ≥ 1 のとき xₙ₊₁ = xₙ/2 + 1/4（cₙ₊₁ = aₙ/2 と aₙ + bₙ = 1/2 から）。 -/
+theorem second_white_succ (n : ℕ) :
+    stateProb (n + 2) (true, true) + stateProb (n + 2) (false, true) =
+      (stateProb (n + 1) (true, true) + stateProb (n + 1) (false, true)) / 2 + 1 / 4 := by
+  rw [stateProb_succ_tt (n + 1), stateProb_succ_ft (n + 1)]
+  linear_combination stateProb_first_white n / 2
+
+/-- x₁ = 1。 -/
+theorem second_white_one : stateProb 1 (true, true) + stateProb 1 (false, true) = 1 := by
+  rw [stateProb_succ_tt, stateProb_succ_ft]
+  simp [stateProb_zero]
+  norm_num
+
+/-- n ≥ 1 のとき xₙ = 1/2 + (1/2)ⁿ。 -/
+theorem second_white (n : ℕ) :
+    stateProb (n + 1) (true, true) + stateProb (n + 1) (false, true) =
+      1 / 2 + (1 / 2) ^ (n + 1) := by
+  induction n with
+  | zero => rw [second_white_one]; norm_num
+  | succ n ih => rw [second_white_succ, ih, pow_succ _ (n + 1)]; ring
+
+/-- (2) 別解（右端が白である確率から漸化式を立てる）：右から2番目の玉が白玉である確率は
+1/2 + 1/2ⁿ。 -/
+theorem part2 (n : ℕ) (hn : 0 < n) :
+    prob n (fun l ↦ l[1]? = some true) = 1 / 2 + 1 / 2 ^ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
+  rw [zero_add, prob_second_white, second_white, one_div_pow]
+
+end Alt.StateSum
+
+namespace Alt.Recurrence
+
+/-- 実現する玉の並びで同値な性質は，同じ確率をもつ。 -/
+theorem prob_congr {n : ℕ} {P Q : List Bool → Prop} [DecidablePred P] [DecidablePred Q]
+    (h : ∀ s : Fin n → Bool, P (balls (List.ofFn s)) ↔ Q (balls (List.ofFn s))) :
+    prob n P = prob n Q := by
+  rw [prob, prob, filter_congr fun s _ ↦ h s]
+
+/-- 必ず起こる事象の確率は 1。 -/
+theorem prob_true (n : ℕ) : prob n (fun _ ↦ True) = 1 := by
+  rw [prob, div_eq_one_iff_eq (by positivity)]
+  simp
+
+/-- 起こらない事象の確率は 0。 -/
+theorem prob_false (n : ℕ) : prob n (fun _ ↦ False) = 0 := by
+  simp [prob]
+
+/-- 和事象と積事象：P(A ∪ B) + P(A ∩ B) = P(A) + P(B)。 -/
+theorem prob_or_add_prob_and (n : ℕ) (P Q : List Bool → Prop) [DecidablePred P]
+    [DecidablePred Q] :
+    prob n (fun l ↦ P l ∨ Q l) + prob n (fun l ↦ P l ∧ Q l) = prob n P + prob n Q := by
+  simp only [prob, ← add_div]
+  congr 1
+  norm_cast
+  rw [filter_or, filter_and, card_union_add_card_inter]
+
+/-- n + 1 回目のコインの表裏で場合を分ける：右端2つについての事象 Q の確率は，n 回目の時点の
+右端2つ v から，白をおいて Q となる確率と黒をおいて Q となる確率の平均。 -/
+theorem prob_succ_top2 (n : ℕ) (Q : Bool × Bool → Prop) [DecidablePred Q] :
+    prob (n + 1) (fun l ↦ Q (top2 l)) =
+      (prob n (fun l ↦ Q (next (top2 l) true)) + prob n (fun l ↦ Q (next (top2 l) false))) / 2 := by
+  simp only [prob]
+  rw [card_succ (P := fun l ↦ Q (top2 l))]
+  simp only [top2_step]
+  push_cast
+  rw [pow_succ]
+  ring
+
+/-- 右端の玉は最後のコインの色なので，n ≥ 1 のとき右端の玉が白である確率は 1/2。 -/
+theorem prob_first_white (n : ℕ) : prob (n + 1) (fun l ↦ (top2 l).1 = true) = 1 / 2 := by
+  rw [prob_succ_top2 n (fun v ↦ v.1 = true),
+    prob_congr (P := fun l ↦ (next (top2 l) true).1 = true) (Q := fun _ ↦ True)
+      (fun _ ↦ by simp [next]),
+    prob_congr (P := fun l ↦ (next (top2 l) false).1 = true) (Q := fun _ ↦ False)
+      (fun _ ↦ by simp [next]),
+    prob_true, prob_false]
+  norm_num
+
+/-- 右から2番目が白になるのは，白をおいて右端か2番目が白のとき，黒をおいて右端と2番目がともに
+白のとき。よって pₙ₊₁ = (P(右端が白) + pₙ)/2。 -/
+theorem prob_second_white_succ (n : ℕ) :
+    prob (n + 1) (fun l ↦ (top2 l).2 = true) =
+      (prob n (fun l ↦ (top2 l).1 = true) + prob n (fun l ↦ (top2 l).2 = true)) / 2 := by
+  rw [prob_succ_top2 n (fun v ↦ v.2 = true),
+    prob_congr (P := fun l ↦ (next (top2 l) true).2 = true)
+      (Q := fun l ↦ (top2 l).1 = true ∨ (top2 l).2 = true) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_congr (P := fun l ↦ (next (top2 l) false).2 = true)
+      (Q := fun l ↦ (top2 l).1 = true ∧ (top2 l).2 = true) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_or_add_prob_and]
+
+/-- 右から2番目の玉が白玉である確率の漸化式：n ≥ 1 のとき pₙ₊₁ = 1/4 + pₙ/2。 -/
+theorem second_white_succ (n : ℕ) :
+    prob (n + 2) (fun l ↦ (top2 l).2 = true) =
+      1 / 4 + prob (n + 1) (fun l ↦ (top2 l).2 = true) / 2 := by
+  rw [prob_second_white_succ, prob_first_white]
+  ring
+
+/-- p₁ = 1。 -/
+theorem second_white_one : prob 1 (fun l ↦ (top2 l).2 = true) = 1 := by
+  rw [prob, show (univ.filter fun s : Fin 1 → Bool ↦ (top2 (balls (List.ofFn s))).2 = true).card
+    = 2 by decide]
+  norm_num
+
+/-- n ≥ 1 のとき pₙ = 1/2 + (1/2)ⁿ（pₙ - 1/2 は公比 1/2 の等比数列）。 -/
+theorem second_white (n : ℕ) :
+    prob (n + 1) (fun l ↦ (top2 l).2 = true) = 1 / 2 + (1 / 2) ^ (n + 1) := by
+  induction n with
+  | zero => rw [second_white_one]; norm_num
+  | succ n ih => rw [second_white_succ, ih, pow_succ _ (n + 1)]; ring
+
+/-- (2) 別解（右から2番目の確率の漸化式）：右から2番目の玉が白玉である確率は 1/2 + 1/2ⁿ。 -/
+theorem part2 (n : ℕ) (hn : 0 < n) :
+    prob n (fun l ↦ l[1]? = some true) = 1 / 2 + 1 / 2 ^ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
+  rw [zero_add, prob_congr (Q := fun l ↦ (top2 l).2 = true) (fun s ↦ by
+      obtain ⟨x, y, l, h⟩ := balls_shape (List.ofFn s)
+      rw [h]
+      simp [top2]),
+    second_white, one_div_pow]
+
+/-- 右端2つが (白, 白) となるのは，続く2回で白，白とおくとき（それまでの並びによらない）か，
+(白, 白) から黒，白とおくとき。よって qₙ₊₂ = 1/4 + qₙ/4。 -/
+theorem top_two_white_add_two (n : ℕ) :
+    prob (n + 2) (fun l ↦ top2 l = (true, true)) =
+      1 / 4 + prob n (fun l ↦ top2 l = (true, true)) / 4 := by
+  rw [prob_succ_top2 (n + 1) (· = (true, true)),
+    prob_succ_top2 n (fun v ↦ next v true = (true, true)),
+    prob_succ_top2 n (fun v ↦ next v false = (true, true)),
+    prob_congr (P := fun l ↦ next (next (top2 l) true) true = (true, true))
+      (Q := fun _ ↦ True) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_congr (P := fun l ↦ next (next (top2 l) false) true = (true, true))
+      (Q := fun l ↦ top2 l = (true, true)) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_congr (P := fun l ↦ next (next (top2 l) true) false = (true, true))
+      (Q := fun _ ↦ False) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_congr (P := fun l ↦ next (next (top2 l) false) false = (true, true))
+      (Q := fun _ ↦ False) (fun s ↦ by
+      generalize top2 (balls (List.ofFn s)) = v; revert v; decide),
+    prob_true, prob_false]
+  ring
+
+/-- q₀ = 1。 -/
+theorem top_two_white_zero : prob 0 (fun l ↦ top2 l = (true, true)) = 1 := by
+  rw [prob, show (univ.filter fun s : Fin 0 → Bool ↦ top2 (balls (List.ofFn s)) = (true, true)).card
+    = 1 by decide]
+  norm_num
+
+/-- q₁ = 1/2。 -/
+theorem top_two_white_one : prob 1 (fun l ↦ top2 l = (true, true)) = 1 / 2 := by
+  rw [prob, show (univ.filter fun s : Fin 1 → Bool ↦ top2 (balls (List.ofFn s)) = (true, true)).card
+    = 1 by decide]
+  norm_num
+
+/-- qₙ = 1/3 + 1/2ⁿ⁺¹ + (-1)ⁿ/(6·2ⁿ)（qₙ - 1/3 は2つおきに公比 1/4 の等比数列）。 -/
+theorem top_two_white (n : ℕ) :
+    prob n (fun l ↦ top2 l = (true, true)) = 1 / 3 + 1 / 2 ^ (n + 1) + (-1) ^ n / (6 * 2 ^ n) := by
+  induction n using Nat.twoStepInduction with
+  | zero => rw [top_two_white_zero]; norm_num
+  | one => rw [top_two_white_one]; norm_num
+  | more n ih _ =>
+    rw [top_two_white_add_two, ih]
+    field_simp
+    ring
+
+/-- (3) 別解（2つおきの漸化式）：右から1番目と2番目の玉がともに白玉である確率は
+1/3 + 1/2ⁿ⁺¹ + (-1)ⁿ/(6·2ⁿ)。 -/
+theorem part3 (n : ℕ) (_hn : 0 < n) :
+    prob n (fun l ↦ l.take 2 = [true, true]) =
+      1 / 3 + 1 / 2 ^ (n + 1) + (-1) ^ n / (6 * 2 ^ n) := by
+  rw [prob_congr (Q := fun l ↦ top2 l = (true, true)) (fun s ↦ by
+      obtain ⟨x, y, l, h⟩ := balls_shape (List.ofFn s)
+      rw [h]
+      simp [top2]),
+    top_two_white]
+
+end Alt.Recurrence
+
 
 end NyushiMath.Tokyo.Y2025.Humanities.Problem03

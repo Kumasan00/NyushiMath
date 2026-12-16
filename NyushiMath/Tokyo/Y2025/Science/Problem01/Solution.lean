@@ -367,4 +367,38 @@ theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
     ring
   all_goals apply Continuous.intervalIntegrable; fun_prop
 
+namespace Alt.Substitution
+
+/-- s = 2t - 1 とおくと，速さ √(x'(t)² + y'(t)²) = (3/2)(1 + s²)。 -/
+theorem speed_eq (t : ℝ) :
+    √((6 * t - 6 * t ^ 2) ^ 2 + (3 - 6 * t) ^ 2) = 3 / 2 * (1 + (2 * t - 1) ^ 2) := by
+  rw [show (6 * t - 6 * t ^ 2) ^ 2 + (3 - 6 * t) ^ 2 = (3 / 2 * (1 + (2 * t - 1) ^ 2)) ^ 2 by
+    ring]
+  exact Real.sqrt_sq (by positivity)
+
+/-- 置換積分 s = 2t - 1（ds = 2 dt，t : 0 → a のとき s : -1 → 2a - 1）：
+∫₀ᵃ (3/2)(1 + (2t - 1)²) dt = (1/2) ∫₋₁^{2a-1} (3/2)(1 + s²) ds。 -/
+theorem integral_subst (a : ℝ) :
+    ∫ t in (0 : ℝ)..a, 3 / 2 * (1 + (2 * t - 1) ^ 2) =
+      (1 / 2) * ∫ s in (-1 : ℝ)..2 * a - 1, 3 / 2 * (1 + s ^ 2) := by
+  rw [intervalIntegral.integral_comp_mul_sub (fun s ↦ 3 / 2 * (1 + s ^ 2)) two_ne_zero 1]
+  norm_num
+
+/-- (3) 別解（置換積分）：0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。
+s = 2t - 1 とおいて速さを (3/2)(1 + s²) と表し，s について積分する。 -/
+theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
+    length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
+  have hUE : UE = fun t ↦ !₂[xU t, yU t] := funext fun t ↦ by simp [UE, U_eq, xU, yU]
+  rw [length, hUE, NyushiMath.eVariationOn_eq_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
+    (y' := fun t ↦ 3 - 6 * t) ha₀.le (fun t _ ↦ hasDerivAt_xU t) (fun t _ ↦ hasDerivAt_yU t)
+    (by fun_prop) (by fun_prop)]
+  simp_rw [speed_eq]
+  rw [integral_subst, intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
+    integral_pow]
+  · simp
+    ring
+  all_goals apply Continuous.intervalIntegrable; fun_prop
+
+end Alt.Substitution
+
 end NyushiMath.Tokyo.Y2025.Science.Problem01

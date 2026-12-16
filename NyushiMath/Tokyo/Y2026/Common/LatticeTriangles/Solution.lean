@@ -297,4 +297,254 @@ theorem part2 (m : ℕ) (hm : 2 ≤ m) :
   · ring
   · refine (div_pos (mul_pos (mul_pos ?_ ?_) ?_) (by norm_num)).ne' <;> linarith
 
+
+/-! ### 別解（傾きごとに数える） -/
+
+namespace Alt.Slope
+
+/-- 各列から1点ずつとった一直線上の3点 (1, a), (2, a + k), (3, a + 2k) を，
+左端の高さ a と傾き k の組 (a, k) で表したもの全体。 -/
+def slopePairs (n : ℕ) : Finset (ℤ × ℤ) :=
+  (Icc 1 (n : ℤ) ×ˢ Icc (-(n : ℤ)) n).filter fun q ↦ 1 ≤ q.1 + 2 * q.2 ∧ q.1 + 2 * q.2 ≤ n
+
+/-- 和が偶数の組 (a, c) は，c = a + 2k により組 (a, k) と1対1に対応する。 -/
+theorem card_evenPairs_eq (n : ℕ) : (evenPairs n).card = (slopePairs n).card := by
+  refine card_nbij' (fun q ↦ (q.1, (q.2 - q.1) / 2)) (fun q ↦ (q.1, q.1 + 2 * q.2))
+    ?_ ?_ ?_ ?_
+  · rintro ⟨a, c⟩ h
+    simp only [evenPairs, slopePairs, coe_filter, mem_product, mem_Icc,
+      Set.mem_ofPred_eq] at h ⊢
+    omega
+  · rintro ⟨a, k⟩ h
+    simp only [evenPairs, slopePairs, coe_filter, mem_product, mem_Icc,
+      Set.mem_ofPred_eq] at h ⊢
+    omega
+  · rintro ⟨a, c⟩ h
+    simp only [evenPairs, coe_filter, mem_product, mem_Icc, Set.mem_ofPred_eq] at h
+    simp only [Prod.mk.injEq, true_and]
+    omega
+  · rintro ⟨a, k⟩ -
+    simp only [Prod.mk.injEq, true_and]
+    omega
+
+/-- 傾き k（2|k| < n）の直線上に並ぶ3点の組は n - 2|k| 個。
+k ≥ 0 なら 1 ≤ a ≤ n - 2k，k < 0 なら 1 - 2k ≤ a ≤ n。 -/
+theorem card_slope (n : ℕ) (k : ℤ) (hk : 2 * k.natAbs < n) :
+    ((slopePairs n).filter (·.2 = k)).card = n - 2 * k.natAbs := by
+  rcases le_or_gt 0 k with h | h
+  · have : (slopePairs n).filter (·.2 = k) = (Icc 1 (n - 2 * k)).image (·, k) := by
+      ext ⟨a, k'⟩
+      simp only [slopePairs, mem_filter, mem_product, mem_Icc, mem_image, Prod.mk.injEq]
+      constructor
+      · rintro ⟨⟨⟨⟨h₁, h₂⟩, -, -⟩, h₃, h₄⟩, rfl⟩
+        exact ⟨a, by omega, rfl, rfl⟩
+      · rintro ⟨a', h', rfl, rfl⟩
+        omega
+    rw [this, card_image_of_injective _ (Prod.mk_left_injective k), Int.card_Icc]
+    omega
+  · have : (slopePairs n).filter (·.2 = k) = (Icc (1 - 2 * k) n).image (·, k) := by
+      ext ⟨a, k'⟩
+      simp only [slopePairs, mem_filter, mem_product, mem_Icc, mem_image, Prod.mk.injEq]
+      constructor
+      · rintro ⟨⟨⟨⟨h₁, h₂⟩, -, -⟩, h₃, h₄⟩, rfl⟩
+        exact ⟨a, by omega, rfl, rfl⟩
+      · rintro ⟨a', h', rfl, rfl⟩
+        omega
+    rw [this, card_image_of_injective _ (Prod.mk_left_injective k), Int.card_Icc]
+    omega
+
+/-- n = 2m のとき，傾き k は 1 - m ≤ k ≤ m - 1 の範囲にあり，
+組 (a, k) の個数は傾きごとの個数 2(m - |k|) の和。 -/
+theorem card_slopePairs_eq_sum (m : ℕ) :
+    (slopePairs (2 * m)).card = ∑ k ∈ Icc (1 - m : ℤ) (m - 1), 2 * (m - k.natAbs) := by
+  rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := Icc (1 - m : ℤ) (m - 1))]
+  · refine sum_congr rfl fun k hk ↦ ?_
+    rw [mem_Icc] at hk
+    rw [card_slope _ _ (by omega)]
+    omega
+  · rintro ⟨a, k⟩ h
+    simp only [slopePairs, coe_filter, mem_product, mem_Icc, Set.mem_ofPred_eq] at h
+    simp only [coe_Icc, Set.mem_Icc]
+    push_cast at h
+    omega
+
+/-- 傾き 1, 2, …, m - 1 の直線上の組の個数の和は Σ 2(m - k) = m(m - 1)。 -/
+theorem sum_slope_pos (m : ℕ) : ∑ k ∈ Ico 1 m, 2 * (m - k) = m * (m - 1) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  rw [sum_Ico_reflect (fun j ↦ 2 * j) 1 (by omega), Nat.add_sub_cancel_left,
+    Nat.add_sub_cancel, ← mul_sum, ← sum_range_id_mul_two, range_eq_Ico,
+    sum_eq_sum_Ico_succ_bot hm]
+  ring
+
+/-- 傾きごとの個数の和：2m + 2 Σ_{k=1}^{m-1} 2(m - k) = 2m²（傾き -k の個数は傾き k の個数に等しい）。 -/
+theorem sum_slopes (m : ℕ) (hm : 1 ≤ m) :
+    ∑ k ∈ Icc (1 - m : ℤ) (m - 1), 2 * (m - k.natAbs) = 2 * m ^ 2 := by
+  have hsplit : Icc (1 - m : ℤ) (m - 1) = Icc (1 - m : ℤ) (-1) ∪ insert 0 (Icc 1 (m - 1)) := by
+    ext k
+    simp only [mem_Icc, mem_union, mem_insert]
+    omega
+  have hneg : ∑ k ∈ Icc (1 - m : ℤ) (-1), 2 * (m - k.natAbs) = ∑ k ∈ Ico 1 m, 2 * (m - k) := by
+    refine sum_nbij' Int.natAbs (fun j ↦ -(j : ℤ)) ?_ ?_ ?_ ?_ fun _ _ ↦ rfl
+    · intro k hk
+      simp only [mem_Icc, mem_Ico] at hk ⊢
+      omega
+    · intro j hj
+      simp only [mem_Icc, mem_Ico] at hj ⊢
+      omega
+    · intro k hk
+      simp only [mem_Icc] at hk
+      omega
+    · intro j _
+      simp
+  have hpos : ∑ k ∈ Icc (1 : ℤ) (m - 1), 2 * (m - k.natAbs) = ∑ k ∈ Ico 1 m, 2 * (m - k) := by
+    refine sum_nbij' Int.natAbs (fun j ↦ (j : ℤ)) ?_ ?_ ?_ ?_ fun _ _ ↦ rfl
+    · intro k hk
+      simp only [mem_Icc, mem_Ico] at hk ⊢
+      omega
+    · intro j hj
+      simp only [mem_Icc, mem_Ico] at hj ⊢
+      omega
+    · intro k hk
+      simp only [mem_Icc] at hk
+      omega
+    · intro j _
+      simp
+  rw [hsplit, sum_union, sum_insert (by simp), hneg, hpos, sum_slope_pos]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hm
+    simp only [Int.natAbs_zero, Nat.sub_zero, Nat.add_sub_cancel_left]
+    ring
+  · refine disjoint_left.2 fun k hk hk' ↦ ?_
+    simp only [mem_Icc, mem_insert] at hk hk'
+    omega
+
+/-- (1) 別解（傾きごとに数える）：p₅ = 412/455。 -/
+theorem part1 : p 5 = 412 / 455 := by
+  have h : (slopePairs 5).card = 13 := by
+    rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := Icc (-2 : ℤ) 2)]
+    · rw [sum_congr rfl fun k hk ↦ card_slope 5 k (by rw [mem_Icc] at hk; omega)]
+      decide
+    · rintro ⟨a, k⟩ h
+      simp only [slopePairs, coe_filter, mem_product, mem_Icc, Set.mem_ofPred_eq] at h
+      simp only [coe_Icc, Set.mem_Icc]
+      push_cast at h
+      omega
+  rw [p_eq, card_evenPairs_eq, h]
+  norm_num [Nat.choose]
+
+/-- (2) 別解（傾きごとに数える）：m ≥ 2 のとき p_{2m} = m(16m - 7)/((6m - 1)(3m - 1))。 -/
+theorem part2 (m : ℕ) (hm : 2 ≤ m) :
+    p (2 * m) = m * (16 * m - 7) / ((6 * m - 1) * (3 * m - 1)) := by
+  have hm' : (2 : ℚ) ≤ m := by exact_mod_cast hm
+  rw [p_eq, card_evenPairs_eq, card_slopePairs_eq_sum, sum_slopes m (by omega),
+    cast_choose_three, cast_choose_three]
+  push_cast
+  have h₁ : (0 : ℚ) < 6 * m - 1 := by linarith
+  have h₂ : (0 : ℚ) < 3 * m - 1 := by linarith
+  rw [div_eq_div_iff ?_ (by positivity)]
+  · ring
+  · refine (div_pos (mul_pos (mul_pos ?_ ?_) ?_) (by norm_num)).ne' <;> linarith
+
+end Alt.Slope
+
+/-! ### 別解（漸化式） -/
+
+namespace Alt.Recurrence
+
+/-- n = 2m + 2 のとき，両端の高さ a, c がともに 2 以上 2m + 1 以下である組は，
+高さを 1 ずつ下げると n = 2m の組と1対1に対応する。 -/
+theorem card_inner (m : ℕ) :
+    ((evenPairs (2 * m + 2)).filter fun q : ℤ × ℤ ↦
+      2 ≤ q.1 ∧ q.1 ≤ 2 * m + 1 ∧ 2 ≤ q.2 ∧ q.2 ≤ 2 * m + 1).card = (evenPairs (2 * m)).card := by
+  refine card_nbij' (fun q ↦ (q.1 - 1, q.2 - 1)) (fun q ↦ (q.1 + 1, q.2 + 1)) ?_ ?_ ?_ ?_
+  · rintro ⟨a, c⟩ h
+    simp only [evenPairs, coe_filter, mem_filter, mem_product, mem_Icc,
+      Set.mem_ofPred_eq] at h ⊢
+    push_cast at h ⊢
+    omega
+  · rintro ⟨a, c⟩ h
+    simp only [evenPairs, coe_filter, mem_filter, mem_product, mem_Icc,
+      Set.mem_ofPred_eq] at h ⊢
+    push_cast at h ⊢
+    omega
+  · rintro ⟨a, c⟩ -
+    simp
+  · rintro ⟨a, c⟩ -
+    simp
+
+/-- n = 2m + 2 のとき，a または c が 1 か 2m + 2 である組は 4m + 2 個。
+a = 1（c は奇数）が m + 1 個，a = 2m + 2（c は偶数）が m + 1 個，
+残りで c = 1（a は 3 以上の奇数）が m 個，c = 2m + 2（a は 2m 以下の偶数）が m 個。 -/
+theorem card_border (m : ℕ) :
+    ((evenPairs (2 * m + 2)).filter fun q : ℤ × ℤ ↦
+      ¬ (2 ≤ q.1 ∧ q.1 ≤ 2 * m + 1 ∧ 2 ≤ q.2 ∧ q.2 ≤ 2 * m + 1)).card = 4 * m + 2 := by
+  have h : ((evenPairs (2 * m + 2)).filter fun q : ℤ × ℤ ↦
+      ¬ (2 ≤ q.1 ∧ q.1 ≤ 2 * m + 1 ∧ 2 ≤ q.2 ∧ q.2 ≤ 2 * m + 1)) =
+      (Icc (0 : ℤ) m).image (fun j ↦ ((1 : ℤ), 2 * j + 1)) ∪
+        (Icc (0 : ℤ) m).image (fun j ↦ (2 * (m : ℤ) + 2, 2 * j + 2)) ∪
+        (Icc (1 : ℤ) m).image (fun j ↦ (2 * j + 1, (1 : ℤ))) ∪
+        (Icc (1 : ℤ) m).image (fun j ↦ (2 * j, 2 * (m : ℤ) + 2)) := by
+    ext ⟨a, c⟩
+    simp only [evenPairs, mem_filter, mem_product, mem_Icc, mem_union, mem_image,
+      Prod.mk.injEq]
+    push_cast
+    constructor
+    · rintro ⟨⟨⟨⟨ha₁, ha₂⟩, hc₁, hc₂⟩, hp⟩, hn⟩
+      rcases (show a = 1 ∨ a = 2 * m + 2 ∨ c = 1 ∨ c = 2 * m + 2 by omega) with h | h | h | h
+      · exact Or.inl <| Or.inl <| Or.inl ⟨(c - 1) / 2, by omega, by omega, by omega⟩
+      · exact Or.inl <| Or.inl <| Or.inr ⟨(c - 2) / 2, by omega, by omega, by omega⟩
+      · by_cases ha : a = 1
+        · exact Or.inl <| Or.inl <| Or.inl ⟨0, by omega, by omega, by omega⟩
+        · by_cases ha' : a = 2 * m + 2
+          · exact Or.inl <| Or.inl <| Or.inr ⟨(c - 2) / 2, by omega, by omega, by omega⟩
+          · exact Or.inl <| Or.inr ⟨(a - 1) / 2, by omega, by omega, by omega⟩
+      · by_cases ha : a = 1
+        · exact Or.inl <| Or.inl <| Or.inl ⟨(c - 1) / 2, by omega, by omega, by omega⟩
+        · by_cases ha' : a = 2 * m + 2
+          · exact Or.inl <| Or.inl <| Or.inr ⟨(c - 2) / 2, by omega, by omega, by omega⟩
+          · exact Or.inr ⟨a / 2, by omega, by omega, by omega⟩
+    · rintro (((⟨j, hj, rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩) | ⟨j, hj, rfl, rfl⟩) |
+        ⟨j, hj, rfl, rfl⟩) <;> omega
+  rw [h, card_union_of_disjoint, card_union_of_disjoint, card_union_of_disjoint,
+    card_image_of_injective, card_image_of_injective, card_image_of_injective,
+    card_image_of_injective, Int.card_Icc, Int.card_Icc]
+  · omega
+  -- 残りは，4つの対応 j ↦ (a, c) が単射であることと，4つの部分が互いに交わらないこと
+  all_goals first
+    | (intro j j' hj; simp only [Prod.mk.injEq] at hj; omega)
+    | (rw [disjoint_left]
+       rintro ⟨a, c⟩ hq hq'
+       simp only [mem_union, mem_image, mem_Icc, Prod.mk.injEq] at hq hq'
+       obtain ⟨j', hj', h₁, h₂⟩ := hq'
+       (try casesm* _ ∨ _) <;> obtain ⟨j, hj, h₃, h₄⟩ := hq <;> omega)
+
+/-- 漸化式 q_{m+1} = q_m + (4(m + 1) - 2)（q_m は n = 2m のときの和が偶数の組 (a, c) の個数）。 -/
+theorem card_evenPairs_succ (m : ℕ) :
+    (evenPairs (2 * (m + 1))).card = (evenPairs (2 * m)).card + (4 * m + 2) := by
+  rw [show 2 * (m + 1) = 2 * m + 2 by ring, ← card_filter_add_card_filter_not
+    (p := fun q : ℤ × ℤ ↦ 2 ≤ q.1 ∧ q.1 ≤ 2 * m + 1 ∧ 2 ≤ q.2 ∧ q.2 ≤ 2 * m + 1),
+    card_inner, card_border]
+
+/-- 漸化式を解いて q_m = 2m²（q₀ = 0）。 -/
+theorem card_evenPairs_eq_two_mul_sq (m : ℕ) : (evenPairs (2 * m)).card = 2 * m ^ 2 := by
+  induction m with
+  | zero => simp [evenPairs]
+  | succ m ih =>
+    rw [card_evenPairs_succ, ih]
+    ring
+
+/-- (2) 別解（漸化式）：m ≥ 2 のとき p_{2m} = m(16m - 7)/((6m - 1)(3m - 1))。 -/
+theorem part2 (m : ℕ) (hm : 2 ≤ m) :
+    p (2 * m) = m * (16 * m - 7) / ((6 * m - 1) * (3 * m - 1)) := by
+  have hm' : (2 : ℚ) ≤ m := by exact_mod_cast hm
+  rw [p_eq, card_evenPairs_eq_two_mul_sq, cast_choose_three, cast_choose_three]
+  push_cast
+  have h₁ : (0 : ℚ) < 6 * m - 1 := by linarith
+  have h₂ : (0 : ℚ) < 3 * m - 1 := by linarith
+  rw [div_eq_div_iff ?_ (by positivity)]
+  · ring
+  · refine (div_pos (mul_pos (mul_pos ?_ ?_) ?_) (by norm_num)).ne' <;> linarith
+
+end Alt.Recurrence
+
 end NyushiMath.Tokyo.Y2026.Common.LatticeTriangles

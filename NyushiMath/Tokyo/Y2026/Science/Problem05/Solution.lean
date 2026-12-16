@@ -269,12 +269,19 @@ theorem inter_rhombus_subset {i j : Fin 6} (hij : i ≠ j) :
   obtain ⟨⟨hi1, hi2⟩, hi3, hi4⟩ := hi
   obtain ⟨⟨hj1, hj2⟩, hj3, hj4⟩ := hj
   simp only [mem_iUnion, SetLike.mem_coe, LinearMap.mem_ker]
+  -- L₂, …, L₅ を L₀, L₁ で表し，どの組も L₀(p), L₁(p) の不等式に帰着する。
+  have e1 : L 2 p = L 1 p - L 0 p := by simp [L]; ring
+  have e2 : L 3 p = -L 0 p := by simp [L]
+  have e3 : L 4 p = -L 1 p := by simp [L]; ring
+  have e4 : L 5 p = L 0 p - L 1 p := by simp [L]; ring
+  simp only [LinearMap.neg_apply] at hi1 hi2 hj1 hj2
   fin_cases i <;> fin_cases j <;> (try exact absurd rfl hij) <;>
-    simp [L] at hi1 hi2 hi3 hi4 hj1 hj2 hj3 hj4 <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceAdd, zero_add,
+      e1, e2, e3, e4] at hi1 hi2 hi3 hi4 hj1 hj2 hj3 hj4 <;>
     first
-    | exact ⟨0, by simp [L]; linarith⟩
-    | exact ⟨1, by simp [L]; linarith⟩
-    | exact ⟨2, by simp [L]; linarith⟩
+    | exact ⟨0, by linarith⟩
+    | exact ⟨1, by linarith⟩
+    | exact ⟨2, by linarith⟩
 
 /-- 直線 L_k = 0 の面積は 0（L_k(H_{k+1}) = 1 なので L_k ≠ 0）。 -/
 theorem volume_ker_L (k : Fin 6) : volume (LinearMap.ker (L k) : Set (ℝ × ℝ)) = 0 :=

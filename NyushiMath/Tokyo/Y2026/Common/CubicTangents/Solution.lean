@@ -448,21 +448,6 @@ theorem interPt_comm {k s t : ℝ} (h : s ^ 2 ≠ t ^ 2) : interPt k s t = inter
 /-- 原点での接線と x = t における接線の交点 (2t/3, -2kt/3) を平面の点とみたもの。 -/
 noncomputable def interO (k t : ℝ) : Plane := !₂[2 * t / 3, -k * (2 * t / 3)]
 
-/-- `ℝ × ℝ` の3点の凸包の面積は，平面の点とみた3点の凸包の面積に等しい。 -/
-theorem volume_convexHull_toPlane (A B C : ℝ × ℝ) :
-    MeasureTheory.volume (convexHull ℝ {A, B, C}) =
-      MeasureTheory.volume
-        (convexHull ℝ {(!₂[A.1, A.2] : Plane), !₂[B.1, B.2], !₂[C.1, C.2]}) := by
-  let L' : Plane ≃ₗ[ℝ] ℝ × ℝ :=
-    (EuclideanSpace.equiv (Fin 2) ℝ).toLinearEquiv.trans (LinearEquiv.finTwoArrow ℝ ℝ)
-  have hpre : (fun X : ℝ × ℝ ↦ !₂[X.1, X.2]) ⁻¹'
-      convexHull ℝ {(!₂[A.1, A.2] : Plane), !₂[B.1, B.2], !₂[C.1, C.2]} =
-      L'.toLinearMap '' convexHull ℝ {(!₂[A.1, A.2] : Plane), !₂[B.1, B.2], !₂[C.1, C.2]} := by
-    rw [LinearEquiv.coe_toLinearMap, L'.image_eq_preimage_symm]
-    rfl
-  rw [← NyushiMath.volume_preimage_toLp_fin_two, hpre, LinearMap.image_convexHull]
-  simp [L', Set.image_insert_eq]
-
 /-- 平面の2点 (x₁, y₁), (x₂, y₂) の距離の2乗は (x₁ - x₂)² + (y₁ - y₂)²。 -/
 theorem dist_sq_mk (x₁ y₁ x₂ y₂ : ℝ) :
     dist (!₂[x₁, y₁] : Plane) !₂[x₂, y₂] ^ 2 = (x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2 := by
@@ -616,7 +601,7 @@ theorem area_eq_equilateral {k p q : ℝ} (hk : √3 / 3 < k) (hc : Cond k p q) 
       dist_interPt_interO_sq hpq2.symm, hd, side_sq (by rwa [add_comm]) (by rw [e₂]; ring)]
     ring
   rw [area, volume_enclosed hp0 hq0 hpq2, interPt_zero hp0, interPt_zero hq0,
-    volume_convexHull_toPlane]
+    NyushiMath.volume_convexHull_triangle_toLp_fin_two]
   exact NyushiMath.area_equilateral _ _ _ h₁ rfl h₂
 
 /-- 条件 (∗) のもとで S = (√3/9)(1 + k²)(p - q)²：1辺 (2/3)√(1 + k²)|p - q| の正三角形の面積。 -/

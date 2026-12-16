@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Sphere
 
 /-!
 # 円と直線・2円の位置関係
@@ -12,6 +13,7 @@ import NyushiMath.Lib.Distance
   d = r なら接し（共有点1個），d > r なら共有点をもたない。
 - 2円の位置関係：半径 r₁, r₂ の2円の中心間の距離 d について，|r₁ - r₂| < d < r₁ + r₂ なら
   2点で交わり，d = r₁ + r₂（外接）または d = |r₁ - r₂|（内接）なら共有点1個，それ以外は0個。
+  共有点をもつのは |r₁ - r₂| ≤ d ≤ r₁ + r₂ のとき（2球面も同じ）。
 - 円が直線に接する条件：円と直線が接することと，中心と直線の距離が半径に等しいことは同値
   （球と平面も同じ）。接することは `EuclideanGeometry.Sphere.IsTangent` で書く。
 
@@ -245,6 +247,128 @@ theorem encard_sphere_inter_sphere {O₁ O₂ : EuclideanSpace ℝ (Fin 2)} (hO 
   rw [hk, hs, abs_neg]
   exact if_congr (radicalAxis_dist_lt_iff hD h₁ h₂) rfl
     (if_congr (radicalAxis_dist_eq_iff hD h₁ h₂) rfl rfl)
+
+section TwoSpheres
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 2円（2球面）が共有点をもつ条件：2次元以上の内積空間で，中心 c₁, c₂，半径 r₁, r₂ ≥ 0 の
+2つの球面が共有点をもつのは，中心間の距離 d が |r₁ - r₂| ≤ d ≤ r₁ + r₂ を満たすとき。
+共有点は c₁ から c₁c₂ 方向に t = (r₁² - r₂² + d²)/(2d) 進み，垂直な方向に √(r₁² - t²) 進んだ点
+（同心なら r₁ = r₂ で，c₁ から r₁ 進んだ点）。 -/
+theorem nonempty_sphere_inter_sphere_iff (hE : 2 ≤ Module.finrank ℝ E) {c₁ c₂ : E}
+    {r₁ r₂ : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) :
+    (Metric.sphere c₁ r₁ ∩ Metric.sphere c₂ r₂).Nonempty ↔
+      |r₁ - r₂| ≤ dist c₁ c₂ ∧ dist c₁ c₂ ≤ r₁ + r₂ := by
+  constructor
+  -- 三角不等式。
+  · rintro ⟨Z, hZ₁, hZ₂⟩
+    rw [Metric.mem_sphere] at hZ₁ hZ₂
+    refine ⟨?_, ?_⟩
+    · have := abs_dist_sub_le c₁ c₂ Z
+      rwa [dist_comm c₁ Z, dist_comm c₂ Z, hZ₁, hZ₂] at this
+    · calc dist c₁ c₂ ≤ dist c₁ Z + dist Z c₂ := dist_triangle _ _ _
+        _ = r₁ + r₂ := by rw [dist_comm c₁ Z, hZ₁, hZ₂]
+  · rintro ⟨hl, hu⟩
+    have : FiniteDimensional ℝ E := Module.finite_of_finrank_pos (by omega)
+    set d := dist c₁ c₂ with hd_def
+    set e := c₂ - c₁
+    have hde : ‖e‖ = d := (dist_eq_norm' c₁ c₂).symm
+    -- e = c₁c₂→ に垂直な単位ベクトル w がある（2次元以上なので (ℝ e)ᗮ ≠ 0）。
+    obtain ⟨w, hw, hew⟩ : ∃ w : E, ‖w‖ = 1 ∧ ⟪e, w⟫ = 0 := by
+      have hK : (ℝ ∙ e)ᗮ ≠ ⊥ := by
+        intro hK
+        have h := (ℝ ∙ e).finrank_add_finrank_orthogonal
+        rw [hK, finrank_bot, add_zero] at h
+        have : Module.finrank ℝ (ℝ ∙ e) ≤ 1 :=
+          (finrank_span_le_card ({e} : Set E)).trans (by simp)
+        omega
+      obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK
+      refine ⟨‖v‖⁻¹ • v, ?_, ?_⟩
+      · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv0)]
+      · rw [real_inner_smul_right, Submodule.mem_orthogonal_singleton_iff_inner_right.1 hv,
+          mul_zero]
+    -- |a e + b w|² = a²d² + b²。
+    have hnorm (a b : ℝ) : ‖a • e + b • w‖ ^ 2 = a ^ 2 * d ^ 2 + b ^ 2 := by
+      rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, hew, norm_smul,
+        norm_smul, hw, hde, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs, sq_abs]
+      ring
+    rcases (dist_nonneg : 0 ≤ dist c₁ c₂).lt_or_eq with hd | hd <;> rw [← hd_def] at hd
+    · set t := (r₁ ^ 2 - r₂ ^ 2 + d ^ 2) / (2 * d)
+      have htd : t * (2 * d) = r₁ ^ 2 - r₂ ^ 2 + d ^ 2 := div_mul_cancel₀ _ (by positivity)
+      -- r₁² - t² ≥ 0：(2d)²(r₁² - t²) = (r₂² - (r₁ - d)²)((r₁ + d)² - r₂²) ≥ 0。
+      have ht : 0 ≤ r₁ ^ 2 - t ^ 2 := by
+        obtain ⟨hl₁, hl₂⟩ := abs_le.1 hl
+        have hX : 0 ≤ (2 * d * r₁ - (r₁ ^ 2 - r₂ ^ 2 + d ^ 2)) *
+            (2 * d * r₁ + (r₁ ^ 2 - r₂ ^ 2 + d ^ 2)) := by
+          apply mul_nonneg
+          · nlinarith [mul_nonneg (by linarith : 0 ≤ r₂ - r₁ + d) (by linarith : 0 ≤ r₂ + r₁ - d)]
+          · nlinarith [mul_nonneg (by linarith : 0 ≤ r₁ - r₂ + d) (by linarith : 0 ≤ r₁ + d + r₂)]
+        have : 0 ≤ (2 * d) ^ 2 * (r₁ ^ 2 - t ^ 2) := by
+          rw [show (2 * d) ^ 2 * (r₁ ^ 2 - t ^ 2) = (2 * d * r₁) ^ 2 - (t * (2 * d)) ^ 2 by ring,
+            htd]
+          nlinarith [hX]
+        exact (mul_nonneg_iff_of_pos_left (by positivity)).1 this
+      have hh : √(r₁ ^ 2 - t ^ 2) ^ 2 = r₁ ^ 2 - t ^ 2 := Real.sq_sqrt ht
+      refine ⟨c₁ + ((t / d) • e + √(r₁ ^ 2 - t ^ 2) • w), ?_, ?_⟩
+      · rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left, ← sq_eq_sq₀ (norm_nonneg _) h₁,
+          hnorm, hh, div_pow, div_mul_cancel₀ _ (by positivity)]
+        ring
+      · have hZ : c₁ + ((t / d) • e + √(r₁ ^ 2 - t ^ 2) • w) - c₂ =
+            (t / d - 1) • e + √(r₁ ^ 2 - t ^ 2) • w := by
+          simp only [e]
+          module
+        rw [Metric.mem_sphere, dist_eq_norm, hZ, ← sq_eq_sq₀ (norm_nonneg _) h₂, hnorm, hh,
+          show (t / d - 1) ^ 2 * d ^ 2 = (t - d) ^ 2 by field_simp]
+        linear_combination (-1 : ℝ) * htd
+    -- 同心のときは r₁ = r₂。
+    · have hc : c₂ = c₁ := (dist_eq_zero.1 (hd_def ▸ hd.symm)).symm
+      have hr : r₁ = r₂ := by
+        rw [← hd] at hl
+        have := abs_nonpos_iff.1 hl
+        linarith
+      refine ⟨c₁ + r₁ • w, ?_, ?_⟩ <;>
+        simp [hc, ← hr, norm_smul, hw, abs_of_nonneg h₁]
+
+/-- 2円が共有点をもつ条件：座標平面の2円 s₁, s₂（半径 r₁, r₂ ≥ 0）が共有点をもつのは，
+中心間の距離 d が |r₁ - r₂| ≤ d ≤ r₁ + r₂ を満たすとき。
+`nonempty_sphere_inter_sphere_iff` で平面の場合。 -/
+theorem nonempty_sphere_inter_sphere_iff_fin_two
+    (s₁ s₂ : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2))) (h₁ : 0 ≤ s₁.radius)
+    (h₂ : 0 ≤ s₂.radius) :
+    ((s₁ : Set (EuclideanSpace ℝ (Fin 2))) ∩ s₂).Nonempty ↔
+      |s₁.radius - s₂.radius| ≤ dist s₁.center s₂.center ∧
+        dist s₁.center s₂.center ≤ s₁.radius + s₂.radius := by
+  exact nonempty_sphere_inter_sphere_iff (by simp) h₁ h₂
+
+/-- 2円が共有点をもつ条件：座標平面の中心 (a₁, b₁), (a₂, b₂)，半径 r₁, r₂ ≥ 0 の2円
+(x - a₁)² + (y - b₁)² = r₁²，(x - a₂)² + (y - b₂)² = r₂² が共有点をもつのは，中心間の距離
+d = √((a₂ - a₁)² + (b₂ - b₁)²) が |r₁ - r₂| ≤ d ≤ r₁ + r₂ を満たすとき。
+`nonempty_sphere_inter_sphere_iff` で平面の場合を座標で書いたもの。 -/
+theorem exists_mem_circles (c₁ c₂ : ℝ × ℝ) {r₁ r₂ : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) :
+    (∃ Z : ℝ × ℝ, (Z.1 - c₁.1) ^ 2 + (Z.2 - c₁.2) ^ 2 = r₁ ^ 2 ∧
+        (Z.1 - c₂.1) ^ 2 + (Z.2 - c₂.2) ^ 2 = r₂ ^ 2) ↔
+      |r₁ - r₂| ≤ √((c₂.1 - c₁.1) ^ 2 + (c₂.2 - c₁.2) ^ 2) ∧
+        √((c₂.1 - c₁.1) ^ 2 + (c₂.2 - c₁.2) ^ 2) ≤ r₁ + r₂ := by
+  have key := nonempty_sphere_inter_sphere_iff (E := EuclideanSpace ℝ (Fin 2)) (by simp)
+    (c₁ := !₂[c₁.1, c₁.2]) (c₂ := !₂[c₂.1, c₂.2]) h₁ h₂
+  have hd : dist (!₂[c₁.1, c₁.2] : EuclideanSpace ℝ (Fin 2)) !₂[c₂.1, c₂.2] =
+      √((c₂.1 - c₁.1) ^ 2 + (c₂.2 - c₁.2) ^ 2) := by
+    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+    simp only [Real.dist_eq, sq_abs, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring_nf
+  rw [hd] at key
+  rw [← key]
+  constructor
+  · rintro ⟨Z, hZ₁, hZ₂⟩
+    exact ⟨!₂[Z.1, Z.2], (mem_sphere_iff_fin_two h₁).2 (by simpa using hZ₁),
+      (mem_sphere_iff_fin_two h₂).2 (by simpa using hZ₂)⟩
+  · rintro ⟨Z, hZ₁, hZ₂⟩
+    rw [mem_sphere_iff_fin_two h₁] at hZ₁
+    rw [mem_sphere_iff_fin_two h₂] at hZ₂
+    exact ⟨(Z 0, Z 1), by simpa using hZ₁, by simpa using hZ₂⟩
+
+end TwoSpheres
 
 section Tangent
 

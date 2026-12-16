@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Volume
 
@@ -13,6 +15,8 @@ import NyushiMath.Lib.Volume
 - 四面体の体積公式 V = (1/6)|det(AB→, AC→, AD→)|（行列式はスカラー三重積 (AB→ × AC→)·AD→）。
   原点 O と 3点 P, Q, R の形で示し，一般の4点 A, B, C, D は平行移動で
   AB→ = P, AC→ = Q, AD→ = R の場合に帰着する。
+- 四面体の体積 = 底面積 × 高さ ÷ 3。底面 △ABC の面積を (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²)，
+  高さを D と平面 ABC の距離 `Metric.infDist` で書く。
   座標空間は `EuclideanSpace ℝ (Fin 3)`，四面体は4頂点の凸包 `convexHull`，体積は `volume` で表す。
 -/
 
@@ -20,39 +24,25 @@ import NyushiMath.Lib.Volume
 
 namespace NyushiMath
 
-open MeasureTheory Set Pointwise
+open MeasureTheory Set Pointwise RealInnerProductSpace
 
 /-- 基準四面体：原点と3点 (1, 0, 0), (0, 1, 0), (0, 0, 1) を頂点とする四面体は
-x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1 の部分。 -/
+x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1 の部分。四面体の周と内部
+（`mem_convexHull_tetrahedron_zero_iff`）で P, Q, R が基本ベクトルの場合。 -/
 theorem convexHull_unit_tetrahedron :
     convexHull ℝ {0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1,
       EuclideanSpace.single 2 1} =
       {p : EuclideanSpace ℝ (Fin 3) | 0 ≤ p 0 ∧ 0 ≤ p 1 ∧ 0 ≤ p 2 ∧ p 0 + p 1 + p 2 ≤ 1} := by
-  apply Subset.antisymm
-  -- 右辺は4頂点を含む凸集合。
-  · refine convexHull_min ?_
-      fun p ⟨hp₀, hp₁, hp₂, hp⟩ q ⟨hq₀, hq₁, hq₂, hq⟩ a b ha hb hab ↦ ?_
-    · rintro p (rfl | rfl | rfl | rfl) <;> simp
-    · simp only [mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-      refine ⟨?_, ?_, ?_, ?_⟩ <;>
-        nlinarith [mul_nonneg ha hp₀, mul_nonneg hb hq₀, mul_nonneg ha hp₁, mul_nonneg hb hq₁,
-          mul_nonneg ha hp₂, mul_nonneg hb hq₂, mul_le_mul_of_nonneg_left hp ha,
-          mul_le_mul_of_nonneg_left hq hb]
-  -- p = (1 - x - y - z)O + x(1, 0, 0) + y(0, 1, 0) + z(0, 0, 1) と4頂点の凸結合で書ける。
-  · rintro p ⟨h₀, h₁, h₂, h⟩
-    have := (convex_convexHull ℝ ({0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1,
-        EuclideanSpace.single 2 1} : Set (EuclideanSpace ℝ (Fin 3)))).sum_mem (t := Finset.univ)
-      (w := ![1 - p 0 - p 1 - p 2, p 0, p 1, p 2])
-      (z := ![0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1, EuclideanSpace.single 2 1])
-      (fun i _ ↦ by fin_cases i <;> simp <;> linarith)
-      (by simp [Fin.sum_univ_four]; ring)
-      (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
-    have hp : (∑ i, ![1 - p 0 - p 1 - p 2, p 0, p 1, p 2] i •
-        ![0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1, EuclideanSpace.single 2 1] i :
-          EuclideanSpace ℝ (Fin 3)) = p := by
-      ext i
-      fin_cases i <;> simp [Fin.sum_univ_four]
-    exact hp ▸ this
+  ext p
+  rw [mem_convexHull_tetrahedron_zero_iff]
+  constructor
+  · rintro ⟨a, b, c, ha, hb, hc, h, rfl⟩
+    simpa using ⟨ha, hb, hc, h⟩
+  -- p = p₀(1, 0, 0) + p₁(0, 1, 0) + p₂(0, 0, 1)。
+  · rintro ⟨h₀, h₁, h₂, h⟩
+    refine ⟨p 0, p 1, p 2, h₀, h₁, h₂, h, ?_⟩
+    ext i
+    fin_cases i <;> simp
 
 /-- 基準四面体の体積は 1/6：平面 x = t による断面は直角をはさむ2辺が 1 - t の直角二等辺三角形で，
 その面積 (1 - t)²/2 を 0 から 1 まで積分する。 -/
@@ -142,5 +132,108 @@ theorem volume_tetrahedron (A B C D : EuclideanSpace ℝ (Fin 3)) :
     simp [Set.vadd_set_insert]
   rw [h, measure_vadd, volume_tetrahedron_origin]
   simp
+
+/-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3：4点 A, B, C, D（A, B, C は一直線上にない）を
+頂点とする四面体の体積は，底面 △ABC の面積 S = (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) と，
+D から平面 ABC までの距離 h を用いて (1/3)Sh。
+法線ベクトル n = AB→ × AC→ について，|n| = √(|AB→|²|AC→|² - (AB→ · AC→)²)（ラグランジュの恒等式），
+平面 ABC は n · (X - A) = 0 で h = |n · AD→|/|n|（点と平面の距離），n · AD→ = det(AB→, AC→, AD→)
+なので，`volume_tetrahedron` の (1/6)|det(AB→, AC→, AD→)| に等しい。 -/
+theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
+    (h : AffineIndependent ℝ ![A, B, C]) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      1 / 3 * (1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - ⟪B -ᵥ A, C -ᵥ A⟫ ^ 2)) *
+        Metric.infDist D (affineSpan ℝ {A, B, C}) := by
+  -- 法線ベクトル n = AB→ × AC→。
+  set n : EuclideanSpace ℝ (Fin 3) :=
+    WithLp.toLp 2 (crossProduct (WithLp.ofLp (B -ᵥ A)) (WithLp.ofLp (C -ᵥ A)))
+  -- A, B, C が一直線上にないので AB→, AC→ は1次独立で，n ≠ 0。
+  have hn0 : n ≠ 0 := by
+    have hli : LinearIndependent ℝ ![B -ᵥ A, C -ᵥ A] := by
+      have := (affineIndependent_iff_linearIndependent_vsub ℝ ![A, B, C] 0).1 h
+      convert this.comp (fun j : Fin 2 ↦ (⟨j.succ, Fin.succ_ne_zero j⟩ : {x : Fin 3 // x ≠ 0}))
+        (fun i j hij ↦ Fin.succ_injective _ (congrArg Subtype.val hij)) using 1
+      ext j : 1
+      fin_cases j <;> rfl
+    have hli' : LinearIndependent ℝ ![WithLp.ofLp (B -ᵥ A), WithLp.ofLp (C -ᵥ A)] := by
+      convert hli.map' (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap (LinearEquiv.ker _)
+        using 1
+      ext j : 1
+      fin_cases j <;> rfl
+    intro h0
+    exact crossProduct_ne_zero_iff_linearIndependent.2 hli' (congrArg WithLp.ofLp h0)
+  have hinner (x y : EuclideanSpace ℝ (Fin 3)) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
+    simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
+  have hn₀ : n 0 = (B 1 - A 1) * (C 2 - A 2) - (B 2 - A 2) * (C 1 - A 1) := by
+    simp [n, cross_apply]
+    ring
+  have hn₁ : n 1 = (B 2 - A 2) * (C 0 - A 0) - (B 0 - A 0) * (C 2 - A 2) := by
+    simp [n, cross_apply]
+    ring
+  have hn₂ : n 2 = (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) := by
+    simp [n, cross_apply]
+    ring
+  -- n は AB→, AC→ に垂直。
+  have hnB : ⟪n, B -ᵥ A⟫ = 0 := by
+    rw [hinner, hn₀, hn₁, hn₂]
+    simp only [vsub_eq_sub, PiLp.sub_apply]
+    ring
+  have hnC : ⟪n, C -ᵥ A⟫ = 0 := by
+    rw [hinner, hn₀, hn₁, hn₂]
+    simp only [vsub_eq_sub, PiLp.sub_apply]
+    ring
+  -- n · AD→ = det(AB→, AC→, AD→)。
+  have hdet : ⟪n, D -ᵥ A⟫ = Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2;
+      C 0 - A 0, C 1 - A 1, C 2 - A 2; D 0 - A 0, D 1 - A 1, D 2 - A 2] := by
+    rw [hinner, hn₀, hn₁, hn₂]
+    simp [Matrix.det_fin_three]
+    ring
+  -- ラグランジュの恒等式 |n|² = |AB→|²|AC→|² - (AB→ · AC→)²。
+  have hlag : ‖n‖ ^ 2 = ‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - ⟪B -ᵥ A, C -ᵥ A⟫ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
+      ← real_inner_self_eq_norm_sq, hinner, hinner, hinner, hinner, hn₀, hn₁, hn₂]
+    simp only [vsub_eq_sub, PiLp.sub_apply]
+    ring
+  -- 平面 ABC は n · X - n · A = 0：平面 n · (X - A) = 0 に含まれ，どちらも2次元。
+  have hplane : (affineSpan ℝ {A, B, C} : Set (EuclideanSpace ℝ (Fin 3))) =
+      {X | ⟪n, X⟫ + -⟪n, A⟫ = 0} := by
+    set T := AffineSubspace.mk' A (LinearMap.ker (innerₛₗ ℝ n))
+    have hle : affineSpan ℝ {A, B, C} ≤ T := by
+      rw [affineSpan_le]
+      rintro X (rfl | rfl | rfl) <;>
+        simp only [SetLike.mem_coe, T, AffineSubspace.mem_mk', LinearMap.mem_ker,
+          innerₛₗ_apply_apply, vsub_self, inner_zero_right, hnB, hnC]
+    have hfin₁ : Module.finrank ℝ (affineSpan ℝ {A, B, C}).direction = 2 := by
+      rw [direction_affineSpan]
+      have hr : Set.range ![A, B, C] = {A, B, C} := by
+        rw [Matrix.range_cons, Matrix.range_cons_cons_empty, Set.singleton_union]
+      have := h.finrank_vectorSpan (n := 2) (by simp)
+      rwa [hr] at this
+    have hfin₂ : Module.finrank ℝ T.direction = 2 := by
+      rw [AffineSubspace.direction_mk']
+      have hsurj : Function.Surjective (innerₛₗ ℝ n) := fun r ↦
+        ⟨(r / ‖n‖ ^ 2) • n, by
+          rw [innerₛₗ_apply_apply, real_inner_smul_right, real_inner_self_eq_norm_sq,
+            div_mul_cancel₀ _ (by positivity)]⟩
+      have := LinearMap.finrank_range_add_finrank_ker (innerₛₗ ℝ n)
+      rw [LinearMap.range_eq_top.2 hsurj, finrank_top, Module.finrank_self,
+        finrank_euclideanSpace_fin] at this
+      omega
+    have heq : affineSpan ℝ {A, B, C} = T :=
+      AffineSubspace.eq_of_direction_eq_of_nonempty_of_le
+        (Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le hle)
+          (hfin₁.trans hfin₂.symm))
+        ⟨A, subset_affineSpan ℝ _ (by simp)⟩ hle
+    rw [heq]
+    ext X
+    simp only [SetLike.mem_coe, T, AffineSubspace.mem_mk', LinearMap.mem_ker, innerₛₗ_apply_apply,
+      vsub_eq_sub, inner_sub_right, Set.mem_ofPred_eq, ← sub_eq_add_neg]
+  have hh : ⟪n, D⟫ + -⟪n, A⟫ = ⟪n, D -ᵥ A⟫ := by
+    rw [vsub_eq_sub, inner_sub_right, sub_eq_add_neg]
+  rw [hplane, NyushiMath.infDist_hyperplane hn0, hh, hdet, ← hlag,
+    Real.sqrt_sq (norm_nonneg _), volume_tetrahedron]
+  have : ‖n‖ ≠ 0 := norm_ne_zero_iff.2 hn0
+  field_simp
+  ring
 
 end NyushiMath

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -500,61 +501,11 @@ namespace Alt.TwoCircles
 
 open Real
 
-/-- d² ≤ ρ²(a² + b²)，a² + b² > 0 なら u² + v² = ρ²，ua + vb = d を満たす (u, v) がある。
-N = a² + b²，e = √(ρ²N - d²) として u = (ad - be)/N，v = (bd + ae)/N。 -/
-theorem exists_on_circle {a b d ρ : ℝ} (hN : 0 < a ^ 2 + b ^ 2)
-    (hdisc : d ^ 2 ≤ ρ ^ 2 * (a ^ 2 + b ^ 2)) :
-    ∃ u v : ℝ, u ^ 2 + v ^ 2 = ρ ^ 2 ∧ u * a + v * b = d := by
-  set N := a ^ 2 + b ^ 2
-  set e := √(ρ ^ 2 * N - d ^ 2)
-  have he : e ^ 2 = ρ ^ 2 * N - d ^ 2 := Real.sq_sqrt (by linarith)
-  refine ⟨(a * d - b * e) / N, (b * d + a * e) / N, ?_, ?_⟩
-  · field_simp
-    linear_combination (a ^ 2 + b ^ 2) * he
-  · field_simp
-    ring
-
 /-- 半径 r₁, r₂ ≥ 0，中心間の距離の2乗 D について，
 |r₁ - r₂| ≤ √D ≤ r₁ + r₂ は (r₁ - r₂)² ≤ D ≤ (r₁ + r₂)² と同値。 -/
 theorem dist_cond_iff {r₁ r₂ D : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) (hD : 0 ≤ D) :
     (|r₁ - r₂| ≤ √D ∧ √D ≤ r₁ + r₂) ↔ ((r₁ - r₂) ^ 2 ≤ D ∧ D ≤ (r₁ + r₂) ^ 2) := by
   rw [Real.le_sqrt (abs_nonneg _) hD, sq_abs, Real.sqrt_le_left (add_nonneg h₁ h₂)]
-
-/-- 2円が共有点をもつ条件：中心 c₁, c₂，半径 r₁, r₂ ≥ 0 の2円が共有点をもつのは，
-中心間の距離 d について |r₁ - r₂| ≤ d ≤ r₁ + r₂ のとき。 -/
-theorem exists_mem_circles (c₁ c₂ : ℝ × ℝ) {r₁ r₂ : ℝ} (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) :
-    (∃ Z : ℝ × ℝ, (Z.1 - c₁.1) ^ 2 + (Z.2 - c₁.2) ^ 2 = r₁ ^ 2 ∧
-        (Z.1 - c₂.1) ^ 2 + (Z.2 - c₂.2) ^ 2 = r₂ ^ 2) ↔
-      |r₁ - r₂| ≤ √((c₂.1 - c₁.1) ^ 2 + (c₂.2 - c₁.2) ^ 2) ∧
-        √((c₂.1 - c₁.1) ^ 2 + (c₂.2 - c₁.2) ^ 2) ≤ r₁ + r₂ := by
-  rw [dist_cond_iff h₁ h₂ (by positivity)]
-  constructor
-  · -- w = Z - c₁，v = Z - c₂ とおくと |w| = r₁，|v| = r₂ で，Cauchy–Schwarz より |w·v| ≤ r₁r₂
-    rintro ⟨Z, hZ₁, hZ₂⟩
-    have key : ((Z.1 - c₁.1) * (Z.1 - c₂.1) + (Z.2 - c₁.2) * (Z.2 - c₂.2)) ^ 2 ≤ (r₁ * r₂) ^ 2 := by
-      rw [mul_pow, ← hZ₁, ← hZ₂]
-      nlinarith [sq_nonneg ((Z.1 - c₁.1) * (Z.2 - c₂.2) - (Z.2 - c₁.2) * (Z.1 - c₂.1))]
-    obtain ⟨hl, hu⟩ := abs_le_of_sq_le_sq' key (mul_nonneg h₁ h₂)
-    constructor <;> nlinarith
-  · rintro ⟨hl, hu⟩
-    set e₁ := c₂.1 - c₁.1
-    set e₂ := c₂.2 - c₁.2
-    rcases (by positivity : 0 ≤ e₁ ^ 2 + e₂ ^ 2).lt_or_eq with hD | hD
-    · -- 2式の差をとると根軸 2(Z - c₁)·e = r₁² + |e|² - r₂² が出る
-      obtain ⟨u, v, huv, hlin⟩ := exists_on_circle (ρ := r₁)
-        (d := (r₁ ^ 2 + (e₁ ^ 2 + e₂ ^ 2) - r₂ ^ 2) / 2) hD (by nlinarith)
-      refine ⟨(c₁.1 + u, c₁.2 + v), by simpa using huv, ?_⟩
-      simp only
-      linear_combination huv - 2 * hlin
-    · -- 同心のときは r₁ = r₂
-      have he₁ : e₁ = 0 := by nlinarith [sq_nonneg e₁, sq_nonneg e₂]
-      have he₂ : e₂ = 0 := by nlinarith [sq_nonneg e₁, sq_nonneg e₂]
-      have hr : r₁ = r₂ := by nlinarith [sq_nonneg (r₁ - r₂)]
-      refine ⟨(c₁.1 + r₁, c₁.2), by simp, ?_⟩
-      have : c₂.1 = c₁.1 := by linarith
-      have : c₂.2 = c₁.2 := by linarith
-      simp only [*]
-      ring
 
 /-- M が直線 Y·M = |M|² 上にあることは，M が OT（T = Y）を直径とする円 E：
 (x - Y₁/2)² + (y - Y₂/2)² = (√(Y₁² + Y₂²)/2)² 上にあること（∠OMT = 90°）と同値。 -/
@@ -591,7 +542,7 @@ theorem part2 :
       {X | X.1 ^ 2 + X.2 ^ 2 ≤ 25 ∧ 5 * (X.1 - 3) ^ 2 - 4 * X.2 ^ 2 ≤ 20} \ {(5, 0)} := by
   ext X
   simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff]
-  have hcirc := exists_mem_circles ((3, 0) : ℝ × ℝ) (X.1 / 2, X.2 / 2) (r₁ := 2)
+  have hcirc := NyushiMath.exists_mem_circles ((3, 0) : ℝ × ℝ) (X.1 / 2, X.2 / 2) (r₁ := 2)
     (r₂ := √(X.1 ^ 2 + X.2 ^ 2) / 2) (by norm_num) (by positivity)
   dsimp only at hcirc
   rw [dist_cond_iff (by norm_num) (by positivity)

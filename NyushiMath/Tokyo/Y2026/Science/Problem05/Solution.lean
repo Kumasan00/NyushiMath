@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -188,34 +189,6 @@ theorem rep (k : Fin 6) (p : ℝ × ℝ) : (-L (k + 1)) p • H k + L k p • H 
   have hs : √3 ^ 2 = (3 : ℝ) := Real.sq_sqrt (by norm_num)
   fin_cases k <;> ext <;> simp [L, H] <;> ring_nf <;> simp only [hs] <;> ring
 
-/-- 0 ≤ a ≤ 1，0 ≤ b ≤ 1 なら aP + bQ は平行四辺形 O, P, P + Q, Q（4頂点の凸包）に属する。 -/
-theorem mem_parallelogram {P Q : ℝ × ℝ} {a b : ℝ} (ha : a ∈ Icc 0 1) (hb : b ∈ Icc 0 1) :
-    a • P + b • Q ∈ convexHull ℝ {0, P, P + Q, Q} := by
-  have hc := convex_convexHull ℝ ({0, P, P + Q, Q} : Set (ℝ × ℝ))
-  have hv : ∀ v ∈ ({0, P, P + Q, Q} : Set (ℝ × ℝ)), v ∈ convexHull ℝ {0, P, P + Q, Q} :=
-    fun v hv ↦ subset_convexHull ℝ _ hv
-  -- aP は辺 OP 上，aP + Q は辺 Q(P + Q) 上にあり，aP + bQ はその2点を b : 1 - b に内分する。
-  have h1 : a • P ∈ convexHull ℝ {0, P, P + Q, Q} := by
-    simpa using hc (hv 0 (by simp)) (hv P (by simp)) (sub_nonneg.2 ha.2) ha.1 (by ring)
-  have h2 : a • P + Q ∈ convexHull ℝ {0, P, P + Q, Q} := by
-    convert hc (hv Q (by simp)) (hv (P + Q) (by simp)) (sub_nonneg.2 ha.2) ha.1 (by ring) using 1
-    module
-  convert hc h1 h2 (sub_nonneg.2 hb.2) hb.1 (by ring) using 1
-  module
-
-/-- 1次式 f, g が p = f(p) P + g(p) Q を与えるとき，平行四辺形 O, P, P + Q, Q は
-0 ≤ f ≤ 1，0 ≤ g ≤ 1 の部分。 -/
-theorem convexHull_parallelogram {P Q : ℝ × ℝ} (f g : ℝ × ℝ →ₗ[ℝ] ℝ) (hfP : f P = 1)
-    (hfQ : f Q = 0) (hgP : g P = 0) (hgQ : g Q = 1) (hrep : ∀ p, f p • P + g p • Q = p) :
-    convexHull ℝ {0, P, P + Q, Q} = f ⁻¹' Icc 0 1 ∩ g ⁻¹' Icc 0 1 := by
-  apply Subset.antisymm
-  · refine convexHull_min ?_
-      (((convex_Icc 0 1).linear_preimage f).inter ((convex_Icc 0 1).linear_preimage g))
-    rintro p (rfl | rfl | rfl | rfl) <;> simp [hfP, hfQ, hgP, hgQ]
-  · rintro p ⟨hf, hg⟩
-    rw [← hrep p]
-    exact mem_parallelogram hf hg
-
 /-- ひし形 O, H_k, H_k + H_{k+1}, H_{k+1}（4頂点の凸包）。一辺 2/√3 で，高さ 1 の正三角形
 O H_k H_{k+1} と H_k (H_k + H_{k+1}) H_{k+1} を合わせたもの。 -/
 noncomputable def rhombus (k : Fin 6) : Set (ℝ × ℝ) :=
@@ -223,8 +196,8 @@ noncomputable def rhombus (k : Fin 6) : Set (ℝ × ℝ) :=
 
 /-- ひし形 k は 0 ≤ -L_{k+1} ≤ 1，0 ≤ L_k ≤ 1 の部分。 -/
 theorem rhombus_eq (k : Fin 6) : rhombus k = (-L (k + 1)) ⁻¹' Icc 0 1 ∩ L k ⁻¹' Icc 0 1 :=
-  convexHull_parallelogram _ _ (by simp [L_succ_H]) (by simp [L_H_self]) (L_H_self k)
-    (L_H_succ k) (rep k)
+  NyushiMath.convexHull_parallelogram _ _ (by simp [L_succ_H]) (by simp [L_H_self])
+    (L_H_self k) (L_H_succ k) (rep k)
 
 /-- 六芒星は6個のひし形の和集合。y，√3x - y，√3x + y の符号で p の入る 60° の扇形を決め，
 その扇形のひし形に入ることを確かめる。 -/
@@ -303,12 +276,9 @@ theorem inter_rhombus_subset {i j : Fin 6} (hij : i ≠ j) :
     | exact ⟨1, by simp [L]; linarith⟩
     | exact ⟨2, by simp [L]; linarith⟩
 
-/-- 直線 L_k = 0 の面積は 0（L_k ≠ 0 なので核は平面全体でない部分空間）。 -/
-theorem volume_ker_L (k : Fin 6) : volume (LinearMap.ker (L k) : Set (ℝ × ℝ)) = 0 := by
-  refine Measure.addHaar_submodule _ _ fun h ↦ ?_
-  have := h ▸ Submodule.mem_top (x := H (k + 1))
-  rw [LinearMap.mem_ker, L_H_succ] at this
-  exact one_ne_zero this
+/-- 直線 L_k = 0 の面積は 0（L_k(H_{k+1}) = 1 なので L_k ≠ 0）。 -/
+theorem volume_ker_L (k : Fin 6) : volume (LinearMap.ker (L k) : Set (ℝ × ℝ)) = 0 :=
+  NyushiMath.addHaar_setOf_linear_eq volume (fun h ↦ by simpa [h] using L_H_succ k) 0
 
 /-- ひし形 k の面積は 2/√3 = 2√3/3（平行四辺形の面積公式）。 -/
 theorem area_rhombus (k : Fin 6) : (volume (rhombus k)).toReal = 2 * √3 / 3 := by

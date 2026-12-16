@@ -342,21 +342,6 @@ theorem gt_of_le_line {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 < 36)
   have hx' : x ≤ 12 / 5 := not_lt.1 hx
   nlinarith
 
-/-- F の点 p を含む連結成分は，p を含む連結な開集合 U に一致する。ただし U ⊆ F で，U を含む
-閉集合 K について F ∩ K ⊆ U とする（F の中を通って U の外へ出られない）。 -/
-theorem connectedComponentIn_eq_of_isOpen {α : Type*} [TopologicalSpace α] {F U K : Set α}
-    (hU : IsOpen U) (hK : IsClosed K) (hUK : U ⊆ K) (hUF : U ⊆ F) (hFK : F ∩ K ⊆ U)
-    (hc : IsPreconnected U) {p : α} (hp : p ∈ U) : connectedComponentIn F p = U := by
-  apply Set.Subset.antisymm
-  · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hU hK.isOpen_compl
-      (Set.disjoint_compl_right_iff_subset.2 hUK)
-      (fun q hq ↦ by
-        by_cases hqK : q ∈ K
-        · exact Or.inl (hFK ⟨connectedComponentIn_subset _ _ hq, hqK⟩)
-        · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hUF hp), hp⟩
-  · exact hc.subset_connectedComponentIn hp hUF
-
 /-- c より小さい2数の重み a，b（a, b ≥ 0，a + b = 1）の平均も c より小さい。 -/
 theorem combo_lt {u v c a b : ℝ} (hu : u < c) (hv : v < c) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hab : a + b = 1) : a * u + b * v < c := by
@@ -475,7 +460,7 @@ theorem connectedComponentIn_upper {p : Plane}
       -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5 ≤ X 1} := by
     rw [Set.ofPred_and]
     exact (isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop))
-  refine connectedComponentIn_eq_of_isOpen hU hK (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩)
+  refine NyushiMath.connectedComponentIn_eq_of_isOpen hU hK (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩)
     (fun X hX ↦ mem_compl_iff.2 ⟨hX.1.ne, hX.2.ne'⟩) (fun X ⟨hX, hK⟩ ↦ ?_) isPreconnected_upper hp
   rw [mem_compl_iff] at hX
   exact ⟨lt_of_le_of_ne hK.1 hX.1, lt_of_le_of_ne hK.2 (Ne.symm hX.2)⟩
@@ -496,7 +481,7 @@ theorem connectedComponentIn_lower {p : Plane}
       X 1 ≤ -5 / 27 * (X 0 - 48 / 5) ^ 2 + 54 / 5} := by
     rw [Set.ofPred_and]
     exact (isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop))
-  refine connectedComponentIn_eq_of_isOpen hU hK (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩)
+  refine NyushiMath.connectedComponentIn_eq_of_isOpen hU hK (fun X hX ↦ ⟨hX.1.le, hX.2.le⟩)
     (fun X hX ↦ mem_compl_iff.2 ⟨hX.1.ne, hX.2.ne⟩) (fun X ⟨hX, hK⟩ ↦ ?_) isPreconnected_lower hp
   rw [mem_compl_iff] at hX
   exact ⟨lt_of_le_of_ne hK.1 hX.1, lt_of_le_of_ne hK.2 hX.2⟩
@@ -706,13 +691,6 @@ theorem parts_eq {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
 
 /-! #### 面積 -/
 
-/-- 曲線 y = g(x) の面積は 0。 -/
-theorem volume_graph {g : ℝ → ℝ} (hg : Measurable g) : volume {p : ℝ × ℝ | p.2 = g p.1} = 0 := by
-  have h := NyushiMath.volume_between_cc hg hg MeasurableSet.univ
-  simp only [Set.mem_univ, Set.Icc_self, Set.mem_singleton_iff, true_and, sub_self,
-    ENNReal.ofReal_zero, MeasureTheory.lintegral_const, zero_mul] at h
-  exact h
-
 /-- A ⊆ B ⊆ A ∪ N で N の面積が 0 ならば，A と B の面積は等しい。 -/
 theorem volume_eq_of_subset {A B N : Set (ℝ × ℝ)} (h₁ : A ⊆ B) (h₂ : B ⊆ A ∪ N)
     (hN : volume N = 0) : volume B = volume A :=
@@ -778,7 +756,7 @@ theorem volume_half_upper :
       · exact Or.inl (Or.inl ⟨hp, h⟩)
       · exact Or.inr h.symm
       · exact Or.inl (Or.inr ⟨hp, h⟩))
-    (volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
+    (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
   rw [volume_disk, hunion] at heq
   have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧ 4 / 3 * p.1 - 2 < p.2} ≠
       ⊤ := by
@@ -846,7 +824,7 @@ theorem volume_upper_prod :
       · exact Or.inl (Or.inr ⟨mem_Ioo_of_between hl h, hl, h⟩)
       · exact Or.inr h
       · exact Or.inl (Or.inl ⟨hd, h⟩))
-    (volume_graph (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop))
+    (NyushiMath.volume_graph (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop))
   · rw [hunion] at heq
     have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
         -5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5 < p.2} ≠ ⊤ :=
@@ -894,7 +872,7 @@ theorem volume_lower_prod :
       · exact Or.inl (Or.inl ⟨hd, h⟩)
       · exact Or.inr h
       · exact Or.inl (Or.inr ⟨mem_Ioo_of_between h hf, h, hf⟩))
-    (volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
+    (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop))
   · rw [← heq] at hunion
     have hfin : volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 < 36 ∧
         p.2 < 4 / 3 * p.1 - 2} ≠ ⊤ :=

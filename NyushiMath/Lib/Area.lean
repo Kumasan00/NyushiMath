@@ -9,13 +9,17 @@ public import Mathlib
 
 - 2曲線で挟まれた図形の面積は「上 - 下」の定積分。境界を含む縦線集合の形と，Mathlib の
   `regionBetween`（境界を含まない）の形を置く。y で積分する「右 - 左」の形も置く。
+- 曲線 y = g(x) の面積は 0，直線の面積は 0（図形を曲線・直線で分けて面積を足すとき，境界の
+  重なりを無視するのに使う）。直線は一般に超平面の測度は 0 の形で示し，平面の体積が 0 であることは
+  `NyushiMath/Lib/Volume.lean` に置く。
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)。
 
 図形は `ℝ × ℝ` の点集合，面積はその `volume` で表す。
-座標平面 `EuclideanSpace ℝ (Fin 2)` の図形に使うため，`ℝ × ℝ` との同一視で面積が変わらないことも示す。
+座標平面 `EuclideanSpace ℝ (Fin 2)` の図形に使うため，`ℝ × ℝ` との同一視で面積が変わらないこと
+（多角形の凸包の形も）を示す。
 -/
 
 @[expose] public section
@@ -42,6 +46,49 @@ theorem volume_between_cc {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurab
       ext y
       simp [hx]
     rw [this, measure_empty, indicator_of_notMem hx]
+
+/-- 曲線の面積は 0：x ∈ s の範囲の曲線 y = g(x)（g は可測）の面積は 0。
+縦線集合の面積 `volume_between_cc` で f = g の場合。 -/
+theorem volume_graph_on {g : ℝ → ℝ} (hg : Measurable g) {s : Set ℝ} (hs : MeasurableSet s) :
+    volume {p : ℝ × ℝ | p.1 ∈ s ∧ p.2 = g p.1} = 0 := by
+  have h := volume_between_cc hg hg hs
+  simp only [Icc_self, mem_singleton_iff, sub_self, ENNReal.ofReal_zero, lintegral_const,
+    zero_mul] at h
+  exact h
+
+/-- 曲線の面積は 0：曲線 y = g(x)（g は可測）の面積は 0。`volume_graph_on` で s = ℝ の場合。 -/
+theorem volume_graph {g : ℝ → ℝ} (hg : Measurable g) : volume {p : ℝ × ℝ | p.2 = g p.1} = 0 := by
+  simpa using volume_graph_on hg MeasurableSet.univ
+
+/-- x 軸 y = 0 の面積は 0。`volume_graph` で g = 0 の場合。 -/
+theorem volume_xAxis : volume {p : ℝ × ℝ | p.2 = 0} = 0 :=
+  volume_graph (g := fun _ ↦ 0) measurable_const
+
+/-- 直線の面積・平面の体積は 0：有限次元の実ノルム空間の加法的 Haar 測度 μ と 0 でない線形写像
+f : E → ℝ について，f(x) = d の部分（超平面）の測度は 0。f(x₀) = d の点 x₀ だけ平行移動すると，
+全体でない部分空間 ker f になる。 -/
+theorem addHaar_setOf_linear_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {f : E →ₗ[ℝ] ℝ} (hf : f ≠ 0) (d : ℝ) : μ {x | f x = d} = 0 := by
+  obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
+    by_contra! h
+    exact hf (LinearMap.ext h)
+  have hpre : {x | f x = d} = (fun x ↦ x + -((d / f v) • v)) ⁻¹' (LinearMap.ker f : Set E) := by
+    ext x
+    simp [hv, ← sub_eq_add_neg, sub_eq_zero]
+  rw [hpre, measure_preimage_add_right]
+  exact Measure.addHaar_submodule μ _ fun h ↦ hf (LinearMap.ker_eq_top.1 h)
+
+/-- 直線の面積は 0：座標平面の直線 ax + by = c（(a, b) ≠ (0, 0)）の面積は 0。
+`addHaar_setOf_linear_eq` で f(x, y) = ax + by の場合。 -/
+theorem volume_line {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) (c : ℝ) :
+    volume {p : ℝ × ℝ | a * p.1 + b * p.2 = c} = 0 := by
+  have hf : a • LinearMap.fst ℝ ℝ ℝ + b • LinearMap.snd ℝ ℝ ℝ ≠ 0 := fun hf ↦ by
+    have h₁ := LinearMap.congr_fun hf (1, 0)
+    have h₂ := LinearMap.congr_fun hf (0, 1)
+    simp at h₁ h₂
+    rcases h with h | h <;> contradiction
+  simpa using addHaar_setOf_linear_eq volume hf c
 
 /-- a ≤ b で，a ≤ x ≤ b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
 2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。
@@ -330,5 +377,32 @@ theorem volume_preimage_toLp_fin_two (S : Set (EuclideanSpace ℝ (Fin 2))) :
   have he : MeasurePreserving e :=
     (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
   exact he.measure_preimage_equiv S
+
+/-- 座標平面の多角形の面積は，点を `ℝ × ℝ` とみても `EuclideanSpace ℝ (Fin 2)` とみても同じ：
+`ℝ × ℝ` の点集合 s の凸包の面積は，s の点を平面の点とみた凸包の面積に等しい。 -/
+theorem volume_convexHull_toLp_fin_two (s : Set (ℝ × ℝ)) :
+    volume (convexHull ℝ s) =
+      volume (convexHull ℝ ((fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) '' s)) := by
+  let φ : ℝ × ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    { toFun := fun p ↦ !₂[p.1, p.2]
+      map_add' := fun p q ↦ by ext i; fin_cases i <;> simp
+      map_smul' := fun c p ↦ by ext i; fin_cases i <;> simp }
+  have hφ : Function.Injective φ := fun p q h ↦ by
+    have h₀ : p.1 = q.1 := by simpa [φ] using congrArg (· 0) h
+    have h₁ : p.2 = q.2 := by simpa [φ] using congrArg (· 1) h
+    exact Prod.ext h₀ h₁
+  change volume (convexHull ℝ s) = volume (convexHull ℝ (φ '' s))
+  rw [← LinearMap.image_convexHull, ← volume_preimage_toLp_fin_two]
+  change volume (convexHull ℝ s) = volume (φ ⁻¹' (φ '' convexHull ℝ s))
+  rw [hφ.preimage_image]
+
+/-- 座標平面の三角形の面積は，点を `ℝ × ℝ` とみても `EuclideanSpace ℝ (Fin 2)` とみても同じ。
+`volume_convexHull_toLp_fin_two` で s が3点の場合。 -/
+theorem volume_convexHull_triangle_toLp_fin_two (A B C : ℝ × ℝ) :
+    volume (convexHull ℝ {A, B, C}) =
+      volume (convexHull ℝ {(!₂[A.1, A.2] : EuclideanSpace ℝ (Fin 2)), !₂[B.1, B.2],
+        !₂[C.1, C.2]}) := by
+  rw [volume_convexHull_toLp_fin_two]
+  simp [image_insert_eq]
 
 end NyushiMath

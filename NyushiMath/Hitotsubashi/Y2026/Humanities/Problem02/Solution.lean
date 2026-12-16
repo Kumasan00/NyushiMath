@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 一橋大学 2026年度入試 文系 第2問
@@ -128,5 +129,73 @@ theorem main (a : ℕ → ℝ) (ha : SeqA a) :
         _ = 10 ^ (2730 + 1) := (pow_succ' _ _).symm
         _ ≤ 10 ^ (2026 * 2) := pow_le_pow_right₀ (by norm_num) (by norm_num)
     exact absurd (hge.trans (mono ha hn (by omega))) (not_le.2 hlt14)
+
+namespace Alt.Log
+
+/-- aₙ > 0 なので bₙ = log₁₀ aₙ がとれ，漸化式は bₙ₊₂ = bₙ₊₁ + 2bₙ (n ≥ 1) となる。 -/
+theorem logb_rec {a : ℕ → ℝ} (ha : SeqA a) {n : ℕ} (hn : 1 ≤ n) :
+    Real.logb 10 (a (n + 2)) = Real.logb 10 (a (n + 1)) + 2 * Real.logb 10 (a n) := by
+  have h₀ : a n ≠ 0 := (zero_lt_one.trans (one_lt ha hn)).ne'
+  have h₁ : a (n + 1) ≠ 0 := (zero_lt_one.trans (one_lt ha (by omega))).ne'
+  rw [ha.2.2 n hn, Real.logb_mul h₁ (pow_ne_zero 2 h₀), Real.logb_pow]
+  norm_num
+
+/-- L = log₁₀ 2 とおくと b₁ = log₁₀ √2 = L/2。 -/
+theorem logb_one {a : ℕ → ℝ} (ha : SeqA a) : Real.logb 10 (a 1) = Real.logb 10 2 / 2 := by
+  rw [ha.1, Real.sqrt_eq_rpow, Real.logb_rpow_eq_mul_logb_of_pos (by norm_num)]
+  ring
+
+/-- b₂ = log₁₀ √5 = (log₁₀ 10 - log₁₀ 2)/2 = (1 - L)/2。 -/
+theorem logb_two {a : ℕ → ℝ} (ha : SeqA a) :
+    Real.logb 10 (a 2) = (1 - Real.logb 10 2) / 2 := by
+  rw [ha.2.1, Real.sqrt_eq_rpow, Real.logb_rpow_eq_mul_logb_of_pos (by norm_num),
+    show (5 : ℝ) = 10 / 2 by norm_num, Real.logb_div (by norm_num) (by norm_num),
+    Real.logb_self_eq_one (by norm_num)]
+  ring
+
+/-- 3項間漸化式 bₙ₊₂ = bₙ₊₁ + 2bₙ を特性方程式 t² = t + 2 の解 2, -1 で解くと
+bₙ₊₁ = {2ⁿ + (3L - 1)(-1)ⁿ}/6 (n ≥ 0)。 -/
+theorem logb_eq {a : ℕ → ℝ} (ha : SeqA a) (n : ℕ) :
+    Real.logb 10 (a (n + 1)) = (2 ^ n + (3 * Real.logb 10 2 - 1) * (-1) ^ n) / 6 := by
+  have h := NyushiMath.eq_of_add_two_eq (a := fun k ↦ Real.logb 10 (a (k + 1))) (p := 1)
+    (q := 2) (α := 2) (β := -1) (by norm_num) (by norm_num) (by norm_num)
+    (fun k ↦ by simpa using logb_rec ha (n := k + 1) (by omega)) n
+  simp only [zero_add, logb_one ha, logb_two ha] at h
+  rw [h]
+  ring
+
+/-- 0 < L より b₁₄ = (8193 - 3L)/6 < 8193/6 < 2026。 -/
+theorem logb_fourteen_lt {a : ℕ → ℝ} (ha : SeqA a) : Real.logb 10 (a 14) < 2026 := by
+  have hL : 0 < Real.logb 10 2 := Real.logb_pos (by norm_num) (by norm_num)
+  rw [logb_eq ha 13]
+  norm_num
+  linarith
+
+/-- 0 < L より b₁₅ = (16383 + 3L)/6 > 16383/6 > 2026。 -/
+theorem lt_logb_fifteen {a : ℕ → ℝ} (ha : SeqA a) : 2026 < Real.logb 10 (a 15) := by
+  have hL : 0 < Real.logb 10 2 := Real.logb_pos (by norm_num) (by norm_num)
+  rw [logb_eq ha 14]
+  norm_num
+  linarith
+
+/-- 別解（常用対数）：aₙ ≥ 10²⁰²⁶ となる最小の n は 15 である。 -/
+theorem main (a : ℕ → ℝ) (ha : SeqA a) :
+    IsLeast {n : ℕ | 1 ≤ n ∧ a n ≥ 10 ^ 2026} 15 := by
+  have hpos : ∀ n, 1 ≤ n → 0 < a n := fun n hn ↦ zero_lt_one.trans (one_lt ha hn)
+  refine ⟨⟨by norm_num, ?_⟩, ?_⟩
+  · -- b₁₅ > 2026 より a₁₅ > 10²⁰²⁶
+    have h := (Real.lt_logb_iff_rpow_lt (by norm_num) (hpos 15 (by norm_num))).1
+      (lt_logb_fifteen ha)
+    rw [show ((2026 : ℝ)) = ((2026 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at h
+    exact h.le
+  · rintro n ⟨hn, hge⟩
+    by_contra hlt
+    -- b₁₄ < 2026 より a₁₄ < 10²⁰²⁶
+    have h := (Real.logb_lt_iff_lt_rpow (by norm_num) (hpos 14 (by norm_num))).1
+      (logb_fourteen_lt ha)
+    rw [show ((2026 : ℝ)) = ((2026 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at h
+    exact absurd (hge.trans (mono ha hn (by omega))) (not_le.2 h)
+
+end Alt.Log
 
 end NyushiMath.Hitotsubashi.Y2026.Humanities.Problem02

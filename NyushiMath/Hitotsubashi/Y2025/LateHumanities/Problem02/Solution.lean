@@ -130,4 +130,122 @@ theorem main :
     rw [IsMaximizer, hval]
     exact hmax
 
+namespace Alt.AMGM
+
+/-- k ≥ 0 なら m = 1/2 - k/(3k² + 1) ≤ 1/2。 -/
+theorem m_le_half_of_nonneg {k : ℝ} (hk : 0 ≤ k) : m k ≤ 1 / 2 := by
+  rw [m_eq]
+  have : 0 ≤ k / (3 * k ^ 2 + 1) := by positivity
+  linarith
+
+/-- k < 0 なら m = 1/2 + 1/{(-3k) + (-1/k)}。 -/
+theorem m_eq_of_neg {k : ℝ} (hk : k < 0) : m k = 1 / 2 + 1 / (-3 * k + -1 / k) := by
+  have hk0 : k ≠ 0 := hk.ne
+  have hsum : -3 * k + -1 / k = (3 * k ^ 2 + 1) / -k := by
+    field_simp
+    ring
+  rw [m_eq, hsum, one_div_div]
+  ring
+
+/-- 相加平均と相乗平均の関係：u，v ≥ 0 なら u + v ≥ 2√(uv)（(√u - √v)² ≥ 0 による）。 -/
+theorem two_sqrt_mul_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) : 2 * √(u * v) ≤ u + v := by
+  have h := two_mul_le_add_sq (√u) (√v)
+  rw [Real.sq_sqrt hu, Real.sq_sqrt hv] at h
+  rw [Real.sqrt_mul hu]
+  linarith
+
+/-- 相加平均と相乗平均の関係の等号：u，v ≥ 0 で u + v = 2√(uv) なら u = v
+（(√u - √v)² = 0 より √u = √v）。 -/
+theorem eq_of_add_eq_two_sqrt_mul {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (h : u + v = 2 * √(u * v)) : u = v := by
+  have hu' := Real.sq_sqrt hu
+  have hv' := Real.sq_sqrt hv
+  rw [Real.sqrt_mul hu] at h
+  have h0 : (√u - √v) ^ 2 = 0 := by linear_combination hu' + hv' + h
+  have h1 : √u = √v := by linarith [pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h0]
+  rw [← hu', ← hv', h1]
+
+/-- k < 0 なら -3k ≥ 0，-1/k ≥ 0 で (-3k)(-1/k) = 3。 -/
+theorem mul_eq_three {k : ℝ} (hk : k < 0) :
+    0 ≤ -3 * k ∧ 0 ≤ -1 / k ∧ -3 * k * (-1 / k) = 3 := by
+  have hk0 : k ≠ 0 := hk.ne
+  refine ⟨by linarith, div_nonneg_of_nonpos (by norm_num) hk.le, ?_⟩
+  field_simp
+
+/-- k < 0 なら (-3k) + (-1/k) ≥ 2√((-3k)(-1/k)) = 2√3。 -/
+theorem two_sqrt_three_le {k : ℝ} (hk : k < 0) : 2 * √3 ≤ -3 * k + -1 / k := by
+  obtain ⟨hu, hv, h3⟩ := mul_eq_three hk
+  have := two_sqrt_mul_le hu hv
+  rwa [h3] at this
+
+/-- 1/2 + 1/(2√3) = (3 + √3)/6。 -/
+theorem half_add_inv_eq : 1 / 2 + 1 / (2 * √3) = (3 + √3) / 6 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs : 0 < √3 := by positivity
+  field_simp
+  linear_combination -2 * h3
+
+/-- k < 0 なら m ≤ 1/2 + 1/(2√3) = (3 + √3)/6。 -/
+theorem m_le_of_neg {k : ℝ} (hk : k < 0) : m k ≤ (3 + √3) / 6 := by
+  have hs : 0 < 2 * √3 := by positivity
+  rw [m_eq_of_neg hk, ← half_add_inv_eq]
+  have := one_div_le_one_div_of_le hs (two_sqrt_three_le hk)
+  linarith
+
+/-- k = -√3/3 で m = (3 + √3)/6（(-3k) + (-1/k) = √3 + √3 = 2√3）。 -/
+theorem m_neg_sqrt_three : m (-√3 / 3) = (3 + √3) / 6 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs : 0 < √3 := by positivity
+  have hsum : -3 * (-√3 / 3) + -1 / (-√3 / 3) = 2 * √3 := by
+    field_simp
+    linear_combination -h3
+  rw [m_eq_of_neg (by linarith), hsum, half_add_inv_eq]
+
+/-- m = (3 + √3)/6 なら k = -√3/3：k ≥ 0 では m ≤ 1/2 < (3 + √3)/6。k < 0 では相加平均と
+相乗平均の関係の等号が成り立つので -3k = -1/k，すなわち 3k² = 1。 -/
+theorem eq_of_m_eq {k : ℝ} (h : m k = (3 + √3) / 6) : k = -√3 / 3 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs : 0 < √3 := by positivity
+  rcases le_or_gt 0 k with hk | hk
+  · have := m_le_half_of_nonneg hk
+    linarith
+  · obtain ⟨hu, hv, hmul⟩ := mul_eq_three hk
+    have hpos : 0 < -3 * k + -1 / k := lt_of_lt_of_le (by positivity) (two_sqrt_three_le hk)
+    have h1 : 1 / (-3 * k + -1 / k) = 1 / (2 * √3) := by
+      rw [m_eq_of_neg hk, ← half_add_inv_eq] at h
+      linarith
+    have h2 : -3 * k + -1 / k = 2 * √(-3 * k * (-1 / k)) := by
+      rw [hmul]
+      rw [div_eq_div_iff hpos.ne' (by positivity)] at h1
+      linarith
+    have h4 := eq_of_add_eq_two_sqrt_mul hu hv h2
+    have hk0 : k ≠ 0 := hk.ne
+    have h5 : 3 * k ^ 2 = 1 := by
+      field_simp at h4
+      linarith
+    have h6 : (k - -√3 / 3) * (k + -√3 / 3) = 0 := by linear_combination h5 / 3 - h3 / 9
+    rcases mul_eq_zero.1 h6 with h7 | h7
+    · linarith
+    · linarith
+
+/-- 別解（相加平均と相乗平均の関係）：m の最大値は (3 + √3)/6 で，そのときの k の値は -√3/3。 -/
+theorem main :
+    IsGreatest (m '' univ) ((3 + √3) / 6) ∧ (∀ k, IsMaximizer k ↔ k = -√3 / 3) := by
+  have hle (k : ℝ) : m k ≤ (3 + √3) / 6 := by
+    rcases le_or_gt 0 k with hk | hk
+    · have := m_le_half_of_nonneg hk
+      have : 0 ≤ √3 := Real.sqrt_nonneg 3
+      linarith
+    · exact m_le_of_neg hk
+  have hmax : IsGreatest (m '' univ) ((3 + √3) / 6) := by
+    refine ⟨⟨-√3 / 3, trivial, m_neg_sqrt_three⟩, ?_⟩
+    rintro _ ⟨k, -, rfl⟩
+    exact hle k
+  refine ⟨hmax, fun k ↦ ⟨fun h ↦ eq_of_m_eq (hmax.unique h).symm, ?_⟩⟩
+  rintro rfl
+  rw [IsMaximizer, m_neg_sqrt_three]
+  exact hmax
+
+end Alt.AMGM
+
 end NyushiMath.Hitotsubashi.Y2025.LateHumanities.Problem02

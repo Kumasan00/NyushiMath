@@ -40,9 +40,10 @@ def IsCircumcenter (A : Fin 5 → Plane) (O : Plane) : Prop :=
 /-- K の周：5辺の和集合。 -/
 def perimeter (A : Fin 5 → Plane) : Set Plane := ⋃ i, segment ℝ (A i) (A (i + 1))
 
-/-- P：K の周で囲まれた図形。K の周上にない点のうち，周の補集合で属する連結成分が有界なもの全体。 -/
+/-- P：K の周で囲まれた図形。K の周上にない点のうち，周の補集合で属する連結成分が有界なもの全体の
+閉包（囲まれた図形は境界を含む）。 -/
 def P (A : Fin 5 → Plane) : Set Plane :=
-  {p | p ∉ perimeter A ∧ Bornology.IsBounded (connectedComponentIn (perimeter A)ᶜ p)}
+  closure {p | p ∉ perimeter A ∧ Bornology.IsBounded (connectedComponentIn (perimeter A)ᶜ p)}
 
 /-- 点 O の周りに角 θ だけ（反時計まわりに）回転させる写像。 -/
 noncomputable def rotate (O : Plane) (θ : ℝ) (p : Plane) : Plane :=
@@ -1028,24 +1029,6 @@ theorem perimeter_eq_frontier {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
     obtain ⟨k, hk⟩ := exists_inside_eq_zero A s hx hint
     exact ⟨k, mem_segment_of_inside_eq_zero hA hs0 hs k hx hk⟩
 
-/-- 点 O の周りの回転は同相写像（逆写像は -θ の回転）。 -/
-theorem isHomeomorph_rotate (O : Plane) (θ : ℝ) : IsHomeomorph (rotate O θ) := by
-  have hc (θ : ℝ) : Continuous (rotate O θ) := by unfold rotate; fun_prop
-  exact (Homeomorph.mk ⟨rotate O θ, rotate O (-θ), rotate_neg_rotate O θ, rotate_rotate_neg O θ⟩
-    (hc θ) (hc (-θ))).isHomeomorph
-
-/-- O からの (cos α_k, sin α_k) 方向の成分が r 以下の点全体（半平面の共通部分）は凸。 -/
-theorem convex_halfPlanes {ι : Type*} (O : Plane) (α : ι → ℝ) (r : ℝ) :
-    Convex ℝ {x : Plane | ∀ k, proj O (α k) x ≤ r} := by
-  intro x hx y hy a b ha hb hab k
-  have e : proj O (α k) (a • x + b • y) = a * proj O (α k) x + b * proj O (α k) y := by
-    simp only [proj, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    linear_combination (O 0 * cos (α k) + O 1 * sin (α k)) * hab
-  rw [e]
-  calc a * proj O (α k) x + b * proj O (α k) y ≤ a * r + b * r :=
-        add_le_add (mul_le_mul_of_nonneg_left (hx k) ha) (mul_le_mul_of_nonneg_left (hy k) hb)
-    _ = r := by rw [← add_mul, hab, one_mul]
-
 /-- r > 0 のとき，O は有限個の半平面 proj O α_k x ≤ r の共通部分の内部にある。 -/
 theorem center_mem_interior_halfPlanes {ι : Type*} [Finite ι] (O : Plane) (α : ι → ℝ) {r : ℝ}
     (hr : 0 < r) : O ∈ interior {x : Plane | ∀ k, proj O (α k) x ≤ r} := by
@@ -1056,40 +1039,26 @@ theorem center_mem_interior_halfPlanes {ι : Type*} [Finite ι] (O : Plane) (α 
   intro x hx k
   exact (hx k).le
 
-/-- 内部が空でない凸集合 C について，C の内部の境界は C の境界（内部の閉包は C の閉包）。 -/
-theorem frontier_interior_of_convex {C : Set Plane} (hC : Convex ℝ C)
-    (hne : (interior C).Nonempty) : frontier (interior C) = frontier C := by
-  have h := hC.closure_interior_eq_closure_of_nonempty_interior hne
-  rw [frontier, frontier, interior_interior, h]
-
-/-- P は5頂点の凸包の内部（へこみのない多角形の周で囲まれた部分は，頂点の凸包の内部）。 -/
-theorem P_eq_interior {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
-    P A = interior (convexHull ℝ (Set.range A)) := by
+/-- P は5頂点の凸包（へこみのない多角形の周で囲まれた部分は，頂点の凸包）。凸包の内部は外接円の
+中心を含み空でないので，内部の閉包は凸包に戻る。 -/
+theorem P_eq_convexHull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
+    P A = convexHull ℝ (Set.range A) := by
   have hb : IsCompact (convexHull ℝ (Set.range A)) :=
     (Set.finite_range A).isCompact_convexHull (𝕜 := ℝ)
-  rw [P, perimeter_eq_frontier hA]
-  exact NyushiMath.enclosed_frontier_eq_interior (convex_convexHull ℝ _) hb.isBounded
-    ⟨A 0, subset_convexHull ℝ _ (Set.mem_range_self 0)⟩
-
-/-- ℓ_θ は，5頂点の凸包とその回転の共通部分の境界の長さ：P と P_θ は凸包とその回転の内部で，
-どちらも O を含むので，内部をとっても共通部分の境界は変わらない。 -/
-theorem ℓ_eq_hull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
-    (hO : IsCircumcenter A O) (θ : ℝ) :
-    ℓ A O θ = (μH[1] (frontier (convexHull ℝ (Set.range A) ∩
-      rotate O θ '' convexHull ℝ (Set.range A)))).toReal := by
-  rw [ℓ, Pθ, P_eq_interior hA]
+  obtain ⟨O, hO⟩ := exists_circumcenter hA
   obtain ⟨φ, hP⟩ := hull_eq_proj hA hO
   have hsin : 0 < sin (2 * π / 5) :=
     sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
   have hcos : 0 < cos (2 * π / 5) :=
     cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith [pi_pos]⟩
   have hr : 0 < (1 + cos (2 * π / 5)) / (2 * sin (2 * π / 5)) := by positivity
-  rw [(isHomeomorph_rotate O θ).image_interior, ← interior_inter, frontier_interior_of_convex]
-  · rw [hP, rotate_image]
-    exact (convex_halfPlanes O _ _).inter (convex_halfPlanes O _ _)
-  · refine ⟨O, ?_⟩
-    rw [interior_inter, hP, rotate_image]
-    exact ⟨center_mem_interior_halfPlanes O _ hr, center_mem_interior_halfPlanes O _ hr⟩
+  have hne : (interior (convexHull ℝ (Set.range A))).Nonempty :=
+    ⟨O, by rw [hP]; exact center_mem_interior_halfPlanes O _ hr⟩
+  rw [P, perimeter_eq_frontier hA,
+    NyushiMath.enclosed_frontier_eq_interior (convex_convexHull ℝ _) hb.isBounded
+      ⟨A 0, subset_convexHull ℝ _ (Set.mem_range_self 0)⟩,
+    (convex_convexHull ℝ _).closure_interior_eq_closure_of_nonempty_interior hne,
+    hb.isClosed.closure_eq]
 
 /-- 0 < θ < 2π/5 のとき，P と P_θ の共通部分は，K の内接円（半径 r）に外接する十角形で，各辺は
 接点で長さ r tan(θ/2) と r tan(π/5 - θ/2) に分かれる。よって
@@ -1171,7 +1140,7 @@ theorem ℓ_eq {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane} (hO 
         mul_le_mul_of_nonneg_left hd1 pi_pos.le
       refine ⟨-m, ?_⟩
       fin_cases i <;> fin_cases i' <;> simp <;> constructor <;> linarith [pi_pos]
-  rw [ℓ_eq_hull hA hO θ, hint]
+  rw [ℓ, Pθ, P_eq_convexHull hA, hint]
   simp only [proj]
   rw [NyushiMath.hausdorffMeasure_frontier_circumscribedPolygon O _ _ _ hr ha hb hnext hprev
     hother]

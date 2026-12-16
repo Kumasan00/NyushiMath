@@ -42,10 +42,10 @@ def IsVerticalTangent (ℓ : Set (ℝ × ℝ)) : Prop :=
 def xAxis : Set (ℝ × ℝ) := {X | X.2 = 0}
 
 /-- 曲線 C，直線 ℓ および x 軸で囲まれる図形 D：C，ℓ，x 軸のいずれの上にもない点のうち，
-これらを横切らずに行ける範囲（C，ℓ，x 軸の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（体積は変わらない）。 -/
+これらを横切らずに行ける範囲（C，ℓ，x 軸の和集合の補集合の連結成分）が有界であるもの全体の
+閉包（囲まれる図形は境界を含む）。 -/
 def D (ℓ : Set (ℝ × ℝ)) : Set (ℝ × ℝ) :=
-  {p | p ∉ curve ∪ ℓ ∪ xAxis ∧
+  closure {p | p ∉ curve ∪ ℓ ∪ xAxis ∧
     Bornology.IsBounded (connectedComponentIn (curve ∪ ℓ ∪ xAxis)ᶜ p)}
 
 /-- D を x 軸の周りに1回転させてできる立体：D の点 (x, y) を x 軸の周りに角 θ だけ回転した点
@@ -343,13 +343,16 @@ theorem g_bound {g : ℝ → ℝ} (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC 
   exact ⟨yC_nonneg (mem_Icc_pi_div_two hu), strictMonoOn_yC.monotoneOn
     (mem_Icc_pi_div_two hu) ⟨by positivity, by linarith [pi_pos]⟩ hu.2⟩
 
-/-- 図形 D：C，ℓ: x = x(π/4)，x 軸で囲まれる図形は，1 < x < x(π/4) で 0 < y < g(x) の部分。 -/
+/-- 図形 D：C，ℓ: x = x(π/4)，x 軸で囲まれる図形は，1 ≤ x ≤ x(π/4) で 0 ≤ y ≤ g(x) の部分。 -/
 theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) :
-    D {X | X.1 = xC (π / 4)} = regionBetween (fun _ ↦ 0) g (Ioo 1 (xC (π / 4))) := by
+    D {X | X.1 = xC (π / 4)} =
+      {p | p.1 ∈ Icc 1 (xC (π / 4)) ∧ p.2 ∈ Icc 0 (g p.1)} := by
   have hπ := pi_pos
   have hπ4 : π / 4 ∈ Icc 0 (π / 2) := ⟨by positivity, by linarith⟩
   set a := xC (π / 4) with ha_def
-  have ha1 : 1 ≤ a := one_le_xC ⟨by positivity, le_rfl⟩
+  have ha1 : 1 < a := by
+    rw [ha_def, ← xC_zero]
+    exact strictMonoOn_xC ⟨le_rfl, by positivity⟩ ⟨by positivity, le_rfl⟩ (by positivity)
   unfold D
   have huv : ∀ x ∈ Ioo 1 a, (fun _ ↦ (0 : ℝ)) x < g x := by
     intro x hx
@@ -399,7 +402,7 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
       exact hy (le_antisymm hy₂ hy₁)
     exact ⟨⟨lt_of_le_of_ne hx₁ hx1.symm, lt_of_le_of_ne hx₂ hl⟩, lt_of_le_of_ne hy₁ hy.symm,
       lt_of_le_of_ne hy₂ hyg⟩
-  refine NyushiMath.enclosed_eq_regionBetween continuous_const hgc huv hRS hKS ?_
+  refine NyushiMath.closure_enclosed_eq_between continuous_const hgc ha1 huv hRS hKS ?_
   rintro ⟨x, y⟩ hpS hR
   have hc : (x, y) ∉ curve := fun h ↦ hpS (Or.inl (Or.inl h))
   have hl : x ≠ a := fun h ↦ hpS (Or.inl (Or.inr h))
@@ -501,91 +504,43 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
     · change y = 0 at hq
       linarith
 
-/-- c ≥ 0 のとき，中心を除いた開円板 0 < y² + z² < c² の面積は πc²。 -/
-theorem volume_punctured_disk {c : ℝ} (hc : 0 ≤ c) :
-    volume {w : ℝ × ℝ | 0 < w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 < c ^ 2} =
-      ENNReal.ofReal (π * c ^ 2) := by
-  rw [← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
-  have hset : Complex.measurableEquivRealProd ⁻¹'
-      {w : ℝ × ℝ | 0 < w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 < c ^ 2} =
-      Metric.ball 0 c \ {0} := by
-    ext z
-    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply]
-      ring
-    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq, mem_sdiff,
-      Metric.mem_ball, dist_zero_right, mem_singleton_iff, hz]
-    rw [sq_lt_sq₀ (norm_nonneg z) hc, and_comm, sq_pos_iff, norm_ne_zero_iff]
-  rw [hset, measure_sdiff_null (measure_singleton 0), Complex.volume_ball,
-    ← ENNReal.ofReal_pow hc, ← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi,
-    ← ENNReal.ofReal_mul (by positivity), mul_comm]
-
-/-- D を x 軸の周りに1回転させてできる立体は，1 < x < x(π/4) で x 軸からの距離 √(y² + z²) が
-0 より大きく g(x) より小さい点全体。 -/
+/-- D を x 軸の周りに1回転させてできる立体は，1 ≤ x ≤ x(π/4) で x 軸からの距離 √(y² + z²) が
+g(x) 以下の点全体。 -/
 theorem solid_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) :
-    solid {X | X.1 = xC (π / 4)} = {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo 1 (xC (π / 4)) ∧
-      0 < q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < g q.1 ^ 2} := by
+    solid {X | X.1 = xC (π / 4)} = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc 1 (xC (π / 4)) ∧
+      0 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ g q.1 ^ 2} := by
   ext ⟨x, w₁, w₂⟩
   simp only [solid, D_eq hgc hg]
   constructor
   · rintro ⟨⟨u, v⟩, ⟨hu, hv₀, hv₁⟩, θ, he⟩
     simp only [Prod.mk.injEq] at he
     rw [he.1, he.2.1, he.2.2]
-    change 0 < v at hv₀
-    change v < g u at hv₁
     have hsq : (v * cos θ) ^ 2 + (v * sin θ) ^ 2 = v ^ 2 := by
       linear_combination v ^ 2 * sin_sq_add_cos_sq θ
-    refine ⟨hu, ?_, ?_⟩
-    · rw [hsq]
-      positivity
-    · rw [hsq]
-      exact pow_lt_pow_left₀ hv₁ hv₀.le two_ne_zero
-  · rintro ⟨hx, h₀, h₁⟩
-    simp only at hx h₀ h₁
+    exact ⟨hu, (pow_le_pow_left₀ le_rfl hv₀ 2).trans_eq hsq.symm,
+      hsq.trans_le (pow_le_pow_left₀ hv₀ hv₁ 2)⟩
+  · rintro ⟨hx, -, h₁⟩
+    simp only at hx h₁
     -- ρ = √(y² + z²) とおき，(y, z) = (ρ cos θ, ρ sin θ) と表す
     set ρ := √(w₁ ^ 2 + w₂ ^ 2) with hρ
-    have hρ2 : w₁ ^ 2 + w₂ ^ 2 = ρ ^ 2 := (sq_sqrt h₀.le).symm
-    have hρ0 : 0 < ρ := sqrt_pos.2 h₀
+    have hρ2 : w₁ ^ 2 + w₂ ^ 2 = ρ ^ 2 := (sq_sqrt (by positivity)).symm
+    have hρ0 : 0 ≤ ρ := sqrt_nonneg _
     obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
-    have hg0 : 0 ≤ g x := (g_bound hg (Ioo_subset_Icc_self hx)).1
     refine ⟨(x, ρ), ⟨hx, hρ0, ?_⟩, θ, by rw [hθ₁, hθ₂]⟩
-    change ρ < g x
     rw [hρ2] at h₁
-    exact lt_of_pow_lt_pow_left₀ 2 hg0 h₁
+    exact le_of_sq_le_sq h₁ (g_bound hg hx).1
 
-/-- 回転体の体積は π∫_1^{x(π/4)} g(x)² dx（断面は中心を除いた半径 g(x) の円板）。 -/
+/-- 回転体の体積は π∫_1^{x(π/4)} g(x)² dx（断面は半径 g(x) の円板）。 -/
 theorem volume_solid {g : ℝ → ℝ} (hgc : Continuous g)
     (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) :
     (volume (solid {X | X.1 = xC (π / 4)})).toReal =
       ∫ x in 1..xC (π / 4), π * g x ^ 2 := by
   have hπ := pi_pos
-  set a := xC (π / 4) with ha_def
-  have ha1 : 1 ≤ a := one_le_xC ⟨by positivity, le_rfl⟩
-  rw [solid_eq hgc hg]
-  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo 1 a ∧
-    0 < q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < g q.1 ^ 2} with hS
-  have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hSm : MeasurableSet S :=
-    (measurableSet_Ioo.preimage measurable_fst).inter
-      ((measurableSet_lt measurable_const hsq.measurable).inter
-        (measurableSet_lt hsq.measurable ((hgc.measurable.comp measurable_fst).pow_const 2)))
-  have hSb : Bornology.IsBounded S := by
-    refine ((Metric.isBounded_Icc 1 a).prod
-      ((Metric.isBounded_Icc (-a) a).prod (Metric.isBounded_Icc (-a) a))).subset ?_
-    rintro ⟨x, w₁, w₂⟩ ⟨hx, h₀, h₁⟩
-    obtain ⟨hg0, hga⟩ := g_bound hg (Ioo_subset_Icc_self hx)
-    have : g x ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ hg0 hga 2
-    refine ⟨Ioo_subset_Icc_self hx, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
-  rw [NyushiMath.volume_eq_integral_slice hSm hSb ha1 fun q hq ↦ Ioo_subset_Icc_self hq.1,
-    intervalIntegral.integral_of_le ha1, intervalIntegral.integral_of_le ha1,
-    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
-  refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
-  have hslice : {w : ℝ × ℝ | (x, w) ∈ S} =
-      {w : ℝ × ℝ | 0 < w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 < g x ^ 2} := by
-    ext w
-    simp only [hS, mem_ofPred_eq, hx, true_and]
-  rw [hslice, volume_punctured_disk (g_bound hg (Ioo_subset_Icc_self hx)).1,
-    ENNReal.toReal_ofReal (by positivity)]
+  rw [solid_eq hgc hg, NyushiMath.volume_solid_of_revolution (g := fun _ ↦ 0) hgc continuous_const
+    (one_le_xC ⟨by positivity, le_rfl⟩) (fun _ _ ↦ le_rfl) fun x hx ↦ (g_bound hg hx).1,
+    ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun x _ ↦ ?_
+  ring
 
 /-- 置換積分 x = x(t)：π∫_1^{x(π/4)} g(x)² dx = π∫_0^{π/4} y(t)² x'(t) dt。 -/
 theorem integral_subst {g : ℝ → ℝ} (hgc : Continuous g)

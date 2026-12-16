@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Vieta
 
@@ -22,11 +23,12 @@ def curve : Set (ℝ × ℝ) := {p | p.2 = p.1 * (p.1 - 2) ^ 2}
 /-- 放物線 y = kx²。 -/
 def parabola (k : ℝ) : Set (ℝ × ℝ) := {p | p.2 = k * p.1 ^ 2}
 
-/-- 曲線と放物線で囲まれた部分：平面から2曲線を除いた集合の連結成分のうち，有界なもの全体。
-境界の曲線は含めない（面積は変わらない）。 -/
+/-- 曲線と放物線で囲まれた部分：平面から2曲線を除いた集合の連結成分のうち，有界なものの閉包
+（囲まれた部分は境界を含む）の全体。 -/
 def parts (k : ℝ) : Set (Set (ℝ × ℝ)) :=
-  {U | (∃ p ∈ (curve ∪ parabola k)ᶜ, U = connectedComponentIn (curve ∪ parabola k)ᶜ p) ∧
-    Bornology.IsBounded U}
+  {U | ∃ p ∈ (curve ∪ parabola k)ᶜ,
+    Bornology.IsBounded (connectedComponentIn (curve ∪ parabola k)ᶜ p) ∧
+      U = closure (connectedComponentIn (curve ∪ parabola k)ᶜ p)}
 
 /-- 問いの対象：囲まれた部分の面積がすべて等しい（2つの部分の面積が等しい）という k の条件。 -/
 def EqualAreas (k : ℝ) : Prop := ∀ U ∈ parts k, ∀ V ∈ parts k, volume U = volume V
@@ -269,12 +271,28 @@ theorem mem_right {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     mul_neg_of_pos_of_neg (mul_pos (by linarith) (by linarith)) (by linarith)
   exact ⟨⟨by linarith, by linarith⟩, by simp only; linarith, by simp only; linarith⟩
 
-/-- 曲線と放物線で囲まれた部分は，0 < x < α で kx² < y < x(x - 2)² の部分と，
-α < x < β で x(x - 2)² < y < kx² の部分の2つ。 -/
+/-- 0 < x < α では放物線が曲線より下：x(x - 2)² - kx² = x(x - α)(x - β) > 0。 -/
+theorem parabola_lt_curve {k α β x : ℝ} (hαβ : α < β) (hsum : α + β = 4 + k) (hprod : α * β = 4)
+    (hx : x ∈ Set.Ioo 0 α) : k * x ^ 2 < x * (x - 2) ^ 2 := by
+  have := sub_eq hsum hprod x
+  have : 0 < x * (x - α) * (x - β) :=
+    mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hx.1 (by linarith [hx.2])) (by linarith [hx.2])
+  linarith
+
+/-- α < x < β では曲線が放物線より下：x(x - 2)² - kx² = x(x - α)(x - β) < 0。 -/
+theorem curve_lt_parabola {k α β x : ℝ} (hα : 0 < α) (hsum : α + β = 4 + k) (hprod : α * β = 4)
+    (hx : x ∈ Set.Ioo α β) : x * (x - 2) ^ 2 < k * x ^ 2 := by
+  have := sub_eq hsum hprod x
+  have : x * (x - α) * (x - β) < 0 :=
+    mul_neg_of_pos_of_neg (mul_pos (by linarith [hx.1]) (by linarith [hx.1])) (by linarith [hx.2])
+  linarith
+
+/-- 曲線と放物線で囲まれた部分は，0 ≤ x ≤ α で kx² ≤ y ≤ x(x - 2)² の部分と，
+α ≤ x ≤ β で x(x - 2)² ≤ y ≤ kx² の部分の2つ。 -/
 theorem parts_eq {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hsum : α + β = 4 + k) (hprod : α * β = 4) :
-    parts k = {regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α),
-      regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β)} := by
+    parts k = {{p | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc (k * p.1 ^ 2) (p.1 * (p.1 - 2) ^ 2)},
+      {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc (p.1 * (p.1 - 2) ^ 2) (k * p.1 ^ 2)}} := by
   have hRS₁ : regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α) ⊆
       (curve ∪ parabola k)ᶜ := by
     rintro ⟨x, y⟩ ⟨-, h₁, h₂⟩
@@ -285,79 +303,80 @@ theorem parts_eq {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     rintro ⟨x, y⟩ ⟨-, h₁, h₂⟩
     rw [mem_compl_iff]
     exact ⟨h₁.ne', h₂.ne⟩
+  rw [← NyushiMath.closure_regionBetween (by fun_prop) (by fun_prop) hα
+      fun x hx ↦ parabola_lt_curve hαβ hsum hprod hx,
+    ← NyushiMath.closure_regionBetween (by fun_prop) (by fun_prop) hαβ
+      fun x hx ↦ curve_lt_parabola hα hsum hprod hx]
   ext U
   constructor
-  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
+  · rintro ⟨p, hp, hb, rfl⟩
     by_cases hp₁ : p ∈
         regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α)
-    · exact Or.inl (connectedComponentIn_eq_left hα hαβ hsum hprod hp₁)
+    · exact Or.inl (congrArg closure (connectedComponentIn_eq_left hα hαβ hsum hprod hp₁))
     by_cases hp₂ : p ∈
         regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β)
-    · exact Or.inr (connectedComponentIn_eq_right hα hαβ hsum hprod hp₂)
+    · exact Or.inr (congrArg closure (connectedComponentIn_eq_right hα hαβ hsum hprod hp₂))
     exact absurd hb (not_isBounded hα hαβ hsum hprod hp hp₁ hp₂)
   · rintro (rfl | rfl)
     · have hp := mem_left hα hαβ hsum hprod
-      exact ⟨⟨_, hRS₁ hp, (connectedComponentIn_eq_left hα hαβ hsum hprod hp).symm⟩,
-        NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
+      refine ⟨_, hRS₁ hp, ?_⟩
+      rw [connectedComponentIn_eq_left hα hαβ hsum hprod hp]
+      exact ⟨NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _, rfl⟩
     · have hp := mem_right hα hαβ hsum hprod
-      exact ⟨⟨_, hRS₂ hp, (connectedComponentIn_eq_right hα hαβ hsum hprod hp).symm⟩,
-        NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _⟩
+      refine ⟨_, hRS₂ hp, ?_⟩
+      rw [connectedComponentIn_eq_right hα hαβ hsum hprod hp]
+      exact ⟨NyushiMath.isBounded_regionBetween (by fun_prop) (by fun_prop) _ _, rfl⟩
 
 /-- 2つの部分は異なる。 -/
 theorem left_ne_right {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hsum : α + β = 4 + k) (hprod : α * β = 4) :
-    regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α) ≠
-      regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β) := by
+    {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc (k * p.1 ^ 2) (p.1 * (p.1 - 2) ^ 2)} ≠
+      {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc (p.1 * (p.1 - 2) ^ 2) (k * p.1 ^ 2)} := by
   intro h
   have hp := mem_left hα hαβ hsum hprod
-  rw [h] at hp
-  linarith [hp.1.1]
+  have hp' := h.subset ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩
+  linarith [hp'.1.1]
 
 /-- k > 0 のとき，曲線と放物線で囲まれた部分はちょうど2つある。 -/
 theorem parts_encard {k : ℝ} (hk : 0 < k) : (parts k).encard = 2 := by
   obtain ⟨α, β, hα, hαβ, hsum, hprod⟩ := exists_roots hk
   rw [parts_eq hα hαβ hsum hprod, Set.encard_pair (left_ne_right hα hαβ hsum hprod)]
 
-/-- 0 < x < α の部分の面積は ∫_0^α x(x - α)(x - β) dx。 -/
+/-- 0 ≤ x ≤ α の部分の面積は ∫_0^α x(x - α)(x - β) dx。 -/
 theorem volume_left {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hsum : α + β = 4 + k) (hprod : α * β = 4) :
-    volume (regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α)) =
+    volume {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc (k * p.1 ^ 2) (p.1 * (p.1 - 2) ^ 2)} =
       ENNReal.ofReal (∫ x in (0 : ℝ)..α, x * (x - α) * (x - β)) := by
   have hc₁ : Continuous fun x : ℝ ↦ k * x ^ 2 := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ x * (x - 2) ^ 2 := by fun_prop
-  rw [Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hc₁.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (hc₂.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo
-    (fun x hx ↦ by
-      have := sub_eq hsum hprod x
-      have : 0 < x * (x - α) * (x - β) :=
-        mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hx.1 (by linarith [hx.2]))
-          (by linarith [hx.2])
-      linarith),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hα.le]
-  simp only [Pi.sub_apply, sub_eq hsum hprod]
+  rw [← ENNReal.ofReal_toReal (NyushiMath.isBounded_between hc₁ hc₂ 0 α).measure_lt_top.ne,
+    NyushiMath.area_between hc₁.measurable hc₂.measurable hα.le hc₁.integrableOn_Icc
+      hc₂.integrableOn_Icc fun x hx ↦ ?_]
+  · simp only [sub_eq hsum hprod]
+  · have := sub_eq hsum hprod x
+    have : 0 ≤ x * (x - α) * (x - β) :=
+      mul_nonneg_of_nonpos_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hx.1 (by linarith [hx.2]))
+        (by linarith [hx.2])
+    linarith
 
-/-- α < x < β の部分の面積は ∫_α^β {-x(x - α)(x - β)} dx。 -/
+/-- α ≤ x ≤ β の部分の面積は ∫_α^β {-x(x - α)(x - β)} dx。 -/
 theorem volume_right {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hsum : α + β = 4 + k) (hprod : α * β = 4) :
-    volume (regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β)) =
+    volume {p : ℝ × ℝ | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc (p.1 * (p.1 - 2) ^ 2) (k * p.1 ^ 2)} =
       ENNReal.ofReal (∫ x in α..β, -(x * (x - α) * (x - β))) := by
   have hc₁ : Continuous fun x : ℝ ↦ k * x ^ 2 := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ x * (x - 2) ^ 2 := by fun_prop
-  rw [Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hc₂.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (hc₁.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo
-    (fun x hx ↦ by
-      have := sub_eq hsum hprod x
-      have : x * (x - α) * (x - β) < 0 :=
-        mul_neg_of_pos_of_neg (mul_pos (by linarith [hx.1]) (by linarith [hx.1]))
-          (by linarith [hx.2])
-      linarith),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hαβ.le]
-  congr 2
-  funext x
-  simp only [Pi.sub_apply]
-  linarith [sub_eq hsum hprod x]
+  rw [← ENNReal.ofReal_toReal (NyushiMath.isBounded_between hc₂ hc₁ α β).measure_lt_top.ne,
+    NyushiMath.area_between hc₂.measurable hc₁.measurable hαβ.le hc₂.integrableOn_Icc
+      hc₁.integrableOn_Icc fun x hx ↦ ?_]
+  · congr 2
+    funext x
+    linarith [sub_eq hsum hprod x]
+  · have := sub_eq hsum hprod x
+    have : x * (x - α) * (x - β) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (by linarith [hx.1]) (by linarith [hx.1]))
+        (by linarith [hx.2])
+    linarith
 
 /-- ∫_0^β x(x - α)(x - β) dx = β³(2α - β)/12。 -/
 theorem integral_eq (α β : ℝ) :
@@ -390,8 +409,9 @@ theorem equalAreas_iff {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
       neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos
         (mul_nonneg (by linarith [hx.1]) (by linarith [hx.1])) (by linarith [hx.2]))
   have heq : EqualAreas k ↔
-      volume (regionBetween (fun x ↦ k * x ^ 2) (fun x ↦ x * (x - 2) ^ 2) (Set.Ioo 0 α)) =
-        volume (regionBetween (fun x ↦ x * (x - 2) ^ 2) (fun x ↦ k * x ^ 2) (Set.Ioo α β)) := by
+      volume {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc (k * p.1 ^ 2) (p.1 * (p.1 - 2) ^ 2)} =
+        volume {p : ℝ × ℝ | p.1 ∈ Set.Icc α β ∧
+          p.2 ∈ Set.Icc (p.1 * (p.1 - 2) ^ 2) (k * p.1 ^ 2)} := by
     rw [EqualAreas, parts_eq hα hαβ hsum hprod]
     constructor
     · intro h

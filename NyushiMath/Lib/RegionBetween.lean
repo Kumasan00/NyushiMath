@@ -59,20 +59,26 @@ theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv
   rw [this]
   exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
 
-/-- 連続な2曲線で挟まれた a < x < b の部分は有界。 -/
-theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
-    Bornology.IsBounded (regionBetween u v (Set.Ioo a b)) := by
+/-- 連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界。 -/
+theorem isBounded_between {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
+    Bornology.IsBounded
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
   obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
     hu.continuousOn
   obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
     hv.continuousOn
   refine ((Metric.isBounded_Icc a b).prod (Metric.isBounded_Icc (-C₁) C₂)).subset ?_
   rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-  have hx' := Set.Ioo_subset_Icc_self hx
-  have e₁ := hC₁ x hx'
-  have e₂ := hC₂ x hx'
+  have e₁ := hC₁ x hx
+  have e₂ := hC₂ x hx
   rw [Real.norm_eq_abs, abs_le] at e₁ e₂
-  exact Set.mk_mem_prod hx' ⟨by linarith, by linarith⟩
+  exact Set.mk_mem_prod hx ⟨by linarith, by linarith⟩
+
+/-- 連続な2曲線で挟まれた a < x < b の部分（境界を含まない）は有界。`isBounded_between` の部分集合。 -/
+theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
+    Bornology.IsBounded (regionBetween u v (Set.Ioo a b)) :=
+  (isBounded_between hu hv a b).subset fun _ hp ↦
+    ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩
 
 /-- 囲まれた部分は，その部分をなす連結な開集合に一致する：F（S 上にない点の集合）の点 p を含む
 連結成分は，p を含む連結な開集合 U に一致する。ただし U ⊆ F で，U を含む閉集合 K について
@@ -231,11 +237,14 @@ theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
 /-! ### 座標平面の囲まれた部分の言い換え -/
 
 /-- 囲まれた部分は連続な線形同型で移る：連続な線形同型 e : E → F による，B で囲まれた部分
-（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体）の逆像は，e⁻¹(B) で囲まれた部分。 -/
-theorem preimage_enclosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体の閉包）の逆像は，e⁻¹(B) で囲まれた部分。 -/
+theorem preimage_closure_enclosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (e : E ≃L[ℝ] F) (B : Set F) :
-    e ⁻¹' {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
-      {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)} := by
+    e ⁻¹' closure {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      closure {p | p ∉ e ⁻¹' B ∧ Bornology.IsBounded (connectedComponentIn (e ⁻¹' B)ᶜ p)} := by
+  rw [← ContinuousLinearEquiv.coe_toHomeomorph, e.toHomeomorph.preimage_closure,
+    ContinuousLinearEquiv.coe_toHomeomorph]
+  congr 1
   ext p
   simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   refine and_congr_right fun hp ↦ ?_
@@ -253,15 +262,15 @@ theorem preimage_enclosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
   · exact e.lipschitzWith.isBounded_image
 
 /-- 座標平面の囲まれた部分は `ℝ × ℝ` で考えてよい：平面の点 (x, y) を `ℝ × ℝ` の元 (x, y) と
-みなしても，B で囲まれた部分（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体）は変わらない。
-`preimage_enclosed` で e が (x, y) ↦ (x, y) の場合。 -/
-theorem preimage_toLp_fin_two_enclosed (B : Set (EuclideanSpace ℝ (Fin 2))) :
+みなしても，B で囲まれた部分（B 上にない点のうち，Bᶜ の連結成分が有界なもの全体の閉包）は変わらない。
+`preimage_closure_enclosed` で e が (x, y) ↦ (x, y) の場合。 -/
+theorem preimage_toLp_fin_two_closure_enclosed (B : Set (EuclideanSpace ℝ (Fin 2))) :
     (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹'
-        {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
-      {p | p ∉ (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' B ∧
+        closure {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} =
+      closure {p | p ∉ (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' B ∧
         Bornology.IsBounded (connectedComponentIn
           ((fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹' B)ᶜ p)} :=
-  preimage_enclosed
+  preimage_closure_enclosed
     ((ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm) B
 
 /-! ### 3直線で囲まれた三角形 -/
@@ -553,9 +562,10 @@ theorem enclosed_three_lines_eq_interior_convexHull {a₁ b₁ c₁ a₂ b₂ c�
       ((connectedComponentIn_subset_of_three_lines hS hpT).trans hThull)⟩
 
 /-- 3直線で囲まれた三角形の面積：どの2本も交わる3直線 aᵢx + bᵢy = cᵢ（i = 1, 2, 3）で囲まれた
-部分の面積は，3交点を頂点とする三角形の面積に等しい（3本が1点で交わるときはどちらも 0）。
+部分（境界を含む）の面積は，3交点を頂点とする三角形の面積に等しい（3本が1点で交わるときは
+どちらも 0）。
 `enclosed_three_lines_eq_interior_convexHull` と，三角形の周の面積が 0 であることによる。 -/
-theorem volume_enclosed_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
+theorem volume_closure_enclosed_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
     (h₁₂ : a₁ * b₂ ≠ a₂ * b₁) (h₁₃ : a₁ * b₃ ≠ a₃ * b₁) (h₂₃ : a₂ * b₃ ≠ a₃ * b₂)
     {S : Set (ℝ × ℝ)}
     (hS : S = {X | a₁ * X.1 + b₁ * X.2 = c₁} ∪ {X | a₂ * X.1 + b₂ * X.2 = c₂} ∪
@@ -564,9 +574,13 @@ theorem volume_enclosed_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c�
     (hA₂ : a₂ * A.1 + b₂ * A.2 = c₂) (hA₃ : a₃ * A.1 + b₃ * A.2 = c₃)
     (hB₁ : a₁ * B.1 + b₁ * B.2 = c₁) (hB₃ : a₃ * B.1 + b₃ * B.2 = c₃)
     (hC₁ : a₁ * C.1 + b₁ * C.2 = c₁) (hC₂ : a₂ * C.1 + b₂ * C.2 = c₂) :
-    MeasureTheory.volume {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+    MeasureTheory.volume
+        (closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)}) =
       MeasureTheory.volume (convexHull ℝ {A, B, C}) := by
-  rw [enclosed_three_lines_eq_interior_convexHull h₁₂ h₁₃ h₂₃ hS hA₂ hA₃ hB₁ hB₃ hC₁ hC₂,
-    measure_interior_of_null_frontier ((convex_convexHull ℝ _).addHaar_frontier _)]
+  rw [enclosed_three_lines_eq_interior_convexHull h₁₂ h₁₃ h₂₃ hS hA₂ hA₃ hB₁ hB₃ hC₁ hC₂]
+  refine le_antisymm (MeasureTheory.measure_mono (closure_minimal interior_subset
+    ((Set.toFinite _).isCompact_convexHull ℝ).isClosed)) ?_
+  rw [← measure_interior_of_null_frontier ((convex_convexHull ℝ _).addHaar_frontier _)]
+  exact MeasureTheory.measure_mono subset_closure
 
 end NyushiMath

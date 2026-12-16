@@ -33,17 +33,17 @@ noncomputable def tangent (t : ℝ) : Set (ℝ × ℝ) := {X | X.2 = deriv f t *
 def yAxis : Set (ℝ × ℝ) := {X | X.1 = 0}
 
 /-- C と線分 OP および y 軸で囲まれた図形：C，線分 OP，y 軸のどれの上にもない点のうち，
-これらを横切らずに行ける範囲（C，線分 OP，y 軸の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（面積は変わらない）。 -/
+これらを横切らずに行ける範囲（C，線分 OP，y 軸の和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def regionS (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | X ∉ C ∪ segment ℝ 0 P ∪ yAxis ∧
+  closure {X | X ∉ C ∪ segment ℝ 0 P ∪ yAxis ∧
     Bornology.IsBounded (connectedComponentIn (C ∪ segment ℝ 0 P ∪ yAxis)ᶜ X)}
 
 /-- C と P における接線 ℓ および y 軸で囲まれた図形：C，ℓ，y 軸のどれの上にもない点のうち，
-これらを横切らずに行ける範囲（C，ℓ，y 軸の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（面積は変わらない）。 -/
+これらを横切らずに行ける範囲（C，ℓ，y 軸の和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def regionT (P : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | X ∉ C ∪ tangent P.1 ∪ yAxis ∧
+  closure {X | X ∉ C ∪ tangent P.1 ∪ yAxis ∧
     Bornology.IsBounded (connectedComponentIn (C ∪ tangent P.1 ∪ yAxis)ᶜ X)}
 
 /-- 面積 S。 -/
@@ -151,9 +151,9 @@ theorem mem_uIoo_of_mem_uIcc {a x : ℝ} (hx : x ∈ uIcc 0 a) (h0 : x ≠ 0) (h
     rw [uIoo_of_ge h]
     exact ⟨lt_of_le_of_ne hx.1 (Ne.symm ha), lt_of_le_of_ne hx.2 h0⟩
 
-/-- S の図形は，0 と a の間の x で C と直線 OP: y = (a - 1/a)x の間にある部分（境界を除く）。 -/
+/-- S の図形は，0 と a の間の x で C と直線 OP: y = (a - 1/a)x の間にある部分（境界を含む）。 -/
 theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
-    regionS (a, f a) = regionBetween f (fun x ↦ (a - 1 / a) * x) (uIoo 0 a) := by
+    regionS (a, f a) = {X | X.1 ∈ uIcc 0 a ∧ X.2 ∈ Icc (f X.1) ((a - 1 / a) * X.1)} := by
   have hf : Continuous f := by unfold f; fun_prop
   have hS : ∀ q : ℝ × ℝ, q ∉ C ∪ segment ℝ 0 (a, f a) ∪ yAxis ↔
       q.2 ≠ f q.1 ∧ ¬ (q.1 ∈ uIcc 0 a ∧ q.2 = (a - 1 / a) * q.1) ∧ q.1 ≠ 0 := by
@@ -164,10 +164,8 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
     rw [mem_compl_iff, hS]
     exact ⟨h₁.ne', fun h ↦ h₂.ne h.2, ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
-  unfold regionS
-  rw [uIoo]
-  refine NyushiMath.enclosed_eq_regionBetween hf (by fun_prop) (fun x hx ↦ f_lt_line ha hx) hRS
-    ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between hf (by fun_prop) (inf_lt_sup.2 ha.symm)
+    (fun x hx ↦ f_lt_line ha hx) hRS ?_ ?_
   · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
     rw [mem_compl_iff, hS] at hq
     obtain ⟨hc, hl, h0⟩ := hq
@@ -208,8 +206,8 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
 theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
   have hg : Continuous fun x : ℝ ↦ (a - 1 / a) * x := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [S, regionS_eq ha, uIoo, NyushiMath.area_regionBetween inf_le_sup hf.integrableOn_Icc
-    hg.integrableOn_Icc (fun x hx ↦ f_le_line ha (Ioo_subset_Icc_self hx))]
+  rw [S, regionS_eq ha, uIcc, NyushiMath.area_between hf.measurable hg.measurable inf_le_sup
+    hf.integrableOn_Icc hg.integrableOn_Icc (fun x hx ↦ f_le_line ha hx)]
   simp only [f]
   rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub,
     intervalIntegral.integral_const_mul, integral_pow, integral_id]
@@ -239,9 +237,10 @@ theorem tangent_lt_f {a x : ℝ} (hx : x ≠ a) : 2 * a * (x - a) + f a < f x :=
     positivity
   linarith
 
-/-- T の図形は，0 と a の間の x で接線 ℓ: y = 2a(x - a) + f(a) と C の間にある部分（境界を除く）。 -/
+/-- T の図形は，0 と a の間の x で接線 ℓ: y = 2a(x - a) + f(a) と C の間にある部分（境界を含む）。 -/
 theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
-    regionT (a, f a) = regionBetween (fun x ↦ 2 * a * (x - a) + f a) f (uIoo 0 a) := by
+    regionT (a, f a) =
+      {X | X.1 ∈ uIcc 0 a ∧ X.2 ∈ Icc (2 * a * (X.1 - a) + f a) (f X.1)} := by
   have hf : Continuous f := by unfold f; fun_prop
   have e (X : ℝ) : f X = 2 * a * (X - a) + f a + (X - a) ^ 2 := by unfold f; ring
   have hS : ∀ q : ℝ × ℝ, q ∉ C ∪ tangent a ∪ yAxis ↔
@@ -253,9 +252,7 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
     rw [mem_compl_iff, hS]
     exact ⟨h₂.ne, h₁.ne', ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
-  dsimp only [regionT]
-  rw [uIoo]
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hf
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hf (inf_lt_sup.2 ha.symm)
     (fun x hx ↦ tangent_lt_f (ne_of_mem_of_not_mem hx right_notMem_uIoo)) hRS ?_ ?_
   · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
     rw [mem_compl_iff, hS] at hq
@@ -315,8 +312,8 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
 theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by
   have hg : Continuous fun x : ℝ ↦ 2 * a * (x - a) + f a := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [T, regionT_eq ha, uIoo, NyushiMath.area_regionBetween inf_le_sup hg.integrableOn_Icc
-    hf.integrableOn_Icc (fun x _ ↦ tangent_le_f a x)]
+  rw [T, regionT_eq ha, uIcc, NyushiMath.area_between hg.measurable hf.measurable inf_le_sup
+    hg.integrableOn_Icc hf.integrableOn_Icc (fun x _ ↦ tangent_le_f a x)]
   have : (fun x ↦ f x - (2 * a * (x - a) + f a)) = fun x ↦ (x - a) ^ 2 := by
     funext x
     unfold f

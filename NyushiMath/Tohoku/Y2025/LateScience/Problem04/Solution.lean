@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -40,10 +41,11 @@ def IsInflectionPoint (g : ℝ → ℝ) (Q : ℝ × ℝ) : Prop :=
 def curve (k : ℝ) : Set (ℝ × ℝ) := {p | p.2 = f k p.1}
 
 /-- 曲線 y = f(x) と直線 y = x で囲まれた部分：曲線上にも直線上にもない点のうち，曲線と直線を
-横切らずに行ける範囲（曲線と直線の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（面積は変わらない）。 -/
+横切らずに行ける範囲（曲線と直線の和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def enclosed (k : ℝ) : Set (ℝ × ℝ) :=
-  {p | p ∉ curve k ∪ line ∧ Bornology.IsBounded (connectedComponentIn (curve k ∪ line)ᶜ p)}
+  closure {p | p ∉ curve k ∪ line ∧
+    Bornology.IsBounded (connectedComponentIn (curve k ∪ line)ᶜ p)}
 
 /-- 囲まれた部分の面積 S。 -/
 noncomputable def area (k : ℝ) : ℝ := (volume (enclosed k)).toReal
@@ -456,8 +458,9 @@ theorem strictAntiOn_f_sub_self : StrictAntiOn (fun x ↦ f (exp 1) x - x) (Set.
   rw [this]
   nlinarith [mul_nonneg (sub_nonneg.2 hq) he0.le]
 
-/-- k = e のとき，囲まれた部分は 0 < x < 1，f(x) < y < x の部分。 -/
-theorem enclosed_eq : enclosed (exp 1) = regionBetween (f (exp 1)) id (Set.Ioo 0 1) := by
+/-- k = e のとき，囲まれた部分は 0 ≤ x ≤ 1，f(x) ≤ y ≤ x の部分。 -/
+theorem enclosed_eq :
+    enclosed (exp 1) = {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (f (exp 1) p.1) p.1} := by
   have he : (0 : ℝ) ≤ exp 1 := (exp_pos 1).le
   have hf1 : f (exp 1) 1 = 1 := by rw [f_exp_one]; norm_num
   have hf0 : f (exp 1) 0 = 0 := by simp [f]
@@ -468,7 +471,7 @@ theorem enclosed_eq : enclosed (exp 1) = regionBetween (f (exp 1)) id (Set.Ioo 0
       exact absurd h hyc.ne'
     · change y = x at h
       exact absurd h hyl.ne
-  refine NyushiMath.enclosed_eq_regionBetween hc continuous_id
+  refine NyushiMath.closure_enclosed_eq_between hc continuous_id zero_lt_one
     (fun x hx ↦ f_lt_self hx.1 hx.2.ne) hRS ?_ ?_
   · -- 0 ≤ x ≤ 1，f(x) ≤ y ≤ x の部分のうち R に入らない点（境界）は曲線上または直線上にある
     rintro ⟨a, b⟩ ⟨ha0, ha1⟩ ⟨hbc, hbl⟩ hq
@@ -583,17 +586,12 @@ theorem integral_f : ∫ x in (0 : ℝ)..1, f (exp 1) x = 2 * exp 1 - 5 := by
 theorem part3 (k : ℝ) (hk : 0 < k) (h : IsTangent k) : area k = 11 / 2 - 2 * exp 1 := by
   obtain rfl := (part1 k hk).1 h
   have hc := continuous_f (exp 1)
-  rw [area, enclosed_eq, Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hc.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (continuous_id.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo
-    (fun x hx ↦ f_le_self hx.1.le),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
-  simp only [Pi.sub_apply, id]
+  rw [area, enclosed_eq, NyushiMath.area_between hc.measurable measurable_id' zero_le_one
+    hc.integrableOn_Icc continuous_id'.integrableOn_Icc (fun x hx ↦ f_le_self hx.1)]
   -- S = △OAB - ∫_0^1 x²e^(1-x) dx = 1/2 - (2e - 5)
   rw [intervalIntegral.integral_sub (continuous_id'.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _), integral_id,
-    integral_f, ENNReal.toReal_ofReal] <;>
-  linarith [exp_one_lt_d9]
+    (hc.intervalIntegrable _ _), integral_id, integral_f]
+  ring
 
 namespace Alt.TangentLine
 
@@ -699,17 +697,12 @@ theorem integral_f : ∫ x in (0 : ℝ)..1, f (exp 1) x = 2 * exp 1 - 5 := by
 theorem part3 (k : ℝ) (hk : 0 < k) (h : IsTangent k) : area k = 11 / 2 - 2 * exp 1 := by
   obtain rfl := (part1 k hk).1 h
   have hc := continuous_f (exp 1)
-  rw [area, enclosed_eq, Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hc.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (continuous_id.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo
-    (fun x hx ↦ f_le_self hx.1.le),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
-  simp only [Pi.sub_apply, id]
+  rw [area, enclosed_eq, NyushiMath.area_between hc.measurable measurable_id' zero_le_one
+    hc.integrableOn_Icc continuous_id'.integrableOn_Icc (fun x hx ↦ f_le_self hx.1)]
   -- S = △OAB - ∫_0^1 x²e^(1-x) dx = 1/2 - (2e - 5)
   rw [intervalIntegral.integral_sub (continuous_id'.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _), integral_id,
-    integral_f, ENNReal.toReal_ofReal] <;>
-  linarith [exp_one_lt_d9]
+    (hc.intervalIntegrable _ _), integral_id, integral_f]
+  ring
 
 end Alt.UndeterminedCoefficients
 

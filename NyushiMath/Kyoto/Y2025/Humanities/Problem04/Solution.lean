@@ -41,10 +41,11 @@ def boundary (α : ℝ) (P Q R : ℝ × ℝ) : Set (ℝ × ℝ) :=
   {X ∈ C₁ | X.1 ∈ Set.Icc α (3 / 2)} ∪ segment ℝ P Q ∪ segment ℝ Q R
 
 /-- 曲線 C₁ の α ≤ x ≤ 3/2 の部分，線分 PQ，線分 QR で囲まれる図形：これらのどれの上にもない点の
-うち，これらを横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
-（面積は変わらない）。 -/
+うち，これらを横切らずに行ける範囲（和集合の補集合の連結成分）が有界であるもの全体の閉包（囲まれた
+部分は境界を含む）。 -/
 def region (α : ℝ) (P Q R : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {X | X ∉ boundary α P Q R ∧ Bornology.IsBounded (connectedComponentIn (boundary α P Q R)ᶜ X)}
+  closure {X | X ∉ boundary α P Q R ∧
+    Bornology.IsBounded (connectedComponentIn (boundary α P Q R)ᶜ X)}
 
 /-- 図形の面積。 -/
 noncomputable def area (α : ℝ) (P Q R : ℝ × ℝ) : ℝ := (volume (region α P Q R)).toReal
@@ -235,14 +236,15 @@ theorem l₂_lt_f₁ {x : ℝ} (hx : x ∈ Set.Ioo (-3 / 2) (3 / 2)) : -x - 9 / 
   · rw [abs_of_neg h]; nlinarith [mul_pos (by linarith : (0 : ℝ) < x + 3 / 2)
       (by linarith : (0 : ℝ) < x + 3 / 2)]
 
-/-- 図形は -3/2 < x < 3/2 で -x - 9/4 < y < f₁(x) の部分。 -/
+/-- 図形は -3/2 ≤ x ≤ 3/2 で -x - 9/4 ≤ y ≤ f₁(x) の部分。 -/
 theorem region_eq :
     region (-3 / 2) (-3 / 2, -3 / 4) (3 / 2, -15 / 4) (3 / 2, -3 / 4) =
-      regionBetween (fun x ↦ -x - 9 / 4) f₁ (Set.Ioo (-3 / 2) (3 / 2)) := by
+      {X | X.1 ∈ Set.Icc (-3 / 2) (3 / 2) ∧ X.2 ∈ Set.Icc (-X.1 - 9 / 4) (f₁ X.1)} := by
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hf : f₁ (3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_pos]
   have hf' : f₁ (-3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_neg]
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) hc (fun x hx ↦ l₂_lt_f₁ hx) ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hc (by norm_num)
+    (fun x hx ↦ l₂_lt_f₁ hx) ?_ ?_ ?_
   · rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hS
     rw [mem_boundary_iff] at hS
     simp only at hS h₁ h₂
@@ -317,8 +319,8 @@ theorem area_eq_integral :
       (∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2) + ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) := by
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hg : Continuous fun x : ℝ ↦ -x - 9 / 4 := by fun_prop
-  rw [area, region_eq, NyushiMath.area_regionBetween (by norm_num) hg.integrableOn_Icc
-    hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
+  rw [area, region_eq, NyushiMath.area_between hg.measurable hc.measurable (by norm_num)
+    hg.integrableOn_Icc hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
   have hi : Continuous fun x ↦ f₁ x - (-x - 9 / 4) := by fun_prop
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)
     (hi.intervalIntegrable _ _) (hi.intervalIntegrable _ _)]

@@ -42,9 +42,10 @@ noncomputable def boundary (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂
   (ℓ₁ : Set Plane) ∪ ℓ₂ ∪ segment ℝ O Q₁ ∪ segment ℝ O Q₂
 
 /-- 直線 ℓ₁，ℓ₂，線分 OQ₁，OQ₂ で囲まれた四角形：これらの上にない点のうち，これらを横切らずに
-行ける範囲（和集合の補集合の連結成分）が有界であるもの全体。境界は含めない（面積は変わらない）。 -/
+行ける範囲（和集合の補集合の連結成分）が有界であるもの全体の閉包（囲まれた部分は
+境界を含む）。 -/
 def region (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane) : Set Plane :=
-  {X | X ∉ boundary ℓ₁ ℓ₂ Q₁ Q₂ ∧
+  closure {X | X ∉ boundary ℓ₁ ℓ₂ Q₁ Q₂ ∧
     Bornology.IsBounded (connectedComponentIn (boundary ℓ₁ ℓ₂ Q₁ Q₂)ᶜ X)}
 
 /-- 四角形の面積 S。 -/

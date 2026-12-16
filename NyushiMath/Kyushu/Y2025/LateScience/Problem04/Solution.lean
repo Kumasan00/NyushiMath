@@ -279,9 +279,10 @@ noncomputable def boundary (θ₁ : ℝ) (H : Plane) : Set Plane := perp θ₁ H
 
 /-- 垂線，曲線 C，x 軸，y 軸で囲まれる図形：境界上にない点のうち，属する境界の補集合の連結成分が
 有界であり，その連結成分の境界（`frontier`）が垂線，C，x 軸，y 軸の4つすべてと共有点をもつもの
-全体（4つのうちの一部だけで囲まれる部分は除く）。境界は含めない（面積は変わらない）。 -/
+全体（4つのうちの一部だけで囲まれる部分は除く）の閉包（囲まれる図形は境界を含む）。 -/
 def region (θ₁ : ℝ) (H : Plane) : Set Plane :=
-  {p | p ∉ boundary θ₁ H ∧ Bornology.IsBounded (connectedComponentIn (boundary θ₁ H)ᶜ p) ∧
+  closure {p | p ∉ boundary θ₁ H ∧
+    Bornology.IsBounded (connectedComponentIn (boundary θ₁ H)ᶜ p) ∧
     ∀ T ∈ ({perp θ₁ H, curve, xAxis, yAxis} : Set (Set Plane)),
       (frontier (connectedComponentIn (boundary θ₁ H)ᶜ p) ∩ T).Nonempty}
 
@@ -375,18 +376,18 @@ theorem yC_pos {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) : 0 < yC θ₁
   refine ⟨yC_zero ▸ yC_strictMonoOn ⟨le_rfl, hπ.le⟩ ⟨by linarith [hθ₁.1], hθ₁.2⟩
     (by linarith [hθ₁.1]), (yC_mem_Icc ⟨by linarith [hθ₁.1], hθ₁.2⟩).2⟩
 
-/-- 0 < y < y(θ₁) では，C は y 軸より左（X(y) < 0）。 -/
+/-- 0 ≤ y ≤ y(θ₁) では，C は y 軸より左（X(y) < 0）。 -/
 theorem X_neg {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx₁ : xC θ₁ < 0) {X : ℝ → ℝ}
-    (hXC : ∀ θ ∈ Icc 0 π, X (yC θ) = xC θ) : ∀ a ∈ Ioo 0 (yC θ₁), X a < 0 := by
+    (hXC : ∀ θ ∈ Icc 0 π, X (yC θ) = xC θ) : ∀ a ∈ Icc 0 (yC θ₁), X a < 0 := by
   have hπ := pi_pos
   intro a ha
   have hθ₁' : θ₁ ∈ Icc 0 π := ⟨by linarith [hθ₁.1], hθ₁.2⟩
-  obtain ⟨θ, hθ, rfl⟩ := exists_yC_eq ⟨ha.1.le, ha.2.le.trans (yC_pos hθ₁).2⟩
+  obtain ⟨θ, hθ, rfl⟩ := exists_yC_eq ⟨ha.1, ha.2.trans (yC_pos hθ₁).2⟩
   rw [hXC θ hθ]
-  have hlt : θ < θ₁ := (yC_strictMonoOn.lt_iff_lt hθ hθ₁').1 ha.2
+  have hle : θ ≤ θ₁ := (yC_strictMonoOn.le_iff_le hθ hθ₁').1 ha.2
   rcases le_or_gt θ (π / 2) with h | h
   · linarith [xC_le_neg_one ⟨hθ.1, h⟩]
-  · linarith [xC_strictMonoOn ⟨h.le, hθ.2⟩ hθ₁ hlt]
+  · linarith [xC_strictMonoOn.monotoneOn ⟨h.le, hθ.2⟩ hθ₁ hle]
 
 /-- y(θ₁) < y < y(θₛ)（x(θₛ) = 0）では，C は y 軸より左（X(y) < 0）。 -/
 theorem X_neg' {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hθs : θs ∈ Ioo θ₁ π) (hxs : xC θs = 0)
@@ -570,7 +571,7 @@ theorem frontier_inter_nonempty {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) �
   have hθ₁' : θ₁ ∈ Icc 0 π := ⟨by linarith [hθ₁.1], hθ₁.2⟩
   obtain ⟨hy₁, hy₁π⟩ := yC_pos hθ₁
   have hR := isOpen_regionBetween hX 0 (yC θ₁)
-  have hneg := X_neg hθ₁ hx₁ hXC
+  have hneg := fun a ha ↦ X_neg hθ₁ hx₁ hXC a (Ioo_subset_Icc_self ha)
   set m := yC θ₁ / 2 with hm_def
   have hm : m ∈ Ioo 0 (yC θ₁) := ⟨by positivity, by rw [hm_def]; linarith⟩
   have hXm := hneg m hm
@@ -608,11 +609,11 @@ theorem frontier_inter_nonempty {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) �
     exact ⟨hm, by linarith [ht.2], by linarith [ht.1]⟩
 
 /-- 囲まれる図形の特定：点 (x, y) を (y, x) と並べ替えて `ℝ × ℝ` で表すと，垂線，C，x 軸，y 軸で
-囲まれる図形は 0 < y < y(θ₁)，X(y) < x < 0 の部分（C と y 軸に挟まれた部分のうち垂線より下）。 -/
+囲まれる図形は 0 ≤ y ≤ y(θ₁)，X(y) ≤ x ≤ 0 の部分（C と y 軸に挟まれた部分のうち垂線より下）。 -/
 theorem preimage_region {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx₁ : xC θ₁ < 0) {X : ℝ → ℝ}
     (hX : Continuous X) (hXC : ∀ θ ∈ Icc 0 π, X (yC θ) = xC θ) :
     (fun q : ℝ × ℝ ↦ (!₂[q.2, q.1] : Plane)) ⁻¹' region θ₁ !₂[0, yC θ₁] =
-      regionBetween X (fun _ ↦ 0) (Ioo 0 (yC θ₁)) := by
+      {q | q.1 ∈ Icc 0 (yC θ₁) ∧ q.2 ∈ Icc (X q.1) 0} := by
   have hπ := pi_pos
   have hθ₁' : θ₁ ∈ Icc 0 π := ⟨by linarith [hθ₁.1], hθ₁.2⟩
   obtain ⟨hy₁, hy₁π⟩ := yC_pos hθ₁
@@ -652,7 +653,12 @@ theorem preimage_region {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
   have hnotA : yC θ₁ ∉ Ioo 0 (yC θ₁) := fun h ↦ lt_irrefl _ h.2
   have hfront : ∀ s : Set (ℝ × ℝ), frontier (⇑e '' s) = ⇑e '' frontier s := fun s ↦
     (e.toHomeomorph.image_frontier s).symm
-  rw [hfun]
+  -- 境界を除いた部分が縦線集合 0 < y < y(θ₁)，X(y) < x < 0 であることを示せばよい
+  have hneg := fun a ha ↦ X_neg hθ₁ hx₁ hXC a (Ioo_subset_Icc_self ha)
+  rw [← NyushiMath.closure_regionBetween hX continuous_const hy₁ hneg, hfun, region,
+    ← ContinuousLinearEquiv.coe_toHomeomorph, e.toHomeomorph.preimage_closure,
+    ContinuousLinearEquiv.coe_toHomeomorph]
+  congr 1
   ext q
   simp only [mem_preimage]
   constructor
@@ -680,7 +686,7 @@ theorem preimage_region {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
   · intro hq
     have hqS : q ∉ S := regionBetween_subset_compl hS hXC le_rfl hnotA hq
     have hcca := connectedComponentIn_eq_of_mem hS hX hXC le_rfl hy₁π hnotA
-      (X_neg hθ₁ hx₁ hXC) hendA hq
+      hneg hendA hq
     refine ⟨hqS, ?_, ?_⟩
     · rw [hcc q hqS, hcca]
       exact e.lipschitzWith.isBounded_image
@@ -709,15 +715,12 @@ theorem area_eq_integral {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
   have hπ := pi_pos
   obtain ⟨hy₁, -⟩ := yC_pos hθ₁
   obtain ⟨X, hX, hXC⟩ := exists_graph
-  have hpre := preimage_region hθ₁ hx₁ hX hXC
-  have hswap : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' region θ₁ !₂[0, yC θ₁] =
-      Prod.swap ⁻¹' ((fun q : ℝ × ℝ ↦ (!₂[q.2, q.1] : Plane)) ⁻¹' region θ₁ !₂[0, yC θ₁]) :=
-    rfl
-  unfold area
-  rw [← NyushiMath.volume_preimage_toLp_fin_two, hswap, hpre, Measure.volume_eq_prod,
-    Measure.measurePreserving_swap.measure_preimage
-      (isOpen_regionBetween hX _ _).measurableSet.nullMeasurableSet, ← Measure.volume_eq_prod,
-    NyushiMath.area_regionBetween hy₁.le hX.integrableOn_Icc continuous_const.integrableOn_Icc
+  have hregion : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' region θ₁ !₂[0, yC θ₁] =
+      {p | p.2 ∈ Icc 0 (yC θ₁) ∧ p.1 ∈ Icc (X p.2) 0} :=
+    congrArg (Prod.swap ⁻¹' ·) (preimage_region hθ₁ hx₁ hX hXC)
+  rw [area, ← NyushiMath.volume_preimage_toLp_fin_two, hregion,
+    NyushiMath.area_between_y (g := fun _ ↦ 0) hX.measurable measurable_const hy₁.le
+      hX.integrableOn_Icc continuous_const.integrableOn_Icc
       fun a ha ↦ (X_neg hθ₁ hx₁ hXC a ha).le]
   -- 置換積分 y = y(θ)
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := 0) (b := θ₁) (f := yC)

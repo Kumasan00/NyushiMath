@@ -33,10 +33,10 @@ def C : Set Plane := {p | p 1 = 2 * p 0 ^ 2 - p 0 - 2}
 def l : Set Plane := {p | p 1 = p 0 - 2}
 
 /-- 放物線 C と直線 l で囲まれた領域：C 上にも l 上にもない点のうち，C と l を横切らずに
-行ける範囲（C と l の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない
-（面積・体積は変わらない）。 -/
+行ける範囲（C と l の和集合の補集合の連結成分）が有界であるもの全体の閉包
+（囲まれた領域は境界を含む）。 -/
 def region : Set Plane :=
-  {p | p ∉ C ∪ l ∧ Bornology.IsBounded (connectedComponentIn (C ∪ l)ᶜ p)}
+  closure {p | p ∉ C ∪ l ∧ Bornology.IsBounded (connectedComponentIn (C ∪ l)ᶜ p)}
 
 /-- C 上の点 P(k, 2k² - k - 2)。 -/
 noncomputable def P (k : ℝ) : Plane := !₂[k, 2 * k ^ 2 - k - 2]
@@ -95,12 +95,13 @@ theorem mem_boundary_iff (q : ℝ × ℝ) :
       q.2 = 2 * q.1 ^ 2 - q.1 - 2 ∨ q.2 = q.1 - 2 := by
   simp [C, l]
 
-/-- 領域（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 < x < 1 で 2x² - x - 2 < y < x - 2 の
+/-- 領域（平面の点 (x, y) を `ℝ × ℝ` の元とみなす）は 0 ≤ x ≤ 1 で 2x² - x - 2 ≤ y ≤ x - 2 の
 部分。 -/
 theorem region_eq : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' region =
-    regionBetween (fun x ↦ 2 * x ^ 2 - x - 2) (fun x ↦ x - 2) (Set.Ioo 0 1) := by
-  rw [region, NyushiMath.preimage_toLp_fin_two_enclosed]
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) (by fun_prop)
+    {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (2 * p.1 ^ 2 - p.1 - 2) (p.1 - 2)} := by
+  rw [region, NyushiMath.preimage_toLp_fin_two_closure_enclosed]
+  refine NyushiMath.closure_enclosed_eq_between (u := fun x ↦ 2 * x ^ 2 - x - 2)
+    (v := fun x ↦ x - 2) (by fun_prop) (by fun_prop) zero_lt_one
     (fun x hx ↦ parabola_lt_line hx) ?_ ?_ ?_
   · -- 領域は C とも l とも交わらない
     rintro ⟨x, y⟩ ⟨-, h₁, h₂⟩ hq
@@ -167,8 +168,9 @@ theorem region_eq : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' reg
 /-- (1) 放物線 C と直線 l で囲まれた領域の面積は 1/3。 -/
 theorem part1 : (volume region).toReal = 1 / 3 := by
   rw [← NyushiMath.volume_preimage_toLp_fin_two, region_eq,
-    NyushiMath.area_regionBetween zero_le_one (by fun_prop : Continuous _).integrableOn_Icc
-      (by fun_prop : Continuous _).integrableOn_Icc fun x hx ↦ (parabola_lt_line hx).le]
+    NyushiMath.area_between (f := fun x ↦ 2 * x ^ 2 - x - 2) (g := fun x ↦ x - 2) (by fun_prop)
+      (by fun_prop) zero_le_one (by fun_prop : Continuous _).integrableOn_Icc
+      (by fun_prop : Continuous _).integrableOn_Icc fun x hx ↦ by nlinarith [hx.1, hx.2]]
   -- ∫_0^1 {(x - 2) - (2x² - x - 2)} dx = -2∫_0^1 (x - 0)(x - 1) dx（1/6公式）
   have h : (fun x : ℝ ↦ x - 2 - (2 * x ^ 2 - x - 2)) = fun x ↦ -2 * ((x - 0) * (x - 1)) := by
     funext x
@@ -256,11 +258,12 @@ theorem dist_axis_sq (q : Space) (t : ℝ) :
   simp [embed, Q, Real.dist_eq, sq_abs]
   ring
 
-/-- 領域は 0 < x < 1 で 2x² - x - 2 < y < x - 2 の部分（`region_eq` を平面の点で書いたもの）。 -/
+/-- 領域は 0 ≤ x ≤ 1 で 2x² - x - 2 ≤ y ≤ x - 2 の部分（`region_eq` を平面の点で書いたもの）。 -/
 theorem mem_region_iff (p : Plane) :
-    p ∈ region ↔ (0 < p 0 ∧ p 0 < 1) ∧ 2 * p 0 ^ 2 - p 0 - 2 < p 1 ∧ p 1 < p 0 - 2 := by
+    p ∈ region ↔ (0 ≤ p 0 ∧ p 0 ≤ 1) ∧ 2 * p 0 ^ 2 - p 0 - 2 ≤ p 1 ∧ p 1 ≤ p 0 - 2 := by
   have h : (p 0, p 1) ∈ (fun q : ℝ × ℝ ↦ (!₂[q.1, q.2] : Plane)) ⁻¹' region ↔
-      (p 0, p 1) ∈ regionBetween (fun x ↦ 2 * x ^ 2 - x - 2) (fun x ↦ x - 2) (Set.Ioo 0 1) := by
+      (p 0, p 1) ∈ {q : ℝ × ℝ | q.1 ∈ Set.Icc 0 1 ∧
+        q.2 ∈ Set.Icc (2 * q.1 ^ 2 - q.1 - 2) (q.1 - 2)} := by
     rw [region_eq]
   have hp : (!₂[p 0, p 1] : Plane) = p := by
     ext i
@@ -285,9 +288,9 @@ theorem solid_subset :
   -- H = (h, h - 2)，pH = √2 v とおく（h = (p₀ + p₁ + 2)/2，v = (p₀ - p₁ - 2)/2）
   set h := (p 0 + p 1 + 2) / 2 with hh
   set v := (p 0 - p 1 - 2) / 2 with hv
-  have hv₀ : 0 < v := by linarith
-  -- p は C より上にあるので p₀² < h
-  have hph : p 0 ^ 2 < h := by linarith
+  have hv₀ : 0 ≤ v := by linarith
+  -- p は C 上か C より上にあるので p₀² ≤ h
+  have hph : p 0 ^ 2 ≤ h := by linarith
   have hh₀ : 0 ≤ h := by nlinarith
   have hpH : dist p H = √2 * v := by
     refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
@@ -320,102 +323,72 @@ theorem solid_subset :
     linear_combination (v ^ 2 * (sin θ ^ 2 - 1)) * hs + 2 * v ^ 2 * sin_sq_add_cos_sq θ
   refine ⟨√h, ⟨Real.sqrt_nonneg h, Real.sqrt_le_one.2 (by linarith)⟩, ?_, ?_⟩
   · rw [ht, Real.sq_sqrt hh₀]
-  · -- p₀ = h + v < √h より v < √h - h = √h(1 - √h)
+  · -- p₀ = h + v ≤ √h より v ≤ √h - h = √h(1 - √h)
     rw [ht, hd]
-    have hk : p 0 < √h := (Real.lt_sqrt hp₀.le).2 hph
+    have hk : p 0 ≤ √h := Real.le_sqrt_of_sq_le hph
     have hv' : v ≤ √h * (1 - √h) := by
       have := Real.sq_sqrt hh₀
       nlinarith
     calc √2 * v ≤ √2 * (√h * (1 - √h)) := mul_le_mul_of_nonneg_left hv' hs₀.le
       _ = √2 * √h * (1 - √h) := by ring
 
-/-- l 上の座標が QH = √2k²，l からの距離が PH = √2k(1 - k) 以下（0 ≤ k ≤ 1）の点は，l 上の点
-（l からの距離が 0）か，l からの距離がちょうど PH の点（C を回転した曲面上の点）でなければ，
+/-- l 上の座標が QH = √2k²，l からの距離が PH = √2k(1 - k) 以下（0 ≤ k ≤ 1）の点は，
 回転体の点。 -/
-theorem subset_solid_union :
+theorem subset_solid :
     {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} ⊆
-      solid ∪ {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-            dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ 0} ∪
-        {q : Space | inner ℝ 𝐮 (q - embed Q) ∈ Set.Icc 0 √2 ∧
-            √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q) ≤
-              dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ∧
-            dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤
-              √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q)} := by
+        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} ⊆ solid := by
   rintro q ⟨x, ⟨hx₀, hx₁⟩, ht, hd⟩
   have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   have hs₀ : 0 < √2 := by positivity
   set t := inner ℝ 𝐮 (q - embed Q) with ht_def
   set d := dist q (embed Q + t • 𝐮) with hd_def
-  rcases hd.lt_or_eq with hd' | hd'
-  · rcases (dist_nonneg : 0 ≤ d).lt_or_eq with hd₀ | hd₀
-    · -- 0 < d < PH のとき：回転体の点
-      left
-      left
-      -- q₀ + q₁ + 2 = 2x²，q と l の距離 d について d² = 2(q₀ - x²)² + q₂²
-      have hsum : q 0 + q 1 + 2 = 2 * x ^ 2 := by
-        rw [ht_def, inner_dir] at ht
-        field_simp at ht
-        linear_combination ht + x ^ 2 * hs
-      have hd2 : d ^ 2 = (√2 * (q 0 - x ^ 2)) ^ 2 + q 2 ^ 2 := by
-        rw [hd_def, dist_axis_sq, ht, show √2 * x ^ 2 / √2 = x ^ 2 by field_simp]
-        linear_combination (-(q 0 - x ^ 2) ^ 2) * hs + (q 1 + 2 - q 0) * hsum
-      -- (√2(q₀ - x²), q₂) = (d cos θ, d sin θ) となる θ をとる
-      obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hd2.symm
-      -- 回転する前の点 p = (x² + d/√2, x² - 2 - d/√2)，垂線の足 H = (x², x² - 2)
-      set w := d / √2 with hw
-      have hw₀ : 0 < w := by positivity
-      have hdw : d = √2 * w := by
-        rw [hw]
-        field_simp
-      have hwx : w < x * (1 - x) := by
-        rw [hdw] at hd'
-        nlinarith
-      refine ⟨!₂[x ^ 2 + w, x ^ 2 - 2 - w], ?_, !₂[x ^ 2, x ^ 2 - 2], ?_, θ, ?_⟩
-      · rw [mem_region_iff]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        refine ⟨⟨by positivity, by nlinarith⟩, by nlinarith, by linarith⟩
-      · rw [isFoot_iff]
-        ext i
-        fin_cases i <;> simp <;> ring
-      · have hpH : dist (!₂[x ^ 2 + w, x ^ 2 - 2 - w] : Plane) !₂[x ^ 2, x ^ 2 - 2] = d := by
-          refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-          rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two, hdw]
-          simp [sq_abs, mul_pow, hs]
-          ring
-        rw [hpH]
-        have h₁ : q 0 - x ^ 2 = cos θ * w :=
-          mul_left_cancel₀ hs₀.ne' (by rw [hθ₁, hdw]; ring)
-        ext i
-        fin_cases i
-        · simp [embed]
-          linarith
-        · simp [embed]
-          linarith
-        · simp only [embed, Fin.reduceFinMk, Fin.isValue, PiLp.add_apply, PiLp.smul_apply,
-            PiLp.sub_apply, smul_eq_mul, Matrix.cons_val, mul_one]
-          rw [hθ₂]
-          ring
-    · -- d = 0 のとき：l 上の点
-      left
-      right
-      exact ⟨x, ⟨hx₀, hx₁⟩, ht, hd₀.symm.le⟩
-  · -- d = PH のとき：C を回転した曲面上の点
-    right
-    have hF : √2 * √(t / √2) - t = √2 * x * (1 - x) := by
-      rw [ht, show √2 * x ^ 2 / √2 = x ^ 2 by field_simp, Real.sqrt_sq hx₀]
+  have hd₀ : 0 ≤ d := dist_nonneg
+  -- q₀ + q₁ + 2 = 2x²，q と l の距離 d について d² = 2(q₀ - x²)² + q₂²
+  have hsum : q 0 + q 1 + 2 = 2 * x ^ 2 := by
+    rw [ht_def, inner_dir] at ht
+    field_simp at ht
+    linear_combination ht + x ^ 2 * hs
+  have hd2 : d ^ 2 = (√2 * (q 0 - x ^ 2)) ^ 2 + q 2 ^ 2 := by
+    rw [hd_def, dist_axis_sq, ht, show √2 * x ^ 2 / √2 = x ^ 2 by field_simp]
+    linear_combination (-(q 0 - x ^ 2) ^ 2) * hs + (q 1 + 2 - q 0) * hsum
+  -- (√2(q₀ - x²), q₂) = (d cos θ, d sin θ) となる θ をとる
+  obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hd2.symm
+  -- 回転する前の点 p = (x² + d/√2, x² - 2 - d/√2)，垂線の足 H = (x², x² - 2)
+  set w := d / √2 with hw
+  have hw₀ : 0 ≤ w := by positivity
+  have hdw : d = √2 * w := by
+    rw [hw]
+    field_simp
+  have hwx : w ≤ x * (1 - x) := by
+    rw [hdw, mul_assoc] at hd
+    exact le_of_mul_le_mul_left hd hs₀
+  have hxw : x ^ 2 + w ≤ x := by linarith
+  refine ⟨!₂[x ^ 2 + w, x ^ 2 - 2 - w], ?_, !₂[x ^ 2, x ^ 2 - 2], ?_, θ, ?_⟩
+  · rw [mem_region_iff]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    refine ⟨⟨by positivity, by linarith⟩, ?_, by linarith⟩
+    nlinarith [pow_le_pow_left₀ (by positivity) hxw 2]
+  · rw [isFoot_iff]
+    ext i
+    fin_cases i <;> simp <;> ring
+  · have hpH : dist (!₂[x ^ 2 + w, x ^ 2 - 2 - w] : Plane) !₂[x ^ 2, x ^ 2 - 2] = d := by
+      refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
+      rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two, hdw]
+      simp [sq_abs, mul_pow, hs]
       ring
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · change 0 ≤ t
-      rw [ht]
-      positivity
-    · change t ≤ √2
-      rw [ht]
-      nlinarith
-    · change √2 * √(t / √2) - t ≤ d
-      rw [hF, hd']
-    · change d ≤ √2 * √(t / √2) - t
-      rw [hF, hd']
+    rw [hpH]
+    have h₁ : q 0 - x ^ 2 = cos θ * w :=
+      mul_left_cancel₀ hs₀.ne' (by rw [hθ₁, hdw]; ring)
+    ext i
+    fin_cases i
+    · simp [embed]
+      linarith
+    · simp [embed]
+      linarith
+    · simp only [embed, Fin.reduceFinMk, Fin.isValue, PiLp.add_apply, PiLp.smul_apply,
+        PiLp.sub_apply, smul_eq_mul, Matrix.cons_val, mul_one]
+      rw [hθ₂]
+      ring
 
 /-- QH = √2k² は 0 ≤ k ≤ 1 で狭義単調増加。 -/
 theorem strictMonoOn_QH : StrictMonoOn (fun x : ℝ ↦ √2 * x ^ 2) (Set.Icc 0 1) :=
@@ -446,132 +419,10 @@ theorem volume_param :
   norm_num [Nat.factorial]
   ring
 
-/-- l 上の座標が QH = √2k²（0 ≤ k ≤ 1）の l 上の点（l からの距離が 0）全体の体積は 0
-（斜回転体の公式で PH を 0 にした場合）。 -/
-theorem volume_axis :
-    (volume {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ 0}).toReal = 0 := by
-  have h := NyushiMath.volume_solid_of_revolution_axis_param (O := embed Q) norm_dir
-    (φ := fun x ↦ √2 * x ^ 2) (φ' := fun x ↦ √2 * (2 * x)) (r := fun _ ↦ 0)
-    zero_le_one (by fun_prop) (fun x _ ↦ by simpa using (hasDerivAt_pow 2 x).const_mul √2)
-    (by fun_prop) strictMonoOn_QH
-    (by fun_prop) (fun _ _ ↦ le_rfl)
-  beta_reduce at h
-  rw [h]
-  simp
-
-/-- l 上の座標 t が 0 ≤ t ≤ √2 で，l からの距離がちょうど √2·√(t/√2) - t の点（C を l のまわりに
-回転した曲面上の点。t = √2k² のとき √2·√(t/√2) - t = √2k(1 - k) = PH）全体の体積は 0
-（斜めの軸のまわりの回転体の体積で，内側と外側の半径を等しくした場合）。 -/
-theorem volume_surface :
-    (volume {q : Space | inner ℝ 𝐮 (q - embed Q) ∈ Set.Icc 0 √2 ∧
-          √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q) ≤
-            dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ∧
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤
-            √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q)}).toReal = 0 := by
-  have hs₀ : 0 < √2 := by positivity
-  have hF : ∀ t ∈ Set.Icc 0 √2, 0 ≤ √2 * √(t / √2) - t := by
-    rintro t ⟨ht₀, ht₁⟩
-    have h₁ : √(t / √2) ^ 2 = t / √2 := Real.sq_sqrt (by positivity)
-    have h₂ : t = √2 * √(t / √2) ^ 2 := by
-      rw [h₁]
-      field_simp
-    have h₃ : √(t / √2) ≤ 1 := Real.sqrt_le_one.2 ((div_le_one₀ hs₀).2 ht₁)
-    have h₄ := Real.sqrt_nonneg (t / √2)
-    nlinarith
-  have h := NyushiMath.volume_solid_of_revolution_axis (O := embed Q) norm_dir
-    (f := fun t ↦ √2 * √(t / √2) - t) (g := fun t ↦ √2 * √(t / √2) - t)
-    (by fun_prop) (by fun_prop) hs₀.le hF (fun _ _ ↦ le_rfl)
-  beta_reduce at h
-  rw [h]
-  simp
-
-/-- l 上の点で QH = √2k² のもの（体積 0 の部分）は，斜回転体の公式の立体に含まれる。 -/
-theorem axis_subset :
-    {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ 0} ⊆
-      {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} := by
-  rintro q ⟨x, hx, ht, hd⟩
-  exact ⟨x, hx, ht,
-    hd.trans (mul_nonneg (mul_nonneg (Real.sqrt_nonneg 2) hx.1) (by linarith [hx.2]))⟩
-
-/-- C を回転した曲面上の点（体積 0 の部分）は，斜回転体の公式の立体に含まれる：
-k = √(t/√2) とおくと t = √2k²，0 ≤ k ≤ 1 で，l からの距離は √2k - t = √2k(1 - k)。 -/
-theorem surface_subset :
-    {q : Space | inner ℝ 𝐮 (q - embed Q) ∈ Set.Icc 0 √2 ∧
-        √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q) ≤
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤
-          √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q)} ⊆
-      {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} := by
-  rintro q ⟨⟨ht₀, ht₁⟩, -, hd⟩
-  have hs₀ : 0 < √2 := by positivity
-  set t := inner ℝ 𝐮 (q - embed Q)
-  have h₁ : √(t / √2) ^ 2 = t / √2 := Real.sq_sqrt (by positivity)
-  have h₂ : t = √2 * √(t / √2) ^ 2 := by
-    rw [h₁]
-    field_simp
-  refine ⟨√(t / √2), ⟨Real.sqrt_nonneg _, Real.sqrt_le_one.2 ((div_le_one₀ hs₀).2 ht₁)⟩, h₂, ?_⟩
-  refine hd.trans_eq ?_
-  nth_rw 2 [h₂]
-  ring
-
 /-- (3) 放物線 C と直線 l で囲まれた領域を l のまわりに一回転させてできる立体の体積は
 √2 π / 15。 -/
 theorem part3 : (volume solid).toReal = √2 * π / 15 := by
-  -- 斜回転体の公式で体積を求める立体 V と，体積 0 の部分 N₁（l 上の点），N₂（C を回転した曲面上の点）
-  set V := {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)}
-  set N₁ := {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ 0}
-  set N₂ := {q : Space | inner ℝ 𝐮 (q - embed Q) ∈ Set.Icc 0 √2 ∧
-        √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q) ≤
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤
-          √2 * √(inner ℝ 𝐮 (q - embed Q) / √2) - inner ℝ 𝐮 (q - embed Q)}
-  have hV : (volume V).toReal = √2 * π / 15 := volume_param
-  -- V は有界なので，体積は有限
-  have hfin : volume V ≠ ⊤ := by
-    refine (Bornology.IsBounded.measure_lt_top ?_).ne
-    refine (Metric.isBounded_closedBall (x := embed Q) (r := √2 + √2 * ‖𝐮‖)).subset ?_
-    rintro q ⟨x, ⟨hx₀, hx₁⟩, ht, hd⟩
-    rw [Metric.mem_closedBall]
-    have hs : 0 ≤ √2 := Real.sqrt_nonneg 2
-    have hu : 0 ≤ ‖𝐮‖ := norm_nonneg _
-    calc dist q (embed Q)
-        ≤ dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) +
-            dist (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) (embed Q) := dist_triangle _ _ _
-      _ = dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) +
-            |inner ℝ 𝐮 (q - embed Q)| * ‖𝐮‖ := by
-          rw [dist_self_add_left, norm_smul, Real.norm_eq_abs]
-      _ ≤ √2 + √2 * ‖𝐮‖ := by
-          rw [show |inner ℝ 𝐮 (q - embed Q)| = √2 * x ^ 2 by
-            rw [ht, abs_of_nonneg (by positivity)]]
-          have h₁ : √2 * x * (1 - x) ≤ √2 := by nlinarith [mul_nonneg hs hx₀]
-          have h₂ : √2 * x ^ 2 * ‖𝐮‖ ≤ √2 * ‖𝐮‖ := by
-            have : x ^ 2 ≤ 1 := by nlinarith
-            nlinarith [mul_nonneg hs hu]
-          linarith
-  have h₁ : volume N₁ = 0 := by
-    rcases (ENNReal.toReal_eq_zero_iff _).1 (volume_axis : (volume N₁).toReal = 0) with h | h
-    · exact h
-    · exact absurd (measure_mono_top (axis_subset : N₁ ⊆ V) h) hfin
-  have h₂ : volume N₂ = 0 := by
-    rcases (ENNReal.toReal_eq_zero_iff _).1 (volume_surface : (volume N₂).toReal = 0) with h | h
-    · exact h
-    · exact absurd (measure_mono_top (surface_subset : N₂ ⊆ V) h) hfin
-  -- 回転体は V に含まれ，V から体積 0 の部分 N₁，N₂ を除いたものを含む
-  have hsV : volume solid = volume V := by
-    refine le_antisymm (measure_mono (solid_subset : solid ⊆ V)) ?_
-    calc volume V
-        ≤ volume (solid ∪ N₁ ∪ N₂) := measure_mono (subset_solid_union : V ⊆ solid ∪ N₁ ∪ N₂)
-      _ ≤ volume solid + volume N₁ + volume N₂ :=
-        (measure_union_le _ _).trans (add_le_add (measure_union_le _ _) le_rfl)
-      _ = volume solid := by rw [h₁, h₂, add_zero, add_zero]
-  rw [hsV, hV]
-
+  rw [solid_subset.antisymm subset_solid, volume_param]
 
 namespace Alt.FootCoordinates
 

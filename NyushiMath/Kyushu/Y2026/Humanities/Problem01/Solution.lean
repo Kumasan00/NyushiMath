@@ -135,9 +135,10 @@ def C : Set (ℝ × ℝ) := {p | p.2 = |p.1 ^ 2 - 1|}
 def l : Set (ℝ × ℝ) := {p | p.2 = 1 * (p.1 - (-1)) + 0}
 
 /-- C と l で囲まれる領域：C 上にも l 上にもない点のうち，C と l を横切らずに行ける範囲
-（C と l の和集合の補集合の連結成分）が有界であるもの全体。境界は含めない（面積は変わらない）。 -/
+（C と l の和集合の補集合の連結成分）が有界であるもの全体の閉包（囲まれた部分は境界を
+含む）。 -/
 def enclosed : Set (ℝ × ℝ) :=
-  {p | p ∉ C ∪ l ∧ Bornology.IsBounded (connectedComponentIn (C ∪ l)ᶜ p)}
+  closure {p | p ∉ C ∪ l ∧ Bornology.IsBounded (connectedComponentIn (C ∪ l)ᶜ p)}
 
 /-- 直線 l の方程式は y = x + 1。 -/
 theorem mem_l (p : ℝ × ℝ) : p ∈ l ↔ p.2 = p.1 + 1 := by
@@ -157,6 +158,11 @@ theorem abs_eq_of_one_le_sq {x : ℝ} (hx : 1 ≤ x ^ 2) : |x ^ 2 - 1| = x ^ 2 -
 theorem lt_abs_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo (-1) 0) : x + 1 < |x ^ 2 - 1| := by
   rw [abs_eq_of_mem_Icc ⟨hx.1.le, by linarith [hx.2]⟩]
   nlinarith [mul_pos (neg_pos.2 hx.2) (by linarith [hx.1] : (0 : ℝ) < x + 1)]
+
+/-- -1 ≤ x ≤ 0 では C が l より上（l 上を含む）にある：(1 - x²) - (x + 1) = -x(x + 1) ≥ 0。 -/
+theorem le_abs_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (-1) 0) : x + 1 ≤ |x ^ 2 - 1| := by
+  rw [abs_eq_of_mem_Icc ⟨hx.1, by linarith [hx.2]⟩]
+  nlinarith [mul_nonneg (neg_nonneg.2 hx.2) (by linarith [hx.1] : (0 : ℝ) ≤ x + 1)]
 
 /-- 0 ≤ x ≤ 2 では l が C より上にある：0 ≤ x ≤ 1 で (x + 1) - (1 - x²) = x(x + 1) ≥ 0，
 1 ≤ x ≤ 2 で (x + 1) - (x² - 1) = (2 - x)(x + 1) ≥ 0。 -/
@@ -179,11 +185,11 @@ theorem abs_lt_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo 0 2) : |x ^ 2 - 1| < x +
 theorem continuous_abs_sq_sub_one : Continuous fun x : ℝ ↦ |x ^ 2 - 1| := by
   fun_prop
 
-/-- C と l で囲まれる領域は，-1 < x < 0 で x + 1 < y < |x² - 1| の部分と，0 < x < 2 で
-|x² - 1| < y < x + 1 の部分の和（C と l の交点は (-1, 0)，(0, 1)，(2, 3)）。 -/
+/-- C と l で囲まれる領域は，-1 ≤ x ≤ 0 で x + 1 ≤ y ≤ |x² - 1| の部分と，0 ≤ x ≤ 2 で
+|x² - 1| ≤ y ≤ x + 1 の部分の和（C と l の交点は (-1, 0)，(0, 1)，(2, 3)）。 -/
 theorem enclosed_eq :
-    enclosed = regionBetween (fun x ↦ x + 1) (fun x ↦ |x ^ 2 - 1|) (Set.Ioo (-1) 0) ∪
-      regionBetween (fun x ↦ |x ^ 2 - 1|) (fun x ↦ x + 1) (Set.Ioo 0 2) := by
+    enclosed = {p | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (p.1 + 1) |p.1 ^ 2 - 1|} ∪
+      {p | p.1 ∈ Set.Icc 0 2 ∧ p.2 ∈ Set.Icc |p.1 ^ 2 - 1| (p.1 + 1)} := by
   have hc₁ : Continuous fun x : ℝ ↦ x + 1 := by fun_prop
   have hc₂ := continuous_abs_sq_sub_one
   -- 左の部分 R₁ は C ∪ l の補集合の連結成分
@@ -236,6 +242,11 @@ theorem enclosed_eq :
     · rintro rfl
       norm_num at hb₁' hb₂'
       linarith
+  rw [enclosed, ← NyushiMath.closure_regionBetween hc₁ hc₂ (by norm_num)
+      fun x hx ↦ lt_abs_of_mem_Ioo hx,
+    ← NyushiMath.closure_regionBetween hc₂ hc₁ (by norm_num) fun x hx ↦ abs_lt_of_mem_Ioo hx,
+    ← closure_union]
+  congr 1
   ext p
   constructor
   · rintro ⟨hpS, hb⟩
@@ -378,19 +389,23 @@ theorem area_eq_add : (volume enclosed).toReal =
     (∫ x in (-1 : ℝ)..0, (|x ^ 2 - 1| - (x + 1))) + ∫ x in (0 : ℝ)..2, (x + 1 - |x ^ 2 - 1|) := by
   have hc₁ : Continuous fun x : ℝ ↦ x + 1 := by fun_prop
   have hc₂ := continuous_abs_sq_sub_one
-  have hdisj : Disjoint (regionBetween (fun x ↦ x + 1) (fun x ↦ |x ^ 2 - 1|) (Set.Ioo (-1) 0))
-      (regionBetween (fun x ↦ |x ^ 2 - 1|) (fun x ↦ x + 1) (Set.Ioo 0 2)) := by
-    rw [Set.disjoint_left]
-    rintro ⟨a, b⟩ ⟨ha, _⟩ ⟨ha', _⟩
-    exact lt_irrefl _ (ha.2.trans ha'.1)
-  rw [enclosed_eq, measure_union hdisj (measurableSet_regionBetween hc₂.measurable
-      hc₁.measurable measurableSet_Ioo),
-    ENNReal.toReal_add (NyushiMath.isBounded_regionBetween hc₁ hc₂ _ _).measure_lt_top.ne
-      (NyushiMath.isBounded_regionBetween hc₂ hc₁ _ _).measure_lt_top.ne,
-    NyushiMath.area_regionBetween (by norm_num) hc₁.integrableOn_Icc hc₂.integrableOn_Icc
-      (fun x hx ↦ (lt_abs_of_mem_Ioo hx).le),
-    NyushiMath.area_regionBetween (by norm_num) hc₂.integrableOn_Icc hc₁.integrableOn_Icc
-      (fun x hx ↦ (abs_lt_of_mem_Ioo hx).le)]
+  -- 2つの部分は点 (0, 1) だけを共有する
+  have hdisj : AEDisjoint volume
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (p.1 + 1) |p.1 ^ 2 - 1|}
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 2 ∧ p.2 ∈ Set.Icc |p.1 ^ 2 - 1| (p.1 + 1)} := by
+    refine measure_mono_null (t := {((0 : ℝ), (1 : ℝ))}) ?_ (measure_singleton _)
+    rintro ⟨x, y⟩ ⟨⟨hx, hy⟩, ⟨hx', -⟩⟩
+    obtain rfl : x = 0 := le_antisymm hx.2 hx'.1
+    have hy₁ : y = 1 := by norm_num at hy; exact hy
+    exact Prod.ext rfl hy₁
+  rw [enclosed_eq, measure_union₀ (measurableSet_region_between_cc hc₂.measurable
+      hc₁.measurable measurableSet_Icc).nullMeasurableSet hdisj,
+    ENNReal.toReal_add (NyushiMath.isBounded_between hc₁ hc₂ _ _).measure_lt_top.ne
+      (NyushiMath.isBounded_between hc₂ hc₁ _ _).measure_lt_top.ne,
+    NyushiMath.area_between hc₁.measurable hc₂.measurable (by norm_num) hc₁.integrableOn_Icc
+      hc₂.integrableOn_Icc (fun x hx ↦ le_abs_of_mem_Icc hx),
+    NyushiMath.area_between hc₂.measurable hc₁.measurable (by norm_num) hc₂.integrableOn_Icc
+      hc₁.integrableOn_Icc (fun x hx ↦ abs_le_of_mem_Icc hx)]
 
 /-- (2) C と l で囲まれる領域の面積は 13/6。 -/
 theorem part2 : (volume enclosed).toReal = 13 / 6 := by

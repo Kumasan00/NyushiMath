@@ -38,10 +38,10 @@ def IsSecant (ℓ m : Set (ℝ × ℝ)) : Prop :=
   m ≠ ℓ ∧ (m ∩ curve).encard = 2 ∧ IsHorizontal m
 
 /-- 直線 L と曲線 y = f(x) で囲まれる部分：曲線上にも L 上にもない点のうち，曲線と L を
-横切らずに行ける範囲（曲線と L の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（面積は変わらない）。 -/
+横切らずに行ける範囲（曲線と L の和集合の補集合の連結成分）が有界であるもの全体
+の閉包（囲まれた部分は境界を含む）。 -/
 def enclosed (L : Set (ℝ × ℝ)) : Set (ℝ × ℝ) :=
-  {p | p ∉ curve ∪ L ∧ Bornology.IsBounded (connectedComponentIn (curve ∪ L)ᶜ p)}
+  closure {p | p ∉ curve ∪ L ∧ Bornology.IsBounded (connectedComponentIn (curve ∪ L)ᶜ p)}
 
 /-- 直線 L と曲線 y = f(x) で囲まれる部分の面積。 -/
 noncomputable def area (L : Set (ℝ × ℝ)) : ℝ := (volume (enclosed L)).toReal
@@ -338,10 +338,10 @@ theorem f_lt_f_iff {α : ℝ} (hα : 1 < α) (x : ℝ) : f x < f α ↔ x ∈ Se
     have : x ^ 2 < α ^ 2 := by nlinarith
     nlinarith
 
-/-- 直線 ℓ: y = -1/4 と曲線で囲まれる部分は，-√2/2 < x < √2/2 で -1/4 < y < f(x) の部分。 -/
+/-- 直線 ℓ: y = -1/4 と曲線で囲まれる部分は，-√2/2 ≤ x ≤ √2/2 で -1/4 ≤ y ≤ f(x) の部分。 -/
 theorem enclosed_ℓ :
     enclosed {X | X.2 = -1 / 4} =
-      regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) := by
+      {p | p.1 ∈ Set.Icc (-(√2 / 2)) (√2 / 2) ∧ p.2 ∈ Set.Icc (-1 / 4) (f p.1)} := by
   have hr := sqrt_two_div_two_pos
   have hRS : regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) ⊆
       (curve ∪ {X | X.2 = -1 / 4})ᶜ := by
@@ -350,7 +350,8 @@ theorem enclosed_ℓ :
       exact absurd h h₂.ne
     · change b = -1 / 4 at h
       exact absurd h h₁.ne'
-  refine NyushiMath.enclosed_eq_regionBetween continuous_const continuous_f ?_ hRS ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between continuous_const continuous_f (by linarith) ?_
+    hRS ?_ ?_
   · rintro a ⟨ha₁, ha₂⟩
     have : a ^ 2 < 1 / 2 := by nlinarith [sq_sqrt_two_div_two]
     nlinarith [f_add_quarter a, mul_pos (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)
@@ -427,10 +428,11 @@ theorem enclosed_ℓ :
     · change y + t = -1 / 4 at hq
       linarith
 
-/-- α > 1 のとき，直線 m: y = f(α) と曲線で囲まれる部分は，-α < x < α で f(x) < y < f(α) の
+/-- α > 1 のとき，直線 m: y = f(α) と曲線で囲まれる部分は，-α ≤ x ≤ α で f(x) ≤ y ≤ f(α) の
 部分。 -/
 theorem enclosed_m {α : ℝ} (hα : 1 < α) :
-    enclosed {X | X.2 = f α} = regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) := by
+    enclosed {X | X.2 = f α} =
+      {p | p.1 ∈ Set.Icc (-α) α ∧ p.2 ∈ Set.Icc (f p.1) (f α)} := by
   have hr1 := sqrt_two_div_two_lt_one
   have hRS : regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) ⊆ (curve ∪ {X | X.2 = f α})ᶜ := by
     rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
@@ -438,7 +440,7 @@ theorem enclosed_m {α : ℝ} (hα : 1 < α) :
       exact absurd h h₁.ne'
     · change b = f α at h
       exact absurd h h₂.ne
-  refine NyushiMath.enclosed_eq_regionBetween continuous_f continuous_const
+  refine NyushiMath.closure_enclosed_eq_between continuous_f continuous_const (by linarith)
     (fun a ha ↦ (f_lt_f_iff hα a).2 ha) hRS ?_ ?_
   · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
     have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
@@ -558,6 +560,14 @@ theorem exists_isSecant : ∃ ℓ m, IsDoubleTangent ℓ ∧ IsSecant ℓ m := b
     have : 0 < √2 := by positivity
     linarith
 
+/-- α > 1，-α ≤ x ≤ α のとき f(x) ≤ f(α)。 -/
+theorem f_le_of_mem {α x : ℝ} (hα : 1 < α) (hx : x ∈ Set.Icc (-α) α) : f x ≤ f α := by
+  rcases eq_or_lt_of_le hx.1 with h | h
+  · rw [← h, f_neg]
+  rcases eq_or_lt_of_le hx.2 with h' | h'
+  · rw [h']
+  exact ((f_lt_f_iff hα x).2 ⟨h, h'⟩).le
+
 /-- (3) 直線 ℓ と曲線で囲まれる部分の面積 S，直線 m と曲線で囲まれる部分の面積 T について，
 T/S > √2 が成り立つ。 -/
 theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSecant ℓ m) :
@@ -570,13 +580,13 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   have hr := sqrt_two_div_two_pos
   -- S = 2√2/15，T = (4/15)α³(6α² - 5)
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, NyushiMath.area_regionBetween (by linarith)
-      continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
+    rw [area, enclosed_ℓ, NyushiMath.area_between measurable_const continuous_f.measurable
+      (by linarith) continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   have hT : area {X | X.2 = f α} = 4 / 15 * α ^ 3 * (6 * α ^ 2 - 5) := by
-    rw [area, enclosed_m hα, NyushiMath.area_regionBetween (by linarith)
-      continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
-      (fun x hx ↦ ((f_lt_f_iff hα x).2 hx).le), integral_T]
+    rw [area, enclosed_m hα, NyushiMath.area_between continuous_f.measurable measurable_const
+      (by linarith) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
+      (fun x hx ↦ f_le_of_mem hα hx), integral_T]
   -- T/S = √2 α³(6α² - 5) > √2（α > 1 より α³ > 1，6α² - 5 > 1）
   have h2 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
   have h₁ : 1 < α ^ 3 := one_lt_pow₀ hα (by norm_num)
@@ -586,12 +596,6 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   nlinarith
 
 namespace Alt.LowerBound
-
-/-- -1 < x < 1 では f(x) = x²(x² - 1) ≤ 0。 -/
-theorem f_nonpos {x : ℝ} (hx : x ∈ Set.Ioo (-1) 1) : f x ≤ 0 := by
-  have : x ^ 2 < 1 := by nlinarith [hx.1, hx.2]
-  unfold f
-  nlinarith [sq_nonneg x]
 
 /-- ∫_{-1}^{1} (c - f(x)) dx = 2c + ∫_{-1}^{1} (x² - x⁴) dx = 2c + 4/15。 -/
 theorem integral_lower (c : ℝ) : ∫ x in (-1 : ℝ)..1, (c - f x) = 2 * c + 4 / 15 := by
@@ -614,16 +618,13 @@ theorem lower_le_area {α : ℝ} (hα : 1 < α) :
     rw [show f 1 = 0 by norm_num [f], sub_zero] at h
     rw [h]
     exact mul_pos (by nlinarith) (by nlinarith)
-  have hsub : regionBetween f (fun _ ↦ f α) (Set.Ioo (-1) 1) ⊆
-      regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) := by
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-    exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, h₁, h₂⟩
-  rw [area, enclosed_m hα, ← integral_lower, ← NyushiMath.area_regionBetween
-    (by norm_num) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
-    fun x hx ↦ (f_nonpos hx).trans hc.le]
-  exact ENNReal.toReal_mono
-    (NyushiMath.isBounded_regionBetween continuous_f continuous_const _ _).measure_lt_top.ne
-    (measure_mono hsub)
+  rw [area, enclosed_m hα, ← integral_lower, NyushiMath.area_between continuous_f.measurable
+    measurable_const (by linarith) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
+    fun x hx ↦ f_le_of_mem hα hx]
+  exact intervalIntegral.integral_mono_interval (by linarith) (by norm_num) hα.le
+    ((ae_restrict_mem measurableSet_Ioc).mono fun x hx ↦
+      sub_nonneg.2 (f_le_of_mem hα ⟨hx.1.le, hx.2⟩))
+    ((continuous_const.sub continuous_f).intervalIntegrable _ _)
 
 /-- (3) 別解（面積の下からの評価）：直線 ℓ と曲線で囲まれる部分の面積 S，直線 m と曲線で囲まれる
 部分の面積 T について，T/S > √2 が成り立つ。 -/
@@ -635,8 +636,8 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   obtain ⟨α, hα, rfl⟩ := exists_gt_one_f_eq hc
   have hr := sqrt_two_div_two_pos
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, NyushiMath.area_regionBetween (by linarith)
-      continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
+    rw [area, enclosed_ℓ, NyushiMath.area_between measurable_const continuous_f.measurable
+      (by linarith) continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   -- T ≥ 2c + 4/15 > 4/15 = √2 S
   have hT := lower_le_area hα

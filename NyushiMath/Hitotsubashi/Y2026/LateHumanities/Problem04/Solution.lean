@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -22,9 +23,9 @@ def P (t : ℝ) : ℝ × ℝ := (|t| + |t - 2|, t ^ 3 - 12 * t)
 def curve : Set (ℝ × ℝ) := Set.range P
 
 /-- 曲線 C の囲む部分：C 上にない点のうち，C を横切らずに行ける範囲（C の補集合の連結成分）が
-有界であるもの全体。 -/
+有界であるもの全体の閉包（囲まれた部分は境界を含む）。 -/
 def enclosed : Set (ℝ × ℝ) :=
-  {p | p ∉ curve ∧ Bornology.IsBounded (connectedComponentIn curveᶜ p)}
+  closure {p | p ∉ curve ∧ Bornology.IsBounded (connectedComponentIn curveᶜ p)}
 
 /-- C 上の点 (x, y) は x ≥ 2 で，y = (1 - x/2)³ - 12(1 - x/2)（t ≤ 0 の部分，x = 2 - 2t），
 y = (1 + x/2)³ - 12(1 + x/2)（t ≥ 2 の部分，x = 2t - 2），
@@ -99,9 +100,10 @@ theorem right_mono {x x' : ℝ} (hx : 6 ≤ x) (hxx : x ≤ x') :
     nlinarith
   nlinarith [mul_nonneg (sub_nonneg.2 hu') h12]
 
-/-- C の囲む部分は 2 < x < 6，(1 + x/2)³ - 12(1 + x/2) < y < (1 - x/2)³ - 12(1 - x/2) の部分。 -/
-theorem enclosed_eq : enclosed = regionBetween (fun x ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2))
-    (fun x ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2)) (Set.Ioo 2 6) := by
+/-- C の囲む部分は 2 ≤ x ≤ 6，(1 + x/2)³ - 12(1 + x/2) ≤ y ≤ (1 - x/2)³ - 12(1 - x/2) の部分。 -/
+theorem enclosed_eq : enclosed = {p | p.1 ∈ Set.Icc 2 6 ∧
+    p.2 ∈ Set.Icc ((1 + p.1 / 2) ^ 3 - 12 * (1 + p.1 / 2))
+      ((1 - p.1 / 2) ^ 3 - 12 * (1 - p.1 / 2))} := by
   have hRS : regionBetween (fun x ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2))
       (fun x ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2)) (Set.Ioo 2 6) ⊆ curveᶜ := by
     rintro ⟨x, y⟩ ⟨hx, hyR, hyL⟩ hc
@@ -112,7 +114,8 @@ theorem enclosed_eq : enclosed = regionBetween (fun x ↦ (1 + x / 2) ^ 3 - 12 *
       linarith
     · simp only [Set.mem_Ioo] at h₂ hx
       linarith [hx.1]
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) (by fun_prop) (fun x hx ↦ ?_) hRS ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) (by fun_prop) (by norm_num)
+    (fun x hx ↦ ?_) hRS ?_ ?_
   · -- 2 < x < 6 では t ≤ 0 の部分が上
     have := left_sub_right_eq x
     have : 0 < x * (6 - x) * (6 + x) :=
@@ -216,16 +219,10 @@ theorem integral_eq :
 theorem main : (volume enclosed).toReal = 64 := by
   have hc₁ : Continuous fun x : ℝ ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2) := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2) := by fun_prop
-  rw [enclosed_eq, Measure.volume_eq_prod, volume_regionBetween_eq_integral
-    (hc₁.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
-    (hc₂.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self) measurableSet_Ioo
-    (fun x hx ↦ by
+  rw [enclosed_eq, NyushiMath.area_between hc₁.measurable hc₂.measurable (by norm_num)
+    hc₁.integrableOn_Icc hc₂.integrableOn_Icc (fun x hx ↦ by
       have := left_sub_right_eq x
-      nlinarith [mul_pos (mul_pos (by linarith [hx.1] : (0 : ℝ) < x) (sub_pos.2 hx.2))
-        (by linarith [hx.1] : (0 : ℝ) < 6 + x)]),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by norm_num)]
-  simp only [Pi.sub_apply]
-  rw [integral_eq]
-  norm_num
+      nlinarith [mul_nonneg (mul_nonneg (by linarith [hx.1] : (0 : ℝ) ≤ x) (sub_nonneg.2 hx.2))
+        (by linarith [hx.1] : (0 : ℝ) ≤ 6 + x)]), integral_eq]
 
 end NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem04

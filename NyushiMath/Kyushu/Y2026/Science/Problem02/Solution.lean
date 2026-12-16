@@ -28,10 +28,10 @@ z² - wz + 1 = 0 をみたす複素数 w 全体。 -/
 noncomputable def C : Set ℂ := {w | ∃ t ∈ Icc ((-1 + √3) / 2) ((1 + √3) / 2), IsW t w}
 
 /-- 軌跡 C，線分 OP₁，線分 OP₂ で囲まれる領域：C，OP₁，OP₂ のいずれの上にもない点のうち，
-これらを横切らずに行ける範囲（C，OP₁，OP₂ の和集合の補集合の連結成分）が有界であるもの全体。
-境界は含めない（体積は変わらない）。 -/
+これらを横切らずに行ける範囲（C，OP₁，OP₂ の和集合の補集合の連結成分）が有界であるもの全体の
+閉包（囲まれる領域は境界を含む）。 -/
 noncomputable def region (P₁ P₂ : ℂ) : Set ℂ :=
-  {p | p ∉ C ∪ segment ℝ 0 P₁ ∪ segment ℝ 0 P₂ ∧
+  closure {p | p ∉ C ∪ segment ℝ 0 P₁ ∪ segment ℝ 0 P₂ ∧
     Bornology.IsBounded (connectedComponentIn (C ∪ segment ℝ 0 P₁ ∪ segment ℝ 0 P₂)ᶜ p)}
 
 /-- 領域を虚軸の周りに1回転させてできる立体：複素数平面を，虚軸を第1座標軸として座標空間の
@@ -262,10 +262,10 @@ theorem u_lt_v {y : ℝ} (hy : y ∈ Ioo (-1) 1) : √3 * |y| < √(2 + y ^ 2) :
   nlinarith [hy.1, hy.2]
 
 /-- 囲まれる領域の特定：点 x + yi を (y, x) と並べ替えて `ℝ × ℝ` で表すと，C，OP₁，OP₂ で
-囲まれる領域は -1 < y < 1，√3|y| < x < √(2 + y²) の部分。 -/
+囲まれる領域は -1 ≤ y ≤ 1，√3|y| ≤ x ≤ √(2 + y²) の部分。 -/
 theorem preimage_region :
     (fun p : ℝ × ℝ ↦ (⟨p.2, p.1⟩ : ℂ)) ⁻¹' region ⟨√3, 1⟩ ⟨√3, -1⟩ =
-      regionBetween (fun y ↦ √3 * |y|) (fun y ↦ √(2 + y ^ 2)) (Ioo (-1) 1) := by
+      {p | p.1 ∈ Icc (-1) 1 ∧ p.2 ∈ Icc (√3 * |p.1|) √(2 + p.1 ^ 2)} := by
   set e : (ℝ × ℝ) ≃L[ℝ] ℂ :=
     (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans Complex.equivRealProdCLM.symm with he
   have hfe : (fun p : ℝ × ℝ ↦ (⟨p.2, p.1⟩ : ℂ)) = e := rfl
@@ -273,8 +273,8 @@ theorem preimage_region :
   have hS : ∀ y x : ℝ, (y, x) ∈ e ⁻¹' B ↔
       y ∈ Icc (-1) 1 ∧ (x = √(2 + y ^ 2) ∨ x = √3 * |y|) := fun y x ↦ mem_boundary_iff x y
   rw [hfe]
-  change e ⁻¹' {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} = _
-  rw [NyushiMath.preimage_enclosed e B]
+  change e ⁻¹' closure {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} = _
+  rw [NyushiMath.preimage_closure_enclosed e B]
   have hRS : regionBetween (fun y ↦ √3 * |y|) (fun y ↦ √(2 + y ^ 2)) (Ioo (-1) 1) ⊆
       (e ⁻¹' B)ᶜ := by
     rintro ⟨y, x⟩ ⟨_, h₁, h₂⟩ hmem
@@ -296,7 +296,7 @@ theorem preimage_region :
     · rintro rfl
       refine hu (le_antisymm (h₂.trans_eq ?_) h₁)
       norm_num
-  refine NyushiMath.enclosed_eq_regionBetween (by fun_prop) (by fun_prop)
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) (by fun_prop) (by norm_num)
     (fun y hy ↦ u_lt_v hy) hRS hKS ?_
   rintro ⟨y, x⟩ hpS hR
   rcases lt_or_ge x (√3 * |y|) with hx | hx
@@ -328,19 +328,19 @@ theorem preimage_region :
     obtain ⟨hy', -⟩ := (hS _ _).1 hq
     linarith [hy'.2]
 
-/-- w = x + yi が C，OP₁，OP₂ で囲まれる領域にあるのは，-1 < y < 1，√3|y| < x < √(2 + y²) の
+/-- w = x + yi が C，OP₁，OP₂ で囲まれる領域にあるのは，-1 ≤ y ≤ 1，√3|y| ≤ x ≤ √(2 + y²) の
 とき。 -/
 theorem mem_region_iff (w : ℂ) : w ∈ region ⟨√3, 1⟩ ⟨√3, -1⟩ ↔
-    w.im ∈ Ioo (-1) 1 ∧ √3 * |w.im| < w.re ∧ w.re < √(2 + w.im ^ 2) := by
+    w.im ∈ Icc (-1) 1 ∧ √3 * |w.im| ≤ w.re ∧ w.re ≤ √(2 + w.im ^ 2) := by
   have h := Set.ext_iff.1 preimage_region (w.im, w.re)
   simp only [mem_preimage, Complex.eta] at h
   rw [h]
   rfl
 
-/-- 立体は，-1 < y < 1 で虚軸からの距離 r = √(a² + b²) が √3|y| < r < √(2 + y²) である点
+/-- 立体は，-1 ≤ y ≤ 1 で虚軸からの距離 r = √(a² + b²) が √3|y| ≤ r ≤ √(2 + y²) である点
 (y, a, b) 全体。 -/
-theorem solid_eq : solid ⟨√3, 1⟩ ⟨√3, -1⟩ = {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧
-    3 * q.1 ^ 2 < q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} := by
+theorem solid_eq : solid ⟨√3, 1⟩ ⟨√3, -1⟩ = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧
+    3 * q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} := by
   ext ⟨y, a, b⟩
   simp only [solid, mem_region_iff, mem_ofPred_eq]
   constructor
@@ -352,9 +352,9 @@ theorem solid_eq : solid ⟨√3, 1⟩ ⟨√3, -1⟩ = {q : ℝ × ℝ × ℝ |
     have hx0 : 0 ≤ √3 * |w.im| := by positivity
     refine ⟨hy, ?_, ?_⟩
     · rw [hsq, ← sq_u]
-      exact pow_lt_pow_left₀ h₁ hx0 two_ne_zero
+      exact pow_le_pow_left₀ hx0 h₁ 2
     · rw [hsq, ← Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 2 + w.im ^ 2)]
-      exact pow_lt_pow_left₀ h₂ (hx0.trans h₁.le) two_ne_zero
+      exact pow_le_pow_left₀ (hx0.trans h₁) h₂ 2
   · rintro ⟨hy, h₁, h₂⟩
     -- ρ = √(a² + b²) とおき，(a, b) = (ρ cos θ, ρ sin θ) と表す
     set ρ := √(a ^ 2 + b ^ 2) with hρ
@@ -363,69 +363,21 @@ theorem solid_eq : solid ⟨√3, 1⟩ ⟨√3, -1⟩ = {q : ℝ × ℝ × ℝ |
     obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
     refine ⟨⟨ρ, y⟩, ⟨hy, ?_, ?_⟩, θ, by rw [hθ₁, hθ₂]⟩
     · rw [hρ2, ← sq_u] at h₁
-      exact lt_of_pow_lt_pow_left₀ 2 hρ0 h₁
-    · rw [Real.lt_sqrt hρ0, ← hρ2]
+      exact le_of_sq_le_sq h₁ hρ0
+    · refine Real.le_sqrt_of_sq_le ?_
+      rw [← hρ2]
       exact h₂
-
-/-- 0 ≤ r₁ < r₂ のとき，円環 r₁² < y² + z² < r₂²（ワッシャー）の面積は π(r₂² - r₁²)。 -/
-theorem volume_open_annulus {r₁ r₂ : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ < r₂) :
-    volume {w : ℝ × ℝ | r₁ ^ 2 < w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 < r₂ ^ 2} =
-      ENNReal.ofReal (Real.pi * (r₂ ^ 2 - r₁ ^ 2)) := by
-  rw [← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
-  have hr₂ : 0 ≤ r₂ := h₀.trans h₁.le
-  have hset : Complex.measurableEquivRealProd ⁻¹'
-      {w : ℝ × ℝ | r₁ ^ 2 < w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 < r₂ ^ 2} =
-      Metric.ball 0 r₂ \ Metric.closedBall 0 r₁ := by
-    ext z
-    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply]
-      ring
-    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq, mem_sdiff,
-      Metric.mem_ball, Metric.mem_closedBall, dist_zero_right, hz, not_le]
-    rw [sq_lt_sq₀ (norm_nonneg z) hr₂, sq_lt_sq₀ h₀ (norm_nonneg z), and_comm]
-  have hball : volume (Metric.ball (0 : ℂ) r₂) = ENNReal.ofReal (Real.pi * r₂ ^ 2) := by
-    rw [Complex.volume_ball, ← ENNReal.ofReal_pow hr₂, ← ENNReal.ofReal_coe_nnreal,
-      NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
-  have hcball : volume (Metric.closedBall (0 : ℂ) r₁) = ENNReal.ofReal (Real.pi * r₁ ^ 2) := by
-    rw [Complex.volume_closedBall, ← ENNReal.ofReal_pow h₀, ← ENNReal.ofReal_coe_nnreal,
-      NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
-  rw [hset, measure_sdiff (Metric.closedBall_subset_ball h₁)
-    measurableSet_closedBall.nullMeasurableSet (by rw [hcball]; exact ENNReal.ofReal_ne_top),
-    hball, hcball, ← ENNReal.ofReal_sub _ (by positivity), mul_sub]
 
 /-- 虚軸に垂直な断面（外側の半径 √(2 + y²)，内側の半径 √3|y| のワッシャー）の面積
 π((2 + y²) - 3y²) を積分して，体積は ∫_{-1}^1 π((2 + y²) - 3y²) dy。 -/
 theorem volume_solid : (volume (solid ⟨√3, 1⟩ ⟨√3, -1⟩)).toReal =
     ∫ y in (-1 : ℝ)..1, Real.pi * ((2 + y ^ 2) - 3 * y ^ 2) := by
-  rw [solid_eq]
-  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧
-    3 * q.1 ^ 2 < q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} with hS
-  have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hu : Continuous fun q : ℝ × ℝ × ℝ ↦ 3 * q.1 ^ 2 := by fun_prop
-  have hv : Continuous fun q : ℝ × ℝ × ℝ ↦ 2 + q.1 ^ 2 := by fun_prop
-  have hSm : MeasurableSet S :=
-    (measurableSet_Ioo.preimage measurable_fst).inter
-      ((measurableSet_lt hu.measurable hsq.measurable).inter
-        (measurableSet_lt hsq.measurable hv.measurable))
-  have hSb : Bornology.IsBounded S := by
-    refine ((Metric.isBounded_Icc (-1 : ℝ) 1).prod
-      ((Metric.isBounded_Icc (-2 : ℝ) 2).prod (Metric.isBounded_Icc (-2 : ℝ) 2))).subset ?_
-    rintro ⟨y, a, b⟩ ⟨hy, h₀, h₁⟩
-    have hy2 : y ^ 2 < 1 := by nlinarith [hy.1, hy.2]
-    refine ⟨Ioo_subset_Icc_self hy, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
-  rw [NyushiMath.volume_eq_integral_slice hSm hSb (by norm_num)
-      fun q hq ↦ Ioo_subset_Icc_self hq.1,
-    intervalIntegral.integral_of_le (by norm_num), intervalIntegral.integral_of_le (by norm_num),
-    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
-  refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
-  have h2 : 0 ≤ 2 + y ^ 2 := by positivity
-  have hslice : {w : ℝ × ℝ | (y, w) ∈ S} = {w : ℝ × ℝ | (√3 * |y|) ^ 2 < w.1 ^ 2 + w.2 ^ 2 ∧
-      w.1 ^ 2 + w.2 ^ 2 < √(2 + y ^ 2) ^ 2} := by
-    ext w
-    simp only [hS, mem_ofPred_eq, hy, true_and, sq_u, Real.sq_sqrt h2]
-  have hlt : 3 * y ^ 2 < 2 + y ^ 2 := by nlinarith [hy.1, hy.2]
-  rw [hslice, volume_open_annulus (by positivity) (u_lt_v hy), sq_u, Real.sq_sqrt h2,
-    ENNReal.toReal_ofReal (mul_nonneg Real.pi_pos.le (by linarith))]
+  have h2 (y : ℝ) : √(2 + y ^ 2) ^ 2 = 2 + y ^ 2 := Real.sq_sqrt (by positivity)
+  have h := NyushiMath.volume_solid_of_revolution (f := fun y ↦ √(2 + y ^ 2))
+    (g := fun y ↦ √3 * |y|) (by fun_prop) (by fun_prop) (by norm_num : (-1 : ℝ) ≤ 1)
+    (fun y _ ↦ by positivity) (fun y hy ↦ u_le_v hy)
+  simp only [h2, sq_u] at h
+  rw [solid_eq, h, intervalIntegral.integral_const_mul]
 
 /-- ∫_{-1}^1 π((2 + y²) - 3y²) dy = ∫_{-1}^1 2π(1 - y²) dy = 8π/3。 -/
 theorem integral_value : ∫ y in (-1 : ℝ)..1, Real.pi * ((2 + y ^ 2) - 3 * y ^ 2) =
@@ -480,14 +432,14 @@ theorem volume_closedDisk {r : ℝ} (hr : 0 ≤ r) :
   rw [hset, Complex.volume_closedBall, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
     NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
 
-/-- 立体は，C，虚軸，2直線 y = ±1 で囲まれた部分を回転させた立体（-1 < y < 1，r² < 2 + y²）から，
-2つの直角三角形 OHP₁，OH'P₂ を回転させた円錐（-1 < y < 1，r² ≤ 3y²）を除いたもの。 -/
+/-- 立体は，C，虚軸，2直線 y = ±1 で囲まれた部分を回転させた立体（-1 ≤ y ≤ 1，r² ≤ 2 + y²）から，
+2つの直角三角形 OHP₁，OH'P₂ を回転させた円錐（側面を除く。-1 ≤ y ≤ 1，r² < 3y²）を除いたもの。 -/
 theorem solid_eq_diff : solid ⟨√3, 1⟩ ⟨√3, -1⟩ =
-    {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} \
-      {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 3 * q.1 ^ 2} := by
+    {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} \
+      {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 3 * q.1 ^ 2} := by
   rw [solid_eq]
   ext q
-  simp only [mem_ofPred_eq, mem_sdiff, not_and, not_le]
+  simp only [mem_ofPred_eq, mem_sdiff, not_and, not_lt]
   constructor
   · rintro ⟨hy, h₁, h₂⟩
     exact ⟨⟨hy, h₂⟩, fun _ ↦ h₁⟩
@@ -496,38 +448,36 @@ theorem solid_eq_diff : solid ⟨√3, 1⟩ ⟨√3, -1⟩ =
 
 /-- C，虚軸，2直線 y = ±1 で囲まれた部分を回転させた立体は有界。 -/
 theorem isBounded_outer : Bornology.IsBounded
-    {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} := by
+    {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} := by
   refine ((Metric.isBounded_Icc (-1 : ℝ) 1).prod
     ((Metric.isBounded_Icc (-2 : ℝ) 2).prod (Metric.isBounded_Icc (-2 : ℝ) 2))).subset ?_
   rintro ⟨y, a, b⟩ ⟨hy, h₁⟩
-  have hy2 : y ^ 2 < 1 := by nlinarith [hy.1, hy.2]
-  refine ⟨Ioo_subset_Icc_self hy, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
+  have hy2 : y ^ 2 ≤ 1 := by nlinarith [hy.1, hy.2]
+  refine ⟨hy, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
 
 /-- C，虚軸，2直線 y = ±1 で囲まれた部分を回転させた立体の体積は
 π∫_{-1}^1 (2 + y²) dy = 14π/3。 -/
 theorem volume_outer :
-    (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2}).toReal =
+    (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2}).toReal =
       14 * Real.pi / 3 := by
-  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} with hS
+  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} with hS
   have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
   have hv : Continuous fun q : ℝ × ℝ × ℝ ↦ 2 + q.1 ^ 2 := by fun_prop
   have hSm : MeasurableSet S :=
-    (measurableSet_Ioo.preimage measurable_fst).inter
-      (measurableSet_lt hsq.measurable hv.measurable)
+    (measurableSet_Icc.preimage measurable_fst).inter
+      (measurableSet_le hsq.measurable hv.measurable)
   rw [NyushiMath.volume_eq_integral_slice hSm isBounded_outer (by norm_num)
-      fun q hq ↦ Ioo_subset_Icc_self hq.1]
+      fun q hq ↦ hq.1]
   have hint : ∫ y in (-1 : ℝ)..1, (volume {w : ℝ × ℝ | (y, w) ∈ S}).toReal =
       ∫ y in (-1 : ℝ)..1, Real.pi * (2 + y ^ 2) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num), integral_Ioc_eq_integral_Ioo,
-      integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
     have h2 : 0 ≤ 2 + y ^ 2 := by positivity
     have hslice : {w : ℝ × ℝ | (y, w) ∈ S} =
-        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < √(2 + y ^ 2) ^ 2} := by
+        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ √(2 + y ^ 2) ^ 2} := by
       ext w
       simp only [hS, mem_ofPred_eq, hy, true_and, Real.sq_sqrt h2]
-    rw [hslice, volume_disk (Real.sqrt_nonneg _), Real.sq_sqrt h2,
+    rw [hslice, volume_closedDisk (Real.sqrt_nonneg _), Real.sq_sqrt h2,
       ENNReal.toReal_ofReal (by positivity)]
   rw [hint, intervalIntegral.integral_const_mul, intervalIntegral.integral_add
     intervalIntegrable_const ((continuous_pow 2).intervalIntegrable _ _), integral_pow,
@@ -538,33 +488,31 @@ theorem volume_outer :
 /-- 2つの直角三角形 OHP₁，OH'P₂（H = i，H' = -i）を回転させてできる2つの円錐（底面の半径 √3，
 高さ 1）の体積の和は π∫_{-1}^1 3y² dy = 2π。 -/
 theorem volume_cones :
-    (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 3 * q.1 ^ 2}).toReal =
+    (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 3 * q.1 ^ 2}).toReal =
       2 * Real.pi := by
-  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 3 * q.1 ^ 2} with hS
+  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 3 * q.1 ^ 2} with hS
   have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
   have hu : Continuous fun q : ℝ × ℝ × ℝ ↦ 3 * q.1 ^ 2 := by fun_prop
   have hSm : MeasurableSet S :=
-    (measurableSet_Ioo.preimage measurable_fst).inter
-      (measurableSet_le hsq.measurable hu.measurable)
+    (measurableSet_Icc.preimage measurable_fst).inter
+      (measurableSet_lt hsq.measurable hu.measurable)
   have hSb : Bornology.IsBounded S := by
     refine ((Metric.isBounded_Icc (-1 : ℝ) 1).prod
       ((Metric.isBounded_Icc (-2 : ℝ) 2).prod (Metric.isBounded_Icc (-2 : ℝ) 2))).subset ?_
     rintro ⟨y, a, b⟩ ⟨hy, h₁⟩
-    have hy2 : y ^ 2 < 1 := by nlinarith [hy.1, hy.2]
-    refine ⟨Ioo_subset_Icc_self hy, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
+    have hy2 : y ^ 2 ≤ 1 := by nlinarith [hy.1, hy.2]
+    refine ⟨hy, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> nlinarith
   rw [NyushiMath.volume_eq_integral_slice hSm hSb (by norm_num)
-      fun q hq ↦ Ioo_subset_Icc_self hq.1]
+      fun q hq ↦ hq.1]
   have hint : ∫ y in (-1 : ℝ)..1, (volume {w : ℝ × ℝ | (y, w) ∈ S}).toReal =
       ∫ y in (-1 : ℝ)..1, Real.pi * (3 * y ^ 2) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num), integral_Ioc_eq_integral_Ioo,
-      integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    rw [uIcc_of_le (by norm_num)] at hy
     have hslice : {w : ℝ × ℝ | (y, w) ∈ S} =
-        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ (√3 * |y|) ^ 2} := by
+        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < (√3 * |y|) ^ 2} := by
       ext w
       simp only [hS, mem_ofPred_eq, hy, true_and, sq_u]
-    rw [hslice, volume_closedDisk (by positivity), sq_u, ENNReal.toReal_ofReal (by positivity)]
+    rw [hslice, volume_disk (by positivity), sq_u, ENNReal.toReal_ofReal (by positivity)]
   rw [hint, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_pow]
   norm_num
   ring
@@ -573,16 +521,16 @@ theorem volume_cones :
 体積 14π/3 から，2つの円錐の体積 2π を引いて，体積は 8π/3。 -/
 theorem part2 (P₁ P₂ : ℂ) (h₁ : IsW ((1 + √3) / 2) P₁) (h₂ : IsW ((-1 + √3) / 2) P₂) :
     (volume (solid P₁ P₂)).toReal = 8 * Real.pi / 3 := by
-  set A := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 2 + q.1 ^ 2} with hA
-  set B := {q : ℝ × ℝ × ℝ | q.1 ∈ Ioo (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 3 * q.1 ^ 2} with hB
+  set A := {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} with hA
+  set B := {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 < 3 * q.1 ^ 2} with hB
   have hBA : B ⊆ A := by
     rintro ⟨y, a, b⟩ ⟨hy, h⟩
     exact ⟨hy, by nlinarith [hy.1, hy.2]⟩
   have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
   have hu : Continuous fun q : ℝ × ℝ × ℝ ↦ 3 * q.1 ^ 2 := by fun_prop
   have hBm : MeasurableSet B :=
-    (measurableSet_Ioo.preimage measurable_fst).inter
-      (measurableSet_le hsq.measurable hu.measurable)
+    (measurableSet_Icc.preimage measurable_fst).inter
+      (measurableSet_lt hsq.measurable hu.measurable)
   have hAfin : volume A ≠ ⊤ := isBounded_outer.measure_lt_top.ne
   rw [P₁_eq h₁, P₂_eq h₂, solid_eq_diff, ← hA, ← hB,
     measure_sdiff hBA hBm.nullMeasurableSet (ne_top_of_le_ne_top hAfin (measure_mono hBA)),

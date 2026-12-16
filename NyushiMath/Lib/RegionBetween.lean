@@ -20,6 +20,9 @@ public import Mathlib
 平面 `EuclideanSpace ℝ (Fin 2)` で書いた囲まれた部分を `ℝ × ℝ` の定理で扱うために，囲まれた部分が
 連続な線形同型で移ること（座標平面の囲まれた部分を `ℝ × ℝ` で考えてよいこと）も置く。
 
+囲まれた部分は境界を含めて（閉包 `closure` で）書くので，それが a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に
+一致することも置く。
+
 3直線で囲まれた三角形についても，同じ言葉で書いた定理を置く。
 
 - どの2本も交わる3直線で囲まれた部分は，3交点を頂点とする三角形の内部（3本が1点で交わるときは空）。
@@ -177,6 +180,53 @@ theorem enclosed_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     refine ⟨hRS hp, ?_⟩
     rw [connectedComponentIn_eq_regionBetween hu hv huv hRS hKS hp]
     exact isBounded_regionBetween hu hv a b
+
+/-! ### 境界を含めた囲まれた部分 -/
+
+/-- 2曲線で挟まれた部分に境界を含めたもの：a < b で，連続な2曲線 y = u(x)，y = v(x)（a < x < b で
+u < v）で挟まれた a < x < b の部分の閉包は，a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形。 -/
+theorem closure_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) {a b : ℝ}
+    (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
+    closure (regionBetween u v (Set.Ioo a b)) =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  apply Set.Subset.antisymm
+  · refine closure_minimal
+      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩) ?_
+    exact (isClosed_Icc.preimage continuous_fst).inter
+      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
+        (isClosed_le continuous_snd (hv.comp continuous_fst)))
+  · rintro ⟨x, y⟩ ⟨hx, hy⟩
+    -- y = (1 - t)u(x) + tv(x)（0 ≤ t ≤ 1）と表し，(x, t) を a < x < b，0 < t < 1 の点で近づける
+    dsimp only at hx hy
+    rw [← segment_eq_Icc (hy.1.trans hy.2), segment_eq_image] at hy
+    obtain ⟨t, ht, rfl⟩ := hy
+    have hφ : Continuous fun q : ℝ × ℝ ↦ (q.1, (1 - q.2) • u q.1 + q.2 • v q.1) := by fun_prop
+    have hxt : (x, t) ∈ closure (Set.Ioo a b ×ˢ Set.Ioo (0 : ℝ) 1) := by
+      rw [closure_prod_eq, closure_Ioo hab.ne, closure_Ioo zero_ne_one]
+      exact ⟨hx, ht⟩
+    have hmaps : Set.MapsTo (fun q : ℝ × ℝ ↦ (q.1, (1 - q.2) • u q.1 + q.2 • v q.1))
+        (Set.Ioo a b ×ˢ Set.Ioo 0 1) (regionBetween u v (Set.Ioo a b)) := by
+      rintro ⟨x, t⟩ ⟨hx, ht₀, ht₁⟩
+      have h := huv x hx
+      dsimp only at ht₀ ht₁
+      refine ⟨hx, ?_, ?_⟩ <;> simp only [smul_eq_mul] <;> nlinarith
+    have h := map_mem_closure hφ hxt hmaps
+    exact h
+
+/-- 2曲線で囲まれた図形（境界を含む）：S で囲まれた部分（S 上にない点のうち，S を横切らずに行ける
+範囲（Sᶜ の連結成分）が有界であるもの全体）に境界を含めたものは，a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す
+図形に一致する。仮定は，a < b のほかは `enclosed_eq_regionBetween` と同じ。 -/
+theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (hab : a < b)
+    (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
+    (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
+    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc a b → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ Sᶜ →
+      q ∈ regionBetween u v (Set.Ioo a b))
+    (hout : ∀ p, p ∉ S → p ∉ regionBetween u v (Set.Ioo a b) →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  rw [enclosed_eq_regionBetween hu hv huv hRS hKS hout, closure_regionBetween hu hv hab huv]
 
 /-! ### 座標平面の囲まれた部分の言い換え -/
 

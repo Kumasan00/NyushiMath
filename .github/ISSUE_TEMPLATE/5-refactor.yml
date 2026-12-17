@@ -1,0 +1,54 @@
+name: 形式化の見直し
+description: 既存の形式化（証明・主張の書き方）の良くないところを直す。はじめから良くなかったものも，主張の変更や Lib への追加で合わなくなったものも含む
+title: "見直し: {大学} {年} {コース} 第{N}問 {内容}"
+labels: ["refactor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        大問ごとに1件。Solution.lean を読んで確かめたものだけ立てる。大学のラベルも付ける。
+        `def`・主定理の主張を変えるときは，ラベル `statement` の PR で問題文との照合のレビューに回す。
+        主証明を別の解法に差し替え，今の証明を `Alt.{手法名}` に残すものは「別解候補」で立てる。
+  - type: input
+    id: target
+    attributes:
+      label: 対象
+      description: 問題のパスと，直す `def`・補題・主定理の名前
+      placeholder: NyushiMath/Kyoto/Y2026/Common/MaxCardExpectation の sum_mul_choose
+    validations:
+      required: true
+  - type: dropdown
+    id: cause
+    attributes:
+      label: きっかけ
+      options:
+        - はじめから（書いたときの形式化が良くなかった）
+        - 主張の変更
+        - Lib への追加
+        - Mathlib の更新
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: origin
+    attributes:
+      label: きっかけの PR
+      description: 主張の変更・Lib への追加などがきっかけなら，その番号
+      placeholder: "#240"
+  - type: textarea
+    id: problem
+    attributes:
+      label: 良くないところ
+      description: 証明の遠回り・重複，補題の切り方，扱いにくい `def` など
+      placeholder: |
+        - 主張を EuclideanSpace に変えた後も，ℝ × ℝ に移してから面積を求め，戻している
+        - 補題が模範解答の1ステップになっておらず，1つの補題に3ステップ入っている
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: 直し方
+      description: 使う Lib・Mathlib の定理，消える補題。分かる範囲で
+    validations:
+      required: true

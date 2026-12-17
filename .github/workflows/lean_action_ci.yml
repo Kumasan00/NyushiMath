@@ -23,6 +23,9 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: docs
+      cancel-in-progress: true
     # GitHub Pages へのデプロイに必要な権限
     permissions:
       contents: read

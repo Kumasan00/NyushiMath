@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -114,6 +115,160 @@ theorem mem_Ioo_alpha : (√5 - 1) / 2 ∈ Set.Ioo (0 : ℝ) 1 := by
   obtain ⟨h₁, h₂⟩ := sqrt_five_bounds
   constructor <;> linarith
 
+/-- S(t) の式 2t²(1 - t)/(3(1 + t)) の導関数は，商の微分法より -4t(t² + t - 1)/(3(1 + t)²)
+（1 + t ≠ 0 のとき）。 -/
+theorem hasDerivAt_area {t : ℝ} (ht : 1 + t ≠ 0) :
+    HasDerivAt (fun t : ℝ ↦ 2 * t ^ 2 * (1 - t) / (3 * (1 + t)))
+      (-4 * t * (t ^ 2 + t - 1) / (3 * (1 + t) ^ 2)) t := by
+  have h1 : HasDerivAt (fun t : ℝ ↦ 2 * t ^ 2) (2 * (2 * t)) t := by
+    simpa using (hasDerivAt_pow 2 t).const_mul (2 : ℝ)
+  have h2 : HasDerivAt (fun t : ℝ ↦ 1 - t) (-1) t := by
+    simpa using (hasDerivAt_id t).const_sub 1
+  have hden : HasDerivAt (fun t : ℝ ↦ 3 * (1 + t)) 3 t := by
+    simpa using ((hasDerivAt_id t).const_add 1).const_mul (3 : ℝ)
+  convert (h1.mul h2).div hden (mul_ne_zero three_ne_zero ht) using 1
+  simp only [Pi.mul_apply]
+  field_simp
+  ring
+
+/-- t² + t - 1 = (t - (√5 - 1)/2)(t + (√5 + 1)/2)：t² + t - 1 = 0 の解は t = (-1 ± √5)/2。 -/
+theorem sq_add_sub_one_eq (t : ℝ) :
+    t ^ 2 + t - 1 = (t - (√5 - 1) / 2) * (t + (√5 + 1) / 2) := by
+  have h : √5 ^ 2 = 5 := sq_sqrt (by norm_num)
+  linear_combination h / 4
+
+/-- 0 ≤ t ≤ (√5 - 1)/2 で S(t) の式は増加する：0 < t < (√5 - 1)/2 では t² + t - 1 < 0 なので
+導関数は正。 -/
+theorem strictMonoOn_area :
+    StrictMonoOn (fun t : ℝ ↦ 2 * t ^ 2 * (1 - t) / (3 * (1 + t))) (Set.Icc 0 ((√5 - 1) / 2)) := by
+  have h₅ := sqrt_five_bounds
+  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc _ _)
+    (f' := fun x ↦ -4 * x * (x ^ 2 + x - 1) / (3 * (1 + x) ^ 2))
+    (fun x hx ↦ (hasDerivAt_area (by linarith [hx.1] : (0 : ℝ) < 1 + x).ne').continuousAt
+      |>.continuousWithinAt) (fun x hx ↦ ?_) (fun x hx ↦ ?_) <;> rw [interior_Icc] at hx
+  · exact (hasDerivAt_area (by linarith [hx.1] : (0 : ℝ) < 1 + x).ne').hasDerivWithinAt
+  · obtain ⟨hx₀, hx₁⟩ := hx
+    have hneg : x ^ 2 + x - 1 < 0 := by
+      rw [sq_add_sub_one_eq]
+      exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
+    have : 0 < -4 * x * (x ^ 2 + x - 1) := by nlinarith
+    exact div_pos this (by positivity)
+
+/-- (√5 - 1)/2 ≤ t ≤ 1 で S(t) の式は減少する：(√5 - 1)/2 < t < 1 では t² + t - 1 > 0 なので
+導関数は負。 -/
+theorem strictAntiOn_area :
+    StrictAntiOn (fun t : ℝ ↦ 2 * t ^ 2 * (1 - t) / (3 * (1 + t))) (Set.Icc ((√5 - 1) / 2) 1) := by
+  have h₅ := sqrt_five_bounds
+  refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc _ _)
+    (f' := fun x ↦ -4 * x * (x ^ 2 + x - 1) / (3 * (1 + x) ^ 2))
+    (fun x hx ↦ (hasDerivAt_area (by linarith [hx.1] : (0 : ℝ) < 1 + x).ne').continuousAt
+      |>.continuousWithinAt) (fun x hx ↦ ?_) (fun x hx ↦ ?_) <;> rw [interior_Icc] at hx
+  · exact (hasDerivAt_area (by linarith [hx.1] : (0 : ℝ) < 1 + x).ne').hasDerivWithinAt
+  · obtain ⟨hx₀, hx₁⟩ := hx
+    have hpos : 0 < x ^ 2 + x - 1 := by
+      rw [sq_add_sub_one_eq]
+      exact mul_pos (by linarith) (by linarith)
+    have : -4 * x * (x ^ 2 + x - 1) < 0 := by nlinarith
+    exact div_neg_of_neg_of_pos this (by nlinarith)
+
+/-- α = (√5 - 1)/2 は α² + α - 1 = 0 の解なので，α² = 1 - α。 -/
+theorem alpha_sq : ((√5 - 1) / 2) ^ 2 = 1 - (√5 - 1) / 2 := by
+  have h : √5 ^ 2 = 5 := sq_sqrt (by norm_num)
+  linear_combination h / 4
+
+/-- α = (√5 - 1)/2 のとき，α² = 1 - α で次数を下げると 2α²(1 - α)/(3(1 + α)) = (5√5 - 11)/3。 -/
+theorem area_alpha :
+    2 * ((√5 - 1) / 2) ^ 2 * (1 - (√5 - 1) / 2) / (3 * (1 + (√5 - 1) / 2)) =
+      (5 * √5 - 11) / 3 := by
+  have h₅ := sqrt_five_bounds
+  rw [div_eq_div_iff (by linarith) (by norm_num)]
+  linear_combination (-6 * ((√5 - 1) / 2) - 18) * alpha_sq
+
+/-- S((√5 - 1)/2) = (5√5 - 11)/3。 -/
+theorem S_alpha : S ((√5 - 1) / 2) = (5 * √5 - 11) / 3 := by
+  rw [part1 _ mem_Ioo_alpha.1 mem_Ioo_alpha.2, area_alpha]
+
+/-- 増減表より，0 < t < 1，t ≠ (√5 - 1)/2 なら S(t) < S((√5 - 1)/2)。 -/
+theorem S_lt_S_alpha {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) (hne : t ≠ (√5 - 1) / 2) :
+    S t < S ((√5 - 1) / 2) := by
+  have hα := mem_Ioo_alpha
+  rw [part1 t ht₀ ht₁, part1 _ hα.1 hα.2]
+  rcases hne.lt_or_gt with h | h
+  · exact strictMonoOn_area ⟨ht₀.le, h.le⟩ ⟨hα.1.le, le_rfl⟩ h
+  · exact strictAntiOn_area ⟨le_rfl, hα.2.le⟩ ⟨h.le, ht₁.le⟩ h
+
+/-- (2) の対象：0 < t < 1 の範囲で S(t) を最大にする t。 -/
+def IsMaximizer (t : ℝ) : Prop := t ∈ Set.Ioo 0 1 ∧ IsGreatest (S '' Set.Ioo 0 1) (S t)
+
+/-- (2) 0 < t < 1 における S(t) の最大値は (5√5 - 11)/3 で，最大にする t の値は (√5 - 1)/2。 -/
+theorem part2 :
+    IsGreatest (S '' Set.Ioo 0 1) ((5 * √5 - 11) / 3) ∧
+      ∀ t, IsMaximizer t ↔ t = (√5 - 1) / 2 := by
+  have hα := mem_Ioo_alpha
+  have hle : ∀ t ∈ Set.Ioo (0 : ℝ) 1, S t ≤ S ((√5 - 1) / 2) := fun t ht ↦ by
+    by_cases h : t = (√5 - 1) / 2
+    · rw [h]
+    · exact (S_lt_S_alpha ht.1 ht.2 h).le
+  have hgreat : IsGreatest (S '' Set.Ioo 0 1) ((5 * √5 - 11) / 3) := by
+    rw [← S_alpha]
+    exact ⟨⟨_, hα, rfl⟩, by rintro _ ⟨t, ht, rfl⟩; exact hle t ht⟩
+  refine ⟨hgreat, fun t ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨ht, hmax⟩
+    by_contra hne
+    exact (hmax.2 ⟨_, hα, rfl⟩).not_gt (S_lt_S_alpha ht.1 ht.2 hne)
+  · rintro rfl
+    exact ⟨hα, S_alpha ▸ hgreat⟩
+
+namespace Alt.InnerProduct
+
+open RealInnerProductSpace
+
+/-- PQ→ = (2(t - 1)/3)(1, 1)：P(2/3, 2/3) と Q(2t/3, 2t/3) はともに ℓ₀: y = x 上にある。 -/
+theorem vec_PQ (t : ℝ) :
+    (!₂[2 * t / 3, 2 * t / 3] : EuclideanSpace ℝ (Fin 2)) - !₂[2 / 3, 2 / 3] =
+      (2 * (t - 1) / 3) • !₂[1, 1] := by
+  ext i
+  fin_cases i <;> simp <;> ring
+
+/-- 0 < t < 1 のとき，PR→ = (2t²/(3(1 + t)))(1, -2)：P と R はともに ℓ₁: y = -2x + 2 上にある。 -/
+theorem vec_PR {t : ℝ} (ht₀ : 0 < t) :
+    (!₂[2 * (1 + t + t ^ 2) / (3 * (1 + t)), 2 * (1 - t) * (1 + 2 * t) / (3 * (1 + t))] :
+        EuclideanSpace ℝ (Fin 2)) - !₂[2 / 3, 2 / 3] =
+      (2 * t ^ 2 / (3 * (1 + t))) • !₂[1, -2] := by
+  ext i
+  fin_cases i <;> simp <;> field_simp <;> ring
+
+/-- PQ→ = a(1, 1)，PR→ = b(1, -2) のとき，
+|PQ→|²|PR→|² - (PQ→·PR→)² = (ab)²(2 · 5 - (-1)²) = (3ab)²。 -/
+theorem radicand_eq (a b : ℝ) :
+    ‖a • (!₂[1, 1] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 *
+        ‖b • (!₂[1, -2] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 -
+      ⟪a • (!₂[1, 1] : EuclideanSpace ℝ (Fin 2)), b • !₂[1, -2]⟫ ^ 2 = (3 * (a * b)) ^ 2 := by
+  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, norm_smul, mul_pow, inner_smul_left,
+    inner_smul_right, PiLp.inner_apply]
+  ring
+
+/-- (1) 別解（内積）：0 < t < 1 のとき，S(t) = ½√(|PQ→|²|PR→|² - (PQ→·PR→)²)
+= 2t²(1 - t)/(3(1 + t))。 -/
+theorem part1 (t : ℝ) (ht₀ : 0 < t) (ht₁ : t < 1) :
+    S t = 2 * t ^ 2 * (1 - t) / (3 * (1 + t)) := by
+  rw [S, P_eq, Q_eq ht₀.ne', R_eq ht₀ ht₁, Set.union_singleton, Set.singleton_union,
+    NyushiMath.volume_convexHull_toLp_fin_two, Set.image_insert_eq, Set.image_insert_eq,
+    Set.image_singleton, Set.insert_comm, Set.pair_comm, NyushiMath.area_triangle_inner]
+  simp only
+  rw [vec_PQ, vec_PR ht₀, radicand_eq, Real.sqrt_sq_eq_abs]
+  have h1 : 0 < 1 - t := sub_pos.2 ht₁
+  rw [abs_of_neg (by
+    have : 2 * (t - 1) / 3 * (2 * t ^ 2 / (3 * (1 + t))) < 0 :=
+      mul_neg_of_neg_of_pos (by linarith) (by positivity)
+    linarith)]
+  field_simp
+  ring
+
+end Alt.InnerProduct
+
+namespace Alt.Factorization
+
 /-- 最大値との差の分子の因数分解：(5√5 - 11)(1 + t) - 2t²(1 - t) = 2(t - (√5 - 1)/2)²(t + √5 - 2)。
 t = (√5 - 1)/2（t² + t - 1 = 0 の正の解）は重解。 -/
 theorem factor_eq (t : ℝ) :
@@ -142,10 +297,8 @@ theorem S_le {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
       rw [sub_self] at hf
       linear_combination -3 * hf
 
-/-- (2) の対象：0 < t < 1 の範囲で S(t) を最大にする t。 -/
-def IsMaximizer (t : ℝ) : Prop := t ∈ Set.Ioo 0 1 ∧ IsGreatest (S '' Set.Ioo 0 1) (S t)
-
-/-- (2) 0 < t < 1 における S(t) の最大値は (5√5 - 11)/3 で，最大にする t の値は (√5 - 1)/2。 -/
+/-- (2) 別解（因数分解）：0 < t < 1 における S(t) の最大値は (5√5 - 11)/3 で，最大にする t の値は
+(√5 - 1)/2。 -/
 theorem part2 :
     IsGreatest (S '' Set.Ioo 0 1) ((5 * √5 - 11) / 3) ∧
       ∀ t, IsMaximizer t ↔ t = (√5 - 1) / 2 := by
@@ -162,5 +315,7 @@ theorem part2 :
     exact le_antisymm (hupper hmax.1) (hSα ▸ hmax.2 ⟨_, hα, rfl⟩)
   · rintro rfl
     exact ⟨hα, hSα ▸ hgreat⟩
+
+end Alt.Factorization
 
 end NyushiMath.Osaka.Y2026.Science.Problem01

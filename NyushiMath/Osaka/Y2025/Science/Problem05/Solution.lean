@@ -302,4 +302,98 @@ theorem part2 (n : ℕ) (_hn : 0 < n) :
 
 end Alt.Permutation
 
+namespace Alt.SumAndDifference
+
+/-- p_{n+2} + q_{n+2} の漸化式：偶数回後は p + q + r = 1 なので，
+p_{2k+2} + q_{2k+2} = (1/4)(p_{2k} + q_{2k}) + 1/2。 -/
+theorem p_add_q_add_two (k : ℕ) :
+    p (2 * k + 2) + q (2 * k + 2) = (p (2 * k) + q (2 * k)) / 4 + 1 / 2 := by
+  rw [p, q, p, q, prob_add_two_ABC, prob_add_two_BCA]
+  linear_combination prob_even_sum k / 2
+
+/-- p_{2k} + q_{2k} = (1/3)(1/4)^k + 2/3（p_{2k} + q_{2k} - 2/3 は公比 1/4 の等比数列）。 -/
+theorem p_add_q_even (k : ℕ) : p (2 * k) + q (2 * k) = 1 / 3 * (1 / 4) ^ k + 2 / 3 := by
+  induction k with
+  | zero => simp [p, q, prob_zero]; norm_num
+  | succ k ih =>
+    rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_add_q_add_two, ih, pow_succ]
+    ring
+
+/-- (2) 別解（和と差の漸化式）：正の整数 n に対し，p_n は n が奇数なら 0，
+偶数なら 1/3 + (2/3)(1/2)^n。 -/
+theorem part2 (n : ℕ) (hn : 0 < n) :
+    (Odd n → p n = 0) ∧ (Even n → p n = 1 / 3 + 2 / 3 * (1 / 2) ^ n) := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
+  · rw [hk]
+    exact (prob_odd k).1
+  · have hk' : 0 < k := by omega
+    rw [hk, ← two_mul, pow_mul]
+    linear_combination (p_add_q_even k + Problem05.part1 k hk') / 2
+
+end Alt.SumAndDifference
+
+namespace Alt.Symmetry
+
+/-- 操作後の文字列はいつも3文字。 -/
+theorem after_length_three (l : List Bool) : ∃ x y z, after l = [x, y, z] := by
+  induction l using List.reverseRecOn with
+  | nil => exact ⟨'A', 'B', 'C', rfl⟩
+  | append_singleton l c ih =>
+    obtain ⟨x, y, z, h⟩ := ih
+    rw [after_concat, h]
+    cases c
+    · exact ⟨x, z, y, rfl⟩
+    · exact ⟨y, x, z, rfl⟩
+
+/-- 左右を反転して A と C を入れかえる対称性：コインの表裏をすべて入れかえると，操作後の
+文字列は，元の操作後の文字列を左右反転し A と C を入れかえたものになる
+（表の操作（1，2文字目）と裏の操作（2，3文字目）が左右反転で入れかわり，ABC は ABC に戻る）。 -/
+theorem after_map_not (l : List Bool) :
+    after (l.map (!·)) =
+      ((after l).map fun c ↦ if c = 'A' then 'C' else if c = 'C' then 'A' else c).reverse := by
+  induction l using List.reverseRecOn with
+  | nil => decide
+  | append_singleton l c ih =>
+    obtain ⟨x, y, z, h⟩ := after_length_three l
+    rw [List.map_append, List.map_singleton, after_concat, after_concat, ih, h]
+    cases c <;> rfl
+
+/-- コインの列 s の表裏をすべて入れかえた列に対する操作後の文字列（`after_map_not` を
+`Fin n → Bool` で書いたもの）。 -/
+theorem after_ofFn_not {n : ℕ} (s : Fin n → Bool) :
+    after (List.ofFn fun i ↦ !s i) =
+      ((after (List.ofFn s)).map
+        fun c ↦ if c = 'A' then 'C' else if c = 'C' then 'A' else c).reverse := by
+  rw [← after_map_not, List.map_ofFn]
+  rfl
+
+/-- 対称性により q_n = r_n：表裏をすべて入れかえる対応で，BCA になる結果の列と CAB になる
+結果の列が1対1に対応する（BCA を左右反転し A と C を入れかえると CAB，その逆も）。 -/
+theorem q_eq_r (n : ℕ) : q n = prob n ['C', 'A', 'B'] := by
+  rw [q, prob, prob]
+  congr 2
+  refine Finset.card_nbij' (fun s i ↦ !s i) (fun s i ↦ !s i) ?_ ?_ ?_ ?_ <;> intro s hs <;>
+    simp only [mem_coe, mem_filter, mem_univ, true_and] at hs ⊢
+  · rw [after_ofFn_not, hs]
+    rfl
+  · rw [after_ofFn_not, hs]
+    rfl
+  · simp
+  · simp
+
+/-- (2) 別解（対称性）：正の整数 n に対し，p_n は n が奇数なら 0，
+偶数なら 1/3 + (2/3)(1/2)^n。 -/
+theorem part2 (n : ℕ) (hn : 0 < n) :
+    (Odd n → p n = 0) ∧ (Even n → p n = 1 / 3 + 2 / 3 * (1 / 2) ^ n) := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
+  · rw [hk]
+    exact (prob_odd k).1
+  · have hk' : 0 < k := by omega
+    rw [hk, ← two_mul, pow_mul]
+    have hsum := prob_even_sum k
+    rw [← p, ← q, ← q_eq_r] at hsum
+    linear_combination (hsum + 2 * Problem05.part1 k hk') / 3
+
+end Alt.Symmetry
+
 end NyushiMath.Osaka.Y2025.Science.Problem05

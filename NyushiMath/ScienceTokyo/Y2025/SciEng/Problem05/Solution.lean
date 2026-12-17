@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -94,11 +95,14 @@ theorem f_sqrt_three : f (Real.sqrt 3) = 2 * Real.sqrt 3 / 9 := by
   rw [div_eq_iff (by positivity)]
   nlinarith
 
-/-- f(-√3) = -2√3/9。 -/
-theorem f_neg_sqrt_three : f (-Real.sqrt 3) = -(2 * Real.sqrt 3 / 9) := by
-  rw [← f_sqrt_three]
+/-- f は奇関数。 -/
+theorem f_neg (t : ℝ) : f (-t) = -f t := by
   unfold f
   rw [neg_sq, Odd.neg_pow (by decide), div_neg]
+
+/-- f(-√3) = -2√3/9。 -/
+theorem f_neg_sqrt_three : f (-Real.sqrt 3) = -(2 * Real.sqrt 3 / 9) := by
+  rw [f_neg, f_sqrt_three]
 
 /-- t → -0 のとき 1/t³ → -∞。 -/
 theorem tendsto_inv_pow_three_nhdsLT :
@@ -182,6 +186,204 @@ theorem cond_iff {x y z : ℝ} :
   · rintro ⟨hxy, hyz, hx, hy, hz, h1, h2⟩
     exact ⟨hxy, hyz, mul_ne_zero (mul_ne_zero hx hy) hz, (eq_iff_f_eq hx hy).2 h1,
       (eq_iff_f_eq hy hz).2 h2⟩
+
+/-- t > 1 で f(t) > 0。 -/
+theorem f_pos_of_one_lt {t : ℝ} (ht : 1 < t) : 0 < f t :=
+  div_pos (by nlinarith) (pow_pos (by linarith) 3)
+
+/-- t < -1 で f(t) < 0。 -/
+theorem f_neg_of_lt_neg_one {t : ℝ} (ht : t < -1) : f t < 0 := by
+  have h := f_pos_of_one_lt (by linarith : 1 < -t)
+  rw [f_neg] at h
+  linarith
+
+/-- t < 0 での f の最小値は f(-√3) = -2√3/9 で，t ≠ -√3 なら f(t) > -2√3/9。 -/
+theorem lt_f_of_neg {t : ℝ} (ht : t < 0) (hne : t ≠ -Real.sqrt 3) :
+    -(2 * Real.sqrt 3 / 9) < f t := by
+  have h3 := sqrt_three_pos
+  rw [← f_neg_sqrt_three]
+  rcases hne.lt_or_gt with h | h
+  · exact strictAntiOn_Iic h.le le_rfl h
+  · exact strictMonoOn_Ico ⟨le_rfl, by linarith⟩ ⟨h.le, ht⟩ h
+
+/-- -2√3/9 < k < 0 のとき，曲線 u = f(t) と直線 u = k の共有点はちょうど3つで，
+t < -√3，-√3 < t < 0，t > 0 に1つずつある。 -/
+theorem inter_of_neg {k : ℝ} (hk : -(2 * Real.sqrt 3 / 9) < k) (hk0 : k < 0) :
+    ∃ a b c, a < -Real.sqrt 3 ∧ -Real.sqrt 3 < b ∧ b < 0 ∧ 0 < c ∧
+      ∀ t, t ≠ 0 ∧ f t = k ↔ t = a ∨ t = b ∨ t = c := by
+  have h3 := sqrt_three_pos
+  have h31 : 1 < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hf1 : f 1 = 0 := by simp [f]
+  have hf1' : f (-1) = 0 := by simp [f]
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hbot, -, hzero⟩ := part1
+  rw [← f_neg_sqrt_three] at hk
+  -- t ≤ -√3：f(t) → 0（t → -∞）なので，f(l) > k となる l がある。
+  obtain ⟨l, hlk, hl⟩ :=
+    ((hbot.eventually (lt_mem_nhds hk0)).and (eventually_le_atBot (-Real.sqrt 3))).exists
+  obtain ⟨a, ha⟩ := NyushiMath.existsUnique_eq_of_strictAntiOn hl
+    (continuousOn_f fun h ↦ by linarith [h.2]) (strictAntiOn_Iic.mono Set.Icc_subset_Iic_self)
+    hlk.le hk.le
+  -- -√3 ≤ t < 0：f(-√3) < k < 0 = f(-1)。
+  obtain ⟨b, hb⟩ := NyushiMath.existsUnique_eq_of_strictMonoOn (by linarith : -Real.sqrt 3 ≤ -1)
+    (continuousOn_f fun h ↦ by linarith [h.2])
+    (strictMonoOn_Ico.mono (Set.Icc_subset_Ico_right (by norm_num))) hk.le (hf1' ▸ hk0.le)
+  -- t > 0：f(t) → -∞（t → +0）なので，f(m) < k となる 0 < m < 1 がある。
+  obtain ⟨m, hmk, hm0, hm1⟩ :=
+    ((hzero.eventually (eventually_lt_atBot k)).and (Ioo_mem_nhdsGT one_pos)).exists
+  obtain ⟨c, hc⟩ := NyushiMath.existsUnique_eq_of_strictMonoOn hm1.le
+    (continuousOn_f fun h ↦ by linarith [h.1])
+    (strictMonoOn_Ioc.mono fun t ht ↦ ⟨hm0.trans_le ht.1, ht.2.trans h31.le⟩) hmk.le
+    (hf1 ▸ hk0.le)
+  obtain ⟨⟨-, ha1⟩, hfa⟩ := (ha a).2 rfl
+  obtain ⟨⟨hb1, hb2⟩, hfb⟩ := (hb b).2 rfl
+  obtain ⟨⟨hc1, -⟩, hfc⟩ := (hc c).2 rfl
+  have hb0 : b < 0 := by linarith
+  have hc0 : 0 < c := hm0.trans_le hc1
+  refine ⟨a, b, c, ha1.lt_of_ne ?_, hb1.lt_of_ne' ?_, hb0, hc0, fun t ↦ ⟨?_, ?_⟩⟩
+  · rintro rfl
+    exact hk.ne hfa
+  · rintro rfl
+    exact hk.ne hfb
+  · rintro ⟨ht0, hft⟩
+    rcases ht0.lt_or_gt with ht | ht
+    · rcases le_or_gt t (-Real.sqrt 3) with h | h
+      · exact Or.inl ((ha t).1
+          ⟨⟨(strictAntiOn_Iic.le_iff_ge h hl).1 (hft ▸ hlk.le), h⟩, hft⟩)
+      · refine Or.inr (Or.inl ((hb t).1 ⟨⟨h.le, ?_⟩, hft⟩))
+        exact (strictMonoOn_Ico.le_iff_le ⟨h.le, ht⟩ ⟨by linarith, by norm_num⟩).1
+          (by rw [hft, hf1']; exact hk0.le)
+    · have ht1 : t ≤ 1 := by
+        by_contra! h
+        linarith [f_pos_of_one_lt h]
+      refine Or.inr (Or.inr ((hc t).1 ⟨⟨?_, ht1⟩, hft⟩))
+      exact (strictMonoOn_Ioc.le_iff_le ⟨hm0, by linarith⟩ ⟨ht, by linarith⟩).1 (hft ▸ hmk.le)
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by linarith, hfa⟩
+    · exact ⟨hb0.ne, hfb⟩
+    · exact ⟨hc0.ne', hfc⟩
+
+/-- 0 < k < 2√3/9 のとき，曲線 u = f(t) と直線 u = k の共有点はちょうど3つで，
+t < 0，0 < t < √3，t > √3 に1つずつある（原点に関する対称性から `inter_of_neg` に帰着）。 -/
+theorem inter_of_pos {k : ℝ} (hk0 : 0 < k) (hk : k < 2 * Real.sqrt 3 / 9) :
+    ∃ a b c, a < 0 ∧ 0 < b ∧ b < Real.sqrt 3 ∧ Real.sqrt 3 < c ∧
+      ∀ t, t ≠ 0 ∧ f t = k ↔ t = a ∨ t = b ∨ t = c := by
+  obtain ⟨a, b, c, ha, hb, hb0, hc, H⟩ := inter_of_neg (neg_lt_neg hk) (neg_neg_of_pos hk0)
+  refine ⟨-c, -b, -a, by linarith, by linarith, by linarith, by linarith, fun t ↦ ?_⟩
+  have h := H (-t)
+  rw [f_neg, neg_inj, neg_ne_zero] at h
+  rw [h, neg_eq_iff_eq_neg, neg_eq_iff_eq_neg, neg_eq_iff_eq_neg]
+  tauto
+
+/-- 曲線 u = f(t) と直線 u = k が3点を共有するなら k > -2√3/9（k ≦ -2√3/9 のとき，共有点は
+t < 0 には t = -√3 のほかになく，t > 0 にも高々1つしかない）。 -/
+theorem lt_of_three {x y z : ℝ} (hxy : x < y) (hyz : y < z) (hy : y ≠ 0)
+    (h1 : f x = f y) (h2 : f y = f z) : -(2 * Real.sqrt 3 / 9) < f y := by
+  have h3 := sqrt_three_pos
+  have h31 : 1 < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  by_contra! hk
+  rcases hy.lt_or_gt with hy | hy
+  · have hneg {t : ℝ} (ht : t < 0) (hft : f t = f y) : t = -Real.sqrt 3 := by
+      by_contra hne
+      linarith [lt_f_of_neg ht hne]
+    linarith [hneg (hxy.trans hy) h1, hneg hy rfl]
+  · have hpos {t : ℝ} (ht : 0 < t) (hft : f t = f y) : t ∈ Set.Ioc 0 (Real.sqrt 3) := by
+      refine ⟨ht, ?_⟩
+      by_contra! h
+      linarith [f_pos_of_one_lt (h31.trans h)]
+    exact hyz.ne (strictMonoOn_Ioc.injOn (hpos hy rfl) (hpos (hy.trans hyz) h2.symm) h2)
+
+/-- 曲線 u = f(t) と直線 u = k が3点を共有するなら -2√3/9 < k < 0 または 0 < k < 2√3/9
+（k = 0 のとき，共有点は t = ±1 の2つだけ）。 -/
+theorem mem_of_three {x y z : ℝ} (hxy : x < y) (hyz : y < z) (hx : x ≠ 0) (hy : y ≠ 0)
+    (hz : z ≠ 0) (h1 : f x = f y) (h2 : f y = f z) :
+    -(2 * Real.sqrt 3 / 9) < f y ∧ f y < 0 ∨ 0 < f y ∧ f y < 2 * Real.sqrt 3 / 9 := by
+  have hlo := lt_of_three hxy hyz hy h1 h2
+  have hhi := lt_of_three (neg_lt_neg hyz) (neg_lt_neg hxy) (neg_ne_zero.2 hy)
+    (by rw [f_neg, f_neg, h2]) (by rw [f_neg, f_neg, h1])
+  rw [f_neg] at hhi
+  have h0 : f y ≠ 0 := by
+    intro h
+    have hone {t : ℝ} (ht : t ≠ 0) (hft : f t = 0) : t = 1 ∨ t = -1 := by
+      exact sq_eq_one_iff.1
+        (sub_eq_zero.1 ((div_eq_zero_iff.1 hft).resolve_right (pow_ne_zero 3 ht)))
+    rcases hone hx (h1.trans h) with hx' | hx' <;> rcases hone hy h with hy' | hy' <;>
+      rcases hone hz (h2.symm.trans h) with hz' | hz' <;> linarith
+  rcases h0.lt_or_gt with h | h
+  · exact Or.inl ⟨hlo, h⟩
+  · exact Or.inr ⟨h, by linarith⟩
+
+/-- 3つの共有点の t 座標を a < b < c とすると，x < y < z がどれも共有点の t 座標なら，
+x は最小の a。 -/
+theorem eq_min_of_three {a b c x y z : ℝ} (hab : a < b) (hbc : b < c) (hxy : x < y)
+    (hyz : y < z) (hx : x = a ∨ x = b ∨ x = c) (hy : y = a ∨ y = b ∨ y = c)
+    (hz : z = a ∨ z = b ∨ z = c) : x = a := by
+  rcases hx with hx | hx | hx
+  · exact hx
+  all_goals rcases hy with hy | hy | hy <;> rcases hz with hz | hz | hz <;> linarith
+
+/-- f(-√3/2) = 2√3/9（f(t) = 2√3/9 は (2t + √3)(t - √3)² = 0 と同値で，t = √3 以外の解が
+t = -√3/2）。 -/
+theorem f_neg_sqrt_three_div_two : f (-(Real.sqrt 3 / 2)) = 2 * Real.sqrt 3 / 9 := by
+  have h3 := sqrt_three_pos
+  have h := sqrt_three_sq
+  rw [f_neg]
+  unfold f
+  rw [← neg_div, div_eq_iff (by positivity)]
+  linear_combination (-(Real.sqrt 3 ^ 2 + 3) / 36 - 1 / 4) * h
+
+/-- t < 0 で 0 < f(t) < 2√3/9 となるのは -1 < t < -√3/2 のとき。 -/
+theorem f_mem_iff_of_neg {t : ℝ} (ht : t < 0) :
+    0 < f t ∧ f t < 2 * Real.sqrt 3 / 9 ↔ -1 < t ∧ t < -(Real.sqrt 3 / 2) := by
+  have h3 := sqrt_three_pos
+  have h31 : 1 < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hf1 : f (-1) = 0 := by simp [f]
+  have key (h : -Real.sqrt 3 ≤ t) :
+      0 < f t ∧ f t < 2 * Real.sqrt 3 / 9 ↔ -1 < t ∧ t < -(Real.sqrt 3 / 2) := by
+    rw [← hf1, ← f_neg_sqrt_three_div_two,
+      strictMonoOn_Ico.lt_iff_lt ⟨by linarith, by norm_num⟩ ⟨h, ht⟩,
+      strictMonoOn_Ico.lt_iff_lt ⟨h, ht⟩ ⟨by linarith, by linarith⟩]
+  rcases le_or_gt (-Real.sqrt 3) t with h | h
+  · exact key h
+  · exact ⟨fun h' ↦ by linarith [h'.1, f_neg_of_lt_neg_one (by linarith : t < -1)],
+      fun h' ↦ by linarith [h'.1]⟩
+
+/-- (2) x の取り得る値の範囲は x < -√3，-1 < x < -√3/2。 -/
+theorem part2 (a : ℝ) :
+    (∃ x y z, Cond x y z ∧ x = a) ↔
+      a ∈ Set.Iio (-Real.sqrt 3) ∪ Set.Ioo (-1) (-(Real.sqrt 3 / 2)) := by
+  constructor
+  · rintro ⟨x, y, z, hc, rfl⟩
+    obtain ⟨hxy, hyz, hx, hy, hz, h1, h2⟩ := cond_iff.1 hc
+    rcases mem_of_three hxy hyz hx hy hz h1 h2 with ⟨hk, hk'⟩ | ⟨hk, hk'⟩
+    · obtain ⟨a, b, c, ha, hb, hb0, hc0, H⟩ := inter_of_neg hk hk'
+      have hxa : x = a := eq_min_of_three (ha.trans hb) (hb0.trans hc0) hxy hyz
+        ((H x).1 ⟨hx, h1⟩) ((H y).1 ⟨hy, rfl⟩) ((H z).1 ⟨hz, h2.symm⟩)
+      exact Or.inl (hxa ▸ ha)
+    · obtain ⟨a, b, c, ha, hb, hb3, hc3, H⟩ := inter_of_pos hk hk'
+      have hxa : x = a := eq_min_of_three (ha.trans hb) (hb3.trans hc3) hxy hyz
+        ((H x).1 ⟨hx, h1⟩) ((H y).1 ⟨hy, rfl⟩) ((H z).1 ⟨hz, h2.symm⟩)
+      rw [← h1] at hk hk'
+      exact Or.inr ((f_mem_iff_of_neg (hxa ▸ ha)).1 ⟨hk, hk'⟩)
+  · have h3 := sqrt_three_pos
+    have h31 : 1 < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+    rintro (ha | ha)
+    · rw [Set.mem_Iio] at ha
+      have ha0 : a < 0 := by linarith
+      obtain ⟨a', b, c, -, hb, hb0, hc0, H⟩ :=
+        inter_of_neg (lt_f_of_neg ha0 ha.ne) (f_neg_of_lt_neg_one (by linarith))
+      obtain ⟨hb', hfb⟩ := (H b).2 (by simp)
+      obtain ⟨hc', hfc⟩ := (H c).2 (by simp)
+      exact ⟨a, b, c, cond_iff.2 ⟨ha.trans hb, hb0.trans hc0, ha0.ne, hb', hc', hfb.symm,
+        hfb.trans hfc.symm⟩, rfl⟩
+    · have ha0 : a < 0 := by linarith [ha.2]
+      obtain ⟨hk, hk'⟩ := (f_mem_iff_of_neg ha0).2 ha
+      obtain ⟨a', b, c, -, hb, hb3, hc3, H⟩ := inter_of_pos hk hk'
+      obtain ⟨hb', hfb⟩ := (H b).2 (by simp)
+      obtain ⟨hc', hfc⟩ := (H c).2 (by simp)
+      exact ⟨a, b, c, cond_iff.2 ⟨ha0.trans hb, hb3.trans hc3, ha0.ne, hb', hc', hfb.symm,
+        hfb.trans hfc.symm⟩, rfl⟩
+
+namespace Alt.RootLocation
 
 /-- t ≠ 0 のとき，f(t) = k ⟺ kt³ - t² + 1 = 0。 -/
 theorem f_eq_iff {t k : ℝ} (ht : t ≠ 0) : f t = k ↔ k * t ^ 3 - t ^ 2 + 1 = 0 := by
@@ -310,7 +512,7 @@ theorem ineqs_iff (x : ℝ) :
       refine ⟨hx3, ?_, mul_pos_of_neg_of_neg (by linarith) (by linarith)⟩
       exact mul_pos (mul_pos_of_neg_of_neg (by linarith) (by linarith)) (by linarith)
 
-/-- (2) x の取り得る値の範囲は x < -√3，-1 < x < -√3/2。 -/
+/-- (2) 別解（2次方程式の解の配置）：x の取り得る値の範囲は x < -√3，-1 < x < -√3/2。 -/
 theorem part2 (a : ℝ) :
     (∃ x y z, Cond x y z ∧ x = a) ↔
       a ∈ Set.Iio (-Real.sqrt 3) ∪ Set.Ioo (-1) (-(Real.sqrt 3 / 2)) := by
@@ -349,5 +551,7 @@ theorem part2 (a : ℝ) :
     obtain ⟨hy, hfy⟩ := hroot (Or.inl rfl)
     obtain ⟨hz, hfz⟩ := hroot (Or.inr rfl)
     exact ⟨a, y, z, cond_iff.2 ⟨hay, hyz, ha, hy, hz, hfy.symm, hfy.trans hfz.symm⟩, rfl⟩
+
+end Alt.RootLocation
 
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem05

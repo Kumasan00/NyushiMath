@@ -263,4 +263,190 @@ theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
 
 end Alt.ChooseGeometric
 
+namespace Alt.Binomial
+
+/-- 表のたびに，その直前に裏が1回入るか（`true`）入らないか（`false`）を並べた u から作る結果の列：
+各表を「裏表」または「表」とし，最後に裏を2回続ける。 -/
+def resultOf (u : List Bool) : List Bool :=
+  u.flatMap (fun b ↦ if b then [false, true] else [true]) ++ [false, false]
+
+/-- ゲームが終わる結果の列は，裏を2回続けて終わり，それまでの各表の直前に裏が1回入るか入らないかの
+どちらかであるもの。 -/
+theorem endsAtLast_iff (l : List Bool) : EndsAtLast l ↔ ∃ u, resultOf u = l := by
+  constructor
+  · intro h
+    induction l using List.twoStepInduction with
+    | nil => exact absurd h not_endsAtLast_nil
+    | singleton b => exact absurd h (not_endsAtLast_singleton b)
+    | cons_cons a b l ih₁ ih₂ =>
+      cases a with
+      | true =>
+        obtain ⟨u, hu⟩ := ih₂ b ((endsAtLast_true_cons _).1 h)
+        exact ⟨false :: u, by simpa [resultOf] using hu⟩
+      | false =>
+        cases b with
+        | true =>
+          obtain ⟨u, hu⟩ := ih₁ ((endsAtLast_false_true_cons l).1 h)
+          exact ⟨true :: u, by simpa [resultOf] using hu⟩
+        | false => exact ⟨[], by simp [resultOf, (endsAtLast_false_false_cons l).1 h]⟩
+  · rintro ⟨u, rfl⟩
+    induction u with
+    | nil => exact (endsAtLast_false_false_cons []).2 rfl
+    | cons b u ih =>
+      cases b
+      · exact (endsAtLast_true_cons _).2 ih
+      · exact (endsAtLast_false_true_cons _).2 ih
+
+/-- 裏を入れる場所が違えば，結果の列も違う。 -/
+theorem resultOf_injective : Function.Injective resultOf := by
+  intro u
+  induction u with
+  | nil => rintro (_ | ⟨_ | _, v⟩) h <;> simp [resultOf] at h ⊢
+  | cons a u ih =>
+    rintro (_ | ⟨b, v⟩) h
+    · cases a <;> simp [resultOf] at h
+    · cases a <;> cases b
+      · exact congrArg _ (ih (by simpa [resultOf] using h))
+      · simp [resultOf] at h
+      · simp [resultOf] at h
+      · exact congrArg _ (ih (by simpa [resultOf] using h))
+
+/-- 表の回数は，裏を入れるか入れないかを決めた場所の数。 -/
+theorem count_resultOf (u : List Bool) : (resultOf u).count true = u.length := by
+  induction u with
+  | nil => simp [resultOf]
+  | cons b u ih => cases b <;> simpa [resultOf] using ih
+
+/-- 投げた回数は，表の回数と，途中に入れた裏の回数と，最後の裏2回の和。 -/
+theorem length_resultOf (u : List Bool) :
+    (resultOf u).length = u.length + 2 + u.count true := by
+  induction u with
+  | nil => simp [resultOf]
+  | cons b u ih => cases b <;> simp [resultOf] at ih ⊢ <;> omega
+
+open Classical in
+/-- n 点で終わる列のうち，途中に裏が k 回入る（n + 2 + k 回目で終わる）ものは，
+n 回の表から直前に裏を入れる k 回を選ぶので ₙCₖ 通り。 -/
+theorem card_endsAtLast (n k : ℕ) :
+    #{s : Fin (n + 2 + k) → Bool | EndsAtLast (List.ofFn s) ∧ (List.ofFn s).count true = n} =
+      n.choose k := by
+  rw [← card_fin n, ← card_powersetCard, card_fin,
+    ← card_image_of_injective _ (List.ofFn_injective (n := n + 2 + k)),
+    ← card_image_of_injective (powersetCard k univ)
+      (f := fun t : Finset (Fin n) ↦ resultOf (List.ofFn fun i ↦ decide (i ∈ t)))
+      fun t₁ t₂ h ↦ by
+        simpa [funext_iff, Finset.ext_iff] using List.ofFn_injective (resultOf_injective h)]
+  congr 1
+  ext l
+  simp only [mem_image, mem_filter_univ, mem_powersetCard_univ]
+  constructor
+  · rintro ⟨s, ⟨hs, hn⟩, rfl⟩
+    obtain ⟨u, hu⟩ := (endsAtLast_iff _).1 hs
+    have hk := length_resultOf u
+    rw [← hu, count_resultOf] at hn
+    subst hn
+    rw [hu, List.length_ofFn, Nat.add_left_cancel_iff] at hk
+    refine ⟨univ.filter fun i ↦ u.get i = true, ?_, ?_⟩
+    · rw [hk, ← List.count_ofFn, List.ofFn_get]
+    · rw [← hu]
+      simp
+  · rintro ⟨t, ht, rfl⟩
+    have hl := length_resultOf (List.ofFn fun i ↦ decide (i ∈ t))
+    have hc : (List.ofFn fun i ↦ decide (i ∈ t)).count true = k := by
+      simpa [List.count_ofFn] using ht
+    rw [List.length_ofFn, hc] at hl
+    have hs : List.ofFn (fun i ↦ (resultOf (List.ofFn fun i ↦ decide (i ∈ t))).get
+        (i.cast hl.symm)) = resultOf (List.ofFn fun i ↦ decide (i ∈ t)) :=
+      List.ext_get (by simp [hl]) (by simp)
+    refine ⟨_, ⟨?_, ?_⟩, hs⟩ <;> rw [hs]
+    · exact (endsAtLast_iff _).2 ⟨_, rfl⟩
+    · rw [count_resultOf, List.length_ofFn]
+
+/-- 表が n 回，裏が k + 2 回出る列の確率は，どの列でも pⁿ(1 - p)ᵏ(1 - p)²。 -/
+theorem prob_eq (p : ℝ) {n k : ℕ} (s : Fin (n + 2 + k) → Bool)
+    (hs : (List.ofFn s).count true = n) : prob p s = p ^ n * (1 - p) ^ k * (1 - p) ^ 2 := by
+  rw [List.count_ofFn] at hs
+  have hs' : #{i | ¬s i = true} = k + 2 := by
+    have := card_filter_add_card_filter_not (s := univ) fun i ↦ s i = true
+    rw [card_fin] at this
+    omega
+  rw [prob, prod_ite, prod_const, prod_const, hs, hs', pow_add, mul_assoc]
+
+open Classical in
+/-- 途中に裏が k 回入って n 点で終わる確率は ₙCₖ pⁿ(1 - p)ᵏ(1 - p)²。 -/
+theorem probEnd_eq (p : ℝ) (n k : ℕ) :
+    probEnd p n (n + 2 + k) = n.choose k * (p ^ n * (1 - p) ^ k * (1 - p) ^ 2) := by
+  rw [probEnd, sum_congr rfl fun s hs ↦ prob_eq p s (mem_filter.1 hs).2.2, sum_const,
+    card_endsAtLast, nsmul_eq_mul]
+
+open Classical in
+/-- n 点で終わるには，表 n 回と最後の裏2回の n + 2 回以上投げる。 -/
+theorem probEnd_eq_zero (p : ℝ) {n L : ℕ} (hL : L < n + 2) : probEnd p n L = 0 := by
+  refine sum_eq_zero fun s hs ↦ ?_
+  obtain ⟨h, hn⟩ := (mem_filter.1 hs).2
+  obtain ⟨u, hu⟩ := (endsAtLast_iff _).1 h
+  have hl := length_resultOf u
+  rw [← hu, count_resultOf] at hn
+  rw [hu, List.length_ofFn] at hl
+  omega
+
+/-- 途中に入る裏の回数 k で分けると，Qₙ = Σ_{k=0}^{n} ₙCₖ pⁿ(1 - p)ᵏ(1 - p)²。 -/
+theorem Q_eq_sum {p : ℝ} {Q : ℕ → ℝ} (hQ : IsQ p Q) (n : ℕ) :
+    Q n = ∑ k ∈ range (n + 1), n.choose k * (p ^ n * (1 - p) ^ k * (1 - p) ^ 2) := by
+  have h := (hasSum_nat_add_iff' (n + 2)).2 (hQ n)
+  rw [sum_eq_zero fun L hL ↦ probEnd_eq_zero p (mem_range.1 hL), sub_zero] at h
+  simp_rw [add_comm _ (n + 2), probEnd_eq] at h
+  refine h.unique (hasSum_sum_of_ne_finset_zero fun k hk ↦ ?_)
+  rw [Nat.choose_eq_zero_of_lt (by simpa using hk), Nat.cast_zero, zero_mul]
+
+/-- (2) 別解（二項定理）：Qₙ = (1 - p)² pⁿ (2 - p)ⁿ。 -/
+theorem part2 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (Q : ℕ → ℝ) (hQ : IsQ p Q) (n : ℕ) :
+    Q n = (1 - p) ^ 2 * p ^ n * (2 - p) ^ n := by
+  rw [Q_eq_sum hQ, show 2 - p = (1 - p) + 1 by ring, add_pow, mul_sum]
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [one_pow]
+  ring
+
+end Alt.Binomial
+
+namespace Alt.Derivative
+
+/-- 等比数列の和 Σ_{n=0}^{N} x^{n+1} = (x - x^{N+2})/(1 - x) の両辺を微分すると，
+Σ_{n=0}^{N} (n + 1)xⁿ = {1 - (N + 2)x^{N+1} + (N + 1)x^{N+2}}/(1 - x)²。 -/
+theorem sum_succ_mul_pow_eq {x : ℝ} (hx : x ≠ 1) (N : ℕ) :
+    ∑ n ∈ range (N + 1), (n + 1) * x ^ n =
+      (1 - (N + 2) * x ^ (N + 1) + (N + 1) * x ^ (N + 2)) / (1 - x) ^ 2 := by
+  -- 左辺：項ごとに微分する
+  have h₁ : HasDerivAt (fun y : ℝ ↦ ∑ n ∈ range (N + 1), y ^ (n + 1))
+      (∑ n ∈ range (N + 1), (n + 1) * x ^ n) x :=
+    HasDerivAt.fun_sum fun n _ ↦ by simpa using hasDerivAt_pow (n + 1) x
+  -- 右辺：商の微分
+  have h₂ : HasDerivAt (fun y : ℝ ↦ (y - y ^ (N + 2)) / (1 - y))
+      (((1 - (N + 2) * x ^ (N + 1)) * (1 - x) - (x - x ^ (N + 2)) * (-1)) / (1 - x) ^ 2) x := by
+    refine HasDerivAt.fun_div ?_ ((hasDerivAt_id x).const_sub 1) (sub_ne_zero.2 hx.symm)
+    simpa using (hasDerivAt_id' x).fun_sub (hasDerivAt_pow (N + 2) x)
+  -- x の近く（y ≠ 1）で2つの関数は等しい
+  have h₃ : (fun y : ℝ ↦ ∑ n ∈ range (N + 1), y ^ (n + 1)) =ᶠ[𝓝 x]
+      fun y ↦ (y - y ^ (N + 2)) / (1 - y) := by
+    filter_upwards [isOpen_ne.mem_nhds hx] with y hy
+    rw [eq_div_iff (sub_ne_zero.2 (Ne.symm hy))]
+    simp_rw [pow_succ', ← mul_sum]
+    linear_combination y * geom_sum_mul_neg y (N + 1)
+  rw [h₁.unique (h₂.congr_of_eventuallyEq h₃)]
+  ring
+
+/-- (3) 別解（等比数列の和の微分）：0 < x < 1 のとき，Σ_{n=0}^∞ (n + 1)xⁿ は 1/(1 - x)² に収束する。 -/
+theorem part3 (x : ℝ) (hx₀ : 0 < x) (hx₁ : x < 1) :
+    Tendsto (fun N ↦ ∑ n ∈ range (N + 1), (n + 1) * x ^ n) atTop (𝓝 (1 / (1 - x) ^ 2)) := by
+  have hp : Tendsto (fun N : ℕ ↦ x ^ (N + 1)) atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat 1).2 (tendsto_pow_atTop_nhds_zero_of_lt_one hx₀.le hx₁)
+  have hq := tendsto_succ_mul_pow hx₀ hx₁
+  simp_rw [sum_succ_mul_pow_eq hx₁.ne]
+  -- (N + 2)x^{N+1} = (N + 1)x^{N+1} + x^{N+1}，(N + 1)x^{N+2} = (N + 1)x^{N+1}・x
+  convert (((hq.add hp).const_sub 1).add (hq.mul_const x)).div_const ((1 - x) ^ 2) using 2
+  · ring
+  · simp
+
+end Alt.Derivative
+
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem03

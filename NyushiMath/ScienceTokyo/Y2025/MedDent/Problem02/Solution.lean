@@ -227,4 +227,72 @@ theorem part4 :
       | (refine ⟨-1, ?_⟩; norm_num; done) | (refine ⟨2, ?_⟩; norm_num; done)
       | (refine ⟨-2, ?_⟩; norm_num)
 
+namespace Alt.LinearSystem
+
+/-- 連立方程式 2m + 3n = x，4m + 7n = y を解くと m = (7x - 3y) / 2，n = y - 2x。 -/
+theorem system_iff (x y m n : ℝ) :
+    x = 2 * m + 3 * n ∧ y = 4 * m + 7 * n ↔ m = (7 * x - 3 * y) / 2 ∧ n = y - 2 * x := by
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    constructor <;> ring
+  · rintro ⟨rfl, rfl⟩
+    constructor <;> ring
+
+/-- (1) 別解（連立方程式を解く）：P₁ は L に属し，P₂ は L に属さず，P₃ は L に属する。 -/
+theorem part1 : P₁ ∈ L ∧ P₂ ∉ L ∧ P₃ ∈ L := by
+  simp only [L, Set.mem_ofPred_eq, sub_O_eq_iff, system_iff]
+  refine ⟨⟨2, -1, ?_⟩, ?_, ⟨9, -5, ?_⟩⟩
+  · -- P₁：(m, n) = (2, -1)
+    norm_num [P₁]
+  · -- P₂：m = 11/2 となり，整数でない
+    rintro ⟨m, n, hm, -⟩
+    have hm : (m : ℝ) = 11 / 2 := by
+      rw [hm]
+      norm_num [P₂]
+    have : 2 * m = 11 := by
+      have : 2 * (m : ℝ) = 11 := by linarith
+      exact_mod_cast this
+    omega
+  · -- P₃：(m, n) = (9, -5)
+    norm_num [P₃]
+
+/-- 4m + 7n = 0 の整数解は (m, n) = (7k, -4k)（k は整数）。4 と 7 は互いに素なので，
+4m = -7n から m は 7 の倍数になる。 -/
+theorem four_mul_add_seven_mul_eq_zero_iff (m n : ℤ) :
+    4 * m + 7 * n = 0 ↔ ∃ k : ℤ, m = 7 * k ∧ n = -4 * k := by
+  constructor
+  · intro h
+    have hcop : IsCoprime (7 : ℤ) 4 := by norm_num
+    have hdvd : (7 : ℤ) ∣ 4 * m := ⟨-n, by linarith⟩
+    obtain ⟨k, rfl⟩ := hcop.dvd_of_dvd_mul_left hdvd
+    exact ⟨k, rfl, by linarith⟩
+  · rintro ⟨k, rfl, rfl⟩
+    ring
+
+/-- (2) 別解（連立方程式を解く）：L に属する点のうち x 軸上にあるものは
+(2k, 0)（k は整数）の全体。 -/
+theorem part2 : {P | P ∈ L ∧ P 1 = 0} = {P | ∃ k : ℤ, P = !₂[2 * (k : ℝ), 0]} := by
+  ext P
+  simp only [L, Set.mem_ofPred_eq, sub_O_eq_iff, eq_iff]
+  constructor
+  · rintro ⟨⟨m, n, h₀, h₁⟩, h⟩
+    have hmn : 4 * m + 7 * n = 0 := by
+      have : 4 * (m : ℝ) + 7 * n = 0 := by rw [← h₁, h]
+      exact_mod_cast this
+    obtain ⟨k, rfl, rfl⟩ := (four_mul_add_seven_mul_eq_zero_iff m n).1 hmn
+    refine ⟨k, ?_, h⟩
+    rw [h₀]
+    push_cast
+    ring
+  · rintro ⟨k, h₀, h₁⟩
+    refine ⟨⟨7 * k, -4 * k, ?_, ?_⟩, h₁⟩
+    · rw [h₀]
+      push_cast
+      ring
+    · rw [h₁]
+      push_cast
+      ring
+
+end Alt.LinearSystem
+
 end NyushiMath.ScienceTokyo.Y2025.MedDent.Problem02

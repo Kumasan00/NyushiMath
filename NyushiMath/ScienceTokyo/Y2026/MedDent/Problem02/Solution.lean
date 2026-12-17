@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 東京科学大学 2026年度入試 医学科 第2問
@@ -509,5 +511,440 @@ theorem part2 (n : ℕ) (hn : 2 ≤ n) : (q n : ℤ) = 12 * (2 ^ n - 2) := by
 /-- (3) p_n = 8・3^n - 12・2^n + 6。 -/
 theorem part3 (n : ℕ) (hn : 2 ≤ n) : (p n : ℤ) = 8 * 3 ^ n - 12 * 2 ^ n + 6 := by
   exact p_eq n hn
+
+namespace Alt
+
+/-- 項数 n の数列のうち (C1)，(C2) を満たし，各項の値のうち異なるものがちょうど k 種類であるものの
+総数。k = 2 のときが q_n。 -/
+noncomputable def count (n k : ℕ) : ℕ :=
+  {a : Fin n → ℕ | C1 a ∧ C2 a ∧ (Set.range a).ncard = k}.ncard
+
+/-- 値の集合で分類すると，ちょうど k 種類の値が現れる数列の総数は，(C1)，(C2) を満たす k 元の
+値の集合 T についての「値の集合が T である数列の総数」の和。 -/
+theorem count_eq_sum (n k : ℕ) :
+    count n k = ∑ T ∈ ((Finset.Icc 1 6).powerset.filter fun T ↦ ∀ x ∈ T, ∀ y ∈ T, x + y ≠ 7).filter
+      (fun T ↦ T.card = k), {a : Fin n → ℕ | Set.range a = ↑T}.ncard := by
+  rw [count, ← ncard_exists_range_eq]
+  refine congrArg Set.ncard (Set.ext fun a ↦ ?_)
+  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← and_assoc, C1_and_C2_iff]
+  constructor
+  · rintro ⟨⟨T, hT, h⟩, hk⟩
+    rw [h, Set.ncard_coe_finset] at hk
+    exact ⟨T, Finset.mem_filter.mpr ⟨hT, hk⟩, h⟩
+  · rintro ⟨T, hT, h⟩
+    rw [Finset.mem_filter] at hT
+    exact ⟨⟨T, hT.1, h⟩, by rw [h, Set.ncard_coe_finset, hT.2]⟩
+
+/-- n ≥ 1 のとき，(C1)，(C2) を満たし，すべての項が等しい数列は 6 通り。 -/
+theorem count_one {n : ℕ} (hn : 0 < n) : count n 1 = 6 := by
+  rw [count_eq_sum, ← card_admissible_one, Finset.card_eq_sum_ones]
+  refine Finset.sum_congr rfl fun T hT ↦ ?_
+  obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp (Finset.mem_filter.mp hT).2
+  exact ncard_range_eq_singleton hn x
+
+/-- 現れる値は 1 種類，2 種類，3 種類のいずれかなので，3 種類のものを r_n 個とすると
+p_n = 6 + q_n + r_n。 -/
+theorem p_eq_add {n : ℕ} (hn : 0 < n) : p n = 6 + q n + count n 3 := by
+  have h0 : count n 0 = 0 := by
+    rw [count_eq_sum]
+    refine Finset.sum_eq_zero fun T hT ↦ ?_
+    rw [Finset.card_eq_zero.mp (Finset.mem_filter.mp hT).2, ncard_range_eq_empty hn]
+  have h2 : count n 2 = q n := rfl
+  rw [p_eq_sum, ← Finset.sum_fiberwise_of_maps_to card_lt_four_of_admissible]
+  simp only [← count_eq_sum, Finset.sum_range_succ, Finset.sum_range_zero, h0, count_one hn, h2,
+    zero_add]
+
+end Alt
+
+namespace Alt.Recurrence
+
+/-- (C1)，(C2) を満たす k 種類の値 S に，S にない値 x を新しく加えてよいのは，1 以上 6 以下の数から
+S の数 k 個と，それらとの和が 7 になる数 k 個を除いた 6 - 2k 通り。 -/
+theorem card_new_value {S : Finset ℕ}
+    (hS : S ∈ (Finset.Icc 1 6).powerset.filter fun T ↦ ∀ x ∈ T, ∀ y ∈ T, x + y ≠ 7) :
+    ((Finset.Icc 1 6).filter fun x ↦ x ∉ S ∧ ∀ y ∈ S, y + x ≠ 7).card + 2 * S.card = 6 := by
+  rw [Finset.mem_filter, Finset.mem_powerset] at hS
+  obtain ⟨hS, h7⟩ := hS
+  have hb : ∀ y ∈ S, 1 ≤ y ∧ y ≤ 6 := fun y hy ↦ Finset.mem_Icc.mp (hS hy)
+  have hc : (S.image (7 - ·)).card = S.card := by
+    refine Finset.card_image_of_injOn fun x hx y hy hxy ↦ ?_
+    have := hb x hx
+    have := hb y hy
+    omega
+  have hd : Disjoint S (S.image (7 - ·)) := by
+    rw [Finset.disjoint_left]
+    intro x hx hx'
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx'
+    have := hb y hy
+    exact h7 y hy _ hx (by omega)
+  have hsub : S ∪ S.image (7 - ·) ⊆ Finset.Icc 1 6 := by
+    refine Finset.union_subset hS (Finset.image_subset_iff.mpr fun y hy ↦ ?_)
+    have := hb y hy
+    exact Finset.mem_Icc.mpr (by omega)
+  have he : (Finset.Icc 1 6).filter (fun x ↦ x ∉ S ∧ ∀ y ∈ S, y + x ≠ 7) =
+      Finset.Icc 1 6 \ (S ∪ S.image (7 - ·)) := by
+    ext x
+    rw [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_union, Finset.mem_image, not_or]
+    refine and_congr_right fun hx ↦ and_congr_right fun _ ↦ ?_
+    rw [Finset.mem_Icc] at hx
+    constructor
+    · rintro h ⟨y, hy, rfl⟩
+      exact h y hy (by have := hb y hy; omega)
+    · exact fun h y hy hxy ↦ h ⟨y, hy, by omega⟩
+  have h := Finset.card_sdiff_add_card_eq_card hsub
+  rw [Finset.card_union_of_disjoint hd, hc, Nat.card_Icc] at h
+  rw [he]
+  omega
+
+/-- 数列 b の末尾に x を足した数列が (C1)，(C2) を満たすのは，b が (C1)，(C2) を満たし，x が
+1 以上 6 以下で b のどの項との和も 7 にならないとき。 -/
+theorem C1_and_C2_snoc_iff {n : ℕ} (b : Fin n → ℕ) (x : ℕ) :
+    C1 (Fin.snoc b x : Fin (n + 1) → ℕ) ∧ C2 (Fin.snoc b x : Fin (n + 1) → ℕ) ↔
+      (C1 b ∧ C2 b) ∧ x ∈ Finset.Icc 1 6 ∧ ∀ i, b i + x ≠ 7 := by
+  simp only [C1, C2, Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.snoc_last, Finset.mem_Icc,
+    ne_eq, Fin.castSucc_inj, Fin.castSucc_ne_last, (Fin.castSucc_ne_last _).symm,
+    not_true_eq_false, not_false_eq_true, true_implies, false_implies, and_true, add_comm x]
+  constructor
+  · rintro ⟨⟨h1, hx⟩, h2, -⟩
+    exact ⟨⟨h1, fun i ↦ (h2 i).1⟩, hx, fun i ↦ (h2 i).2⟩
+  · rintro ⟨⟨h1, h2⟩, hx, h⟩
+    exact ⟨⟨h1, hx⟩, fun i ↦ ⟨h2 i, h i⟩, h⟩
+
+/-- 末尾に 1 項足す遷移：(C1)，(C2) を満たす数列 b に 1 項足して，ちょうど k + 1 種類の値が現れる
+数列にする仕方は，b に k + 1 種類の値が現れているなら，そのいずれかを足す k + 1 通り，k 種類の値が
+現れているなら，新しい値を足す m = 6 - 2k 通りで，それ以外のときはない。 -/
+theorem card_next {n k m : ℕ} (hm : m + 2 * k = 6) {b : Fin n → ℕ} (hb : C1 b ∧ C2 b) :
+    ((Finset.Icc 1 6).filter fun x ↦
+      (∀ i, b i + x ≠ 7) ∧ (insert x (Finset.univ.image b)).card = k + 1).card =
+      (if (Finset.univ.image b).card = k + 1 then k + 1 else 0) +
+        if (Finset.univ.image b).card = k then m else 0 := by
+  obtain ⟨S, hS, hr⟩ := (C1_and_C2_iff b).mp hb
+  obtain rfl : Finset.univ.image b = S := by
+    rw [← Finset.coe_inj, ← hr]
+    simp
+  have hnew := card_new_value hS
+  have hS' := Finset.mem_filter.mp hS
+  have hsub := Finset.mem_powerset.mp hS'.1
+  -- 足す値 x が，すでに現れている値か，新しい値かで分ける。
+  rw [← Finset.card_filter_add_card_filter_not (fun x ↦ x ∈ Finset.univ.image b),
+    Finset.filter_filter, Finset.filter_filter]
+  congr 1
+  · split_ifs with h
+    · rw [← h]
+      congr 1
+      ext x
+      rw [Finset.mem_filter]
+      refine ⟨fun hx ↦ hx.2.2, fun hx ↦ ⟨hsub hx, ⟨fun i ↦ ?_, ?_⟩, hx⟩⟩
+      · exact hS'.2 _ (Finset.mem_image_of_mem b (Finset.mem_univ i)) x hx
+      · rw [Finset.insert_eq_of_mem hx, h]
+    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      rintro x - ⟨⟨-, hx⟩, hx'⟩
+      exact h (by rwa [Finset.insert_eq_of_mem hx'] at hx)
+  · split_ifs with h
+    · rw [h] at hnew
+      refine (congrArg Finset.card ?_).trans (Nat.add_right_cancel (hnew.trans hm.symm))
+      refine Finset.filter_congr fun x _ ↦ ⟨fun hx ↦ ⟨hx.2, ?_⟩, fun hx ↦ ⟨⟨fun i ↦ ?_, ?_⟩, hx.1⟩⟩
+      · intro y hy
+        obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hy
+        exact hx.1.1 i
+      · exact hx.2 _ (Finset.mem_image_of_mem b (Finset.mem_univ i))
+      · rw [Finset.card_insert_of_notMem hx.1, h]
+    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      rintro x - ⟨⟨-, hx⟩, hx'⟩
+      rw [Finset.card_insert_of_notMem hx'] at hx
+      exact h (Nat.succ_injective hx)
+
+open Classical in
+/-- ちょうど k 種類の値が現れる数列の総数を，1 以上 6 以下の数の列の有限集合の要素数で表す。 -/
+theorem count_eq_card (n k : ℕ) :
+    count n k = (((Fintype.piFinset fun _ : Fin n ↦ Finset.Icc 1 6).filter
+      fun a ↦ C1 a ∧ C2 a).filter fun a ↦ (Finset.univ.image a).card = k).card := by
+  rw [count, ← Set.ncard_coe_finset]
+  congr 1
+  ext a
+  have hr : Set.range a = ↑(Finset.univ.image a) := by simp
+  simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_filter, Fintype.mem_piFinset, hr,
+    Set.ncard_coe_finset, Finset.mem_Icc]
+  exact ⟨fun h ↦ ⟨⟨h.1, h.1, h.2.1⟩, h.2.2⟩, fun h ↦ ⟨h.1.2.1, h.1.2.2, h.2⟩⟩
+
+/-- 値の種類数の漸化式：項数 n + 1 でちょうど k + 1 種類の値が現れる数列は，始めの n 項に k + 1 種類の
+値が現れるものが 1 つにつき k + 1 通り，k 種類の値が現れるものが 1 つにつき m = 6 - 2k 通りある。 -/
+theorem count_succ {k m : ℕ} (hm : m + 2 * k = 6) (n : ℕ) :
+    count (n + 1) (k + 1) = (k + 1) * count n (k + 1) + m * count n k := by
+  classical
+  have h : count (n + 1) (k + 1) = (((Fintype.piFinset fun _ : Fin n ↦ Finset.Icc 1 6).filter
+      fun b ↦ C1 b ∧ C2 b).sigma fun b ↦ (Finset.Icc 1 6).filter fun x ↦
+        (∀ i, b i + x ≠ 7) ∧ (insert x (Finset.univ.image b)).card = k + 1).card := by
+    have hi : ∀ (b : Fin n → ℕ) (x : ℕ), Finset.univ.image (Fin.snoc b x : Fin (n + 1) → ℕ) =
+        insert x (Finset.univ.image b) := fun b x ↦ by
+      rw [← Finset.coe_inj]
+      simp [Fin.range_snoc]
+    rw [count_eq_card]
+    apply Finset.card_nbij' (fun a ↦ ⟨Fin.init a, a (Fin.last n)⟩)
+      (fun p ↦ (Fin.snoc p.1 p.2 : Fin (n + 1) → ℕ))
+    · intro a ha
+      rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_filter] at ha
+      obtain ⟨⟨-, h12⟩, hk⟩ := ha
+      rw [← Fin.snoc_init_self a] at h12 hk
+      rw [C1_and_C2_snoc_iff] at h12
+      rw [hi] at hk
+      rw [Finset.mem_coe, Finset.mem_sigma, Finset.mem_filter, Finset.mem_filter,
+        Fintype.mem_piFinset]
+      exact ⟨⟨fun i ↦ Finset.mem_Icc.mpr (h12.1.1 i), h12.1⟩, h12.2.1, h12.2.2, hk⟩
+    · rintro ⟨b, x⟩ hp
+      rw [Finset.mem_coe, Finset.mem_sigma, Finset.mem_filter, Finset.mem_filter] at hp
+      obtain ⟨⟨-, hb⟩, hx, h7, hk⟩ := hp
+      have h12 := (C1_and_C2_snoc_iff b x).mpr ⟨hb, hx, h7⟩
+      rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_filter, Fintype.mem_piFinset, hi]
+      exact ⟨⟨fun i ↦ Finset.mem_Icc.mpr (h12.1 i), h12⟩, hk⟩
+    · intro a _
+      exact Fin.snoc_init_self a
+    · rintro ⟨b, x⟩ _
+      simp
+  rw [h, Finset.card_sigma,
+    Finset.sum_congr rfl fun b hb ↦ card_next hm (Finset.mem_filter.mp hb).2,
+    Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter, Finset.sum_const,
+    Finset.sum_const, ← count_eq_card, ← count_eq_card, smul_eq_mul, smul_eq_mul,
+    mul_comm (count n (k + 1)), mul_comm (count n k)]
+
+/-- 1 項だけの数列には 1 種類の値しか現れない。 -/
+theorem count_one_left {k : ℕ} (hk : k ≠ 1) : count 1 k = 0 := by
+  have h : {a : Fin 1 → ℕ | C1 a ∧ C2 a ∧ (Set.range a).ncard = k} = ∅ := by
+    ext a
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, Set.range_unique,
+      Set.ncard_singleton]
+    exact fun h ↦ hk h.2.2.symm
+  rw [count, h, Set.ncard_empty]
+
+/-- q_n の漸化式 q_{n+1} = 2q_n + 24（n ≥ 1）：1 種類の値だけが現れる 6 個の数列から 4 通りずつ，
+2 種類の値が現れる数列から 2 通りずつできる。 -/
+theorem q_succ {n : ℕ} (hn : 0 < n) : q (n + 1) = 2 * q n + 24 := by
+  have h : q (n + 1) = 2 * q n + 4 * count n 1 := count_succ (k := 1) (m := 4) rfl n
+  rw [h, count_one hn]
+
+/-- r_n（ちょうど 3 種類の値が現れる数列の総数）の漸化式 r_{n+1} = 3r_n + 2q_n：2 種類の値が現れる
+数列から 2 通りずつ，3 種類の値が現れる数列から 3 通りずつできる。 -/
+theorem count_three_succ (n : ℕ) : count (n + 1) 3 = 3 * count n 3 + 2 * q n :=
+  count_succ (k := 2) (m := 2) rfl n
+
+/-- (2) 別解（漸化式）：q_n = 12(2^n - 2)。 -/
+theorem part2 (n : ℕ) (hn : 2 ≤ n) : (q n : ℤ) = 12 * (2 ^ n - 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  -- q_1 = 0，q_{n+1} = 2q_n + 24 を解く。
+  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun m ↦ (q (m + 1) : ℚ)) (p := 2) (q := 24)
+    (by norm_num) (fun m ↦ by exact_mod_cast q_succ m.succ_pos) m
+  have h1 : q 1 = 0 := count_one_left (k := 2) (by norm_num)
+  simp only [zero_add, h1] at h
+  have h' : (q (m + 1) : ℚ) = 12 * (2 ^ (m + 1) - 2) := by
+    rw [h]
+    ring
+  exact_mod_cast h'
+
+/-- n ≥ 2 のとき r_n = 8・3^n - 24・2^n + 24。漸化式 r_{n+1} = 3r_n + 2q_n と q_{n+1} = 2q_n + 24 から
+s_n = r_n + 2q_n は s_{n+1} = 3s_n + 48 を満たす。 -/
+theorem count_three_eq (n : ℕ) (hn : 2 ≤ n) :
+    (count n 3 : ℤ) = 8 * 3 ^ n - 24 * 2 ^ n + 24 := by
+  have hq := part2 n hn
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have h := NyushiMath.eq_of_succ_eq_mul_add
+    (a := fun m ↦ (count (m + 1) 3 + 2 * q (m + 1) : ℚ)) (p := 3) (q := 48) (by norm_num)
+    (fun m ↦ by
+      have h₁ : (q (m + 1 + 1) : ℚ) = 2 * q (m + 1) + 24 := by exact_mod_cast q_succ m.succ_pos
+      have h₂ : (count (m + 1 + 1) 3 : ℚ) = 3 * count (m + 1) 3 + 2 * q (m + 1) := by
+        exact_mod_cast count_three_succ (m + 1)
+      rw [h₁, h₂]
+      ring) m
+  have h1 : q 1 = 0 := count_one_left (k := 2) (by norm_num)
+  have h1' : count 1 3 = 0 := count_one_left (by norm_num)
+  simp only [zero_add, h1, h1'] at h
+  have h' : (count (m + 1) 3 + 2 * q (m + 1) : ℚ) = 8 * 3 ^ (m + 1) - 24 := by
+    rw [h]
+    ring
+  have h'' : (count (m + 1) 3 + 2 * q (m + 1) : ℤ) = 8 * 3 ^ (m + 1) - 24 := by exact_mod_cast h'
+  linear_combination h'' - 2 * hq
+
+/-- (3) 別解（漸化式）：p_n = 8・3^n - 12・2^n + 6。 -/
+theorem part3 (n : ℕ) (hn : 2 ≤ n) : (p n : ℤ) = 8 * 3 ^ n - 12 * 2 ^ n + 6 := by
+  rw [p_eq_add (by omega)]
+  push_cast
+  rw [part2 n hn, count_three_eq n hn]
+  ring
+
+end Alt.Recurrence
+
+namespace Alt.Binomial
+
+/-- 異なる m 個の数 v 0, …, v (m - 1) のすべてが現れ，それ以外は現れない数列は，各数の番号の列のうち
+どの番号も 1 回以上現れるものと 1 対 1 に対応する。 -/
+theorem ncard_range_eq_card {m : ℕ} (n : ℕ) {v : Fin m → ℕ} (hv : Function.Injective v) :
+    {a : Fin n → ℕ | Set.range a = Set.range v}.ncard =
+      (Finset.univ.filter fun s : Fin n → Fin m ↦
+        ∀ j, 1 ≤ (Finset.univ.filter fun i ↦ s i = j).card).card := by
+  have h : {a : Fin n → ℕ | Set.range a = Set.range v} =
+      (v ∘ ·) '' {s : Fin n → Fin m | Function.Surjective s} := by
+    ext a
+    simp only [Set.mem_ofPred_eq, Set.mem_image]
+    constructor
+    · intro ha
+      choose s hs using fun i ↦ (ha ▸ Set.mem_range_self i : a i ∈ Set.range v)
+      refine ⟨s, fun j ↦ ?_, funext hs⟩
+      obtain ⟨i, hi⟩ := (ha ▸ Set.mem_range_self j : v j ∈ Set.range a)
+      exact ⟨i, hv ((hs i).trans hi)⟩
+    · rintro ⟨s, hs, rfl⟩
+      exact hs.range_comp v
+  rw [h, Set.ncard_image_of_injective _ hv.comp_left, ← Set.ncard_coe_finset]
+  congr 1
+  ext s
+  simp [Function.Surjective, Nat.one_le_iff_ne_zero, Finset.filter_eq_empty_iff]
+
+/-- 項数 n の番号の列で，各番号の現れる回数の和は n。 -/
+theorem sum_card_eq {m n : ℕ} (s : Fin n → Fin m) :
+    ∑ j, (Finset.univ.filter fun i ↦ s i = j).card = n := by
+  rw [← Finset.card_eq_sum_card_fiberwise fun _ _ ↦ Finset.mem_univ _, Finset.card_univ,
+    Fintype.card_fin]
+
+/-- 二項定理 Σ_{k=0}^{n} ₙCₖ x^(n-k) = (1 + x)^n から両端の k = 0, n の項を除くと，n ≥ 1 のとき
+Σ_{k=1}^{n-1} ₙCₖ x^(n-k) = (1 + x)^n - x^n - 1。 -/
+theorem sum_choose_mul_pow {n : ℕ} (hn : 0 < n) (x : ℤ) :
+    ∑ k ∈ Finset.Ioo 0 n, (n.choose k : ℤ) * x ^ (n - k) = (1 + x) ^ n - x ^ n - 1 := by
+  have h := add_pow 1 x n
+  rw [Finset.sum_range_succ, Finset.range_eq_Ico, ← Finset.add_sum_Ioo_eq_sum_Ico hn] at h
+  simp only [one_pow, one_mul, Nat.sub_zero, Nat.sub_self, pow_zero, Nat.choose_zero_right,
+    Nat.choose_self, Nat.cast_one, mul_one] at h
+  rw [h, Finset.sum_congr rfl fun k _ ↦ mul_comm ((n.choose k : ℤ)) (x ^ (n - k))]
+  ring
+
+/-- 異なる 2 数 x, y のいずれもが現れ，それ以外は現れない数列の総数：x がちょうど k 回
+（1 ≤ k ≤ n - 1），y が残りの n - k 回現れるものが ₙCₖ 通りなので，Σ_{k=1}^{n-1} ₙCₖ 通り。 -/
+theorem ncard_range_eq_pair_sum (n : ℕ) {x y : ℕ} (hxy : x ≠ y) :
+    {a : Fin n → ℕ | Set.range a = ↑({x, y} : Finset ℕ)}.ncard =
+      ∑ k ∈ Finset.Ioo 0 n, n.choose k := by
+  have hv : Function.Injective ![x, y] := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [hxy, hxy.symm]
+  have hr : (↑({x, y} : Finset ℕ) : Set ℕ) = Set.range ![x, y] := by
+    ext u
+    simp [eq_comm, or_comm]
+  have hs : ∀ s : Fin n → Fin 2, (Finset.univ.filter fun i ↦ s i = 0).card +
+      (Finset.univ.filter fun i ↦ s i = 1).card = n := fun s ↦ by
+    rw [← Fin.sum_univ_two fun j ↦ (Finset.univ.filter fun i ↦ s i = j).card, sum_card_eq]
+  rw [hr, ncard_range_eq_card n hv, Finset.card_eq_sum_card_fiberwise
+    (f := fun s ↦ (Finset.univ.filter fun i ↦ s i = 0).card) (t := Finset.Ioo 0 n)]
+  · refine Finset.sum_congr rfl fun k hk ↦ ?_
+    rw [Finset.mem_Ioo] at hk
+    rw [← NyushiMath.card_eq_choose n k (n - k) (by omega), Finset.filter_filter]
+    congr 1
+    refine Finset.filter_congr fun s _ ↦ ?_
+    have := hs s
+    rw [Fin.forall_fin_two]
+    omega
+  · intro s h
+    have := hs s
+    rw [Finset.mem_coe, Finset.mem_filter, Fin.forall_fin_two] at h
+    simp only [Finset.mem_coe, Finset.mem_Ioo]
+    omega
+
+/-- 異なる 3 数 x, y, z のいずれもが現れ，それ以外は現れない数列の総数：x がちょうど k 回，y が
+ちょうど l 回（k, l ≥ 1，k + l ≤ n - 1），z が残りの n - k - l 回現れるものが ₙCₖ・ₙ₋ₖCₗ 通りなので，
+Σ_{k=1}^{n-1} ₙCₖ Σ_{l=1}^{n-k-1} ₙ₋ₖCₗ 通り（k = n - 1 のとき内側の和は空）。 -/
+theorem ncard_range_eq_triple_sum (n : ℕ) {x y z : ℕ} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    {a : Fin n → ℕ | Set.range a = ↑({x, y, z} : Finset ℕ)}.ncard =
+      ∑ k ∈ Finset.Ioo 0 n, n.choose k * ∑ l ∈ Finset.Ioo 0 (n - k), (n - k).choose l := by
+  have hv : Function.Injective ![x, y, z] := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [hxy, hxy.symm, hxz, hxz.symm, hyz, hyz.symm]
+  have hr : (↑({x, y, z} : Finset ℕ) : Set ℕ) = Set.range ![x, y, z] := by
+    ext u
+    simp [eq_comm, or_comm, or_left_comm]
+  have hs : ∀ s : Fin n → Fin 3, (Finset.univ.filter fun i ↦ s i = 0).card +
+      (Finset.univ.filter fun i ↦ s i = 1).card +
+      (Finset.univ.filter fun i ↦ s i = 2).card = n := fun s ↦ by
+    rw [← Fin.sum_univ_three fun j ↦ (Finset.univ.filter fun i ↦ s i = j).card, sum_card_eq]
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_sigma', hr, ncard_range_eq_card n hv, Finset.card_eq_sum_card_fiberwise
+    (f := fun s ↦ (⟨(Finset.univ.filter fun i ↦ s i = 0).card,
+      (Finset.univ.filter fun i ↦ s i = 1).card⟩ : Σ _ : ℕ, ℕ))
+    (t := (Finset.Ioo 0 n).sigma fun k ↦ Finset.Ioo 0 (n - k))]
+  · refine Finset.sum_congr rfl fun ⟨k, l⟩ hkl ↦ ?_
+    simp only [Finset.mem_sigma, Finset.mem_Ioo] at hkl
+    have hm : Nat.multinomial Finset.univ ![k, l, n - k - l] =
+        n.choose k * (n - k).choose l := by
+      rw [show (Finset.univ : Finset (Fin 3)) = insert 0 {1, 2} from rfl,
+        Nat.multinomial_insert (by decide), Nat.binomial_eq_choose (by decide),
+        Finset.sum_pair (by decide)]
+      simp only [Matrix.cons_val]
+      rw [show l + (n - k - l) = n - k by omega, show k + (n - k) = n by omega]
+    have hc := NyushiMath.card_eq_multinomial n ![k, l, n - k - l] (by
+      simp only [Fin.sum_univ_three, Matrix.cons_val]
+      omega)
+    rw [← hm, ← hc, Finset.filter_filter]
+    congr 1
+    ext s
+    have := hs s
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.forall_fin_succ,
+      Fin.isValue, Sigma.mk.injEq, heq_eq_eq, Matrix.cons_val, Fin.succ_zero_eq_one,
+      Fin.succ_one_eq_two, IsEmpty.forall_iff, and_true]
+    omega
+  · intro s h
+    have := hs s
+    have h := (Finset.mem_filter.mp (Finset.mem_coe.mp h)).2
+    have := h 0
+    have := h 1
+    have := h 2
+    simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_Ioo]
+    omega
+
+/-- 二項係数の和：n ≥ 1 のとき Σ_{k=1}^{n-1} ₙCₖ = 2^n - 2（`sum_choose_mul_pow` で x = 1 の場合）。 -/
+theorem sum_choose {n : ℕ} (hn : 0 < n) :
+    ∑ k ∈ Finset.Ioo 0 n, (n.choose k : ℤ) = 2 ^ n - 2 := by
+  have h := sum_choose_mul_pow hn 1
+  simp only [one_pow, mul_one] at h
+  rw [h]
+  ring
+
+/-- 二項定理で 2 回まとめる：n ≥ 1 のとき
+Σ_{k=1}^{n-1} ₙCₖ Σ_{l=1}^{n-k-1} ₙ₋ₖCₗ = Σ_{k=1}^{n-1} ₙCₖ (2^(n-k) - 2) = 3^n - 3・2^n + 3。 -/
+theorem sum_choose_mul_sum_choose {n : ℕ} (hn : 0 < n) :
+    ∑ k ∈ Finset.Ioo 0 n, (n.choose k : ℤ) * ∑ l ∈ Finset.Ioo 0 (n - k), ((n - k).choose l : ℤ) =
+      3 ^ n - 3 * 2 ^ n + 3 := by
+  have h : ∀ k ∈ Finset.Ioo 0 n,
+      (n.choose k : ℤ) * ∑ l ∈ Finset.Ioo 0 (n - k), ((n - k).choose l : ℤ) =
+        n.choose k * 2 ^ (n - k) - n.choose k * 2 := fun k hk ↦ by
+    rw [sum_choose (by have := Finset.mem_Ioo.mp hk; omega), mul_sub]
+  rw [Finset.sum_congr rfl h, Finset.sum_sub_distrib, ← Finset.sum_mul, sum_choose_mul_pow hn,
+    sum_choose hn]
+  norm_num
+  ring
+
+/-- (2) 別解（二項定理）：q_n = 12(2^n - 2)。 -/
+theorem part2 (n : ℕ) (hn : 2 ≤ n) : (q n : ℤ) = 12 * (2 ^ n - 2) := by
+  rw [q_eq_sum, Finset.sum_congr rfl (g := fun _ ↦ ∑ k ∈ Finset.Ioo 0 n, n.choose k),
+    Finset.sum_const, card_admissible_two, smul_eq_mul]
+  · push_cast
+    rw [sum_choose (by omega)]
+  · intro T hT
+    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp (Finset.mem_filter.mp hT).2
+    exact ncard_range_eq_pair_sum n hxy
+
+/-- ちょうど 3 種類の値が現れる数列の総数は，n ≥ 1 のとき 8(3^n - 3・2^n + 3)。 -/
+theorem count_three_eq {n : ℕ} (hn : 0 < n) :
+    (count n 3 : ℤ) = 8 * (3 ^ n - 3 * 2 ^ n + 3) := by
+  rw [count_eq_sum, Finset.sum_congr rfl (g := fun _ ↦
+    ∑ k ∈ Finset.Ioo 0 n, n.choose k * ∑ l ∈ Finset.Ioo 0 (n - k), (n - k).choose l),
+    Finset.sum_const, card_admissible_three, smul_eq_mul]
+  · push_cast
+    rw [sum_choose_mul_sum_choose hn]
+  · intro T hT
+    obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp (Finset.mem_filter.mp hT).2
+    exact ncard_range_eq_triple_sum n hxy hxz hyz
+
+/-- (3) 別解（二項定理）：p_n = 8・3^n - 12・2^n + 6。 -/
+theorem part3 (n : ℕ) (hn : 2 ≤ n) : (p n : ℤ) = 8 * 3 ^ n - 12 * 2 ^ n + 6 := by
+  rw [p_eq_add (by omega)]
+  push_cast
+  rw [part2 n hn, count_three_eq (by omega)]
+  ring
+
+end Alt.Binomial
 
 end NyushiMath.ScienceTokyo.Y2026.MedDent.Problem02

@@ -246,4 +246,119 @@ theorem part3 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (Q : Plane) (hQ : IsCircumce
   · rintro rfl
     exact ⟨hR.2 (Or.inl rfl), Or.inl (similar_R1 ha b)⟩
 
+namespace Alt.RightAngle
+
+/-- ∠XZY = ∠X'Z'Y' = π/2 である 2 つの直角三角形について，
+△XYZ∽△X'Y'Z' であることは，直角をはさむ 2 辺の比が等しいこと ZX : ZY = Z'X' : Z'Y' と同値。 -/
+theorem similar_iff_of_angle_eq_pi_div_two {X Y Z X' Y' Z' : Plane}
+    (h : ∠ X Z Y = π / 2) (h' : ∠ X' Z' Y' = π / 2)
+    (hX : X ≠ Z) (hY : Y ≠ Z) (hX' : X' ≠ Z') (hY' : Y' ≠ Z') :
+    Similar ![X, Y, Z] ![X', Y', Z'] ↔ dist X Z * dist Y' Z' = dist Y Z * dist X' Z' := by
+  have not_col {U V W : Plane} (h : ∠ U W V = π / 2) (hU : U ≠ W) (hV : V ≠ W) :
+      ¬ Collinear ℝ {U, W, V} := by
+    rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, h]
+    rintro (h | h | h | h)
+    · exact hU h
+    · exact hV h
+    · linarith [pi_pos]
+    · linarith [pi_pos]
+  constructor
+  · intro hs
+    obtain ⟨r, -, hd⟩ := similar_iff_exists_pos_dist_eq.1 hs
+    have hXZ : dist X Z = r * dist X' Z' := hd 0 2
+    have hYZ : dist Y Z = r * dist Y' Z' := hd 1 2
+    rw [hXZ, hYZ]
+    ring
+  · intro hd
+    refine Similar.comm_right (similar_of_side_angle_side (not_col h hX hY) (not_col h' hX' hY')
+      (h.trans h'.symm) ?_)
+    rw [dist_comm Z' Y', dist_comm Z Y, hd]
+
+/-- ∠AOB = π/2。 -/
+theorem angle_A_O_B (a b : ℝ) : ∠ (A a) O (B b) = π / 2 := by
+  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
+  simp [PiLp.inner_apply, Fin.sum_univ_two, A, O, B]
+
+/-- (2) の条件をみたす点 R について，∠PRQ = ∠AOB = π/2 だから，
+△PQR∽△ABO は RP : RQ = OA : OB = a : b と，△QPR∽△ABO は RQ : RP = a : b と同値。 -/
+theorem cond3_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {R : Plane}
+    (hR : Cond2 a b !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] R) :
+    Cond3 a b !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] R ↔
+      dist (P a b) R * b = dist !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] R * a ∨
+        dist !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] R * b = dist (P a b) R * a := by
+  obtain ⟨hline, hangle⟩ := hR
+  have hR1 := (mem_line_OA_iff ha.ne' R).1 hline
+  have hPR : P a b ≠ R := by
+    rintro rfl
+    simp [P_eq, hb.ne'] at hR1
+  have hQR : !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] ≠ R := by
+    rintro rfl
+    simp [hb.ne'] at hR1
+  have hAO : dist (A a) O = a := by
+    rw [← sq_eq_sq₀ dist_nonneg ha.le, dist_A_O_sq]
+  have hBO : dist (B b) O = b := by
+    rw [← sq_eq_sq₀ dist_nonneg hb.le, dist_B_O_sq]
+  have hA : A a ≠ O := dist_pos.1 (hAO.symm ▸ ha)
+  have hB : B b ≠ O := dist_pos.1 (hBO.symm ▸ hb)
+  rw [Cond3, similar_iff_of_angle_eq_pi_div_two hangle (angle_A_O_B a b) hPR hQR hA hB,
+    similar_iff_of_angle_eq_pi_div_two ((angle_comm _ _ _).trans hangle) (angle_A_O_B a b)
+      hQR hPR hA hB, hAO, hBO]
+
+/-- R(a/4, 0) のとき RP : RQ = a : b。 -/
+theorem ratio_R1 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    dist (P a b) !₂[a / 4, 0] * b =
+      dist !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] !₂[a / 4, 0] * a := by
+  rw [← sq_eq_sq₀ (by positivity) (by positivity), mul_pow, mul_pow, dist_sq_eq, dist_sq_eq, P_eq]
+  simp
+  field_simp
+  ring
+
+/-- R((3a² - b²)/(4a), 0) のとき RP : RQ = b : 2a。 -/
+theorem ratio_R2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    dist (P a b) !₂[(3 * a ^ 2 - b ^ 2) / (4 * a), 0] * (2 * a) =
+      dist !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] !₂[(3 * a ^ 2 - b ^ 2) / (4 * a), 0] * b := by
+  rw [← sq_eq_sq₀ (by positivity) (by positivity), mul_pow _ (2 * a), mul_pow _ b,
+    dist_P_R2_sq ha.ne', dist_Q_R2_sq ha.ne']
+  field_simp
+  ring
+
+/-- RP : RQ = b : 2a のとき，RP : RQ = a : b ならば b² = 2a² であり，
+RQ : RP = a : b となることはない。 -/
+theorem sq_eq_of_ratio {a b p q : ℝ} (ha : 0 < a) (hp : 0 < p) (hpq : p * (2 * a) = q * b)
+    (h : p * b = q * a ∨ q * b = p * a) : b ^ 2 = 2 * a ^ 2 := by
+  rcases h with h | h
+  · refine mul_left_cancel₀ hp.ne' ?_
+    linear_combination b * h - a * hpq
+  · have : 0 < p * a := mul_pos hp ha
+    linarith
+
+/-- (3) 別解（直角をはさむ 2 辺の比）：(2) の条件をみたす点 R で △PQR∽△ABO，△QPR∽△ABO の
+少なくとも一方が成り立つものは R(a/4, 0) のみ。 -/
+theorem part3 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (Q : Plane) (hQ : IsCircumcenter a b Q) :
+    {R | Cond2 a b Q R ∧ Cond3 a b Q R} = {!₂[a / 4, 0]} := by
+  have h2 := part2 a b ha hb Q hQ
+  obtain rfl := ((part1 a b ha hb).2 Q).1 hQ
+  ext R
+  have hR : Cond2 a b _ R ↔ _ := Set.ext_iff.1 h2 R
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff] at hR ⊢
+  constructor
+  · rintro ⟨hc, h3⟩
+    rw [cond3_iff ha hb hc] at h3
+    rcases hR.1 hc with rfl | rfl
+    · rfl
+    · -- このとき b² = 2a² なので，R は (a/4, 0) と一致する
+      have hp : 0 < dist (P a b) !₂[(3 * a ^ 2 - b ^ 2) / (4 * a), 0] := by
+        refine dist_pos.2 fun h ↦ ?_
+        simpa [P_eq, hb.ne'] using congrArg (· 1) h
+      rw [sq_eq_of_ratio ha hp (ratio_R2 ha hb) h3, eq_iff_coord]
+      refine ⟨?_, by simp⟩
+      simp only [Matrix.cons_val_zero]
+      field_simp
+      ring
+  · rintro rfl
+    have hc := hR.2 (Or.inl rfl)
+    exact ⟨hc, (cond3_iff ha hb hc).2 (Or.inl (ratio_R1 ha hb))⟩
+
+end Alt.RightAngle
+
 end NyushiMath.ScienceTokyo.Y2026.SciEng.Problem03

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第1問
@@ -345,5 +346,160 @@ theorem part3 (Q : ℝ → ℝ) (hQ : IsInverse Q P) (x : ℝ) (hx : 0 ≤ x) :
     R Q x = (x ^ 2 - 1) / 2 * Real.log (1 + x) - x ^ 2 / 4 + 3 / 2 * x := by
   rw [R_eq_integral hQ hx, integral_sqrt_comp_Q hQ hx, integral_one_add_f hx]
   ring
+
+/-! ### 別解：面積 -/
+
+namespace Alt.Area
+
+open MeasureTheory
+
+/-- g は f の逆関数なので，x ≥ 0，y ≥ 0 のとき y ≤ g(x) ⇔ f(y) ≤ x。 -/
+theorem le_g_iff {g : ℝ → ℝ} (hg : IsInverse g f) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    y ≤ g x ↔ f y ≤ x := by
+  rw [← strictMonoOn_f.le_iff_le hy (hg.1 hx), hg.2.2 hx]
+
+/-- f は可測。 -/
+theorem measurable_f : Measurable f := by
+  unfold f
+  fun_prop
+
+/-- g の x ≥ 0 の部分を x < 0 に g(0) で延長した関数は連続。 -/
+theorem continuous_g_max {g : ℝ → ℝ} (hg : IsInverse g f) : Continuous fun x ↦ g (max x 0) :=
+  (continuousOn_of_isInverse strictMonoOn_f f_zero hg).comp_continuous (by fun_prop)
+    fun x ↦ le_max_right x 0
+
+/-- 曲線 y = g(x) の下の部分（f(1) ≤ x ≤ f(2)，0 ≤ y ≤ g(x)）は，g を x < 0 に g(0) で延長しても
+変わらない。 -/
+theorem under_g_eq (g : ℝ → ℝ) :
+    {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} =
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g (max p.1 0))} := by
+  ext p
+  refine and_congr_right fun hp ↦ ?_
+  rw [max_eq_left ((f_nonneg zero_le_one).trans hp.1)]
+
+/-- I = ∫ g(x) dx（f(1) ≤ x ≤ f(2)）は，曲線 y = g(x) の下の部分の面積。 -/
+theorem area_under_g {g : ℝ → ℝ} (hg : IsInverse g f) :
+    (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)}).toReal =
+      ∫ x in f 1..f 2, g x := by
+  have h12 : f 1 ≤ f 2 := strictMonoOn_f.monotoneOn (Set.mem_Ici.2 zero_le_one)
+    (Set.mem_Ici.2 zero_le_two) one_le_two
+  rw [under_g_eq, NyushiMath.area_between (f := fun _ ↦ 0) measurable_const
+    (continuous_g_max hg).measurable h12 continuous_const.integrableOn_Icc
+    (continuous_g_max hg).integrableOn_Icc
+    fun x _ ↦ hg.1 (Set.mem_Ici.2 (le_max_right x 0))]
+  refine intervalIntegral.integral_congr fun x hx ↦ ?_
+  rw [Set.uIcc_of_le h12] at hx
+  simp only [sub_zero, max_eq_left ((f_nonneg zero_le_one).trans hx.1)]
+
+/-- 曲線 x = f(y)（y = g(x) と同じ曲線）と y 軸の間の部分（1 ≤ y ≤ 2，0 ≤ x ≤ f(y)）は，
+直線 y = x で折り返すと曲線 y = f(x) (1 ≤ x ≤ 2) の下の部分になり，面積は ∫₁² f(t) dt。 -/
+theorem area_left_f :
+    (volume {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)}).toReal =
+      ∫ t in (1 : ℝ)..2, f t := by
+  have hf : ContinuousOn f (Set.Icc 1 2) :=
+    continuousOn_f.mono fun t ht ↦ show (-1 : ℝ) < t by linarith [ht.1]
+  rw [NyushiMath.area_between_y (f := fun _ ↦ 0) measurable_const measurable_f one_le_two
+    continuous_const.integrableOn_Icc hf.integrableOn_Icc
+    fun t ht ↦ f_nonneg (zero_le_one.trans ht.1)]
+  simp only [sub_zero]
+
+/-- 長方形 [0, f(2)] × [0, 2] は，長方形 [0, f(1)] × [0, 1]，曲線 y = g(x) の下の部分
+（f(1) ≤ x ≤ f(2)），曲線と y 軸の間の部分（1 ≤ y ≤ 2）の3つに分かれる。 -/
+theorem rectangle_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
+    Set.Icc 0 (f 1) ×ˢ Set.Icc 0 1 ∪
+      ({p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} ∪
+        {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)}) =
+      Set.Icc 0 (f 2) ×ˢ Set.Icc 0 2 := by
+  have hf1 : 0 ≤ f 1 := f_nonneg zero_le_one
+  have hmono {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : f s ≤ f t ↔ s ≤ t :=
+    strictMonoOn_f.le_iff_le hs ht
+  have h12 : f 1 ≤ f 2 := (hmono zero_le_one zero_le_two).2 one_le_two
+  ext ⟨x, y⟩
+  simp only [Set.mem_union, Set.mem_prod, Set.mem_ofPred_eq, Set.mem_Icc]
+  constructor
+  · rintro (⟨⟨hx0, hx⟩, hy0, hy⟩ | ⟨⟨hx1, hx2⟩, hy0, hy⟩ | ⟨⟨hy1, hy2⟩, hx0, hx⟩)
+    · exact ⟨⟨hx0, hx.trans h12⟩, hy0, hy.trans one_le_two⟩
+    · have hx0 : 0 ≤ x := hf1.trans hx1
+      exact ⟨⟨hx0, hx2⟩, hy0,
+        (hmono hy0 zero_le_two).1 (((le_g_iff hg hx0 hy0).1 hy).trans hx2)⟩
+    · have hy0 : 0 ≤ y := zero_le_one.trans hy1
+      exact ⟨⟨hx0, hx.trans ((hmono hy0 zero_le_two).2 hy2)⟩, hy0, hy2⟩
+  · rintro ⟨⟨hx0, hx⟩, hy0, hy⟩
+    rcases le_total (f y) x with h | h
+    · rcases le_total (f 1) x with h1 | h1
+      · exact Or.inr (Or.inl ⟨⟨h1, hx⟩, hy0, (le_g_iff hg hx0 hy0).2 h⟩)
+      · exact Or.inl ⟨⟨hx0, h1⟩, hy0, (hmono hy0 zero_le_one).1 (h.trans h1)⟩
+    · rcases le_total 1 y with h1 | h1
+      · exact Or.inr (Or.inr ⟨⟨h1, hy⟩, hx0, h⟩)
+      · exact Or.inl ⟨⟨hx0, h.trans ((hmono hy0 zero_le_one).2 h1)⟩, hy0, h1⟩
+
+/-- 曲線 y = g(x) の下の部分と，曲線と y 軸の間の部分の重なりは曲線 y = g(x) 上にあり，
+面積は 0。 -/
+theorem aedisjoint_under_left {g : ℝ → ℝ} (hg : IsInverse g f) :
+    AEDisjoint volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)}
+      {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)} := by
+  refine measure_mono_null ?_
+    (NyushiMath.volume_graph_on (continuous_g_max hg).measurable
+      (measurableSet_Icc (a := f 1) (b := f 2)))
+  rintro ⟨x, y⟩ ⟨⟨hx, hy0, hy⟩, -, hx0, hxy⟩
+  refine ⟨hx, ?_⟩
+  simp only at hx0 hy0 hy hxy ⊢
+  rw [max_eq_left hx0, ← hg.2.1 hy0, le_antisymm ((le_g_iff hg hx0 hy0).1 hy) hxy]
+
+/-- 長方形 [0, f(1)] × [0, 1] と残りの2つの部分の重なりは，直線 x = f(1)，y = 1 上にあり，
+面積は 0。 -/
+theorem aedisjoint_rectangle (g : ℝ → ℝ) :
+    AEDisjoint volume (Set.Icc 0 (f 1) ×ˢ Set.Icc 0 1)
+      ({p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} ∪
+        {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)}) := by
+  refine measure_mono_null ?_ (measure_union_null
+    (NyushiMath.volume_line (a := 1) (b := 0) (Or.inl one_ne_zero) (f 1))
+    (NyushiMath.volume_line (a := 0) (b := 1) (Or.inr one_ne_zero) 1))
+  rintro ⟨x, y⟩ ⟨⟨hx, hy⟩, h | h⟩
+  · left
+    simpa using le_antisymm hx.2 h.1.1
+  · right
+    simpa using le_antisymm hy.2 h.1.1
+
+/-- 長方形の面積を3つの部分の面積の和とみて，2f(2) = f(1) + (∫ g(x) dx + ∫₁² f(t) dt)
+（g の積分は f(1) ≤ x ≤ f(2)）。 -/
+theorem two_mul_f_two_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
+    2 * f 2 = f 1 + ((∫ x in f 1..f 2, g x) + ∫ t in (1 : ℝ)..2, f t) := by
+  have hrect {c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) :
+      (volume (Set.Icc 0 c ×ˢ Set.Icc 0 d)).toReal = c * d := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, Real.volume_Icc, sub_zero,
+      sub_zero, ENNReal.toReal_mul, ENNReal.toReal_ofReal hc, ENNReal.toReal_ofReal hd]
+  have hleft : MeasurableSet {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)} :=
+    (measurableSet_region_between_cc (f := fun _ ↦ 0) measurable_const measurable_f
+      measurableSet_Icc).preimage measurable_swap
+  have hunder :
+      MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} := by
+    rw [under_g_eq]
+    exact measurableSet_region_between_cc (f := fun _ ↦ 0) measurable_const
+      (continuous_g_max hg).measurable measurableSet_Icc
+  -- 3つの部分は長方形 [0, f(2)] × [0, 2] に含まれるので，面積は有限。
+  have hfin : volume (Set.Icc 0 (f 2) ×ˢ Set.Icc (0 : ℝ) 2) ≠ ⊤ :=
+    (isCompact_Icc.prod isCompact_Icc).measure_lt_top.ne
+  rw [← rectangle_eq hg] at hfin
+  have hfin' := measure_ne_top_of_subset Set.subset_union_right hfin
+  rw [← area_under_g hg, ← area_left_f,
+    ← ENNReal.toReal_add (measure_ne_top_of_subset Set.subset_union_left hfin')
+      (measure_ne_top_of_subset Set.subset_union_right hfin'),
+    ← measure_union₀ hleft.nullMeasurableSet (aedisjoint_under_left hg), mul_comm,
+    ← hrect (f_nonneg zero_le_two) zero_le_two, ← rectangle_eq hg,
+    measure_union₀ (hunder.union hleft).nullMeasurableSet (aedisjoint_rectangle g),
+    ENNReal.toReal_add (measure_ne_top_of_subset Set.subset_union_left hfin) hfin',
+    hrect (f_nonneg zero_le_one) zero_le_one, mul_one]
+
+/-- (2) 別解（面積）：g(a) = 1，g(b) = 2 のとき I = ∫ₐᵇ g(x) dx = (5/2) log 3 - log 2 + 1/4。 -/
+theorem part2 (g : ℝ → ℝ) (hg : IsInverse g f) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hga : g a = 1) (hgb : g b = 2) :
+    ∫ x in a..b, g x = 5 / 2 * Real.log 3 - Real.log 2 + 1 / 4 := by
+  have h := two_mul_f_two_eq hg
+  rw [integral_f_one_two] at h
+  rw [eq_log_two hg ha hga, eq_two_log_three hg hb hgb, ← f_one, ← f_two]
+  linarith [f_one, f_two]
+
+end Alt.Area
 
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem01

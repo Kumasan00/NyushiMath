@@ -186,45 +186,38 @@ theorem cond_of_sub_eq_one {p m : ℝ} (h : p ^ 2 - m = 1) :
   rw [f_neg_sub_sub_f_neg_add hD]
   norm_num
 
+/-- f''(x) = 6(x + p)：f'(x) = 3(x² + 2px + m) の導関数。 -/
+theorem hasDerivAt_deriv_f (p m x : ℝ) : HasDerivAt (deriv (f p m)) (6 * (x + p)) x := by
+  have h : deriv (f p m) = fun y ↦ 3 * (y ^ 2 + 2 * p * y + m) :=
+    funext fun y ↦ (hasDerivAt_f p m y).deriv
+  rw [h]
+  have h' :=
+    (((hasDerivAt_pow 2 x).add ((hasDerivAt_id x).const_mul (2 * p))).add_const m).const_mul 3
+  convert h' using 1
+  · funext y
+    simp
+  · simp
+    ring
+
+/-- f の第2次導関数は f''(x) = 6(x + p)。 -/
+theorem deriv2_f (p m x : ℝ) : deriv^[2] (f p m) x = 6 * (x + p) := by
+  rw [Function.iterate_succ_apply', Function.iterate_one, (hasDerivAt_deriv_f p m x).deriv]
+
 /-- x > -p では f''(x) = 6(x + p) > 0 なので，f は下に凸。 -/
 theorem strictConvexOn_Ioi (p m : ℝ) : StrictConvexOn ℝ (Set.Ioi (-p)) (f p m) := by
-  refine ⟨convex_Ioi _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  refine strictConvexOn_of_deriv2_pos' (convex_Ioi _)
+    (fun x _ ↦ (hasDerivAt_f p m x).continuousAt.continuousWithinAt) fun x hx ↦ ?_
   have hx : -p < x := hx
-  have hy : -p < y := hy
-  obtain rfl : b = 1 - a := by linarith
-  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
-      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
-    unfold f
-    ring
-  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
-    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
-      (sq_abs _))
-  have h₂ : 0 < (1 + a) * (x + p) + (2 - a) * (y + p) := by
-    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < x + p)
-    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < y + p)
-    linarith
-  simp only [smul_eq_mul]
-  nlinarith [mul_pos h₁ h₂]
+  rw [deriv2_f]
+  linarith
 
 /-- x < -p では f''(x) = 6(x + p) < 0 なので，f は上に凸。 -/
 theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f p m) := by
-  refine ⟨convex_Iio _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  refine strictConcaveOn_of_deriv2_neg' (convex_Iio _)
+    (fun x _ ↦ (hasDerivAt_f p m x).continuousAt.continuousWithinAt) fun x hx ↦ ?_
   have hx : x < -p := hx
-  have hy : y < -p := hy
-  obtain rfl : b = 1 - a := by linarith
-  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
-      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
-    unfold f
-    ring
-  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
-    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
-      (sq_abs _))
-  have h₂ : 0 < -((1 + a) * (x + p) + (2 - a) * (y + p)) := by
-    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < -(x + p))
-    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < -(y + p))
-    linarith
-  simp only [smul_eq_mul]
-  nlinarith [mul_pos h₁ h₂]
+  rw [deriv2_f]
+  linarith
 
 /-- 空でない開区間で，下に凸かつ上に凸であることはない。 -/
 theorem not_strictConvexOn_and_strictConcaveOn {g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
@@ -304,5 +297,110 @@ theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
   norm_num
 
 end Alt.Factorization
+
+namespace Alt.Chord
+
+/-- x > -p では f は下に凸：0 < a < 1，x ≠ y のとき，弦の不等式の差を因数分解して
+a f(x) + (1 - a) f(y) - f(ax + (1 - a)y)
+= a(1 - a)(x - y)²((1 + a)(x + p) + (2 - a)(y + p)) > 0。 -/
+theorem strictConvexOn_Ioi (p m : ℝ) : StrictConvexOn ℝ (Set.Ioi (-p)) (f p m) := by
+  refine ⟨convex_Ioi _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  have hx : -p < x := hx
+  have hy : -p < y := hy
+  obtain rfl : b = 1 - a := by linarith
+  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
+      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    unfold f
+    ring
+  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
+    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
+      (sq_abs _))
+  have h₂ : 0 < (1 + a) * (x + p) + (2 - a) * (y + p) := by
+    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < x + p)
+    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < y + p)
+    linarith
+  simp only [smul_eq_mul]
+  nlinarith [mul_pos h₁ h₂]
+
+/-- x < -p では f は上に凸：0 < a < 1，x ≠ y のとき，弦の不等式の差を因数分解して
+a f(x) + (1 - a) f(y) - f(ax + (1 - a)y)
+= a(1 - a)(x - y)²((1 + a)(x + p) + (2 - a)(y + p)) < 0。 -/
+theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f p m) := by
+  refine ⟨convex_Iio _, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
+  have hx : x < -p := hx
+  have hy : y < -p := hy
+  obtain rfl : b = 1 - a := by linarith
+  have key : a * f p m x + (1 - a) * f p m y - f p m (a * x + (1 - a) * y) =
+      a * (1 - a) * (x - y) ^ 2 * ((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    unfold f
+    ring
+  have h₁ : 0 < a * (1 - a) * (x - y) ^ 2 :=
+    mul_pos (mul_pos ha hb) (pow_pos (abs_pos.2 (sub_ne_zero.2 hxy)) 2 |>.trans_eq
+      (sq_abs _))
+  have h₂ : 0 < -((1 + a) * (x + p) + (2 - a) * (y + p)) := by
+    have := mul_pos (by linarith : (0 : ℝ) < 1 + a) (by linarith : 0 < -(x + p))
+    have := mul_pos (by linarith : (0 : ℝ) < 2 - a) (by linarith : 0 < -(y + p))
+    linarith
+  simp only [smul_eq_mul]
+  nlinarith [mul_pos h₁ h₂]
+
+/-- 変曲点の x 座標は -p（x < -p で上に凸，x > -p で下に凸であることを弦の不等式で示した
+ものから）。 -/
+theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflectionPoint (f p m) Q) :
+    Q.1 = -p := by
+  obtain ⟨-, ε, hε, h⟩ := h
+  rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
+  · exfalso
+    rcases h with ⟨h₁, -⟩ | ⟨-, h₂⟩
+    · exact not_strictConvexOn_and_strictConcaveOn (by linarith) h₁
+        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans hQ) (convex_Ioo _ _))
+    · exact not_strictConvexOn_and_strictConcaveOn (lt_min (by linarith) hQ)
+        (h₂.subset (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩) (convex_Ioo _ _))
+        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans_le (min_le_right _ _))
+          (convex_Ioo _ _))
+  · exact hQ
+  · exfalso
+    rcases h with ⟨-, h₂⟩ | ⟨h₁, -⟩
+    · exact not_strictConvexOn_and_strictConcaveOn (by linarith)
+        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ hQ.trans hx.1) (convex_Ioo _ _)) h₂
+    · exact not_strictConvexOn_and_strictConcaveOn (max_lt (by linarith) hQ)
+        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ (le_max_right _ _).trans_lt hx.1)
+          (convex_Ioo _ _))
+        (h₁.subset (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩) (convex_Ioo _ _))
+
+/-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸であることを
+弦の不等式で示したものから）。 -/
+theorem isInflectionPoint_neg (p m : ℝ) : IsInflectionPoint (f p m) (-p, f p m (-p)) := by
+  refine ⟨rfl, 1, one_pos, Or.inr ⟨?_, ?_⟩⟩
+  · exact (strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2) (convex_Ioo _ _)
+  · exact (strictConvexOn_Ioi p m).subset (fun x hx ↦ hx.1) (convex_Ioo _ _)
+
+/-- (2) 別解（弦の不等式）：p, m が f(α) - f(β) = 4 を満たしながら動くとき，
+曲線 y = f(x) の変曲点の軌跡は曲線 y = x³ - 3x。 -/
+theorem part2 :
+    {Q : ℝ × ℝ | ∃ p m α β, Cond p m α β ∧ f p m α - f p m β = 4 ∧
+      IsInflectionPoint (f p m) Q} = {Q | Q.2 = Q.1 ^ 3 - 3 * Q.1} := by
+  ext ⟨X, Y⟩
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨p, m, α, β, hc, h₄, hQ⟩
+    have hD := sub_eq_one hc h₄
+    have hX : X = -p := fst_eq_of_isInflectionPoint hQ
+    have hY : Y = f p m X := hQ.1
+    rw [hY, hX]
+    unfold f
+    linear_combination (3 * p) * hD
+  · intro hY
+    have hD : (-X) ^ 2 - (X ^ 2 - 1) = 1 := by ring
+    obtain ⟨hc, h₄⟩ := cond_of_sub_eq_one hD
+    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, ?_⟩
+    have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
+    convert h using 2
+    · ring
+    · rw [hY]
+      unfold f
+      ring
+
+end Alt.Chord
 
 end NyushiMath.Osaka.Y2025.Science.Problem02

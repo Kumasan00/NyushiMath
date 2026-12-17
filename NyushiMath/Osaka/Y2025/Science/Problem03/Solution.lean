@@ -412,4 +412,121 @@ theorem main :
 
 end Alt.OneVariable
 
+namespace Alt.Squaring
+
+/-- y ≥ 0 の楕円 3x² + (y + 1)² = 3 上の点では (x + 1)(y + 1) > 0（x ≥ -√6/3 > -1 から）。 -/
+theorem add_one_mul_add_one_pos {x y : ℝ} (h : 3 * x ^ 2 + (y + 1) ^ 2 = 3) (hy : 0 ≤ y) :
+    0 < (x + 1) * (y + 1) := by
+  have hx := (Alt.OneVariable.x_mem_Icc h hy).1
+  have h1 := Alt.OneVariable.sqrt_six_div_three_lt_one
+  exact mul_pos (by linarith) (by linarith)
+
+/-- 楕円 3x² + (y + 1)² = 3 上では {(x + 1)(y + 1)}² = g(x) = 3(x + 1)³(1 - x)。 -/
+theorem sq_mul_eq {x y : ℝ} (h : 3 * x ^ 2 + (y + 1) ^ 2 = 3) :
+    ((x + 1) * (y + 1)) ^ 2 = 3 * (x + 1) ^ 3 * (1 - x) := by
+  linear_combination (x + 1) ^ 2 * h
+
+/-- g(x) = 3(x + 1)³(1 - x) の導関数は 3(x + 1)²(2 - 4x)。 -/
+theorem hasDerivAt_g (x : ℝ) :
+    HasDerivAt (fun x ↦ 3 * (x + 1) ^ 3 * (1 - x)) (3 * (x + 1) ^ 2 * (2 - 4 * x)) x := by
+  have h1 : HasDerivAt (fun x : ℝ ↦ (x + 1) ^ 3) (3 * (x + 1) ^ 2) x := by
+    simpa using ((hasDerivAt_id' x).add_const 1).fun_pow 3
+  have h2 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) x := by
+    simpa using (hasDerivAt_id' x).const_sub 1
+  convert (h1.const_mul 3).mul h2 using 1
+  ring
+
+/-- -√6/3 ≤ x ≤ 1/2 で g は増加（g'(x) > 0）。 -/
+theorem strictMonoOn_g :
+    StrictMonoOn (fun x ↦ 3 * (x + 1) ^ 3 * (1 - x)) (Set.Icc (-(√6 / 3)) (1 / 2)) := by
+  have h1 := Alt.OneVariable.sqrt_six_div_three_lt_one
+  refine strictMonoOn_of_deriv_pos (convex_Icc _ _) (by fun_prop : Continuous _).continuousOn
+    fun x hx ↦ ?_
+  rw [interior_Icc] at hx
+  obtain ⟨hx1, hx2⟩ := hx
+  rw [(hasDerivAt_g x).deriv]
+  have hpos : 0 < (x + 1) ^ 2 := by
+    have : 0 < x + 1 := by linarith
+    positivity
+  exact mul_pos (mul_pos (by norm_num) hpos) (by linarith)
+
+/-- 1/2 ≤ x ≤ √6/3 で g は減少（g'(x) < 0）。 -/
+theorem strictAntiOn_g :
+    StrictAntiOn (fun x ↦ 3 * (x + 1) ^ 3 * (1 - x)) (Set.Icc (1 / 2) (√6 / 3)) := by
+  refine strictAntiOn_of_deriv_neg (convex_Icc _ _) (by fun_prop : Continuous _).continuousOn
+    fun x hx ↦ ?_
+  rw [interior_Icc] at hx
+  obtain ⟨hx1, hx2⟩ := hx
+  rw [(hasDerivAt_g x).deriv]
+  have hpos : 0 < (x + 1) ^ 2 := by
+    have : 0 < x + 1 := by linarith
+    positivity
+  exact mul_neg_of_pos_of_neg (mul_pos (by norm_num) hpos) (by linarith)
+
+/-- g(1/2) = 81/16。 -/
+theorem g_half : 3 * (1 / 2 + 1) ^ 3 * (1 - 1 / 2) = (81 / 16 : ℝ) := by
+  norm_num
+
+/-- g(-√6/3) = (1 - √6/3)²。 -/
+theorem g_neg : 3 * (-(√6 / 3) + 1) ^ 3 * (1 - -(√6 / 3)) = (1 - √6 / 3) ^ 2 := by
+  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
+  linear_combination (-(1 / 3) * (1 - √6 / 3) ^ 2) * h6
+
+/-- g(√6/3) = (1 + √6/3)²。 -/
+theorem g_pos : 3 * (√6 / 3 + 1) ^ 3 * (1 - √6 / 3) = (1 + √6 / 3) ^ 2 := by
+  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
+  linear_combination (-(1 / 3) * (1 + √6 / 3) ^ 2) * h6
+
+/-- -√6/3 ≤ x ≤ √6/3 で g(x) ≤ 81/16（増減表から，x = 1/2 で最大）。 -/
+theorem g_le {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
+    3 * (x + 1) ^ 3 * (1 - x) ≤ 81 / 16 := by
+  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
+  have h6pos : 0 ≤ √6 := sqrt_nonneg _
+  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
+  rw [← g_half]
+  rcases le_total x (1 / 2) with hle | hle
+  · exact strictMonoOn_g.monotoneOn ⟨hx.1, hle⟩ ⟨by linarith, le_rfl⟩ hle
+  · exact strictAntiOn_g.antitoneOn ⟨le_rfl, hhalf⟩ ⟨hle, hx.2⟩ hle
+
+/-- -√6/3 ≤ x ≤ √6/3 で g(x) ≥ (1 - √6/3)²（増減表から，最小は端点の小さい方 x = -√6/3）。 -/
+theorem le_g {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
+    (1 - √6 / 3) ^ 2 ≤ 3 * (x + 1) ^ 3 * (1 - x) := by
+  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
+  have h6pos : 0 ≤ √6 := sqrt_nonneg _
+  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
+  rcases le_total x (1 / 2) with hle | hle
+  · rw [← g_neg]
+    exact strictMonoOn_g.monotoneOn ⟨le_rfl, by linarith⟩ ⟨hx.1, hle⟩ hx.1
+  · have hsq : (1 - √6 / 3) ^ 2 ≤ (1 + √6 / 3) ^ 2 := by nlinarith
+    calc (1 - √6 / 3) ^ 2 ≤ (1 + √6 / 3) ^ 2 := hsq
+      _ = 3 * (√6 / 3 + 1) ^ 3 * (1 - √6 / 3) := g_pos.symm
+      _ ≤ 3 * (x + 1) ^ 3 * (1 - x) :=
+        strictAntiOn_g.antitoneOn ⟨hle, hx.2⟩ ⟨hhalf, le_rfl⟩ hx.2
+
+/-- 別解（2乗した多項式の増減）：(x + 1)(y + 1) の最大値は 9/4，最小値は 1 - √6/3。 -/
+theorem main :
+    IsGreatest ((fun q : ℝ × ℝ ↦ (q.1 + 1) * (q.2 + 1)) '' {q | Cond q.1 q.2}) (9 / 4) ∧
+      IsLeast ((fun q : ℝ × ℝ ↦ (q.1 + 1) * (q.2 + 1)) '' {q | Cond q.1 q.2})
+        (1 - √6 / 3) := by
+  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
+  refine ⟨⟨⟨(1 / 2, 1 / 2), (cond_iff _ _).2 ⟨by norm_num, by norm_num⟩, by norm_num⟩, ?_⟩,
+    ⟨⟨(-(√6 / 3), 0), (cond_iff _ _).2 ⟨by nlinarith, le_rfl⟩, by ring⟩, ?_⟩⟩
+  · rintro _ ⟨⟨x, y⟩, hc, rfl⟩
+    obtain ⟨h, hy⟩ := (cond_iff x y).1 hc
+    have hsq : ((x + 1) * (y + 1)) ^ 2 ≤ (9 / 4) ^ 2 := by
+      rw [sq_mul_eq h]
+      linarith [g_le (Alt.OneVariable.x_mem_Icc h hy)]
+    exact (pow_le_pow_iff_left₀ (add_one_mul_add_one_pos h hy).le (by norm_num)
+      two_ne_zero).1 hsq
+  · rintro _ ⟨⟨x, y⟩, hc, rfl⟩
+    obtain ⟨h, hy⟩ := (cond_iff x y).1 hc
+    have hsq : (1 - √6 / 3) ^ 2 ≤ ((x + 1) * (y + 1)) ^ 2 := by
+      rw [sq_mul_eq h]
+      exact le_g (Alt.OneVariable.x_mem_Icc h hy)
+    have h1 := Alt.OneVariable.sqrt_six_div_three_lt_one
+    exact (pow_le_pow_iff_left₀ (by linarith) (add_one_mul_add_one_pos h hy).le
+      two_ne_zero).1 hsq
+
+end Alt.Squaring
+
 end NyushiMath.Osaka.Y2025.Science.Problem03

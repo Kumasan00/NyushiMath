@@ -162,7 +162,7 @@ theorem continuous_xInv : Continuous xInv := by
   have hf : Continuous f := Monotone.continuous_of_surjective
     (fun _ _ huv ↦ Subtype.mk_le_mk.2 (monotone_xInv huv))
     (fun ⟨t, ht⟩ ↦ ⟨xU t, Subtype.ext (xInv_xU t ht)⟩)
-  exact continuous_subtype_val.comp hf
+  exact continuous_subtypeVal.comp hf
 
 /-- g は連続。 -/
 theorem continuous_g : Continuous g := continuous_yU.comp continuous_xInv

@@ -563,7 +563,7 @@ theorem integrand_eq (t : ℝ) :
       π / 4 * (exp (3 * t) * cos (1 * t) - 3 * (exp (3 * t) * sin (1 * t)) -
         exp (3 * t) * cos (3 * t) + exp (3 * t) * sin (3 * t)) := by
   have he : exp (3 * t) = exp t ^ 3 := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     norm_num
   rw [he, one_mul, cos_three_mul, sin_three_mul, yC]
   linear_combination π * exp t ^ 3 * cos t * sin_sq_add_cos_sq t

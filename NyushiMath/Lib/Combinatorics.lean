@@ -101,7 +101,7 @@ theorem card_eq_multinomial {α : Type*} [Fintype α] [DecidableEq α] (n : ℕ)
   rw [← h]
   congr 1
   ext s
-  simp [Finsupp.ext_iff, Finsupp.single_apply]
+  simp [Finsupp.ext_iff, Finsupp.single_apply, eq_comm]
 
 /-- 同じものを含む順列（2 種類）：0 を r 個，1 を m 個（r + m = n）1 列に並べる仕方は ₙCᵣ 通り。
 `card_eq_multinomial` で α = `Fin 2` の場合。 -/

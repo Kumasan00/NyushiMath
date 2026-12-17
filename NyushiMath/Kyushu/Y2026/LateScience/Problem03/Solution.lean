@@ -107,8 +107,8 @@ theorem card_sameColor (σ₀ : Arrangement) :
       Nat.factorial 5 * Nat.factorial 3 * Nat.factorial 2 := by
   have e : {σ : Arrangement // ∀ i, color (σ i) = color (σ₀ i)} ≃
       {g : Equiv.Perm Ball // color ∘ g = color} :=
-    { toFun := fun σ ↦ ⟨σ₀.symm.trans σ.1, by funext b; simp [σ.2]⟩
-      invFun := fun g ↦ ⟨σ₀.trans g.1, fun i ↦ by simpa using congrFun g.2 (σ₀ i)⟩
+    { toFun := fun σ ↦ ⟨σ₀.symm.trans σ.val, by funext b; simp [σ.property]⟩
+      invFun := fun g ↦ ⟨σ₀.trans g.val, fun i ↦ by simpa using congrFun g.property (σ₀ i)⟩
       left_inv := fun σ ↦ by ext i; simp
       right_inv := fun g ↦ by ext b; simp }
   rw [← Fintype.card_subtype, Fintype.card_congr e, DomMulAct.stabilizer_card' color]

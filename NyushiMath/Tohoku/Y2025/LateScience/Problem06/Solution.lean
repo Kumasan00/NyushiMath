@@ -136,7 +136,7 @@ theorem one_add_one_div_pow_lt_exp_one {n : ℕ} (hn : n ≠ 0) :
   have hn₁ : (n : ℝ) * (1 / n) = 1 := mul_one_div_cancel hn₀
   calc (1 + 1 / (n : ℝ)) ^ n < Real.exp (1 / n) ^ n :=
         pow_lt_pow_left₀ h (by positivity) hn
-    _ = Real.exp 1 := by rw [← Real.exp_nat_mul, hn₁]
+    _ = Real.exp 1 := by rw [← Real.exp_natCast_mul, hn₁]
 
 /-- m ≥ 2 のとき，e < (1/4)(11 - 1/3^m)（1/3^m ≤ 1/9 より右辺は 49/18 以上で，49/18 > 2.72 > e）。 -/
 theorem exp_one_lt {m : ℕ} (hm : 2 ≤ m) : Real.exp 1 < 1 / 4 * (11 - 1 / (3 : ℝ) ^ m) := by

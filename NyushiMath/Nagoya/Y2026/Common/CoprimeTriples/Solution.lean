@@ -68,7 +68,7 @@ theorem coe_primeFactors_factorial (N : ℕ) :
 /-- n の素因数 p を g で 3 群に分けたとき，第 i 群の p^(n における p の指数) の積は正。 -/
 theorem prod_fiber_pos (g : n.primeFactors → Fin 3) (i : Fin 3) :
     0 < ∏ p : n.primeFactors with g p = i, (p : ℕ) ^ n.factorization p :=
-  Finset.prod_pos fun p _ ↦ pow_pos (Nat.prime_of_mem_primeFactors p.2).pos _
+  Finset.prod_pos fun p _ ↦ pow_pos (Nat.prime_of_mem_primeFactors p.property).pos _
 
 /-- 異なる群の積どうしは互いに素。 -/
 theorem coprime_prod_fiber (g : n.primeFactors → Fin 3) {i j : Fin 3} (hij : i ≠ j) :
@@ -76,8 +76,8 @@ theorem coprime_prod_fiber (g : n.primeFactors → Fin 3) {i j : Fin 3} (hij : i
       (∏ p : n.primeFactors with g p = j, (p : ℕ) ^ n.factorization p) := by
   refine Nat.Coprime.prod_left fun p hp ↦ Nat.Coprime.prod_right fun q hq ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-  refine Nat.coprime_pow_primes _ _ (Nat.prime_of_mem_primeFactors p.2)
-    (Nat.prime_of_mem_primeFactors q.2) fun h ↦ hij ?_
+  refine Nat.coprime_pow_primes _ _ (Nat.prime_of_mem_primeFactors p.property)
+    (Nat.prime_of_mem_primeFactors q.property) fun h ↦ hij ?_
   rw [← hp, ← hq, Subtype.ext h]
 
 /-- 3 群の積をすべてかけると n（n の素因数分解）。 -/
@@ -94,12 +94,13 @@ theorem prod_fiber_mul (hn : n ≠ 0) (g : n.primeFactors → Fin 3) :
 /-- n の素因数 p が第 i 群の積を割り切るのは，p が第 i 群に属するとき，かつそのときに限る。 -/
 theorem dvd_prod_fiber_iff (g : n.primeFactors → Fin 3) (i : Fin 3) (p : n.primeFactors) :
     (p : ℕ) ∣ ∏ q : n.primeFactors with g q = i, (q : ℕ) ^ n.factorization q ↔ g p = i := by
-  obtain ⟨hp, hpn, hn⟩ := Nat.mem_primeFactors.1 p.2
+  obtain ⟨hp, hpn, hn⟩ := Nat.mem_primeFactors.1 p.property
   constructor
   · intro h
     obtain ⟨q, hq, hpq⟩ := hp.prime.exists_mem_finset_dvd h
     have : p = q := Subtype.ext <|
-      (Nat.prime_dvd_prime_iff_eq hp (Nat.prime_of_mem_primeFactors q.2)).1 (hp.dvd_of_dvd_pow hpq)
+      (Nat.prime_dvd_prime_iff_eq hp (Nat.prime_of_mem_primeFactors q.property)).1
+        (hp.dvd_of_dvd_pow hpq)
     subst this
     simpa using hq
   · intro h
@@ -113,7 +114,7 @@ theorem prod_fiber_dvd (g : n.primeFactors → Fin 3) (i : Fin 3) {x w : ℕ}
     (∏ p : n.primeFactors with g p = i, (p : ℕ) ^ n.factorization p) ∣ x := by
   refine Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.prod_left fun p hp ↦ ?_) h
   refine Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd ?_).2 (hw p ?_))
-  · exact Nat.prime_of_mem_primeFactors p.2
+  · exact Nat.prime_of_mem_primeFactors p.property
   · simpa using hp
 
 /-- x ∣ a，y ∣ b，z ∣ c かつ xyz = abc ≠ 0 ならば x = a，y = b，z = c。 -/
@@ -148,7 +149,7 @@ theorem exists_fiber_eq (hn : n ≠ 0) {a b c : ℕ} (hab : a.Coprime b) (hac : 
       by_contra hpa
       simp only [g, hpa, ite_false] at hp
       split_ifs at hp <;> exact absurd hp (by decide)
-    exact (Nat.Prime.coprime_iff_not_dvd (Nat.prime_of_mem_primeFactors p.2)).1
+    exact (Nat.Prime.coprime_iff_not_dvd (Nat.prime_of_mem_primeFactors p.property)).1
       (Nat.Coprime.coprime_dvd_left hpa (hab.mul_right hac))
   · refine prod_fiber_dvd g 1 (fun p hp ↦ ?_) (show _ ∣ b * (a * c) by
       rw [show b * (a * c) = a * b * c by ring, h]
@@ -159,12 +160,12 @@ theorem exists_fiber_eq (hn : n ≠ 0) {a b c : ℕ} (hab : a.Coprime b) (hac : 
       · exact absurd hp (by decide)
       · exact h₂
       · exact absurd hp (by decide)
-    exact (Nat.Prime.coprime_iff_not_dvd (Nat.prime_of_mem_primeFactors p.2)).1
+    exact (Nat.Prime.coprime_iff_not_dvd (Nat.prime_of_mem_primeFactors p.property)).1
       (Nat.Coprime.coprime_dvd_left hpb (hab.symm.mul_right hbc))
   · refine prod_fiber_dvd g 2 (fun p hp ↦ ?_) (show _ ∣ c * (a * b) by
       rw [mul_comm, h]
       exact (dvd_mul_left _ _).trans (dvd_of_eq hmul))
-    have hp' := Nat.prime_of_mem_primeFactors p.2
+    have hp' := Nat.prime_of_mem_primeFactors p.property
     simp only [g] at hp
     split_ifs at hp with h₁ h₂
     · exact absurd hp (by decide)

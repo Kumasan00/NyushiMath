@@ -118,7 +118,7 @@ theorem log_eq_one_iff {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : 0 < t) :
 theorem mul_exp_pow_eq_one_iff {n : ℕ} (hn : 0 < n) (a : ℝ) :
     a * exp (1 / n) ^ n = 1 ↔ a = 1 / exp 1 := by
   have hn' : (n : ℝ) ≠ 0 := by positivity
-  rw [← exp_nat_mul, mul_one_div_cancel hn', eq_div_iff (exp_pos 1).ne']
+  rw [← exp_natCast_mul, mul_one_div_cancel hn', eq_div_iff (exp_pos 1).ne']
 
 /-- 条件は t = e^(1/n)，a = 1/e と同値。 -/
 theorem commonTangent_iff_eq {n : ℕ} (hn : 0 < n) (a t : ℝ) :
@@ -162,7 +162,7 @@ theorem g_sub_f_deriv_eq {n : ℕ} (hn : 0 < n) {x : ℝ} (hx : 0 < x) :
 /-- (e^(1/n))ⁿ = e。 -/
 theorem exp_one_div_pow {n : ℕ} (hn : 0 < n) : exp (1 / n) ^ n = exp 1 := by
   have hn' : (n : ℝ) ≠ 0 := by positivity
-  rw [← exp_nat_mul, mul_one_div_cancel hn']
+  rw [← exp_natCast_mul, mul_one_div_cancel hn']
 
 /-- 0 < x < e^(1/n) では xⁿ < e より h'(x) < 0 なので，h は 0 < x ≤ e^(1/n) で減少する。 -/
 theorem g_sub_f_antitoneOn {n : ℕ} (hn : 0 < n) :
@@ -562,7 +562,7 @@ theorem part2 (n : ℕ) (hn : 0 < n) (a : ℝ) (ha : 0 < a) (t : ℝ) (h : Commo
   have h1 : 1 ≤ exp (1 / (n : ℝ)) := one_le_exp (by positivity)
   rw [area, region_eq hn,
     area_eq_integral n ha.le h1 fun x hx ↦ f_le_g n hn (zero_lt_one.trans_le hx.1),
-    integral_g, integral_f, log_exp, pow_succ, ← exp_nat_mul, mul_one_div_cancel hn']
+    integral_g, integral_f, log_exp, pow_succ, ← exp_natCast_mul, mul_one_div_cancel hn']
   have he : exp 1 ≠ 0 := (exp_pos 1).ne'
   field_simp
   ring
@@ -623,7 +623,7 @@ theorem part2 (n : ℕ) (hn : 0 < n) (a : ℝ) (ha : 0 < a) (t : ℝ) (h : Commo
   have h1 : 1 ≤ exp (1 / (n : ℝ)) := one_le_exp (by positivity)
   rw [area, region_eq hn, area_eq_integral n ha.le h1 fun x hx ↦
       LogInequality.f_le_g n (zero_lt_one.trans_le hx.1),
-    integral_g, integral_f, log_exp, pow_succ, ← exp_nat_mul, mul_one_div_cancel hn']
+    integral_g, integral_f, log_exp, pow_succ, ← exp_natCast_mul, mul_one_div_cancel hn']
   have he : exp 1 ≠ 0 := (exp_pos 1).ne'
   field_simp
   ring

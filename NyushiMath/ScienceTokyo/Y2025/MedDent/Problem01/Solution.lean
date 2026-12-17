@@ -742,7 +742,7 @@ theorem isExposed_image (h : Space ≃ᵃ[ℝ] Space) {A B : Set Space} (hAB : I
   have hl' : ∀ x y, l' (h x) - l' (h y) = l x - l y := by
     intro x y
     simp only [l', LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, ContinuousLinearMap.coe_coe]
+      LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe]
     rw [← map_sub l, ← map_sub l]
     congr 1
     simpa using (h.symm : Space →ᵃ[ℝ] Space).linear_apply_vsub (h x) (h y)
@@ -1383,7 +1383,7 @@ theorem sInf_ncard_edges_eq_dist {I : Set Space} (hI : IsConvexPolyhedron I) {A 
     sInf {k | ∃ a ∈ intrinsicInterior ℝ A, ∃ b ∈ intrinsicInterior ℝ B, ∃ γ : Path a b,
       (∀ t, γ t ∈ frontier I \ Vertices I) ∧ {e ∈ Edges I | ∃ t, γ t ∈ e}.ncard = k} =
       (SimpleGraph.fromRel fun F G : Faces I ↦
-        Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1).dist ⟨A, hA⟩ ⟨B, hB⟩ := by
+        Module.finrank ℝ (affineSpan ℝ (F.val ∩ G.val)).direction = 1).dist ⟨A, hA⟩ ⟨B, hB⟩ := by
   sorry
 
 /-- 正二十面体 I の面は Fin 20 で番号付けでき，面どうしの d はグラフ faceGraph の距離で与えられる。 -/
@@ -1405,7 +1405,7 @@ theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
       fun F ↦ by
         obtain ⟨i, hi⟩ : (F : Set Space) ∈ Set.range E := by
           rw [← hfaces]
-          exact F.2
+          exact F.property
         exact ⟨i, Subtype.ext hi⟩⟩
   refine ⟨e, fun i j ↦ ?_⟩
   by_cases hij : i = j
@@ -1414,8 +1414,8 @@ theorem exists_equiv {I : Set Space} (hI : IsRegularIcosahedron I) :
   have hne : (e i : Set Space) ≠ e j := fun h' ↦ hij (hEinj h')
   simp only [d, hne, ↓reduceIte]
   set G := SimpleGraph.fromRel fun F G : Faces (h '' convexHull ℝ (Set.range ico)) ↦
-    Module.finrank ℝ (affineSpan ℝ (F.1 ∩ G.1)).direction = 1 with hG
-  refine (sInf_ncard_edges_eq_dist hI.1 (e i).2 (e j).2).trans ?_
+    Module.finrank ℝ (affineSpan ℝ (F.val ∩ G.val)).direction = 1 with hG
+  refine (sInf_ncard_edges_eq_dist hI.1 (e i).property (e j).property).trans ?_
   change G.dist (e i) (e j) = faceGraph.dist i j
   have hr : ∀ a b, a ≠ b → (Module.finrank ℝ (affineSpan ℝ ((e a : Set Space) ∩ e b)).direction = 1
       ↔ (tri a ∩ tri b).card = 2) := by
@@ -1680,7 +1680,7 @@ theorem figure_eq :
     · rintro ⟨k, hk, (((h | h) | h) | h) | h⟩
       exacts [⟨⟨k, hk⟩, 0, h⟩, ⟨⟨k, hk⟩, 1, h⟩, ⟨⟨k, hk⟩, 2, h⟩, ⟨⟨k, hk⟩, 3, h⟩, ⟨⟨k, hk⟩, 4, h⟩]
     · rintro ⟨k, j, h⟩
-      refine ⟨k, k.2, ?_⟩
+      refine ⟨k, k.isLt, ?_⟩
       fin_cases j <;> simp_all [figSeg, figPtLab]
   have hL : (⋃ a, ⋃ b, ⋃ (_ : inner ℝ (ico a) (ico b) = goldenRatio),
       segment ℝ (figPt a) (figPt b)) =
@@ -2159,18 +2159,18 @@ theorem card_avoid {α : Type*} [Fintype α] (σ : α → α) (hσ : ∀ x, σ (
     let φ : {p : α × (Fin n → α) //
         (∀ i j, i ≠ j → p.2 i ≠ p.2 j ∧ p.2 i ≠ σ (p.2 j)) ∧ p.1 ∉ T p.2} ≃
         Σ G : {G : Fin n → α // ∀ i j, i ≠ j → G i ≠ G j ∧ G i ≠ σ (G j)},
-        {x // x ∉ T G.1} :=
-      { toFun := fun p ↦ ⟨⟨p.1.2, p.2.1⟩, ⟨p.1.1, p.2.2⟩⟩
-        invFun := fun s ↦ ⟨(s.2.1, s.1.1), s.1.2, s.2.2⟩
+        {x // x ∉ T G.val} :=
+      { toFun := fun p ↦ ⟨⟨p.val.2, p.property.1⟩, ⟨p.val.1, p.property.2⟩⟩
+        invFun := fun s ↦ ⟨(s.2.val, s.1.val), s.1.property, s.2.property⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl }
     rw [Nat.card_congr (((Fin.consEquiv fun _ ↦ α).subtypeEquiv fun _ ↦ Iff.rfl).symm.trans
       ((Equiv.subtypeEquivRight fun p : α × (Fin n → α) ↦ hcons p.1 p.2).trans φ)), Nat.card_sigma]
     have hfib : ∀ G : {G : Fin n → α // ∀ i j, i ≠ j → G i ≠ G j ∧ G i ≠ σ (G j)},
-        Nat.card {x // x ∉ T G.1} = Fintype.card α - 2 * n := by
+        Nat.card {x // x ∉ T G.val} = Fintype.card α - 2 * n := by
       intro G
-      rw [Nat.card_congr (Equiv.subtypeEquivRight fun x ↦ (Finset.mem_compl (s := T G.1)).symm),
-        Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, hT G.1 G.2]
+      rw [Nat.card_congr (Equiv.subtypeEquivRight fun x ↦ (Finset.mem_compl (s := T G.val)).symm),
+        Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, hT G.val G.property]
     simp only [hfib, Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
 
 
@@ -2214,11 +2214,11 @@ theorem card_fix {n : ℕ} (P : (Fin (n + 1) → Fin (n + 1) → ℕ) → Prop) 
       Fin 20 × {H : Fin n → Fin 20 //
         P fun i j ↦ faceGraph.dist ((Fin.cons 2 H : Fin (n + 1) → Fin 20) i)
           ((Fin.cons 2 H : Fin (n + 1) → Fin 20) j)} :=
-    { toFun := fun G ↦ (G.1 0, ⟨Fin.tail fun i ↦ (σ (G.1 0)).symm (G.1 i), by
-        rw [hK, ← hD (G.1 0)]
-        simpa using G.2⟩)
-      invFun := fun p ↦ ⟨fun i ↦ σ p.1 ((Fin.cons 2 p.2.1 : Fin (n + 1) → Fin 20) i), by
-        rw [hD]; exact p.2.2⟩
+    { toFun := fun G ↦ (G.val 0, ⟨Fin.tail fun i ↦ (σ (G.val 0)).symm (G.val i), by
+        rw [hK, ← hD (G.val 0)]
+        simpa using G.property⟩)
+      invFun := fun p ↦ ⟨fun i ↦ σ p.1 ((Fin.cons 2 p.2.val : Fin (n + 1) → Fin 20) i), by
+        rw [hD]; exact p.2.property⟩
       left_inv := fun G ↦ Subtype.ext (by
         funext i
         simp only [hK, Equiv.apply_symm_apply])

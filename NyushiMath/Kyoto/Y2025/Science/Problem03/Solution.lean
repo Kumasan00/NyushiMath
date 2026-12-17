@@ -130,7 +130,7 @@ theorem p_exp_neg_half :
 theorem p_exp_neg_one_sixth :
     Real.exp (-1 / 6) ^ 3 * Real.log (Real.exp (-1 / 6)) * (1 + 2 * Real.log (Real.exp (-1 / 6))) =
       -1 / (9 * Real.sqrt (Real.exp 1)) := by
-  rw [Real.log_exp, ← Real.exp_half, ← Real.exp_nat_mul,
+  rw [Real.log_exp, ← Real.exp_half, ← Real.exp_natCast_mul,
     show ((3 : ℕ) : ℝ) * (-1 / 6) = -(1 / 2) by norm_num, Real.exp_neg]
   field_simp
   ring

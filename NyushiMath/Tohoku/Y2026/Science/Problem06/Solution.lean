@@ -176,7 +176,7 @@ theorem orthogonalProjection_eq_circumcenter {A B P Z : Space}
       linarith
   refine t.eq_circumcenter_of_dist_eq (r := dist A H) ?_ ?_
   · rw [range_points]
-    exact (orthogonalProjection (α A B P) Z).2
+    exact (orthogonalProjection (α A B P) Z).property
   · have hA' := key A (by simp) hA
     have hB' := key B (by simp) hB
     have hP' := key P (by simp) hP

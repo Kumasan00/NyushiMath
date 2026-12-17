@@ -650,7 +650,7 @@ def toggle (q d : ℕ) : ℕ := if Even (d.factorization q) then d * q else d / 
 /-- d に素数 q を掛けると q の指数は 1 増える。 -/
 theorem factorization_mul_self {q d : ℕ} (hq : q.Prime) (hd : d ≠ 0) :
     (d * q).factorization q = d.factorization q + 1 := by
-  rw [Nat.factorization_mul hd hq.ne_zero, Finsupp.add_apply, hq.factorization_self]
+  rw [Nat.factorization_mul hd hq.ne_zero, add_apply, hq.factorization_self]
 
 /-- d の q の指数が奇数なら，d は q で割り切れ，d/q の q の指数は 1 減って偶数。 -/
 theorem div_spec {q d : ℕ} (hq : q.Prime) (hd : d ≠ 0) (he : ¬Even (d.factorization q)) :
@@ -691,7 +691,7 @@ theorem toggle_mem_divisors {q B d : ℕ} (hq : q.Prime) (hB : Odd (B.factorizat
     obtain ⟨k, rfl⟩ := hdB
     have hk : k ≠ 0 := right_ne_zero_of_mul hB0
     have hfac : (d * k).factorization q = d.factorization q + k.factorization q := by
-      rw [Nat.factorization_mul hd0 hk, Finsupp.add_apply]
+      rw [Nat.factorization_mul hd0 hk, add_apply]
     have hkq : q ∣ k := (hq.dvd_iff_one_le_factorization hk).2 <| by
       rcases Nat.eq_zero_or_pos (k.factorization q) with h0 | h0
       · rw [hfac, h0, add_zero] at hB
@@ -753,7 +753,7 @@ theorem even_factorization_left {B₁ B₂ : ℕ} (h : B₁.Coprime B₂)
       exact Finsupp.mem_support_iff.2 hp'
     exact Finset.disjoint_left.1 h.disjoint_primeFactors hp₁ hp₂
   have := heven p
-  rwa [Nat.factorization_mul_of_coprime h, Finsupp.add_apply, hp2, add_zero] at this
+  rwa [Nat.factorization_mul_of_coprime h, add_apply, hp2, add_zero] at this
 
 /-- B の素因数がすべて 3 で割って 2 余り，その指数がすべて偶数なら f(B) = g(B) + 1。
 指数 2k の素数冪を掛けると，偶数個 N + 1，奇数個 N から偶数個 (N + 1)(k + 1) + Nk，

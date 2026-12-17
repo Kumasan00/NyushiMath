@@ -348,7 +348,7 @@ theorem inflection_y_lt : (6 - 4 * √2) * exp (-1 + √2) < (6 + 4 * √2) * ex
   have h17 : 33.8 < 17 + 12 * √2 := by linarith
   have h3 : exp (2 * √2) < 3 ^ 3 := by
     calc exp (2 * √2) < exp 3 := exp_lt_exp.2 (by linarith)
-      _ = exp 1 ^ 3 := by rw [← exp_nat_mul]; norm_num
+      _ = exp 1 ^ 3 := by rw [← exp_natCast_mul]; norm_num
       _ < 3 ^ 3 := by gcongr; exact exp_one_lt_three
   have h : exp (2 * √2) < 17 + 12 * √2 := by linarith
   rw [he, h6]

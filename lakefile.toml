@@ -14,12 +14,12 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
+rev = "8e0c5c98c373868ba8b1426b4bba29228d2af29d"
 
 [[lean_lib]]
 name = "NyushiMath"

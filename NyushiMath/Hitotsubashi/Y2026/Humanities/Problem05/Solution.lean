@@ -29,7 +29,7 @@ instance : Fintype Grouping := by unfold Grouping; infer_instance
 /-- ひも i とひも j が結ばれている：i の端と j の端で同じ組に属するものがある。
 ひもを頂点とし，結ばれているひもを辺で結んだグラフ（自分自身と結ばれる場合は辺にしない）。 -/
 def tied (P : Grouping) : SimpleGraph (Fin 4) :=
-  SimpleGraph.fromRel fun i j ↦ ∃ a b, ∃ p ∈ P.1.parts, (i, a) ∈ p ∧ (j, b) ∈ p
+  SimpleGraph.fromRel fun i j ↦ ∃ a b, ∃ p ∈ P.val.parts, (i, a) ∈ p ∧ (j, b) ∈ p
 
 /-- 輪の数 N：結ばれてひとつながりになったひものまとまり（グラフ `tied P` の連結成分）の数。 -/
 noncomputable def N (P : Grouping) : ℕ := Nat.card (tied P).ConnectedComponent
@@ -44,54 +44,54 @@ noncomputable def expectation : ℚ := (∑ P : Grouping, (N P : ℚ)) / Nat.car
 open Finset
 
 /-- どの端についても，その端が属する組は 2 つの端からなる。 -/
-theorem card_part (P : Grouping) (x : StringEnd) : (P.1.part x).card = 2 :=
-  P.2 _ (P.1.part_mem.2 (mem_univ x))
+theorem card_part (P : Grouping) (x : StringEnd) : (P.val.part x).card = 2 :=
+  P.property _ (P.val.part_mem.2 (mem_univ x))
 
 /-- 端 x が属する組から x を除くと，ちょうど 1 つの端が残る。 -/
-theorem exists_partner (P : Grouping) (x : StringEnd) : ∃ y, (P.1.part x).erase x = {y} :=
-  card_eq_one.1 (by rw [card_erase_of_mem (P.1.mem_part (mem_univ x)), card_part])
+theorem exists_partner (P : Grouping) (x : StringEnd) : ∃ y, (P.val.part x).erase x = {y} :=
+  card_eq_one.1 (by rw [card_erase_of_mem (P.val.mem_part (mem_univ x)), card_part])
 
 /-- 証明用：分け方 P で端 x と同じ組に属するもう一方の端（x の相手）。 -/
 noncomputable def partner (P : Grouping) (x : StringEnd) : StringEnd :=
   (exists_partner P x).choose
 
 /-- 端 x が属する組は {x, x の相手}。 -/
-theorem part_eq (P : Grouping) (x : StringEnd) : P.1.part x = {x, partner P x} := by
-  conv_lhs => rw [← insert_erase (P.1.mem_part (mem_univ x)), (exists_partner P x).choose_spec]
+theorem part_eq (P : Grouping) (x : StringEnd) : P.val.part x = {x, partner P x} := by
+  conv_lhs => rw [← insert_erase (P.val.mem_part (mem_univ x)), (exists_partner P x).choose_spec]
   rfl
 
 /-- 端 x の相手は x 自身ではない。 -/
 theorem partner_ne (P : Grouping) (x : StringEnd) : partner P x ≠ x := by
-  have h : partner P x ∈ (P.1.part x).erase x := by
+  have h : partner P x ∈ (P.val.part x).erase x := by
     rw [(exists_partner P x).choose_spec]
     exact mem_singleton_self _
   exact (mem_erase.1 h).1
 
 /-- 端 y が端 x と同じ組に属するのは，y が x 自身か x の相手のとき。 -/
 theorem mem_part_iff (P : Grouping) (x y : StringEnd) :
-    y ∈ P.1.part x ↔ y = x ∨ y = partner P x := by
+    y ∈ P.val.part x ↔ y = x ∨ y = partner P x := by
   rw [part_eq]
   simp
 
 /-- 相手の相手はもとの端。 -/
 theorem partner_partner (P : Grouping) (x : StringEnd) : partner P (partner P x) = x := by
-  have h₁ : partner P x ∈ P.1.part x := (mem_part_iff P _ _).2 (Or.inr rfl)
-  have h₂ : P.1.part (partner P x) = P.1.part x :=
-    P.1.part_eq_of_mem (P.1.part_mem.2 (mem_univ x)) h₁
-  have h₃ : x ∈ P.1.part (partner P x) := by
+  have h₁ : partner P x ∈ P.val.part x := (mem_part_iff P _ _).2 (Or.inr rfl)
+  have h₂ : P.val.part (partner P x) = P.val.part x :=
+    P.val.part_eq_of_mem (P.val.part_mem.2 (mem_univ x)) h₁
+  have h₃ : x ∈ P.val.part (partner P x) := by
     rw [h₂]
-    exact P.1.mem_part (mem_univ x)
+    exact P.val.mem_part (mem_univ x)
   exact (((mem_part_iff P _ _).1 h₃).resolve_left fun h ↦ partner_ne P x h.symm).symm
 
 /-- 異なる 2 つの端 x，y が同じ組に属するのは，y が x の相手のとき。 -/
 theorem same_part_iff (P : Grouping) {x y : StringEnd} (hxy : x ≠ y) :
-    (∃ p ∈ P.1.parts, x ∈ p ∧ y ∈ p) ↔ partner P x = y := by
+    (∃ p ∈ P.val.parts, x ∈ p ∧ y ∈ p) ↔ partner P x = y := by
   constructor
   · rintro ⟨p, hp, hx, hy⟩
-    rw [← P.1.part_eq_of_mem hp hx, mem_part_iff] at hy
+    rw [← P.val.part_eq_of_mem hp hx, mem_part_iff] at hy
     exact (hy.resolve_left hxy.symm).symm
   · rintro rfl
-    exact ⟨P.1.part x, P.1.part_mem.2 (mem_univ x), P.1.mem_part (mem_univ x),
+    exact ⟨P.val.part x, P.val.part_mem.2 (mem_univ x), P.val.mem_part (mem_univ x),
       (mem_part_iff P _ _).2 (Or.inr rfl)⟩
 
 /-- 証明用：各端の相手を m で与えたときの，ひもを頂点とするグラフ（ひも i の端の相手が
@@ -105,7 +105,7 @@ theorem tied_eq (P : Grouping) : tied P = tiedOf (partner P) := by
   simp only [tied, tiedOf, SimpleGraph.fromRel_adj]
   refine and_congr_right fun hij ↦ ?_
   have h : ∀ i j : Fin 4, i ≠ j → ∀ a b,
-      (∃ p ∈ P.1.parts, (i, a) ∈ p ∧ (j, b) ∈ p) ↔ partner P (i, a) = (j, b) :=
+      (∃ p ∈ P.val.parts, (i, a) ∈ p ∧ (j, b) ∈ p) ↔ partner P (i, a) = (j, b) :=
     fun i j hij a b ↦ same_part_iff P (by simp [hij])
   simp only [h i j hij, h j i (Ne.symm hij)]
 
@@ -139,15 +139,15 @@ theorem partner_injective : Function.Injective partner := by
   apply Subtype.ext
   apply Finpartition.ext
   ext p
-  have key : ∀ R : Grouping, p ∈ R.1.parts ↔ ∃ x, {x, partner R x} = p := by
+  have key : ∀ R : Grouping, p ∈ R.val.parts ↔ ∃ x, {x, partner R x} = p := by
     intro R
     constructor
     · intro hp
-      obtain ⟨x, -, hx⟩ := R.1.part_surjOn hp
+      obtain ⟨x, -, hx⟩ := R.val.part_surjOn hp
       exact ⟨x, by rw [← part_eq, hx]⟩
     · rintro ⟨x, rfl⟩
       rw [← part_eq]
-      exact R.1.part_mem.2 (mem_univ x)
+      exact R.val.part_mem.2 (mem_univ x)
   rw [key, key, h]
 
 /-! ### ひも k 本の場合の漸化式
@@ -171,13 +171,13 @@ namespace Pairing
 variable {α : Type*} (m : Pairing α)
 
 /-- 相手の相手はもとの端。 -/
-theorem invol (x : α) : m.1 (m.1 x) = x := m.2.1 x
+theorem invol (x : α) : m.val (m.val x) = x := m.property.1 x
 
 /-- 相手は自分自身でない。 -/
-theorem ne (x : α) : m.1 x ≠ x := m.2.2 x
+theorem ne (x : α) : m.val x ≠ x := m.property.2 x
 
 /-- x の相手が y であるのは，y の相手が x であるとき。 -/
-theorem eq_iff {x y : α} : m.1 x = y ↔ m.1 y = x :=
+theorem eq_iff {x y : α} : m.val x = y ↔ m.val y = x :=
   ⟨fun h ↦ h ▸ m.invol x, fun h ↦ h ▸ m.invol y⟩
 
 end Pairing
@@ -186,14 +186,14 @@ variable {α : Type*}
 
 /-- 証明用：端を頂点とし，同じひもの両端（ひもの対応 s）と同じ組の端（組み方 m）を辺で結んだグラフ。 -/
 def endGraph (s m : Pairing α) : SimpleGraph α :=
-  SimpleGraph.fromRel fun x y ↦ s.1 x = y ∨ m.1 x = y
+  SimpleGraph.fromRel fun x y ↦ s.val x = y ∨ m.val x = y
 
 /-- 証明用：ひもの対応が s，組み方が m のときの輪の数（グラフ `endGraph s m` の連結成分の数）。 -/
 noncomputable def loops (s m : Pairing α) : ℕ := Nat.card (endGraph s m).ConnectedComponent
 
 /-- 端 x と端 y が辺で結ばれるのは，y が x と同じひもの他端か，x と同じ組の端のとき。 -/
 theorem endGraph_adj (s m : Pairing α) {x y : α} :
-    (endGraph s m).Adj x y ↔ s.1 x = y ∨ m.1 x = y := by
+    (endGraph s m).Adj x y ↔ s.val x = y ∨ m.val x = y := by
   rw [endGraph, SimpleGraph.fromRel_adj]
   constructor
   · rintro ⟨-, h | h⟩
@@ -281,20 +281,20 @@ theorem card_rest [Fintype α] {x c : α} (hxc : x ≠ c) :
     card_univ, Nat.sub_sub]
 
 /-- 証明用：x と c が組になっている組み方 m を，残りの端の組み方に制限したもの。 -/
-def restrict {x c : α} (m : Pairing α) (h : m.1 x = c) : Pairing (Rest x c) :=
-  ⟨fun y ↦ ⟨m.1 y.1, fun e ↦ y.2.2 (by rw [← m.invol y.1, e, h]),
-      fun e ↦ y.2.1 (by rw [← m.invol y.1, e, ← h, m.invol])⟩,
-    fun y ↦ Subtype.ext (m.invol y.1), fun y e ↦ m.ne y.1 (congrArg Subtype.val e)⟩
+def restrict {x c : α} (m : Pairing α) (h : m.val x = c) : Pairing (Rest x c) :=
+  ⟨fun y ↦ ⟨m.val y.val, fun e ↦ y.property.2 (by rw [← m.invol y.val, e, h]),
+      fun e ↦ y.property.1 (by rw [← m.invol y.val, e, ← h, m.invol])⟩,
+    fun y ↦ Subtype.ext (m.invol y.val), fun y e ↦ m.ne y.val (congrArg Subtype.val e)⟩
 
 /-- 証明用：残りの端の組み方 m' に，x と c の組を加えた組み方。 -/
 def extend {x c : α} (hxc : x ≠ c) (m' : Pairing (Rest x c)) : Pairing α :=
-  ⟨fun y ↦ if hx : y = x then c else if hc : y = c then x else (m'.1 ⟨y, hx, hc⟩).1, by
+  ⟨fun y ↦ if hx : y = x then c else if hc : y = c then x else (m'.val ⟨y, hx, hc⟩).val, by
     intro y
     by_cases hx : y = x
     · simp [hx, Ne.symm hxc]
     by_cases hc : y = c
     · simp [hc, Ne.symm hxc]
-    · have h := (m'.1 ⟨y, hx, hc⟩).2
+    · have h := (m'.val ⟨y, hx, hc⟩).property
       simp [hx, hc, h.1, h.2, m'.invol], by
     intro y
     by_cases hx : y = x
@@ -305,8 +305,8 @@ def extend {x c : α} (hxc : x ≠ c) (m' : Pairing (Rest x c)) : Pairing α :=
       exact fun e ↦ m'.ne _ (Subtype.ext e)⟩
 
 /-- 証明用：x の相手が c である組み方と，残りの端の組み方との 1 対 1 の対応。 -/
-def fiberEquiv {x c : α} (hxc : x ≠ c) : {m : Pairing α // m.1 x = c} ≃ Pairing (Rest x c) where
-  toFun m := restrict m.1 m.2
+def fiberEquiv {x c : α} (hxc : x ≠ c) : {m : Pairing α // m.val x = c} ≃ Pairing (Rest x c) where
+  toFun m := restrict m.val m.property
   invFun m' := ⟨extend hxc m', by simp [extend]⟩
   left_inv m := by
     obtain ⟨m, h⟩ := m
@@ -324,13 +324,13 @@ def fiberEquiv {x c : α} (hxc : x ≠ c) : {m : Pairing α // m.1 x = c} ≃ Pa
     apply Subtype.ext
     funext y
     apply Subtype.ext
-    simp [extend, restrict, y.2.1, y.2.2]
+    simp [extend, restrict, y.property.1, y.property.2]
 
 /-- 証明用：端 x と端 c を結んで除いたときの，残りの端 y と同じひもの他端。y のひもの他端 s y が x なら
 c のひもの他端 s c，s y が c なら x のひもの他端 s x（x を端にもつひもと c を端にもつひもが
 つながって 1 本のひもになる）。 -/
 def contractFun (s : Pairing α) (x c y : α) : α :=
-  if s.1 y = x then s.1 c else if s.1 y = c then s.1 x else s.1 y
+  if s.val y = x then s.val c else if s.val y = c then s.val x else s.val y
 
 /-- 残りの端の，つないだあとのひもの他端も残りの端。 -/
 theorem contractFun_mem (s : Pairing α) {x c y : α} (hy : y ≠ x ∧ y ≠ c) :
@@ -359,18 +359,18 @@ theorem contractFun_ne (s : Pairing α) {x c y : α} (hxc : x ≠ c) :
 /-- 証明用：端 x と端 c を結んで除いたときの，残りの端のひもの対応。x を端にもつひもと c を端にもつ
 ひもがつながって 1 本のひもになる（x，c が同じひもの両端なら，残りのひもはそのまま）。 -/
 def contract (s : Pairing α) {x c : α} (hxc : x ≠ c) : Pairing (Rest x c) :=
-  ⟨fun y ↦ ⟨contractFun s x c y.1, contractFun_mem s y.2⟩,
-    fun y ↦ Subtype.ext (contractFun_invol s hxc y.2),
+  ⟨fun y ↦ ⟨contractFun s x c y.val, contractFun_mem s y.property⟩,
+    fun y ↦ Subtype.ext (contractFun_invol s hxc y.property),
     fun _ e ↦ contractFun_ne s hxc (congrArg Subtype.val e)⟩
 
 /-- 残りの端で辺で結ばれた 2 つの端は，もとの端でもつながっている（つないだひもの辺 s x – s c は，
 もとの道 s x – x – c – s c）。 -/
-theorem reachable_of_rest_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.1 x = c)
+theorem reachable_of_rest_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.val x = c)
     {a b : Rest x c} (hab : (endGraph (contract s hxc) (restrict m h)).Adj a b) :
-    (endGraph s m).Reachable a.1 b.1 := by
-  have adj_s : ∀ {u v}, s.1 u = v → (endGraph s m).Reachable u v :=
+    (endGraph s m).Reachable a.val b.val := by
+  have adj_s : ∀ {u v}, s.val u = v → (endGraph s m).Reachable u v :=
     fun e ↦ ((endGraph_adj s m).2 (Or.inl e)).reachable
-  have adj_m : ∀ {u v}, m.1 u = v → (endGraph s m).Reachable u v :=
+  have adj_m : ∀ {u v}, m.val u = v → (endGraph s m).Reachable u v :=
     fun e ↦ ((endGraph_adj s m).2 (Or.inr e)).reachable
   rw [endGraph_adj] at hab
   rcases hab with hab | hab
@@ -383,9 +383,9 @@ theorem reachable_of_rest_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h :
   · exact adj_m (congrArg Subtype.val hab)
 
 /-- 残りの端でつながっている 2 つの端は，もとの端でもつながっている。 -/
-theorem reachable_of_rest (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.1 x = c)
+theorem reachable_of_rest (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.val x = c)
     {a b : Rest x c} (hab : (endGraph (contract s hxc) (restrict m h)).Reachable a b) :
-    (endGraph s m).Reachable a.1 b.1 := by
+    (endGraph s m).Reachable a.val b.val := by
   rw [SimpleGraph.reachable_iff_reflTransGen] at hab ⊢
   exact Relation.ReflTransGen.lift' Subtype.val (fun _ _ h' ↦
     (SimpleGraph.reachable_iff_reflTransGen _ _).1 (reachable_of_rest_adj s m hxc h h')) _ _ hab
@@ -394,7 +394,7 @@ theorem reachable_of_rest (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.1
 
 omit [DecidableEq α] in
 /-- x と c が同じひもの両端で組になっているとき，残りの端から辺をたどっても残りの端にとどまる。 -/
-theorem rest_of_adj_self (s m : Pairing α) {x c : α} (hs : s.1 x = c) (h : m.1 x = c) {u v : α}
+theorem rest_of_adj_self (s m : Pairing α) {x c : α} (hs : s.val x = c) (h : m.val x = c) {u v : α}
     (huv : (endGraph s m).Adj u v) (hu : u ≠ x ∧ u ≠ c) : v ≠ x ∧ v ≠ c := by
   rw [endGraph_adj] at huv
   obtain ⟨σ, hi, hn⟩ := s
@@ -403,7 +403,7 @@ theorem rest_of_adj_self (s m : Pairing α) {x c : α} (hs : s.1 x = c) (h : m.1
   grind
 
 /-- x と c が同じひもの両端で組になっているとき，残りの端どうしの辺は残りの端の辺でもある。 -/
-theorem rest_adj_of_adj_self (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.1 x = c) {u v : α}
+theorem rest_adj_of_adj_self (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : m.val x = c) {u v : α}
     (huv : (endGraph s m).Adj u v) (hu : u ≠ x ∧ u ≠ c) (hv : v ≠ x ∧ v ≠ c) :
     (endGraph (contract s hxc) (restrict m h)).Adj ⟨u, hu⟩ ⟨v, hv⟩ := by
   rw [endGraph_adj] at huv ⊢
@@ -418,12 +418,12 @@ theorem rest_adj_of_adj_self (s m : Pairing α) {x c : α} (hxc : x ≠ c) (h : 
 /-- x と c が同じひもの両端で組になっているとき，残りの端 a とつながっている端は残りの端で，
 残りの端だけでも a とつながっている。 -/
 theorem reachable_rest_of_reachable_self (s m : Pairing α) {x c : α} (hxc : x ≠ c)
-    (hs : s.1 x = c) (h : m.1 x = c) (a : Rest x c) {v : α}
-    (hv : (endGraph s m).Reachable a.1 v) :
+    (hs : s.val x = c) (h : m.val x = c) (a : Rest x c) {v : α}
+    (hv : (endGraph s m).Reachable a.val v) :
     ∃ hv' : v ≠ x ∧ v ≠ c, (endGraph (contract s hxc) (restrict m h)).Reachable a ⟨v, hv'⟩ := by
   rw [SimpleGraph.reachable_iff_reflTransGen] at hv
   induction hv with
-  | refl => exact ⟨a.2, .refl _⟩
+  | refl => exact ⟨a.property, .refl _⟩
   | tail _ huv ih =>
     obtain ⟨hv, ih⟩ := ih
     have hw := rest_of_adj_self s m hs h huv hv
@@ -431,10 +431,10 @@ theorem reachable_rest_of_reachable_self (s m : Pairing α) {x c : α} (hxc : x 
 
 /-- x の相手が同じひもの他端 c のとき，x と c のひもで輪が 1 つでき，輪の数は残りの端（ひもは
 1 本少ない）の輪の数より 1 多い。 -/
-theorem loops_self [Finite α] (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hs : s.1 x = c)
-    (h : m.1 x = c) : loops s m = loops (contract s hxc) (restrict m h) + 1 := by
+theorem loops_self [Finite α] (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hs : s.val x = c)
+    (h : m.val x = c) : loops s m = loops (contract s hxc) (restrict m h) + 1 := by
   have hf : ∀ a b : Rest x c, (endGraph (contract s hxc) (restrict m h)).Reachable a b ↔
-      (endGraph s m).Reachable a.1 b.1 := fun a b ↦
+      (endGraph s m).Reachable a.val b.val := fun a b ↦
     ⟨reachable_of_rest s m hxc h, fun hab ↦ (reachable_rest_of_reachable_self s m hxc hs h a hab).2⟩
   apply card_cc_eq_add_one Subtype.val hf x
   · intro a ha
@@ -448,24 +448,24 @@ theorem loops_self [Finite α] (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hs
 
 /-- 証明用：x と c を結んで除いたとき，端を残りの端に移す写像（x は s x へ，c は s c へ，
 他はそのまま）。 -/
-def retract (s : Pairing α) {x c : α} (hc : s.1 x ≠ c) (y : α) : Rest x c :=
-  if hx : y = x then ⟨s.1 x, s.ne x, hc⟩
-  else if hy : y = c then ⟨s.1 c, fun e ↦ hc (by rw [← e, s.invol]), s.ne c⟩ else ⟨y, hx, hy⟩
+def retract (s : Pairing α) {x c : α} (hc : s.val x ≠ c) (y : α) : Rest x c :=
+  if hx : y = x then ⟨s.val x, s.ne x, hc⟩
+  else if hy : y = c then ⟨s.val c, fun e ↦ hc (by rw [← e, s.invol]), s.ne c⟩ else ⟨y, hx, hy⟩
 
 /-- 写像 `retract` の値。 -/
-theorem retract_val (s : Pairing α) {x c : α} (hc : s.1 x ≠ c) (y : α) :
-    (retract s hc y).1 = if y = x then s.1 x else if y = c then s.1 c else y := by
+theorem retract_val (s : Pairing α) {x c : α} (hc : s.val x ≠ c) (y : α) :
+    (retract s hc y).val = if y = x then s.val x else if y = c then s.val c else y := by
   unfold retract
   split_ifs <;> rfl
 
 /-- 残りの端は `retract` で動かない。 -/
-theorem retract_rest (s : Pairing α) {x c : α} (hc : s.1 x ≠ c) (a : Rest x c) :
-    retract s hc a.1 = a := by
-  simp [retract, a.2.1, a.2.2]
+theorem retract_rest (s : Pairing α) {x c : α} (hc : s.val x ≠ c) (a : Rest x c) :
+    retract s hc a.val = a := by
+  simp [retract, a.property.1, a.property.2]
 
 /-- どの端も，`retract` で移した先の端とつながっている。 -/
-theorem reachable_retract (s m : Pairing α) {x c : α} (hc : s.1 x ≠ c) (y : α) :
-    (endGraph s m).Reachable y (retract s hc y).1 := by
+theorem reachable_retract (s m : Pairing α) {x c : α} (hc : s.val x ≠ c) (y : α) :
+    (endGraph s m).Reachable y (retract s hc y).val := by
   rw [retract_val]
   split_ifs with hx hy
   · exact hx ▸ ((endGraph_adj s m).2 (Or.inl rfl)).reachable
@@ -474,8 +474,8 @@ theorem reachable_retract (s m : Pairing α) {x c : α} (hc : s.1 x ≠ c) (y : 
 
 /-- x と c が別のひもの端のとき，辺で結ばれた 2 つの端を `retract` で移すと，残りの端で
 つながっている。 -/
-theorem reachable_retract_of_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.1 x ≠ c)
-    (h : m.1 x = c) {u v : α} (huv : (endGraph s m).Adj u v) :
+theorem reachable_retract_of_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.val x ≠ c)
+    (h : m.val x = c) {u v : α} (huv : (endGraph s m).Adj u v) :
     (endGraph (contract s hxc) (restrict m h)).Reachable (retract s hc u) (retract s hc v) := by
   suffices retract s hc u = retract s hc v ∨
       (endGraph (contract s hxc) (restrict m h)).Adj (retract s hc u) (retract s hc v) by
@@ -492,8 +492,8 @@ theorem reachable_retract_of_adj (s m : Pairing α) {x c : α} (hxc : x ≠ c) (
 
 /-- x の相手が別のひもの端 c のとき，x のひもと c のひもがつながって 1 本のひもとみなせ，輪の数は
 残りの端（ひもは 1 本少ない）の輪の数に等しい。 -/
-theorem loops_merge (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.1 x ≠ c)
-    (h : m.1 x = c) : loops s m = loops (contract s hxc) (restrict m h) := by
+theorem loops_merge (s m : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.val x ≠ c)
+    (h : m.val x = c) : loops s m = loops (contract s hxc) (restrict m h) := by
   symm
   apply card_cc_eq Subtype.val
   · intro a b
@@ -525,32 +525,32 @@ theorem ringSum_one (k : ℕ) :
 
 /-- 端 x を固定し，組み方を x の相手 c で分ける。 -/
 theorem sum_eq_sum_partner [Fintype α] (x : α) (f : Pairing α → ℕ) :
-    ∑ m, f m = ∑ c, ∑ m : {m : Pairing α // m.1 x = c}, f m.1 :=
-  (Fintype.sum_fiberwise (fun m : Pairing α ↦ m.1 x) f).symm
+    ∑ m, f m = ∑ c, ∑ m : {m : Pairing α // m.val x = c}, f m.val :=
+  (Fintype.sum_fiberwise (fun m : Pairing α ↦ m.val x) f).symm
 
 /-- x の相手が x 自身である組み方はない。 -/
 theorem sum_partner_self [Fintype α] (x : α) (f : Pairing α → ℕ) :
-    ∑ m : {m : Pairing α // m.1 x = x}, f m.1 = 0 := by
-  have : IsEmpty {m : Pairing α // m.1 x = x} := ⟨fun m ↦ m.1.ne x m.2⟩
+    ∑ m : {m : Pairing α // m.val x = x}, f m.val = 0 := by
+  have : IsEmpty {m : Pairing α // m.val x = x} := ⟨fun m ↦ m.val.ne x m.property⟩
   exact Fintype.sum_empty _
 
 /-- x の相手が同じひもの他端 s x である組み方についての和は，残りの端（ひもは 1 本少ない）の
 組み方についての，輪の数に 1 を足したものの和。 -/
 theorem sum_partner_same [Fintype α] (s : Pairing α) (x : α) (g : ℕ → ℕ) :
-    ∑ m : {m : Pairing α // m.1 x = s.1 x}, g (loops s m.1) =
-      ∑ m' : Pairing (Rest x (s.1 x)), g (loops (contract s (s.ne x).symm) m' + 1) :=
+    ∑ m : {m : Pairing α // m.val x = s.val x}, g (loops s m.val) =
+      ∑ m' : Pairing (Rest x (s.val x)), g (loops (contract s (s.ne x).symm) m' + 1) :=
   Fintype.sum_equiv (fiberEquiv (s.ne x).symm) _ _ fun m ↦ by
-    rw [loops_self s m.1 (s.ne x).symm rfl m.2]
+    rw [loops_self s m.val (s.ne x).symm rfl m.property]
     rfl
 
 /-- x の相手が別のひもの端 c である組み方についての和は，残りの端（2 本のひもがつながり，ひもは
 1 本少ない）の組み方についての和。 -/
-theorem sum_partner_other [Fintype α] (s : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.1 x ≠ c)
+theorem sum_partner_other [Fintype α] (s : Pairing α) {x c : α} (hxc : x ≠ c) (hc : s.val x ≠ c)
     (g : ℕ → ℕ) :
-    ∑ m : {m : Pairing α // m.1 x = c}, g (loops s m.1) =
+    ∑ m : {m : Pairing α // m.val x = c}, g (loops s m.val) =
       ∑ m' : Pairing (Rest x c), g (loops (contract s hxc) m') :=
   Fintype.sum_equiv (fiberEquiv hxc) _ _ fun m ↦ by
-    rw [loops_merge s m.1 hxc hc m.2]
+    rw [loops_merge s m.val hxc hc m.property]
     rfl
 
 /-- ひも k 本（端 2k 個）のとき，組み方すべてにわたる g(輪の数) の和は `ringSum k g`。 -/
@@ -568,13 +568,13 @@ theorem sum_loops (k : ℕ) : ∀ {α : Type} [Fintype α] [DecidableEq α] (s :
     have hrest : ∀ c, x ≠ c → Fintype.card (Rest x c) = 2 * k := fun c hxc ↦ by
       rw [card_rest hxc]
       omega
-    have hother : ∀ c ∈ (univ.erase (s.1 x)).erase x,
-        ∑ m : {m : Pairing α // m.1 x = c}, g (loops s m.1) = ringSum k g := by
+    have hother : ∀ c ∈ (univ.erase (s.val x)).erase x,
+        ∑ m : {m : Pairing α // m.val x = c}, g (loops s m.val) = ringSum k g := by
       intro c hc
       obtain ⟨hcx, hcs⟩ := mem_erase.1 hc
       rw [sum_partner_other s (Ne.symm hcx) (Ne.symm (mem_erase.1 hcs).1),
         ih _ (hrest c (Ne.symm hcx))]
-    rw [sum_eq_sum_partner x, ← add_sum_erase _ _ (mem_univ (s.1 x)), sum_partner_same,
+    rw [sum_eq_sum_partner x, ← add_sum_erase _ _ (mem_univ (s.val x)), sum_partner_same,
       ih _ (hrest _ (s.ne x).symm) (fun n ↦ g (n + 1)),
       ← add_sum_erase _ _ (mem_erase.2 ⟨(s.ne x).symm, mem_univ x⟩),
       sum_partner_self x (fun m ↦ g (loops s m)), zero_add,
@@ -597,7 +597,7 @@ noncomputable def partnerPairing (P : Grouping) : Pairing StringEnd :=
 /-- 分け方と組み方は 1 対 1 に対応する。 -/
 theorem partnerPairing_bijective : Function.Bijective partnerPairing :=
   ⟨fun _ _ h ↦ partner_injective (congrArg Subtype.val h), fun m ↦
-    let ⟨P, hP⟩ := exists_partner_eq m.2.1 m.2.2
+    let ⟨P, hP⟩ := exists_partner_eq m.property.1 m.property.2
     ⟨P, Subtype.ext hP⟩⟩
 
 /-- 輪の数 N は，端を頂点とするグラフ `endGraph otherEnd (partnerPairing P)` の連結成分の数

@@ -166,7 +166,7 @@ theorem sum_single_step :
   apply coeff_injective
   ext m
   simp only [step, weight, Fin.val_zero, Fin.val_one, Fin.val_two, coeff_add, coeff_single,
-    Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
+    add_apply, Finsupp.single_apply]
   norm_num
   split_ifs <;> norm_num
 
@@ -181,9 +181,9 @@ theorem pow_sum_single_step (n : ℕ) :
 /-- 原点にもどっている確率は ((3/4)x + (1/4)x^(-2))^n の定数項。 -/
 theorem p_eq_coeff (n : ℕ) :
     p n = ((single 1 (3 / 4) + single (-2) (1 / 4) : AddMonoidAlgebra ℚ ℤ) ^ n).coeff 0 := by
-  rw [← sum_single_step, pow_sum_single_step, coeff_sum, Finset.sum_apply', p, sum_filter]
+  rw [← sum_single_step, pow_sum_single_step, coeff_sum, sum_apply, p, sum_filter]
   refine sum_congr rfl fun ω _ ↦ ?_
-  rw [coeff_single, Finsupp.single_apply]
+  simp only [coeff_single, Finsupp.single_apply, eq_comm]
 
 /-- 二項定理より，((3/4)x + (1/4)x^(-2))^n の定数項は，x の指数 m - 2(n - m) が 0 になる m に
 ついての nCm (3/4)^m (1/4)^(n - m) の和。 -/
@@ -191,7 +191,7 @@ theorem coeff_pow (n : ℕ) :
     ((single 1 (3 / 4) + single (-2) (1 / 4) : AddMonoidAlgebra ℚ ℤ) ^ n).coeff 0 =
       ∑ m ∈ range (n + 1) with 3 * m = 2 * n,
         (n.choose m : ℚ) * (3 / 4) ^ m * (1 / 4) ^ (n - m) := by
-  rw [add_pow, coeff_sum, Finset.sum_apply', sum_filter]
+  rw [add_pow, coeff_sum, sum_apply, sum_filter]
   refine sum_congr rfl fun m hm ↦ ?_
   have hm := mem_range.1 hm
   rw [single_pow, single_pow, single_mul_single, natCast_def, single_mul_single, coeff_single,

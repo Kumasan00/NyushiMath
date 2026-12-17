@@ -65,7 +65,7 @@ theorem solid_eq (n : ℕ) :
 
 /-- f(x)² = sin²x · e^{-2x}。 -/
 theorem f_sq (x : ℝ) : f x ^ 2 = sin x ^ 2 * exp (-2 * x) := by
-  rw [f, div_pow, div_eq_mul_inv, ← Real.exp_nat_mul, ← exp_neg]
+  rw [f, div_pow, div_eq_mul_inv, ← Real.exp_natCast_mul, ← exp_neg]
   congr 2
   push_cast
   ring

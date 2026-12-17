@@ -364,7 +364,7 @@ theorem volume_cone_eq : (volume cone).toReal =
   let L : Space →ₗ[ℝ] Space :=
     (e : (Fin 3 → ℝ) →ₗ[ℝ] Space) ∘ₗ Matrix.toLin' Mat ∘ₗ (e.symm : Space →ₗ[ℝ] _)
   have hdet : LinearMap.det L = -1 / 3 := by
-    rw [LinearMap.det_conj, LinearMap.det_toLin', Matrix.det_fin_three]
+    rw [LinearMap.det_conj, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_fin_three]
     norm_num [Mat]
   have hLu (u : Space) : L u = (u.2.1, (u.1 - 4 * u.2.1 - 4 * u.2.2) / 3, u.2.2) := by
     change (Mat.mulVec ![u.1, u.2.1, u.2.2] 0, Mat.mulVec ![u.1, u.2.1, u.2.2] 1,

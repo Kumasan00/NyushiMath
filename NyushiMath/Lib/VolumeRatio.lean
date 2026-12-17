@@ -75,7 +75,7 @@ theorem addHaar_convexHull_insert_of_sub_eq_smul {E : Type*} [NormedAddCommGroup
             Matrix.replicateRow (Fin 1) (fun j ↦ φ (b j)) := by
         ext i j
         rw [LinearMap.toMatrix_apply, hg, map_add, map_smul, b.repr_self]
-        simp [Matrix.one_apply, Finsupp.single_apply, Matrix.mul_apply, eq_comm]
+        simp [Matrix.one_apply, Finsupp.single_apply, Matrix.mul_apply]
         ring
       have hsum : ∑ j, φ (b j) * ((k - 1) * b.repr w j) = (k - 1) * φ w := by
         conv_rhs => rw [← b.sum_repr w]

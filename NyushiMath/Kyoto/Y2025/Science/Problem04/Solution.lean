@@ -233,7 +233,7 @@ theorem exists_linearMap_det {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
     -3 / 4, -3 / 4, 1 / 4]
   let g := (e : (Fin 3 → ℝ) →ₗ[ℝ] Space) ∘ₗ Matrix.toLin' Mat ∘ₗ (e.symm : Space →ₗ[ℝ] _)
   have hg : ∀ i, g (b i) = ∑ j, Mat j i • b j := fun i ↦ by
-    simp [g, e, Finsupp.single_eq_pi_single, Module.Basis.equivFun_symm_apply]
+    simp [g, e, Finsupp.coe_single, Module.Basis.equivFun_symm_apply]
   -- Mat の各列は OX → PX = OX - OP（X = A, B, C）を OA, OB, OC で表した係数
   have hcol : ∀ i, g (b i) = b i - (P -ᵥ O) := fun i ↦ by
     rw [hg, Fin.sum_univ_three, hb₀, hb₁, hb₂, hP]
@@ -241,7 +241,7 @@ theorem exists_linearMap_det {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
   have hPA : ∀ X : Space, X -ᵥ P = (X -ᵥ O) - (P -ᵥ O) := fun X ↦
     (vsub_sub_vsub_cancel_right X P O).symm
   refine ⟨g, ?_, ?_, ?_, ?_⟩
-  · rw [LinearMap.det_conj, LinearMap.det_toLin', Matrix.det_fin_three]
+  · rw [LinearMap.det_conj, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_fin_three]
     norm_num [Mat]
   · rw [hPA, ← hb₀, hcol]
   · rw [hPA, ← hb₁, hcol]

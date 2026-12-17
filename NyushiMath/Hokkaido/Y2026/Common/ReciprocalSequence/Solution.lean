@@ -24,6 +24,12 @@ def Rec (a : ℕ → ℝ) : Prop := ∀ n ≥ 1, a (n + 1) * (a n + 1) = 2
 theorem part2 {a : ℕ → ℝ} (ha : Rec a) (h₂ : ∀ n ≥ 1, a n ≠ -2) (b : ℕ → ℝ)
     (hb : ∀ n ≥ 1, b n = 1 / (a n + 2)) :
     ∀ n ≥ 1, b (n + 1) = (1 - b n) / 2 := by
-  sorry
+  intro n hn
+  have h1 : a n + 2 ≠ 0 := fun h ↦ h₂ n hn (by linarith)
+  have h2 : a (n + 1) + 2 ≠ 0 := fun h ↦ h₂ (n + 1) (by omega) (by linarith)
+  rw [hb (n + 1) (by omega), hb n hn]
+  -- 分母を払うと，漸化式 a_{n+1}(aₙ + 1) = 2 から従う
+  field_simp
+  linear_combination -ha n hn
 
 end NyushiMath.Hokkaido.Y2026.Common.ReciprocalSequence

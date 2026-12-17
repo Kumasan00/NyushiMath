@@ -252,4 +252,136 @@ theorem part3 (t : ℝ) :
     exact ⟨O, A, B, C, P, R, h, (mem_segment_iff (hOB h) (sub_eq_of_setting h)).2
       ⟨(half_le_iff ht).2 h₂, (le_one_iff ht).2 h₁⟩⟩
 
+namespace Alt.Cosine
+
+/-- AC ⊥ OB で A ≠ C，O ≠ C（OC = 1）なので ∠ACO = 90°。 -/
+theorem angle_ACO {O A B C : Plane} (h : IsC O A B C) (hAC : A ≠ C) : ∠ A C O = π / 2 := by
+  obtain ⟨s, hs⟩ := exists_smul_of_mem_line h.1
+  have hOC : O ≠ C := fun e ↦ by
+    have hd := h.2.2
+    rw [e, dist_self] at hd
+    exact zero_ne_one hd
+  have hinner : inner ℝ (A - C) (O - C) = 0 := by
+    rw [show O - C = -s • (B - O) by rw [neg_smul, ← hs]; abel, real_inner_smul_right,
+      show A - C = -(C - A) by abel, inner_neg_left, h.2.1]
+    ring
+  have hcos := InnerProductGeometry.cos_angle_mul_norm_mul_norm (A - C) (O - C)
+  rw [hinner] at hcos
+  have hne : ‖A - C‖ * ‖O - C‖ ≠ 0 :=
+    mul_ne_zero (norm_ne_zero_iff.2 (sub_ne_zero.2 hAC)) (norm_ne_zero_iff.2 (sub_ne_zero.2 hOC))
+  have hcos0 : Real.cos (InnerProductGeometry.angle (A - C) (O - C)) = 0 :=
+    (mul_eq_zero.1 hcos).resolve_right hne
+  rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
+    ← Real.arccos_cos (InnerProductGeometry.angle_nonneg _ _)
+      (InnerProductGeometry.angle_le_pi _ _),
+    hcos0, Real.arccos_zero]
+
+/-- 直角三角形 OCA で cos∠AOC = OC/OA = 1/3。 -/
+theorem cos_angle_AOC {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
+    Real.cos (∠ A O C) = 1 / 3 := by
+  have hAC : A ≠ C := fun e ↦ by
+    have hd := hC.2.2
+    rw [← e, hT.2.2.1] at hd
+    norm_num at hd
+  have h := EuclideanGeometry.cos_angle_mul_dist_of_angle_eq_pi_div_two (angle_ACO hC hAC)
+  rw [EuclideanGeometry.angle_comm, dist_comm, hT.2.2.1, hC.2.2] at h
+  linarith
+
+/-- ∠AOB が鋭角なので C は半直線 OB 上にあり，∠AOC = ∠AOB。 -/
+theorem angle_AOC_eq {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
+    ∠ A O C = ∠ A O B := by
+  have hcos := cos_angle_AOC hT hC
+  have hpos : 0 < Real.cos (∠ A O B) :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [EuclideanGeometry.angle_nonneg A O B, pi_pos], hT.2.1⟩
+  obtain ⟨s, hs⟩ := exists_smul_of_mem_line hC.1
+  simp only [EuclideanGeometry.angle, vsub_eq_sub, hs] at hcos hpos ⊢
+  rcases lt_trichotomy s 0 with hs0 | rfl | hs0
+  · rw [InnerProductGeometry.angle_smul_right_of_neg _ _ hs0,
+      InnerProductGeometry.angle_neg_right, Real.cos_pi_sub] at hcos
+    linarith
+  · have hd := hC.2.2
+    rw [dist_eq_norm', hs, zero_smul, norm_zero] at hd
+    exact absurd hd zero_ne_one
+  · exact InnerProductGeometry.angle_smul_right_of_pos _ _ hs0
+
+/-- (1) 別解（余弦）：cos∠AOB = cos∠AOC = OC/OA = 1/3 より OA→ · OB→ = 3 · t · 1/3 = t。 -/
+theorem part1 {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
+    inner ℝ (A - O) (B - O) = t := by
+  obtain ⟨hT, hC, -, -⟩ := h
+  have hcos := cos_angle_AOC hT hC
+  rw [angle_AOC_eq hT hC, EuclideanGeometry.angle] at hcos
+  rw [← InnerProductGeometry.cos_angle_mul_norm_mul_norm, ← vsub_eq_sub, ← vsub_eq_sub, hcos,
+    ← dist_eq_norm_vsub', ← dist_eq_norm_vsub', hT.2.2.1, hT.2.2.2]
+  ring
+
+end Alt.Cosine
+
+namespace Alt.Coordinate
+
+/-- OC = 1 で C は半直線 OB 上にあるので，OB→ = t OC→（座標では C(1, 0)，B(t, 0)）。 -/
+theorem sub_B_eq {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
+    B - O = t • (C - O) := by
+  have ht := pos_of_triangle hT
+  have hb : ‖B - O‖ = t := by rw [← dist_eq_norm', hT.2.2.2]
+  obtain ⟨s, hs⟩ := exists_smul_of_mem_line hC.1
+  have h1 := inner_eq_of_perp hs hC.2.1
+  rw [hb] at h1
+  have hs0 : 0 < s := pos_of_mul_pos_left (h1 ▸ inner_pos_of_triangle hT) (by positivity)
+  have h2 : s * t = 1 := by
+    have hd := hC.2.2
+    rw [dist_eq_norm', hs, norm_smul, Real.norm_eq_abs, hb, abs_of_pos hs0] at hd
+    exact hd
+  rw [hs, smul_smul, mul_comm, h2, one_smul]
+
+/-- CA→ ⊥ OC→（CA→ は y 軸の向き）。 -/
+theorem inner_CA_OC {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
+    inner ℝ (A - C) (C - O) = 0 := by
+  have ht := pos_of_triangle hT
+  have h := hC.2.1
+  rw [sub_B_eq hT hC, real_inner_smul_right, show C - A = -(A - C) by abel, inner_neg_left] at h
+  have : t * inner ℝ (A - C) (C - O) = 0 := by linarith
+  exact (mul_eq_zero.1 this).resolve_left ht.ne'
+
+/-- 三平方の定理より CA² = OA² - OC² = 8（座標では A(1, 2√2)）。 -/
+theorem norm_CA_sq {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
+    ‖A - C‖ ^ 2 = 8 := by
+  have ha : ‖A - O‖ = 3 := by rw [← dist_eq_norm', hT.2.2.1]
+  have hc : ‖C - O‖ = 1 := by rw [← dist_eq_norm', hC.2.2]
+  have h := norm_add_sq_eq_norm_sq_add_norm_sq_real (inner_CA_OC hT hC)
+  rw [show A - C + (C - O) = A - O by abel, ha, hc] at h
+  linear_combination -h
+
+/-- OP→ = ((2t + 1)/3) OC→ + (1/3) CA→（座標では P((2t + 1)/3, 2√2/3)）。 -/
+theorem sub_P_eq {t : ℝ} {O A B C P : Plane} (hT : Triangle t O A B) (hC : IsC O A B C)
+    (hP : IsP A B P) :
+    P - O = ((2 * t + 1) / 3 : ℝ) • (C - O) + (1 / 3 : ℝ) • (A - C) := by
+  rw [sub_eq_of_isP hP, sub_B_eq hT hC, show A - O = (C - O) + (A - C) by abel]
+  module
+
+/-- (2) 別解（座標）：O を原点，OC→，CA→ の向きを座標軸にとると C(1, 0)，A(1, 2√2)，
+P((2t + 1)/3, 2√2/3) となり，R(x, 0) とおくと AR→ · OP→ = 0 より x = (2t + 9)/(2t + 1)。 -/
+theorem part2 {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
+    dist O R = (2 * t + 9) / (2 * t + 1) := by
+  obtain ⟨hT, hC, hP, hRl, hRi⟩ := h
+  have ht := pos_of_triangle hT
+  have hc : ‖C - O‖ = 1 := by rw [← dist_eq_norm', hC.2.2]
+  have h8 := norm_CA_sq hT hC
+  have hperp := inner_CA_OC hT hC
+  obtain ⟨r, hr⟩ := exists_smul_of_mem_line hRl
+  rw [sub_B_eq hT hC, smul_smul] at hr
+  generalize r * t = x at hr
+  have hRA : R - A = (x - 1) • (C - O) - (A - C) := by
+    rw [sub_smul, one_smul, ← hr]; abel
+  rw [hRA, sub_P_eq hT hC hP] at hRi
+  generalize A - C = v at *
+  generalize C - O = u at *
+  simp only [inner_sub_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, real_inner_comm v u, hperp, hc, h8] at hRi
+  have hx : x = (2 * t + 9) / (2 * t + 1) := by
+    rw [eq_div_iff (by positivity)]
+    linarith
+  rw [dist_eq_norm', hr, norm_smul, hc, mul_one, Real.norm_eq_abs, hx, abs_of_pos (by positivity)]
+
+end Alt.Coordinate
+
 end NyushiMath.Osaka.Y2025.Common.PerpendicularFoot

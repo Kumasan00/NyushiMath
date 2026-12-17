@@ -175,4 +175,138 @@ theorem part3 :
   filter_upwards [eventually_ge_atTop 1] with t ht
   exact (integral_f_div_eq ht).symm
 
+namespace Alt.RiemannLebesgue
+
+open MeasureTheory FourierTransform
+
+/-- 置換 x = tu により，t > 0 のとき ∫_t^{2t} (cos x)/x dx = ∫_1^2 cos(tu)/u du。 -/
+theorem integral_cos_div_eq_integral_cos_mul_div {t : ℝ} (ht : 0 < t) :
+    ∫ x in t..2 * t, cos x / x = ∫ u in (1 : ℝ)..2, cos (t * u) / u := by
+  have h := intervalIntegral.integral_comp_mul_left (fun x ↦ cos x / x) ht.ne' (a := 1) (b := 2)
+  rw [mul_one, mul_comm t 2, smul_eq_mul] at h
+  have e : ∫ u in (1 : ℝ)..2, cos (t * u) / u =
+      t * ∫ u in (1 : ℝ)..2, cos (t * u) / (t * u) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun u hu ↦ ?_
+    have hu0 : 0 < u := pos_of_mem_uIcc one_pos two_pos hu
+    field_simp
+  rw [e, h]
+  field_simp
+
+/-- リーマン・ルベーグの補題を [1, 2] 上の 1/u に適用して，t → ∞ のとき
+∫_1^2 cos(tu)/u du → 0。 -/
+theorem tendsto_integral_cos_mul_div :
+    Tendsto (fun t : ℝ ↦ ∫ u in (1 : ℝ)..2, cos (t * u) / u) atTop (𝓝 0) := by
+  set g : ℝ → ℂ := (Set.Ioc (1 : ℝ) 2).indicator fun u ↦ ((u⁻¹ : ℝ) : ℂ) with hg
+  have hgi : Integrable g := by
+    rw [hg, integrable_indicator_iff measurableSet_Ioc]
+    refine (ContinuousOn.integrableOn_Icc ?_).mono_set Set.Ioc_subset_Icc_self
+    refine Complex.continuous_ofReal.comp_continuousOn (continuousOn_inv₀.mono ?_)
+    intro u hu
+    exact (lt_of_lt_of_le one_pos hu.1).ne'
+  have hRL := Real.tendsto_integral_exp_smul_cocompact g
+  have hw : Tendsto (fun t : ℝ ↦ t / (2 * π)) atTop (cocompact ℝ) :=
+    (tendsto_id.atTop_div_const (by positivity)).mono_right atTop_le_cocompact
+  have h := (Complex.continuous_re.tendsto 0).comp (hRL.comp hw)
+  rw [Complex.zero_re] at h
+  refine h.congr fun t ↦ ?_
+  simp only [Function.comp_apply]
+  have hint : Integrable (fun v ↦ 𝐞 (-(v * (t / (2 * π)))) • g v) := by
+    have := (Real.fourierIntegral_convergent_iff (V := ℝ) (μ := volume) (t / (2 * π))).2 hgi
+    simpa [mul_comm] using this
+  have hre := integral_re hint
+  simp only [RCLike.re_to_complex] at hre
+  rw [← hre, intervalIntegral.integral_of_le one_le_two,
+    ← integral_indicator measurableSet_Ioc]
+  congr 1
+  funext v
+  by_cases hv : v ∈ Set.Ioc (1 : ℝ) 2
+  · simp only [hg, Set.indicator_of_mem hv, Circle.smul_def, Real.fourierChar_apply, smul_eq_mul,
+      Complex.re_mul_ofReal, Complex.exp_ofReal_mul_I_re]
+    have e : 2 * π * -(v * (t / (2 * π))) = -(t * v) := by
+      field_simp
+    rw [e, cos_neg, div_eq_mul_inv]
+  · rw [hg, Set.indicator_of_notMem hv, Set.indicator_of_notMem hv, smul_zero, Complex.zero_re]
+
+/-- (2) 別解（リーマン・ルベーグの補題）：t → ∞ のとき ∫_t^{2t} (cos x)/x dx → 0。 -/
+theorem part2 : Tendsto (fun t : ℝ ↦ ∫ x in t..2 * t, cos x / x) atTop (𝓝 0) := by
+  refine tendsto_integral_cos_mul_div.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  exact (integral_cos_div_eq_integral_cos_mul_div ht).symm
+
+end Alt.RiemannLebesgue
+
+namespace Alt.Fubini
+
+/-- x > 0 のとき (cos x - cos 2x)/x = ∫_1^2 sin(ux) du。 -/
+theorem integral_sin_mul_right {x : ℝ} (hx : 0 < x) :
+    ∫ u in (1 : ℝ)..2, sin (u * x) = (cos x - cos (2 * x)) / x := by
+  have hd : ∀ u ∈ Set.uIcc (1 : ℝ) 2,
+      HasDerivAt (fun u ↦ -(cos (u * x) / x)) (sin (u * x)) u := by
+    intro u _
+    refine ((hasDerivAt_mul_const x).cos.div_const x).neg.congr_deriv ?_
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((continuous_sin.comp (continuous_id.mul continuous_const)).intervalIntegrable _ _), one_mul]
+  ring
+
+/-- u > 0 のとき ∫_1^t sin(ux) dx = (cos u - cos tu)/u。 -/
+theorem integral_sin_mul_left {u : ℝ} (hu : 0 < u) (t : ℝ) :
+    ∫ x in (1 : ℝ)..t, sin (u * x) = (cos u - cos (t * u)) / u := by
+  have hd : ∀ x ∈ Set.uIcc (1 : ℝ) t,
+      HasDerivAt (fun x ↦ -(cos (u * x) / u)) (sin (u * x)) x := by
+    intro x _
+    refine (((hasDerivAt_id' x).const_mul u).cos.div_const u).neg.congr_deriv ?_
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((continuous_sin.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _), mul_one,
+    mul_comm u t]
+  ring
+
+/-- 被積分関数 sin(ux) は連続なので，積分の順序を交換できる。 -/
+theorem integral_sin_mul_swap (t : ℝ) :
+    ∫ x in (1 : ℝ)..t, ∫ u in (1 : ℝ)..2, sin (u * x) =
+      ∫ u in (1 : ℝ)..2, ∫ x in (1 : ℝ)..t, sin (u * x) := by
+  refine MeasureTheory.intervalIntegral_intervalIntegral_swap ?_
+  exact ((continuous_sin.comp (continuous_snd.mul continuous_fst)).continuousOn.integrableOn_compact
+    (isCompact_uIcc.prod isCompact_uIcc)).mono_set
+      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
+
+/-- t ≥ 1 のとき，f(x)/x = (1/2) ∫_1^2 sin(ux) du として積分の順序を交換すると
+∫_1^t f(x)/x dx = (1/2) ∫_1^2 (cos u)/u du - (1/2) ∫_1^2 cos(tu)/u du。 -/
+theorem integral_f_div_eq_integral_cos_mul_div {t : ℝ} (ht : 1 ≤ t) :
+    ∫ x in (1 : ℝ)..t, f x / x =
+      1 / 2 * (∫ u in (1 : ℝ)..2, cos u / u) - 1 / 2 * ∫ u in (1 : ℝ)..2, cos (t * u) / u := by
+  have ht0 : 0 < t := by linarith
+  have h1 : ∫ x in (1 : ℝ)..t, f x / x =
+      1 / 2 * ∫ x in (1 : ℝ)..t, ∫ u in (1 : ℝ)..2, sin (u * x) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    have hx0 : 0 < x := pos_of_mem_uIcc one_pos ht0 hx
+    rw [integral_sin_mul_right hx0, f_eq]
+    ring
+  have h2 : ∫ u in (1 : ℝ)..2, ∫ x in (1 : ℝ)..t, sin (u * x) =
+      ∫ u in (1 : ℝ)..2, (cos u / u - cos (t * u) / u) := by
+    refine intervalIntegral.integral_congr fun u hu ↦ ?_
+    have hu0 : 0 < u := pos_of_mem_uIcc one_pos two_pos hu
+    rw [integral_sin_mul_left hu0, sub_div]
+  rw [h1, integral_sin_mul_swap, h2, intervalIntegral.integral_sub
+    (intervalIntegrable_div continuous_cos one_pos two_pos)
+    (intervalIntegrable_div (h := fun u ↦ cos (t * u)) (by fun_prop) one_pos two_pos)]
+  ring
+
+/-- (3) 別解（積分の順序交換）：t → ∞ のとき ∫_1^t f(x)/x dx → (1/2) ∫_1^2 (cos x)/x dx。 -/
+theorem part3 :
+    Tendsto (fun t : ℝ ↦ ∫ x in (1 : ℝ)..t, f x / x) atTop
+      (𝓝 (1 / 2 * ∫ x in (1 : ℝ)..2, cos x / x)) := by
+  have h := (tendsto_const_nhds (x := 1 / 2 * ∫ x in (1 : ℝ)..2, cos x / x)).sub
+    (Problem04.part2.const_mul (1 / 2))
+  rw [mul_zero, sub_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with t ht
+  rw [integral_f_div_eq_integral_cos_mul_div ht,
+    Alt.RiemannLebesgue.integral_cos_div_eq_integral_cos_mul_div (by linarith)]
+
+end Alt.Fubini
+
 end NyushiMath.Osaka.Y2025.Science.Problem04

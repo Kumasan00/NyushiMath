@@ -274,4 +274,118 @@ theorem part3 :
     prob_eq_card, card_even_m]
   norm_num
 
+namespace Alt.ModThree
+
+/-! ### 別解（3 で割った余り）
+
+x が整数となるための必要条件として，3 ∣ a + b + c だけを使う（2 で割った余りは使わない）。
+最大の目を c とすると，a + b を 3 で割った余りが決まるので，候補を書き出して直接確かめる。
+c = 2 のときは目の組が少ないので，すべて直接確かめる。 -/
+
+/-- c = 6，1 ≤ a, b ≤ 6 で 3ab·6 ∣ (a + b + 6)² となるのは (a, b) = (2, 4), (4, 2)：
+3 ∣ a + b + 6 より a + b = 3, 6, 9, 12 で，その 12 通りの (a, b) のうち 18ab ∣ (a + b + 6)² と
+なるのは (2, 4), (4, 2)。 -/
+theorem eq_of_max_six {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 6) (hb : 1 ≤ b) (hb' : b ≤ 6)
+    (h : 3 * a * b * 6 ∣ (a + b + 6) ^ 2) : a = 2 ∧ b = 4 ∨ a = 4 ∧ b = 2 := by
+  have h3 := three_dvd_sum h
+  rcases (by omega : b = 3 - a ∧ a ≤ 2 ∨ b = 6 - a ∧ a ≤ 5 ∨ b = 9 - a ∧ 3 ≤ a ∨
+      a = 6 ∧ b = 6) with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl⟩
+  · interval_cases a <;> revert h <;> decide
+  · interval_cases a <;> revert h <;> decide
+  · interval_cases a <;> revert h <;> decide
+  · revert h; decide
+
+/-- c = 4，1 ≤ a, b ≤ 4 で 3ab·4 ∣ (a + b + 4)² となるのは (a, b) = (1, 1)：
+3 ∣ a + b + 4 より a + b = 2, 5, 8 で，その 6 通りの (a, b) のうち 12ab ∣ (a + b + 4)² と
+なるのは (1, 1)。 -/
+theorem eq_of_max_four {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 4) (hb : 1 ≤ b) (hb' : b ≤ 4)
+    (h : 3 * a * b * 4 ∣ (a + b + 4) ^ 2) : a = 1 ∧ b = 1 := by
+  have h3 := three_dvd_sum h
+  rcases (by omega : a = 1 ∧ b = 1 ∨ b = 5 - a ∧ a ≤ 4 ∨ a = 4 ∧ b = 4) with
+    ⟨rfl, rfl⟩ | ⟨rfl, -⟩ | ⟨rfl, rfl⟩
+  · simp
+  · interval_cases a <;> revert h <;> decide
+  · revert h; decide
+
+/-- c = 2，1 ≤ a, b ≤ 2 で 3ab·2 ∣ (a + b + 2)² となることはない：(a, b) の 4 通りを直接
+確かめると，6ab ∣ (a + b + 2)² となるものはない。 -/
+theorem not_max_two {a b : ℕ} (ha : 1 ≤ a) (ha' : a ≤ 2) (hb : 1 ≤ b) (hb' : b ≤ 2)
+    (h : 3 * a * b * 2 ∣ (a + b + 2) ^ 2) : False := by
+  rcases (by omega : a = 1 ∧ b = 1 ∨ a = 1 ∧ b = 2 ∨ a = 2 ∧ b = 1 ∨ a = 2 ∧ b = 2) with
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    revert h <;> decide
+
+/-- 最大の目 c が偶数（c = 2, 4, 6，1 ≤ a, b ≤ c）で 3abc ∣ (a + b + c)² となるのは
+(a, b, c) = (1, 1, 4), (2, 4, 6), (4, 2, 6)。 -/
+theorem eq_of_max_even {a b c : ℕ} (ha : 1 ≤ a) (hac : a ≤ c) (hb : 1 ≤ b) (hbc : b ≤ c)
+    (hc : c = 2 ∨ c = 4 ∨ c = 6) (h : 3 * a * b * c ∣ (a + b + c) ^ 2) :
+    a = 1 ∧ b = 1 ∧ c = 4 ∨ a = 2 ∧ b = 4 ∧ c = 6 ∨ a = 4 ∧ b = 2 ∧ c = 6 := by
+  rcases hc with rfl | rfl | rfl
+  · exact (not_max_two ha hac hb hbc h).elim
+  · obtain ⟨rfl, rfl⟩ := eq_of_max_four ha hac hb hbc h
+    simp
+  · rcases eq_of_max_six ha hac hb hbc h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+
+/-- m = 6 で 3abc ∣ (a + b + c)² となる目の組は {2, 4, 6} の並べ替え 6 通り。 -/
+theorem filter_part2 :
+    outcomes.filter (fun (a, b, c) ↦ m a b c = 6 ∧ 3 * a * b * c ∣ (a + b + c) ^ 2) =
+      {(2, 4, 6), (2, 6, 4), (4, 2, 6), (4, 6, 2), (6, 2, 4), (6, 4, 2)} := by
+  ext ⟨a, b, c⟩
+  simp only [Finset.mem_filter]
+  simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
+    Finset.mem_singleton, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨⟨ha, ha'⟩, ⟨hb, hb'⟩, hc, hc'⟩, hm, h⟩
+    rcases (by omega : a = 6 ∨ b = 6 ∨ c = 6) with rfl | rfl | rfl
+    · rcases eq_of_max_six hb hb' hc hc' (dvd_rotate.1 h) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_six hc hc' ha ha' (dvd_rotate.1 (dvd_rotate.1 h)) with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_six ha ha' hb hb' h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;> decide
+
+/-- m が偶数で 3abc ∣ (a + b + c)² となる目の組は，{1, 1, 4} の並べ替え 3 通りと
+{2, 4, 6} の並べ替え 6 通り。 -/
+theorem filter_part3 :
+    outcomes.filter (fun (a, b, c) ↦ Even (m a b c) ∧ 3 * a * b * c ∣ (a + b + c) ^ 2) =
+      {(1, 1, 4), (1, 4, 1), (4, 1, 1),
+        (2, 4, 6), (2, 6, 4), (4, 2, 6), (4, 6, 2), (6, 2, 4), (6, 4, 2)} := by
+  ext ⟨a, b, c⟩
+  simp only [Finset.mem_filter]
+  simp only [outcomes, m, Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
+    Finset.mem_singleton, Prod.mk.injEq, Nat.even_iff]
+  constructor
+  · rintro ⟨⟨⟨ha, ha'⟩, ⟨hb, hb'⟩, hc, hc'⟩, hm, h⟩
+    rcases (by omega : (b ≤ a ∧ c ≤ a ∧ (a = 2 ∨ a = 4 ∨ a = 6)) ∨
+        (c ≤ b ∧ a ≤ b ∧ (b = 2 ∨ b = 4 ∨ b = 6)) ∨
+        (a ≤ c ∧ b ≤ c ∧ (c = 2 ∨ c = 4 ∨ c = 6))) with
+      ⟨hba, hca, hmax⟩ | ⟨hcb, hab, hmax⟩ | ⟨hac, hbc, hmax⟩
+    · rcases eq_of_max_even hb hba hc hca hmax (dvd_rotate.1 h) with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_even hc hcb ha hab hmax (dvd_rotate.1 (dvd_rotate.1 h)) with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+    · rcases eq_of_max_even ha hac hb hbc hmax h with
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp
+  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl⟩) <;> decide
+
+/-- (2) 別解（3 で割った余り）：m = 6 であって，x が整数である確率は 1/36。 -/
+theorem part2 : prob (fun (a, b, c) ↦ m a b c = 6 ∧ ∃ n : ℤ, x a b c = n) = 1 / 36 := by
+  rw [prob_congr (E' := fun (a, b, c) ↦ m a b c = 6 ∧ 3 * a * b * c ∣ (a + b + c) ^ 2)
+    (by rintro ⟨a, b, c⟩ ht; simp only [x_isInt_iff_of_mem ht]), prob_eq_card,
+    filter_part2]
+  norm_num
+
+/-- (3) 別解（3 で割った余り）：m が偶数であったとき，x が整数である条件つき確率は 1/15。 -/
+theorem part3 :
+    prob (fun (a, b, c) ↦ Even (m a b c) ∧ ∃ n : ℤ, x a b c = n) /
+      prob (fun (a, b, c) ↦ Even (m a b c)) = 1 / 15 := by
+  rw [prob_congr (E' := fun (a, b, c) ↦ Even (m a b c) ∧ 3 * a * b * c ∣ (a + b + c) ^ 2)
+    (by rintro ⟨a, b, c⟩ ht; simp only [x_isInt_iff_of_mem ht]), prob_eq_card,
+    filter_part3, prob_eq_card, card_even_m]
+  norm_num
+
+end Alt.ModThree
+
 end NyushiMath.Osaka.Y2026.Science.Problem05

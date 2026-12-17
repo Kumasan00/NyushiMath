@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Triangle
 
 /-!
 # 大阪大学 2025年度入試 文系 第3問
@@ -327,9 +328,39 @@ theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by
       abs_of_pos h]
     ring
 
-/-- q ≥ 0 のとき q/2 - q³/6 ≤ 1/3：1/3 - (q/2 - q³/6) = (q - 1)²(q + 2)/6 ≥ 0。 -/
-theorem le_one_third {q : ℝ} (hq : 0 ≤ q) : q ^ 3 / 6 + q / 2 - q ^ 3 / 3 ≤ 1 / 3 := by
-  nlinarith [mul_nonneg (sq_nonneg (q - 1)) (by linarith : 0 ≤ q + 2)]
+/-- g(q) = -q³/6 + q/2 の導関数は g'(q) = -(q + 1)(q - 1)/2。 -/
+theorem hasDerivAt_g (q : ℝ) :
+    HasDerivAt (fun q : ℝ ↦ -q ^ 3 / 6 + q / 2) (-(q + 1) * (q - 1) / 2) q := by
+  have h : HasDerivAt (fun q : ℝ ↦ -q ^ 3 / 6 + q / 2) (-(↑3 * q ^ (3 - 1)) / 6 + 1 / 2) q :=
+    ((hasDerivAt_pow 3 q).neg.div_const 6).add ((hasDerivAt_id' q).div_const 2)
+  convert h using 1
+  norm_num
+  ring
+
+/-- 0 ≤ q ≤ 1 で g'(q) ≥ 0 なので，g(q) = -q³/6 + q/2 は [0, 1] で増加する。 -/
+theorem monotoneOn_g : MonotoneOn (fun q : ℝ ↦ -q ^ 3 / 6 + q / 2) (Icc 0 1) := by
+  refine monotoneOn_of_deriv_nonneg (convex_Icc 0 1) (by fun_prop) (by fun_prop) fun q hq ↦ ?_
+  rw [interior_Icc] at hq
+  rw [(hasDerivAt_g q).deriv]
+  nlinarith [hq.1, hq.2]
+
+/-- q ≥ 1 で g'(q) ≤ 0 なので，g(q) = -q³/6 + q/2 は [1, ∞) で減少する。 -/
+theorem antitoneOn_g : AntitoneOn (fun q : ℝ ↦ -q ^ 3 / 6 + q / 2) (Ici 1) := by
+  refine antitoneOn_of_deriv_nonpos (convex_Ici 1) (by fun_prop) (by fun_prop) fun q hq ↦ ?_
+  rw [interior_Ici] at hq
+  rw [(hasDerivAt_g q).deriv]
+  have hq : 1 < q := hq
+  nlinarith
+
+/-- 増減表より，q ≥ 0 で g(q) = -q³/6 + q/2 は q = 1 で最大値 g(1) = 1/3 をとる。 -/
+theorem g_le_one_third {q : ℝ} (hq : 0 ≤ q) : -q ^ 3 / 6 + q / 2 ≤ 1 / 3 := by
+  rcases le_total q 1 with h | h
+  · have := monotoneOn_g ⟨hq, h⟩ ⟨zero_le_one, le_rfl⟩ h
+    norm_num at this ⊢
+    linarith
+  · have := antitoneOn_g (mem_Ici.2 le_rfl) (mem_Ici.2 h) h
+    norm_num at this ⊢
+    linarith
 
 /-- S - T の最大値は 1/3。 -/
 theorem main : IsGreatest ((fun P ↦ S P - T P) '' {P | IsP P}) (1 / 3) := by
@@ -340,6 +371,167 @@ theorem main : IsGreatest ((fun P ↦ S P - T P) '' {P | IsP P}) (1 / 3) := by
     simp only [C, mem_ofPred_eq] at hC ha
     subst hC
     simp only [S_eq ha, T_eq ha]
+    linarith [g_le_one_third (abs_nonneg a)]
+
+namespace Alt.Factorization
+
+/-- q ≥ 0 のとき q/2 - q³/6 ≤ 1/3：1/3 - (q/2 - q³/6) = (q - 1)²(q + 2)/6 ≥ 0。 -/
+theorem le_one_third {q : ℝ} (hq : 0 ≤ q) : q ^ 3 / 6 + q / 2 - q ^ 3 / 3 ≤ 1 / 3 := by
+  nlinarith [mul_nonneg (sq_nonneg (q - 1)) (by linarith : 0 ≤ q + 2)]
+
+/-- 別解（因数分解）：S - T の最大値は 1/3。 -/
+theorem main : IsGreatest ((fun P ↦ S P - T P) '' {P | IsP P}) (1 / 3) := by
+  refine ⟨⟨(1, f 1), ⟨rfl, one_ne_zero⟩, ?_⟩, ?_⟩
+  · simp only [S_eq one_ne_zero, T_eq one_ne_zero]
+    norm_num
+  · rintro _ ⟨⟨a, b⟩, ⟨hC, ha⟩, rfl⟩
+    simp only [C, mem_ofPred_eq] at hC ha
+    subst hC
+    simp only [S_eq ha, T_eq ha]
     exact le_one_third (abs_nonneg a)
+
+end Alt.Factorization
+
+namespace Alt.Triangle
+
+/-- S の図形と T の図形を合わせると，O，接線 ℓ と y 軸の交点 Q(0, -a² - 1)，P を頂点とする
+三角形 OQP になる。 -/
+theorem regionS_union_regionT {a : ℝ} (ha : a ≠ 0) :
+    regionS (a, f a) ∪ regionT (a, f a) = convexHull ℝ {0, (0, -(a ^ 2 + 1)), (a, f a)} := by
+  have hstrip : regionS (a, f a) ∪ regionT (a, f a) =
+      {X | X.1 ∈ uIcc 0 a ∧ X.2 ∈ Icc (2 * a * (X.1 - a) + f a) ((a - 1 / a) * X.1)} := by
+    rw [regionS_eq ha, regionT_eq ha]
+    ext ⟨x, y⟩
+    simp only [mem_union, mem_ofPred_eq, mem_Icc]
+    constructor
+    · rintro (⟨hx, h₁, h₂⟩ | ⟨hx, h₁, h₂⟩)
+      · exact ⟨hx, (tangent_le_f a x).trans h₁, h₂⟩
+      · exact ⟨hx, h₁, h₂.trans (f_le_line ha hx)⟩
+    · rintro ⟨hx, h₁, h₂⟩
+      rcases le_total (f x) y with h | h
+      · exact Or.inl ⟨hx, h, h₂⟩
+      · exact Or.inr ⟨hx, h₁, h⟩
+  rw [hstrip]
+  apply Subset.antisymm
+  · -- (x, y) = (1 - β - γ)O + βQ + γP，γ = x/a，β = (γ f(a) - y)/(a² + 1) と凸結合で書ける。
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
+    dsimp only at hx h₁ h₂
+    have ha2 : 0 < a ^ 2 + 1 := by positivity
+    set γ := x / a with hγ
+    have hxγ : x = γ * a := by rw [hγ]; field_simp
+    have hγ0 : 0 ≤ γ := by
+      rcases mem_uIcc.1 hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
+      · exact div_nonneg h0 (h0.trans h1)
+      · exact div_nonneg_of_nonpos h1 (h0.trans h1)
+    have h₂' : y ≤ γ * f a := by
+      have e : γ * f a = (a - 1 / a) * x := by rw [hxγ, ← line_at_a ha]; ring
+      linarith
+    have h₁' : 2 * a ^ 2 * γ - a ^ 2 - 1 ≤ y := by
+      have e : 2 * a * (x - a) + f a = 2 * a ^ 2 * γ - a ^ 2 - 1 := by rw [hxγ]; unfold f; ring
+      linarith
+    set β := (γ * f a - y) / (a ^ 2 + 1) with hβ
+    have hβ0 : 0 ≤ β := div_nonneg (by linarith) ha2.le
+    have hαβγ : 0 ≤ 1 - β - γ := by
+      have e : 1 - β - γ = ((a ^ 2 + 1) * (1 - γ) - γ * f a + y) / (a ^ 2 + 1) := by
+        rw [hβ]; field_simp; ring
+      rw [e]
+      apply div_nonneg _ ha2.le
+      unfold f
+      linarith
+    have := (convex_convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)}).sum_mem
+      (t := Finset.univ) (w := ![1 - β - γ, β, γ]) (z := ![0, (0, -(a ^ 2 + 1)), (a, f a)])
+      (fun i _ ↦ by fin_cases i <;> simp [hαβγ, hβ0, hγ0])
+      (by simp [Fin.sum_univ_three]; ring)
+      (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
+    convert this using 1
+    simp only [Fin.sum_univ_three, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, smul_zero, zero_add,
+      Prod.smul_mk, smul_eq_mul, mul_zero, Prod.mk_add_mk]
+    rw [hβ, hxγ]
+    ext
+    · simp
+    · simp only
+      field_simp
+      ring
+  · -- 右辺は3頂点を含む凸集合。
+    refine convexHull_min ?_ fun p ⟨hp, hp₁, hp₂⟩ q ⟨hq, hq₁, hq₂⟩ s t hs ht hst ↦ ?_
+    · rintro X (rfl | rfl | rfl)
+      · refine ⟨left_mem_uIcc, ?_, ?_⟩
+        · simp only [Prod.fst_zero, Prod.snd_zero, f]
+          nlinarith [sq_nonneg a]
+        · simp
+      · simp only [mem_ofPred_eq, left_mem_uIcc, mem_Icc, true_and]
+        unfold f
+        constructor <;> nlinarith [sq_nonneg a]
+      · simp only [mem_ofPred_eq, right_mem_uIcc, mem_Icc, true_and, line_at_a ha]
+        constructor <;> linarith
+    · refine ⟨convex_uIcc 0 a hp hq hs ht hst, ?_, ?_⟩
+      · simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+        have e : 2 * a * (s * p.1 + t * q.1 - a) + f a =
+            s * (2 * a * (p.1 - a) + f a) + t * (2 * a * (q.1 - a) + f a) := by
+          linear_combination (2 * a ^ 2 - f a) * hst
+        rw [e]
+        nlinarith [mul_le_mul_of_nonneg_left hp₁ hs, mul_le_mul_of_nonneg_left hq₁ ht]
+      · simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+        have e : (a - 1 / a) * (s * p.1 + t * q.1) =
+            s * ((a - 1 / a) * p.1) + t * ((a - 1 / a) * q.1) := by ring
+        rw [e]
+        nlinarith [mul_le_mul_of_nonneg_left hp₂ hs, mul_le_mul_of_nonneg_left hq₂ ht]
+
+/-- S の図形と T の図形の共通部分は放物線 C の弧なので，面積は 0。 -/
+theorem volume_regionS_inter_regionT {a : ℝ} (ha : a ≠ 0) :
+    volume (regionS (a, f a) ∩ regionT (a, f a)) = 0 := by
+  have hf : Measurable f := by unfold f; fun_prop
+  refine measure_mono_null ?_ (NyushiMath.volume_graph_on hf (measurableSet_uIcc (a := 0) (b := a)))
+  rw [regionS_eq ha, regionT_eq ha]
+  rintro ⟨x, y⟩ ⟨⟨hx, h₁, -⟩, -, -, h₂⟩
+  exact ⟨hx, le_antisymm h₂ h₁⟩
+
+/-- S + T は三角形 OQP の面積。 -/
+theorem S_add_T {a : ℝ} (ha : a ≠ 0) :
+    S (a, f a) + T (a, f a) =
+      (volume (convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)})).toReal := by
+  have hfin : volume (convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)}) ≠ ⊤ :=
+    ((Set.toFinite _).isCompact_convexHull ℝ).measure_lt_top.ne
+  rw [← regionS_union_regionT ha] at hfin ⊢
+  have hTm : MeasurableSet (regionT (a, f a)) := isClosed_closure.measurableSet
+  have h := measure_union_add_inter (μ := volume) (regionS (a, f a)) hTm
+  rw [volume_regionS_inter_regionT ha, add_zero] at h
+  have hS : volume (regionS (a, f a)) ≠ ⊤ :=
+    ne_top_of_le_ne_top hfin (measure_mono subset_union_left)
+  have hT : volume (regionT (a, f a)) ≠ ⊤ :=
+    ne_top_of_le_ne_top hfin (measure_mono subset_union_right)
+  rw [S, T, ← ENNReal.toReal_add hS hT]
+  exact congrArg ENNReal.toReal h.symm
+
+/-- 三角形 OQP の面積は ½ OQ · |a| = |a|(a² + 1)/2。 -/
+theorem area_OQP (a : ℝ) :
+    (volume (convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)})).toReal =
+      |a| * (a ^ 2 + 1) / 2 := by
+  rw [NyushiMath.area_triangle]
+  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, zero_mul, zero_sub]
+  rw [show -(a * -(a ^ 2 + 1)) = a * (a ^ 2 + 1) by ring, abs_mul,
+    abs_of_pos (by positivity : (0 : ℝ) < a ^ 2 + 1)]
+
+/-- S - T = (S + T) - 2T = |a|(a² + 1)/2 - 2|a|³/3 = -|a|³/6 + |a|/2。 -/
+theorem S_sub_T {a : ℝ} (ha : a ≠ 0) : S (a, f a) - T (a, f a) = -|a| ^ 3 / 6 + |a| / 2 := by
+  have h := S_add_T ha
+  rw [area_OQP, ← sq_abs a] at h
+  have hT := T_eq ha
+  linear_combination h - 2 * hT
+
+/-- 別解（三角形の面積）：S + T が三角形 OQP の面積であることから S - T = (S + T) - 2T と求めて，
+S - T の最大値は 1/3。 -/
+theorem main : IsGreatest ((fun P ↦ S P - T P) '' {P | IsP P}) (1 / 3) := by
+  refine ⟨⟨(1, f 1), ⟨rfl, one_ne_zero⟩, ?_⟩, ?_⟩
+  · simp only [S_sub_T one_ne_zero]
+    norm_num
+  · rintro _ ⟨⟨a, b⟩, ⟨hC, ha⟩, rfl⟩
+    simp only [C, mem_ofPred_eq] at hC ha
+    subst hC
+    simp only [S_sub_T ha]
+    exact g_le_one_third (abs_nonneg a)
+
+end Alt.Triangle
 
 end NyushiMath.Osaka.Y2025.Humanities.Problem03

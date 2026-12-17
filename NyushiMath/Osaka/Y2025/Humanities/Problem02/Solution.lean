@@ -126,4 +126,79 @@ theorem part2 {a : ℕ → ℝ} (ha : Seq a) {m : ℕ} (hm : 0 < m) :
   | base => exact sum_one ha
   | succ n hn ih => rw [sum_succ ha hn, ih]
 
+namespace Alt.GeneratingFunction
+
+open PowerSeries
+
+/-- 母関数 A(x) = ∑_{n ≥ 0} a_{n+1} xⁿ は，漸化式 2(n + 1) a_{n+2} = (2n + 1) a_{n+1} より
+微分方程式 2(1 - x) A'(x) = A(x) を満たす。 -/
+theorem two_mul_one_sub_mul_derivative {a : ℕ → ℝ} (ha : Seq a) :
+    2 * (1 - X) * d⁄dX (mk fun n ↦ a (n + 1)) = mk fun n ↦ a (n + 1) := by
+  ext n
+  rw [show (2 : ℝ⟦X⟧) = C 2 from (map_ofNat C 2).symm, mul_assoc, coeff_C_mul, sub_mul,
+    one_mul, map_sub, coeff_mk]
+  have h := mul_succ_eq ha (n := n + 1) (by omega)
+  cases n with
+  | zero =>
+    simp only [coeff_derivative, coeff_mk, coeff_zero_X_mul, sub_zero] at h ⊢
+    push_cast at h ⊢
+    linarith
+  | succ n =>
+    rw [coeff_succ_X_mul]
+    simp only [coeff_derivative, coeff_mk] at h ⊢
+    push_cast at h ⊢
+    linarith
+
+/-- 2(1 - x) A' = A より ((1 - x) A(x)²)' = -A² + A · 2(1 - x) A' = 0。 -/
+theorem derivative_one_sub_mul_sq {a : ℕ → ℝ} (ha : Seq a) :
+    d⁄dX ((1 - X) * (mk fun n ↦ a (n + 1)) ^ 2) = 0 := by
+  have h := two_mul_one_sub_mul_derivative ha
+  set A : ℝ⟦X⟧ := mk fun n ↦ a (n + 1)
+  rw [sq, Derivation.leibniz, Derivation.leibniz, map_sub, derivative_one, derivative_X]
+  simp only [smul_eq_mul]
+  linear_combination A * h
+
+/-- 導関数が 0 で定数項が a₁² = 1 だから (1 - x) A(x)² = 1。 -/
+theorem one_sub_mul_sq {a : ℕ → ℝ} (ha : Seq a) :
+    (1 - X) * (mk fun n ↦ a (n + 1)) ^ 2 = 1 := by
+  refine derivative.ext ?_ ?_
+  · rw [derivative_one_sub_mul_sq ha, derivative_one]
+  · simp [ha.1]
+
+/-- A(x)² = 1/(1 - x) = ∑_{n ≥ 0} xⁿ。 -/
+theorem sq_eq_mk_one {a : ℕ → ℝ} (ha : Seq a) :
+    (mk fun n ↦ a (n + 1)) ^ 2 = mk 1 := by
+  have hX : (1 - X : ℝ⟦X⟧) ≠ 0 := by
+    intro h
+    have := congrArg constantCoeff h
+    simp at this
+  refine mul_left_cancel₀ hX ?_
+  rw [one_sub_mul_sq ha, mul_comm, mk_one_mul_one_sub_eq_one]
+
+/-- (2) 別解（母関数）：正の整数 m に対して ∑_{k=1}^{m} a_k a_{m-k+1} = 1。 -/
+theorem part2 {a : ℕ → ℝ} (ha : Seq a) {m : ℕ} (hm : 0 < m) :
+    ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) = 1 := by
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  have h := congrArg (coeff n) (sq_eq_mk_one ha)
+  rw [sq, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
+  simp only [coeff_mk, Pi.one_apply] at h
+  rw [← h]
+  refine Finset.sum_nbij' (· - 1) (· + 1) ?_ ?_ ?_ ?_ ?_
+  · intro k hk
+    simp only [Finset.mem_Icc, Finset.mem_range] at hk ⊢
+    omega
+  · intro k hk
+    simp only [Finset.mem_Icc, Finset.mem_range] at hk ⊢
+    omega
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk
+    omega
+  · intro k _
+    simp
+  · intro k hk
+    simp only [Finset.mem_Icc] at hk
+    congr 2 <;> omega
+
+end Alt.GeneratingFunction
+
 end NyushiMath.Osaka.Y2025.Humanities.Problem02

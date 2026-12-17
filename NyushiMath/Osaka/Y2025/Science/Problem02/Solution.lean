@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 大阪大学 2025年度入試 理系 第2問
@@ -108,19 +109,36 @@ theorem alpha_beta_eq {p m α β : ℝ} (h : Cond p m α β) :
     · exact absurd (by rwa [show β = -p - s by linarith] at hβ)
         (not_isLocalMin_neg_sub hs hs₂)
 
-/-- s² = p² - m のとき，f(-p - s) - f(-p + s) = 4s³。 -/
-theorem f_neg_sub_sub_f_neg_add {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) :
-    f p m (-p - s) - f p m (-p + s) = 4 * s ^ 3 := by
-  rw [f_sub_f_neg_add hD]
+/-- f(α) - f(β) = ∫_β^α f'(x) dx = ∫_β^α 3(x² + 2px + m) dx。 -/
+theorem f_sub_f_eq_integral (p m α β : ℝ) :
+    f p m α - f p m β = ∫ x in β..α, 3 * (x ^ 2 + 2 * p * x + m) := by
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hasDerivAt_f p m x)
+    ((by fun_prop : Continuous fun x : ℝ ↦ 3 * (x ^ 2 + 2 * p * x + m)).intervalIntegrable _ _)]
+
+/-- s² = p² - m のとき，x² + 2px + m = (x - (-p + s))(x - (-p - s))。 -/
+theorem quad_eq {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) (x : ℝ) :
+    x ^ 2 + 2 * p * x + m = (x - (-p + s)) * (x - (-p - s)) := by
+  have hm : m = p ^ 2 - s ^ 2 := by linarith
+  subst hm
   ring
 
 /-- (1) f(α) - f(β) = 4(p² - m)^{3/2}。 -/
 theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
     f p m α - f p m β = 4 * (p ^ 2 - m) ^ ((3 : ℝ) / 2) := by
   obtain ⟨hD, rfl, rfl⟩ := alpha_beta_eq h
-  rw [f_neg_sub_sub_f_neg_add (Real.sq_sqrt hD), Real.sqrt_eq_rpow, ← Real.rpow_natCast,
-    ← Real.rpow_mul hD]
+  rw [f_sub_f_eq_integral]
+  simp_rw [quad_eq (Real.sq_sqrt hD)]
+  rw [intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub,
+    show 3 * (-((-p - √(p ^ 2 - m)) - (-p + √(p ^ 2 - m))) ^ 3 / 6) =
+      4 * √(p ^ 2 - m) ^ 3 by ring,
+    Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hD]
   norm_num
+
+/-- s² = p² - m のとき，f(-p - s) - f(-p + s) = 4s³。 -/
+theorem f_neg_sub_sub_f_neg_add {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) :
+    f p m (-p - s) - f p m (-p + s) = 4 * s ^ 3 := by
+  rw [f_sub_f_neg_add hD]
+  ring
 
 /-- s > 0，s² = p² - m のとき，f は x = -p - s で極大値をとる。 -/
 theorem isLocalMax_neg_sub {p m s : ℝ} (hs : 0 < s) (hD : s ^ 2 = p ^ 2 - m) :
@@ -274,5 +292,17 @@ theorem part2 :
     · rw [hY]
       unfold f
       ring
+
+namespace Alt.Factorization
+
+/-- (1) 別解（因数分解）：f(α) - f(β) = 4(p² - m)^{3/2}。 -/
+theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
+    f p m α - f p m β = 4 * (p ^ 2 - m) ^ ((3 : ℝ) / 2) := by
+  obtain ⟨hD, rfl, rfl⟩ := alpha_beta_eq h
+  rw [f_neg_sub_sub_f_neg_add (Real.sq_sqrt hD), Real.sqrt_eq_rpow, ← Real.rpow_natCast,
+    ← Real.rpow_mul hD]
+  norm_num
+
+end Alt.Factorization
 
 end NyushiMath.Osaka.Y2025.Science.Problem02

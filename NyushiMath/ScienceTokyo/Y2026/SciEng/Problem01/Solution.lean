@@ -271,4 +271,80 @@ theorem part2 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
 
 end Alt.Minpoly
 
+namespace Alt.PolynomialDivision
+
+/-- 無理数 x が有理数係数の X² + cX + d の根なら，x を根にもつ有理数係数の X³ + pX² + qX + r は
+X² + cX + d で割り切れる（商を X + s，余りを tX + u とすると，X = x を代入して tx + u = 0 より
+t = u = 0）。 -/
+theorem exists_eq_mul_of_root {x : ℝ} (hx : Irrational x) {c d p q r : ℚ}
+    (h₂ : x ^ 2 + c * x + d = 0) (h₃ : x ^ 3 + p * x ^ 2 + q * x + r = 0) :
+    ∃ s : ℚ, ∀ y : ℝ, y ^ 3 + p * y ^ 2 + q * y + r = (y ^ 2 + c * y + d) * (y + s) := by
+  -- 商は X + (p - c)，余りは (q - d - (p - c)c)X + (r - (p - c)d)
+  obtain ⟨hu, ht⟩ := eq_zero_of_add_mul_eq_zero hx (u := r - (p - c) * d)
+    (v := q - d - (p - c) * c) (by
+      push_cast
+      linear_combination h₃ - (x + (p - c)) * h₂)
+  have hu' : (r : ℝ) - (p - c) * d = 0 := by exact_mod_cast hu
+  have ht' : (q : ℝ) - d - (p - c) * c = 0 := by exact_mod_cast ht
+  refine ⟨p - c, fun y => ?_⟩
+  push_cast
+  linear_combination y * ht' + hu'
+
+/-- x = a + b∛n のとき，X³ - 3aX² + 3a²X - a³ - b³n = 0 すなわち (X - a)³ = b³n の実数解は
+x だけである。 -/
+theorem eq_of_root {x : ℝ} {a b : ℚ} {n : ℕ} (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) {y : ℝ}
+    (hy : y ^ 3 + ((-3 * a : ℚ) : ℝ) * y ^ 2 + ((3 * a ^ 2 : ℚ) : ℝ) * y +
+      ((-a ^ 3 - b ^ 3 * n : ℚ) : ℝ) = 0) : y = x := by
+  have hcube : (y - a) ^ 3 = (x - a) ^ 3 := by
+    have hx₀ := part2_root x a b n h
+    push_cast at hy hx₀
+    linear_combination hy - hx₀
+  exact sub_left_injective ((Odd.pow_inj (by decide : Odd 3)).1 hcube)
+
+/-- 無理数 x = a + b∛n は有理数係数の X² + cX + d の根にならない（根なら，
+X³ - 3aX² + 3a²X - a³ - b³n が X² + cX + d で割り切れて有理数の根 -s をもち，-s = x となる）。 -/
+theorem quadratic_ne_zero {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) (c d : ℚ) : x ^ 2 + c * x + d ≠ 0 := by
+  intro h₂
+  obtain ⟨s, hs⟩ := exists_eq_mul_of_root hx h₂ (part2_root x a b n h)
+  refine hx ⟨-s, eq_of_root h ?_⟩
+  rw [hs]
+  push_cast
+  ring
+
+/-- x³ + px² + qx + r = 0 と x³ + p'x² + q'x + r' = 0 をみたす有理数の組について p = p'
+（p ≠ p' なら，2式の差を p - p' で割って，x は有理数係数の2次式 X² + p''X + q'' の根になる）。 -/
+theorem coeff_two_eq {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) {p q r p' q' r' : ℚ}
+    (h₀ : x ^ 3 + p * x ^ 2 + q * x + r = 0) (h₀' : x ^ 3 + p' * x ^ 2 + q' * x + r' = 0) :
+    p = p' := by
+  by_contra hp
+  have hp' : (p : ℝ) - p' ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hp)
+  refine quadratic_ne_zero hx h ((q - q') / (p - p')) ((r - r') / (p - p')) ?_
+  push_cast
+  field_simp
+  linear_combination h₀ - h₀'
+
+/-- (2) 別解（多項式の割り算）：無理数 x = a + b∛n について，x³ + px² + qx + r = 0 をみたす
+有理数 p, q, r は p = -3a, q = 3a², r = -a³ - b³n のただ一組である。 -/
+theorem part2 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
+    (h : x = a + b * (n : ℝ) ^ ((1 : ℝ) / 3)) (p q r : ℚ) :
+    x ^ 3 + p * x ^ 2 + q * x + r = 0 ↔
+      p = -3 * a ∧ q = 3 * a ^ 2 ∧ r = -a ^ 3 - b ^ 3 * n := by
+  constructor
+  · intro h₀
+    have h₀' := part2_root x a b n h
+    have hp := coeff_two_eq hx h h₀ h₀'
+    subst hp
+    -- p が一致するので，2式の差は x の1次式になり，(1) と同様に q, r も一致する
+    obtain ⟨hr, hq⟩ := eq_zero_of_add_mul_eq_zero hx (u := r - (-a ^ 3 - b ^ 3 * n))
+      (v := q - 3 * a ^ 2) (by
+        push_cast at h₀ h₀' ⊢
+        linear_combination h₀ - h₀')
+    exact ⟨rfl, sub_eq_zero.1 hq, sub_eq_zero.1 hr⟩
+  · rintro ⟨rfl, rfl, rfl⟩
+    exact part2_root x a b n h
+
+end Alt.PolynomialDivision
+
 end NyushiMath.ScienceTokyo.Y2026.SciEng.Problem01

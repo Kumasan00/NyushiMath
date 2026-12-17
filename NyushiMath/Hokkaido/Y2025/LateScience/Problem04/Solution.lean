@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
@@ -91,18 +92,6 @@ noncomputable def V (O O' A B D : Space) : Set Space :=
 noncomputable def β (O C E : Space) : AffineSubspace ℝ Space :=
   AffineSubspace.mk' E (line[ℝ, O, C]).directionᗮ
 
-/-- 直線 AB 上の点 C が O から AB に下ろした垂線の足（OC ⊥ AB）ならば，O と直線 AB の距離は OC。 -/
-theorem infDist_line_eq_dist {O A B C : Space} (hC : C ∈ line[ℝ, A, B])
-    (hOC : ⟪O - C, B - A⟫ = 0) :
-    Metric.infDist O (line[ℝ, A, B] : Set Space) = dist O C := by
-  have : Nonempty (line[ℝ, A, B]) := ⟨⟨C, hC⟩⟩
-  have hproj : (orthogonalProjection line[ℝ, A, B] O : Space) = C := by
-    refine coe_orthogonalProjection_eq_iff_mem.2 ⟨hC, ?_⟩
-    rw [direction_affineSpan, vectorSpan_pair_rev,
-      Submodule.mem_orthogonal_singleton_iff_inner_right, vsub_eq_sub, vsub_eq_sub,
-      real_inner_comm, hOC]
-  rw [← dist_orthogonalProjection_eq_infDist, hproj]
-
 /-- 条件を満たす配置が存在する。 -/
 theorem exists_setting : ∃ O O' A B C D : Space, Setting O O' A B C D := by
   set h : ℝ := √2 / 2 with hh
@@ -126,7 +115,7 @@ theorem exists_setting : ∃ O O' A B C D : Space, Setting O O' A B C D := by
     have := congrArg (fun p : Space ↦ p 1) hAB
     simp at this
     linarith
-  · rw [infDist_line_eq_dist hC hOC, EuclideanSpace.dist_eq]
+  · rw [NyushiMath.infDist_line_eq_dist hC hOC, EuclideanSpace.dist_eq]
     simp [Fin.sum_univ_three, h2]
     field_simp
     rw [sq_sqrt (by norm_num)]
@@ -178,7 +167,7 @@ theorem exists_frame {O O' A B C D : Space} (h : Setting O O' A B C D) :
       rw [show C = C - A + A by abel, hr]; module
     rw [this, inner_add_left, inner_smul_left, inner_smul_left, hA1, hB1]; simp
   have hOCn : ‖O - C‖ = √2 / 2 := by
-    rw [← dist_eq_norm, ← infDist_line_eq_dist hC hOC, hinf]
+    rw [← dist_eq_norm, ← NyushiMath.infDist_line_eq_dist hC hOC, hinf]
   have hBA : B - A ≠ 0 := sub_ne_zero.2 hAB.symm
   -- |A - C|² = |B - C|² = 1/2 より r = 1/2
   have hAO : ‖A - O‖ = 1 := by rw [← dist_eq_norm]; exact hA2
@@ -510,60 +499,47 @@ theorem volume_rect {t : ℝ} (ht : t ∈ Set.Icc (-(√2 / 2)) 1) :
   congr 1
   ring
 
-/-- 平面 x = t 上の点 (t, p₀, p₁) を (p₀, p₁) で表す写像は距離を保つ。 -/
-theorem isometry_section (b : OrthonormalBasis (Fin 3) ℝ Space) (O : Space) (t : ℝ) :
-    Isometry (fun p : EuclideanSpace ℝ (Fin 2) ↦ O + t • b 0 + p 0 • b 1 + p 1 • b 2) := by
-  refine Isometry.of_dist_eq fun p q ↦ ?_
-  conv_lhs => rw [dist_eq_norm, ← Real.sqrt_sq (norm_nonneg _), norm_sq_eq_basis b]
-  rw [EuclideanSpace.dist_eq p q, Fin.sum_univ_two]
-  congr 1
-  simp [inner_add_right, inner_sub_right, inner_smul_right, Real.dist_eq, sq_abs]
-
-/-- 平面 β（x = t）による V の切り口は，平面 x = t 上の長方形。 -/
-theorem section_eq {O O' A B C D : Space} {b : OrthonormalBasis (Fin 3) ℝ Space}
-    (hb2 : b 2 = O' - O) (hOC : O - C = (√2 / 2) • b 0) (hBC : B - C = (√2 / 2) • b 1)
-    (hAC : A - C = -(√2 / 2) • b 1) (hD : D - O' = b 0) {E : Space} {t : ℝ}
-    (hE : E - O = t • b 0) :
-    (β O C E : Set Space) ∩ V O O' A B D =
-      (fun p : EuclideanSpace ℝ (Fin 2) ↦ O + t • b 0 + p 0 • b 1 + p 1 • b 2) ''
-        {p | t ^ 2 + p 0 ^ 2 ≤ 1 ∧ 0 ≤ p 1 ∧ (1 + √2 / 2) * p 1 ≤ t + √2 / 2} := by
-  have htE : ⟪b 0, E - O⟫ = t := by rw [hE]; simp [inner_smul_right]
-  ext P
-  simp only [Set.mem_inter_iff, SetLike.mem_coe, mem_β_iff hOC, V_eq hb2 hOC hBC hAC hD,
-    Set.mem_ofPred_eq, Set.mem_image, htE]
-  constructor
-  · rintro ⟨hx, h1, h2, h3⟩
-    refine ⟨!₂[⟪b 1, P - O⟫, ⟪b 2, P - O⟫], ?_, ?_⟩
-    · simp only [hx] at h1 h3
-      simpa using ⟨h1, h2, h3⟩
-    · have := eq_sum_basis b (P - O)
-      rw [hx] at this
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [add_assoc, add_assoc, ← add_assoc (t • b 0), ← this]
-      abel
-  · rintro ⟨p, ⟨h1, h2, h3⟩, rfl⟩
-    have hc : ∀ i, ⟪b i, O + t • b 0 + p 0 • b 1 + p 1 • b 2 - O⟫ =
-        ⟪b i, t • b 0 + p 0 • b 1 + p 1 • b 2⟫ := fun i ↦ by congr 1; abel
-    simp only [hc, inner_add_right, inner_smul_right]
-    simp only [Fin.isValue, inner_self_eq_norm_sq_to_K, OrthonormalBasis.norm_eq_one, ringHom_apply,
-      one_pow, mul_one, ne_eq, zero_ne_one, not_false_eq_true, OrthonormalBasis.inner_eq_zero,
-      mul_zero, add_zero, Fin.reduceEq, one_ne_zero, zero_add, true_and]
-    exact ⟨h1, h2, h3⟩
-
-/-- 平面 β（x = t）による V の切り口の面積は 2√(1 - t²)(t + √2/2)/(1 + √2/2)。 -/
+/-- 平面 β（x = t）による V の切り口の面積は 2√(1 - t²)(t + √2/2)/(1 + √2/2)：切り口は β 上で
+E を原点，b₁, b₂ を基本ベクトルとする直交座標 (y, z) で t² + y² ≤ 1，0 ≤ z，
+(1 + √2/2)z ≤ t + √2/2 と表される長方形。 -/
 theorem area_section {O O' A B C D : Space} {b : OrthonormalBasis (Fin 3) ℝ Space}
     (hb2 : b 2 = O' - O) (hOC : O - C = (√2 / 2) • b 0) (hBC : B - C = (√2 / 2) • b 1)
     (hAC : A - C = -(√2 / 2) • b 1) (hD : D - O' = b 0) {E : Space} {t : ℝ}
     (ht : t ∈ Set.Icc (-(√2 / 2)) 1) (hE : E - O = t • b 0) :
     (μHE[2] ((β O C E : Set Space) ∩ V O O' A B D)).toReal =
       2 * √(1 - t ^ 2) * ((t + √2 / 2) / (1 + √2 / 2)) := by
-  rw [section_eq hb2 hOC hBC hAC hD hE, (isometry_section b O t).euclideanHausdorffMeasure_image,
-    EuclideanSpace.euclideanHausdorffMeasure_eq_volume, ← NyushiMath.volume_preimage_toLp_fin_two]
-  have : (fun w : ℝ × ℝ ↦ (!₂[w.1, w.2] : EuclideanSpace ℝ (Fin 2))) ⁻¹'
-      {p | t ^ 2 + p 0 ^ 2 ≤ 1 ∧ 0 ≤ p 1 ∧ (1 + √2 / 2) * p 1 ≤ t + √2 / 2} =
+  have htE : ⟪b 0, E - O⟫ = t := by rw [hE]; simp [inner_smul_right]
+  have hon : Orthonormal ℝ ![b 1, b 2] := by
+    have := b.orthonormal.comp ![1, 2] (by decide)
+    convert this using 1
+    funext i
+    fin_cases i <;> rfl
+  -- 切り口は E を通り b₁, b₂ の張る平面 β 上にある。
+  have hK : (β O C E : Set Space) ∩ V O O' A B D ⊆
+      (AffineSubspace.mk' E (Submodule.span ℝ {b 1, b 2}) : Set Space) := by
+    rintro P ⟨hP, -⟩
+    rw [SetLike.mem_coe, mem_β_iff hOC, htE] at hP
+    have hPO := eq_sum_basis b (P - O)
+    rw [hP] at hPO
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+      show P - E = (P - O) - (E - O) by abel, hPO, hE,
+      show t • b 0 + ⟪b 1, P - O⟫ • b 1 + ⟪b 2, P - O⟫ • b 2 - t • b 0 =
+        ⟪b 1, P - O⟫ • b 1 + ⟪b 2, P - O⟫ • b 2 by abel]
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  have hset : {w : ℝ × ℝ | E + w.1 • b 1 + w.2 • b 2 ∈ (β O C E : Set Space) ∩ V O O' A B D} =
       {w : ℝ × ℝ | t ^ 2 + w.1 ^ 2 ≤ 1 ∧ 0 ≤ w.2 ∧ (1 + √2 / 2) * w.2 ≤ t + √2 / 2} := by
-    ext w; simp
-  rw [this, volume_rect ht, ENNReal.toReal_ofReal]
+    ext w
+    have hc : ∀ i, ⟪b i, E + w.1 • b 1 + w.2 • b 2 - O⟫ =
+        ⟪b i, t • b 0 + w.1 • b 1 + w.2 • b 2⟫ := fun i ↦ by
+      rw [← hE]; congr 1; abel
+    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, SetLike.mem_coe, mem_β_iff hOC,
+      V_eq hb2 hOC hBC hAC hD, hc, htE, inner_add_right, inner_smul_right]
+    simp only [Fin.isValue, inner_self_eq_norm_sq_to_K, OrthonormalBasis.norm_eq_one, ringHom_apply,
+      one_pow, mul_one, ne_eq, zero_ne_one, not_false_eq_true, OrthonormalBasis.inner_eq_zero,
+      mul_zero, add_zero, Fin.reduceEq, one_ne_zero, zero_add, true_and]
+  rw [NyushiMath.euclideanHausdorffMeasure_two_eq_volume_coord hon hK, hset, volume_rect ht,
+    ENNReal.toReal_ofReal]
   have h1 : 0 ≤ t + √2 / 2 := by linarith [ht.1]
   positivity
 
@@ -687,6 +663,46 @@ theorem integral_area :
   field_simp
   linear_combination (-1920 - 1728 * π) * hs
 
+/-- (3) V の体積は (√2 - 1)(3π/4 + 5/6)。 -/
+theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
+    (volume (V O O' A B D)).toReal = (√2 - 1) * (3 * π / 4 + 5 / 6) := by
+  obtain ⟨b, hb2, hOC, hBC, hAC, hD⟩ := exists_frame h
+  have hh : (0 : ℝ) < 1 + √2 / 2 := by positivity
+  have hh1 : √2 / 2 < 1 := by
+    have : √2 < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+    linarith
+  -- V の点は直線 OC 上の座標 -√2/2 ≤ x ≤ 1 の範囲にあり，V は有界な閉集合。
+  have hVx : ∀ P ∈ V O O' A B D, ⟪b 0, P - O⟫ ∈ Set.Icc (-(√2 / 2)) 1 := by
+    intro P hP
+    rw [V_eq hb2 hOC hBC hAC hD] at hP
+    obtain ⟨h1, h2, h3⟩ := hP
+    exact ⟨by nlinarith, by nlinarith [sq_nonneg ⟪b 1, P - O⟫]⟩
+  have hVm : MeasurableSet (V O O' A B D) := isClosed_closure.measurableSet
+  have hVb : Bornology.IsBounded (V O O' A B D) := by
+    refine (Metric.isBounded_closedBall (x := O) (r := 2)).subset fun P hP ↦ ?_
+    have hx := hVx P hP
+    rw [V_eq hb2 hOC hBC hAC hD] at hP
+    obtain ⟨h1, h2, h3⟩ := hP
+    have hz : ⟪b 2, P - O⟫ ≤ 1 := by nlinarith [hx.2]
+    have hn := norm_sq_eq_basis b (P - O)
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    nlinarith [norm_nonneg (P - O)]
+  -- 直線 OC に垂直な平面 β による切り口の面積（(2)）を積分する。
+  rw [NyushiMath.volume_eq_integral_slice_axis (b.orthonormal.1 0) hVm hVb (by linarith) hVx,
+    ← integral_area]
+  refine intervalIntegral.integral_congr fun t ht ↦ ?_
+  rw [Set.uIcc_of_le (by linarith)] at ht
+  have hE : (O + t • b 0) - O = t • b 0 := by abel
+  have hβ : AffineSubspace.mk' (O + t • b 0) (ℝ ∙ b 0)ᗮ = β O C (O + t • b 0) := by
+    ext P
+    rw [mem_β_iff hOC, AffineSubspace.mem_mk', vsub_eq_sub,
+      Submodule.mem_orthogonal_singleton_iff_inner_right,
+      show P - (O + t • b 0) = (P - O) - (O + t • b 0 - O) by abel, inner_sub_right, sub_eq_zero]
+  simp only
+  rw [hβ, Set.inter_comm, area_section hb2 hOC hBC hAC hD ht hE]
+
+namespace Alt.HorizontalSlice
+
 /-- 座標で表した V の体積：V の体積は，`exists_frame` の基底による座標 (x, y, z) で
 x² + y² ≤ 1，0 ≤ z，(1 + √2/2)z ≤ x + √2/2 と表される立体の体積に等しい（座標変換は体積を変えない）。 -/
 theorem volume_V_eq {O O' A B C D : Space} (h : Setting O O' A B C D) :
@@ -706,71 +722,6 @@ theorem volume_V_eq {O O' A B C D : Space} (h : Setting O O' A B C D) :
     exact (isClosed_le (by fun_prop) (by fun_prop)).inter
       ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
   rw [hpre, hmp.measure_preimage hVqc.measurableSet.nullMeasurableSet]
-
-/-- (3) V の体積は (√2 - 1)(3π/4 + 5/6)。 -/
-theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
-    (volume (V O O' A B D)).toReal = (√2 - 1) * (3 * π / 4 + 5 / 6) := by
-  have hh : (0 : ℝ) < 1 + √2 / 2 := by positivity
-  have hh1 : √2 / 2 < 1 := by
-    have : √2 < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
-    linarith
-  rw [volume_V_eq h, ← NyushiMath.volume_preimage_toLp_fin_three]
-  set W : Set (ℝ × ℝ × ℝ) := {q | q.1 ^ 2 + q.2.1 ^ 2 ≤ 1 ∧ 0 ≤ q.2.2 ∧
-    (1 + √2 / 2) * q.2.2 ≤ q.1 + √2 / 2} with hW
-  have hWeq : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
-      {q : EuclideanSpace ℝ (Fin 3) | q 0 ^ 2 + q 1 ^ 2 ≤ 1 ∧ 0 ≤ q 2 ∧
-        (1 + √2 / 2) * q 2 ≤ q 0 + √2 / 2} = W := by
-    ext q; simp [hW]
-  have hWc : IsClosed W := by
-    simp only [hW, Set.ofPred_and]
-    exact (isClosed_le (by fun_prop) (by fun_prop)).inter
-      ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
-  have hWx : ∀ q ∈ W, q.1 ∈ Set.Icc (-(√2 / 2)) 1 := by
-    rintro q ⟨h1, h2, h3⟩
-    exact ⟨by nlinarith, by nlinarith [sq_nonneg q.2.1]⟩
-  have hWb : Bornology.IsBounded W := by
-    refine ((Metric.isBounded_Icc (-1 : ℝ) 1).prod ((Metric.isBounded_Icc (-1 : ℝ) 1).prod
-      (Metric.isBounded_Icc (0 : ℝ) 1))).subset ?_
-    rintro q hq
-    obtain ⟨h1, h2, h3⟩ := hq
-    have hx := hWx q ⟨h1, h2, h3⟩
-    refine ⟨⟨by linarith [hx.1], hx.2⟩, ⟨?_, ?_⟩, h2, ?_⟩
-    · nlinarith [sq_nonneg q.1]
-    · nlinarith [sq_nonneg q.1]
-    · nlinarith [hx.2]
-  rw [hWeq, NyushiMath.volume_eq_integral_slice hWc.measurableSet hWb (by linarith) hWx,
-    ← integral_area]
-  refine intervalIntegral.integral_congr fun t ht ↦ ?_
-  rw [Set.uIcc_of_le (by linarith)] at ht
-  simp only [hW, Set.mem_ofPred_eq]
-  rw [volume_rect ht, ENNReal.toReal_ofReal]
-  have : 0 ≤ t + √2 / 2 := by linarith [ht.1]
-  positivity
-
-namespace Alt.HorizontalSlice
-
-/-- 弓形の面積：0 ≤ φ ≤ π のとき，単位円の x ≥ cos φ の部分の面積
-∫_{cos φ}^1 2√(1 - x²) dx は φ - sin φ cos φ（中心角 2φ の扇形から三角形を除いたもの）。
-x = cos u と置換する。 -/
-theorem integral_segment {φ : ℝ} (hφ : φ ∈ Set.Icc 0 π) :
-    ∫ x in cos φ..1, 2 * √(1 - x ^ 2) = φ - sin φ * cos φ := by
-  have h := intervalIntegral.integral_comp_mul_deriv (a := φ) (b := 0)
-    (f := cos) (f' := fun u ↦ -sin u) (g := fun x ↦ 2 * √(1 - x ^ 2))
-    (fun u _ ↦ hasDerivAt_cos u) (by fun_prop) (by fun_prop)
-  rw [cos_zero] at h
-  rw [← h]
-  have hc : ∀ u ∈ Set.uIcc φ 0,
-      ((fun x ↦ 2 * √(1 - x ^ 2)) ∘ cos) u * -sin u = -(2 * sin u ^ 2) := by
-    intro u hu
-    rw [Set.uIcc_of_ge hφ.1] at hu
-    have hs : 0 ≤ sin u := sin_nonneg_of_nonneg_of_le_pi hu.1 (hu.2.trans hφ.2)
-    simp only [Function.comp_apply]
-    rw [show 1 - cos u ^ 2 = sin u ^ 2 by rw [← sin_sq_add_cos_sq u]; ring, Real.sqrt_sq hs]
-    ring
-  rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_neg,
-    intervalIntegral.integral_const_mul, integral_sin_sq]
-  simp only [sin_zero, cos_zero]
-  ring
 
 /-- 高さ z（0 ≤ z ≤ 1）の平面による V の切り口：座標で x² + y² ≤ 1，(1 + √2/2)z ≤ x + √2/2 の部分は
 2曲線 y = ±√(1 - x²) で挟まれた (1 + √2/2)z - √2/2 ≤ x ≤ 1 の部分で，面積は
@@ -889,7 +840,7 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
     rw [Set.uIcc_of_ge (by positivity)] at hφ
     simp only [Function.comp_apply, hg]
     rw [show (1 + √2 / 2) * ((cos φ + √2 / 2) / (1 + √2 / 2)) - √2 / 2 = cos φ by field_simp; ring,
-      integral_segment ⟨hφ.1, by linarith [hφ.2, Real.pi_pos]⟩]
+      NyushiMath.integral_sqrt_one_sub_sq_cos ⟨hφ.1, by linarith [hφ.2, Real.pi_pos]⟩]
     ring
   rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_neg,
     intervalIntegral.integral_symm,

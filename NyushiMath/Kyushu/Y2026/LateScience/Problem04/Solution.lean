@@ -184,16 +184,9 @@ theorem l_eq : l = {X : Plane | 1 * X 0 + (-1) * X 1 + (-2) = 0} := by
   simp only [l, Set.mem_ofPred_eq]
   constructor <;> intro h <;> linarith
 
-/-- 垂線の長さは点と直線の距離：H が点 X から l へ引いた垂線と l の交点なら，XH は X と l の距離
-（l 上の点 Y について XY² = XH² + HY² ≥ XH²）。 -/
-theorem dist_eq_infDist {X H : Plane} (hH : IsFoot X H) : dist X H = Metric.infDist X l := by
-  refine le_antisymm ((Metric.le_infDist ⟨H, hH.1⟩).2 fun Y hY ↦ ?_)
-    (Metric.infDist_le_dist_of_mem hH.1)
-  have h : dist X Y ^ 2 = dist X H ^ 2 + dist H Y ^ 2 := by
-    rw [dist_eq_norm, dist_eq_norm, dist_eq_norm, show X - Y = (X - H) - (Y - H) by abel,
-      norm_sub_sq_real, hH.2 Y hY, ← norm_neg (H - Y), neg_sub]
-    ring
-  nlinarith [dist_nonneg (x := X) (y := Y), dist_nonneg (x := X) (y := H), sq_nonneg (dist H Y)]
+/-- 垂線の長さは点と直線の距離：H が点 X から l へ引いた垂線と l の交点なら，XH は X と l の距離。 -/
+theorem dist_eq_infDist {X H : Plane} (hH : IsFoot X H) : dist X H = Metric.infDist X l :=
+  (NyushiMath.infDist_eq_dist_of_inner_eq_zero hH.1 hH.2).symm
 
 /-- QH は QX→ の l 方向（単位ベクトル (1/√2, 1/√2)）への正射影の長さ：H が点 X から l へ引いた
 垂線と l の交点なら，QH = |QX→·(1/√2, 1/√2)|。 -/

@@ -13,7 +13,8 @@ import NyushiMath.Lib.ParametricCurve
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
-- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。
+- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。座標軸に限らず，任意の直線に垂直な平面で切る形も置く
+  （切り口の面積は 2 次元のユークリッド Hausdorff 測度 `μHE[2]`）。
   座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないこと
   （多面体の凸包の形も）を示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
@@ -124,6 +125,82 @@ theorem volume_preimage_toLp_fin_three_rotate (S : Set (EuclideanSpace ℝ (Fin 
     fin_cases i <;> rfl
   rw [← hfun]
   exact he.measure_preimage_equiv S
+
+/-- 体積 = 断面積の積分（任意の直線に垂直な平面で切る）：点 O を通り単位ベクトル u の向きの直線を
+l とし，点 q の l 上の座標を ⟪u, q - O⟫ とする。有界な立体 S が a ≤ ⟪u, q - O⟫ ≤ b の範囲にあるとき，
+S の体積は，点 O + t u で l と垂直に交わる平面による S の切り口の面積 A(t)
+（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）の積分 ∫_a^b A(t) dt。
+u を第1ベクトルとする正規直交基底で座標をとり直し，`volume_eq_integral_slice` に帰着する。
+切り口の面積は `euclideanHausdorffMeasure_two_eq_volume_coord` で座標の面積に直す。 -/
+theorem volume_eq_integral_slice_axis {O u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1)
+    {S : Set (EuclideanSpace ℝ (Fin 3))} (hS : MeasurableSet S) (hSb : Bornology.IsBounded S)
+    {a b : ℝ} (hab : a ≤ b) (hSx : ∀ q ∈ S, ⟪u, q - O⟫ ∈ Icc a b) :
+    (volume S).toReal =
+      ∫ t in a..b, (μHE[2] (S ∩ AffineSubspace.mk' (O + t • u) (ℝ ∙ u)ᗮ)).toReal := by
+  -- u を第1ベクトルとする正規直交基底 e をとる（x 軸の向きの単位ベクトルを u に移す鏡映の像）。
+  obtain ⟨e, he0⟩ : ∃ e : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)), e 0 = u := by
+    set e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+    have he₀ : ‖e₀‖ = ‖u‖ := by simp [e₀, hu]
+    refine ⟨(EuclideanSpace.basisFun (Fin 3) ℝ).map (Submodule.reflection (ℝ ∙ (e₀ - u))ᗮ), ?_⟩
+    simpa [e₀] using Submodule.reflection_sub he₀
+  -- 座標 (x, y, z) の点 O + x e₀ + y e₁ + z e₂。
+  set ψ : ℝ × ℝ × ℝ → EuclideanSpace ℝ (Fin 3) :=
+    fun q ↦ O + e.repr.symm !₂[q.1, q.2.1, q.2.2] with hψ_def
+  have hψ (q : ℝ × ℝ × ℝ) : ψ q = O + (q.1 • u + q.2.1 • e 1 + q.2.2 • e 2) := by
+    simp only [hψ_def]
+    rw [← e.sum_repr_symm, Fin.sum_univ_three, he0]
+    simp
+  have hinner (q : ℝ × ℝ × ℝ) : ⟪u, ψ q - O⟫ = q.1 := by
+    rw [hψ, add_sub_cancel_left, ← he0]
+    simp [inner_add_right, inner_smul_right, e.orthonormal.inner_eq_zero]
+  set T := ψ ⁻¹' S with hT
+  have hvol : volume T = volume S := by
+    rw [hT, show ψ ⁻¹' S = (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)))
+      ⁻¹' (e.repr.symm ⁻¹' ((O + ·) ⁻¹' S)) from rfl, volume_preimage_toLp_fin_three,
+      e.measurePreserving_repr_symm.measure_preimage_emb
+        e.repr.symm.toHomeomorph.measurableEmbedding, measure_preimage_add]
+  have hTm : MeasurableSet T := hS.preimage (by fun_prop)
+  have hTb : Bornology.IsBounded T := by
+    obtain ⟨r, hr⟩ := hSb.subset_closedBall O
+    refine isBounded_iff_forall_norm_le.2 ⟨r, fun q hq ↦ ?_⟩
+    have h : ‖(!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))‖ ≤ r := by
+      have := hr hq
+      rwa [Metric.mem_closedBall, dist_eq_norm, hψ_def, add_sub_cancel_left,
+        LinearIsometryEquiv.norm_map] at this
+    have h0 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 0).trans h
+    have h1 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 1).trans h
+    have h2 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 2).trans h
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
+    exact norm_prod_le_iff.2 ⟨h0, norm_prod_le_iff.2 ⟨h1, h2⟩⟩
+  have hTx : ∀ q ∈ T, q.1 ∈ Icc a b := fun q hq ↦ hinner q ▸ hSx _ hq
+  -- e₁, e₂ は正規直交で，l に垂直な平面の方向を張る。
+  have hon : Orthonormal ℝ ![e 1, e 2] := by
+    have := e.orthonormal.comp ![1, 2] (by decide)
+    convert this using 1
+    funext i
+    fin_cases i <;> rfl
+  rw [← hvol, volume_eq_integral_slice hTm hTb hab hTx]
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  have hK : S ∩ AffineSubspace.mk' (O + t • u) (ℝ ∙ u)ᗮ ⊆
+      (AffineSubspace.mk' (O + t • u) (Submodule.span ℝ {e 1, e 2}) : Set _) := by
+    rintro X ⟨-, hX⟩
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+      Submodule.mem_orthogonal_singleton_iff_inner_right] at hX
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+      ← e.sum_repr' (X - (O + t • u)), Fin.sum_univ_three, he0, hX, zero_smul, zero_add]
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  rw [euclideanHausdorffMeasure_two_eq_volume_coord hon hK]
+  congr 2
+  ext w
+  have hw : O + t • u + w.1 • e 1 + w.2 • e 2 = ψ (t, w) := by rw [hψ]; abel
+  simp only [mem_ofPred_eq, mem_inter_iff, SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+    Submodule.mem_orthogonal_singleton_iff_inner_right, hw, hT, mem_preimage]
+  refine ⟨fun h ↦ ⟨h, ?_⟩, fun h ↦ h.1⟩
+  rw [show ψ (t, w) - (O + t • u) = ψ (t, w) - O - t • u by abel, inner_sub_right, hinner,
+    inner_smul_right, real_inner_self_eq_norm_sq, hu]
+  ring
 
 /-- バウムクーヘン積分：0 ≤ a ≤ b で，a ≤ x ≤ b において g(x) ≤ f(x) のとき，
 領域 a ≤ x ≤ b，g(x) ≤ y ≤ f(x) を y 軸のまわりに1回転してできる立体（y 軸からの距離

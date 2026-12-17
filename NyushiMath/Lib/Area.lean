@@ -16,6 +16,8 @@ public import Mathlib
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)。
+- 空間内の平面図形の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，その平面に直交座標を
+  とって測った面積。
 
 図形は `ℝ × ℝ` の点集合，面積はその `volume` で表す。
 座標平面 `EuclideanSpace ℝ (Fin 2)` の図形に使うため，`ℝ × ℝ` との同一視で面積が変わらないこと
@@ -390,5 +392,54 @@ theorem volume_convexHull_triangle_toLp_fin_two (A B C : ℝ × ℝ) :
         !₂[C.1, C.2]}) := by
   rw [volume_convexHull_toLp_fin_two]
   simp [image_insert_eq]
+
+section HausdorffMeasure
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MeasurableSpace V]
+  [BorelSpace V]
+
+/-- 平面上の図形の面積は，その平面に直交座標をとって測った面積：点 E と正規直交なベクトル
+e₁, …, e_k をとり，E を通り e₁, …, e_k の張る k 次元の平面を P とする。P 上の図形 K の k 次元の
+面積（ユークリッド Hausdorff 測度 `μHE[k]`）は，K の点を E + ∑ wᵢ eᵢ と表したときの
+座標 (w₁, …, w_k) の集合の体積に等しい。w ↦ E + ∑ wᵢ eᵢ は距離を保つ。 -/
+theorem euclideanHausdorffMeasure_eq_volume_coord {k : ℕ} {E : V} {e : Fin k → V}
+    (he : Orthonormal ℝ e) {K : Set V}
+    (hK : K ⊆ (AffineSubspace.mk' E (Submodule.span ℝ (range e)) : Set V)) :
+    μHE[k] K = volume {w : EuclideanSpace ℝ (Fin k) | E + ∑ i, w i • e i ∈ K} := by
+  set φ : EuclideanSpace ℝ (Fin k) → V := fun w ↦ E + ∑ i, w i • e i with hφ_def
+  -- φ は距離を保つ：|∑ (wᵢ - wᵢ') eᵢ|² = ∑ (wᵢ - wᵢ')²。
+  have hφ : Isometry φ := by
+    refine Isometry.of_dist_eq fun w w' ↦ ?_
+    have h : φ w - φ w' = ∑ i, (w i - w' i) • e i := by
+      simp [hφ_def, sub_smul, Finset.sum_sub_distrib]
+    rw [dist_eq_norm, h, norm_eq_sqrt_real_inner, he.inner_sum, EuclideanSpace.dist_eq]
+    simp [Real.dist_eq, pow_two]
+  -- K の点 X は X - E ∈ span{e₁, …, e_k} なので，φ の像に入る。
+  have hK' : φ '' (φ ⁻¹' K) = K := by
+    refine image_preimage_eq_of_subset fun X hX ↦ ?_
+    have := hK hX
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+      Submodule.mem_span_range_iff_exists_fun] at this
+    obtain ⟨c, hc⟩ := this
+    exact ⟨WithLp.toLp 2 c, by simp [hφ_def, hc]⟩
+  conv_lhs => rw [← hK', hφ.euclideanHausdorffMeasure_image,
+    EuclideanSpace.euclideanHausdorffMeasure_eq_volume]
+  rfl
+
+/-- 空間内の平面図形の面積：点 E と正規直交な2つのベクトル e₁, e₂ をとり，E を通り e₁, e₂ の
+張る平面を P とする。P 上の図形 K の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，
+K の点を E + x e₁ + y e₂ と表したときの (x, y) の集合の面積に等しい。
+`euclideanHausdorffMeasure_eq_volume_coord` で k = 2 の場合。 -/
+theorem euclideanHausdorffMeasure_two_eq_volume_coord {E e₁ e₂ : V}
+    (he : Orthonormal ℝ ![e₁, e₂]) {K : Set V}
+    (hK : K ⊆ (AffineSubspace.mk' E (Submodule.span ℝ {e₁, e₂}) : Set V)) :
+    μHE[2] K = volume {w : ℝ × ℝ | E + w.1 • e₁ + w.2 • e₂ ∈ K} := by
+  have hr : range ![e₁, e₂] = {e₁, e₂} := by simp [Set.pair_comm]
+  rw [euclideanHausdorffMeasure_eq_volume_coord he (hr ▸ hK), ← volume_preimage_toLp_fin_two]
+  congr 1
+  ext w
+  simp [Fin.sum_univ_two, add_assoc]
+
+end HausdorffMeasure
 
 end NyushiMath

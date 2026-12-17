@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Distance
 
 /-!
 # 三角形の面積
@@ -12,7 +13,8 @@ import NyushiMath.Lib.Area
   一般の3点 A, B, C は平行移動で AB→ = (x₁, y₁), AC→ = (x₂, y₂) の場合に帰着する。
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
 - 三角形の面積公式 S = ½ AB · AC sin A，S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，
-  正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))。
+  正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))，
+  S = ½ × 底辺 × 高さ（高さは頂点と対辺の直線との距離）。
   角・距離を使うので，座標平面を `EuclideanSpace ℝ (Fin 2)` で表した形で示す。
   Mathlib には三角形（`Affine.Triangle`）の体積 `Affine.Simplex.volume` についての
   `Affine.Triangle.volume_eq_mul_sin` やヘロンの公式があり，S = ½ AB · AC sin A はそれを凸包の面積に
@@ -135,6 +137,53 @@ theorem area_triangle_inner (A B C : EuclideanSpace ℝ (Fin 2)) :
     InnerProductGeometry.sin_angle_mul_norm_mul_norm, real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq]
   ring_nf
+
+open EuclideanGeometry in
+/-- 三角形の面積 = ½ × 底辺 × 高さ：座標平面上の3点 A, B, C を頂点とする三角形の面積は
+½ BC · d（d は A と直線 BC の距離）。B ≠ C なら，A から直線 BC に下ろした垂線の長さ d は
+AB sin B で，`area_triangle_sin`。B = C なら両辺とも 0。 -/
+theorem area_triangle_infDist (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      dist B C * Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) / 2 := by
+  rcases eq_or_ne B C with rfl | hBC
+  · rw [dist_self, zero_mul, zero_div, area_triangle_sin]
+    rcases eq_or_ne A B with rfl | hAB
+    · simp
+    · rw [angle_self_of_ne hAB.symm]
+      simp
+  · have hd : Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) =
+        Real.sin (∠ A B C) * dist A B := by
+      rw [← dist_orthogonalProjection_eq_infDist]
+      exact dist_orthogonalProjection_eq_sin_mul_dist_of_collinear A
+        (left_mem_affineSpan_pair ℝ B C) (right_mem_affineSpan_pair ℝ B C)
+        (collinear_insert_of_mem_affineSpan_pair (orthogonalProjection_mem _)) hBC
+    rw [hd, show ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) = {B, A, C} from
+      Set.insert_comm _ _ _, area_triangle_sin, dist_comm B A]
+    ring
+
+/-- 三角形の面積 = ½ × 底辺 × 高さ（点と直線の距離の公式）：2点 B, C が直線 ax + by + c = 0
+（(a, b) ≠ (0, 0)）上にあるとき，3点 A(x₀, y₀), B, C を頂点とする三角形の面積は
+½ BC · |ax₀ + by₀ + c|/√(a² + b²)。`area_triangle_infDist` で，高さを点と直線の距離の公式
+`infDist_line` で表した形。 -/
+theorem area_triangle_line (A B C : ℝ × ℝ) {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0)
+    (hB : a * B.1 + b * B.2 + c = 0) (hC : a * C.1 + b * C.2 + c = 0) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      √((C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2) * (|a * A.1 + b * A.2 + c| / √(a ^ 2 + b ^ 2)) / 2 := by
+  rcases eq_or_ne B C with rfl | hBC
+  · rw [area_triangle]
+    simp
+  have hBC' : (!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) ≠ !₂[C.1, C.2] := by
+    intro h
+    exact hBC (Prod.ext (by simpa using congrArg (· 0) h) (by simpa using congrArg (· 1) h))
+  rw [volume_convexHull_triangle_toLp_fin_two, area_triangle_infDist,
+    line_eq_setOf hab hBC' (by simpa using hB) (by simpa using hC), infDist_line _ hab,
+    EuclideanSpace.dist_eq]
+  have h : ∑ i : Fin 2, dist ((!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) i) (!₂[C.1, C.2] i) ^ 2 =
+      (C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2 := by
+    simp [Fin.sum_univ_two, Real.dist_eq, sq_abs]
+    ring
+  rw [h]
+  simp
 
 open RealInnerProductSpace in
 /-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。

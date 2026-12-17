@@ -25,12 +25,14 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 形式化は大学×年度ごとに1つ（「大学×年度の形式化」。題名は `東北大学 2026年度`、大学のラベルを付ける）。PR が merge されたら本文の進捗を更新する。
   - Lib の候補・別解の候補は「Lib 候補」「別解候補」で立てる（ラベル `lib`・`alt`）。作業中に気づいたものは、ユーザーに確かめてから立てる。`lib` は Lib に置く（置いた）定理だけに付ける。
   - 受験で証明なしに使う事実として `sorry` のまま置いた定理（「証明の書き方」）は、定理1つにつき「証明なしに使う事実」で立てる（ラベル `fact`、Lib にあるか Solution.lean にあるかによらない。Solution.lean なら大学のラベルも）。証明が終わっていないだけの `sorry` は立てず、大学×年度の Issue の進捗で追う。
+  - 既存の形式化の良くないところ（証明の遠回り・重複、補題の切り方、扱いにくい `def` など）は、大問ごとに「形式化の見直し」で立てる（ラベル `refactor` と大学）。はじめから良くなかったものも、主張の変更や Lib・Mathlib への追加で合わなくなったものも含む。Solution.lean を読んで確かめたものだけを、ユーザーに確かめてから立てる。主証明を別の解法に差し替えて今の証明を別解に残すものは「別解候補」で立てる。
+  - 主張を変える PR・Lib に定理を足す PR では、影響を受ける既存の証明に遠回り・重複が残らないか確かめる。その PR で直さないものは、「形式化の見直し」で立てる。
   - 規約・スクリプトなどの変更は、議論が要るときだけ立てる（ラベル `convention`）。
 - PR（テンプレートは `.github/pull_request_template.md`）：
-  - 形式化は段階ごとに1つ：問題文と `## 答え` の README.md への転記（ラベル `transcription`）、主張（`statement`）、証明（`proof`）。別解は `alt`、Lib は `lib`、証明なしに使う事実の `sorry` を埋めるものは `fact`、規約などは `convention`。形式化の PR には大学のラベルも付ける。
+  - 形式化は段階ごとに1つ：問題文と `## 答え` の README.md への転記（ラベル `transcription`）、主張（`statement`）、証明（`proof`）。別解は `alt`、Lib は `lib`、証明なしに使う事実の `sorry` を埋めるものは `fact`、既存の形式化の見直しは `refactor`（`def`・主定理の主張を変えるなら `statement` にし、証明も合わせて直す）、規約などは `convention`。形式化と見直しの PR には大学のラベルも付ける。
   - タイトルは squash merge の commit メッセージになるので、英語でこれまでの commit と同じ形にする（`State Tohoku 2026 science problems 3-6`、`Prove Tohoku 2025 problems`）。
-  - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする。Lib・別解・事実の Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
-  - ブランチは main から切り、名前は `{種類}/{内容}`（`transcribe/tohoku-2026-science`、`state/tohoku-2026-science-3-6`、`prove/tohoku-2025`、`alt/tokyo-2026-science-3-complex`、`lib/beta-integral`、`convention/…`）。
+  - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする。Lib・別解・事実・見直しの Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
+  - ブランチは main から切り、名前は `{種類}/{内容}`（`transcribe/tohoku-2026-science`、`state/tohoku-2026-science-3-6`、`prove/tohoku-2025`、`alt/tokyo-2026-science-3-complex`、`lib/beta-integral`、`refactor/kyoto-2026-max-card`、`convention/…`）。
   - 証明・別解のブランチは、主張の PR が main に merge されてから切る（squash で commit が変わるので、merge 前のブランチに積まない）。
 
 ## 主張の書き方

@@ -13,6 +13,7 @@ public import Mathlib
 - 円の一部の面積としての ∫√(r² - x²) dx：∫_{-r sin θ}^{r sin θ} = r²(θ + sin θ cos θ)，
   半円 ∫_{-r}^r = πr²/2，四分円 ∫_0^r = πr²/4（Mathlib には r = 1 の
   `integral_sqrt_one_sub_sq` だけがある）。
+- 弓形の面積としての ∫_{r cos φ}^r 2√(r² - x²) dx = r²(φ - sin φ cos φ)（扇形 - 三角形）。
 -/
 
 @[expose] public section
@@ -176,5 +177,39 @@ theorem integral_sqrt_sq_sub_sq_zero {r : ℝ} (hr : 0 ≤ r) :
     ((by fun_prop : Continuous fun x ↦ √(r ^ 2 - x ^ 2)).intervalIntegrable 0 r)
   rw [integral_sqrt_sq_sub_sq_neg_self hr] at h
   linarith
+
+open Real in
+/-- 弓形の面積：0 ≤ r，0 ≤ φ ≤ π のとき，半径 r の円の，中心からの距離 r cos φ の弦で切り取られる
+弓形の面積 ∫_{r cos φ}^r 2√(r² - x²) dx は r²(φ - sin φ cos φ)（中心角 2φ の扇形から三角形を
+除いたもの）。x = r cos u と置換する。 -/
+theorem integral_sqrt_sq_sub_sq_cos {r φ : ℝ} (hr : 0 ≤ r) (hφ : φ ∈ Icc 0 π) :
+    ∫ x in r * cos φ..r, 2 * √(r ^ 2 - x ^ 2) = r ^ 2 * (φ - sin φ * cos φ) := by
+  have h := intervalIntegral.integral_comp_mul_deriv (a := φ) (b := 0)
+    (f := fun u ↦ r * cos u) (f' := fun u ↦ -(r * sin u)) (g := fun x ↦ 2 * √(r ^ 2 - x ^ 2))
+    (fun u _ ↦ by simpa using (hasDerivAt_cos u).const_mul r) (by fun_prop) (by fun_prop)
+  simp only [cos_zero, mul_one] at h
+  rw [← h]
+  have hc : ∀ u ∈ uIcc φ 0,
+      ((fun x ↦ 2 * √(r ^ 2 - x ^ 2)) ∘ fun u ↦ r * cos u) u * -(r * sin u) =
+        -(2 * r ^ 2 * sin u ^ 2) := by
+    intro u hu
+    rw [uIcc_of_ge hφ.1] at hu
+    have hs : 0 ≤ sin u := sin_nonneg_of_nonneg_of_le_pi hu.1 (hu.2.trans hφ.2)
+    have : r ^ 2 - (r * cos u) ^ 2 = (r * sin u) ^ 2 := by
+      nlinarith [sin_sq_add_cos_sq u]
+    simp only [Function.comp_apply]
+    rw [this, Real.sqrt_sq (mul_nonneg hr hs)]
+    ring
+  rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_neg,
+    intervalIntegral.integral_const_mul, integral_sin_sq]
+  simp only [sin_zero, cos_zero]
+  ring
+
+open Real in
+/-- 弓形の面積（単位円）：0 ≤ φ ≤ π のとき ∫_{cos φ}^1 2√(1 - x²) dx = φ - sin φ cos φ。
+`integral_sqrt_sq_sub_sq_cos` で r = 1 の場合。 -/
+theorem integral_sqrt_one_sub_sq_cos {φ : ℝ} (hφ : φ ∈ Icc 0 π) :
+    ∫ x in cos φ..1, 2 * √(1 - x ^ 2) = φ - sin φ * cos φ := by
+  simpa using integral_sqrt_sq_sub_sq_cos zero_le_one hφ
 
 end NyushiMath

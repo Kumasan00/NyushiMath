@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
 
 /-!
@@ -245,19 +246,11 @@ theorem area_ABC :
     Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
   ring
 
-/-- P と α の距離は垂線の長さ PH：α 上の点 X について，PH→ ⟂ HX→ より PX² = PH² + HX² ≥ PH²。 -/
+/-- P と α の距離は垂線の長さ PH：H は α 上にあり，PH→ ⟂ α。 -/
 theorem infDist_α_eq_dist {P H : Space} (hH : IsH P H) : Metric.infDist P α = dist P H := by
-  have hPH : P -ᵥ H ∈ α.directionᗮ := by
-    rw [← neg_vsub_eq_vsub_rev]
-    exact Submodule.neg_mem _ (AffineSubspace.mem_mk'.1 hH.1)
-  refine le_antisymm (Metric.infDist_le_dist_of_mem hH.2)
-    ((Metric.le_infDist ⟨H, hH.2⟩).2 fun X hX ↦ ?_)
-  have horth : inner ℝ (P - H) (X - H) = 0 :=
-    Submodule.inner_left_of_mem_orthogonal (AffineSubspace.vsub_mem_direction hX hH.2) hPH
-  rw [dist_eq_norm, dist_eq_norm, show P - X = (P - H) - (X - H) by abel]
-  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
-  rw [norm_sub_sq_real (P - H), horth]
-  nlinarith [sq_nonneg ‖X - H‖]
+  refine NyushiMath.infDist_affineSubspace_eq_dist hH.2 ?_
+  rw [← vsub_eq_sub, ← neg_vsub_eq_vsub_rev]
+  exact Submodule.neg_mem _ (AffineSubspace.mem_mk'.1 hH.1)
 
 /-- P(1, -2, -1) のとき，H = A + (1/6)AB→ - (1/2)AC→ = (-1/3, 2/3, 1/3) で PH→ = -(4/3)n→
 （n→ = (1, -2, -1)）なので，PH = (4/3)|n→| = 4√6/3。 -/

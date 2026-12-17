@@ -14,4 +14,4 @@
 
 (1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
 
-(2) $\left(0, \dfrac{3}{2}\right)$，$\left(3, \dfrac{9}{2}\right)$。
+(2) $\left(0, \dfrac{3}{2}\right)$。

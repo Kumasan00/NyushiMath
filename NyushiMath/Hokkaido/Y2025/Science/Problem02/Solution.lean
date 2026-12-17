@@ -25,8 +25,8 @@ abbrev Plane := EuclideanSpace ℝ (Fin 2)
 /-- 原点 O(0, 0)。 -/
 noncomputable def O : Plane := !₂[0, 0]
 
-/-- 円 C₁: x² + y² = 1（原点 O を中心とする半径 1 の円）。 -/
-noncomputable def C₁ : Set Plane := Metric.sphere O 1
+/-- 円 C₁: x² + y² = 1。 -/
+def C₁ : Set Plane := {X | X 0 ^ 2 + X 1 ^ 2 = 1}
 
 /-- 直線 ℓ が点 P から C₁ に引いた接線で，その接点が Q である：ℓ は P を通る直線で，
 C₁ との共有点が Q だけ。 -/
@@ -48,6 +48,12 @@ theorem norm_sq_eq (X : Plane) : ‖X‖ ^ 2 = X 0 ^ 2 + X 1 ^ 2 := by
   simp only [EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs, Fin.sum_univ_two, Fin.isValue]
   rw [Real.sq_sqrt (by positivity)]
 
+/-- C₁ は原点 O を中心とする半径 1 の円。 -/
+theorem C₁_eq_sphere : C₁ = Metric.sphere O 1 := by
+  ext X
+  rw [mem_sphere_iff_norm, O_eq, sub_zero, C₁, Set.mem_ofPred_eq, ← norm_sq_eq]
+  exact pow_eq_one_iff_of_nonneg (norm_nonneg X) two_ne_zero
+
 /-- |OP→|² = p² + q²。 -/
 theorem norm_P_sq (p q : ℝ) : ‖(!₂[p, q] : Plane)‖ ^ 2 = p ^ 2 + q ^ 2 := by
   rw [norm_sq_eq]
@@ -57,7 +63,8 @@ theorem norm_P_sq (p q : ℝ) : ‖(!₂[p, q] : Plane)‖ ^ 2 = p ^ 2 + q ^ 2 :
 ℓ 上の点 X について OQ→·QX→ = 0。 -/
 theorem isTangentFrom_perp {P Q : Plane} {ℓ : AffineSubspace ℝ Plane} (h : IsTangentFrom P Q ℓ) :
     ‖Q‖ = 1 ∧ Q ∈ ℓ ∧ ∀ X ∈ ℓ, ⟪Q, X - Q⟫ = 0 := by
-  have ht := (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ ℓ Q).1 h.2.2
+  have ht := (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ ℓ Q).1
+    (C₁_eq_sphere ▸ h.2.2)
   refine ⟨?_, ht.mem_space, fun X hX ↦ ?_⟩
   · have := ht.mem_sphere
     rw [EuclideanGeometry.mem_sphere, O_eq, dist_zero_right] at this
@@ -135,7 +142,8 @@ theorem isTangentFrom_affineSpan {P Q : Plane} (hP : 1 < ‖P‖) (hQ : ‖Q‖ 
   refine ⟨?_, right_mem_affineSpan_pair ℝ Q P, ?_⟩
   · rw [direction_affineSpan, vectorSpan_pair]
     exact finrank_span_singleton (vsub_ne_zero.2 hne)
-  · refine (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ _ Q).2
+  · rw [C₁_eq_sphere]
+    refine (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ _ Q).2
       ⟨?_, left_mem_affineSpan_pair ℝ Q P, ?_⟩
     · change Q ∈ Metric.sphere O 1
       rw [mem_sphere_iff_norm, O_eq, sub_zero, hQ]

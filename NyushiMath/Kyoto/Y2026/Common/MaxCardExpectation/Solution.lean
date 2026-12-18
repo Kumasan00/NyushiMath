@@ -27,11 +27,9 @@ def X (s : Finset ℕ) : ℕ := s.sup id
 /-- X の期待値：同様に確からしい取り出し方すべてにわたる X の平均。 -/
 def expectation (n : ℕ) : ℚ := (∑ s ∈ draws n, (X s : ℚ)) / ((draws n).card : ℚ)
 
-/-- 取り出し方の総数は ₙC₃ = n(n - 1)(n - 2)/6 通り。 -/
-theorem card_draws (n : ℕ) : ((draws n).card : ℚ) = n * (n - 1) * (n - 2) / 6 := by
-  rw [draws, Finset.card_powersetCard, cards, Nat.card_Icc, Nat.add_sub_cancel,
-    Nat.cast_choose_eq_descPochhammer_div]
-  simp [descPochhammer_succ_right, Nat.factorial]
+/-- 取り出し方の総数は ₙC₃ 通り。 -/
+theorem card_draws (n : ℕ) : (draws n).card = n.choose 3 := by
+  rw [draws, Finset.card_powersetCard, cards, Nat.card_Icc, Nat.add_sub_cancel]
 
 /-- 取り出した札の番号はどれも X 以下である。 -/
 theorem le_X {s : Finset ℕ} {a : ℕ} (ha : a ∈ s) : a ≤ X s :=
@@ -96,35 +94,40 @@ theorem X_mem_Icc {n : ℕ} {s : Finset ℕ} (hs : s ∈ draws n) : X s ∈ Fins
 
 /-- X の総和は ∑ₖ k · (X = k となる取り出し方の数) = ∑ₖ k · ₖ₋₁C₂。 -/
 theorem sum_X (n : ℕ) :
-    ∑ s ∈ draws n, (X s : ℚ) = ∑ k ∈ Finset.Icc 1 n, (k : ℚ) * ((k - 1).choose 2 : ℕ) := by
+    ∑ s ∈ draws n, X s = ∑ k ∈ Finset.Icc 1 n, k * (k - 1).choose 2 := by
   rw [← Finset.sum_fiberwise_of_maps_to (fun s hs ↦ X_mem_Icc hs)]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [Finset.mem_Icc] at hk
-  rw [Finset.sum_congr rfl (g := fun _ ↦ (k : ℚ)) (fun s hs ↦ by rw [(Finset.mem_filter.1 hs).2]),
-    Finset.sum_const, card_X_eq hk.1 hk.2, nsmul_eq_mul, mul_comm]
+  rw [Finset.sum_congr rfl (g := fun _ ↦ k) (fun s hs ↦ by rw [(Finset.mem_filter.1 hs).2]),
+    Finset.sum_const, card_X_eq hk.1 hk.2, smul_eq_mul, mul_comm]
 
-/-- ∑_{k=1}^{n} k · ₖ₋₁C₂ = (n + 1)n(n - 1)(n - 2)/8
-（k(k - 1)(k - 2) = {(k + 1)k(k - 1)(k - 2) - k(k - 1)(k - 2)(k - 3)}/4 による和の計算）。 -/
+/-- k · ₖ₋₁C₂ = 3 · ₖC₃ (k ≥ 1)
+（k 枚から1枚を選び，残りの k - 1 枚から2枚を選ぶと，3枚の組をそれぞれ3回ずつ数える）。 -/
+theorem mul_choose_two {k : ℕ} (hk : 1 ≤ k) : k * (k - 1).choose 2 = 3 * k.choose 3 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  rw [Nat.add_sub_cancel, Nat.add_one_mul_choose_eq, mul_comm]
+
+/-- ∑_{k=1}^{n} k · ₖ₋₁C₂ = 3 ∑_{k=3}^{n} ₖC₃ = 3 · ₙ₊₁C₄
+（k = 1, 2 の項は 0。和は ∑_{k=3}^{n} ₖC₃ = ₙ₊₁C₄ による）。 -/
 theorem sum_mul_choose (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, (k : ℚ) * ((k - 1).choose 2 : ℕ) =
-      ((n : ℚ) + 1) * n * (n - 1) * (n - 2) / 8 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih, Nat.add_sub_cancel, Nat.cast_choose_two]
-    push_cast
-    ring
+    ∑ k ∈ Finset.Icc 1 n, k * (k - 1).choose 2 = 3 * (n + 1).choose 4 := by
+  have h : ∑ k ∈ Finset.Icc 3 n, k.choose 3 = ∑ k ∈ Finset.Icc 1 n, k.choose 3 := by
+    refine Finset.sum_subset (Finset.Icc_subset_Icc (by norm_num) le_rfl) fun k hk hk' ↦ ?_
+    rw [Finset.mem_Icc] at hk
+    rw [Finset.mem_Icc, not_and_or] at hk'
+    exact Nat.choose_eq_zero_of_lt (by omega)
+  rw [Finset.sum_congr rfl fun k hk ↦ mul_choose_two (Finset.mem_Icc.1 hk).1, ← Finset.mul_sum,
+    ← h, Nat.sum_Icc_choose]
 
 /-- X の期待値は 3(n + 1)/4 である。 -/
 theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 := by
-  have h₁ : (n : ℚ) ≠ 0 := by norm_cast; omega
-  have h₂ : (n : ℚ) - 1 ≠ 0 := by
-    rw [sub_ne_zero]; norm_cast; omega
-  have h₃ : (n : ℚ) - 2 ≠ 0 := by
-    rw [sub_ne_zero]; norm_cast; omega
-  rw [expectation, sum_X, sum_mul_choose, card_draws]
+  have hc : (n.choose 3 : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hn).ne'
+  have h : ((n : ℚ) + 1) * n.choose 3 = (n + 1).choose 4 * 4 := by
+    exact_mod_cast Nat.add_one_mul_choose_eq n 3
+  rw [expectation, ← Nat.cast_sum, sum_X, sum_mul_choose, card_draws]
+  push_cast
   field_simp
-  ring
+  linear_combination -h
 
 namespace Alt.GapSymmetry
 
@@ -285,12 +288,7 @@ theorem sum_X_eq (n : ℕ) :
 theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 := by
   have h : ((draws n).card : ℚ) ≠ 0 := by
     rw [card_draws]
-    have h₁ : (n : ℚ) ≠ 0 := by norm_cast; omega
-    have h₂ : (n : ℚ) - 1 ≠ 0 := by
-      rw [sub_ne_zero]; norm_cast; omega
-    have h₃ : (n : ℚ) - 2 ≠ 0 := by
-      rw [sub_ne_zero]; norm_cast; omega
-    positivity
+    exact_mod_cast (Nat.choose_pos hn).ne'
   rw [card_draws_eq] at h
   rw [expectation, sum_X_eq, card_draws_eq]
   field_simp
@@ -318,10 +316,6 @@ theorem sum_X_eq_sum_card (n : ℕ) :
   rw [Finset.sum_congr rfl fun s hs ↦ X_eq_card hs]
   simp only [Finset.card_filter]
   exact Finset.sum_comm
-
-/-- 取り出し方の総数は ₙC₃ 通り。 -/
-theorem card_draws_eq_choose (n : ℕ) : (draws n).card = n.choose 3 := by
-  rw [draws, Finset.card_powersetCard, cards, Nat.card_Icc, Nat.add_sub_cancel]
 
 /-- X < k (1 ≤ k ≤ n) となる取り出し方は，3枚とも k - 1 以下の札を取り出すときなので，
 ₖ₋₁C₃ 通り。 -/
@@ -351,7 +345,7 @@ theorem card_X_ge {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     (((draws n).filter (k ≤ X ·)).card : ℚ) = n.choose 3 - (k - 1).choose 3 := by
   have h := Finset.card_filter_add_card_filter_not (s := draws n) (fun s ↦ k ≤ X s)
   simp only [not_le] at h
-  rw [card_X_lt hk hkn, card_draws_eq_choose] at h
+  rw [card_X_lt hk hkn, card_draws] at h
   rw [← h]
   push_cast
   ring
@@ -392,7 +386,7 @@ theorem main (n : ℕ) (hn : 3 ≤ n) : expectation n = 3 * ((n : ℚ) + 1) / 4 
     rw [← sum_card_X_ge hn]
     exact_mod_cast sum_X_eq_sum_card n
   have hc : (n.choose 3 : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hn).ne'
-  rw [expectation, hsum, card_draws_eq_choose, choose_four hn]
+  rw [expectation, hsum, card_draws, choose_four hn]
   field_simp
   ring
 

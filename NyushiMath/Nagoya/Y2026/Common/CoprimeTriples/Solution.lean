@@ -21,18 +21,80 @@ open scoped Nat
 def Cond (a b c : ℤ) : Prop :=
   1 ≤ a ∧ 1 ≤ b ∧ 1 ≤ c ∧ Int.gcd a b = 1 ∧ Int.gcd a c = 1 ∧ Int.gcd b c = 1
 
-/-- 1 ≤ a ≤ b ≤ c，abc = 120 ならば，a³ ≤ 120 より a ≤ 4，b² ≤ 120 より b ≤ 10。 -/
-theorem le_four_and_le_ten {a b c : ℤ} (ha : 1 ≤ a) (hle₁ : a ≤ b) (hle₂ : b ≤ c)
-    (h : a * b * c = 120) : a ≤ 4 ∧ b ≤ 10 := by
-  have hb : 1 ≤ b := ha.trans hle₁
-  have hc : 1 ≤ c := hb.trans hle₂
-  have h₁ : a * a * a ≤ a * b * c :=
-    mul_le_mul (mul_le_mul_of_nonneg_left hle₁ (by omega)) (hle₁.trans hle₂) (by omega)
-      (by positivity)
-  have h₂ : b * b ≤ a * b * c :=
-    calc b * b ≤ a * b * b := by nlinarith
-      _ ≤ a * b * c := mul_le_mul_of_nonneg_left hle₂ (by positivity)
-  constructor <;> nlinarith
+/-- x ∣ a，y ∣ b，z ∣ c かつ xyz = abc ≠ 0 ならば x = a，y = b，z = c。 -/
+theorem eq_of_dvd_of_mul_eq {x y z a b c : ℕ} (hx : x ∣ a) (hy : y ∣ b) (hz : z ∣ c)
+    (h : x * y * z = a * b * c) (h0 : a * b * c ≠ 0) : x = a ∧ y = b ∧ z = c := by
+  obtain ⟨k, rfl⟩ := hx
+  obtain ⟨l, rfl⟩ := hy
+  obtain ⟨m, rfl⟩ := hz
+  have hxyz : 0 < x * y * z := Nat.pos_of_ne_zero (h ▸ h0)
+  have : k * l * m = 1 :=
+    Nat.eq_of_mul_eq_mul_left hxyz (by rw [mul_one]; nth_rw 2 [h]; ring)
+  simp only [mul_eq_one] at this
+  obtain ⟨⟨rfl, rfl⟩, rfl⟩ := this
+  simp
+
+/-- a, b, c のどの2つも互いに素で，素数 p について pᵉ ∣ abc（e ≥ 1）ならば，pᵉ は a, b, c の
+どれかを割り切る（p は a, b, c のどれか1つだけを割り切るので，pᵉ はその1つに丸ごと含まれる）。
+a, b, c をそれぞれ 0, 1, 2 番目とする。 -/
+theorem exists_pow_dvd {a b c p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hab : a.Coprime b)
+    (hac : a.Coprime c) (hbc : b.Coprime c) (h : p ^ e ∣ a * b * c) :
+    ∃ i : Fin 3, p ^ e ∣ ![a, b, c] i := by
+  rcases hp.dvd_mul.1 ((dvd_pow_self p he).trans h) with hpab | hpc
+  · rcases hp.dvd_mul.1 hpab with hpa | hpb
+    · -- p ∣ a のとき，p は b, c と互いに素なので pᵉ ∣ a
+      have : (p ^ e).Coprime (b * c) :=
+        ((hab.coprime_dvd_left hpa).mul_right (hac.coprime_dvd_left hpa)).pow_left e
+      exact ⟨0, this.dvd_of_dvd_mul_right (show p ^ e ∣ a * (b * c) by rwa [← mul_assoc])⟩
+    · -- p ∣ b のとき，p は a, c と互いに素なので pᵉ ∣ b
+      have : (p ^ e).Coprime (a * c) :=
+        ((hab.symm.coprime_dvd_left hpb).mul_right (hbc.coprime_dvd_left hpb)).pow_left e
+      exact ⟨1, this.dvd_of_dvd_mul_right
+        (show p ^ e ∣ b * (a * c) by rwa [mul_left_comm, ← mul_assoc])⟩
+  · -- p ∣ c のとき，p は a, b と互いに素なので pᵉ ∣ c
+    have : (p ^ e).Coprime (a * b) :=
+      ((hac.symm.coprime_dvd_left hpc).mul_right (hbc.symm.coprime_dvd_left hpc)).pow_left e
+    exact ⟨2, this.dvd_of_dvd_mul_left h⟩
+
+/-- 120 = 2³·3·5。(∗) かつ abc = 120 のとき，2³，3，5 を含む数をそれぞれ i, j, k 番目とすると，
+m 番目の数は m 番目に入る素数べきの積（入るものがなければ 1）。 -/
+theorem exists_eq_prod {a b c : ℕ} (hab : a.Coprime b) (hac : a.Coprime c) (hbc : b.Coprime c)
+    (h : a * b * c = 120) :
+    ∃ i j k : Fin 3, ∀ m : Fin 3, ![a, b, c] m =
+      (if i = m then 8 else 1) * (if j = m then 3 else 1) * (if k = m then 5 else 1) := by
+  obtain ⟨i, hi⟩ := exists_pow_dvd (e := 3) Nat.prime_two (by norm_num) hab hac hbc
+    (by rw [h]; norm_num)
+  obtain ⟨j, hj⟩ := exists_pow_dvd (e := 1) Nat.prime_three one_ne_zero hab hac hbc
+    (by rw [h]; norm_num)
+  obtain ⟨k, hk⟩ := exists_pow_dvd (e := 1) Nat.prime_five one_ne_zero hab hac hbc
+    (by rw [h]; norm_num)
+  -- m 番目に入る素数べきの積は m 番目の数を割り切る
+  have hdvd (m : Fin 3) : (if i = m then 8 else 1) * (if j = m then 3 else 1) *
+      (if k = m then 5 else 1) ∣ ![a, b, c] m := by
+    refine Nat.Coprime.mul_dvd_of_dvd_of_dvd ?_ (Nat.Coprime.mul_dvd_of_dvd_of_dvd ?_ ?_ ?_) ?_
+    · exact Nat.coprime_mul_iff_left.2 ⟨by split_ifs <;> norm_num, by split_ifs <;> norm_num⟩
+    · split_ifs <;> norm_num
+    · split_ifs with hm
+      · subst hm; simpa using hi
+      · exact one_dvd _
+    · split_ifs with hm
+      · subst hm; simpa using hj
+      · exact one_dvd _
+    · split_ifs with hm
+      · subst hm; simpa using hk
+      · exact one_dvd _
+  -- 素数べきの積を全部かけると 2³·3·5 = 120
+  have hprod : ∏ m : Fin 3, ((if i = m then 8 else 1) * (if j = m then 3 else 1) *
+      (if k = m then 5 else 1)) = 120 := by
+    simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq, Finset.mem_univ, ite_true]
+    norm_num
+  rw [Fin.prod_univ_three] at hprod
+  obtain ⟨h₀, h₁, h₂⟩ :=
+    eq_of_dvd_of_mul_eq (hdvd 0) (hdvd 1) (hdvd 2) (hprod.trans h.symm)
+      (by rw [h]; norm_num : a * b * c ≠ 0)
+  refine ⟨i, j, k, fun m ↦ ?_⟩
+  fin_cases m
+  exacts [h₀.symm, h₁.symm, h₂.symm]
 
 /-- (1) 条件 (∗) かつ abc = 120，a ≤ b ≤ c をみたす組 (a, b, c) は
 (1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)。 -/
@@ -44,12 +106,19 @@ theorem part1 :
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq, Cond]
   constructor
   · rintro ⟨⟨ha, hb, hc, hab, hac, hbc⟩, h, hle₁, hle₂⟩
-    obtain ⟨ha4, hb10⟩ := le_four_and_le_ten ha hle₁ hle₂ h
-    have hc' : c = 120 / (a * b) := by
-      rw [← h]; exact (Int.mul_ediv_cancel_left c (by positivity)).symm
-    subst hc'
-    clear hc
-    interval_cases a <;> interval_cases b <;> revert h hab hac hbc hle₂ <;> norm_num
+    lift a to ℕ using by omega
+    lift b to ℕ using by omega
+    lift c to ℕ using by omega
+    simp only [Int.gcd_natCast_natCast] at hab hac hbc
+    obtain ⟨i, j, k, hm⟩ := exists_eq_prod hab hac hbc (by exact_mod_cast h)
+    have ha' : a = _ := hm 0
+    have hb' : b = _ := hm 1
+    have hc' : c = _ := hm 2
+    subst ha' hb' hc'
+    clear hm hab hac hbc h ha hb hc
+    -- 2³，3，5 の入れ方 27 通りのうち a ≤ b ≤ c をみたすものは，1 の個数が 2 個のとき
+    -- (1, 1, 120)，1 個のとき (1, 3, 40)，(1, 5, 24)，(1, 8, 15)，0 個のとき (3, 5, 8)
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> revert hle₁ hle₂ <;> norm_num
   · rintro (h | h | h | h | h) <;> obtain ⟨rfl, rfl, rfl⟩ := h <;> norm_num
 
 variable {n : ℕ}
@@ -116,19 +185,6 @@ theorem prod_fiber_dvd (g : n.primeFactors → Fin 3) (i : Fin 3) {x w : ℕ}
   refine Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd ?_).2 (hw p ?_))
   · exact Nat.prime_of_mem_primeFactors p.property
   · simpa using hp
-
-/-- x ∣ a，y ∣ b，z ∣ c かつ xyz = abc ≠ 0 ならば x = a，y = b，z = c。 -/
-theorem eq_of_dvd_of_mul_eq {x y z a b c : ℕ} (hx : x ∣ a) (hy : y ∣ b) (hz : z ∣ c)
-    (h : x * y * z = a * b * c) (h0 : a * b * c ≠ 0) : x = a ∧ y = b ∧ z = c := by
-  obtain ⟨k, rfl⟩ := hx
-  obtain ⟨l, rfl⟩ := hy
-  obtain ⟨m, rfl⟩ := hz
-  have hxyz : 0 < x * y * z := Nat.pos_of_ne_zero (h ▸ h0)
-  have : k * l * m = 1 :=
-    Nat.eq_of_mul_eq_mul_left hxyz (by rw [mul_one]; nth_rw 2 [h]; ring)
-  simp only [mul_eq_one] at this
-  obtain ⟨⟨rfl, rfl⟩, rfl⟩ := this
-  simp
 
 /-- (∗) かつ abc = n をみたす (a, b, c) は，n の素因数 p を「a, b, c のどれを割り切るか」で
 3 群に分けたときの各群の積に等しい。 -/
@@ -220,5 +276,43 @@ theorem part2 (N : ℕ) (_hN : 2 ≤ N) :
     {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = (N ! : ℤ)}.ncard =
       3 ^ {p : ℕ | p.Prime ∧ p ≤ N}.ncard := by
   rw [ncard_eq (Nat.factorial_ne_zero N), ← coe_primeFactors_factorial, Set.ncard_coe_finset]
+
+namespace Alt.Bound
+
+/-! a ≤ b ≤ c より a³ ≤ abc = 120，b² ≤ abc = 120 なので a ≤ 4，b ≤ 10。c = 120/(ab) と
+して，残る a, b を調べる。 -/
+
+/-- 1 ≤ a ≤ b ≤ c，abc = 120 ならば，a³ ≤ 120 より a ≤ 4，b² ≤ 120 より b ≤ 10。 -/
+theorem le_four_and_le_ten {a b c : ℤ} (ha : 1 ≤ a) (hle₁ : a ≤ b) (hle₂ : b ≤ c)
+    (h : a * b * c = 120) : a ≤ 4 ∧ b ≤ 10 := by
+  have hb : 1 ≤ b := ha.trans hle₁
+  have hc : 1 ≤ c := hb.trans hle₂
+  have h₁ : a * a * a ≤ a * b * c :=
+    mul_le_mul (mul_le_mul_of_nonneg_left hle₁ (by omega)) (hle₁.trans hle₂) (by omega)
+      (by positivity)
+  have h₂ : b * b ≤ a * b * c :=
+    calc b * b ≤ a * b * b := by nlinarith
+      _ ≤ a * b * c := mul_le_mul_of_nonneg_left hle₂ (by positivity)
+  constructor <;> nlinarith
+
+/-- (1) 別解（大きさによる絞り込み）：条件 (∗) かつ abc = 120，a ≤ b ≤ c をみたす組 (a, b, c) は
+(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)。 -/
+theorem part1 :
+    {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = 120 ∧
+        t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2} =
+      {(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)} := by
+  ext ⟨a, b, c⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq, Cond]
+  constructor
+  · rintro ⟨⟨ha, hb, hc, hab, hac, hbc⟩, h, hle₁, hle₂⟩
+    obtain ⟨ha4, hb10⟩ := le_four_and_le_ten ha hle₁ hle₂ h
+    have hc' : c = 120 / (a * b) := by
+      rw [← h]; exact (Int.mul_ediv_cancel_left c (by positivity)).symm
+    subst hc'
+    clear hc
+    interval_cases a <;> interval_cases b <;> revert h hab hac hbc hle₂ <;> norm_num
+  · rintro (h | h | h | h | h) <;> obtain ⟨rfl, rfl, rfl⟩ := h <;> norm_num
+
+end Alt.Bound
 
 end NyushiMath.Nagoya.Y2026.Common.CoprimeTriples

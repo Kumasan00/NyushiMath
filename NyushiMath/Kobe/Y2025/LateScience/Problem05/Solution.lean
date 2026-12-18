@@ -12,4 +12,15 @@ public import Mathlib
 
 namespace NyushiMath.Kobe.Y2025.LateScience.Problem05
 
+open Real
+
+/-- 条件：0 ≤ x ≤ π/2 を満たすすべての x について ax² ≤ 1 - cos x ≤ bx² が成り立つ。 -/
+def Holds (a b : ℝ) : Prop :=
+  ∀ x ∈ Set.Icc 0 (π / 2), a * x ^ 2 ≤ 1 - cos x ∧ 1 - cos x ≤ b * x ^ 2
+
+/-- 条件を満たす組 (a, b) について，a の最大値は 4/π²，b の最小値は 1/2。 -/
+theorem main :
+    IsGreatest {a | ∃ b, Holds a b} (4 / π ^ 2) ∧ IsLeast {b | ∃ a, Holds a b} (1 / 2) := by
+  sorry
+
 end NyushiMath.Kobe.Y2025.LateScience.Problem05

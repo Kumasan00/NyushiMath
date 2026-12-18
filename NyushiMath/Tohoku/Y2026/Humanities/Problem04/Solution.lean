@@ -343,168 +343,31 @@ theorem enclosed_ℓ :
     enclosed {X | X.2 = -1 / 4} =
       {p | p.1 ∈ Set.Icc (-(√2 / 2)) (√2 / 2) ∧ p.2 ∈ Set.Icc (-1 / 4) (f p.1)} := by
   have hr := sqrt_two_div_two_pos
-  have hRS : regionBetween (fun _ ↦ -1 / 4) f (Set.Ioo (-(√2 / 2)) (√2 / 2)) ⊆
-      (curve ∪ {X | X.2 = -1 / 4})ᶜ := by
-    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change b = f a at h
-      exact absurd h h₂.ne
-    · change b = -1 / 4 at h
-      exact absurd h h₁.ne'
-  refine NyushiMath.closure_enclosed_eq_between continuous_const continuous_f (by linarith) ?_
-    hRS ?_ ?_
-  · rintro a ⟨ha₁, ha₂⟩
-    have : a ^ 2 < 1 / 2 := by nlinarith [sq_sqrt_two_div_two]
+  -- f(x) - (-1/4) = (x² - 1/2)² は |x| = √2/2 でだけ 0
+  refine NyushiMath.closure_enclosed_graph_union_graph continuous_const continuous_f
+    (fun _ ↦ or_comm) (by linarith) (fun a ⟨ha₁, ha₂⟩ ↦ ?_) f_neg_sqrt_two_div_two.symm
+    f_sqrt_two_div_two.symm fun a ha h ↦ ?_
+  · have : a ^ 2 < 1 / 2 := by nlinarith [sq_sqrt_two_div_two]
     nlinarith [f_add_quarter a, mul_pos (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)
       (by linarith : (0 : ℝ) < 1 / 2 - a ^ 2)]
-  · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-    have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
-    have hl : b ≠ -1 / 4 := fun h ↦ hq (Or.inr h)
-    have hb₁' : -1 / 4 < b := lt_of_le_of_ne hb₁ hl.symm
-    have hb₂' : b < f a := lt_of_le_of_ne hb₂ hc
-    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-    · rintro h
-      change -(√2 / 2) = a at h
-      rw [← h, f_neg_sqrt_two_div_two] at hb₂'
-      linarith
-    · rintro rfl
-      rw [f_sqrt_two_div_two] at hb₂'
-      linarith
-  rintro ⟨x, y⟩ hpc hR
-  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo] at hR
-  have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
-  have hl : y ≠ -1 / 4 := fun h ↦ hpc (Or.inr h)
-  rcases lt_or_gt_of_ne hl with hl | hl
-  · -- 直線より下（曲線より下）：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with hq | hq
-    · change y + -t = f x at hq
-      linarith [neg_quarter_le_f x]
-    · change y + -t = -1 / 4 at hq
-      linarith
-  rcases lt_or_gt_of_ne hc with hc | hc
-  · -- -1/4 < y < f(x) で |x| ≥ √2/2：外向きの水平な半直線
-    have hx : x ≤ -(√2 / 2) ∨ √2 / 2 ≤ x := by
-      by_contra hx
-      push Not at hx
-      exact hR ⟨hx, hl, hc⟩
-    rcases hx with hx | hx
-    · have hx' : x < -(√2 / 2) := lt_of_le_of_ne hx fun h ↦ by
-        rw [h, f_neg_sqrt_two_div_two] at hc
-        linarith
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y = f (x + -t) at hq
-        have : f x ≤ f (x + -t) :=
-          strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 hx'.le)
-            (by linarith)
-        linarith
-      · change y = -1 / 4 at hq
-        linarith
-    · have hx' : √2 / 2 < x := lt_of_le_of_ne hx fun h ↦ by
-        rw [← h, f_sqrt_two_div_two] at hc
-        linarith
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y = f (x + t) at hq
-        have : f x ≤ f (x + t) :=
-          strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 hx'.le) (Set.mem_Ici.2 (by linarith))
-            (by linarith)
-        linarith
-      · change y = -1 / 4 at hq
-        linarith
-  · -- 曲線より上（直線より上）：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_one] at hq
-    rcases hq with hq | hq
-    · change y + t = f x at hq
-      linarith
-    · change y + t = -1 / 4 at hq
-      linarith
+  · have h : -1 / 4 = f a := h
+    have : 1 / 2 < a ^ 2 := by
+      rcases not_and_or.1 ha with ha | ha <;> push Not at ha <;> nlinarith [sq_sqrt_two_div_two]
+    nlinarith [f_add_quarter a, mul_pos (sub_pos.2 this) (sub_pos.2 this)]
 
 /-- α > 1 のとき，直線 m: y = f(α) と曲線で囲まれる部分は，-α ≤ x ≤ α で f(x) ≤ y ≤ f(α) の
 部分。 -/
 theorem enclosed_m {α : ℝ} (hα : 1 < α) :
     enclosed {X | X.2 = f α} =
       {p | p.1 ∈ Set.Icc (-α) α ∧ p.2 ∈ Set.Icc (f p.1) (f α)} := by
-  have hr1 := sqrt_two_div_two_lt_one
-  have hRS : regionBetween f (fun _ ↦ f α) (Set.Ioo (-α) α) ⊆ (curve ∪ {X | X.2 = f α})ᶜ := by
-    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change b = f a at h
-      exact absurd h h₁.ne'
-    · change b = f α at h
-      exact absurd h h₂.ne
-  refine NyushiMath.closure_enclosed_eq_between continuous_f continuous_const (by linarith)
-    (fun a ha ↦ (f_lt_f_iff hα a).2 ha) hRS ?_ ?_
-  · rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-    have hc : b ≠ f a := fun h ↦ hq (Or.inl h)
-    have hl : b ≠ f α := fun h ↦ hq (Or.inr h)
-    have hb₁' : f a < b := lt_of_le_of_ne hb₁ hc.symm
-    have hb₂' : b < f α := lt_of_le_of_ne hb₂ hl
-    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-    · rintro h
-      change -α = a at h
-      rw [← h, f_neg] at hb₁'
-      linarith
-    · rintro rfl
-      linarith
-  rintro ⟨x, y⟩ hpc hR
-  simp only [regionBetween, Set.mem_ofPred_eq] at hR
-  have hc : y ≠ f x := fun h ↦ hpc (Or.inl h)
-  have hl : y ≠ f α := fun h ↦ hpc (Or.inr h)
-  rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
-  · -- 曲線と直線より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with hq | hq
-    · change y + -t = f x at hq
-      linarith
-    · change y + -t = f α at hq
-      linarith
-  · -- f(α) < y < f(x) で |x| > α：外向きの水平な半直線
-    have hx : x ∉ Set.Ioo (-α) α := fun h ↦ by linarith [(f_lt_f_iff hα x).2 h]
-    simp only [Set.mem_Ioo, not_and_or, not_lt] at hx
-    rcases hx with hx | hx
-    · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y = f (x + -t) at hq
-        have : f x ≤ f (x + -t) :=
-          strictAntiOn_Iic.antitoneOn (Set.mem_Iic.2 (by linarith)) (Set.mem_Iic.2 (by linarith))
-            (by linarith)
-        linarith
-      · change y = f α at hq
-        linarith
-    · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y = f (x + t) at hq
-        have : f x ≤ f (x + t) :=
-          strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 (by linarith)) (Set.mem_Ici.2 (by linarith))
-            (by linarith)
-        linarith
-      · change y = f α at hq
-        linarith
-  · -- f(x) < y < f(α)：-α < x < α だから囲まれた部分に入る
-    exact absurd ⟨(f_lt_f_iff hα x).1 (hc.trans hl), hc, hl⟩ hR
-  · -- 曲線と直線より上：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_one] at hq
-    rcases hq with hq | hq
-    · change y + t = f x at hq
-      linarith
-    · change y + t = f α at hq
-      linarith
+  -- f(x) - f(α) = (x² - α²)(x² + α² - 1) は |x| > α で正
+  refine NyushiMath.closure_enclosed_graph_union_graph continuous_f continuous_const
+    (fun _ ↦ Iff.rfl) (by linarith) (fun a ha ↦ (f_lt_f_iff hα a).2 ha) (f_neg α) rfl
+    fun x hx h ↦ ?_
+  have h : f x = f α := h
+  have : α ^ 2 < x ^ 2 := by
+    rcases not_and_or.1 hx with hx | hx <;> push Not at hx <;> nlinarith
+  nlinarith [f_sub_f x α, mul_pos (sub_pos.2 this) (by nlinarith : (0 : ℝ) < x ^ 2 + α ^ 2 - 1)]
 
 /-- ∫_{-√2/2}^{√2/2} (f(x) + 1/4) dx = 2√2/15。 -/
 theorem integral_S : ∫ x in -(√2 / 2)..√2 / 2, (f x - -1 / 4) = 2 * √2 / 15 := by

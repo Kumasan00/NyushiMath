@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
+import NyushiMath.Lib.Volume
 
 /-!
 # 東北大学 2025年度入試 文系 第3問
@@ -193,21 +194,6 @@ theorem inter_subset_planeOAD {O A B C D : Space} (h : Setting O A B C D) :
   simp only [vsub_eq_sub]
   module
 
-/-- 3点 O, A, D を通る平面は空間全体ではない。 -/
-theorem planeOAD_ne_top (O A D : Space) : affineSpan ℝ ({O, A, D} : Set Space) ≠ ⊤ := by
-  intro htop
-  have h2 := coplanar_iff_finrank_le_two.1 (coplanar_triple (k := ℝ) O A D)
-  have h3 := congrArg (fun s : AffineSubspace ℝ Space ↦ Module.finrank ℝ s.direction) htop
-  rw [direction_affineSpan, AffineSubspace.direction_top, finrank_top,
-    finrank_euclideanSpace_fin] at h3
-  omega
-
-/-- 2つの四面体 OABD と OADC の共通部分の体積は 0。 -/
-theorem volume_inter_eq_zero {O A B C D : Space} (h : Setting O A B C D) :
-    volume (convexHull ℝ ({O, A, B, D} : Set Space) ∩ convexHull ℝ {O, A, D, C}) = 0 :=
-  measure_mono_null (inter_subset_planeOAD h)
-    (Measure.addHaar_affineSubspace volume _ (planeOAD_ne_top O A D))
-
 /-- 平面 ABC 上の3点 X, Y, Z を，AB→, AC→ を基準とする座標 p, q, r で表す
 （AX→ = p₁AB→ + p₂AC→ など）と，四面体 OXYZ の体積は 2V × (座標平面上の三角形 pqr の面積)。
 行列式で det(OX→, OY→, OZ→) = det(a→, b→, c→) × (三角形 pqr の面積の2倍) となる。 -/
@@ -278,11 +264,11 @@ theorem part1 {O A B C D : Space} (h : Setting O A B C D) :
     pyramidVolume O A B D C = 5 * tetraVolume O A B C := by
   have hc₁ := (Set.toFinite ({O, A, B, D} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
   have hc₂ := (Set.toFinite ({O, A, D, C} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  -- 底面 ABDC を対角線 AD で分ける。四面体 OABD と OADC は体積 0 の部分でしか重ならないので，
+  -- 底面 ABDC を対角線 AD で分ける。四面体 OABD と OADC は平面 OAD 上でしか重ならないので，
   -- 体積は和になる。
   rw [pyramidVolume, convexHull_eq_union h.2,
-    measure_union₀ hc₂.isClosed.measurableSet.nullMeasurableSet (volume_inter_eq_zero h),
-    ENNReal.toReal_add hc₁.measure_lt_top.ne hc₂.measure_lt_top.ne]
+    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
+      hc₁ hc₂ (inter_subset_planeOAD h)]
   change tetraVolume O A B D + tetraVolume O A D C = _
   -- 高さが共通なので体積比は底面積比：△ABD = 2△ABC，△ADC = 3△ABC。
   rw [tetraVolume_OABD h.2, tetraVolume_OADC h.2]
@@ -326,8 +312,8 @@ theorem part1 {O A B C D : Space} (h : Setting O A B C D) :
   have hc₁ := (Set.toFinite ({O, A, B, D} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
   have hc₂ := (Set.toFinite ({O, A, D, C} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
   rw [pyramidVolume, convexHull_eq_union h.2,
-    measure_union₀ hc₂.isClosed.measurableSet.nullMeasurableSet (volume_inter_eq_zero h),
-    ENNReal.toReal_add hc₁.measure_lt_top.ne hc₂.measure_lt_top.ne]
+    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
+      hc₁ hc₂ (inter_subset_planeOAD h)]
   change tetraVolume O A B D + tetraVolume O A D C = _
   rw [tetraVolume_OABD h.2, tetraVolume_OADC h.2]
   ring

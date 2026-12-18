@@ -12,6 +12,9 @@ public import Mathlib
 - 曲線 y = g(x) の面積は 0，直線の面積は 0（図形を曲線・直線で分けて面積を足すとき，境界の
   重なりを無視するのに使う）。直線は一般に超平面の測度は 0 の形で示し，平面の体積が 0 であることは
   `NyushiMath/Lib/Volume.lean` に置く。
+- 直線・平面で切り分けた図形の面積・体積は，分けた部分の和（共通部分が超平面・全体でないアフィン
+  部分空間に含まれるとき）。一般形は次元によらない形でここに置き，座標平面の直線 ax + by = c，
+  2点を通る直線の場合も置く。平面の場合は `NyushiMath/Lib/Volume.lean` に置く。
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
@@ -91,6 +94,60 @@ theorem volume_line {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) (c : ℝ) :
     simp at h₁ h₂
     rcases h with h | h <;> contradiction
   simpa using addHaar_setOf_linear_eq volume hf c
+
+/-- 直線・平面で切り分けた図形の面積・体積は，分けた部分の和：有限次元の実ノルム空間の加法的
+Haar 測度 μ について，2つのコンパクトな図形 S, T の共通部分が超平面 f(x) = c（f は 0 でない
+線形写像）に含まれるとき，μ(S ∪ T) = μ(S) + μ(T)。超平面の測度は 0（`addHaar_setOf_linear_eq`）
+なので，重なりは無視できる。 -/
+theorem volume_union_of_inter_subset_hyperplane {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {S T : Set E} (hS : IsCompact S) (hT : IsCompact T) {f : E →ₗ[ℝ] ℝ}
+    (hf : f ≠ 0) (c : ℝ) (hST : S ∩ T ⊆ {x | f x = c}) :
+    (μ (S ∪ T)).toReal = (μ S).toReal + (μ T).toReal := by
+  rw [measure_union₀ hT.measurableSet.nullMeasurableSet
+      (measure_mono_null hST (addHaar_setOf_linear_eq μ hf c)),
+    ENNReal.toReal_add hS.measure_lt_top.ne hT.measure_lt_top.ne]
+
+/-- 直線・平面で切り分けた図形の面積・体積は，分けた部分の和：有限次元の実ノルム空間の加法的
+Haar 測度 μ について，2つのコンパクトな図形 S, T の共通部分が全体でないアフィン部分空間 H
+（平面図形なら直線，立体なら平面）に含まれるとき，μ(S ∪ T) = μ(S) + μ(T)。
+H の測度は 0（`Measure.addHaar_affineSubspace`）なので，重なりは無視できる。 -/
+theorem volume_union_of_inter_subset_affineSubspace {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {S T : Set E} (hS : IsCompact S) (hT : IsCompact T)
+    {H : AffineSubspace ℝ E} (hH : H ≠ ⊤) (hST : S ∩ T ⊆ H) :
+    (μ (S ∪ T)).toReal = (μ S).toReal + (μ T).toReal := by
+  rw [measure_union₀ hT.measurableSet.nullMeasurableSet
+      (measure_mono_null hST (Measure.addHaar_affineSubspace μ H hH)),
+    ENNReal.toReal_add hS.measure_lt_top.ne hT.measure_lt_top.ne]
+
+/-- 直線で切り分けた図形の面積は，分けた部分の面積の和：2つのコンパクトな図形 S, T の共通部分が
+座標平面の直線 ax + by = c（(a, b) ≠ (0, 0)）に含まれるとき，S ∪ T の面積は S, T の面積の和。
+`volume_union_of_inter_subset_hyperplane` で f(x, y) = ax + by の場合。 -/
+theorem volume_union_of_inter_subset_line {S T : Set (ℝ × ℝ)} (hS : IsCompact S)
+    (hT : IsCompact T) {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) (c : ℝ)
+    (hST : S ∩ T ⊆ {p | a * p.1 + b * p.2 = c}) :
+    (volume (S ∪ T)).toReal = (volume S).toReal + (volume T).toReal := by
+  have hf : a • LinearMap.fst ℝ ℝ ℝ + b • LinearMap.snd ℝ ℝ ℝ ≠ 0 := fun hf ↦ by
+    have h₁ := LinearMap.congr_fun hf (1, 0)
+    have h₂ := LinearMap.congr_fun hf (0, 1)
+    simp at h₁ h₂
+    rcases h with h | h <;> contradiction
+  exact volume_union_of_inter_subset_hyperplane volume hS hT hf c fun p hp ↦ by simpa using hST hp
+
+/-- 直線で切り分けた図形の面積は，分けた部分の面積の和：平面（2 次元の実ノルム空間）の
+2つのコンパクトな図形 S, T の共通部分が2点 P, Q を通る直線に含まれるとき，S ∪ T の面積は
+S, T の面積の和（四角形を対角線で2つの三角形に分けるときなど）。
+`volume_union_of_inter_subset_affineSubspace` で H が直線 PQ の場合（P = Q でもよい）。 -/
+theorem volume_union_of_inter_subset_affineSpan_pair {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
+    (hE : Module.finrank ℝ E = 2) (μ : Measure E) [μ.IsAddHaarMeasure] {S T : Set E}
+    (hS : IsCompact S) (hT : IsCompact T) {P Q : E} (hST : S ∩ T ⊆ line[ℝ, P, Q]) :
+    (μ (S ∪ T)).toReal = (μ S).toReal + (μ T).toReal := by
+  refine volume_union_of_inter_subset_affineSubspace μ hS hT (fun htop ↦ ?_) hST
+  have h1 := collinear_iff_finrank_le_one.1 (collinear_pair ℝ P Q)
+  rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h1
+  omega
 
 /-- a ≤ b で，a ≤ x ≤ b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
 2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。

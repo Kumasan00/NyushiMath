@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第3問
@@ -190,13 +191,8 @@ theorem part2 (n : ℕ) :
 目 d を続けた列が E を満たす確率の，d = 1, 2, …, 6 についての平均。 -/
 theorem prob_succ (n : ℕ) (E : (Fin (n + 1) → Fin 6) → Prop) [DecidablePred E] :
     prob (n + 1) E = (∑ d : Fin 6, prob n fun ω ↦ E (Fin.snoc (α := fun _ ↦ Fin 6) ω d)) / 6 := by
-  have h : #{ω | E ω} =
-      ∑ d : Fin 6, #{ω : Fin n → Fin 6 | E (Fin.snoc (α := fun _ ↦ Fin 6) ω d)} := by
-    simp only [card_filter]
-    rw [← (Fin.snocEquiv fun _ ↦ Fin 6).sum_comp, Fintype.sum_prod_type]
-    rfl
   unfold prob
-  rw [h, ← sum_div, pow_succ]
+  rw [NyushiMath.card_filter_snoc, ← sum_div, pow_succ]
   push_cast
   field_simp
 

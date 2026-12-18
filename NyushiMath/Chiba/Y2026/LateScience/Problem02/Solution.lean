@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Polynomial
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第2問
@@ -82,13 +83,6 @@ theorem natDegree_eq_two {f : ℝ[X]} {r : ℝ}
       coeff_eq_zero_of_natDegree_lt (by omega), mul_zero, zero_div] at h1
     exact ha ((pow_eq_zero_iff two_ne_zero).1 h1)
 
-/-- 2次式 f は f(x) = ax² + bx + c（a = f の x² の係数，b = x の係数，c = 定数項）と書ける。 -/
-theorem eval_eq_of_natDegree_eq_two {f : ℝ[X]} (hf : f.natDegree = 2) (x : ℝ) :
-    f.eval x = f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 := by
-  rw [eval_eq_sum_range, hf]
-  simp [Finset.sum_range_succ]
-  ring
-
 /-- f(x) = ax² + bx + c のとき，∫₀ˣ t f(t) dt = ax⁴/4 + bx³/3 + cx²/2。 -/
 theorem integral_of_natDegree_eq_two {f : ℝ[X]} (hf : f.natDegree = 2) (x : ℝ) :
     ∫ t in (0 : ℝ)..x, t * f.eval t =
@@ -97,25 +91,13 @@ theorem integral_of_natDegree_eq_two {f : ℝ[X]} (hf : f.natDegree = 2) (x : �
   simp [Finset.sum_range_succ]
   ring
 
-/-- 4次以下の多項式が恒等的に 0 ならば，係数はすべて 0（係数比較）。 -/
-theorem coeffs_eq_zero_of_forall {A₄ A₃ A₂ A₁ A₀ : ℝ}
-    (h : ∀ x : ℝ, A₄ * x ^ 4 + A₃ * x ^ 3 + A₂ * x ^ 2 + A₁ * x + A₀ = 0) :
-    A₄ = 0 ∧ A₃ = 0 ∧ A₂ = 0 ∧ A₁ = 0 ∧ A₀ = 0 := by
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h (-1)
-  have h3 := h 2
-  have h4 := h (-2)
-  norm_num at h0 h1 h2 h3 h4
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
-
 /-- 恒等式 (ax² + bx + c)² = ax⁴ + (4b/3)x³ + 2cx² + rx + 1 の係数比較から，a ≠ 0 ならば
 a = 1，b = 0，c² = 1。 -/
 theorem coeffs_of_identity {a b c r : ℝ} (ha : a ≠ 0)
     (h : ∀ x : ℝ, (a * x ^ 2 + b * x + c) ^ 2 =
       a * x ^ 4 + 4 * b / 3 * x ^ 3 + 2 * c * x ^ 2 + r * x + 1) :
     a = 1 ∧ b = 0 ∧ c ^ 2 = 1 := by
-  obtain ⟨h₄, h₃, -, -, h₀⟩ := coeffs_eq_zero_of_forall
+  obtain ⟨h₄, h₃, -, -, h₀⟩ := NyushiMath.coeffs_eq_zero_of_forall_quartic
     (A₄ := a ^ 2 - a) (A₃ := 2 * a * b - 4 * b / 3) (A₂ := b ^ 2 + 2 * a * c - 2 * c)
     (A₁ := 2 * b * c - r) (A₀ := c ^ 2 - 1) (fun x ↦ by linear_combination h x)
   have ha₁ : a = 1 := by
@@ -128,7 +110,7 @@ theorem coeffs_of_identity {a b c r : ℝ} (ha : a ≠ 0)
 theorem eq_of_cond {f : ℝ[X]} (h : Cond f) : f = X ^ 2 + 1 ∨ f = X ^ 2 - 1 := by
   obtain ⟨r, h⟩ := h
   have hdeg := natDegree_eq_two h
-  have hf := eval_eq_of_natDegree_eq_two hdeg
+  have hf := NyushiMath.eval_eq_of_natDegree_eq_two hdeg
   have ha : f.coeff 2 ≠ 0 := by
     rw [← hdeg]
     exact leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt (n := 1) (by omega))

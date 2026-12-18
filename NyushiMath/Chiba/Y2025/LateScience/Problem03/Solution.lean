@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 
 /-!
 # 千葉大学 2025年度入試 後期 理系 第3問
@@ -203,59 +204,16 @@ theorem vsub_eq_smul {A : Plane} {p : ℝ} (h : p ^ 3 / 2 + (1 - A 1) * p - A 0 
     linear_combination h
   · simp
 
-/-- 0 でないベクトル u, v を方向ベクトルとする2直線のなす角が 45° であるのは，
-2⟪u, v⟫² = ‖u‖²‖v‖² のとき（u, v のなす角を θ として cos²θ = 1/2，すなわち θ = 45°, 135°）。 -/
-theorem lineAngle_eq_pi_div_four_iff {u v : Plane} (hu : u ≠ 0) (hv : v ≠ 0) :
-    lineAngle u v = π / 4 ↔ 2 * inner ℝ u v ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 := by
-  set θ := InnerProductGeometry.angle u v
-  have hθ : θ ∈ Set.Icc 0 π :=
-    ⟨InnerProductGeometry.angle_nonneg u v, InnerProductGeometry.angle_le_pi u v⟩
-  have hpos : 0 < ‖u‖ ^ 2 * ‖v‖ ^ 2 := by
-    have := norm_pos_iff.2 hu
-    have := norm_pos_iff.2 hv
-    positivity
-  have hcos : 2 * inner ℝ u v ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 ↔ cos θ ^ 2 = 1 / 2 := by
-    rw [InnerProductGeometry.cos_angle, div_pow, mul_pow, div_eq_iff hpos.ne']
-    constructor <;> intro h <;> linarith
-  have hs : (√2 / 2) ^ 2 = 1 / 2 := by
-    rw [div_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    norm_num
-  have h34 : cos (π - π / 4) = -(√2 / 2) := by rw [cos_pi_sub, cos_pi_div_four]
-  have hπ := pi_pos
-  rw [hcos]
-  change min θ (π - θ) = π / 4 ↔ cos θ ^ 2 = 1 / 2
-  constructor
-  · intro h
-    rcases min_choice θ (π - θ) with h' | h' <;> rw [h'] at h
-    · rw [h, cos_pi_div_four, hs]
-    · rw [show θ = π - π / 4 by linarith, h34, neg_sq, hs]
-  · intro h
-    rw [← hs] at h
-    rcases sq_eq_sq_iff_eq_or_eq_neg.1 h with h | h
-    · have : θ = π / 4 :=
-        injOn_cos hθ ⟨by positivity, by linarith⟩ (h.trans cos_pi_div_four.symm)
-      rw [this, min_eq_left (by linarith)]
-    · have : θ = π - π / 4 := injOn_cos hθ ⟨by linarith, by linarith⟩ (h.trans h34.symm)
-      rw [this, min_eq_right (by linarith)]
-      ring
-
 /-- 法線の方向ベクトル (-p, 1)，(-q, 1)（の 0 でない定数倍）を方向ベクトルとする2直線の
 なす角が 45° となるのは，2(pq + 1)² = (p² + 1)(q² + 1) のとき。 -/
 theorem lineAngle_normal_iff {p q k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0) :
     lineAngle (k • !₂[-p, 1]) (l • !₂[-q, 1]) = π / 4 ↔
       2 * (p * q + 1) ^ 2 = (p ^ 2 + 1) * (q ^ 2 + 1) := by
-  rw [lineAngle_eq_pi_div_four_iff (smul_ne_zero hk (normalDir_ne_zero p))
-    (smul_ne_zero hl (normalDir_ne_zero q)), inner_eq, norm_sq_eq, norm_sq_eq]
-  simp only [PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
-  have hkl : k ^ 2 * l ^ 2 ≠ 0 := by positivity
-  constructor
-  · intro h
-    have : k ^ 2 * l ^ 2 * (2 * (p * q + 1) ^ 2 - (p ^ 2 + 1) * (q ^ 2 + 1)) = 0 := by
-      linear_combination h
-    linarith [(mul_eq_zero.1 this).resolve_left hkl]
-  · intro h
-    linear_combination k ^ 2 * l ^ 2 * h
+  rw [lineAngle, NyushiMath.lineAngle_smul_smul hk hl,
+    NyushiMath.lineAngle_eq_pi_div_four_iff (normalDir_ne_zero p) (normalDir_ne_zero q), inner_eq,
+    norm_sq_eq, norm_sq_eq]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  constructor <;> intro h <;> linear_combination h
 
 /-- p + q = 1 のとき，2(pq + 1)² = (p² + 1)(q² + 1) ならば pq = 0 または pq = -6
 （p² + q² = 1 - 2pq を代入すると (pq)² + 6pq = 0）。 -/

@@ -362,21 +362,12 @@ theorem trapezoid_eq :
       Prod.mk_add_mk, Prod.mk.injEq]
     constructor <;> ring
 
-/-- △Q₁P₁P₂ と △Q₁P₂Q₂ の重なりは対角線 P₂Q₁ 上にあり，面積は 0。 -/
-theorem volume_inter_triangles :
-    volume (convexHull ℝ ({(-1, 3), (4 / 5, -3 / 5), (12 / 5, 1 / 5)} : Set (ℝ × ℝ)) ∩
-      convexHull ℝ ({(-1, 3), (12 / 5, 1 / 5), (1, 3)} : Set (ℝ × ℝ))) = 0 := by
-  -- 直線 14x + 17y = 37 は，縦線集合 (37 - 14x)/17 ≤ y ≤ (37 - 14x)/17 として面積 0。
-  have hline : volume {p : ℝ × ℝ | p.1 ∈ Set.univ ∧
-      p.2 ∈ Set.Icc ((fun x : ℝ ↦ (37 - 14 * x) / 17) p.1) ((fun x : ℝ ↦ (37 - 14 * x) / 17) p.1)}
-      = 0 := by
-    rw [NyushiMath.volume_between_cc (f := fun x : ℝ ↦ (37 - 14 * x) / 17)
-      (g := fun x : ℝ ↦ (37 - 14 * x) / 17) (by fun_prop) (by fun_prop) MeasurableSet.univ]
-    simp only [sub_self, ENNReal.ofReal_zero, lintegral_zero]
-  refine measure_mono_null (fun p ⟨h₁, h₂⟩ ↦ ?_) hline
-  have h₁ := (convexHull_Q₁P₁P₂_subset h₁).2
-  have h₂ := (convexHull_Q₁P₂Q₂_subset h₂).2
-  exact ⟨Set.mem_univ _, by linarith, by linarith⟩
+/-- △Q₁P₁P₂ と △Q₁P₂Q₂ の重なりは対角線 P₂Q₁（直線 14x + 17y = 37）上にある。 -/
+theorem inter_triangles_subset :
+    convexHull ℝ ({(-1, 3), (4 / 5, -3 / 5), (12 / 5, 1 / 5)} : Set (ℝ × ℝ)) ∩
+        convexHull ℝ ({(-1, 3), (12 / 5, 1 / 5), (1, 3)} : Set (ℝ × ℝ)) ⊆
+      {p | 14 * p.1 + 17 * p.2 = 37} := fun _ ⟨h₁, h₂⟩ ↦
+  le_antisymm (convexHull_Q₁P₁P₂_subset h₁).2 (convexHull_Q₁P₂Q₂_subset h₂).2
 
 /-- △Q₁P₁P₂ は ∠P₁ が直角で，面積は ½ P₁Q₁ · P₁P₂ = ½ · (9√5/5) · (4√5/5)（三角形の面積公式）。 -/
 theorem area_Q₁P₁P₂ :
@@ -402,14 +393,13 @@ theorem area_Q₁P₂Q₂ :
 theorem area_trapezoid :
     (volume {p : ℝ × ℝ | p.2 + 2 * p.1 ∈ Set.Icc 1 5 ∧ 1 / 2 * p.1 - 1 ≤ p.2 ∧ p.2 ≤ 3}).toReal =
       32 / 5 := by
-  -- 三角形（有限集合の凸包）はコンパクトなので，可測で面積は有限。
+  -- 三角形（有限集合の凸包）はコンパクト。
   have hc₁ := (Set.toFinite ({(-1, 3), (4 / 5, -3 / 5), (12 / 5, 1 / 5)} :
     Set (ℝ × ℝ))).isCompact_convexHull (𝕜 := ℝ)
   have hc₂ := (Set.toFinite ({(-1, 3), (12 / 5, 1 / 5), (1, 3)} :
     Set (ℝ × ℝ))).isCompact_convexHull (𝕜 := ℝ)
-  rw [trapezoid_eq, measure_union₀ hc₂.isClosed.measurableSet.nullMeasurableSet
-      volume_inter_triangles,
-    ENNReal.toReal_add hc₁.measure_lt_top.ne hc₂.measure_lt_top.ne, area_Q₁P₁P₂,
+  rw [trapezoid_eq, NyushiMath.volume_union_of_inter_subset_line hc₁ hc₂
+      (Or.inl (by norm_num : (14 : ℝ) ≠ 0)) 37 inter_triangles_subset, area_Q₁P₁P₂,
     area_Q₁P₂Q₂,
     show 1 / 2 * (9 * √5 / 5) * (4 * √5 / 5) + 1 / 2 * (7 * √5 / 5) * (4 * √5 / 5) =
       1 / 2 * (9 * √5 / 5 + 7 * √5 / 5) * (4 * √5 / 5) by ring,

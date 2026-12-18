@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Polynomial
 
 /-!
 # 京都大学 2025年度入試 文系 第2問
@@ -24,13 +25,6 @@ def Cond (a b : ℝ) : Prop :=
   ∃ f : ℝ[X], f.natDegree = 2 ∧ ∃ c : ℝ, ∀ x : ℝ,
     1 / 8 * x ^ 4 + a * x ^ 3 + b * x ^ 2 = f.eval (f.eval x) + c
 
-/-- 2次式 f は f(x) = px² + qx + r（p = f の x² の係数，q = x の係数，r = 定数項）と書ける。 -/
-theorem eval_eq_of_natDegree_eq_two {f : ℝ[X]} (hf : f.natDegree = 2) (x : ℝ) :
-    f.eval x = f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 := by
-  rw [eval_eq_sum_range, hf]
-  simp [Finset.sum_range_succ]
-  ring
-
 /-- f(x) = px² + qx + r のとき，
 f(f(x)) = p³x⁴ + 2p²qx³ + (pq² + 2p²r + pq)x² + (2pqr + q²)x + pr² + qr + r。 -/
 theorem eval_eval_eq {f : ℝ[X]} {p q r : ℝ} (hf : ∀ x, f.eval x = p * x ^ 2 + q * x + r)
@@ -40,18 +34,6 @@ theorem eval_eval_eq {f : ℝ[X]} {p q r : ℝ} (hf : ∀ x, f.eval x = p * x ^ 
       (p * r ^ 2 + q * r + r) := by
   rw [hf, hf]
   ring
-
-/-- 4次以下の多項式が恒等的に 0 ならば，係数はすべて 0（係数比較）。 -/
-theorem coeffs_eq_zero_of_forall {A₄ A₃ A₂ A₁ A₀ : ℝ}
-    (h : ∀ x : ℝ, A₄ * x ^ 4 + A₃ * x ^ 3 + A₂ * x ^ 2 + A₁ * x + A₀ = 0) :
-    A₄ = 0 ∧ A₃ = 0 ∧ A₂ = 0 ∧ A₁ = 0 ∧ A₀ = 0 := by
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h (-1)
-  have h3 := h 2
-  have h4 := h (-2)
-  norm_num at h0 h1 h2 h3 h4
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
 
 /-- x⁴ の係数比較から p³ = 1/8，よって p = 1/2。 -/
 theorem eq_half_of_pow_three_eq {p : ℝ} (h : p ^ 3 = 1 / 8) : p = 1 / 2 := by
@@ -67,7 +49,7 @@ theorem coeffs_of_identity {a b p q r c : ℝ}
       p ^ 3 * x ^ 4 + 2 * p ^ 2 * q * x ^ 3 + (p * q ^ 2 + 2 * p ^ 2 * r + p * q) * x ^ 2 +
         (2 * p * q * r + q ^ 2) * x + (p * r ^ 2 + q * r + r) + c) :
     p = 1 / 2 ∧ q = 2 * a ∧ r = 2 * (b - 2 * a ^ 2 - a) ∧ q * (q + r) = 0 := by
-  obtain ⟨h₄, h₃, h₂, h₁, -⟩ := coeffs_eq_zero_of_forall
+  obtain ⟨h₄, h₃, h₂, h₁, -⟩ := NyushiMath.coeffs_eq_zero_of_forall_quartic
     (A₄ := p ^ 3 - 1 / 8) (A₃ := 2 * p ^ 2 * q - a)
     (A₂ := p * q ^ 2 + 2 * p ^ 2 * r + p * q - b) (A₁ := 2 * p * q * r + q ^ 2)
     (A₀ := p * r ^ 2 + q * r + r + c) (fun x ↦ by linear_combination -(h x))
@@ -81,7 +63,7 @@ theorem coeffs_of_identity {a b p q r c : ℝ}
 theorem eq_zero_or_eq_of_cond {a b : ℝ} (h : Cond a b) : a = 0 ∨ b = 2 * a ^ 2 := by
   obtain ⟨f, hf, c, hc⟩ := h
   obtain ⟨-, hq, hr, hqr⟩ := coeffs_of_identity (fun x ↦ by
-    rw [hc x, eval_eval_eq (eval_eq_of_natDegree_eq_two hf) x])
+    rw [hc x, eval_eval_eq (NyushiMath.eval_eq_of_natDegree_eq_two hf) x])
   rcases mul_eq_zero.1 hqr with h | h
   · left; linarith
   · right; nlinarith
@@ -123,7 +105,7 @@ theorem coeffs_of_identity {a b p q r c : ℝ}
       p ^ 3 * x ^ 4 + 2 * p ^ 2 * q * x ^ 3 + (p * q ^ 2 + 2 * p ^ 2 * r + p * q) * x ^ 2 +
         (2 * p * q * r + q ^ 2) * x + (p * r ^ 2 + q * r + r) + c) :
     p = 1 / 2 ∧ q = 2 * a := by
-  obtain ⟨h₄, h₃, -, -, -⟩ := coeffs_eq_zero_of_forall
+  obtain ⟨h₄, h₃, -, -, -⟩ := NyushiMath.coeffs_eq_zero_of_forall_quartic
     (A₄ := p ^ 3 - 1 / 8) (A₃ := 2 * p ^ 2 * q - a)
     (A₂ := p * q ^ 2 + 2 * p ^ 2 * r + p * q - b) (A₁ := 2 * p * q * r + q ^ 2)
     (A₀ := p * r ^ 2 + q * r + r + c) (fun x ↦ by linear_combination -(h x))
@@ -168,7 +150,7 @@ theorem linear_coeff_eq_zero {a b : ℝ}
 /-- 条件 (∗) を満たせば a = 0 または b = 2a²。 -/
 theorem eq_zero_or_eq_of_cond {a b : ℝ} (h : Cond a b) : a = 0 ∨ b = 2 * a ^ 2 := by
   obtain ⟨f, hf, c, hc⟩ := h
-  have hf₂ := eval_eq_of_natDegree_eq_two hf
+  have hf₂ := NyushiMath.eval_eq_of_natDegree_eq_two hf
   obtain ⟨hp, hq⟩ := coeffs_of_identity (fun x ↦ by rw [hc x, eval_eval_eq hf₂ x])
   have hf' := eval_eq_sq_add (f := f) (a := a) (r := f.coeff 0) (fun x ↦ by
     rw [hf₂, hp, hq])

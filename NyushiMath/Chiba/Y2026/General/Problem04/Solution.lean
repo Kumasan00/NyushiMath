@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -200,43 +201,15 @@ theorem exists_smul_of_mem_ℓ₂ {C D : Space} (hC : C ∈ ℓ₂) (hD : D ∈ 
     fin_cases i <;> simp
     ring
 
-/-- 方向ベクトル (1, 1, 0)，(2, 1, 1) のなす角は π/6（cos θ = 3/(√2 · √6) = √3/2）。 -/
-theorem angle_dir : InnerProductGeometry.angle (!₂[1, 1, 0] : Space) !₂[2, 1, 1] = π / 6 := by
-  have hi : inner ℝ (!₂[1, 1, 0] : Space) !₂[2, 1, 1] = 3 := by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
-    norm_num
-  have h₁ : ‖(!₂[1, 1, 0] : Space)‖ = √2 := by
-    rw [EuclideanSpace.norm_eq]
-    simp [Fin.sum_univ_three]
-    norm_num
-  have h₂ : ‖(!₂[2, 1, 1] : Space)‖ = √6 := by
-    rw [EuclideanSpace.norm_eq]
-    simp [Fin.sum_univ_three]
-    norm_num
-  apply injOn_cos ⟨InnerProductGeometry.angle_nonneg _ _, InnerProductGeometry.angle_le_pi _ _⟩
-    ⟨by positivity, by linarith [pi_pos]⟩
-  rw [InnerProductGeometry.cos_angle, hi, h₁, h₂, cos_pi_div_six, ← sqrt_mul (by norm_num),
-    show (2 : ℝ) * 6 = 2 ^ 2 * 3 by norm_num, sqrt_mul (by positivity),
-    sqrt_sq (by norm_num)]
-  have h3 := sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
-  field_simp
-  linarith
-
-/-- 2直線のなす角は方向ベクトルのとり方（0 でない定数倍）によらない。 -/
-theorem lineAngle_smul_smul (u v : Space) {k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0) :
-    lineAngle (k • u) (l • v) = lineAngle u v := by
-  unfold lineAngle
-  rcases lt_or_gt_of_ne hk with hk | hk <;> rcases lt_or_gt_of_ne hl with hl | hl
-  · rw [InnerProductGeometry.angle_smul_left_of_neg _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_neg _ _ hl, InnerProductGeometry.angle_neg_neg]
-  · rw [InnerProductGeometry.angle_smul_left_of_neg _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hl, InnerProductGeometry.angle_neg_left,
-      sub_sub_cancel, min_comm]
-  · rw [InnerProductGeometry.angle_smul_left_of_pos _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_neg _ _ hl, InnerProductGeometry.angle_neg_right,
-      sub_sub_cancel, min_comm]
-  · rw [InnerProductGeometry.angle_smul_left_of_pos _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hl]
+/-- 方向ベクトル (1, 1, 0)，(2, 1, 1) の2直線のなす角は π/6（cos θ = 3/(√2 · √6) = √3/2）。 -/
+theorem lineAngle_dir : lineAngle (!₂[1, 1, 0] : Space) !₂[2, 1, 1] = π / 6 := by
+  have hu : (!₂[1, 1, 0] : Space) ≠ 0 := fun h ↦ by simpa using congrArg (· 0) h
+  have hv : (!₂[2, 1, 1] : Space) ≠ 0 := fun h ↦ by simpa using congrArg (· 0) h
+  rw [lineAngle, NyushiMath.lineAngle_eq_iff hu hv ⟨by positivity, by linarith [pi_pos]⟩,
+    cos_pi_div_six, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, div_pow,
+    sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+  norm_num
 
 /-- (3) ℓ₁ と ℓ₂ の交点は (0, 0, 1) で，なす角 θ は π/6（ℓ₁ 上の異なる2点 A, B と ℓ₂ 上の
 異なる2点 C, D をどうとっても，方向ベクトル AB→，CD→ の定める角が π/6）。 -/
@@ -247,9 +220,8 @@ theorem part3 :
   refine ⟨inter_eq, fun A hA B hB hAB C hC D hD hCD ↦ ?_⟩
   obtain ⟨k, hk, h₁⟩ := exists_smul_of_mem_ℓ₁ hA hB hAB
   obtain ⟨l, hl, h₂⟩ := exists_smul_of_mem_ℓ₂ hC hD hCD
-  -- 方向ベクトル (1, 1, 0)，(2, 1, 1) のなす角 π/6 は π/2 以下なので，2直線のなす角に等しい
-  rw [h₁, h₂, lineAngle_smul_smul _ _ hk hl, lineAngle, angle_dir]
-  exact min_eq_left (by linarith [pi_pos])
+  rw [h₁, h₂, lineAngle, NyushiMath.lineAngle_smul_smul hk hl]
+  exact lineAngle_dir
 
 /-! ### 別解 -/
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.Integral
 
 /-!
@@ -219,40 +220,28 @@ theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f 
   rw [deriv2_f]
   linarith
 
-/-- 空でない開区間で，下に凸かつ上に凸であることはない。 -/
-theorem not_strictConvexOn_and_strictConcaveOn {g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
-    (h₁ : StrictConvexOn ℝ (Set.Ioo a b) g) (h₂ : StrictConcaveOn ℝ (Set.Ioo a b) g) : False := by
-  have hx : (3 * a + b) / 4 ∈ Set.Ioo a b := ⟨by linarith, by linarith⟩
-  have hy : (a + 3 * b) / 4 ∈ Set.Ioo a b := ⟨by linarith, by linarith⟩
-  have hxy : (3 * a + b) / 4 ≠ (a + 3 * b) / 4 := by intro h; linarith
-  have := h₁.2 hx hy hxy (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
-    (by norm_num)
-  have := h₂.2 hx hy hxy (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
-    (by norm_num)
-  linarith
-
 /-- 変曲点の x 座標は f''(x) = 0 の解 -p。 -/
 theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflectionPoint (f p m) Q) :
     Q.1 = -p := by
   obtain ⟨-, ε, hε, h⟩ := h
   rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
   · exfalso
+    -- Q.1 を中心とする区間 (Q.1 - δ, Q.1 + δ)（δ = -p - Q.1）で上に凸
+    have hc : StrictConcaveOn ℝ (Set.Ioo (Q.1 - (-p - Q.1)) (Q.1 + (-p - Q.1))) (f p m) :=
+      (strictConcaveOn_Iio p m).subset (fun x hx ↦ show x < -p by linarith [hx.2])
+        (convex_Ioo _ _)
     rcases h with ⟨h₁, -⟩ | ⟨-, h₂⟩
-    · exact not_strictConvexOn_and_strictConcaveOn (by linarith) h₁
-        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans hQ) (convex_Ioo _ _))
-    · exact not_strictConvexOn_and_strictConcaveOn (lt_min (by linarith) hQ)
-        (h₂.subset (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩) (convex_Ioo _ _))
-        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans_le (min_le_right _ _))
-          (convex_Ioo _ _))
+    · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn (by linarith) hε hc h₁
+    · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn (by linarith) hε hc h₂
   · exact hQ
   · exfalso
+    -- Q.1 を中心とする区間 (Q.1 - δ, Q.1 + δ)（δ = Q.1 + p）で下に凸
+    have hc : StrictConvexOn ℝ (Set.Ioo (Q.1 - (Q.1 + p)) (Q.1 + (Q.1 + p))) (f p m) :=
+      (strictConvexOn_Ioi p m).subset (fun x hx ↦ show -p < x by linarith [hx.1])
+        (convex_Ioo _ _)
     rcases h with ⟨-, h₂⟩ | ⟨h₁, -⟩
-    · exact not_strictConvexOn_and_strictConcaveOn (by linarith)
-        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ hQ.trans hx.1) (convex_Ioo _ _)) h₂
-    · exact not_strictConvexOn_and_strictConcaveOn (max_lt (by linarith) hQ)
-        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ (le_max_right _ _).trans_lt hx.1)
-          (convex_Ioo _ _))
-        (h₁.subset (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩) (convex_Ioo _ _))
+    · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h₂
+    · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h₁
 
 /-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸）。 -/
 theorem isInflectionPoint_neg (p m : ℝ) : IsInflectionPoint (f p m) (-p, f p m (-p)) := by
@@ -351,22 +340,22 @@ theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflecti
   obtain ⟨-, ε, hε, h⟩ := h
   rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
   · exfalso
+    -- Q.1 を中心とする区間 (Q.1 - δ, Q.1 + δ)（δ = -p - Q.1）で上に凸
+    have hc : StrictConcaveOn ℝ (Set.Ioo (Q.1 - (-p - Q.1)) (Q.1 + (-p - Q.1))) (f p m) :=
+      (strictConcaveOn_Iio p m).subset (fun x hx ↦ show x < -p by linarith [hx.2])
+        (convex_Ioo _ _)
     rcases h with ⟨h₁, -⟩ | ⟨-, h₂⟩
-    · exact not_strictConvexOn_and_strictConcaveOn (by linarith) h₁
-        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans hQ) (convex_Ioo _ _))
-    · exact not_strictConvexOn_and_strictConcaveOn (lt_min (by linarith) hQ)
-        (h₂.subset (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩) (convex_Ioo _ _))
-        ((strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2.trans_le (min_le_right _ _))
-          (convex_Ioo _ _))
+    · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn (by linarith) hε hc h₁
+    · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn (by linarith) hε hc h₂
   · exact hQ
   · exfalso
+    -- Q.1 を中心とする区間 (Q.1 - δ, Q.1 + δ)（δ = Q.1 + p）で下に凸
+    have hc : StrictConvexOn ℝ (Set.Ioo (Q.1 - (Q.1 + p)) (Q.1 + (Q.1 + p))) (f p m) :=
+      (strictConvexOn_Ioi p m).subset (fun x hx ↦ show -p < x by linarith [hx.1])
+        (convex_Ioo _ _)
     rcases h with ⟨-, h₂⟩ | ⟨h₁, -⟩
-    · exact not_strictConvexOn_and_strictConcaveOn (by linarith)
-        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ hQ.trans hx.1) (convex_Ioo _ _)) h₂
-    · exact not_strictConvexOn_and_strictConcaveOn (max_lt (by linarith) hQ)
-        ((strictConvexOn_Ioi p m).subset (fun x hx ↦ (le_max_right _ _).trans_lt hx.1)
-          (convex_Ioo _ _))
-        (h₁.subset (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩) (convex_Ioo _ _))
+    · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h₂
+    · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h₁
 
 /-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸であることを
 弦の不等式で示したものから）。 -/

@@ -13,12 +13,15 @@ import NyushiMath.Lib.ParametricCurve
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
-- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。座標軸に限らず，任意の直線に垂直な平面で切る形も置く
+- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。平面 x = t で切る形と平面 z = t で切る形のほか，
+  任意の直線に垂直な平面で切る形も置く
   （切り口の面積は 2 次元のユークリッド Hausdorff 測度 `μHE[2]`）。
   座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないこと
   （多面体の凸包の形も）を示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
 - 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
+- 平面で切り分けた立体の体積は，分けた部分の体積の和（共通部分が座標空間の平面 ax + by + cz = d，
+  3点を通る平面に含まれるとき）。一般形は `NyushiMath/Lib/Area.lean` にある。
 -/
 
 @[expose] public section
@@ -125,6 +128,55 @@ theorem volume_preimage_toLp_fin_three_rotate (S : Set (EuclideanSpace ℝ (Fin 
     fin_cases i <;> rfl
   rw [← hfun]
   exact he.measure_preimage_equiv S
+
+/-- 体積 = 断面積の積分（平面 z = t で切る）：有界な立体 S が a ≤ z ≤ b の範囲にあるとき，S の体積は
+平面 z = t による断面 {(x, y) | (x, y, t) ∈ S} の面積 S(t) の積分 ∫_a^b S(t) dt。
+`volume_eq_integral_slice_axis`（任意の直線に垂直な平面で切る）で直線を z 軸とし，切り口の面積を
+座標平面の `volume` で書いた場合。z を第1座標に回して `volume_eq_integral_slice`（平面 x = t で切る）
+に帰着する。 -/
+theorem volume_eq_integral_slice_z {S : Set (ℝ × ℝ × ℝ)} (hS : MeasurableSet S)
+    (hSb : Bornology.IsBounded S) {a b : ℝ} (hab : a ≤ b) (hSz : ∀ q ∈ S, q.2.2 ∈ Icc a b) :
+    (volume S).toReal = ∫ t in a..b, (volume {w : ℝ × ℝ | (w.1, w.2, t) ∈ S}).toReal := by
+  -- z を第1座標にした立体
+  set T : Set (ℝ × ℝ × ℝ) := {q | (q.2.1, q.2.2, q.1) ∈ S}
+  have hvol : volume T = volume S := by
+    set U : Set (EuclideanSpace ℝ (Fin 3)) := {p | (p 0, p 1, p 2) ∈ S}
+    exact (volume_preimage_toLp_fin_three_rotate U).trans (volume_preimage_toLp_fin_three U).symm
+  have hTm : MeasurableSet T := hS.preimage (by fun_prop)
+  have hTb : Bornology.IsBounded T := by
+    obtain ⟨r, hr⟩ := isBounded_iff_forall_norm_le.1 hSb
+    refine isBounded_iff_forall_norm_le.2 ⟨r, fun q hq ↦ ?_⟩
+    obtain ⟨h₁, h₂⟩ := norm_prod_le_iff.1 (hr _ hq)
+    obtain ⟨h₂, h₃⟩ := norm_prod_le_iff.1 h₂
+    exact norm_prod_le_iff.2 ⟨h₃, norm_prod_le_iff.2 ⟨h₁, h₂⟩⟩
+  rw [← hvol, volume_eq_integral_slice hTm hTb hab fun q hq ↦ hSz _ hq]
+  rfl
+
+/-- 体積 = 断面積の積分（座標空間で平面 z = t で切る）：座標空間の有界な立体 S が a ≤ z ≤ b の範囲に
+あるとき，S の体積は平面 z = t による断面 {(x, y) | (x, y, t) ∈ S} の面積 S(t) の積分 ∫_a^b S(t) dt。
+`volume_eq_integral_slice_axis`（任意の直線に垂直な平面で切る）で直線を z 軸とし，切り口の面積を
+座標平面の `volume` で書いた場合。`volume_eq_integral_slice_z` を `volume_preimage_toLp_fin_three` で
+座標空間に移して示す。 -/
+theorem volume_eq_integral_slice_z_fin_three {S : Set (EuclideanSpace ℝ (Fin 3))}
+    (hS : MeasurableSet S) (hSb : Bornology.IsBounded S) {a b : ℝ} (hab : a ≤ b)
+    (hSz : ∀ q ∈ S, q 2 ∈ Icc a b) :
+    (volume S).toReal = ∫ t in a..b,
+      (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ S}).toReal := by
+  set T := (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹' S
+  have hTm : MeasurableSet T := hS.preimage (by fun_prop)
+  have hTb : Bornology.IsBounded T := by
+    obtain ⟨r, hr⟩ := isBounded_iff_forall_norm_le.1 hSb
+    refine isBounded_iff_forall_norm_le.2 ⟨r, fun q hq ↦ ?_⟩
+    have h := hr _ hq
+    have h0 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 0).trans h
+    have h1 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 1).trans h
+    have h2 := (PiLp.norm_apply_le (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) 2).trans h
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
+    exact norm_prod_le_iff.2 ⟨h0, norm_prod_le_iff.2 ⟨h1, h2⟩⟩
+  rw [← volume_preimage_toLp_fin_three S,
+    volume_eq_integral_slice_z hTm hTb hab fun q hq ↦ hSz _ hq]
+  rfl
 
 /-- 体積 = 断面積の積分（任意の直線に垂直な平面で切る）：点 O を通り単位ベクトル u の向きの直線を
 l とし，点 q の l 上の座標を ⟪u, q - O⟫ とする。有界な立体 S が a ≤ ⟪u, q - O⟫ ≤ b の範囲にあるとき，
@@ -446,5 +498,41 @@ theorem volume_plane {a b c : ℝ} (h : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) (d : �
     simp [f] at h₁ h₂ h₃
     rcases h with h | h | h <;> contradiction
   simpa [f] using addHaar_setOf_linear_eq volume hf d
+
+/-- 平面で切り分けた立体の体積は，分けた部分の体積の和：2つのコンパクトな立体 S, T の共通部分が
+座標空間の平面 ax + by + cz = d（(a, b, c) ≠ (0, 0, 0)）に含まれるとき，S ∪ T の体積は S, T の
+体積の和。`volume_union_of_inter_subset_hyperplane` で f(x, y, z) = ax + by + cz の場合。 -/
+theorem volume_union_of_inter_subset_plane {S T : Set (ℝ × ℝ × ℝ)} (hS : IsCompact S)
+    (hT : IsCompact T) {a b c : ℝ} (h : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) (d : ℝ)
+    (hST : S ∩ T ⊆ {q | a * q.1 + b * q.2.1 + c * q.2.2 = d}) :
+    (volume (S ∪ T)).toReal = (volume S).toReal + (volume T).toReal := by
+  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
+  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let f : ℝ × ℝ × ℝ →ₗ[ℝ] ℝ :=
+    a • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
+      b • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
+      c • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))
+  have hf : f ≠ 0 := fun hf ↦ by
+    have h₁ := LinearMap.congr_fun hf (1, 0, 0)
+    have h₂ := LinearMap.congr_fun hf (0, 1, 0)
+    have h₃ := LinearMap.congr_fun hf (0, 0, 1)
+    simp [f] at h₁ h₂ h₃
+    rcases h with h | h | h <;> contradiction
+  exact volume_union_of_inter_subset_hyperplane volume hS hT hf d fun q hq ↦ by
+    simpa [f] using hST hq
+
+/-- 平面で切り分けた立体の体積は，分けた部分の体積の和：空間（3 次元の実ノルム空間）の
+2つのコンパクトな立体 S, T の共通部分が3点 P, Q, R を通る平面に含まれるとき，S ∪ T の体積は
+S, T の体積の和（四角錐を平面で2つの四面体に分けるときなど）。
+`volume_union_of_inter_subset_affineSubspace` で H が平面 PQR の場合（3点が一直線上にあってもよい）。 -/
+theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
+    (hE : Module.finrank ℝ E = 3) (μ : Measure E) [μ.IsAddHaarMeasure] {S T : Set E}
+    (hS : IsCompact S) (hT : IsCompact T) {P Q R : E} (hST : S ∩ T ⊆ affineSpan ℝ {P, Q, R}) :
+    (μ (S ∪ T)).toReal = (μ S).toReal + (μ T).toReal := by
+  refine volume_union_of_inter_subset_affineSubspace μ hS hT (fun htop ↦ ?_) hST
+  have h2 := coplanar_iff_finrank_le_two.1 (coplanar_triple ℝ P Q R)
+  rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h2
+  omega
 
 end NyushiMath

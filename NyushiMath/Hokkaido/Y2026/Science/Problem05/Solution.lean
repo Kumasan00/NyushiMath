@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Hokkaido.Y2026.Common.DiceScore.Solution
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 北海道大学 2026年度入試 理系 第5問
@@ -106,14 +107,6 @@ theorem probEnd_eq_zero_of_five_le (k : ℕ) (hk : 5 ≤ k) : probEnd k = 0 := b
 
 /-! ### 最後の回の目で分けて数える -/
 
-/-- 最後の回の目 d とそれまでの n 回の目の列 τ に分けて数える：n + 1 回の目の列のうち Q を満たすもの
-の数は，最後の回の目 d ごとの，Q (τ, d) を満たす τ の数の和。 -/
-theorem card_filter_snoc {n : ℕ} (Q : (Fin (n + 1) → Fin 6) → Prop) [DecidablePred Q] :
-    #{ω | Q ω} = ∑ d : Fin 6, #{τ : Fin n → Fin 6 | Q (Fin.snoc τ d)} := by
-  simp only [Finset.card_filter]
-  rw [← (Fin.snocEquiv (fun _ ↦ Fin 6)).sum_comp, Fintype.sum_prod_type]
-  rfl
-
 /-- n 回の目の列 τ のあと目 d が出たときの n + 1 回の目の列は，τ の後ろに d を付けたもの。 -/
 theorem ofFn_snoc {n : ℕ} (τ : Fin n → Fin 6) (d : Fin 6) :
     List.ofFn (Fin.snoc τ d : Fin (n + 1) → Fin 6) = List.ofFn τ ++ [d] := by
@@ -127,7 +120,7 @@ theorem card_endsAtLast_add_card_lt (n : ℕ) :
     #{ω : Fin (n + 1) → Fin 6 | EndsAtLast (List.ofFn ω)} +
         #{ω : Fin (n + 1) → Fin 6 | score (List.ofFn ω) < 15} =
       6 * #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} := by
-  rw [card_filter_snoc, card_filter_snoc, ← Finset.sum_add_distrib]
+  rw [NyushiMath.card_filter_snoc, NyushiMath.card_filter_snoc, ← Finset.sum_add_distrib]
   simp only [ofFn_snoc, endsAtLast_append_singleton_iff, score_append_singleton]
   rw [show 6 * #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} =
       ∑ _d : Fin 6, #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} by simp]
@@ -206,7 +199,7 @@ theorem card_mul_lt_succ (n s : ℕ) :
       4 * #{τ : Fin n → Fin 6 | s * 2 * score (List.ofFn τ) < 15} +
         #{τ : Fin n → Fin 6 | s * 3 * score (List.ofFn τ) < 15} +
         #{τ : Fin n → Fin 6 | s * 5 * score (List.ofFn τ) < 15} := by
-  rw [card_filter_cons, Fin.sum_univ_six]
+  rw [NyushiMath.card_filter_cons, Fin.sum_univ_six]
   simp only [score_ofFn_cons, ← mul_assoc, show mult 0 = 2 from rfl, show mult 1 = 2 from rfl,
     show mult 2 = 3 from rfl, show mult 3 = 2 from rfl, show mult 4 = 5 from rfl,
     show mult 5 = 2 from rfl]
@@ -247,7 +240,7 @@ theorem card_mul_between_succ (n s t : ℕ) :
           s * 3 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 3 * score (List.ofFn τ)} +
         #{τ : Fin n → Fin 6 |
           s * 5 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 5 * score (List.ofFn τ)} := by
-  rw [card_filter_cons, Fin.sum_univ_six]
+  rw [NyushiMath.card_filter_cons, Fin.sum_univ_six]
   simp only [score_ofFn_cons, ← mul_assoc, show mult 0 = 2 from rfl, show mult 1 = 2 from rfl,
     show mult 2 = 3 from rfl, show mult 3 = 2 from rfl, show mult 4 = 5 from rfl,
     show mult 5 = 2 from rfl]
@@ -277,7 +270,7 @@ theorem card_endsAtLast_succ (n : ℕ) :
       4 * #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15 ∧ 15 ≤ 2 * score (List.ofFn τ)} +
         #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15 ∧ 15 ≤ 3 * score (List.ofFn τ)} +
         #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15 ∧ 15 ≤ 5 * score (List.ofFn τ)} := by
-  rw [card_filter_snoc, Fin.sum_univ_six]
+  rw [NyushiMath.card_filter_snoc, Fin.sum_univ_six]
   simp only [ofFn_snoc, endsAtLast_append_singleton_iff, show mult 0 = 2 from rfl,
     show mult 1 = 2 from rfl, show mult 2 = 3 from rfl, show mult 3 = 2 from rfl,
     show mult 4 = 5 from rfl, show mult 5 = 2 from rfl]

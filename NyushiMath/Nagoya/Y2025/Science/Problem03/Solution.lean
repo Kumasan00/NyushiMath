@@ -407,8 +407,8 @@ theorem mem_sweptB {R α : ℝ} (hR : 0 ≤ R) {q : EuclideanSpace ℝ (Fin 3)} 
       ∃ θ ∈ Icc 0 α, (q 0 - cos θ) ^ 2 + (q 1 - sin θ) ^ 2 + q 2 ^ 2 ≤ R ^ 2 := by
   simp only [sweptB, mem_iUnion₂, mem_rotateZ_image_B hR, exists_prop]
 
-/-- B が通過する領域は可測（コンパクト集合 [0, α] × B の連続写像 (θ, q) ↦ rotateZ θ q による像）。 -/
-theorem measurableSet_sweptB (R α : ℝ) : MeasurableSet (sweptB R α) := by
+/-- B が通過する領域はコンパクト（コンパクト集合 [0, α] × B の連続写像 (θ, q) ↦ rotateZ θ q による像）。 -/
+theorem isCompact_sweptB (R α : ℝ) : IsCompact (sweptB R α) := by
   have e : sweptB R α =
       (fun x : ℝ × EuclideanSpace ℝ (Fin 3) ↦ rotateZ x.1 x.2) '' (Icc 0 α ×ˢ B R) := by
     ext q
@@ -419,20 +419,7 @@ theorem measurableSet_sweptB (R α : ℝ) : MeasurableSet (sweptB R α) := by
     · rintro ⟨⟨θ, q'⟩, ⟨hθ, hq'⟩, rfl⟩
       exact ⟨θ, hθ, q', hq', rfl⟩
   rw [e]
-  exact ((isCompact_Icc.prod (isCompact_closedBall _ R)).image
-    (by unfold rotateZ; fun_prop)).isClosed.measurableSet
-
-/-- B が通過する領域の体積は，平面 z = t による断面の面積の t についての積分。 -/
-theorem volume_sweptB_eq_lintegral (R α : ℝ) :
-    volume (sweptB R α) =
-      ∫⁻ t, volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} := by
-  have hm : MeasurableSet
-      ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
-        sweptB R α) :=
-    (measurableSet_sweptB R α).preimage (by fun_prop)
-  rw [← NyushiMath.volume_preimage_toLp_fin_three_rotate, Measure.volume_eq_prod,
-    Measure.prod_apply hm]
-  rfl
+  exact (isCompact_Icc.prod (isCompact_closedBall _ R)).image (by unfold rotateZ; fun_prop)
 
 /-- 平面 z = t（|t| ≤ R）による断面の面積：断面は (1) で半径を √(R² - t²) とした円板が通過する
 領域なので，面積は π(R² - t²) + 2α√(R² - t²)。 -/
@@ -454,18 +441,6 @@ theorem volume_slice_of_sq_le {R α t : ℝ} (hR₀ : 0 < R) (hR₁ : R ≤ 1) (
       exact ⟨θ, hθ, by linarith⟩
   rw [e, volume_sweptC_coord (Real.sqrt_nonneg _) (Real.sqrt_le_one.2 (by nlinarith)) hα₀ hα₁,
     Real.sq_sqrt (by linarith)]
-
-/-- |t| > R のとき，平面 z = t による断面は空なので，面積は 0。 -/
-theorem volume_slice_of_lt_sq {R α t : ℝ} (hR : 0 ≤ R) (ht : R ^ 2 < t ^ 2) :
-    volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} = 0 := by
-  have e : {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α} = ∅ := by
-    ext w
-    simp only [mem_ofPred_eq, mem_sweptB hR, mem_empty_iff_false, iff_false, not_exists, not_and,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]
-    intro θ _ h
-    nlinarith [sq_nonneg (w.1 - cos θ), sq_nonneg (w.2 - sin θ)]
-  rw [e, measure_empty]
 
 /-- 断面積の積分：∫_{-R}^{R} (π(R² - t²) + 2α√(R² - t²)) dt = (4/3)πR³ + πR²α。 -/
 theorem integral_slice {R α : ℝ} (hR : 0 ≤ R) :
@@ -489,32 +464,21 @@ theorem integral_slice {R α : ℝ} (hR : 0 ≤ R) :
 /-- (2) B が通過する領域の体積は (4/3)πR³ + πR²α。 -/
 theorem part2 (R α : ℝ) (hR₀ : 0 < R) (hR₁ : R ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
     volume (sweptB R α) = ENNReal.ofReal (4 / 3 * π * R ^ 3 + π * R ^ 2 * α) := by
-  rw [volume_sweptB_eq_lintegral]
-  -- |t| > R では断面積は 0 なので，積分は -R ≤ t ≤ R の範囲でよい
-  have hsupp : Function.support
-      (fun t : ℝ ↦
-        volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : EuclideanSpace ℝ (Fin 3)) ∈ sweptB R α}) ⊆
-        Icc (-R) R := by
-    intro t ht
-    by_contra h
-    have h' : R ^ 2 < t ^ 2 := by
-      rw [mem_Icc, not_and_or, not_le, not_le] at h
-      rcases h with h | h <;> nlinarith
-    exact ht (volume_slice_of_lt_sq hR₀.le h')
-  rw [← setLIntegral_eq_of_support_subset hsupp,
-    setLIntegral_congr_fun measurableSet_Icc fun t ht ↦
-      volume_slice_of_sq_le hR₀ hR₁ hα₀ hα₁ (by nlinarith [ht.1, ht.2])]
-  have hnn : 0 ≤ᵐ[volume.restrict (Icc (-R) R)]
-      fun t : ℝ ↦ π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α :=
-    ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ by
-      have : t ^ 2 ≤ R ^ 2 := by nlinarith [ht.1, ht.2]
-      exact add_nonneg (mul_nonneg pi_pos.le (by linarith)) (by positivity)
-  have hint : IntegrableOn (fun t : ℝ ↦ π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α)
-      (Icc (-R) R) :=
-    (by fun_prop : Continuous fun t : ℝ ↦
-      π * (R ^ 2 - t ^ 2) + 2 * √(R ^ 2 - t ^ 2) * α).integrableOn_Icc
-  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn,
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
-    integral_slice hR₀.le]
+  have hK := isCompact_sweptB R α
+  -- B が通過する領域は -R ≤ z ≤ R の範囲にある
+  have hz : ∀ q ∈ sweptB R α, q 2 ∈ Icc (-R) R := by
+    intro q hq
+    obtain ⟨θ, -, h⟩ := (mem_sweptB hR₀.le).1 hq
+    exact abs_le_of_sq_le_sq'
+      (by nlinarith [sq_nonneg (q 0 - cos θ), sq_nonneg (q 1 - sin θ)]) hR₀.le
+  rw [← ENNReal.ofReal_toReal hK.isBounded.measure_lt_top.ne,
+    NyushiMath.volume_eq_integral_slice_z_fin_three hK.isClosed.measurableSet hK.isBounded
+      (by linarith) hz, ← integral_slice hR₀.le]
+  congr 1
+  refine intervalIntegral.integral_congr fun t ht ↦ ?_
+  rw [uIcc_of_le (by linarith)] at ht
+  have ht2 : t ^ 2 ≤ R ^ 2 := by nlinarith [ht.1, ht.2]
+  rw [volume_slice_of_sq_le hR₀ hR₁ hα₀ hα₁ ht2,
+    ENNReal.toReal_ofReal (add_nonneg (mul_nonneg pi_pos.le (by linarith)) (by positivity))]
 
 end NyushiMath.Nagoya.Y2025.Science.Problem03

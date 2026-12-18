@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第5問
@@ -199,10 +200,8 @@ theorem card_succ (n : ℕ) (E : ℂ → Prop) [DecidablePred E] :
     #{s : Fin (n + 1) → Fin 6 | E (z s)} =
       2 * #{s : Fin n → Fin 6 | E (f (z s))} + 2 * #{s : Fin n → Fin 6 | E (g (z s))} +
         2 * #{s : Fin n → Fin 6 | E (h (z s))} := by
-  simp only [card_filter]
-  rw [← Fintype.sum_equiv (Fin.snocEquiv fun _ ↦ Fin 6) _ _ (fun _ ↦ rfl),
-    Fintype.sum_prod_type, Fin.sum_univ_six]
-  simp only [Fin.snocEquiv_apply, z_snoc]
+  rw [NyushiMath.card_filter_snoc, Fin.sum_univ_six]
+  simp only [z_snoc]
   simp [S, face]
   ring
 

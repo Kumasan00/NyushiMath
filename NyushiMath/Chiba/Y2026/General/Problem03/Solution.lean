@@ -91,20 +91,6 @@ theorem part2 {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) {C : Set (ℝ × ℝ)}
     · exact ⟨(eq_parabola_iff ha₁ _).2 (Or.inl rfl), rfl⟩
     · exact ⟨(eq_parabola_iff ha₁ _).2 (Or.inr rfl), rfl⟩
 
-/-- 放物線 C が直線 y = x より下にあるのは a² < x < 1 の範囲に限る。 -/
-theorem parabola_lt_iff {a x : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) :
-    (x - a) ^ 2 / (1 - a) ^ 2 < x ↔ x ∈ Set.Ioo (a ^ 2) 1 := by
-  have hk : 0 < (1 - a) ^ 2 := pow_pos (by linarith) 2
-  have ha : a ^ 2 < 1 := by nlinarith
-  rw [← sub_pos, sub_parabola_eq ha₁, div_pos_iff_of_pos_right hk, Set.mem_Ioo]
-  constructor
-  · intro h
-    constructor <;> by_contra hx <;> push Not at hx
-    · nlinarith [mul_nonneg (by linarith : 0 ≤ a ^ 2 - x) (by linarith : 0 ≤ 1 - x)]
-    · nlinarith [mul_nonneg (by linarith : 0 ≤ x - a ^ 2) (by linarith : 0 ≤ x - 1)]
-  · rintro ⟨h₁, h₂⟩
-    nlinarith [mul_pos (sub_pos.2 h₁) (sub_pos.2 h₂)]
-
 /-- a² ≤ x ≤ 1 では，放物線 C は直線 y = x より下（直線上を含む）にある。 -/
 theorem parabola_le {a x : ℝ} (ha₁ : a < 1) (hx : x ∈ Set.Icc (a ^ 2) 1) :
     (x - a) ^ 2 / (1 - a) ^ 2 ≤ x := by
@@ -117,84 +103,13 @@ theorem parabola_le {a x : ℝ} (ha₁ : a < 1) (hx : x ∈ Set.Icc (a ^ 2) 1) :
 theorem region_eq {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) :
     region {p | p.2 = (p.1 - a) ^ 2 / (1 - a) ^ 2} =
       {p | p.1 ∈ Set.Icc (a ^ 2) 1 ∧ p.2 ∈ Set.Icc ((p.1 - a) ^ 2 / (1 - a) ^ 2) p.1} := by
-  have hk : 0 < (1 - a) ^ 2 := pow_pos (by linarith) 2
   have ha : a ^ 2 < 1 := by nlinarith
-  have hc : Continuous fun x : ℝ ↦ (x - a) ^ 2 / (1 - a) ^ 2 := by fun_prop
-  have hRS : regionBetween (fun x ↦ (x - a) ^ 2 / (1 - a) ^ 2) (fun x ↦ x) (Set.Ioo (a ^ 2) 1) ⊆
-      ({p : ℝ × ℝ | p.2 = (p.1 - a) ^ 2 / (1 - a) ^ 2} ∪ line)ᶜ := by
-    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change y = (x - a) ^ 2 / (1 - a) ^ 2 at h
-      exact absurd h h₁.ne'
-    · change y = x at h
-      exact absurd h h₂.ne
-  refine NyushiMath.closure_enclosed_eq_between hc continuous_id' ha ?_ hRS ?_ ?_
-  · -- a² < x < 1 で C は直線より下
-    exact fun x hx ↦ (parabola_lt_iff ha₀ ha₁).2 hx
-  · -- 境界のうち C 上にも直線上にもない点は図形に入る（x = a²，1 では C は直線上）
-    rintro ⟨x, y⟩ _ ⟨hy₁, hy₂⟩ hq
-    have hC : y ≠ (x - a) ^ 2 / (1 - a) ^ 2 := fun h ↦ hq (Or.inl h)
-    have hl : y ≠ x := fun h ↦ hq (Or.inr h)
-    have hy₁' : (x - a) ^ 2 / (1 - a) ^ 2 < y := lt_of_le_of_ne hy₁ hC.symm
-    have hy₂' : y < x := lt_of_le_of_ne hy₂ hl
-    exact ⟨(parabola_lt_iff ha₀ ha₁).1 (hy₁'.trans hy₂'), hy₁', hy₂'⟩
-  rintro ⟨x, y⟩ hpS hR
-  have hC : y ≠ (x - a) ^ 2 / (1 - a) ^ 2 := fun h ↦ hpS (Or.inl h)
-  have hl : y ≠ x := fun h ↦ hpS (Or.inr h)
-  rcases lt_or_gt_of_ne hC with hC | hC
-  · rcases lt_or_gt_of_ne hl with hl | hl
-    · -- C より下かつ直線より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + -t = (x - a) ^ 2 / (1 - a) ^ 2 at hq
-        linarith
-      · change y + -t = x at hq
-        linarith
-    · -- C より下で直線より上：x < a² または x > 1
-      have hx : x < a ^ 2 ∨ 1 < x := by
-        by_contra hx
-        push Not at hx
-        have := parabola_le ha₁ hx
-        linarith
-      rcases hx with hx | hx
-      · -- x < a² のとき，左向きの半直線（x < a で C は減少）
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = (x + -t - a) ^ 2 / (1 - a) ^ 2 at hq
-          have ha' : a ^ 2 ≤ a := by nlinarith
-          have : (x - a) ^ 2 / (1 - a) ^ 2 ≤ (x + -t - a) ^ 2 / (1 - a) ^ 2 := by
-            rw [div_le_div_iff_of_pos_right hk]
-            nlinarith [mul_nonneg ht (by linarith : 0 ≤ t + 2 * (a - x))]
-          linarith
-        · change y = x + -t at hq
-          linarith
-      · -- x > 1 のとき，傾き 1 の右上向きの半直線（x > 1 で C の傾きは 1 より大きい）
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_one] at hq
-        rcases hq with hq | hq
-        · change y + t = (x + t - a) ^ 2 / (1 - a) ^ 2 at hq
-          have : (x - a) ^ 2 / (1 - a) ^ 2 + t ≤ (x + t - a) ^ 2 / (1 - a) ^ 2 := by
-            rw [div_add' _ _ _ hk.ne', div_le_div_iff_of_pos_right hk]
-            nlinarith [mul_nonneg ht (by nlinarith : 0 ≤ t + 2 * (x - a) - (1 - a) ^ 2)]
-          linarith
-        · change y + t = x + t at hq
-          linarith
-  · rcases lt_or_gt_of_ne hl with hl | hl
-    · -- (x - a)²/(1 - a)² < y < x ならば a² < x < 1 で，図形に入る
-      exact absurd ⟨(parabola_lt_iff ha₀ ha₁).1 (hC.trans hl), hC, hl⟩ hR
-    · -- C より上かつ直線より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = (x - a) ^ 2 / (1 - a) ^ 2 at hq
-        linarith
-      · change y + t = x at hq
-        linarith
+  -- 直線と C の差は (x - a²)(1 - x)/(1 - a)²
+  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic
+    (u := fun x ↦ (x - a) ^ 2 / (1 - a) ^ 2) (v := fun x ↦ x) (by fun_prop) continuous_id'
+    (fun _ ↦ Iff.rfl) (by positivity : 0 < 1 / (1 - a) ^ 2) ha fun x ↦ by
+      rw [sub_parabola_eq ha₁]
+      ring
 
 /-- 1/6公式より ∫_{a²}^1 {x - (x - a)²/(1 - a)²} dx = (1 - a²)³/(6(1 - a)²) = (1 - a)(1 + a)³/6。 -/
 theorem integral_sub_parabola {a : ℝ} (ha₁ : a < 1) :

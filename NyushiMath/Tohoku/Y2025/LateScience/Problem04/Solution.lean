@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -209,53 +210,21 @@ theorem strictConvexOn_Ioi {k : ℝ} (hk : 0 < k) : StrictConvexOn ℝ (Set.Ioi 
   have : 0 < (x - (2 - √2)) * (x - (2 + √2)) := mul_pos (by linarith) (by linarith)
   positivity
 
-/-- 開区間 (u, v)（u < v）で狭義に下に凸かつ狭義に上に凸な関数はない。 -/
-theorem false_of_strictConvexOn_of_strictConcaveOn {g : ℝ → ℝ} {u v : ℝ} (huv : u < v)
-    (h₁ : StrictConvexOn ℝ (Set.Ioo u v) g) (h₂ : StrictConcaveOn ℝ (Set.Ioo u v) g) : False := by
-  have hx : u + (v - u) / 4 ∈ Set.Ioo u v := ⟨by linarith, by linarith⟩
-  have hy : u + 3 * (v - u) / 4 ∈ Set.Ioo u v := ⟨by linarith, by linarith⟩
-  have hne : u + (v - u) / 4 ≠ u + 3 * (v - u) / 4 := by
-    intro h
-    linarith
-  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
-  exact lt_asymm (h₁.2 hx hy hne hhalf hhalf (by norm_num))
-    (h₂.2 hx hy hne hhalf hhalf (by norm_num))
-
 /-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に下に凸になることはない。 -/
 theorem false_of_isInflectionPoint_of_strictConvexOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
     (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
     (h : StrictConvexOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
   obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · -- 右側 (a, a + min ε δ) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 < Q.1 + min ε δ)
-      (h.subset (Set.Ioo_subset_Ioo (by linarith) (by linarith [min_le_right ε δ]))
-        (convex_Ioo _ _))
-      (h'.2.subset (Set.Ioo_subset_Ioo le_rfl (by linarith [min_le_left ε δ])) (convex_Ioo _ _))
-  · -- 左側 (a - min ε δ, a) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 - min ε δ < Q.1)
-      (h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_right ε δ]) (by linarith))
-        (convex_Ioo _ _))
-      (h'.1.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left ε δ]) le_rfl) (convex_Ioo _ _))
+  · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn hδ hε h h'.2
+  · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn hδ hε h h'.1
 
 /-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に上に凸になることはない。 -/
 theorem false_of_isInflectionPoint_of_strictConcaveOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
     (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
     (h : StrictConcaveOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
   obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · -- 左側 (a - min ε δ, a) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 - min ε δ < Q.1)
-      (h'.1.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left ε δ]) le_rfl) (convex_Ioo _ _))
-      (h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_right ε δ]) (by linarith))
-        (convex_Ioo _ _))
-  · -- 右側 (a, a + min ε δ) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 < Q.1 + min ε δ)
-      (h'.2.subset (Set.Ioo_subset_Ioo le_rfl (by linarith [min_le_left ε δ])) (convex_Ioo _ _))
-      (h.subset (Set.Ioo_subset_Ioo (by linarith) (by linarith [min_le_right ε δ]))
-        (convex_Ioo _ _))
+  · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε h h'.1
+  · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε h h'.2
 
 /-- k > 0 のとき，曲線 y = f(x) の変曲点は x = 2 ± √2 の2点：x 座標がそれ以外の点では，その点の
 まわりで凹凸が一定（x < 2 - √2，2 - √2 < x < 2 + √2，x > 2 + √2 のいずれかの中）で，x = 2 ± √2 の
@@ -439,112 +408,18 @@ theorem f_le_self {x : ℝ} (hx : 0 ≤ x) : f (exp 1) x ≤ x := by
     norm_num
   · exact (f_lt_self hx hx1).le
 
-/-- x ≥ 1 で f(x) - x は減少する（x > 1 で (f(x) - x)' = x(2 - x)e^(1-x) - 1 < 0）（k = e）。 -/
-theorem strictAntiOn_f_sub_self : StrictAntiOn (fun x ↦ f (exp 1) x - x) (Set.Ici 1) := by
-  apply strictAntiOn_of_deriv_neg (convex_Ici 1) ((continuous_f _).sub continuous_id).continuousOn
-  intro x hx
-  rw [interior_Ici, Set.mem_Ioi] at hx
-  rw [((hasDerivAt_f _ x).sub (hasDerivAt_id x)).deriv]
-  have he : exp 1 * exp (-x) = exp (1 - x) := by
-    rw [← exp_add]
-    ring_nf
-  have he1 : exp (1 - x) < 1 := (exp_lt_exp.2 (by linarith : 1 - x < 0)).trans_eq exp_zero
-  have he0 := exp_pos (1 - x)
-  -- x(2 - x) ≤ 1，0 < e^(1-x) < 1
-  have hq : 2 * x - x ^ 2 ≤ 1 := by nlinarith [sq_nonneg (x - 1)]
-  have : exp 1 * (2 * x - x ^ 2) * exp (-x) = (2 * x - x ^ 2) * exp (1 - x) := by
-    rw [← he]
-    ring
-  rw [this]
-  nlinarith [mul_nonneg (sub_nonneg.2 hq) he0.le]
-
 /-- k = e のとき，囲まれた部分は 0 ≤ x ≤ 1，f(x) ≤ y ≤ x の部分。 -/
 theorem enclosed_eq :
     enclosed (exp 1) = {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (f (exp 1) p.1) p.1} := by
   have he : (0 : ℝ) ≤ exp 1 := (exp_pos 1).le
   have hf1 : f (exp 1) 1 = 1 := by rw [f_exp_one]; norm_num
-  have hf0 : f (exp 1) 0 = 0 := by simp [f]
-  have hc := continuous_f (exp 1)
-  have hRS : regionBetween (f (exp 1)) id (Set.Ioo 0 1) ⊆ (curve (exp 1) ∪ line)ᶜ := by
-    rintro ⟨x, y⟩ ⟨_, hyc, hyl⟩ (h | h)
-    · change y = f (exp 1) x at h
-      exact absurd h hyc.ne'
-    · change y = x at h
-      exact absurd h hyl.ne
-  refine NyushiMath.closure_enclosed_eq_between hc continuous_id zero_lt_one
-    (fun x hx ↦ f_lt_self hx.1 hx.2.ne) hRS ?_ ?_
-  · -- 0 ≤ x ≤ 1，f(x) ≤ y ≤ x の部分のうち R に入らない点（境界）は曲線上または直線上にある
-    rintro ⟨a, b⟩ ⟨ha0, ha1⟩ ⟨hbc, hbl⟩ hq
-    simp only [id] at ha0 ha1 hbc hbl
-    have hc' : b ≠ f (exp 1) a := fun h ↦ hq (Or.inl h)
-    have hl' : b ≠ a := fun h ↦ hq (Or.inr h)
-    rcases eq_or_lt_of_le ha0 with rfl | ha0
-    · rw [hf0] at hbc
-      exact absurd (le_antisymm hbl hbc) hl'
-    rcases eq_or_lt_of_le ha1 with rfl | ha1
-    · rw [hf1] at hbc
-      exact absurd (le_antisymm hbl hbc) hl'
-    exact ⟨⟨ha0, ha1⟩, lt_of_le_of_ne hbc hc'.symm, lt_of_le_of_ne hbl hl'⟩
-  rintro ⟨x, y⟩ hpc hR
-  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo, id] at hR
-  have hc : y ≠ f (exp 1) x := fun h ↦ hpc (Or.inl h)
-  have hl : y ≠ x := fun h ↦ hpc (Or.inr h)
-  rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
-  · -- 曲線と直線より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with hq | hq
-    · exact absurd hq (by change ¬ (y + -t = f (exp 1) x); intro; linarith)
-    · exact absurd hq (by change ¬ (y + -t = x); intro; linarith)
-  · -- x < y < f(x)：x < 0 で，左向きの半直線
-    have hx : x < 0 := by
-      by_contra hx
-      push Not at hx
-      linarith [f_le_self hx]
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with hq | hq
-    · change y = f (exp 1) (x + -t) at hq
-      have : f (exp 1) x ≤ f (exp 1) (x + -t) :=
-        (strictAntiOn_Iic (exp_pos 1)).antitoneOn (Set.mem_Iic.2 (by linarith))
-          (Set.mem_Iic.2 hx.le) (by linarith)
-      linarith
-    · change y = x + -t at hq
-      linarith
-  · -- f(x) < y < x：x > 1 で，傾き 1 の右上向きの半直線
-    have hx0 : 0 < x := by
-      by_contra hx
-      push Not at hx
-      linarith [f_nonneg he x]
-    have hx1 : 1 < x := by
-      by_contra hx
-      push Not at hx
-      rcases eq_or_lt_of_le hx with rfl | hx
-      · rw [hf1] at hc
-        linarith
-      · exact hR ⟨⟨hx0, hx⟩, hc, hl⟩
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_one] at hq
-    rcases hq with hq | hq
-    · change y + t = f (exp 1) (x + t) at hq
-      have : f (exp 1) (x + t) - (x + t) ≤ f (exp 1) x - x :=
-        strictAntiOn_f_sub_self.antitoneOn (Set.mem_Ici.2 hx1.le)
-          (Set.mem_Ici.2 (by linarith)) (by linarith)
-      linarith
-    · change y + t = x + t at hq
-      linarith
-  · -- 曲線と直線より上：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_one] at hq
-    rcases hq with hq | hq
-    · change y + t = f (exp 1) x at hq
-      linarith
-    · change y + t = x at hq
-      linarith
+  -- x < 0 では f(x) ≥ 0 > x，x > 1 では f(x) < x で，曲線と直線は交わらない
+  refine NyushiMath.closure_enclosed_graph_union_graph (continuous_f _) continuous_id
+    (fun _ ↦ Iff.rfl) zero_lt_one (fun x hx ↦ f_lt_self hx.1 hx.2.ne) (by simp [f]) hf1
+    fun x hx h ↦ ?_
+  rcases not_and_or.1 hx with hx | hx <;> push Not at hx
+  · linarith [f_nonneg he x, show f (exp 1) x = x from h]
+  · exact (f_lt_self (by linarith) hx.ne').ne h
 
 /-- 部分積分を2回用いて ∫_0^1 x²e^(1-x) dx = [-x²e^(1-x)]_0^1 + ∫_0^1 2xe^(1-x) dx
 = [-(x² + 2x)e^(1-x)]_0^1 + ∫_0^1 2e^(1-x) dx = [-(x² + 2x + 2)e^(1-x)]_0^1 = 2e - 5（k = e）。 -/

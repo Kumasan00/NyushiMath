@@ -255,22 +255,16 @@ theorem bounds_of_mem_swept {a r : ℝ} {f g : ℝ → ℝ} (ha : 0 < a) (hr : 0
 theorem V_eq_integral {a r : ℝ} {f g : ℝ → ℝ} (ha : 0 < a) (hr : 0 ≤ r) (hf : IsF a r f)
     (hg : IsG a r g) :
     V r f g = ∫ t in 0..4 * a * r ^ 2, (volume (region r (r - √(t / a)))).toReal := by
-  -- z を第1座標にした立体
-  set S : Set (ℝ × ℝ × ℝ) := {q | (q.2.1, q.2.2, q.1) ∈ swept r f g} with hSdef
-  have hvol : volume S = volume (swept r f g) := by
-    set T : Set (EuclideanSpace ℝ (Fin 3)) := {p | (p 0, p 1, p 2) ∈ swept r f g}
-    exact (NyushiMath.volume_preimage_toLp_fin_three_rotate T).trans
-      (NyushiMath.volume_preimage_toLp_fin_three T).symm
-  have hS : MeasurableSet S := by
-    simp only [hSdef, mem_swept_iff_mem_region ha hr hf hg, region, ofPred_and]
+  have hS : MeasurableSet (swept r f g) := by
+    change MeasurableSet {q : ℝ × ℝ × ℝ | (q.1, q.2.1, q.2.2) ∈ swept r f g}
+    simp only [mem_swept_iff_mem_region ha hr hf hg, region, ofPred_and]
     refine (measurableSet_le ?_ ?_).inter
       ((measurableSet_le ?_ ?_).inter (measurableSet_le ?_ ?_)) <;> fun_prop
-  have hSb : Bornology.IsBounded S := by
-    refine ((Metric.isBounded_Icc 0 (4 * a * r ^ 2)).prod
-      ((Metric.isBounded_Icc (-r) r).prod (Metric.isBounded_Icc (-r) r))).subset fun q hq ↦ ?_
-    obtain ⟨hx, hy, hz⟩ := bounds_of_mem_swept ha hr hf hg hq
-    exact ⟨hz, hx, hy⟩
-  rw [V, ← hvol, NyushiMath.volume_eq_integral_slice hS hSb (by positivity)
+  have hSb : Bornology.IsBounded (swept r f g) := by
+    refine ((Metric.isBounded_Icc (-r) r).prod
+      ((Metric.isBounded_Icc (-r) r).prod (Metric.isBounded_Icc 0 (4 * a * r ^ 2)))).subset
+      fun q hq ↦ bounds_of_mem_swept ha hr hf hg hq
+  rw [V, NyushiMath.volume_eq_integral_slice_z hS hSb (by positivity)
     fun q hq ↦ (bounds_of_mem_swept ha hr hf hg hq).2.2]
   refine intervalIntegral.integral_congr fun t ht ↦ ?_
   rw [uIcc_of_le (by positivity)] at ht

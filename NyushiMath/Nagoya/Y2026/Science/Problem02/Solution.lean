@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 名古屋大学 2026年度入試 理系 第2問
@@ -255,32 +256,6 @@ theorem part1 (a : ℝ) : (∃ P, P ∈ H a ∧ P ∈ line[ℝ, D, E]) ↔ a ≠
     rw [← SetLike.mem_coe, H_eq, Set.mem_ofPred_eq, eval_lineDE]
     exact ht
 
-/-- 1次関数 (1 - t)p + tq が 0 ≤ t ≤ 1 の範囲で 0 になるための条件は pq ≤ 0
-（両端の値 p, q が異符号または 0）。 -/
-theorem exists_Icc_linear_eq_zero_iff (p q : ℝ) :
-    (∃ t ∈ Set.Icc (0 : ℝ) 1, (1 - t) * p + t * q = 0) ↔ p * q ≤ 0 := by
-  constructor
-  · rintro ⟨t, ⟨ht₀, ht₁⟩, h⟩
-    -- (1 - t)p + tq = 0 の両辺に p + q を掛けると pq = -(1 - t)p² - tq² ≤ 0
-    have h' : p * q = -(1 - t) * p ^ 2 - t * q ^ 2 := by linear_combination (p + q) * h
-    nlinarith [mul_nonneg ht₀ (sq_nonneg q), mul_nonneg (sub_nonneg.2 ht₁) (sq_nonneg p)]
-  · intro h
-    -- 両端の値 p, q の間に 0 がある
-    have h0 : (0 : ℝ) ∈ Set.uIcc p q := by
-      rw [Set.mem_uIcc]
-      rcases le_total p 0 with hp | hp
-      · rcases le_or_gt 0 q with hq | hq
-        · exact Or.inl ⟨hp, hq⟩
-        · exact Or.inr ⟨hq.le, by nlinarith⟩
-      · rcases le_or_gt q 0 with hq | hq
-        · exact Or.inr ⟨hq, hp⟩
-        · exact Or.inl ⟨by nlinarith, hq.le⟩
-    -- 中間値の定理
-    have hc : ContinuousOn (fun t : ℝ ↦ (1 - t) * p + t * q) (Set.uIcc 0 1) := by fun_prop
-    obtain ⟨t, ht, hft⟩ := intermediate_value_uIcc hc (by simpa using h0)
-    rw [Set.uIcc_of_le zero_le_one] at ht
-    exact ⟨t, ht, hft⟩
-
 /-- (5a + 10)(3a + 19) ≤ 0 となるための条件は -19/3 ≤ a ≤ -2。 -/
 theorem mul_nonpos_iff_mem_Icc (a : ℝ) :
     (5 * a + 10) * (3 * a + 19) ≤ 0 ↔ a ∈ Set.Icc (-19 / 3) (-2) := by
@@ -296,7 +271,7 @@ theorem part2 (a : ℝ) : (∃ P, P ∈ H a ∧ P ∈ segment ℝ D E) ↔ a ∈
   -- 線分 DE 上の点 OE→ + t ED→ での値は (1 - t)f(E) + t f(D)，f(E) = 3a + 19，f(D) = 5a + 10
   have hf (t : ℝ) : (2 * a - 9) * t + 3 * a + 19 = (1 - t) * (3 * a + 19) + t * (5 * a + 10) := by
     ring
-  rw [← mul_nonpos_iff_mem_Icc, mul_comm (5 * a + 10), ← exists_Icc_linear_eq_zero_iff]
+  rw [← mul_nonpos_iff_mem_Icc, mul_comm (5 * a + 10), ← NyushiMath.exists_Icc_linear_eq_zero_iff]
   constructor
   · rintro ⟨P, hH, hs⟩
     obtain ⟨t, ht, rfl⟩ := (mem_segmentDE_iff P).1 hs

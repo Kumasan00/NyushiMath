@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第4問
@@ -118,26 +119,6 @@ theorem reflection_line_translate (c p q z : ℂ) :
       EuclideanGeometry.reflection line[ℝ, p, q] z + c :=
   reflection_line_map (AffineIsometryEquiv.vaddConst ℝ c) p q z
 
-/-- 実軸（異なる2つの実数 s, t を通る直線）に関して z と対称な点は z̄。 -/
-theorem reflection_real_axis (s t : ℝ) (hst : s ≠ t) (z : ℂ) :
-    EuclideanGeometry.reflection line[ℝ, (s : ℂ), (t : ℂ)] z = conj z := by
-  -- z から実軸に下ろした垂線の足は Re z
-  have hproj : (EuclideanGeometry.orthogonalProjection line[ℝ, (s : ℂ), (t : ℂ)] z : ℂ) =
-      (z.re : ℂ) := by
-    rw [EuclideanGeometry.coe_orthogonalProjection_eq_iff_mem]
-    constructor
-    · have hts : t - s ≠ 0 := sub_ne_zero.mpr hst.symm
-      have h : (z.re : ℂ) = AffineMap.lineMap (s : ℂ) (t : ℂ) ((z.re - s) / (t - s)) := by
-        rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, Complex.real_smul, ← ofReal_sub,
-          ← ofReal_mul, ← ofReal_add, div_mul_cancel₀ _ hts, sub_add_cancel]
-      rw [h]
-      exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
-    · rw [direction_affineSpan, vectorSpan_pair,
-        Submodule.mem_orthogonal_singleton_iff_inner_right, Complex.inner]
-      simp
-  rw [EuclideanGeometry.reflection_apply', hproj, vsub_eq_sub, vadd_eq_add]
-  apply Complex.ext <;> simp
-
 /-- 直線 ℓ_2（点 (√3/2)i を通り虚軸に垂直な直線）に関して z と対称な点は，-(√3/2)i 平行移動して
 共役をとり，(√3/2)i 平行移動して戻した点 conj(z - (√3/2)i) + (√3/2)i。 -/
 theorem reflection_ℓ_two (z : ℂ) :
@@ -145,7 +126,7 @@ theorem reflection_ℓ_two (z : ℂ) :
       conj (z - √3 / 2 * I) + √3 / 2 * I := by
   have h := reflection_line_translate (√3 / 2 * I) ((1 / 2 : ℝ) : ℂ) ((-(1 / 2) : ℝ) : ℂ)
     (z - √3 / 2 * I)
-  rw [reflection_real_axis _ _ (by norm_num), sub_add_cancel] at h
+  rw [NyushiMath.reflection_real_axis (by norm_num), sub_add_cancel] at h
   rw [e_pi_div_three, e_two_pi_div_three, ← h]
   push_cast
   rfl
@@ -300,53 +281,6 @@ namespace Alt.ChordReflection
 theorem e_pi_div_six : e (π / 6) = √3 / 2 + I / 2 := by
   simp [e, Real.cos_pi_div_six, Real.sin_pi_div_six]; ring
 
-/-- 異なる2点 p, q を通る直線に関して z と対称な点は p + (q - p)/conj(q - p) · conj(z - p)。 -/
-theorem reflection_line_eq (p q z : ℂ) (hpq : p ≠ q) :
-    EuclideanGeometry.reflection line[ℝ, p, q] z = p + (q - p) / conj (q - p) * conj (z - p) := by
-  have hd : q - p ≠ 0 := sub_ne_zero.mpr hpq.symm
-  have hd' : conj (q - p) ≠ 0 := (map_ne_zero _).mpr hd
-  -- z から直線に下ろした垂線の足は p + Re((z - p)/(q - p)) (q - p)
-  have hproj : (EuclideanGeometry.orthogonalProjection line[ℝ, p, q] z : ℂ) =
-      AffineMap.lineMap p q ((z - p) / (q - p)).re := by
-    rw [EuclideanGeometry.coe_orthogonalProjection_eq_iff_mem]
-    refine ⟨AffineMap.lineMap_mem_affineSpan_pair _ _ _, ?_⟩
-    rw [direction_affineSpan, vectorSpan_pair, Submodule.mem_orthogonal_singleton_iff_inner_right,
-      Complex.inner]
-    simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, Complex.real_smul]
-    rw [show z - (↑((z - p) / (q - p)).re * (q - p) + p) =
-      (z - p) - ↑((z - p) / (q - p)).re * (q - p) by ring, show p - q = -(q - p) by ring]
-    generalize z - p = v at *
-    generalize q - p = d at *
-    have hn : d.re ^ 2 + d.im ^ 2 ≠ 0 := by
-      rw [sq, sq, ← Complex.normSq_apply]; simpa using hd
-    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.conj_re, Complex.conj_im, Complex.div_re, Complex.sub_im, Complex.mul_im,
-      Complex.normSq_apply, Complex.neg_re, Complex.neg_im]
-    field_simp
-    ring
-  rw [EuclideanGeometry.reflection_apply', hproj, AffineMap.lineMap_apply]
-  simp only [vsub_eq_sub, vadd_eq_add, Complex.real_smul, Complex.re_eq_add_conj, map_div₀]
-  field_simp
-  ring
-
-/-- 単位円上の異なる2点 p, q を通る直線に関して z と対称な点は p + q - pq z̄。 -/
-theorem reflection_line_unit (p q z : ℂ) (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) (hpq : p ≠ q) :
-    EuclideanGeometry.reflection line[ℝ, p, q] z = p + q - p * q * conj z := by
-  have hp0 : p ≠ 0 := by rintro rfl; simp at hp
-  have hq0 : q ≠ 0 := by rintro rfl; simp at hq
-  have hcp : conj p = p⁻¹ := by
-    rw [Complex.inv_def, Complex.normSq_eq_norm_sq, hp]; simp
-  have hcq : conj q = q⁻¹ := by
-    rw [Complex.inv_def, Complex.normSq_eq_norm_sq, hq]; simp
-  have hd' : conj (q - p) ≠ 0 := (map_ne_zero _).mpr (sub_ne_zero.mpr hpq.symm)
-  have hu : (q - p) / conj (q - p) = -(p * q) := by
-    rw [div_eq_iff hd', map_sub, hcp, hcq]
-    field_simp
-    ring
-  rw [reflection_line_eq p q z hpq, hu, map_sub, hcp]
-  field_simp
-  ring
-
 /-- ℓ_n を定める2点 e((n - 1)π/3) と e(nπ/3) は異なる。 -/
 theorem e_ne_e_ℓ (n : ℕ) : e ((n - 1) / 3 * π) ≠ e (n / 3 * π) := by
   rw [Ne, e_eq_e_iff]
@@ -365,7 +299,7 @@ theorem R_eq (n : ℕ) (z : ℂ) :
     R n z = e ((2 * n - 4) / 3 * π) * conj z + √3 * e ((2 * n - 1) / 6 * π) := by
   have hR : R n z = e ((n - 1) / 3 * π) + e (n / 3 * π) -
       e ((n - 1) / 3 * π) * e (n / 3 * π) * conj z :=
-    reflection_line_unit _ _ z (norm_e _) (norm_e _) (e_ne_e_ℓ n)
+    NyushiMath.reflection_line_unit (norm_e _) (norm_e _) (e_ne_e_ℓ n) z
   -- -e((n - 1)π/3) e(nπ/3) = e(-π) e((2n - 1)π/3) = e((2n - 4)π/3)
   have h1 : e ((2 * n - 4) / 3 * π) = -(e ((n - 1) / 3 * π) * e (n / 3 * π)) := by
     rw [← e_add, show (2 * n - 4) / 3 * π = -π + ((n - 1) / 3 * π + n / 3 * π) by ring, e_add,

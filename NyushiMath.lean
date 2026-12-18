@@ -238,7 +238,10 @@ public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Area
 public import NyushiMath.Lib.Circle
 public import NyushiMath.Lib.Combinatorics
+public import NyushiMath.Lib.ComplexPlane
 public import NyushiMath.Lib.ConvexHull
+public import NyushiMath.Lib.Convexity
+public import NyushiMath.Lib.Digits
 public import NyushiMath.Lib.Distance
 public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.InscribedAngle
@@ -248,6 +251,7 @@ public import NyushiMath.Lib.LocalExtremum
 public import NyushiMath.Lib.ParametricCurve
 public import NyushiMath.Lib.Polygon
 public import NyushiMath.Lib.Polyhedron
+public import NyushiMath.Lib.Polynomial
 public import NyushiMath.Lib.Recurrence
 public import NyushiMath.Lib.RegionBetween
 public import NyushiMath.Lib.RiemannSum

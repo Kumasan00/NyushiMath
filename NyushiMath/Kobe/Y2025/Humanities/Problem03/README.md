@@ -7,7 +7,7 @@ $$
   \mathrm{B}\left(\cos\frac{b+6}{6}\pi,\sin\frac{b+6}{6}\pi\right)
 $$
 
-とし，原点を $\mathrm{O}$ とする。以下の問に答えよ。（配点 $25$ 点）
+とし，原点を $\mathrm{O}$ とする。以下の問に答えよ。
 
 (1) $3$ 点 $\mathrm{O}$，$\mathrm{A}$，$\mathrm{B}$ が一直線上にある確率を求めよ。
 

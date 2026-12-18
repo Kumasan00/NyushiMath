@@ -6,7 +6,7 @@ $$
   x = \sin\theta, \quad y = \cos\theta+|\sin\theta| \quad (0 \leqq \theta \leqq 2\pi)
 $$
 
-で表される曲線を $C$ とする。以下の問に答えよ。（配点 $30$ 点）
+で表される曲線を $C$ とする。以下の問に答えよ。
 
 (1) 曲線 $C$ の概形をかけ。
 

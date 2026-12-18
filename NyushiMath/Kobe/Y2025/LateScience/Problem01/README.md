@@ -6,7 +6,7 @@ $$
   f(x) = \sin(x+\theta)\cos x+1 \quad \left(0 \leqq x \leqq \frac{\pi}{2}\right)
 $$
 
-について，以下の問に答えよ。（配点 $30$ 点）
+について，以下の問に答えよ。
 
 (1) $\theta = \dfrac{\pi}{6}$ とする。$x = \dfrac{\pi}{24}$ のときの $f(x)$ の値を求めよ。
 

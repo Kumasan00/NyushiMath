@@ -101,12 +101,12 @@ theorem angle_slope {m₁ m₂ : ℝ} (h : m₂ ≤ m₁) :
     Matrix.cons_val_one, Matrix.cons_val_fin_one, norm_one, one_pow, norm_eq_abs, sq_abs, one_div]
   field_simp
 
-/-- p > 0 のとき，点 A(a, a²) は x = a - √p，x = a + √p における接線上にある。 -/
+/-- p > 0 のとき，点 A(a, a²) は x = a - √p，x = a + √p における接線上にある（`cond_sqrt` で，
+接点の x 座標の集合が {a - √p, a + √p} であることから）。 -/
 theorem mem_tangent_sqrt (p a : ℝ) (hp : 0 < p) :
     !₂[a, a ^ 2] ∈ tangent p (a - √p) ∧ !₂[a, a ^ 2] ∈ tangent p (a + √p) := by
-  rw [mem_tangent_iff, mem_tangent_iff, sub_sub_cancel_left, neg_sq, add_sub_cancel_left,
-    Real.sq_sqrt hp.le]
-  exact ⟨rfl, rfl⟩
+  have h := Set.ext_iff.1 (cond_sqrt p a hp).1
+  exact ⟨(h _).2 (by simp), (h _).2 (by simp)⟩
 
 /-- p > 0 のとき，半直線 AB，AC の向きの角（x 軸の正の向きから反時計回りに測る）を
 θ₁ = arctan 2b + π（b < a より AB は左向きで，π/2 < θ₁ < 3π/2），

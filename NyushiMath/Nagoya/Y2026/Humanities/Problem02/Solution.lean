@@ -115,16 +115,8 @@ theorem part3 (N : ℕ) (hN : 2 ≤ N) :
 namespace Alt.PrimePowers
 
 /-! 120 = 2³·3·5 で，条件 (∗) より 2³，3，5 はそれぞれ a, b, c のどれか1つだけに丸ごと含まれる。
-振り分け方は各 3 通りで独立なので 3³ = 27 個（`Common.CoprimeTriples.ncard_eq` を n = 120 で使う）。 -/
-
-/-- 120 = 2³·3·5 より，120 の素因数は 2, 3, 5 の 3 個。 -/
-theorem primeFactors_120 : Nat.primeFactors 120 = {2, 3, 5} := by
-  have h : (120 : ℕ) = 2 ^ 3 * 3 * 5 := by norm_num
-  rw [h, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two,
-    Nat.prime_three.primeFactors, Nat.prime_five.primeFactors]
-  rfl
+振り分け方は各 3 通りで独立なので 3³ = 27 個（`Common.CoprimeTriples.ncard_eq` を n = 120 で使い，
+120 の素因数が 2, 3, 5 の 3 個であること（`Common.CoprimeTriples.primeFactors_120`）を代入する）。 -/
 
 /-- (2) 別解（素因数の振り分け）：条件 (∗) かつ abc = 120 をみたす組 (a, b, c) は 27 個。 -/
 theorem part2 :

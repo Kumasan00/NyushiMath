@@ -34,105 +34,7 @@ theorem eq_of_dvd_of_mul_eq {x y z a b c : ℕ} (hx : x ∣ a) (hy : y ∣ b) (h
   obtain ⟨⟨rfl, rfl⟩, rfl⟩ := this
   simp
 
-/-- a, b, c のどの2つも互いに素で，素数 p について pᵉ ∣ abc（e ≥ 1）ならば，pᵉ は a, b, c の
-どれかを割り切る（p は a, b, c のどれか1つだけを割り切るので，pᵉ はその1つに丸ごと含まれる）。
-a, b, c をそれぞれ 0, 1, 2 番目とする。 -/
-theorem exists_pow_dvd {a b c p e : ℕ} (hp : p.Prime) (he : e ≠ 0) (hab : a.Coprime b)
-    (hac : a.Coprime c) (hbc : b.Coprime c) (h : p ^ e ∣ a * b * c) :
-    ∃ i : Fin 3, p ^ e ∣ ![a, b, c] i := by
-  rcases hp.dvd_mul.1 ((dvd_pow_self p he).trans h) with hpab | hpc
-  · rcases hp.dvd_mul.1 hpab with hpa | hpb
-    · -- p ∣ a のとき，p は b, c と互いに素なので pᵉ ∣ a
-      have : (p ^ e).Coprime (b * c) :=
-        ((hab.coprime_dvd_left hpa).mul_right (hac.coprime_dvd_left hpa)).pow_left e
-      exact ⟨0, this.dvd_of_dvd_mul_right (show p ^ e ∣ a * (b * c) by rwa [← mul_assoc])⟩
-    · -- p ∣ b のとき，p は a, c と互いに素なので pᵉ ∣ b
-      have : (p ^ e).Coprime (a * c) :=
-        ((hab.symm.coprime_dvd_left hpb).mul_right (hbc.coprime_dvd_left hpb)).pow_left e
-      exact ⟨1, this.dvd_of_dvd_mul_right
-        (show p ^ e ∣ b * (a * c) by rwa [mul_left_comm, ← mul_assoc])⟩
-  · -- p ∣ c のとき，p は a, b と互いに素なので pᵉ ∣ c
-    have : (p ^ e).Coprime (a * b) :=
-      ((hac.symm.coprime_dvd_left hpc).mul_right (hbc.symm.coprime_dvd_left hpc)).pow_left e
-    exact ⟨2, this.dvd_of_dvd_mul_left h⟩
-
-/-- 120 = 2³·3·5。(∗) かつ abc = 120 のとき，2³，3，5 を含む数をそれぞれ i, j, k 番目とすると，
-m 番目の数は m 番目に入る素数べきの積（入るものがなければ 1）。 -/
-theorem exists_eq_prod {a b c : ℕ} (hab : a.Coprime b) (hac : a.Coprime c) (hbc : b.Coprime c)
-    (h : a * b * c = 120) :
-    ∃ i j k : Fin 3, ∀ m : Fin 3, ![a, b, c] m =
-      (if i = m then 8 else 1) * (if j = m then 3 else 1) * (if k = m then 5 else 1) := by
-  obtain ⟨i, hi⟩ := exists_pow_dvd (e := 3) Nat.prime_two (by norm_num) hab hac hbc
-    (by rw [h]; norm_num)
-  obtain ⟨j, hj⟩ := exists_pow_dvd (e := 1) Nat.prime_three one_ne_zero hab hac hbc
-    (by rw [h]; norm_num)
-  obtain ⟨k, hk⟩ := exists_pow_dvd (e := 1) Nat.prime_five one_ne_zero hab hac hbc
-    (by rw [h]; norm_num)
-  -- m 番目に入る素数べきの積は m 番目の数を割り切る
-  have hdvd (m : Fin 3) : (if i = m then 8 else 1) * (if j = m then 3 else 1) *
-      (if k = m then 5 else 1) ∣ ![a, b, c] m := by
-    refine Nat.Coprime.mul_dvd_of_dvd_of_dvd ?_ (Nat.Coprime.mul_dvd_of_dvd_of_dvd ?_ ?_ ?_) ?_
-    · exact Nat.coprime_mul_iff_left.2 ⟨by split_ifs <;> norm_num, by split_ifs <;> norm_num⟩
-    · split_ifs <;> norm_num
-    · split_ifs with hm
-      · subst hm; simpa using hi
-      · exact one_dvd _
-    · split_ifs with hm
-      · subst hm; simpa using hj
-      · exact one_dvd _
-    · split_ifs with hm
-      · subst hm; simpa using hk
-      · exact one_dvd _
-  -- 素数べきの積を全部かけると 2³·3·5 = 120
-  have hprod : ∏ m : Fin 3, ((if i = m then 8 else 1) * (if j = m then 3 else 1) *
-      (if k = m then 5 else 1)) = 120 := by
-    simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq, Finset.mem_univ, ite_true]
-    norm_num
-  rw [Fin.prod_univ_three] at hprod
-  obtain ⟨h₀, h₁, h₂⟩ :=
-    eq_of_dvd_of_mul_eq (hdvd 0) (hdvd 1) (hdvd 2) (hprod.trans h.symm)
-      (by rw [h]; norm_num : a * b * c ≠ 0)
-  refine ⟨i, j, k, fun m ↦ ?_⟩
-  fin_cases m
-  exacts [h₀.symm, h₁.symm, h₂.symm]
-
-/-- (1) 条件 (∗) かつ abc = 120，a ≤ b ≤ c をみたす組 (a, b, c) は
-(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)。 -/
-theorem part1 :
-    {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = 120 ∧
-        t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2} =
-      {(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)} := by
-  ext ⟨a, b, c⟩
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq, Cond]
-  constructor
-  · rintro ⟨⟨ha, hb, hc, hab, hac, hbc⟩, h, hle₁, hle₂⟩
-    lift a to ℕ using by omega
-    lift b to ℕ using by omega
-    lift c to ℕ using by omega
-    simp only [Int.gcd_natCast_natCast] at hab hac hbc
-    obtain ⟨i, j, k, hm⟩ := exists_eq_prod hab hac hbc (by exact_mod_cast h)
-    have ha' : a = _ := hm 0
-    have hb' : b = _ := hm 1
-    have hc' : c = _ := hm 2
-    subst ha' hb' hc'
-    clear hm hab hac hbc h ha hb hc
-    -- 2³，3，5 の入れ方 27 通りのうち a ≤ b ≤ c をみたすものは，1 の個数が 2 個のとき
-    -- (1, 1, 120)，1 個のとき (1, 3, 40)，(1, 5, 24)，(1, 8, 15)，0 個のとき (3, 5, 8)
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> revert hle₁ hle₂ <;> norm_num
-  · rintro (h | h | h | h | h) <;> obtain ⟨rfl, rfl, rfl⟩ := h <;> norm_num
-
 variable {n : ℕ}
-
-/-- N! の素因数は N 以下の素数全体。 -/
-theorem coe_primeFactors_factorial (N : ℕ) :
-    ((N !).primeFactors : Set ℕ) = {p | p.Prime ∧ p ≤ N} := by
-  ext p
-  simp only [Finset.mem_coe, Nat.mem_primeFactors, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hp, hd, -⟩
-    exact ⟨hp, hp.dvd_factorial.1 hd⟩
-  · rintro ⟨hp, hle⟩
-    exact ⟨hp, hp.dvd_factorial.2 hle, Nat.factorial_ne_zero N⟩
 
 /-- n の素因数 p を g で 3 群に分けたとき，第 i 群の p^(n における p の指数) の積は正。 -/
 theorem prod_fiber_pos (g : n.primeFactors → Fin 3) (i : Fin 3) :
@@ -228,6 +130,107 @@ theorem exists_fiber_eq (hn : n ≠ 0) {a b c : ℕ} (hab : a.Coprime b) (hac : 
     · exact absurd hp (by decide)
     · rw [hp'.dvd_mul]
       tauto
+
+/-- 120 = 2³·3·5 より，120 の素因数は 2, 3, 5 の 3 個。 -/
+theorem primeFactors_120 : Nat.primeFactors 120 = {2, 3, 5} := by
+  rw [show (120 : ℕ) = 2 ^ 3 * 3 * 5 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
+    Nat.primeFactors_mul (by norm_num) (by norm_num),
+    Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.prime_three.primeFactors,
+    Nat.prime_five.primeFactors]
+  rfl
+
+/-- 120 = 2³·3·5 より，120 における 2, 3, 5 の指数は 3, 1, 1。 -/
+theorem factorization_120 :
+    Nat.factorization 120 2 = 3 ∧ Nat.factorization 120 3 = 1 ∧ Nat.factorization 120 5 = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+    simp
+  · rw [show (120 : ℕ) = 3 * 40 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
+      add_apply, Nat.prime_three.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+  · rw [show (120 : ℕ) = 5 * 24 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
+      add_apply, Nat.prime_five.factorization_self,
+      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+/-- 2 は 120 の素因数。 -/
+theorem two_mem_primeFactors_120 : 2 ∈ Nat.primeFactors 120 := by simp [primeFactors_120]
+
+/-- 3 は 120 の素因数。 -/
+theorem three_mem_primeFactors_120 : 3 ∈ Nat.primeFactors 120 := by simp [primeFactors_120]
+
+/-- 5 は 120 の素因数。 -/
+theorem five_mem_primeFactors_120 : 5 ∈ Nat.primeFactors 120 := by simp [primeFactors_120]
+
+/-- n = 120 のとき，2³，3，5 を g で 3 群に分けると，第 m 群の積は第 m 群に入る素数べきの積
+（入るものがなければ 1）。 -/
+theorem prod_fiber_120 (g : (120 : ℕ).primeFactors → Fin 3) (m : Fin 3) :
+    ∏ p : (120 : ℕ).primeFactors with g p = m, (p : ℕ) ^ (120 : ℕ).factorization p =
+      (if g ⟨2, two_mem_primeFactors_120⟩ = m then 8 else 1) *
+        (if g ⟨3, three_mem_primeFactors_120⟩ = m then 3 else 1) *
+        (if g ⟨5, five_mem_primeFactors_120⟩ = m then 5 else 1) := by
+  have huniv : (Finset.univ : Finset (120 : ℕ).primeFactors) =
+      {⟨2, two_mem_primeFactors_120⟩, ⟨3, three_mem_primeFactors_120⟩,
+        ⟨5, five_mem_primeFactors_120⟩} := by
+    ext ⟨p, hp⟩
+    rw [primeFactors_120] at hp
+    simpa using hp
+  obtain ⟨h₂, h₃, h₅⟩ := factorization_120
+  rw [Finset.prod_filter, huniv, Finset.prod_insert (by simp), Finset.prod_insert (by simp),
+    Finset.prod_singleton]
+  simp only [h₂, h₃, h₅]
+  split_ifs <;> norm_num
+
+/-- 120 = 2³·3·5。(∗) かつ abc = 120 のとき，2³，3，5 を含む数をそれぞれ i, j, k 番目とすると，
+m 番目の数は m 番目に入る素数べきの積（入るものがなければ 1）。 -/
+theorem exists_eq_prod {a b c : ℕ} (hab : a.Coprime b) (hac : a.Coprime c) (hbc : b.Coprime c)
+    (h : a * b * c = 120) :
+    ∃ i j k : Fin 3, ∀ m : Fin 3, ![a, b, c] m =
+      (if i = m then 8 else 1) * (if j = m then 3 else 1) * (if k = m then 5 else 1) := by
+  obtain ⟨g, h₀, h₁, h₂⟩ := exists_fiber_eq (by norm_num) hab hac hbc h
+  refine ⟨g ⟨2, two_mem_primeFactors_120⟩, g ⟨3, three_mem_primeFactors_120⟩,
+    g ⟨5, five_mem_primeFactors_120⟩, fun m ↦ ?_⟩
+  fin_cases m
+  · rw [← prod_fiber_120]; exact h₀.symm
+  · rw [← prod_fiber_120]; exact h₁.symm
+  · rw [← prod_fiber_120]; exact h₂.symm
+
+/-- (1) 条件 (∗) かつ abc = 120，a ≤ b ≤ c をみたす組 (a, b, c) は
+(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)。 -/
+theorem part1 :
+    {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = 120 ∧
+        t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2} =
+      {(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)} := by
+  ext ⟨a, b, c⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq, Cond]
+  constructor
+  · rintro ⟨⟨ha, hb, hc, hab, hac, hbc⟩, h, hle₁, hle₂⟩
+    lift a to ℕ using by omega
+    lift b to ℕ using by omega
+    lift c to ℕ using by omega
+    simp only [Int.gcd_natCast_natCast] at hab hac hbc
+    obtain ⟨i, j, k, hm⟩ := exists_eq_prod hab hac hbc (by exact_mod_cast h)
+    have ha' : a = _ := hm 0
+    have hb' : b = _ := hm 1
+    have hc' : c = _ := hm 2
+    subst ha' hb' hc'
+    clear hm hab hac hbc h ha hb hc
+    -- 2³，3，5 の入れ方 27 通りのうち a ≤ b ≤ c をみたすものは，1 の個数が 2 個のとき
+    -- (1, 1, 120)，1 個のとき (1, 3, 40)，(1, 5, 24)，(1, 8, 15)，0 個のとき (3, 5, 8)
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> revert hle₁ hle₂ <;> norm_num
+  · rintro (h | h | h | h | h) <;> obtain ⟨rfl, rfl, rfl⟩ := h <;> norm_num
+
+/-- N! の素因数は N 以下の素数全体。 -/
+theorem coe_primeFactors_factorial (N : ℕ) :
+    ((N !).primeFactors : Set ℕ) = {p | p.Prime ∧ p ≤ N} := by
+  ext p
+  simp only [Finset.mem_coe, Nat.mem_primeFactors, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hp, hd, -⟩
+    exact ⟨hp, hp.dvd_factorial.1 hd⟩
+  · rintro ⟨hp, hle⟩
+    exact ⟨hp, hp.dvd_factorial.2 hle, Nat.factorial_ne_zero N⟩
 
 /-- 分け方 g が異なれば，3 群の積の組も異なる。 -/
 theorem fiber_injective {g g' : n.primeFactors → Fin 3}

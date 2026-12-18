@@ -112,4 +112,20 @@ theorem part3 (N : ℕ) (hN : 2 ≤ N) :
       3 ^ {p : ℕ | p.Prime ∧ p ≤ N}.ncard :=
   Common.CoprimeTriples.part2 N hN
 
+namespace Alt.PrimePowers
+
+/-! 120 = 2³·3·5 で，条件 (∗) より 2³，3，5 はそれぞれ a, b, c のどれか1つだけに丸ごと含まれる。
+振り分け方は各 3 通りで独立なので 3³ = 27 個（`Common.CoprimeTriples.ncard_eq` を n = 120 で使い，
+120 の素因数が 2, 3, 5 の 3 個であること（`Common.CoprimeTriples.primeFactors_120`）を代入する）。 -/
+
+/-- (2) 別解（素因数の振り分け）：条件 (∗) かつ abc = 120 をみたす組 (a, b, c) は 27 個。 -/
+theorem part2 :
+    {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = 120}.ncard = 27 := by
+  have h := ncard_eq (n := 120) (by norm_num)
+  rw [primeFactors_120, Nat.cast_ofNat] at h
+  rw [h]
+  rfl
+
+end Alt.PrimePowers
+
 end NyushiMath.Nagoya.Y2026.Humanities.Problem02

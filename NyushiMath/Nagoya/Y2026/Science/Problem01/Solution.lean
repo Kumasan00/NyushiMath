@@ -3,7 +3,9 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Triangle
 
 /-!
 # 名古屋大学 2026年度入試 理系 第1問
@@ -341,43 +343,72 @@ theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
   · rw [min_eq_right_of_le ha hxa, div_le_div_iff₀ (pow_pos (ha.trans hab) 2) (ha.trans_le hxa)]
     nlinarith [hx.2, ha.trans_le hxa]
 
-/-- OA→ と OB→ の内積：OA→ · OB→ = ab + 1/(ab) > 0。 -/
-theorem inner_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    0 < (pt b 0 - O 0) * (pt a 0 - O 0) + (pt b 1 - O 1) * (pt a 1 - O 1) := by
-  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero]
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  positivity
+/-- 0 < a < b のとき，直線 OA，OB が x 軸の正の向きとなす角を α = arctan(1/a²)，
+β = arctan(1/b²) とおく（tan α = 1/a²，tan β = 1/b²）と，0 < β < α < π/2。 -/
+theorem arctan_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    0 < arctan (1 / b ^ 2) ∧ arctan (1 / b ^ 2) < arctan (1 / a ^ 2) ∧
+      arctan (1 / a ^ 2) < π / 2 := by
+  have hb : 0 < b := ha.trans hab
+  refine ⟨arctan_pos.2 (by positivity), arctan_strictMono ?_, arctan_lt_pi_div_two _⟩
+  exact one_div_lt_one_div_of_lt (by positivity) (by nlinarith)
 
-/-- 0 < a < b のとき，tan θ = (b/a - a/b)/(ab + 1/(ab)) = (b² - a²)/(a²b² + 1)。 -/
+/-- c > 0 のとき，P = (c, 1/c) について，直線 OP が x 軸の正の向きとなす角を
+γ = arctan(1/c²) とすると P = (OP cos γ, OP sin γ)。 -/
+theorem pt_eq_polar {c : ℝ} (hc : 0 < c) :
+    c = dist O (pt c) * cos (arctan (1 / c ^ 2)) ∧
+      1 / c = dist O (pt c) * sin (arctan (1 / c ^ 2)) := by
+  -- OP = √(c² + 1/c²) = c√(1 + (1/c²)²)
+  have hd : dist O (pt c) = c * √(1 + (1 / c ^ 2) ^ 2) := by
+    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two,
+      show c * √(1 + (1 / c ^ 2) ^ 2) = √(c ^ 2 * (1 + (1 / c ^ 2) ^ 2)) by
+        rw [sqrt_mul (sq_nonneg c), sqrt_sq hc.le]]
+    simp only [pt, O, Real.dist_eq, sq_abs, Fin.isValue, PiLp.zero_apply]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    congr 1
+    field_simp
+    ring
+  have hs : 0 < √(1 + (1 / c ^ 2) ^ 2) := by positivity
+  rw [cos_arctan, sin_arctan, hd]
+  constructor
+  · field_simp
+  · field_simp
+
+/-- 0 < a < b のとき，θ = α - β（α = arctan(1/a²)，β = arctan(1/b²)）。cos θ = cos(α - β) で，
+0 ≤ θ ≤ π，0 < α - β < π/2。 -/
+theorem θ_eq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    θ a b = arctan (1 / a ^ 2) - arctan (1 / b ^ 2) := by
+  have hb : 0 < b := ha.trans hab
+  obtain ⟨hβ, hβα, hα⟩ := arctan_bounds ha hab
+  obtain ⟨hAx, hAy⟩ := pt_eq_polar ha
+  obtain ⟨hBx, hBy⟩ := pt_eq_polar hb
+  have h := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two O (pt b) (pt a)
+  set α := arctan (1 / a ^ 2)
+  set β := arctan (1 / b ^ 2)
+  set dA := dist O (pt a)
+  set dB := dist O (pt b)
+  have hdA : dA ≠ 0 := by rintro h0; rw [h0, zero_mul] at hAx; exact ha.ne' hAx
+  have hdB : dB ≠ 0 := by rintro h0; rw [h0, zero_mul] at hBx; exact hb.ne' hBx
+  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero] at h
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+  -- OA→ · OB→ = ab + 1/(ab) = OA · OB (cos α cos β + sin α sin β) = OA · OB cos(α - β)
+  have hcos : cos (θ a b) = cos (α - β) := by
+    have e : b * a + 1 / b * (1 / a) = cos (α - β) * (dB * dA) := by
+      rw [cos_sub]
+      linear_combination a * hBx + dB * cos β * hAx + 1 / a * hBy + dB * sin β * hAy
+    rw [θ]
+    exact mul_right_cancel₀ (mul_ne_zero hdB hdA) (h.trans e)
+  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩ ⟨by linarith, by linarith [pi_pos]⟩ hcos
+
+/-- 加法定理：0 < a < b のとき，tan θ = tan(α - β) = (tan α - tan β)/(1 + tan α tan β)
+= (b² - a²)/(a²b² + 1)。 -/
 theorem tan_θ {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     tan (θ a b) = (b ^ 2 - a ^ 2) / (a ^ 2 * b ^ 2 + 1) := by
   have hb : 0 < b := ha.trans hab
-  rw [θ, NyushiMath.tan_angle _ _ _ (inner_pos ha hb).ne']
-  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero]
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  have : b * (1 / a) - a * (1 / b) = (b ^ 2 - a ^ 2) / (a * b) := by
-    field_simp
-  rw [this, abs_of_pos (div_pos (by nlinarith) (by positivity))]
+  -- cos(arctan x) > 0 なので tan(arctan x) が定義される。
+  have hk (x : ℝ) (k : ℤ) : arctan x ≠ (2 * k + 1) * π / 2 := fun h ↦
+    (cos_arctan_pos x).ne' (cos_eq_zero_iff.2 ⟨k, h⟩)
+  rw [θ_eq_sub ha hab, tan_sub' ⟨hk _, hk _⟩, tan_arctan, tan_arctan]
   field_simp
-
-/-- OA→ · OB→ > 0 なので θ は鋭角：θ < π/2。 -/
-theorem θ_lt_pi_div_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : θ a b < π / 2 := by
-  have h := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two O (pt b) (pt a)
-  by_contra hθ
-  push Not at hθ
-  have hπ : θ a b ≤ π := angle_le_pi _ _ _
-  have hc : cos (θ a b) ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le hθ (by linarith [pi_pos])
-  have := inner_pos ha hb
-  rw [← h] at this
-  have : 0 ≤ dist O (pt b) * dist O (pt a) := by positivity
-  rw [θ] at hc
-  nlinarith
-
-/-- 0 < a < b のとき，θ = arctan((b² - a²)/(a²b² + 1))。 -/
-theorem θ_eq_arctan {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    θ a b = arctan ((b ^ 2 - a ^ 2) / (a ^ 2 * b ^ 2 + 1)) := by
-  rw [← tan_θ ha hab, arctan_tan _ (θ_lt_pi_div_two ha (ha.trans hab))]
-  linarith [angle_nonneg (pt b) O (pt a), pi_pos, show θ a b = ∠ (pt b) O (pt a) from rfl]
 
 /-- 0 < a < 1，a < b のとき，θ = π/4 ⇔ b² - a² = a²b² + 1 ⇔ b = √((1 + a²)/(1 - a²))。 -/
 theorem θ_eq_pi_div_four_iff {a b : ℝ} (h : Admissible a b) :
@@ -385,7 +416,12 @@ theorem θ_eq_pi_div_four_iff {a b : ℝ} (h : Admissible a b) :
   obtain ⟨ha, ha1, hab⟩ := h
   have hb : 0 < b := ha.trans hab
   have h1 : 0 < 1 - a ^ 2 := by nlinarith
-  rw [θ_eq_arctan ha hab, ← arctan_one, arctan_injective.eq_iff,
+  -- 0 < θ = α - β < π/2 なので，θ = π/4 ⇔ tan θ = 1。
+  obtain ⟨hβ, hβα, hα⟩ := arctan_bounds ha hab
+  have hθ : arctan (tan (θ a b)) = θ a b := by
+    rw [θ_eq_sub ha hab]
+    exact arctan_tan (by linarith [pi_pos]) (by linarith)
+  rw [← hθ, tan_θ ha hab, ← arctan_one, arctan_injective.eq_iff,
     div_eq_one_iff_eq (by positivity)]
   constructor
   · intro h
@@ -501,6 +537,270 @@ theorem part3 (a : ℝ) : IsMinimizer3 a ↔ a = √(√2 - 1) := by
     rintro v ⟨a', b', h, hθ, rfl⟩
     rw [hS₀]
     exact (S_ge h hθ).1
+
+namespace Alt.Segment
+
+/-- 0 < a < b のとき，三角形 OAB（点 (x, y) を `ℝ × ℝ` の元とみる）は，直線 OB の上側
+（x ≤ b²y），直線 OA の下側（a²y ≤ x），直線 AB の下側（aby + x ≤ a + b）の部分。 -/
+theorem mem_triangle_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ × ℝ) :
+    p ∈ convexHull ℝ {0, (a, 1 / a), (b, 1 / b)} ↔
+      p.1 ≤ b ^ 2 * p.2 ∧ a ^ 2 * p.2 ≤ p.1 ∧ a * b * p.2 + p.1 ≤ a + b := by
+  have hb : 0 < b := ha.trans hab
+  have hd : 0 < b ^ 2 - a ^ 2 := by nlinarith
+  rw [NyushiMath.mem_convexHull_triangle_zero_iff]
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_mk, smul_eq_mul]
+    refine ⟨?_, ?_, ?_⟩
+    · have : b ^ 2 * (s * (1 / a) + t * (1 / b)) - (s * a + t * b) = s * (b ^ 2 - a ^ 2) / a := by
+        field_simp
+        ring
+      have : 0 ≤ s * (b ^ 2 - a ^ 2) / a := by positivity
+      linarith
+    · have : s * a + t * b - a ^ 2 * (s * (1 / a) + t * (1 / b)) = t * (b ^ 2 - a ^ 2) / b := by
+        field_simp
+        ring
+      have : 0 ≤ t * (b ^ 2 - a ^ 2) / b := by positivity
+      linarith
+    · have : a * b * (s * (1 / a) + t * (1 / b)) + (s * a + t * b) = (s + t) * (a + b) := by
+        field_simp
+        ring
+      rw [this]
+      nlinarith
+  · rintro ⟨h₁, h₂, h₃⟩
+    refine ⟨(b ^ 2 * p.2 - p.1) * a / (b ^ 2 - a ^ 2), (p.1 - a ^ 2 * p.2) * b / (b ^ 2 - a ^ 2),
+      by have := sub_nonneg.2 h₁; positivity, by have := sub_nonneg.2 h₂; positivity, ?_, ?_⟩
+    · -- s + t = (aby + x)/(a + b) ≤ 1
+      have : (b ^ 2 * p.2 - p.1) * a / (b ^ 2 - a ^ 2) + (p.1 - a ^ 2 * p.2) * b / (b ^ 2 - a ^ 2) =
+          (a * b * p.2 + p.1) / (a + b) := by
+        field_simp
+        ring
+      rw [this, div_le_one (by positivity)]
+      exact h₃
+    · ext
+      · simp only [Prod.fst_add, Prod.smul_mk, smul_eq_mul]
+        field_simp
+        ring
+      · simp only [Prod.snd_add, Prod.smul_mk, smul_eq_mul]
+        field_simp
+        ring
+
+/-- 三角形 OAB の面積は (1/2)|a · (1/b) - b · (1/a)| = (1/2)(b/a - a/b)。 -/
+theorem area_triangle {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    (volume (convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)})).toReal =
+      (b / a - a / b) / 2 := by
+  have hb : 0 < b := ha.trans hab
+  rw [NyushiMath.area_triangle_origin]
+  have : a * (1 / b) - b * (1 / a) = -((b ^ 2 - a ^ 2) / (a * b)) := by
+    field_simp
+    ring
+  rw [this, abs_neg, abs_of_pos (div_pos (by nlinarith) (by positivity))]
+  field_simp
+
+/-- 弦 AB の方程式は y = (a + b - x)/(ab) で，a ≤ x ≤ b では C は弦 AB の下側にある：
+1/x ≤ (a + b - x)/(ab)（ab ≤ x(a + b - x) ⇔ (x - a)(b - x) ≥ 0）。 -/
+theorem one_div_le_chord {a b x : ℝ} (ha : 0 < a) (hx : x ∈ Set.Icc a b) :
+    1 / x ≤ (a + b - x) / (a * b) := by
+  have hb : 0 < b := ha.trans_le (hx.1.trans hx.2)
+  rw [div_le_div_iff₀ (ha.trans_le hx.1) (by positivity)]
+  nlinarith [mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
+
+/-- 弓形（弦 AB と C で囲まれた部分）の面積：
+∫_a^b ((a + b - x)/(ab) - 1/x) dx = (1/2)(b/a - a/b) - log(b/a)。 -/
+theorem area_segment {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
+      p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))}).toReal =
+      (b / a - a / b) / 2 - log (b / a) := by
+  have hb : 0 < b := ha.trans hab
+  have hi : ContinuousOn (fun x : ℝ ↦ 1 / x) (Set.Icc a b) :=
+    continuousOn_const.div continuousOn_id fun x hx ↦ (ha.trans_le hx.1).ne'
+  rw [NyushiMath.area_between (f := fun x ↦ 1 / x) (g := fun x ↦ (a + b - x) / (a * b))
+    (by fun_prop) (by fun_prop) hab.le hi.integrableOn_Icc
+    (by fun_prop : Continuous fun x : ℝ ↦ (a + b - x) / (a * b)).integrableOn_Icc
+    fun x hx ↦ one_div_le_chord ha hx]
+  have hi' : IntervalIntegrable (fun x : ℝ ↦ 1 / x) volume a b := by
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab.le]
+    exact hi.integrableOn_Icc
+  rw [intervalIntegral.integral_sub ((by fun_prop : Continuous fun x : ℝ ↦
+      (a + b - x) / (a * b)).intervalIntegrable a b) hi', intervalIntegral.integral_div,
+    intervalIntegral.integral_sub intervalIntegrable_const intervalIntegral.intervalIntegrable_id,
+    intervalIntegral.integral_const, integral_id, integral_one_div_of_pos ha hb, smul_eq_mul]
+  field_simp
+  ring
+
+/-- 0 < a < b のとき，三角形 OAB は，図形（`region_eq` の右辺）と弓形を合わせたもの。 -/
+theorem triangle_eq_union {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)} =
+      {p | p.1 ∈ Set.Icc 0 b ∧
+        p.2 ∈ Set.Icc (p.1 / b ^ 2) (min (p.1 / a ^ 2) (1 / max p.1 a))} ∪
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))} := by
+  have hb : 0 < b := ha.trans hab
+  have hab2 : a ^ 2 < b ^ 2 := by nlinarith
+  ext ⟨x, y⟩
+  simp only [mem_triangle_iff ha hab, Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc]
+  rcases le_total x a with hxa | hxa
+  · -- 0 ≤ x ≤ a：上側の境界は直線 OA（弓形とは x = a の点 A だけで重なる）
+    rw [min_eq_left_of_le ha hxa]
+    constructor
+    · rintro ⟨h₁, h₂, -⟩
+      have hy : 0 ≤ y := by nlinarith
+      refine Or.inl ⟨⟨by nlinarith, hxa.trans hab.le⟩, ?_, ?_⟩
+      · rw [div_le_iff₀ (by positivity)]
+        linarith
+      · rw [le_div_iff₀ (by positivity)]
+        linarith
+    · rintro (⟨-, h₁, h₂⟩ | ⟨⟨hax, -⟩, h₁, h₂⟩)
+      · rw [div_le_iff₀ (by positivity)] at h₁
+        rw [le_div_iff₀ (by positivity)] at h₂
+        refine ⟨by linarith, by linarith, ?_⟩
+        -- aby + x ≤ ab · x/a² + x ≤ a + b
+        have : a * b * y ≤ b * x / a := by
+          rw [le_div_iff₀ ha]
+          nlinarith
+        have : b * x / a ≤ b := by
+          rw [div_le_iff₀ ha]
+          nlinarith
+        linarith
+      · obtain rfl := le_antisymm hxa hax
+        rw [div_le_iff₀ ha] at h₁
+        rw [le_div_iff₀ (by positivity)] at h₂
+        refine ⟨by nlinarith, by nlinarith, by linarith⟩
+  · -- a ≤ x：図形の上側の境界は C（y = 1/x），弓形の下側の境界も C
+    have hx : 0 < x := ha.trans_le hxa
+    rw [min_eq_right_of_le ha hxa]
+    constructor
+    · rintro ⟨h₁, h₂, h₃⟩
+      have hxb : x ≤ b := by nlinarith
+      by_cases hy : y ≤ 1 / x
+      · refine Or.inl ⟨⟨hx.le, hxb⟩, ?_, hy⟩
+        rw [div_le_iff₀ (by positivity)]
+        linarith
+      · refine Or.inr ⟨⟨hxa, hxb⟩, (not_le.1 hy).le, ?_⟩
+        rw [le_div_iff₀ (by positivity)]
+        linarith
+    · rintro (⟨⟨-, hxb⟩, h₁, h₂⟩ | ⟨⟨-, hxb⟩, h₁, h₂⟩)
+      · rw [div_le_iff₀ (by positivity)] at h₁
+        rw [le_div_iff₀ hx] at h₂
+        have hy : y ≤ (a + b - x) / (a * b) := by
+          calc y ≤ 1 / x := by rw [le_div_iff₀ hx]; exact h₂
+            _ ≤ _ := one_div_le_chord ha ⟨hxa, hxb⟩
+        rw [le_div_iff₀ (by positivity)] at hy
+        refine ⟨by linarith, by nlinarith, by linarith⟩
+      · rw [div_le_iff₀ hx] at h₁
+        rw [le_div_iff₀ (by positivity)] at h₂
+        refine ⟨by nlinarith, by nlinarith, by linarith⟩
+
+/-- 図形と弓形の共通部分は C の弧 y = 1/x（a ≤ x ≤ b）上にある。 -/
+theorem inter_subset {a b : ℝ} (ha : 0 < a) :
+    {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 b ∧
+        p.2 ∈ Set.Icc (p.1 / b ^ 2) (min (p.1 / a ^ 2) (1 / max p.1 a))} ∩
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))} ⊆
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 = 1 / p.1} := by
+  rintro ⟨x, y⟩ ⟨⟨-, -, h₁⟩, hx, h₂, -⟩
+  rw [min_eq_right_of_le ha hx.1] at h₁
+  exact ⟨hx, le_antisymm h₁ h₂⟩
+
+/-- 図形の面積 S は，三角形 OAB の面積から弓形の面積を引いたもの（図形と弓形は三角形 OAB を
+分け，共通部分の C の弧の面積は 0）。 -/
+theorem S_eq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    S a b = (volume (convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)})).toReal -
+      (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
+        p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))}).toReal := by
+  have hT : volume (convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)}) < ⊤ :=
+    ((Set.toFinite _).isCompact_convexHull ℝ).measure_lt_top
+  have hU : MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
+      p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))} :=
+    measurableSet_region_between_cc (f := fun x ↦ 1 / x) (g := fun x ↦ (a + b - x) / (a * b))
+      (by fun_prop) (by fun_prop) measurableSet_Icc
+  have hunion := triangle_eq_union ha hab
+  rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab, hunion,
+    measure_union₀ hU.nullMeasurableSet
+      (measure_mono_null (inter_subset ha)
+        (NyushiMath.volume_graph_on (by fun_prop) measurableSet_Icc)),
+    ENNReal.toReal_add]
+  · ring
+  · refine (lt_of_le_of_lt (measure_mono ?_) hT).ne
+    rw [hunion]
+    exact Set.subset_union_left
+  · refine (lt_of_le_of_lt (measure_mono ?_) hT).ne
+    rw [hunion]
+    exact Set.subset_union_right
+
+/-- (1) 別解（三角形から弓形を引く）：S = log b - log a。 -/
+theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
+  obtain ⟨ha, -, hab⟩ := h
+  rw [S_eq_sub ha hab, area_triangle ha hab, area_segment ha hab,
+    log_div (ha.trans hab).ne' ha.ne']
+  ring
+
+end Alt.Segment
+
+namespace Alt.InnerProduct
+
+/-- OA→ と OB→ の内積：OA→ · OB→ = ab + 1/(ab) > 0。 -/
+theorem inner_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    0 < (pt b 0 - O 0) * (pt a 0 - O 0) + (pt b 1 - O 1) * (pt a 1 - O 1) := by
+  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  positivity
+
+/-- 0 < a < b のとき，tan θ = (b/a - a/b)/(ab + 1/(ab)) = (b² - a²)/(a²b² + 1)。 -/
+theorem tan_θ {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    tan (θ a b) = (b ^ 2 - a ^ 2) / (a ^ 2 * b ^ 2 + 1) := by
+  have hb : 0 < b := ha.trans hab
+  rw [θ, NyushiMath.tan_angle _ _ _ (inner_pos ha hb).ne']
+  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  have : b * (1 / a) - a * (1 / b) = (b ^ 2 - a ^ 2) / (a * b) := by
+    field_simp
+  rw [this, abs_of_pos (div_pos (by nlinarith) (by positivity))]
+  field_simp
+
+/-- OA→ · OB→ > 0 なので θ は鋭角：θ < π/2。 -/
+theorem θ_lt_pi_div_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : θ a b < π / 2 := by
+  have h := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two O (pt b) (pt a)
+  by_contra hθ
+  push Not at hθ
+  have hπ : θ a b ≤ π := angle_le_pi _ _ _
+  have hc : cos (θ a b) ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le hθ (by linarith [pi_pos])
+  have := inner_pos ha hb
+  rw [← h] at this
+  have : 0 ≤ dist O (pt b) * dist O (pt a) := by positivity
+  rw [θ] at hc
+  nlinarith
+
+/-- 0 < a < b のとき，θ = arctan((b² - a²)/(a²b² + 1))。 -/
+theorem θ_eq_arctan {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    θ a b = arctan ((b ^ 2 - a ^ 2) / (a ^ 2 * b ^ 2 + 1)) := by
+  rw [← tan_θ ha hab, arctan_tan _ (θ_lt_pi_div_two ha (ha.trans hab))]
+  linarith [angle_nonneg (pt b) O (pt a), pi_pos, show θ a b = ∠ (pt b) O (pt a) from rfl]
+
+/-- 0 < a < 1，a < b のとき，θ = π/4 ⇔ b² - a² = a²b² + 1 ⇔ b = √((1 + a²)/(1 - a²))。 -/
+theorem θ_eq_pi_div_four_iff {a b : ℝ} (h : Admissible a b) :
+    θ a b = π / 4 ↔ b = √((1 + a ^ 2) / (1 - a ^ 2)) := by
+  obtain ⟨ha, ha1, hab⟩ := h
+  have hb : 0 < b := ha.trans hab
+  have h1 : 0 < 1 - a ^ 2 := by nlinarith
+  rw [θ_eq_arctan ha hab, ← arctan_one, arctan_injective.eq_iff,
+    div_eq_one_iff_eq (by positivity)]
+  constructor
+  · intro h
+    rw [← sqrt_sq hb.le]
+    congr 1
+    field_simp
+    linarith
+  · intro h
+    have : b ^ 2 = (1 + a ^ 2) / (1 - a ^ 2) := by
+      rw [h, sq_sqrt (by positivity)]
+    field_simp at this
+    linarith
+
+/-- (2) 別解（ベクトルの内積）：θ = π/4 のとき，b = √((1 + a²)/(1 - a²))。 -/
+theorem part2 {a b : ℝ} (h : Admissible a b) (hθ : θ a b = π / 4) :
+    b = √((1 + a ^ 2) / (1 - a ^ 2)) := by
+  exact (θ_eq_pi_div_four_iff h).1 hθ
+
+end Alt.InnerProduct
 
 namespace Alt.Derivative
 

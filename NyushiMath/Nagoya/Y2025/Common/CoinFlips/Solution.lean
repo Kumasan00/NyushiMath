@@ -384,4 +384,91 @@ theorem part3 : p 4 = 7 / 162 := by
   rw [p, card_allTails_four]
   norm_num
 
+namespace Alt.FlipCount
+
+/-- 選び方 ω で n 回目の操作終了時点までにコイン d が裏返った回数：d と隣接するコインが
+選ばれた回の数。 -/
+def flips {n : ℕ} (ω : Fin n → Coin) (d : Coin) : ℕ := #{k | Adj (ω k) d}
+
+/-- n 回目の操作終了時点ですべてのコインが裏向きであるのは，各コインがそれぞれ奇数回
+裏返ったとき。 -/
+theorem allTails_iff_odd_flips {n : ℕ} (ω : Fin n → Coin) :
+    AllTails ω ↔ ∀ d, Odd (flips ω d) := by
+  refine forall_congr' fun d ↦ ?_
+  rw [state, foldl_operate_apply, List.countP_ofFn, flips]
+  simp
+
+/-- 1回の操作で裏返る枚数：①，③，④，⑥ を選ぶと2枚，②，⑤ を選ぶと3枚。 -/
+theorem card_filter_adj (c : Coin) :
+    #(univ.filter (Adj c)) = if c = c₂ ∨ c = c₅ then 3 else 2 := by
+  revert c
+  decide
+
+/-- 裏返った回数の合計は，各回の操作で裏返る枚数の合計。 -/
+theorem sum_flips {n : ℕ} (ω : Fin n → Coin) :
+    ∑ d, flips ω d = ∑ k, #(univ.filter (Adj (ω k))) := by
+  simp only [flips, card_filter]
+  exact sum_comm
+
+/-- 2回の操作でコイン d が裏返った回数は，1回目，2回目に選んだコインのうち d と隣接するものの
+数。 -/
+theorem flips_two (ω : Fin 2 → Coin) (d : Coin) :
+    flips ω d = (if Adj (ω 0) d then 1 else 0) + if Adj (ω 1) d then 1 else 0 := by
+  rw [flips, card_filter, Fin.sum_univ_two]
+
+/-- 2回の操作ですべてのコインが裏向きになるなら，裏返る枚数の合計は 6 以下なので，2回とも
+② か ⑤ を選び，各コインはちょうど1回ずつ裏返る。 -/
+theorem allTails_two_imp {ω : Fin 2 → Coin} (h : AllTails ω) :
+    (∀ k, ω k = c₂ ∨ ω k = c₅) ∧ ∀ d, flips ω d = 1 := by
+  rw [allTails_iff_odd_flips] at h
+  have hsum := sum_flips ω
+  rw [Fin.sum_univ_two, card_filter_adj, card_filter_adj] at hsum
+  have h6 : ∑ _d : Coin, 1 = 6 := by simp
+  have hle : ∀ d ∈ (univ : Finset Coin), 1 ≤ flips ω d := fun d _ ↦ (h d).pos
+  have hge : ∑ d, flips ω d ≤ ∑ _d : Coin, 1 := by
+    rw [h6, hsum]
+    split_ifs <;> omega
+  have heq : ∑ _d : Coin, 1 = ∑ d, flips ω d := le_antisymm (sum_le_sum hle) hge
+  refine ⟨fun k ↦ ?_, fun d ↦ ((sum_eq_sum_iff_of_le hle).1 heq d (mem_univ d)).symm⟩
+  rw [h6, hsum] at heq
+  fin_cases k <;> split_ifs at heq with h₀ h₁ <;> first | omega | assumption
+
+/-- 同じコインを2回選ぶと，そのコインと隣接するコインは2回裏返る。 -/
+theorem flips_of_eq {ω : Fin 2 → Coin} (h : ω 0 = ω 1) {d : Coin} (hd : Adj (ω 0) d) :
+    flips ω d = 2 := by
+  rw [flips_two, ← h]
+  simp [hd]
+
+/-- 2回の操作ですべてのコインが裏向きになるのは，②，⑤ を1回ずつ選ぶとき：2回とも ② か ⑤ で，
+同じものを2回選ぶと隣接するコインが2回裏返るので不適。 -/
+theorem allTails_two_iff (ω : Fin 2 → Coin) : AllTails ω ↔ ω = ![c₂, c₅] ∨ ω = ![c₅, c₂] := by
+  constructor
+  · intro h
+    obtain ⟨hc, h1⟩ := allTails_two_imp h
+    have hne : ω 0 ≠ ω 1 := fun he ↦ by
+      have hd : ∃ d, Adj (ω 0) d := by
+        rcases hc 0 with h0 | h0 <;> rw [h0] <;> decide
+      obtain ⟨d, hd⟩ := hd
+      have := (h1 d).symm.trans (flips_of_eq he hd)
+      omega
+    rcases hc 0 with h0 | h0 <;> rcases hc 1 with h1' | h1'
+    · exact absurd (h0.trans h1'.symm) hne
+    · exact .inl (funext fun k ↦ by fin_cases k <;> simp [h0, h1'])
+    · exact .inr (funext fun k ↦ by fin_cases k <;> simp [h0, h1'])
+    · exact absurd (h0.trans h1'.symm) hne
+  · rintro (rfl | rfl) <;> decide
+
+/-- 2回の選び方のうち，すべてのコインが裏向きになるものは2通り。 -/
+theorem card_allTails_two : #{ω : Fin 2 → Coin | AllTails ω} = 2 := by
+  rw [filter_congr fun ω _ ↦ allTails_two_iff ω, filter_or, filter_eq', filter_eq']
+  simp only [mem_univ, ↓reduceIte, ← insert_eq]
+  exact card_pair (by decide)
+
+/-- (1) 別解（裏返る枚数）：p₂ = 1/18。 -/
+theorem part1 : p 2 = 1 / 18 := by
+  rw [p, card_allTails_two]
+  norm_num
+
+end Alt.FlipCount
+
 end NyushiMath.Nagoya.Y2025.Common.CoinFlips

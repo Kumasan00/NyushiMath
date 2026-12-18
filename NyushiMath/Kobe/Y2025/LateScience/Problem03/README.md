@@ -1,6 +1,6 @@
 # 神戸大学 2025年度入試 後期 理系 第3問
 
-$\theta$ は $0 < \theta < \dfrac{\pi}{2}$ を満たす実数とする。$\mathrm{AB} = \mathrm{AC} = 1$，$\angle\mathrm{CAB} = 2\theta$ である三角形 $\mathrm{ABC}$ の面積を $S_1$ とし，三角形 $\mathrm{ABC}$ の内接円の面積を $S_2$ とする。以下の問に答えよ。（配点 $30$ 点）
+$\theta$ は $0 < \theta < \dfrac{\pi}{2}$ を満たす実数とする。$\mathrm{AB} = \mathrm{AC} = 1$，$\angle\mathrm{CAB} = 2\theta$ である三角形 $\mathrm{ABC}$ の面積を $S_1$ とし，三角形 $\mathrm{ABC}$ の内接円の面積を $S_2$ とする。以下の問に答えよ。
 
 (1) $S_1$ と $S_2$ をそれぞれ $\theta$ を用いて表せ。
 

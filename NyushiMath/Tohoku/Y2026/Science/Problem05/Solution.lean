@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
@@ -277,53 +278,11 @@ theorem exists_xC_eq_upper {x : ℝ} (hx : x ∈ Icc 0 (xC (π / 4))) :
   rw [← h0] at hx
   exact intermediate_value_Icc' (by linarith [pi_pos]) continuous_xC.continuousOn hx
 
-/-- C の 0 ≤ t ≤ π/4 の部分は x の関数 y = g(x)（1 ≤ x ≤ x(π/4)）のグラフで，g は連続にとれる。
-x を [0, π/4] の外へ傾き 1 で延ばした狭義増加関数の逆関数を使う。 -/
-theorem exists_g : ∃ g : ℝ → ℝ, Continuous g ∧ ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t := by
-  have hπ := pi_pos
-  -- [0, π/4] への押し込み c
-  let c : ℝ → ℝ := fun t ↦ max 0 (min t (π / 4))
-  have hcc : Continuous c := by fun_prop
-  have hc_mem (t : ℝ) : c t ∈ Icc 0 (π / 4) :=
-    ⟨le_max_left _ _, max_le (by positivity) (min_le_right _ _)⟩
-  have hc_of {t : ℝ} (ht : t ∈ Icc 0 (π / 4)) : c t = t := by
-    simp only [c, min_eq_left ht.2, max_eq_right ht.1]
-  -- E(t) = x(c(t)) + (t - c(t)) は x の延長で，連続な狭義増加の全射
-  let E : ℝ → ℝ := fun t ↦ xC (c t) + (t - c t)
-  have hE : Continuous E := (continuous_xC.comp hcc).add (continuous_id.sub hcc)
-  have hEmono : StrictMono E := by
-    intro s t hst
-    have hcs : c s ≤ c t := max_le_max le_rfl (min_le_min hst.le le_rfl)
-    have hd : s - c s ≤ t - c t := by
-      simp only [c, max_def, min_def]
-      split_ifs <;> linarith
-    rcases hcs.lt_or_eq with h | h
-    · have := strictMonoOn_xC (hc_mem s) (hc_mem t) h
-      simp only [E]
-      linarith
-    · simp only [E]
-      rw [h]
-      linarith
-  have hE_le (t : ℝ) : E t ≤ xC (π / 4) + t := by
-    have := xC_le ⟨(hc_mem t).1, (hc_mem t).2.trans (by linarith)⟩
-    simp only [E]
-    linarith [(hc_mem t).1]
-  have hE_ge (t : ℝ) : 1 + t - π / 4 ≤ E t := by
-    have := one_le_xC (hc_mem t)
-    simp only [E]
-    linarith [(hc_mem t).2]
-  have hEsurj : Function.Surjective E := by
-    intro u
-    have hu : u ∈ uIcc (E (u - xC (π / 4))) (E (u - 1 + π / 4)) :=
-      mem_uIcc.2 (Or.inl ⟨by linarith [hE_le (u - xC (π / 4))],
-        by linarith [hE_ge (u - 1 + π / 4)]⟩)
-    obtain ⟨t, -, ht⟩ := intermediate_value_uIcc hE.continuousOn hu
-    exact ⟨t, ht⟩
-  let e := StrictMono.orderIsoOfSurjective E hEmono hEsurj
-  refine ⟨fun x ↦ yC (e.symm x), continuous_yC.comp e.symm.continuous, fun t ht ↦ ?_⟩
-  have hEt : E t = xC t := by simp only [E, hc_of ht, sub_self, add_zero]
-  change yC (e.symm (xC t)) = yC t
-  rw [← hEt, StrictMono.orderIsoOfSurjective_symm_apply_self]
+/-- C の 0 ≤ t ≤ π/4 の部分は x の関数 y = g(x)（1 ≤ x ≤ x(π/4)）のグラフで，g は連続にとれる
+（x は t について狭義増加なので，t を x の関数とみる）。 -/
+theorem exists_g : ∃ g : ℝ → ℝ, Continuous g ∧ ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t :=
+  NyushiMath.exists_continuous_comp_eq_of_strictMonoOn (by positivity)
+    continuous_yC.continuousOn continuous_xC.continuousOn strictMonoOn_xC
 
 /-- 1 ≤ x ≤ x(π/4) のとき，x = x(u)（0 ≤ u ≤ π/4）で g(x) = y(u)。 -/
 theorem exists_eq_of_g {g : ℝ → ℝ} (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) {x : ℝ}

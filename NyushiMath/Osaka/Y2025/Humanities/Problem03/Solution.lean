@@ -183,11 +183,10 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
   dsimp only at hc hl h0
   rcases lt_or_gt_of_ne hc with hc | hc
   · -- C より下（線分 OP より下）：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht ↦ ?_)
-    rw [hS]
-    simp only [mul_zero, add_zero, mul_neg, mul_one]
-    exact ⟨(by linarith : y + -t < f x).ne, fun h ↦ by linarith [f_le_line ha h.1, h.2], h0⟩
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦
+      not_le.1 fun h ↦ (hS q).2 ?_ hq
+    simp only [hqx] at h ⊢
+    exact ⟨(by linarith : q.2 < f x).ne, fun h' ↦ by linarith [f_le_line ha h'.1, h'.2], h0⟩
   by_cases hx : x ∈ uIcc 0 a ∧ y ≤ (a - 1 / a) * x
   · -- C より上で線分 OP 以下：S の図形の点か線分 OP 上の点になり，仮定に反する
     exfalso
@@ -197,11 +196,10 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
       linarith [line_at_a ha]
     · exact hl ⟨hx.1, h⟩
   · -- C より上で，線分 OP の上か線分 OP のない範囲：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht ↦ ?_)
-    rw [hS]
-    simp only [mul_zero, add_zero, mul_one]
-    exact ⟨(by linarith : f x < y + t).ne', fun h ↦ hx ⟨h.1, by linarith [h.2]⟩, h0⟩
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦
+      not_le.1 fun h ↦ (hS q).2 ?_ hq
+    simp only [hqx] at h ⊢
+    exact ⟨(by linarith : f x < q.2).ne', fun h' ↦ hx ⟨h'.1, by linarith [h'.2]⟩, h0⟩
 
 /-- S = |a|³/6 + |a|/2。 -/
 theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
@@ -270,11 +268,10 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
   dsimp only at hc hl h0
   rcases lt_or_gt_of_ne hl with hl | hl
   · -- ℓ より下（C より下）：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht ↦ ?_)
-    rw [hS]
-    simp only [mul_zero, add_zero, mul_neg, mul_one]
-    exact ⟨fun h ↦ by linarith [tangent_le_f a x], fun h ↦ by linarith, h0⟩
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦
+      not_le.1 fun h ↦ (hS q).2 ?_ hq
+    simp only [hqx] at h ⊢
+    exact ⟨fun h' ↦ by linarith [tangent_le_f a x], fun h' ↦ by linarith, h0⟩
   rcases lt_or_gt_of_ne hc with hc | hc
   · -- ℓ と C の間で 0 と a の間にない：y 軸と P から離れる向きに，ℓ と平行な半直線
     have hxa : x ≠ a := by
@@ -303,11 +300,10 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
       refine ⟨fun h ↦ ?_, fun h ↦ by linarith, by linarith⟩
       nlinarith [mul_nonneg ht (by linarith : 0 ≤ t + 2 * (x - a))]
   · -- C より上（ℓ より上）：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht ↦ ?_)
-    rw [hS]
-    simp only [mul_zero, add_zero, mul_one]
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith [tangent_le_f a x], h0⟩
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦
+      not_le.1 fun h ↦ (hS q).2 ?_ hq
+    simp only [hqx] at h ⊢
+    exact ⟨fun h' ↦ by linarith, fun h' ↦ by linarith [tangent_le_f a x], h0⟩
 
 /-- T = |a|³/3。 -/
 theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by

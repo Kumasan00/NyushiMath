@@ -409,15 +409,11 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
   have hy : y ≠ 0 := fun h ↦ hpS (Or.inr h)
   rcases lt_or_gt_of_ne hy with hy | hy
   · -- x 軸より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-    · simp only [Prod.mk.injEq] at hseq
-      linarith [yC_nonneg hs]
-    · exact hl hq
-    · change y + -t = 0 at hq
-      linarith
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+    rcases hq with (⟨s, hs, rfl⟩ | hq) | hq
+    · exact hy.trans_le (yC_nonneg hs)
+    · exact (hl (hqx.symm.trans hq)).elim
+    · exact hy.trans_eq hq.symm
   rcases lt_or_gt_of_ne hl with hx | hx
   · rcases le_or_gt x 0 with hx0 | hx0
     · -- y 軸より左（y 軸上を含む）：左向きの半直線
@@ -476,12 +472,9 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
         linarith
     · exact (hc ⟨t₁, ht₁', by simp only [hxt₁, hyt]⟩).elim
     · -- y > y(t₁)：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-      · simp only [Prod.mk.injEq] at hseq
-        obtain ⟨hxs, hys⟩ := hseq
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+      rcases hq with (⟨s, hs, rfl⟩ | hq) | hq
+      · change xC s = x at hqx
         -- x(s) = x = x(t₁) より s ≤ t₁
         have hst : s ≤ t₁ := by
           by_contra h
@@ -489,8 +482,8 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
           have := strictAntiOn_xC ht₁ ⟨by linarith [ht₁.1], hs.2⟩ h
           linarith
         linarith [strictMonoOn_yC.monotoneOn hs ht₁' hst]
-      · exact hl hq
-      · change y + t = 0 at hq
+      · exact (hl (hqx.symm.trans hq)).elim
+      · change q.2 = 0 at hq
         linarith
   · -- x > x(π/4)：右向きの半直線
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)

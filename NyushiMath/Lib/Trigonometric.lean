@@ -11,6 +11,8 @@ public import Mathlib
 - 三角関数の合成：(a, b) ≠ (0, 0) のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²) となる α で
   a sin θ + b cos θ = √(a² + b²) sin(θ + α)。
   Mathlib には加法定理 `Real.sin_add` はあるが，合成の形はない。
+- 2π/3 の三角関数の値：cos(2π/3) = -1/2，sin(2π/3) = √3/2。
+  Mathlib には π/3 の値 `Real.cos_pi_div_three`・`Real.sin_pi_div_three` はあるが，2π/3 の値はない。
 -/
 
 @[expose] public section
@@ -66,5 +68,14 @@ theorem exists_polar {x y t : ℝ} (h : x ^ 2 + y ^ 2 = t ^ 2) :
       simpa [w] using hc.symm
     · rw [sin_add_pi]
       simpa [w] using hs.symm
+
+/-- 2π/3 の余弦：cos(2π/3) = -1/2（2π/3 = π - π/3 より cos(2π/3) = -cos(π/3)）。 -/
+theorem cos_two_pi_div_three : cos (2 * π / 3) = -1 / 2 := by
+  rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three]
+  ring
+
+/-- 2π/3 の正弦：sin(2π/3) = √3/2（2π/3 = π - π/3 より sin(2π/3) = sin(π/3)）。 -/
+theorem sin_two_pi_div_three : sin (2 * π / 3) = √3 / 2 := by
+  rw [show 2 * π / 3 = π - π / 3 by ring, sin_pi_sub, sin_pi_div_three]
 
 end NyushiMath

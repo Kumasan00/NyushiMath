@@ -6,6 +6,7 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 九州大学 2025年度入試 後期 理系 第4問
@@ -704,15 +705,6 @@ theorem area_eq_integral {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
   simp only [Function.comp_apply, hXC θ ⟨hθ.1, hθ.2.trans hθ₁.2⟩, xC]
   ring
 
-/-- cos(2π/3) = -1/2。 -/
-theorem cos_two_pi_div_three : cos (2 * π / 3) = -1 / 2 := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three]
-  ring
-
-/-- sin(2π/3) = √3/2。 -/
-theorem sin_two_pi_div_three : sin (2 * π / 3) = √3 / 2 := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, sin_pi_sub, sin_pi_div_three]
-
 /-- ∫_0^{2π/3} (cos θ + θ sin θ) θ sin θ dθ = 4π³/81 + √3π²/18 + π/6 - √3/8。 -/
 theorem integral_eq :
     ∫ θ in 0..(2 * π / 3), (cos θ + θ * sin θ) * (θ * sin θ) =
@@ -736,7 +728,7 @@ theorem integral_eq :
     linear_combination ((θ ^ 2 + 1) / 2) * sin_sq_add_cos_sq θ
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ ↦ hF θ)
     ((by fun_prop : Continuous fun θ ↦ (cos θ + θ * sin θ) * (θ * sin θ)).intervalIntegrable _ _)]
-  simp only [cos_two_pi_div_three, sin_two_pi_div_three, sin_zero, cos_zero]
+  simp only [NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three, sin_zero, cos_zero]
   ring
 
 /-- (3) 面積は 4π³/81 + √3π²/18 + π/6 - √3/8。 -/
@@ -752,7 +744,7 @@ theorem part3 (θ₁ : ℝ) (H : Plane) (hθ₁ : IsTheta1 θ₁) (hH : IsFoot (
     have h3 : 1 < √3 := by
       rw [show (1 : ℝ) = √1 by simp]
       exact sqrt_lt_sqrt (by norm_num) (by norm_num)
-    simp only [xC, cos_two_pi_div_three, sin_two_pi_div_three]
+    simp only [xC, NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
     nlinarith [pi_gt_three]
   rw [hH', area_eq_integral ⟨by linarith, by linarith⟩ hx₁, integral_eq]
 

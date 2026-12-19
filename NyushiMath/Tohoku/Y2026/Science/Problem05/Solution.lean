@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -450,26 +449,9 @@ g(x) 以下の点全体。 -/
 theorem solid_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 4), g (xC t) = yC t) :
     solid {X | X.1 = xC (π / 4)} = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc 1 (xC (π / 4)) ∧
       0 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ g q.1 ^ 2} := by
-  ext ⟨x, w₁, w₂⟩
-  simp only [solid, D_eq hgc hg]
-  constructor
-  · rintro ⟨⟨u, v⟩, ⟨hu, hv₀, hv₁⟩, θ, he⟩
-    simp only [Prod.mk.injEq] at he
-    rw [he.1, he.2.1, he.2.2]
-    have hsq : (v * cos θ) ^ 2 + (v * sin θ) ^ 2 = v ^ 2 := by
-      linear_combination v ^ 2 * sin_sq_add_cos_sq θ
-    exact ⟨hu, (pow_le_pow_left₀ le_rfl hv₀ 2).trans_eq hsq.symm,
-      hsq.trans_le (pow_le_pow_left₀ hv₀ hv₁ 2)⟩
-  · rintro ⟨hx, -, h₁⟩
-    simp only at hx h₁
-    -- ρ = √(y² + z²) とおき，(y, z) = (ρ cos θ, ρ sin θ) と表す
-    set ρ := √(w₁ ^ 2 + w₂ ^ 2) with hρ
-    have hρ2 : w₁ ^ 2 + w₂ ^ 2 = ρ ^ 2 := (sq_sqrt (by positivity)).symm
-    have hρ0 : 0 ≤ ρ := sqrt_nonneg _
-    obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
-    refine ⟨(x, ρ), ⟨hx, hρ0, ?_⟩, θ, by rw [hθ₁, hθ₂]⟩
-    rw [hρ2] at h₁
-    exact le_of_sq_le_sq h₁ (g_bound hg hx).1
+  rw [solid, D_eq hgc hg]
+  exact NyushiMath.solid_of_revolution_Icc_eq_of_nonneg (g := fun _ ↦ 0) (fun _ _ ↦ le_rfl)
+    fun x hx ↦ (g_bound hg hx).1
 
 /-- 回転体の体積は π∫_1^{x(π/4)} g(x)² dx（断面は半径 g(x) の円板）。 -/
 theorem volume_solid {g : ℝ → ℝ} (hgc : Continuous g)

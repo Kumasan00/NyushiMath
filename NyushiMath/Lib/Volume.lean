@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ParametricCurve
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 体積
@@ -11,6 +12,12 @@ import NyushiMath.Lib.ParametricCurve
 
 - 回転体の体積 V = π∫_a^b (f(x)² - g(x)²) dx。y 軸のまわりの回転体 V = π∫_a^b (f(y)² - g(y)²) dy も
   （x 座標と y 座標を入れ替えても体積は変わらないことから）置く。
+- x 軸のまわりの回転体は x 軸からの距離で表せる：図形 D の点 (x, y) を x 軸のまわりに角 θ だけ
+  回した点 (x, y cos θ, y sin θ) 全体は，D の x における断面のある点 (x, t) について
+  y² + z² = t² となる点全体。D が a ≤ x ≤ b で2曲線 y = u(x), y = v(x)（u ≤ v）の間なら，
+  x 軸からの距離が max(0, u, -v) 以上 max(v, -u) 以下の点全体（D が x 軸をまたがなければ
+  中空の回転体，またげば中身の詰まった回転体。上下を決めない `uIcc` の形も置く）。とくに 0 ≤ g ≤ f のときは g(x) 以上 f(x) 以下，
+  D が x 軸と y = g(x) の間なら |g(x)| 以下。
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
@@ -70,6 +77,130 @@ theorem volume_solid_of_revolution {f g : ℝ → ℝ} (hf : Continuous f) (hg :
   rw [hvol, ← ofReal_integral_eq_lintegral_ofReal hF.integrableOn_Icc hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab, intervalIntegral.integral_const_mul]
+
+/-- x 軸のまわりの回転体の点：図形 D を x 軸のまわりに1回転してできる立体（D の点 (x, y) を
+x 軸のまわりに角 θ だけ回した点 (x, y cos θ, y sin θ) 全体）の点 (x, y, z) は，D 上のある点 (x, t)
+について y² + z² = t² となる点（x 軸からの距離が |t|）。 -/
+theorem mem_solid_of_revolution_iff (D : Set (ℝ × ℝ)) (q : ℝ × ℝ × ℝ) :
+    q ∈ {q : ℝ × ℝ × ℝ | ∃ p ∈ D, ∃ θ : ℝ, q = (p.1, p.2 * cos θ, p.2 * sin θ)} ↔
+      ∃ t, (q.1, t) ∈ D ∧ q.2.1 ^ 2 + q.2.2 ^ 2 = t ^ 2 := by
+  constructor
+  · rintro ⟨p, hp, θ, rfl⟩
+    exact ⟨p.2, hp, by rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]⟩
+  · rintro ⟨t, ht, hs⟩
+    obtain ⟨θ, h₁, h₂⟩ := exists_polar hs
+    exact ⟨(q.1, t), ht, θ, by ext <;> simp [h₁, h₂]⟩
+
+/-- 回転体の内半径と外半径：u ≤ v のとき，u ≤ y ≤ v の範囲の点の x 軸からの距離の最小値
+max(0, u, -v)（内半径）と最大値 max(v, -u)（外半径）について 0 ≤ 内半径 ≤ 外半径
+（`solid_of_revolution_Icc_eq` の立体に `volume_solid_of_revolution` を使うときの条件）。 -/
+theorem radius_le_of_le {u v : ℝ} (huv : u ≤ v) :
+    0 ≤ max 0 (max u (-v)) ∧ max 0 (max u (-v)) ≤ max v (-u) := by
+  refine ⟨le_max_left _ _, max_le ?_ (max_le ?_ ?_)⟩
+  · rcases le_total 0 v with h | h
+    · exact h.trans (le_max_left _ _)
+    · exact (by linarith : (0 : ℝ) ≤ -u).trans (le_max_right _ _)
+  · exact huv.trans (le_max_left _ _)
+  · exact (neg_le_neg huv).trans (le_max_right _ _)
+
+/-- u ≤ v，s ≥ 0 のとき，t が u ≤ t ≤ v を動くときの t² の値域は
+max(0, u, -v)² ≤ s ≤ max(v, -u)²（`solid_of_revolution_Icc_eq` で使う）。 -/
+theorem exists_mem_Icc_sq_eq_iff {u v s : ℝ} (huv : u ≤ v) (hs : 0 ≤ s) :
+    (∃ t ∈ Icc u v, s = t ^ 2) ↔ max 0 (max u (-v)) ^ 2 ≤ s ∧ s ≤ max v (-u) ^ 2 := by
+  obtain ⟨h₀, h₁⟩ := radius_le_of_le huv
+  constructor
+  · rintro ⟨t, ⟨htu, htv⟩, rfl⟩
+    constructor
+    · rw [← sq_abs t]
+      refine pow_le_pow_left₀ h₀ (max_le (abs_nonneg t) (max_le ?_ ?_)) 2
+      · exact htu.trans (le_abs_self t)
+      · exact (neg_le_neg htv).trans (neg_le_abs t)
+    · refine sq_le_sq' ?_ ?_
+      · exact (neg_le_neg (le_max_right v (-u))).trans (by linarith)
+      · exact htv.trans (le_max_left _ _)
+  · rintro ⟨hl, hr⟩
+    have hsq := Real.sq_sqrt hs
+    have hl' : max 0 (max u (-v)) ≤ √s := (Real.le_sqrt h₀ hs).2 hl
+    have hr' : √s ≤ max v (-u) := Real.sqrt_le_iff.2 ⟨h₀.trans h₁, hr⟩
+    have hu : u ≤ √s := (le_max_left _ _).trans ((le_max_right _ _).trans hl')
+    have hv : -v ≤ √s := (le_max_right _ _).trans ((le_max_right _ _).trans hl')
+    rcases le_or_gt √s v with h | h
+    · exact ⟨√s, ⟨hu, h⟩, hsq.symm⟩
+    · have : √s ≤ -u := by
+        rcases max_choice v (-u) with h' | h' <;> rw [h'] at hr' <;> linarith
+      exact ⟨-√s, ⟨by linarith, by linarith⟩, by rw [neg_sq, hsq]⟩
+
+/-- 2曲線の間の図形を x 軸のまわりに回した立体：a ≤ x ≤ b で u(x) ≤ v(x) のとき，
+a ≤ x ≤ b で2曲線 y = u(x), y = v(x) の間にある図形を x 軸のまわりに1回転してできる立体は，
+a ≤ x ≤ b で x 軸からの距離が max(0, u(x), -v(x)) 以上 max(v(x), -u(x)) 以下の点全体
+（x 軸をまたがない断面では中空，またぐ断面では中身が詰まる）。 -/
+theorem solid_of_revolution_Icc_eq {u v : ℝ → ℝ} {a b : ℝ} (huv : ∀ x ∈ Icc a b, u x ≤ v x) :
+    {q : ℝ × ℝ × ℝ | ∃ p ∈ {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)},
+        ∃ θ : ℝ, q = (p.1, p.2 * cos θ, p.2 * sin θ)} =
+      {q | q.1 ∈ Icc a b ∧ max 0 (max (u q.1) (-v q.1)) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.2.1 ^ 2 + q.2.2 ^ 2 ≤ max (v q.1) (-u q.1) ^ 2} := by
+  ext q
+  rw [mem_solid_of_revolution_iff, mem_ofPred_eq]
+  simp only [mem_ofPred_eq]
+  constructor
+  · rintro ⟨t, ⟨hx, ht⟩, hs⟩
+    exact ⟨hx, (exists_mem_Icc_sq_eq_iff (huv _ hx) (by positivity)).1 ⟨t, ht, hs⟩⟩
+  · rintro ⟨hx, h⟩
+    obtain ⟨t, ht, hs⟩ := (exists_mem_Icc_sq_eq_iff (huv _ hx) (by positivity)).2 h
+    exact ⟨t, ⟨hx, ht⟩, hs⟩
+
+/-- 2曲線の間の図形を x 軸のまわりに回した立体（上下を決めない形）：a ≤ x ≤ b で2曲線
+y = u(x), y = v(x) の間にある図形を x 軸のまわりに1回転してできる立体は，m(x) = min(u(x), v(x))，
+M(x) = max(u(x), v(x)) とおくと，a ≤ x ≤ b で x 軸からの距離が max(0, m(x), -M(x)) 以上
+max(M(x), -m(x)) 以下の点全体。`solid_of_revolution_Icc_eq` で下側が m，上側が M の場合。 -/
+theorem solid_of_revolution_uIcc_eq (u v : ℝ → ℝ) (a b : ℝ) :
+    {q : ℝ × ℝ × ℝ | ∃ p ∈ {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (u p.1) (v p.1)},
+        ∃ θ : ℝ, q = (p.1, p.2 * cos θ, p.2 * sin θ)} =
+      {q | q.1 ∈ Icc a b ∧
+        max 0 (max (min (u q.1) (v q.1)) (-max (u q.1) (v q.1))) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.2.1 ^ 2 + q.2.2 ^ 2 ≤ max (max (u q.1) (v q.1)) (-min (u q.1) (v q.1)) ^ 2} :=
+  -- uIcc u v = Icc (min u v) (max u v)
+  solid_of_revolution_Icc_eq (u := fun x ↦ min (u x) (v x)) (v := fun x ↦ max (u x) (v x))
+    fun _ _ ↦ min_le_max
+
+/-- 回転体を x 軸からの距離で表す（中空の回転体）：a ≤ x ≤ b で 0 ≤ g(x) ≤ f(x) のとき，
+a ≤ x ≤ b で2曲線 y = g(x), y = f(x) の間にある図形を x 軸のまわりに1回転してできる立体は，
+a ≤ x ≤ b で x 軸からの距離が g(x) 以上 f(x) 以下の点全体（`volume_solid_of_revolution` の形）。
+`solid_of_revolution_Icc_eq` で図形が x 軸より上にある場合。 -/
+theorem solid_of_revolution_Icc_eq_of_nonneg {f g : ℝ → ℝ} {a b : ℝ}
+    (hg₀ : ∀ x ∈ Icc a b, 0 ≤ g x) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
+    {q : ℝ × ℝ × ℝ | ∃ p ∈ {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (g p.1) (f p.1)},
+        ∃ θ : ℝ, q = (p.1, p.2 * cos θ, p.2 * sin θ)} =
+      {q | q.1 ∈ Icc a b ∧ g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
+  rw [solid_of_revolution_Icc_eq hgf]
+  ext q
+  simp only [mem_ofPred_eq]
+  refine and_congr_right fun hx ↦ ?_
+  have h₀ := hg₀ _ hx
+  have h₁ := hgf _ hx
+  rw [max_eq_left (by linarith : -f q.1 ≤ g q.1), max_eq_right h₀,
+    max_eq_left (by linarith : -g q.1 ≤ f q.1)]
+
+/-- 回転体を x 軸からの距離で表す（受験での「π∫ y² dx」の形）：a ≤ x ≤ b で x 軸と曲線 y = g(x) の
+間にある図形を x 軸のまわりに1回転してできる立体は，a ≤ x ≤ b で x 軸からの距離が |g(x)| 以下の
+点全体。`solid_of_revolution_uIcc_eq` で2曲線が y = 0, y = g(x) の場合。 -/
+theorem solid_of_revolution_uIcc_zero_eq (g : ℝ → ℝ) (a b : ℝ) :
+    {q : ℝ × ℝ × ℝ | ∃ p ∈ {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc 0 (g p.1)},
+        ∃ θ : ℝ, q = (p.1, p.2 * cos θ, p.2 * sin θ)} =
+      {q | q.1 ∈ Icc a b ∧ (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.2.1 ^ 2 + q.2.2 ^ 2 ≤ |g q.1| ^ 2} := by
+  refine (solid_of_revolution_uIcc_eq (fun _ ↦ 0) g a b).trans ?_
+  ext q
+  simp only [mem_ofPred_eq]
+  -- 内半径は 0，外半径は |g(x)|
+  have e₁ : max 0 (max (min 0 (g q.1)) (-max 0 (g q.1))) = 0 :=
+    max_eq_left (max_le (min_le_left _ _) (neg_nonpos.2 (le_max_left _ _)))
+  have e₂ : max (max 0 (g q.1)) (-min 0 (g q.1)) = |g q.1| := by
+    rcases le_total 0 (g q.1) with h | h
+    · rw [max_eq_right h, min_eq_left h, neg_zero, max_eq_left h, abs_of_nonneg h]
+    · rw [max_eq_left h, min_eq_right h, max_eq_right (neg_nonneg.2 h), abs_of_nonpos h]
+  rw [e₁, e₂]
 
 /-- 座標空間で x 座標と y 座標を入れ替えても体積は変わらない（y 軸のまわりの回転体を x 軸のまわりの
 回転体に帰着するのに使う）。 -/

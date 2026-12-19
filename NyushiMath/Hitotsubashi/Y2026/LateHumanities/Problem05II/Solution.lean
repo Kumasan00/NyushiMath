@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -38,30 +37,8 @@ noncomputable def V (n : ℕ) : ℝ := (volume (solid n)).toReal
 （x 軸からの距離が |f(x)| 以下）。 -/
 theorem solid_eq (n : ℕ) :
     solid n = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (((n : ℝ) - 1) * π) (n * π) ∧
-      (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ |f q.1| ^ 2} := by
-  ext q
-  constructor
-  · rintro ⟨p, ⟨hp₁, hp₂⟩, θ, rfl⟩
-    refine ⟨hp₁, by rw [zero_pow two_ne_zero]; positivity, ?_⟩
-    rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
-    rcases mem_uIcc.1 hp₂ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · exact sq_le_sq' (by linarith [abs_nonneg (f p.1)]) (h₂.trans (le_abs_self _))
-    · exact sq_le_sq' ((neg_abs_le _).trans h₁) (h₂.trans (abs_nonneg _))
-  · rintro ⟨hx, -, hs⟩
-    obtain ⟨t, ht₀, ht₂⟩ : ∃ t : ℝ, 0 ≤ t ∧ q.2.1 ^ 2 + q.2.2 ^ 2 = t ^ 2 :=
-      ⟨_, sqrt_nonneg _, (sq_sqrt (by positivity)).symm⟩
-    have ht₁ : t ≤ |f q.1| :=
-      (pow_le_pow_iff_left₀ ht₀ (abs_nonneg _) two_ne_zero).1 (ht₂ ▸ hs)
-    rcases le_total 0 (f q.1) with hf | hf
-    · obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar ht₂
-      refine ⟨(q.1, t), ⟨hx, mem_uIcc.2 (Or.inl ⟨ht₀, ?_⟩)⟩, θ, by ext <;> simp [h₁, h₂]⟩
-      rwa [abs_of_nonneg hf] at ht₁
-    · obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar (x := q.2.1) (y := q.2.2) (t := -t)
-        (by rw [neg_sq]; exact ht₂)
-      refine ⟨(q.1, -t), ⟨hx, mem_uIcc.2 (Or.inr ⟨?_, by linarith⟩)⟩, θ,
-        by ext <;> simp [h₁, h₂]⟩
-      rw [abs_of_nonpos hf] at ht₁
-      linarith
+      (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ |f q.1| ^ 2} :=
+  NyushiMath.solid_of_revolution_uIcc_zero_eq f _ _
 
 /-- f(x)² = sin²x · e^{-2x}。 -/
 theorem f_sq (x : ℝ) : f x ^ 2 = sin x ^ 2 * exp (-2 * x) := by

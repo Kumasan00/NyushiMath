@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -351,29 +350,23 @@ D の x = 一定 による切り口は線分なので，回転体の切り口は
 theorem solid_eq : solid = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧
     (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
       q.2.1 ^ 2 + q.2.2 ^ 2 ≤ ((1 - |q.1| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) ^ 2} := by
-  ext ⟨x, y, z⟩
+  ext q
+  rw [solid, NyushiMath.mem_solid_of_revolution_iff, mem_ofPred_eq]
   constructor
-  · rintro ⟨⟨u, v⟩, hp, θ, hq⟩
-    simp only [Prod.mk.injEq] at hq
-    obtain ⟨h1, rfl, rfl⟩ := hq
-    subst h1
+  · rintro ⟨v, hp, hs⟩
     have hx := fst_mem_Icc_of_mem_D hp
-    have hv := (part1 x v hx).1 hp
+    have hv := (part1 q.1 v hx).1 hp
     refine ⟨hx, by rw [zero_pow two_ne_zero]; positivity, ?_⟩
-    have : (v * cos θ) ^ 2 + (v * sin θ) ^ 2 = v ^ 2 := by
-      linear_combination v ^ 2 * cos_sq_add_sin_sq θ
-    rw [this]
+    rw [hs]
     exact sq_le_sq' hv.1 hv.2
   · rintro ⟨hx, -, h⟩
-    have hr : 0 ≤ y ^ 2 + z ^ 2 := by positivity
-    obtain ⟨θ, hy, hz⟩ := NyushiMath.exists_polar (Real.sq_sqrt hr).symm
+    have hr : 0 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 := by positivity
     have hF := astroid_nonneg hx
-    have hle : √(y ^ 2 + z ^ 2) ≤ (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) := by
+    have hle : √(q.2.1 ^ 2 + q.2.2 ^ 2) ≤ (1 - |q.1| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) := by
       rw [← Real.sqrt_sq hF]
       exact Real.sqrt_le_sqrt h
-    refine ⟨(x, √(y ^ 2 + z ^ 2)), (part1 _ _ hx).2 ⟨?_, hle⟩, θ, ?_⟩
-    · linarith [Real.sqrt_nonneg (y ^ 2 + z ^ 2)]
-    · rw [← hy, ← hz]
+    refine ⟨√(q.2.1 ^ 2 + q.2.2 ^ 2), (part1 _ _ hx).2 ⟨?_, hle⟩, (Real.sq_sqrt hr).symm⟩
+    linarith [Real.sqrt_nonneg (q.2.1 ^ 2 + q.2.2 ^ 2)]
 
 /-- ∫_0^1 ((1 - |x|^{2/3})^{3/2})² dx = ∫_0^1 (1 - 3x^{2/3} + 3x^{4/3} - x²) dx = 16/105。 -/
 theorem integral_astroid_sq :

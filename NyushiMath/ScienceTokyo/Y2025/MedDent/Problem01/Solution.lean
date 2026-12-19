@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Polyhedron
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東京科学大学 2025年度入試 医学科 第1問
@@ -1764,9 +1765,7 @@ theorem Sfig_one : Sfig 1 = !₂[1 / 2, √3 / 2, 0] := by
 theorem Sfig_two : Sfig 2 = !₂[-1 / 2, √3 / 2, 0] := by
   simp only [Sfig]
   push_cast
-  rw [show (2 : ℝ) * π / 3 = π - π / 3 by ring, cos_pi_sub, sin_pi_sub, cos_pi_div_three,
-    sin_pi_div_three]
-  norm_num
+  rw [NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
 
 /-- S₃ の座標。 -/
 theorem Sfig_three : Sfig 3 = !₂[-1, 0, 0] := by
@@ -1786,8 +1785,8 @@ theorem Sfig_four : Sfig 4 = !₂[-1 / 2, -(√3 / 2), 0] := by
 theorem Sfig_five : Sfig 5 = !₂[1 / 2, -(√3 / 2), 0] := by
   simp only [Sfig]
   push_cast
-  rw [show (5 : ℝ) * π / 3 = (π - π / 3) + π by ring, cos_add_pi, sin_add_pi, cos_pi_sub,
-    sin_pi_sub, cos_pi_div_three, sin_pi_div_three]
+  rw [show (5 : ℝ) * π / 3 = 2 * π / 3 + π by ring, cos_add_pi, sin_add_pi,
+    NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
   norm_num
 
 /-- 面 tri 2 に平行な 2 方向の座標は，(1) の図の点の 2/√3 倍。 -/

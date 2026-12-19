@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第4問
@@ -85,8 +86,7 @@ theorem e_pi_div_three : e (π / 3) = 1 / 2 + √3 / 2 * I := by
 
 /-- e(2π/3) = -1/2 + (√3/2)i。 -/
 theorem e_two_pi_div_three : e (2 * π / 3) = -(1 / 2) + √3 / 2 * I := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, e, Real.cos_pi_sub, Real.sin_pi_sub,
-    Real.cos_pi_div_three, Real.sin_pi_div_three]
+  rw [e, NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
   push_cast; ring
 
 /-- (√3)² = 3（複素数として）。 -/

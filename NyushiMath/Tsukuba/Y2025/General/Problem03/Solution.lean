@@ -89,26 +89,18 @@ theorem dist_sq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2
 /-- 接線の方程式：C 上の点 E(x₁, y₁) における C の接線は (x₁ - 1)(x - 1) + (y₁ - 1)(y - 1) = 1。 -/
 theorem mem_orthRadius_iff {E X : Plane} (hE : E ∈ C) :
     X ∈ (Cₛ).orthRadius E ↔ (E 0 - 1) * (X 0 - 1) + (E 1 - 1) * (X 1 - 1) = 1 := by
-  change (E 0 - 1) ^ 2 + (E 1 - 1) ^ 2 = 1 at hE
-  rw [EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, vsub_eq_sub, vsub_eq_sub, inner_eq]
-  simp only [PiLp.sub_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
-  constructor
-  · intro h
-    linear_combination h + hE
-  · intro h
-    linear_combination h - hE
+  rw [NyushiMath.mem_orthRadius_iff_fin_two ((mem_C_iff E).1 hE)]
+  norm_num
 
 /-- P を通る C の接線は，C 上のある点 E における接線で P を通るもの。 -/
 theorem isTangentThrough_iff {P : Plane} {ℓ : AffineSubspace ℝ Plane} :
     IsTangentThrough P ℓ ↔ ∃ E ∈ C, ℓ = (Cₛ).orthRadius E ∧ P ∈ ℓ := by
   constructor
   · rintro ⟨hdim, hP, henc⟩
-    rw [C_eq, NyushiMath.encard_inter_sphere_eq_one_iff] at henc
-    obtain ⟨E, hE⟩ := henc
-    refine ⟨E, (mem_C_iff E).2 hE.mem_sphere, ?_, hP⟩
-    exact hE.eq_orthRadius_of_finrank_add_one_eq one_ne_zero
-      (by rw [hdim, finrank_euclideanSpace_fin])
+    rw [C_eq, NyushiMath.encard_inter_sphere_eq_one_iff_exists_orthRadius_fin_two _ one_pos _
+      hdim] at henc
+    obtain ⟨E, hE, rfl⟩ := henc
+    exact ⟨E, (mem_C_iff E).2 hE, rfl, hP⟩
   · rintro ⟨E, hE, rfl, hP⟩
     have hE' := (mem_C_iff E).1 hE
     have hne : E ≠ (Cₛ).center := by
@@ -116,12 +108,13 @@ theorem isTangentThrough_iff {P : Plane} {ℓ : AffineSubspace ℝ Plane} :
       have := EuclideanGeometry.mem_sphere.1 hE'
       rw [h, dist_self] at this
       exact zero_ne_one this
-    refine ⟨?_, hP, ?_⟩
-    · have := EuclideanGeometry.Sphere.finrank_orthRadius hne
+    have hdim : Module.finrank ℝ ((Cₛ).orthRadius E).direction = 1 := by
+      have := EuclideanGeometry.Sphere.finrank_orthRadius hne
       rw [finrank_euclideanSpace_fin] at this
       omega
-    · rw [C_eq, NyushiMath.encard_inter_sphere_eq_one_iff]
-      exact (EuclideanGeometry.Sphere.isTangentAt_orthRadius_iff_mem.2 hE').isTangent
+    refine ⟨hdim, hP, ?_⟩
+    rw [C_eq, NyushiMath.encard_inter_sphere_eq_one_iff_exists_orthRadius_fin_two _ one_pos _ hdim]
+    exact ⟨E, hE', rfl⟩
 
 /-- x 軸上の点 P(p, 0) を通る接線の接点：C 上の点 E における接線が P を通るのは，
 E = (1, 0) または E = (p²/(p² - 2p + 2), 2(p - 1)²/(p² - 2p + 2)) のとき。 -/

@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -136,30 +135,8 @@ theorem part2 :
 （x 軸からの距離が |f(x) - t| 以下）。 -/
 theorem solid_eq (t : ℝ) :
     solid t = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc 0 5 ∧
-      (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ |f q.1 - t| ^ 2} := by
-  ext q
-  constructor
-  · rintro ⟨p, ⟨hp₁, hp₂⟩, θ, rfl⟩
-    refine ⟨hp₁, by rw [zero_pow two_ne_zero]; positivity, ?_⟩
-    rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
-    rcases mem_uIcc.1 hp₂ with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · exact sq_le_sq' (by linarith [abs_nonneg (f p.1 - t)]) (h₂.trans (le_abs_self _))
-    · exact sq_le_sq' ((neg_abs_le _).trans h₁) (h₂.trans (abs_nonneg _))
-  · rintro ⟨hx, -, hs⟩
-    obtain ⟨r, hr₀, hr₂⟩ : ∃ r : ℝ, 0 ≤ r ∧ q.2.1 ^ 2 + q.2.2 ^ 2 = r ^ 2 :=
-      ⟨_, sqrt_nonneg _, (sq_sqrt (by positivity)).symm⟩
-    have hr₁ : r ≤ |f q.1 - t| :=
-      (pow_le_pow_iff_left₀ hr₀ (abs_nonneg _) two_ne_zero).1 (hr₂ ▸ hs)
-    rcases le_total 0 (f q.1 - t) with hf | hf
-    · obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar hr₂
-      refine ⟨(q.1, r), ⟨hx, mem_uIcc.2 (Or.inl ⟨hr₀, ?_⟩)⟩, θ, by ext <;> simp [h₁, h₂]⟩
-      rwa [abs_of_nonneg hf] at hr₁
-    · obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar (x := q.2.1) (y := q.2.2) (t := -r)
-        (by rw [neg_sq]; exact hr₂)
-      refine ⟨(q.1, -r), ⟨hx, mem_uIcc.2 (Or.inr ⟨?_, by linarith⟩)⟩, θ,
-        by ext <;> simp [h₁, h₂]⟩
-      rw [abs_of_nonpos hf] at hr₁
-      linarith
+      (0 : ℝ) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ |f q.1 - t| ^ 2} :=
+  NyushiMath.solid_of_revolution_uIcc_zero_eq (fun x ↦ f x - t) 0 5
 
 /-- 回転体の体積の公式より V(t) = π∫₀⁵ (f(x) - t)² dx。 -/
 theorem V_eq_integral (t : ℝ) : V t = π * ∫ x in (0 : ℝ)..5, (f x - t) ^ 2 := by

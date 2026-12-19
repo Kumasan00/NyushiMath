@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -50,34 +51,6 @@ def IsMinimizer (r : ℝ) : Prop := r ∈ Set.Ioo 0 1 ∧ ∃ S, IsS r S ∧ IsL
 
 open RealInnerProductSpace
 
-/-- 成分の比較：2 点 (a, b, c)，(d, e, f) が一致するのは各成分が等しいとき。 -/
-theorem vec_eq_iff {a b c d e f : ℝ} :
-    (!₂[a, b, c] : Space) = !₂[d, e, f] ↔ a = d ∧ b = e ∧ c = f := by
-  simp [funext_iff, Fin.forall_fin_succ]
-
-/-- 成分による差：(a, b, c) - (d, e, f) = (a - d, b - e, c - f)。 -/
-theorem vec_sub (a b c d e f : ℝ) :
-    (!₂[a, b, c] : Space) - !₂[d, e, f] = !₂[a - d, b - e, c - f] := by
-  ext i
-  fin_cases i <;> simp
-
-/-- 成分による和：(a, b, c) + (d, e, f) = (a + d, b + e, c + f)。 -/
-theorem vec_add (a b c d e f : ℝ) :
-    (!₂[a, b, c] : Space) + !₂[d, e, f] = !₂[a + d, b + e, c + f] := by
-  ext i
-  fin_cases i <;> simp
-
-/-- 成分による実数倍：t(a, b, c) = (ta, tb, tc)。 -/
-theorem vec_smul (t a b c : ℝ) : t • (!₂[a, b, c] : Space) = !₂[t * a, t * b, t * c] := by
-  ext i
-  fin_cases i <;> simp
-
-/-- 成分による内積：(a, b, c)·(d, e, f) = ad + be + cf。 -/
-theorem vec_inner (a b c d e f : ℝ) :
-    ⟪(!₂[a, b, c] : Space), !₂[d, e, f]⟫ = a * d + b * e + c * f := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
-  ring
-
 /-- 共面条件：点 W が 3 点 X，Y，Z を通る平面上にあるのは，実数 t，u を用いて
 XW→ = t XY→ + u XZ→ と表せるとき。 -/
 theorem mem_plane_iff {X Y Z W : Space} :
@@ -102,13 +75,14 @@ theorem coord_two_eq_zero_of_mem_line_PQ {X : Space} (hX : X ∈ line[ℝ, P, Q]
 
 /-- P ≠ Q。 -/
 theorem P_ne_Q : P ≠ Q := by
-  rw [P, Q, Ne, vec_eq_iff]
+  rw [P, Q, Ne, NyushiMath.vec_eq_iff_fin_three]
   norm_num
 
 /-- (1) R の座標は (r, 0, 1 - r)。 -/
 theorem part1 (r : ℝ) (_hr : r ∈ Set.Ioo 0 1) : R r = !₂[r, 0, 1 - r] := by
   -- OR→ = r OA→ + (1 - r) OC→ = r(1, 0, 0) + (1 - r)(0, 0, 1)。
-  rw [R, AffineMap.lineMap_apply_module, A, C, vec_smul, vec_smul, vec_add, vec_eq_iff]
+  rw [R, AffineMap.lineMap_apply_module, A, C, NyushiMath.vec_smul_fin_three,
+    NyushiMath.vec_smul_fin_three, NyushiMath.vec_add_fin_three, NyushiMath.vec_eq_iff_fin_three]
   refine ⟨?_, ?_, ?_⟩ <;> ring
 
 /-- 0 < r < 1 のとき，P，Q，R は一直線上になく，P，Q，R を通る平面がただ1つ定まる。 -/
@@ -128,7 +102,8 @@ theorem exists_of_mem_segment_BC {S : Space} (hS : S ∈ segment ℝ B C) :
     ∃ s ∈ Set.Icc (0 : ℝ) 1, S = !₂[0, 1 - s, s] := by
   obtain ⟨a, s, ha, hs, has, rfl⟩ := hS
   refine ⟨s, ⟨hs, by linarith⟩, ?_⟩
-  rw [B, C, vec_smul, vec_smul, vec_add, vec_eq_iff]
+  rw [B, C, NyushiMath.vec_smul_fin_three, NyushiMath.vec_smul_fin_three,
+    NyushiMath.vec_add_fin_three, NyushiMath.vec_eq_iff_fin_three]
   refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 /-- S(0, 1 - s, s) が平面 PQR 上にあるとき，PS→ = t PQ→ + u PR→ の成分を比較すると
@@ -136,7 +111,9 @@ s = 1 - r。 -/
 theorem eq_of_mem_plane {r s : ℝ} (hr : r ∈ Set.Ioo 0 1)
     (hS : (!₂[0, 1 - s, s] : Space) ∈ affineSpan ℝ {P, Q, R r}) : s = 1 - r := by
   obtain ⟨t, u, h⟩ := mem_plane_iff.1 hS
-  rw [part1 r hr, P, Q, vec_sub, vec_sub, vec_sub, vec_smul, vec_smul, vec_add, vec_eq_iff] at h
+  rw [part1 r hr, P, Q, NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three,
+    NyushiMath.vec_sub_fin_three, NyushiMath.vec_smul_fin_three, NyushiMath.vec_smul_fin_three,
+    NyushiMath.vec_add_fin_three, NyushiMath.vec_eq_iff_fin_three] at h
   obtain ⟨hx, hy, hz⟩ := h
   -- y 成分から t = 3(1 - s)，これと x 成分から 2/3 - s = (r - 1/3)u，z 成分 s = (1 - r)u と
   -- 辺々加えて 2/3 = (2/3)u，よって u = 1，s = 1 - r。
@@ -150,16 +127,19 @@ theorem eq_of_isS {r : ℝ} (hr : r ∈ Set.Ioo 0 1) {S : Space} (hS : IsS r S) 
   obtain ⟨s, -, rfl⟩ := exists_of_mem_segment_BC hS.2
   have hs := eq_of_mem_plane hr hS.1
   subst hs
-  rw [vec_eq_iff]
+  rw [NyushiMath.vec_eq_iff_fin_three]
   refine ⟨rfl, by ring, rfl⟩
 
 /-- 点 (0, r, 1 - r) は P，Q，R を通る平面と線分 BC の交点：PS→ = 3r PQ→ + PR→，
 OS→ = r OB→ + (1 - r) OC→。 -/
 theorem isS_of_eq {r : ℝ} (hr : r ∈ Set.Ioo 0 1) : IsS r !₂[0, r, 1 - r] := by
   refine ⟨mem_plane_iff.2 ⟨3 * r, 1, ?_⟩, r, 1 - r, hr.1.le, by linarith [hr.2], by ring, ?_⟩
-  · rw [part1 r hr, P, Q, vec_sub, vec_sub, vec_sub, vec_smul, vec_smul, vec_add, vec_eq_iff]
+  · rw [part1 r hr, P, Q, NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three,
+      NyushiMath.vec_sub_fin_three, NyushiMath.vec_smul_fin_three, NyushiMath.vec_smul_fin_three,
+      NyushiMath.vec_add_fin_three, NyushiMath.vec_eq_iff_fin_three]
     refine ⟨?_, ?_, ?_⟩ <;> ring
-  · rw [B, C, vec_smul, vec_smul, vec_add, vec_eq_iff]
+  · rw [B, C, NyushiMath.vec_smul_fin_three, NyushiMath.vec_smul_fin_three,
+      NyushiMath.vec_add_fin_three, NyushiMath.vec_eq_iff_fin_three]
     refine ⟨?_, ?_, ?_⟩ <;> ring
 
 /-- 0 < r < 1 のとき，P，Q，R を通る平面と線分 BC の交点 S はただ1つ存在する。 -/
@@ -184,17 +164,19 @@ theorem not_collinear_PQS {r : ℝ} (hr : r ∈ Set.Ioo 0 1) {S : Space} (hS : I
 
 /-- PQ→ = (-1/3, 1/3, 0) より |PQ→|² = 2/9。 -/
 theorem norm_sq_PQ : ‖Q - P‖ ^ 2 = 2 / 9 := by
-  rw [← real_inner_self_eq_norm_sq, P, Q, vec_sub, vec_inner]
+  rw [← real_inner_self_eq_norm_sq, P, Q, NyushiMath.vec_sub_fin_three,
+    NyushiMath.vec_inner_fin_three]
   norm_num
 
 /-- PS→ = (-1/3, r, 1 - r) より |PS→|² = 2r² - 2r + 10/9。 -/
 theorem norm_sq_PS (r : ℝ) : ‖!₂[0, r, 1 - r] - P‖ ^ 2 = 2 * r ^ 2 - 2 * r + 10 / 9 := by
-  rw [← real_inner_self_eq_norm_sq, P, vec_sub, vec_inner]
+  rw [← real_inner_self_eq_norm_sq, P, NyushiMath.vec_sub_fin_three, NyushiMath.vec_inner_fin_three]
   ring
 
 /-- PQ→·PS→ = (3r + 1)/9。 -/
 theorem inner_PQ_PS (r : ℝ) : ⟪Q - P, !₂[0, r, 1 - r] - P⟫ = (3 * r + 1) / 9 := by
-  rw [P, Q, vec_sub, vec_sub, vec_inner]
+  rw [P, Q, NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three,
+    NyushiMath.vec_inner_fin_three]
   ring
 
 /-- 三角形の面積のベクトルの公式 ½√(|PQ→|²|PS→|² - (PQ→·PS→)²) より，三角形 PQS の面積は
@@ -248,13 +230,13 @@ namespace Alt.NormalVector
 /-- n→ = (3(1 - r), 3(1 - r), 1 - 3r) は PQ→ = (-1/3, 1/3, 0) に垂直。 -/
 theorem inner_normal_PQ (r : ℝ) :
     ⟪(!₂[3 * (1 - r), 3 * (1 - r), 1 - 3 * r] : Space), Q - P⟫ = 0 := by
-  rw [P, Q, vec_sub, vec_inner]
+  rw [P, Q, NyushiMath.vec_sub_fin_three, NyushiMath.vec_inner_fin_three]
   ring
 
 /-- n→ = (3(1 - r), 3(1 - r), 1 - 3r) は PR→ = (r - 1/3, 0, 1 - r) に垂直。 -/
 theorem inner_normal_PR {r : ℝ} (hr : r ∈ Set.Ioo 0 1) :
     ⟪(!₂[3 * (1 - r), 3 * (1 - r), 1 - 3 * r] : Space), R r - P⟫ = 0 := by
-  rw [part1 r hr, P, vec_sub, vec_inner]
+  rw [part1 r hr, P, NyushiMath.vec_sub_fin_three, NyushiMath.vec_inner_fin_three]
   ring
 
 /-- 平面 PQR 上の点 X について，PX→ = t PQ→ + u PR→ より n→·PX→ = 0
@@ -273,8 +255,8 @@ theorem part2 (r : ℝ) (hr : r ∈ Set.Ioo 0 1) (S : Space) : IsS r S ↔ S = !
   -- S(0, 1 - s, s) とおくと，n→·PS→ = 2(1 - r) - 2s = 0 より s = 1 - r。
   obtain ⟨s, -, rfl⟩ := exists_of_mem_segment_BC hS.2
   have h := inner_normal_of_mem_plane hr hS.1
-  rw [P, vec_sub, vec_inner] at h
-  rw [vec_eq_iff]
+  rw [P, NyushiMath.vec_sub_fin_three, NyushiMath.vec_inner_fin_three] at h
+  rw [NyushiMath.vec_eq_iff_fin_three]
   exact ⟨rfl, by linear_combination (1 / 2 : ℝ) * h, by linear_combination (-1 / 2 : ℝ) * h⟩
 
 end Alt.NormalVector
@@ -298,14 +280,15 @@ theorem area_eq_norm_cross (X Y Z : Space) :
 theorem cross_PQ_PS (r : ℝ) :
     crossProduct (Q - P).ofLp (!₂[0, r, 1 - r] - P).ofLp =
       ![(1 - r) / 3, (1 - r) / 3, (1 - 3 * r) / 9] := by
-  rw [P, Q, vec_sub, vec_sub, cross_apply]
+  rw [P, Q, NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three, cross_apply]
   ext i
   fin_cases i <;> simp <;> ring
 
 /-- 三角形 PQS の面積は ½|PQ→ × PS→| = (1/18)√(27r² - 42r + 19)
 = (1/18)√(27(r - 7/9)² + 8/3)。 -/
 theorem area_eq (r : ℝ) : area !₂[0, r, 1 - r] = √(27 * (r - 7 / 9) ^ 2 + 8 / 3) / 18 := by
-  rw [area, area_eq_norm_cross, cross_PQ_PS, norm_eq_sqrt_real_inner, vec_inner,
+  rw [area, area_eq_norm_cross, cross_PQ_PS, norm_eq_sqrt_real_inner,
+    NyushiMath.vec_inner_fin_three,
     show (1 - r) / 3 * ((1 - r) / 3) + (1 - r) / 3 * ((1 - r) / 3) +
         (1 - 3 * r) / 9 * ((1 - 3 * r) / 9) = (27 * (r - 7 / 9) ^ 2 + 8 / 3) / 9 ^ 2 by ring,
     Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by norm_num)]

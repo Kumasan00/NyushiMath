@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 筑波大学 2026年度入試 文理共通 第4問
@@ -155,15 +156,6 @@ theorem eq_one_of_f_eq_three {w : ℂ} (hw : w ∈ C) (h : f w = 3) : w = 1 := b
 
 open scoped Real
 
-/-- cos(2π/3) = -1/2。 -/
-theorem cos_two_pi_div_three : Real.cos (2 * π / 3) = -1 / 2 := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]
-  ring
-
-/-- sin(2π/3) = √3/2。 -/
-theorem sin_two_pi_div_three : Real.sin (2 * π / 3) = √3 / 2 := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, Real.sin_pi_sub, Real.sin_pi_div_three]
-
 /-- |1/w + 1/w² + 1/w³| = 0 となるのは cos θ = -1/2 のときで，このとき w = (-1 ± √3 i)/2。 -/
 theorem eq_of_f_eq_zero {w : ℂ} (hw : w ∈ C) (h : f w = 0) :
     w = (-1 + √3 * I) / 2 ∨ w = (-1 - √3 * I) / 2 := by
@@ -186,21 +178,22 @@ theorem eq_of_f_eq_zero {w : ℂ} (hw : w ∈ C) (h : f w = 0) :
 /-- w = (-1 + √3 i)/2 = cos(2π/3) + i sin(2π/3) は C 上にあり，|1/w + 1/w² + 1/w³| = 0。 -/
 theorem f_eq_zero_plus : (-1 + √3 * I) / 2 ∈ C ∧ f ((-1 + √3 * I) / 2) = 0 := by
   have h : (-1 + √3 * I) / 2 = Real.cos (2 * π / 3) + I * Real.sin (2 * π / 3) := by
-    rw [cos_two_pi_div_three, sin_two_pi_div_three]
+    rw [NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
     push_cast
     ring
   refine ⟨mem_C_of_eq h, ?_⟩
-  rw [f_eq_abs h, cos_two_pi_div_three]
+  rw [f_eq_abs h, NyushiMath.cos_two_pi_div_three]
   norm_num
 
 /-- w = (-1 - √3 i)/2 = cos(-2π/3) + i sin(-2π/3) は C 上にあり，|1/w + 1/w² + 1/w³| = 0。 -/
 theorem f_eq_zero_minus : (-1 - √3 * I) / 2 ∈ C ∧ f ((-1 - √3 * I) / 2) = 0 := by
   have h : (-1 - √3 * I) / 2 = Real.cos (-(2 * π / 3)) + I * Real.sin (-(2 * π / 3)) := by
-    rw [Real.cos_neg, Real.sin_neg, cos_two_pi_div_three, sin_two_pi_div_three]
+    rw [Real.cos_neg, Real.sin_neg, NyushiMath.cos_two_pi_div_three,
+      NyushiMath.sin_two_pi_div_three]
     push_cast
     ring
   refine ⟨mem_C_of_eq h, ?_⟩
-  rw [f_eq_abs h, Real.cos_neg, cos_two_pi_div_three]
+  rw [f_eq_abs h, Real.cos_neg, NyushiMath.cos_two_pi_div_three]
   norm_num
 
 /-- w が C 上を動くとき，|1/w + 1/w² + 1/w³| の最大値は 3。 -/
@@ -251,7 +244,7 @@ theorem g_eq_abs {z : ℂ} {α : ℝ} (hz : z = Real.cos α + I * Real.sin α) :
 theorem isLeast_g : IsLeast (g '' C) 0 := by
   refine ⟨⟨Real.cos (2 * π / 15) + I * Real.sin (2 * π / 15), mem_C_of_eq rfl, ?_⟩,
     by rintro _ ⟨z, -, rfl⟩; exact norm_nonneg _⟩
-  rw [g_eq_abs rfl, show 5 * (2 * π / 15) = 2 * π / 3 by ring, cos_two_pi_div_three]
+  rw [g_eq_abs rfl, show 5 * (2 * π / 15) = 2 * π / 3 by ring, NyushiMath.cos_two_pi_div_three]
   norm_num
 
 /-- z が C 上を動くとき，|1 + 1/z⁵ + 1/z¹⁰| は最小値をもつ。 -/
@@ -288,7 +281,7 @@ theorem cos_five_mul_eq_iff {α : ℝ} (hα : α ∈ Set.Ico 0 (2 * π)) :
         ∃ k : ℤ, k ∈ Set.Icc 0 4 ∧ α = (2 * k * π + 4 * π / 3) / 5 := by
   obtain ⟨h0, h1⟩ := hα
   have hπ := Real.pi_pos
-  rw [← cos_two_pi_div_three, eq_comm, Real.cos_eq_cos_iff]
+  rw [← NyushiMath.cos_two_pi_div_three, eq_comm, Real.cos_eq_cos_iff]
   constructor
   · rintro ⟨k, hk | hk⟩
     · left

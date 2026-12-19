@@ -798,15 +798,8 @@ theorem volume_disk :
   have : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} =
       (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' Metric.closedBall !₂[6, 6] 6 := by
     ext p
-    have hd := dist_sq_eq !₂[p.1, p.2] !₂[6, 6]
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one] at hd
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Metric.mem_closedBall]
-    constructor
-    · intro h
-      nlinarith [dist_nonneg (x := (!₂[p.1, p.2] : Plane)) (y := !₂[6, 6])]
-    · intro h
-      nlinarith [dist_nonneg (x := (!₂[p.1, p.2] : Plane)) (y := !₂[6, 6])]
+    rw [Set.mem_preimage, NyushiMath.mem_closedBall_iff_fin_two (by norm_num)]
+    norm_num
   rw [this, NyushiMath.volume_preimage_toLp_fin_two, EuclideanSpace.volume_closedBall_fin_two,
     ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
   norm_num

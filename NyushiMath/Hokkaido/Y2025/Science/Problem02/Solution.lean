@@ -4,7 +4,9 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.TangentQuadrilateral
 import NyushiMath.Lib.Triangle
 
@@ -45,21 +47,15 @@ theorem inner_eq (X Y : Plane) : ⟪X, Y⟫ = X 0 * Y 0 + X 1 * Y 1 := by
   simp [PiLp.inner_apply, Fin.sum_univ_two]
   ring
 
-/-- ベクトルの大きさの成分表示：|OX→|² = x² + y²。 -/
-theorem norm_sq_eq (X : Plane) : ‖X‖ ^ 2 = X 0 ^ 2 + X 1 ^ 2 := by
-  simp only [EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs, Fin.sum_univ_two, Fin.isValue]
-  rw [Real.sq_sqrt (by positivity)]
-
 /-- C₁ は原点 O を中心とする半径 1 の円。 -/
 theorem C₁_eq_sphere : C₁ = Metric.sphere O 1 := by
   ext X
-  rw [mem_sphere_iff_norm, O_eq, sub_zero, C₁, Set.mem_ofPred_eq, ← norm_sq_eq]
-  exact pow_eq_one_iff_of_nonneg (norm_nonneg X) two_ne_zero
+  rw [O_eq, NyushiMath.mem_sphere_zero_iff_fin_two zero_le_one, one_pow]
+  rfl
 
 /-- |OP→|² = p² + q²。 -/
 theorem norm_P_sq (p q : ℝ) : ‖(!₂[p, q] : Plane)‖ ^ 2 = p ^ 2 + q ^ 2 := by
-  rw [norm_sq_eq]
-  simp
+  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
 
 /-- 接線は接点における半径に垂直：P から引いた接線 ℓ の接点 Q は C₁ 上にあり（|OQ→| = 1），
 ℓ 上の点 X について OQ→·QX→ = 0。 -/
@@ -103,36 +99,24 @@ theorem coe_eq_of_isTangentFrom {P Q : Plane} {ℓ : AffineSubspace ℝ Plane} (
     rw [inner_sub_right, real_inner_self_eq_norm_sq, hQ] at this
     change ⟪Q, X⟫ = 1
     linarith
-  · intro hX
+  · -- 直線 PQ は直線 Q₀x + Q₁y - 1 = 0 で，ℓ に含まれる
+    intro hX
     change ⟪Q, X⟫ = 1 at hX
-    -- X は直線 PQ 上の点 Q + t(P - Q)
-    have hN : Q 0 ^ 2 + Q 1 ^ 2 = 1 := by rw [← norm_sq_eq, hQ, one_pow]
-    rw [inner_eq] at hX hPQ
-    have hD : 0 < (P 0 - Q 0) ^ 2 + (P 1 - Q 1) ^ 2 := by
-      have h1 := norm_sub_sq hQ (by rw [inner_eq]; exact hPQ)
-      rw [norm_sq_eq] at h1
-      simp only [PiLp.sub_apply] at h1
-      rw [h1]
-      nlinarith
-    have hA : Q 0 * (X 0 - Q 0) + Q 1 * (X 1 - Q 1) = 0 := by linear_combination hX - hN
-    have hB : Q 0 * (P 0 - Q 0) + Q 1 * (P 1 - Q 1) = 0 := by linear_combination hPQ - hN
-    have hcross : (X 0 - Q 0) * (P 1 - Q 1) - (X 1 - Q 1) * (P 0 - Q 0) = 0 := by
-      linear_combination ((Q 0) * (P 1 - Q 1) - (Q 1) * (P 0 - Q 0)) * hA +
-        ((Q 1) * (X 0 - Q 0) - (Q 0) * (X 1 - Q 1)) * hB -
-        ((X 0 - Q 0) * (P 1 - Q 1) - (X 1 - Q 1) * (P 0 - Q 0)) * hN
-    set t := ((X 0 - Q 0) * (P 0 - Q 0) + (X 1 - Q 1) * (P 1 - Q 1)) /
-      ((P 0 - Q 0) ^ 2 + (P 1 - Q 1) ^ 2) with ht
-    have hXt : X = AffineMap.lineMap Q P t := by
-      have h0 : X 0 - Q 0 = t * (P 0 - Q 0) := by
-        rw [ht, div_mul_eq_mul_div, eq_div_iff hD.ne']
-        linear_combination (P 1 - Q 1) * hcross
-      have h1 : X 1 - Q 1 = t * (P 1 - Q 1) := by
-        rw [ht, div_mul_eq_mul_div, eq_div_iff hD.ne']
-        linear_combination (-(P 0 - Q 0)) * hcross
-      ext i
-      fin_cases i <;> simp [AffineMap.lineMap_apply] <;> linarith
-    rw [hXt]
-    exact AffineMap.lineMap_mem t hQℓ h.2.1
+    have hQ' : Q 0 * Q 0 + Q 1 * Q 1 + -1 = 0 := by
+      rw [← inner_eq, real_inner_self_eq_norm_sq, hQ]
+      ring
+    have hab : Q 0 ≠ 0 ∨ Q 1 ≠ 0 := by
+      by_contra! h0
+      rw [h0.1, h0.2] at hQ'
+      norm_num at hQ'
+    have hne : Q ≠ P := by
+      rintro rfl
+      linarith
+    have hline := NyushiMath.line_eq_setOf hab hne hQ' (by rw [← inner_eq, hPQ]; ring)
+    have hX' : X ∈ (line[ℝ, Q, P] : Set Plane) := by
+      rw [hline, Set.mem_ofPred_eq, ← inner_eq, hX]
+      ring
+    exact affineSpan_le.2 (Set.pair_subset hQℓ h.2.1) hX'
 
 /-- 逆に，|OQ→| = 1，OQ→·OP→ = 1（P は C₁ の外部）のとき，直線 PQ は P から C₁ に引いた接線で，
 接点は Q。 -/
@@ -180,9 +164,7 @@ theorem exists_setting {p q : ℝ} (h : 1 < p ^ 2 + q ^ 2) :
     intro σ hσ
     refine ⟨?_, ?_⟩
     · have h2 : ‖(!₂[(p - σ * q * s) / r, (q + σ * p * s) / r] : Plane)‖ ^ 2 = 1 := by
-        rw [norm_sq_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_fin_one]
+        rw [norm_P_sq]
         field_simp
         linear_combination (p ^ 2 + q ^ 2) * s ^ 2 * hσ + (p ^ 2 + q ^ 2) * hss
       nlinarith [norm_nonneg (!₂[(p - σ * q * s) / r, (q + σ * p * s) / r] : Plane)]

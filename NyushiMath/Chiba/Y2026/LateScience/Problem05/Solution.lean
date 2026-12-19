@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第5問
@@ -69,9 +70,8 @@ theorem ω_cube : ω ^ 3 = 1 := by
 
 /-- 2π/3 の回転を表す複素数 cos(2π/3) + i sin(2π/3) は ω に等しい。 -/
 theorem exp_eq_ω : exp (↑(2 * Real.pi / 3) * I) = ω := by
-  have h : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 := by ring
-  rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin, h, Real.cos_pi_sub, Real.sin_pi_sub,
-    Real.cos_pi_div_three, Real.sin_pi_div_three, ω]
+  rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin, NyushiMath.cos_two_pi_div_three,
+    NyushiMath.sin_two_pi_div_three, ω]
   push_cast
   ring
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 東京科学大学 2025年度入試 医学科 第3問
@@ -43,14 +44,6 @@ def lineO (k : ℝ) : Set Plane := {X | X 1 = k * X 0}
 同一直線上にない）。 -/
 def IsEquilateral (A B C : Plane) : Prop :=
   0 < dist A B ∧ dist A B = dist B C ∧ dist B C = dist C A
-
-/-- 平面の2点 (x, y), (x', y') が等しいのは x = x' かつ y = y' のとき。 -/
-theorem vec_eq_iff (x y x' y' : ℝ) : !₂[x, y] = !₂[x', y'] ↔ x = x' ∧ y = y' := by
-  constructor
-  · intro h
-    exact ⟨by simpa using congrArg (· 0) h, by simpa using congrArg (· 1) h⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
 
 /-- 直線 y = mx + c が O を通る傾き k の直線 y = kx と一致するのは，k = m かつ c = 0 のとき。 -/
 theorem lineO_eq_iff (k m c : ℝ) : lineO k = {X : Plane | X 1 = m * X 0 + c} ↔ k = m ∧ c = 0 := by
@@ -132,7 +125,8 @@ theorem part2 (a t : ℝ) (ha : 1 < a) (ht : 0 < t) :
     (∃ m, lineO m = tangent (f₂ a) t) ↔
       !₂[t, f₂ a t] = !₂[exp 1, 1 / log a] := by
   have hL : 0 < log a := log_pos ha
-  simp only [lineO_eq_tangent_iff, deriv_f₂, exists_eq_left, vec_eq_iff, f₂, logb]
+  simp only [lineO_eq_tangent_iff, deriv_f₂, exists_eq_left, NyushiMath.vec_eq_iff_fin_two, f₂,
+    logb]
   rw [div_mul_eq_mul_div, inv_mul_cancel₀ ht.ne', div_left_inj₀ hL.ne']
   constructor
   · intro h

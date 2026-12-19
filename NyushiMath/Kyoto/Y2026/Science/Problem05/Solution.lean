@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -42,50 +41,9 @@ y² + z² = t² となる点である（x 軸からの距離が |t|）。 -/
 theorem mem_solid_iff (a : ℝ) (q : ℝ × ℝ × ℝ) :
     q ∈ solid a ↔ q.1 ∈ Icc (-(π / 2)) (π / 2) ∧
       ∃ t ∈ uIcc (sin (q.1 + a)) (sin (q.1 - a)), q.2.1 ^ 2 + q.2.2 ^ 2 = t ^ 2 := by
-  constructor
-  · rintro ⟨p, ⟨hp₁, hp₂⟩, θ, rfl⟩
-    refine ⟨hp₁, p.2, hp₂, ?_⟩
-    rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
-  · rintro ⟨hx, t, ht, hs⟩
-    obtain ⟨θ, h₁, h₂⟩ := NyushiMath.exists_polar hs
-    exact ⟨(q.1, t), ⟨hx, ht⟩, θ, by ext <;> simp [h₁, h₂]⟩
-
-/-- u ≤ v のとき，外半径 max(v, -u) と内半径 max(0, u, -v) について 0 ≤ 内半径 ≤ 外半径。 -/
-theorem radius_le {u v : ℝ} (huv : u ≤ v) :
-    0 ≤ max 0 (max u (-v)) ∧ max 0 (max u (-v)) ≤ max v (-u) := by
-  refine ⟨le_max_left _ _, max_le ?_ (max_le ?_ ?_)⟩
-  · rcases le_total 0 v with h | h
-    · exact h.trans (le_max_left _ _)
-    · exact (by linarith : (0 : ℝ) ≤ -u).trans (le_max_right _ _)
-  · exact huv.trans (le_max_left _ _)
-  · exact (neg_le_neg huv).trans (le_max_right _ _)
-
-/-- u ≤ v，s ≥ 0 のとき，t が [u, v] を動くときの t² の値域は [max(0, u, -v)², max(v, -u)²]。 -/
-theorem exists_sq_eq_iff {u v s : ℝ} (huv : u ≤ v) (hs : 0 ≤ s) :
-    (∃ t ∈ Icc u v, s = t ^ 2) ↔
-      max 0 (max u (-v)) ^ 2 ≤ s ∧ s ≤ max v (-u) ^ 2 := by
-  obtain ⟨h₀, h₁⟩ := radius_le huv
-  constructor
-  · rintro ⟨t, ⟨htu, htv⟩, rfl⟩
-    constructor
-    · rw [← sq_abs t]
-      refine pow_le_pow_left₀ h₀ (max_le (abs_nonneg t) (max_le ?_ ?_)) 2
-      · exact htu.trans (le_abs_self t)
-      · exact (neg_le_neg htv).trans (neg_le_abs t)
-    · refine sq_le_sq' ?_ ?_
-      · exact (neg_le_neg (le_max_right v (-u))).trans (by linarith)
-      · exact htv.trans (le_max_left _ _)
-  · rintro ⟨hl, hr⟩
-    have hsq := Real.sq_sqrt hs
-    have hl' : max 0 (max u (-v)) ≤ √s := (Real.le_sqrt h₀ hs).2 hl
-    have hr' : √s ≤ max v (-u) := Real.sqrt_le_iff.2 ⟨h₀.trans h₁, hr⟩
-    have hu : u ≤ √s := (le_max_left _ _).trans ((le_max_right _ _).trans hl')
-    have hv : -v ≤ √s := (le_max_right _ _).trans ((le_max_right _ _).trans hl')
-    rcases le_or_gt √s v with h | h
-    · exact ⟨√s, ⟨hu, h⟩, hsq.symm⟩
-    · have : √s ≤ -u := by
-        rcases max_choice v (-u) with h' | h' <;> rw [h'] at hr' <;> linarith
-      exact ⟨-√s, ⟨by linarith, by linarith⟩, by rw [neg_sq, hsq]⟩
+  rw [solid, NyushiMath.mem_solid_of_revolution_iff]
+  simp only [D, mem_ofPred_eq, and_assoc]
+  exact ⟨fun ⟨t, hx, ht, hs⟩ ↦ ⟨hx, t, ht, hs⟩, fun ⟨hx, t, ht, hs⟩ ↦ ⟨t, hx, ht, hs⟩⟩
 
 /-- 0 < a < π のとき，立体は -π/2 ≤ x ≤ π/2 で，x 軸からの距離が
 内半径 max(0, sin(x - a), -sin(x + a)) 以上，外半径 max(sin(x + a), -sin(x - a)) 以下の点全体。 -/
@@ -93,12 +51,13 @@ theorem solid_eq {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < π) :
     solid a = {q | q.1 ∈ Icc (-(π / 2)) (π / 2) ∧
       max 0 (max (sin (q.1 - a)) (-sin (q.1 + a))) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
       q.2.1 ^ 2 + q.2.2 ^ 2 ≤ max (sin (q.1 + a)) (-sin (q.1 - a)) ^ 2} := by
+  refine (NyushiMath.solid_of_revolution_uIcc_eq (fun x ↦ sin (x + a)) (fun x ↦ sin (x - a))
+    _ _).trans ?_
   ext q
-  rw [mem_solid_iff, mem_ofPred_eq]
+  simp only [mem_ofPred_eq]
   refine and_congr_right fun hx ↦ ?_
   have huv := sin_sub_le_sin_add ha₀.le ha₁.le hx
-  rw [uIcc_of_ge huv]
-  exact exists_sq_eq_iff huv (by positivity)
+  rw [min_eq_right huv, max_eq_left huv]
 
 /-! ### 体積 = 断面積の積分 -/
 
@@ -111,8 +70,8 @@ theorem volume_solid_eq_integral {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < π) :
       (f := fun x ↦ max (sin (x + a)) (-sin (x - a)))
       (g := fun x ↦ max 0 (max (sin (x - a)) (-sin (x + a)))) (by fun_prop) (by fun_prop)
       (by linarith [pi_pos])
-      (fun x hx ↦ (radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).1)
-      (fun x hx ↦ (radius_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).2),
+      (fun x hx ↦ (NyushiMath.radius_le_of_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).1)
+      (fun x hx ↦ (NyushiMath.radius_le_of_le (sin_sub_le_sin_add ha₀.le ha₁.le hx)).2),
     intervalIntegral.integral_const_mul]
 
 /-! ### 積分の計算 -/

@@ -241,6 +241,7 @@ public import NyushiMath.Lib.Combinatorics
 public import NyushiMath.Lib.ComplexPlane
 public import NyushiMath.Lib.ConvexHull
 public import NyushiMath.Lib.Convexity
+public import NyushiMath.Lib.Coordinate
 public import NyushiMath.Lib.Digits
 public import NyushiMath.Lib.Distance
 public import NyushiMath.Lib.InclusionExclusion

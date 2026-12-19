@@ -16,6 +16,8 @@ import NyushiMath.Lib.Sphere
   共有点をもつのは |r₁ - r₂| ≤ d ≤ r₁ + r₂ のとき（2球面も同じ）。
 - 接線と半径：円と直線の共有点が Q だけであることと，Q が円上にあり，直線が Q を通って
   Q における半径に垂直であること（`EuclideanGeometry.Sphere.IsTangentAt`）は同値（球と平面も同じ）。
+  円と直線が接することは，直線が円上のある点での接線（`EuclideanGeometry.Sphere.orthRadius`）で
+  あることとも同値で，円上の点 (x₁, y₁) での接線は (x₁ - a)(x - a) + (y₁ - b)(y - b) = r²。
   直線が2点 X，Y を通るときは，垂直であることを内積 XY→・(Q - 中心) = 0 で書ける。円が辺 XY に
   辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
 - 円が直線に接する条件：円と直線が接すること（共有点がただ1つ）と，中心と直線の距離が
@@ -431,6 +433,48 @@ theorem encard_inter_sphere_eq_one_iff (s : EuclideanGeometry.Sphere E) (ℓ : A
     ((ℓ : Set E) ∩ s).encard = 1 ↔ s.IsTangent ℓ := by
   rw [Set.encard_eq_one]
   exact exists_congr fun q ↦ inter_sphere_eq_singleton_iff s ℓ q
+
+/-- 接線は接点での接線：半径が 0 でない球面 s と超平面 ℓ（直線・平面など，次元が空間より1小さい
+部分空間）の共有点がただ1つであることと，ℓ が s 上のある点 q における接平面（q を通り，q での半径に
+垂直な超平面 `s.orthRadius q`）であることは同値。 -/
+theorem encard_inter_sphere_eq_one_iff_exists_orthRadius (s : EuclideanGeometry.Sphere E)
+    (hs : s.radius ≠ 0) (ℓ : AffineSubspace ℝ E)
+    (hℓ : Module.finrank ℝ ℓ.direction + 1 = Module.finrank ℝ E) :
+    ((ℓ : Set E) ∩ s).encard = 1 ↔ ∃ q ∈ s, ℓ = s.orthRadius q := by
+  rw [encard_inter_sphere_eq_one_iff]
+  constructor
+  · rintro ⟨q, hq⟩
+    exact ⟨q, hq.mem_sphere, hq.eq_orthRadius_of_finrank_add_one_eq hs hℓ⟩
+  · rintro ⟨q, hq, rfl⟩
+    exact (EuclideanGeometry.Sphere.isTangentAt_orthRadius_iff_mem.2 hq).isTangent
+
+/-- 円の接線は接点での接線：座標平面の半径が正の円 s と直線 ℓ の共有点がただ1つであることと，
+ℓ が s 上のある点 q における接線（q を通り，q での半径に垂直な直線 `s.orthRadius q`）であることは
+同値。`encard_inter_sphere_eq_one_iff_exists_orthRadius` で平面の円と直線の場合。 -/
+theorem encard_inter_sphere_eq_one_iff_exists_orthRadius_fin_two
+    (s : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2))) (hs : 0 < s.radius)
+    (ℓ : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2))) (hℓ : Module.finrank ℝ ℓ.direction = 1) :
+    ((ℓ : Set (EuclideanSpace ℝ (Fin 2))) ∩ s).encard = 1 ↔ ∃ q ∈ s, ℓ = s.orthRadius q :=
+  encard_inter_sphere_eq_one_iff_exists_orthRadius s hs.ne' ℓ (by simp [hℓ])
+
+/-- 円の接線の方程式：座標平面の中心 (a, b)，半径 r の円 s 上の点 Q(x₁, y₁) における接線
+（`s.orthRadius Q`）は (x₁ - a)(x - a) + (y₁ - b)(y - b) = r²。 -/
+theorem mem_orthRadius_iff_fin_two {s : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2))}
+    {Q X : EuclideanSpace ℝ (Fin 2)} (hQ : Q ∈ s) :
+    X ∈ s.orthRadius Q ↔
+      (Q 0 - s.center 0) * (X 0 - s.center 0) + (Q 1 - s.center 1) * (X 1 - s.center 1) =
+        s.radius ^ 2 := by
+  have hQ' : (Q 0 - s.center 0) ^ 2 + (Q 1 - s.center 1) ^ 2 = s.radius ^ 2 := by
+    rw [← EuclideanGeometry.mem_sphere.1 hQ, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two,
+      Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, vsub_eq_sub, vsub_eq_sub]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
+    PiLp.sub_apply, star_trivial]
+  constructor
+  · intro h
+    linear_combination h + hQ'
+  · intro h
+    linear_combination h - hQ'
 
 /-- 接線は接点を通る半径に垂直（2点を通る直線の形）：2点 X，Y を通る直線と球面 s の共有点が Q だけで
 あることと，Q が s 上と直線 XY 上にあり，Q における半径が XY に垂直（XY→・(Q - 中心) = 0）である

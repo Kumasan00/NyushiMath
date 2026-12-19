@@ -251,7 +251,7 @@ theorem f_two : f 2 = √6 ∧ f (-2) = √6 := by
 theorem isInflectionPoint_iff (Q : ℝ × ℝ) :
     IsInflectionPoint f Q ↔ Q = (-2, √6) ∨ Q = (2, √6) := by
   constructor
-  · rintro ⟨hQ, ε, hε, h⟩
+  · rintro ⟨hQ, h⟩
     obtain ⟨a, b⟩ := Q
     simp only at hQ h
     subst hQ
@@ -262,30 +262,17 @@ theorem isInflectionPoint_iff (Q : ℝ × ℝ) :
     by_contra ha
     push Not at ha
     rcases lt_trichotomy a (-2) with h₁ | h₁ | h₁
-    · -- a を中心とする区間 (a - δ, a + δ)（δ = -2 - a）で下に凸
-      have hc : StrictConvexOn ℝ (Set.Ioo (a - (-2 - a)) (a + (-2 - a))) f :=
-        strictConvexOn_Iio.subset (fun x hx ↦ show x < -2 by linarith [hx.2]) (convex_Ioo _ _)
-      rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h
-      · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h
+    · -- x < -2 で下に凸
+      exact NyushiMath.not_concavity_change_of_strictConvexOn (sub_one_lt a) h₁
+        (strictConvexOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)) h
     · exact ha.1 h₁
     rcases lt_trichotomy a 2 with h₂ | h₂ | h₂
-    · -- a を中心とする区間 (a - δ, a + δ)（δ = min (a + 2) (2 - a)）で上に凸
-      have hc : StrictConcaveOn ℝ
-          (Set.Ioo (a - min (a + 2) (2 - a)) (a + min (a + 2) (2 - a))) f :=
-        strictConcaveOn_Ioo.subset (fun x hx ↦ ⟨by linarith [hx.1, min_le_left (a + 2) (2 - a)],
-          by linarith [hx.2, min_le_right (a + 2) (2 - a)]⟩) (convex_Ioo _ _)
-      have hδ : 0 < min (a + 2) (2 - a) := lt_min (by linarith) (by linarith)
-      rcases h with ⟨h, _⟩ | ⟨_, h⟩
-      · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε hc h
-      · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε hc h
+    · -- -2 < x < 2 で上に凸
+      exact NyushiMath.not_concavity_change_of_strictConcaveOn h₁ h₂ strictConcaveOn_Ioo h
     · exact ha.2 h₂
-    · -- a を中心とする区間 (a - δ, a + δ)（δ = a - 2）で下に凸
-      have hc : StrictConvexOn ℝ (Set.Ioo (a - (a - 2)) (a + (a - 2))) f :=
-        strictConvexOn_Ioi.subset (fun x hx ↦ show 2 < x by linarith [hx.1]) (convex_Ioo _ _)
-      rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h
-      · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h
+    · -- x > 2 で下に凸
+      exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one a)
+        (strictConvexOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) h
   · rintro (rfl | rfl)
     · refine ⟨f_two.2.symm, 2, by norm_num, Or.inl ⟨?_, ?_⟩⟩
       · exact strictConvexOn_Iio.subset (fun x hx ↦ show x < -2 by simpa using hx.2)

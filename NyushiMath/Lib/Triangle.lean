@@ -6,7 +6,7 @@ import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Distance
 
 /-!
-# 三角形の面積
+# 三角形の面積・成立条件
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
@@ -27,6 +27,11 @@ import NyushiMath.Lib.Distance
   長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
 - 三角形の面積と内接円の半径 S = ½ r(a + b + c)（r = 2S/(a + b + c)）。内接円は「3辺のそれぞれに，
   その辺上の点で接する円」（辺を含む直線との共有点がただ1つで，それが辺上にある）として書く。
+- 三角形の成立条件：3辺の長さが x, y, z の三角形が存在する ⟺ x < y + z，y < z + x，z < x + y。
+  三角形は一直線上にない3点（`AffineIndependent ℝ ![A, B, C]`）で表す。⇒ は Mathlib の
+  `dist_lt_dist_add_dist_iff`（等号は3点が一直線上にあるときだけ）から，⇐ は直交する単位ベクトル
+  u, v で C = 0，B = xu，A = pu + qv（p = (x² + y² - z²)/(2x)，q = √(y² - p²)）とおいて示す。
+  ⇒ は内積空間 `E` で，⇐ は 2 次元以上の内積空間で成り立つ。
 -/
 
 @[expose] public section
@@ -558,5 +563,128 @@ theorem inradius_eq_area {A B C : EuclideanSpace ℝ (Fin 2)}
     positivity
   rw [area_triangle_eq_inradius hABC ω hAB hBC hCA]
   field_simp
+
+section TriangleInequality
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 三角形の成立条件（⇒）：一直線上にない3点 A, B, C について，3辺の長さは三角不等式を等号なしで
+みたす：BC < CA + AB，CA < AB + BC，AB < BC + CA。Mathlib の `dist_lt_dist_add_dist_iff`
+（等号が成り立つのは3点が一直線上にあるときだけ）から。 -/
+theorem dist_lt_add_of_affineIndependent {A B C : E} (h : AffineIndependent ℝ ![A, B, C]) :
+    dist B C < dist C A + dist A B ∧ dist C A < dist A B + dist B C ∧
+      dist A B < dist B C + dist C A := by
+  rw [affineIndependent_iff_not_collinear_set] at h
+  -- P, Q, R が A, B, C の並べ替えなら PR < PQ + QR。
+  have key {P Q R : E} (hs : ({P, Q, R} : Set E) = {A, B, C}) : dist P R < dist P Q + dist Q R :=
+    dist_lt_dist_add_dist_iff.2 fun hw ↦ h (hs ▸ hw.collinear)
+  have h₁ := key (P := B) (Q := A) (R := C) (Set.insert_comm B A {C})
+  have h₂ := key (P := C) (Q := B) (R := A) (by
+    rw [Set.insert_comm C B, Set.pair_comm C A, Set.insert_comm B A])
+  have h₃ := key (P := A) (Q := C) (R := B) (by rw [Set.pair_comm C B])
+  rw [dist_comm B A, dist_comm A C] at h₁
+  rw [dist_comm C B, dist_comm B A] at h₂
+  rw [dist_comm A C, dist_comm C B] at h₃
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+open RealInnerProductSpace in
+/-- 直交する単位ベクトル u, v について ‖au + bv‖² = a² + b²。 -/
+theorem norm_smul_add_smul_sq_of_orthonormal {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = 0) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + b ^ 2 := by
+  rw [norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right, huv,
+    hu, hv, Real.norm_eq_abs, Real.norm_eq_abs]
+  simp only [mul_one, mul_zero, add_zero, sq_abs]
+
+open RealInnerProductSpace in
+/-- 三角形の成立条件（⇐）：2 次元以上の内積空間で，x < y + z，y < z + x，z < x + y なら，3辺の長さが
+x, y, z の三角形がある（一直線上にない3点 A, B, C で BC = x，CA = y，AB = z となるものがある）。
+直交する単位ベクトル u, v で C = 0，B = xu，A = pu + qv（p = (x² + y² - z²)/(2x)，
+q = √(y² - p²)）とおく（余弦定理で A の位置を決める）。 -/
+theorem exists_triangle_of_lt_add (hE : 2 ≤ Module.finrank ℝ E) {x y z : ℝ} (hx : x < y + z)
+    (hy : y < z + x) (hz : z < x + y) :
+    ∃ A B C : E, AffineIndependent ℝ ![A, B, C] ∧ dist B C = x ∧ dist C A = y ∧ dist A B = z := by
+  -- 三角不等式から x, y, z > 0。
+  have hx0 : 0 < x := by linarith
+  have hy0 : 0 < y := by linarith
+  have hz0 : 0 < z := by linarith
+  -- 直交する単位ベクトル u, v。
+  have : FiniteDimensional ℝ E := Module.finite_of_finrank_pos (by omega)
+  set b := stdOrthonormalBasis ℝ E
+  set u := b ⟨0, by omega⟩
+  set v := b ⟨1, by omega⟩
+  have hu : ‖u‖ = 1 := b.orthonormal.1 _
+  have hv : ‖v‖ = 1 := b.orthonormal.1 _
+  have huv : ⟪u, v⟫ = 0 := b.orthonormal.2 (by simp [Fin.ext_iff])
+  -- y² - p² = (y + z - x)(z + x - y)(x + y - z)(x + y + z)/(4x²) > 0。
+  set p := (x ^ 2 + y ^ 2 - z ^ 2) / (2 * x)
+  have hq2 : 0 < y ^ 2 - p ^ 2 := by
+    have : y ^ 2 - p ^ 2 =
+        (y + z - x) * (z + x - y) * (x + y - z) * (x + y + z) / (4 * x ^ 2) := by
+      simp only [p]
+      field_simp
+      ring
+    rw [this]
+    have := sub_pos.2 hx
+    have := sub_pos.2 hy
+    have := sub_pos.2 hz
+    positivity
+  set q := √(y ^ 2 - p ^ 2)
+  have hq : 0 < q := Real.sqrt_pos.2 hq2
+  have hqq : q ^ 2 = y ^ 2 - p ^ 2 := Real.sq_sqrt hq2.le
+  refine ⟨p • u + q • v, x • u, 0, ?_, ?_, ?_, ?_⟩
+  · -- A = r₁w，B = r₂w と書けたとすると，v との内積から q = 0 になり矛盾。
+    rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := (0 : E)) (by simp)]
+    rintro ⟨w, hw⟩
+    obtain ⟨r₁, e₁⟩ := hw (p • u + q • v) (by simp)
+    obtain ⟨r₂, e₂⟩ := hw (x • u) (by simp)
+    rw [vadd_eq_add, add_zero] at e₁ e₂
+    have i₁ := congrArg (⟪·, v⟫) e₁
+    have i₂ := congrArg (⟪·, v⟫) e₂
+    have i₃ := congrArg (⟪·, u⟫) e₂
+    simp only [inner_add_left, real_inner_smul_left, huv, real_inner_self_eq_norm_sq, hu, hv]
+      at i₁ i₂ i₃
+    have hr₂ : r₂ ≠ 0 := by
+      rintro rfl
+      simp at i₃
+      linarith
+    have hwv : ⟪w, v⟫ = 0 := by
+      have := i₂.symm
+      simp only [mul_zero] at this
+      exact (mul_eq_zero.1 this).resolve_left hr₂
+    simp only [hwv, one_pow, mul_one, mul_zero, zero_add] at i₁
+    linarith
+  · rw [dist_zero_right, norm_smul, hu, Real.norm_eq_abs, abs_of_pos hx0, mul_one]
+  · rw [dist_zero_left, ← sq_eq_sq₀ (norm_nonneg _) hy0.le,
+      norm_smul_add_smul_sq_of_orthonormal hu hv huv, hqq]
+    ring
+  · rw [dist_eq_norm, show p • u + q • v - x • u = (p - x) • u + q • v by
+        rw [sub_smul]; abel,
+      ← sq_eq_sq₀ (norm_nonneg _) hz0.le, norm_smul_add_smul_sq_of_orthonormal hu hv huv, hqq]
+    simp only [p]
+    field_simp
+    ring
+
+/-- 三角形の成立条件：2 次元以上の内積空間で，3辺の長さが x, y, z の三角形がある（一直線上にない
+3点 A, B, C で BC = x，CA = y，AB = z となるものがある）ことと，x < y + z，y < z + x，z < x + y は
+同値。⇒ は `dist_lt_add_of_affineIndependent`，⇐ は `exists_triangle_of_lt_add`。 -/
+theorem exists_triangle_iff (hE : 2 ≤ Module.finrank ℝ E) {x y z : ℝ} :
+    (∃ A B C : E, AffineIndependent ℝ ![A, B, C] ∧ dist B C = x ∧ dist C A = y ∧ dist A B = z) ↔
+      x < y + z ∧ y < z + x ∧ z < x + y := by
+  constructor
+  · rintro ⟨A, B, C, h, rfl, rfl, rfl⟩
+    exact dist_lt_add_of_affineIndependent h
+  · rintro ⟨hx, hy, hz⟩
+    exact exists_triangle_of_lt_add hE hx hy hz
+
+end TriangleInequality
+
+/-- 三角形の成立条件：座標平面上に3辺の長さが x, y, z の三角形がある（一直線上にない3点 A, B, C で
+BC = x，CA = y，AB = z となるものがある）ことと，x < y + z，y < z + x，z < x + y は同値。
+`exists_triangle_iff` で平面の場合。 -/
+theorem exists_triangle_iff_fin_two {x y z : ℝ} :
+    (∃ A B C : EuclideanSpace ℝ (Fin 2),
+        AffineIndependent ℝ ![A, B, C] ∧ dist B C = x ∧ dist C A = y ∧ dist A B = z) ↔
+      x < y + z ∧ y < z + x ∧ z < x + y :=
+  exists_triangle_iff (by simp)
 
 end NyushiMath

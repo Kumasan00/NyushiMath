@@ -210,22 +210,6 @@ theorem strictConvexOn_Ioi {k : ℝ} (hk : 0 < k) : StrictConvexOn ℝ (Set.Ioi 
   have : 0 < (x - (2 - √2)) * (x - (2 + √2)) := mul_pos (by linarith) (by linarith)
   positivity
 
-/-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に下に凸になることはない。 -/
-theorem false_of_isInflectionPoint_of_strictConvexOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
-    (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
-    (h : StrictConvexOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
-  obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn hδ hε h h'.2
-  · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn hδ hε h h'.1
-
-/-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に上に凸になることはない。 -/
-theorem false_of_isInflectionPoint_of_strictConcaveOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
-    (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
-    (h : StrictConcaveOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
-  obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε h h'.1
-  · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε h h'.2
-
 /-- k > 0 のとき，曲線 y = f(x) の変曲点は x = 2 ± √2 の2点：x 座標がそれ以外の点では，その点の
 まわりで凹凸が一定（x < 2 - √2，2 - √2 < x < 2 + √2，x > 2 + √2 のいずれかの中）で，x = 2 ± √2 の
 左右では凹凸が入れ替わる。 -/
@@ -247,29 +231,14 @@ theorem inflectionPoints_eq {k : ℝ} (hk : 0 < k) :
     obtain ⟨h₁, h₂⟩ := hne
     rcases lt_or_gt_of_ne h₁ with h₁ | h₁
     · -- a < 2 - √2
-      refine false_of_isInflectionPoint_of_strictConvexOn hQ (δ := 2 - √2 - a) (by linarith)
-        ((strictConvexOn_Iio hk).subset ?_ (convex_Ioo _ _))
-      intro x hx
-      simp only [Set.mem_Ioo] at hx
-      simp only [Set.mem_Iio]
-      linarith [hx.2]
+      exact NyushiMath.not_concavity_change_of_strictConvexOn (sub_one_lt a) h₁
+        ((strictConvexOn_Iio hk).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)) hQ.2
     rcases lt_or_gt_of_ne h₂ with h₂ | h₂
     · -- 2 - √2 < a < 2 + √2
-      refine false_of_isInflectionPoint_of_strictConcaveOn hQ
-        (δ := min (a - (2 - √2)) (2 + √2 - a)) (lt_min (by linarith) (by linarith))
-        ((strictConcaveOn_Ioo hk).subset ?_ (convex_Ioo _ _))
-      intro x hx
-      simp only [Set.mem_Ioo] at hx ⊢
-      constructor
-      · linarith [hx.1, min_le_left (a - (2 - √2)) (2 + √2 - a)]
-      · linarith [hx.2, min_le_right (a - (2 - √2)) (2 + √2 - a)]
+      exact NyushiMath.not_concavity_change_of_strictConcaveOn h₁ h₂ (strictConcaveOn_Ioo hk) hQ.2
     · -- a > 2 + √2
-      refine false_of_isInflectionPoint_of_strictConvexOn hQ (δ := a - (2 + √2)) (by linarith)
-        ((strictConvexOn_Ioi hk).subset ?_ (convex_Ioo _ _))
-      intro x hx
-      simp only [Set.mem_Ioo] at hx
-      simp only [Set.mem_Ioi]
-      linarith [hx.1]
+      exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one a)
+        ((strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · -- x = 2 - √2：左で下に凸，右で上に凸
       refine ⟨rfl, √2, hs, Or.inl ⟨?_, ?_⟩⟩

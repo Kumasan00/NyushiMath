@@ -165,17 +165,12 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
   obtain ⟨hg, hh⟩ := hp
   simp only at hg hh
   have hf := sub_eq hsum hprod
+  have hS : ∀ q ∈ curve ∪ parabola k, q.2 = k * q.1 ^ 2 ∨ q.2 = q.1 * (q.1 - 2) ^ 2 :=
+    fun q hq ↦ hq.symm
   rcases lt_or_gt_of_ne hg with hg | hg <;> rcases lt_or_gt_of_ne hh with hh | hh
   · -- 2曲線より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_path (fun t ↦ (x, y - t))
-      (by fun_prop) (by simp) (fun t ht ↦ ?_)
-      (fun C ↦ ⟨|C| + |y| + 1, by positivity, Or.inr ?_⟩)
-    · rw [mem_compl_iff]
-      exact ⟨(by linarith : y - t < _).ne, (by linarith : y - t < _).ne⟩
-    · change C < |y - (|C| + |y| + 1)|
-      rw [lt_abs]
-      right
-      linarith [le_abs_self C, le_abs_self y]
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+    rcases hS q hq with h | h <;> rw [h, hqx] <;> assumption
   · -- kx² < y < x(x - 2)²：x > β なら右へ
     have hpos : 0 < x * (x - α) * (x - β) := by rw [← hf]; linarith
     rcases le_or_gt x 0 with hx0 | hx0
@@ -184,56 +179,23 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     · exact absurd ⟨⟨hx0, hxα⟩, hh, hg⟩ h₁
     rcases le_or_gt x β with hxβ | hxβ
     · nlinarith [mul_nonneg hx0.le (by linarith : 0 ≤ x - α)]
-    set s := (y - k * x ^ 2) / (x * (x - 2) ^ 2 - k * x ^ 2) with hs
-    have hd : 0 < x * (x - 2) ^ 2 - k * x ^ 2 := by linarith
-    have hs₀ : 0 < s := div_pos (by linarith) hd
-    have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-      (fun t ↦ (x + t, k * (x + t) ^ 2 +
-        s * ((x + t) * (x + t - 2) ^ 2 - k * (x + t) ^ 2))) (by fun_prop) ?_ (fun t ht ↦ ?_)
-      (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
-    · simp only [add_zero, Prod.mk.injEq, true_and]
-      rw [hs, div_mul_cancel₀ _ hd.ne']
-      ring
-    · have hD : 0 < (x + t) * (x + t - 2) ^ 2 - k * (x + t) ^ 2 := by
-        rw [hf]
-        exact mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)
-      rw [mem_compl_iff]
-      simp only
-      constructor
-      · nlinarith [mul_pos (sub_pos.2 hs₁) hD]
-      · nlinarith [mul_pos hs₀ hD]
-    · rw [lt_abs]
-      left
-      linarith [le_abs_self C, neg_abs_le x]
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_graphs (u := fun x ↦ k * x ^ 2)
+      (v := fun x ↦ x * (x - 2) ^ 2) (by fun_prop) (by fun_prop) hS one_ne_zero (fun t ht ↦ ?_)
+      hh.ne' hg.ne
+    have := hf (x + t * 1)
+    have : 0 < (x + t * 1) * (x + t * 1 - α) * (x + t * 1 - β) :=
+      mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)
+    exact fun h ↦ by linarith
   · -- x(x - 2)² < y < kx²：x < 0 なら左へ
     have hneg : x * (x - α) * (x - β) < 0 := by rw [← hf]; linarith
     rcases lt_or_ge x 0 with hx0 | hx0
-    · set s := (y - x * (x - 2) ^ 2) / (k * x ^ 2 - x * (x - 2) ^ 2) with hs
-      have hd : 0 < k * x ^ 2 - x * (x - 2) ^ 2 := by linarith
-      have hs₀ : 0 < s := div_pos (by linarith) hd
-      have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-        (fun t ↦ (x - t, (x - t) * (x - t - 2) ^ 2 +
-          s * (k * (x - t) ^ 2 - (x - t) * (x - t - 2) ^ 2))) (by fun_prop) ?_ (fun t ht ↦ ?_)
-        (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
-      · simp only [sub_zero, Prod.mk.injEq, true_and]
-        rw [hs, div_mul_cancel₀ _ hd.ne']
-        ring
-      · have hD : 0 < k * (x - t) ^ 2 - (x - t) * (x - t - 2) ^ 2 := by
-          have := hf (x - t)
-          have : (x - t) * (x - t - α) * (x - t - β) < 0 :=
-            mul_neg_of_pos_of_neg
-              (mul_pos_of_neg_of_neg (by linarith) (by linarith)) (by linarith)
-          linarith
-        rw [mem_compl_iff]
-        simp only
-        constructor
-        · nlinarith [mul_pos hs₀ hD]
-        · nlinarith [mul_pos (sub_pos.2 hs₁) hD]
-      · rw [lt_abs]
-        right
-        linarith [le_abs_self C, le_abs_self x]
+    · refine NyushiMath.not_isBounded_connectedComponentIn_of_graphs (u := fun x ↦ k * x ^ 2)
+        (v := fun x ↦ x * (x - 2) ^ 2) (by fun_prop) (by fun_prop) hS (d := -1) (by norm_num)
+        (fun t ht ↦ ?_) hh.ne hg.ne'
+      have := hf (x + t * -1)
+      have : (x + t * -1) * (x + t * -1 - α) * (x + t * -1 - β) < 0 :=
+        mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg (by linarith) (by linarith)) (by linarith)
+      exact fun h ↦ by linarith
     rcases le_or_gt x α with hxα | hxα
     · nlinarith [mul_nonneg_of_nonpos_of_nonpos (by linarith : x - α ≤ 0) (by linarith : x - β ≤ 0),
         mul_nonneg hx0 (mul_nonneg_of_nonpos_of_nonpos (by linarith : x - α ≤ 0)
@@ -242,14 +204,8 @@ theorem not_isBounded {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
     · exact absurd ⟨⟨hxα, hxβ⟩, hg, hh⟩ h₂
     · nlinarith [mul_nonneg (mul_nonneg hx0 (by linarith : 0 ≤ x - α)) (by linarith : 0 ≤ x - β)]
   · -- 2曲線より上：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_path (fun t ↦ (x, y + t))
-      (by fun_prop) (by simp) (fun t ht ↦ ?_)
-      (fun C ↦ ⟨|C| + |y| + 1, by positivity, Or.inr ?_⟩)
-    · rw [mem_compl_iff]
-      exact ⟨(by linarith : _ < y + t).ne', (by linarith : _ < y + t).ne'⟩
-    · rw [lt_abs]
-      left
-      linarith [le_abs_self C, neg_abs_le y]
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+    rcases hS q hq with h | h <;> rw [h, hqx] <;> assumption
 
 /-- 0 < x < α の部分の点 (α/2, (g + h)/2)（g，h は x = α/2 での2曲線の y 座標）。 -/
 theorem mem_left {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)

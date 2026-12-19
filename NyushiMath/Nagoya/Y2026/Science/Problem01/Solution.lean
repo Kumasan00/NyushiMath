@@ -119,15 +119,15 @@ theorem not_isBounded_of_not_mem {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ
         · rw [lt_div_iff₀ hx]
           linarith
     · -- 直線 OA の上側：左向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [Set.mem_preimage, hmem, mul_zero, add_zero, mul_neg, mul_one] at hq
-      have h₃ : (x + -t) / a ^ 2 ≤ x / a ^ 2 := by gcongr; linarith
-      have h₄ : (x + -t) / b ^ 2 ≤ x / b ^ 2 := by gcongr; linarith
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦
+        not_le.1 fun hqx ↦ ?_
+      simp only [Set.mem_preimage, hmem, hqy] at hq hqx
+      have h₃ : q.1 / a ^ 2 ≤ x / a ^ 2 := by gcongr
+      have h₄ : q.1 / b ^ 2 ≤ x / b ^ 2 := by gcongr
       rcases hq with hq | hq | ⟨hq₀, -, hq⟩
       · linarith
       · linarith
-      · have : y * (x + -t) = 1 := by rw [hq]; field_simp
+      · have : y * q.1 = 1 := by rw [hq]; field_simp
         nlinarith
   · -- 原点から遠ざかる向きの半直線
     have hv : (x, y) ≠ 0 := by

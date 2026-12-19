@@ -5,6 +5,7 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Sphere
 
 /-!
@@ -86,19 +87,10 @@ theorem abs_eq_radius {C₁ : Sphere Plane} (hAB : ((line[ℝ, A, B] : Set Plane
 （O では 3·0 + 4·0 - 12 < 0 なので，反対側では正）。 -/
 theorem pos_of_sOppSide {X : Plane} (h : line[ℝ, A, B].SOppSide O X) :
     0 < 3 * X 0 + 4 * X 1 - 12 := by
-  obtain ⟨⟨p₁, hp₁, p₂, hp₂, hray⟩, hO, hX⟩ := h
-  rw [mem_lineAB_iff] at hp₁ hp₂ hX
-  rcases hray with h0 | h0 | ⟨a, b, ha, hb, hab⟩
-  · exact absurd (by rw [vsub_eq_zero_iff_eq.1 h0]; exact (mem_lineAB_iff).2 hp₁) hO
-  · exact absurd (by rw [← vsub_eq_zero_iff_eq.1 h0]; exact hp₂) hX
-  · have h0 := congrArg (· 0) hab
-    have h1 := congrArg (· 1) hab
-    simp only [O, Fin.isValue, vsub_eq_sub, PiLp.smul_apply, PiLp.sub_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, smul_eq_mul] at h0 h1
-    have key : b * (3 * X 0 + 4 * X 1 - 12) = 12 * a := by
-      linear_combination 3 * h0 + 4 * h1 + a * hp₁ + b * hp₂
-    have : 0 < b * (3 * X 0 + 4 * X 1 - 12) := by rw [key]; positivity
-    exact pos_of_mul_pos_right this hb.le
+  have := NyushiMath.cross_mul_cross_neg_of_sOppSide A_ne_B h
+  simp only [A, B, O, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one] at this
+  linarith
 
 /-- (1) の解答：中心を (p, q)，半径を r とすると |p| = |q| = r，中心は直線 AB に関して O と
 反対側にあるので 3p + 4q - 12 = 5r。p，q の符号で場合を分けると p = q = r = 6 のときだけ
@@ -498,30 +490,6 @@ theorem connectedComponentIn_lower {p : Plane}
   rw [mem_compl_iff] at hX
   exact ⟨lt_of_le_of_ne hK.1 hX.1, lt_of_le_of_ne hK.2 hX.2⟩
 
-/-- S 上にない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が S と交わらなければ，S 上の点を
-除いた集合で p を含む連結成分は有界でない。 -/
-theorem not_isBounded_of_ray {S : Set Plane} {p v : Plane} (hv : v ≠ 0)
-    (h : ∀ t : ℝ, 0 ≤ t → p + t • v ∉ S) :
-    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
-  intro hb
-  have hsub : (fun t : ℝ ↦ p + t • v) '' Set.Ici 0 ⊆ connectedComponentIn Sᶜ p := by
-    apply IsPreconnected.subset_connectedComponentIn
-    · exact isPreconnected_Ici.image _ (by fun_prop)
-    · exact ⟨0, Set.mem_Ici.2 le_rfl, by simp⟩
-    · rintro _ ⟨t, ht, rfl⟩
-      exact h t ht
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
-  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
-  have ht : 0 ≤ (|C| + ‖p‖ + 1) / ‖v‖ := by positivity
-  have h₁ := hC _ ⟨_, ht, rfl⟩
-  have h₂ : ‖((|C| + ‖p‖ + 1) / ‖v‖) • v‖ = |C| + ‖p‖ + 1 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht, div_mul_cancel₀ _ hv'.ne']
-  have h₃ : ‖((|C| + ‖p‖ + 1) / ‖v‖) • v‖ ≤ ‖p + ((|C| + ‖p‖ + 1) / ‖v‖) • v‖ + ‖p‖ := by
-    calc ‖((|C| + ‖p‖ + 1) / ‖v‖) • v‖ = ‖(p + ((|C| + ‖p‖ + 1) / ‖v‖) • v) - p‖ := by simp
-      _ ≤ _ := norm_sub_le _ _
-  simp only at h₁
-  linarith [le_abs_self C]
-
 /-- 円の外部で放物線より上の点 p を含む連結成分は有界でない：x ≤ 6 なら左向き（f は増加），
 x > 6 なら上向きの半直線が円とも放物線とも交わらない。 -/
 theorem not_isBounded_of_above {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) ^ 2)
@@ -534,7 +502,7 @@ theorem not_isBounded_of_above {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
       intro h
       have := congrArg (· 0) h
       simp at this
-    refine not_isBounded_of_ray hv fun t ht ↦ ?_
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -546,7 +514,7 @@ theorem not_isBounded_of_above {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
       intro h
       have := congrArg (· 1) h
       simp at this
-    refine not_isBounded_of_ray hv fun t ht ↦ ?_
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -622,7 +590,7 @@ theorem not_isBounded_of_sliver {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6)
     intro h
     have := congrArg (· 1) h
     simp at this
-  refine not_isBounded_of_ray hv fun t ht ↦ ?_
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
   rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
   simp only [Y, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -641,7 +609,7 @@ theorem not_isBounded_of_below {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
     have := congrArg (· 1) h
     simp at this
   by_cases hdown : p 1 ≤ 6 ∨ 12 < p 0
-  · refine not_isBounded_of_ray hv fun t ht ↦ ?_
+  · refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one]

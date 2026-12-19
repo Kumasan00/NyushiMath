@@ -71,16 +71,11 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 2) ∧ p.2 ∈ Icc (sin p.1) 1} := b
     have hl : y ≠ 1 := fun h ↦ hpS (Or.inr h)
     rcases lt_or_gt_of_ne ha with ha | ha
     · -- y 軸より左：左向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun s hs hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦ ?_
       rcases hq with (hq | hq) | hq
-      · have := hq.1.1
-        dsimp only at this
-        linarith
-      · change x + -s = 0 at hq
-        linarith
-      · exact hl hq
+      · exact ha.trans_le hq.1.1
+      · exact ha.trans_eq (Eq.symm hq)
+      · exact absurd (hqy.symm.trans hq) hl
     rcases lt_or_gt_of_ne hl with hl | hl
     · -- y 軸より右，直線 y = 1 より下で，曲線より下または x > π/2：下向きの半直線
       have hlow : π / 2 < x ∨ y < sin x := by
@@ -173,14 +168,6 @@ theorem solid_eq {t : ℝ} (ht : 0 ≤ t) : solid t = {q : ℝ × ℝ × ℝ | q
       · dsimp only
         ring
 
-/-- 座標 (x, y, z) を (y, x, z) に入れ替えても体積は変わらない。 -/
-theorem volume_preserving_swap_xy :
-    MeasurePreserving (fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) volume volume :=
-  ((volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).comp
-    ((Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))).prod
-      (MeasurePreserving.id (volume : Measure ℝ)))).comp
-    (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).symm
-
 /-- 0 ≤ t のとき，高さ y での断面（外半径 max(t, arcsin y - t)，内半径 max(0, t - arcsin y) の
 円環）の面積を積分して，V = π∫_0^1 (max(t, arcsin y - t)² - max(0, t - arcsin y)²) dy。 -/
 theorem V_eq_integral {t : ℝ} (ht : 0 ≤ t) : V t = π * ∫ y in (0 : ℝ)..1,
@@ -189,25 +176,17 @@ theorem V_eq_integral {t : ℝ} (ht : 0 ≤ t) : V t = π * ∫ y in (0 : ℝ)..
     continuous_const.max (continuous_arcsin.sub continuous_const)
   have hg : Continuous fun y : ℝ ↦ max 0 (t - arcsin y) :=
     continuous_const.max (continuous_const.sub continuous_arcsin)
-  set L : Set (ℝ × ℝ × ℝ) := {q | q.1 ∈ Icc 0 1 ∧
-    max 0 (t - arcsin q.1) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
-    q.2.1 ^ 2 + q.2.2 ^ 2 ≤ max t (arcsin q.1 - t) ^ 2} with hL
-  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hLc : IsClosed L :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le ((hg.comp continuous_fst).pow 2) hs).inter
-        (isClosed_le hs ((hf.comp continuous_fst).pow 2)))
   have hpre : solid t = (fun q : ℝ × ℝ × ℝ ↦ ((-t, 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹'
-      ((fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) ⁻¹' L) := by
+      {q | q.2.1 ∈ Icc 0 1 ∧ max 0 (t - arcsin q.2.1) ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.1 ^ 2 + q.2.2 ^ 2 ≤ max t (arcsin q.2.1 - t) ^ 2} := by
     rw [solid_eq ht]
     ext ⟨x, y, z⟩
-    simp [hL, sub_eq_neg_add]
+    simp [sub_eq_neg_add]
   have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
     Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
       (ν := (volume : Measure (ℝ × ℝ)))
-  rw [V, hpre, measure_preimage_add,
-    volume_preserving_swap_xy.measure_preimage hLc.measurableSet.nullMeasurableSet, hL]
-  exact NyushiMath.volume_solid_of_revolution hf hg zero_le_one (fun y _ ↦ le_max_left _ _)
+  rw [V, hpre, measure_preimage_add]
+  exact NyushiMath.volume_solid_of_revolution_y hf hg zero_le_one (fun y _ ↦ le_max_left _ _)
     (fun y hy ↦ max_le (ht.trans (le_max_left _ _))
       ((le_max_left _ _).trans' (by linarith [arcsin_nonneg.2 hy.1])))
 

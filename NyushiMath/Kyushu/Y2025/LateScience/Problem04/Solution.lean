@@ -442,23 +442,25 @@ theorem not_isBounded_of_notMem {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 
   have hb0 : b ≠ 0 := fun h ↦ hqS ((hS _).2 (Or.inr (Or.inr (Or.inr h))))
   rcases lt_or_gt_of_ne ha0 with ha | ha
   · -- y < 0：x 軸から遠ざかる向き（y の負の向き）の半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-      fun t ht h ↦ ?_
-    rcases (hS _).1 h with ⟨e, -⟩ | ⟨θ, hθ, -, e⟩ | e | e <;> dsimp only at e
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_left ?_
+    rintro ⟨c, d⟩ h rfl
+    refine not_le.1 fun hc ↦ ?_
+    rcases (hS _).1 h with ⟨e, -⟩ | ⟨θ, hθ, -, e⟩ | e | e <;> dsimp only at e hc
     · linarith
     · linarith [(yC_mem_Icc hθ).1]
     · linarith
-    · exact hb0 (by linarith)
+    · exact hb0 e
   rcases le_or_gt a π with haπ | haπ
   swap
   · -- y > π：y の正の向きの半直線（C は y ≤ π の範囲にある）
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      fun t ht h ↦ ?_
-    rcases (hS _).1 h with ⟨e, -⟩ | ⟨θ, hθ, -, e⟩ | e | e <;> dsimp only at e
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_right ?_
+    rintro ⟨c, d⟩ h rfl
+    refine not_le.1 fun hc ↦ ?_
+    rcases (hS _).1 h with ⟨e, -⟩ | ⟨θ, hθ, -, e⟩ | e | e <;> dsimp only at e hc
     · linarith
     · linarith [(yC_mem_Icc hθ).2]
     · linarith
-    · exact hb0 (by linarith)
+    · exact hb0 e
   -- 0 < y ≤ π：C 上の点で y 座標が y のもの (x(θₐ), y)
   obtain ⟨θa, hθa, hya⟩ := exists_yC_eq ⟨ha.le, haπ⟩
   have hxa : X a = xC θa := hya ▸ hXC θa hθa
@@ -496,9 +498,10 @@ theorem not_isBounded_of_notMem {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 
         by_contra hle
         push Not at hle
         linarith [xC_le_neg_one ⟨hθa.1, hle⟩]
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-        fun t ht h ↦ ?_
-      rcases (hS _).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> dsimp only at e
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_right ?_
+      rintro ⟨c, d⟩ h rfl
+      refine not_le.1 fun hc ↦ ?_
+      rcases (hS _).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> dsimp only at e hc
       · dsimp only at he
         linarith [he.2]
       · dsimp only at ex

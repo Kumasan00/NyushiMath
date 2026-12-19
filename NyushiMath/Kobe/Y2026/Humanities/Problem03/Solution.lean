@@ -886,75 +886,6 @@ theorem norm_sq_eq_coord (x : Plane) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_coord]
   ring
 
-/-- x ≠ 0 で外積 x × y が 0 ならば，y は x の実数倍。 -/
-theorem exists_smul_of_cross_eq_zero {x y : Plane} (hx : x ≠ 0) (h : cross x y = 0) :
-    ∃ r : ℝ, y = r • x := by
-  unfold cross at h
-  by_cases h0 : x 0 = 0
-  · have h1 : x 1 ≠ 0 := by
-      intro h1
-      apply hx
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨y 1 / x 1, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
-      have : x 1 * y 0 = 0 := by rw [h0] at h; linarith
-      rw [(mul_eq_zero.1 this).resolve_left h1, h0, mul_zero]
-    · simp only [Fin.mk_one, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
-      field_simp
-  · refine ⟨y 0 / x 0, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
-      field_simp
-    · simp only [Fin.mk_one, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
-      field_simp
-      linarith
-
-/-- 直線 pq 上の点 p₂ について，(q - p) × (y - p₂) = (q - p) × (y - p)。 -/
-theorem cross_sub_of_mem {p q p₂ : Plane} (h : p₂ ∈ line[ℝ, p, q]) (y : Plane) :
-    cross (q - p) (y - p₂) = cross (q - p) (y - p) := by
-  obtain ⟨r, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 h
-  rw [AffineMap.lineMap_apply_module']
-  simp only [cross, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  ring
-
-/-- 直線 pq 上にない点 x について，外積 (q - p) × (x - p) は 0 でない。 -/
-theorem cross_ne_zero_of_notMem {p q x : Plane} (hpq : p ≠ q) (hx : x ∉ line[ℝ, p, q]) :
-    cross (q - p) (x - p) ≠ 0 := by
-  intro h0
-  obtain ⟨r, hr⟩ := exists_smul_of_cross_eq_zero (sub_ne_zero.2 hpq.symm) h0
-  apply hx
-  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
-  exact ⟨r, by rw [AffineMap.lineMap_apply_module', ← hr, sub_add_cancel]⟩
-
-/-- 直線 pq に関して x，y が同じ側にあれば，外積 (q - p) × (x - p) と (q - p) × (y - p) は
-同符号。 -/
-theorem cross_mul_pos_of_sSameSide {p q x y : Plane} (hpq : p ≠ q)
-    (h : line[ℝ, p, q].SSameSide x y) : 0 < cross (q - p) (x - p) * cross (q - p) (y - p) := by
-  have hx := cross_ne_zero_of_notMem hpq h.2.1
-  have hy := cross_ne_zero_of_notMem hpq h.2.2
-  rcases (AffineSubspace.wSameSide_iff_exists_left (left_mem_affineSpan_pair ℝ p q)).1 h.1 with
-    hx' | ⟨p₂, hp₂, hray⟩
-  · exact absurd hx' h.2.1
-  rw [vsub_eq_sub, vsub_eq_sub] at hray
-  rw [← cross_sub_of_mem hp₂ y] at hy ⊢
-  rcases hray with h0 | h0 | ⟨r₁, r₂, hr₁, hr₂, hr⟩
-  · exact absurd (by rw [h0]; simp [cross]) hx
-  · exact absurd (by rw [h0]; simp [cross]) hy
-  · have hc : r₁ * cross (q - p) (x - p) = r₂ * cross (q - p) (y - p₂) := by
-      have e₀ := congrArg (· 0) hr
-      have e₁ := congrArg (· 1) hr
-      simp only [PiLp.smul_apply, smul_eq_mul] at e₀ e₁
-      simp only [cross]
-      linear_combination (q - p) 0 * e₁ - (q - p) 1 * e₀
-    have : 0 < r₁ * (cross (q - p) (x - p) * cross (q - p) (y - p₂)) := by
-      rw [← mul_assoc, hc, mul_assoc, ← sq]
-      exact mul_pos hr₂ (by positivity)
-    exact pos_of_mul_pos_right this hr₁.le
-
 /-- a² = b²，ab > 0 ならば a = b。 -/
 theorem eq_of_sq_eq_of_mul_pos {a b : ℝ} (h₁ : a ^ 2 = b ^ 2) (h₂ : 0 < a * b) : a = b := by
   rcases sq_eq_sq_iff_eq_or_eq_neg.1 h₁ with h | h
@@ -997,14 +928,18 @@ theorem exists_hexForm {H : Fin 6 → Plane} (hH : IsRegularHexagon H) :
       exact zero_ne_one this
     have hs := hconv i (i - 1) (i + 2) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
       (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    have := cross_mul_pos_of_sSameSide hne hs
-    have e₂ : H (i + 2) - H i = v i + v (i + 1) := by
+    have := NyushiMath.cross_mul_cross_pos_of_sSameSide hne hs
+    have e₀ : H (i - 1) = H i - v (i - 1) := by simp [hv]
+    have e₁ : H (i + 1) = H i + v i := by simp [hv]
+    have e₂ : H (i + 2) = H i + (v i + v (i + 1)) := by
       have : i + 1 + 1 = i + 2 := by fin_cases i <;> rfl
       simp only [hv, this]
       abel
-    rw [hprev, e₂, show H (i + 1) - H i = v i from rfl] at this
-    convert this using 2 <;> simp only [hκ, cross, add_sub_cancel_right, PiLp.neg_apply,
-      PiLp.add_apply] <;> ring
+    rw [e₀, e₁, e₂] at this
+    convert this using 1
+    simp only [hκ, cross, PiLp.add_apply, PiLp.sub_apply, add_sub_cancel_left, sub_sub_cancel_left,
+      add_sub_cancel_right]
+    ring
   -- κᵢ² + g² = 1 で同符号なので，κᵢ はすべて等しい
   have hsq : ∀ i, κ i ^ 2 = 1 - g ^ 2 := by
     intro i

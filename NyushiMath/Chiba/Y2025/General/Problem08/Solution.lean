@@ -374,29 +374,14 @@ theorem convex_halfPlane (P u : ℂ) (c : ℝ) : Convex ℝ {z : ℂ | 0 ≤ c *
 theorem interior_subset_halfPlane {K : Set ℂ} {P u : ℂ} {τ : ℝ} (hu : u ≠ 0)
     (hτ : τ = 1 ∨ τ = -1) (hK : K ⊆ {z | 0 ≤ τ * ((z - P) / u).im}) :
     interior K ⊆ {z | 0 < τ * ((z - P) / u).im} := by
-  intro z hz
-  by_contra hle
-  simp only [Set.mem_ofPred_eq, not_lt] at hle
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior z hz
-  have hnu : 0 < ‖u‖ := norm_pos_iff.2 hu
-  set η := ε / (2 * ‖u‖) with hη
-  have hη0 : 0 < η := by positivity
-  have hτ2 : τ * τ = 1 := by rcases hτ with rfl | rfl <;> norm_num
-  have hmem : z - η * τ * I * u ∈ Metric.ball z ε := by
-    rw [Metric.mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg]
-    have : ‖(η : ℂ) * τ * I * u‖ = η * ‖u‖ := by
-      rw [norm_mul, norm_mul, norm_mul, norm_I, norm_real, norm_real, Real.norm_of_nonneg hη0.le]
-      rcases hτ with rfl | rfl <;> simp
-    rw [this, hη]
-    field_simp
-    linarith
-  have h := hK (interior_subset (hball hmem))
-  simp only [Set.mem_ofPred_eq] at h
-  have e : (z - η * τ * I * u - P) / u = (z - P) / u - η * τ * I := by
-    field_simp; ring
-  rw [e] at h
-  simp at h
-  nlinarith
+  -- z ↦ (z - P)/u は同相写像なので，内部をとってから逆像をとってよい。
+  let e := (Homeomorph.subRight P).trans (Homeomorph.mulRight₀ u⁻¹ (inv_ne_zero hu))
+  have he (s : Set ℂ) : e ⁻¹' s = {z | (z - P) / u ∈ s} := by ext z; simp [e, div_eq_mul_inv]
+  have key : interior {w : ℂ | 0 ≤ τ * w.im} = {w | 0 < τ * w.im} := by
+    rcases hτ with rfl | rfl <;> simp
+  calc interior K ⊆ interior (e ⁻¹' {w | 0 ≤ τ * w.im}) := interior_mono (by rwa [he])
+    _ = e ⁻¹' {w | 0 < τ * w.im} := by rw [← e.preimage_interior, key]
+    _ = _ := he _
 
 /-- K が辺 PQ の τ 側の閉半平面に含まれるとき，正方形 P，Q，Q - τi(Q - P)，
 P - τi(Q - P) は K の外側にあり，その中心は p + (1 - τi)(q - p)/2。 -/

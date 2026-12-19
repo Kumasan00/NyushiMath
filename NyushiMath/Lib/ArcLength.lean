@@ -8,7 +8,8 @@ public import Mathlib
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - 曲線の長さ（道のり）は速さの定積分 ∫_a^b ‖f'(t)‖ dt。
-  Mathlib では曲線の長さを全変動 `eVariationOn`（内接する折れ線の長さの上限）で表す。
+  Mathlib では a ≤ t ≤ b で f(t) が描く曲線の長さを `arcLength f a b` で表す（定義は全変動
+  `eVariationOn f (Icc a b)`，つまり内接する折れ線の長さの上限）。
 - 平面曲線の長さ ∫_a^b √(x'(t)² + y'(t)²) dt，曲線 y = f(x) の長さ ∫_a^b √(1 + f'(x)²) dx，
   数直線上の道のり ∫_a^b |v(t)| dt。
 -/
@@ -62,9 +63,10 @@ theorem integral_norm_le_norm_sub_add {f f' : ℝ → E} {x y ε : ℝ} (hxy : x
   linarith
 
 /-- 曲線の長さは速さの積分以下：内接する折れ線の各辺は対応する区間での速さの積分以下。 -/
-theorem eVariationOn_le_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
+theorem arcLength_le_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
     (hf : ∀ t ∈ Icc a b, HasDerivAt f (f' t) t) (hf' : ContinuousOn f' (Icc a b)) :
-    eVariationOn f (Icc a b) ≤ ENNReal.ofReal (∫ t in a..b, ‖f' t‖) := by
+    arcLength f a b ≤ ENNReal.ofReal (∫ t in a..b, ‖f' t‖) := by
+  rw [arcLength]
   set G : ℝ → ℝ := fun y ↦ ∫ t in a..y, ‖f' t‖ with hG
   have hint : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable (fun t ↦ ‖f' t‖) volume x y :=
     fun x hx y hy ↦ (hf'.norm.mono (uIcc_subset_Icc hx hy)).intervalIntegrable
@@ -92,10 +94,11 @@ theorem eVariationOn_le_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a �
     _ = _ := by simp [G]
 
 /-- 曲線の長さの公式：a ≤ t ≤ b で f(t) が描く曲線の長さ（道のり）は ∫_a^b ‖f'(t)‖ dt。 -/
-theorem eVariationOn_eq_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
+theorem arcLength_eq_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
     (hf : ∀ t ∈ Icc a b, HasDerivAt f (f' t) t) (hf' : ContinuousOn f' (Icc a b)) :
-    (eVariationOn f (Icc a b)).toReal = ∫ t in a..b, ‖f' t‖ := by
-  have hle := eVariationOn_le_integral_norm hab hf hf'
+    (arcLength f a b).toReal = ∫ t in a..b, ‖f' t‖ := by
+  have hle := arcLength_le_integral_norm hab hf hf'
+  rw [arcLength] at hle ⊢
   have hne : eVariationOn f (Icc a b) ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
   refine le_antisymm (ENNReal.toReal_le_of_le_ofReal
     (intervalIntegral.integral_nonneg hab fun t _ ↦ norm_nonneg _) hle) ?_
@@ -158,12 +161,12 @@ theorem eVariationOn_eq_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a �
         linarith
 
 /-- 曲線の長さの公式：a ≤ t ≤ b で点 (x(t), y(t)) が描く曲線の長さは
-∫_a^b √(x'(t)² + y'(t)²) dt（長さが有限であることを含む）。`eVariationOn_eq_integral_norm` で
+∫_a^b √(x'(t)² + y'(t)²) dt（長さが有限であることを含む）。`arcLength_eq_integral_norm` で
 座標平面の場合。 -/
-theorem eVariationOn_eq_ofReal_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+theorem arcLength_eq_ofReal_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hx : ∀ t ∈ Icc a b, HasDerivAt x (x' t) t) (hy : ∀ t ∈ Icc a b, HasDerivAt y (y' t) t)
     (hx' : ContinuousOn x' (Icc a b)) (hy' : ContinuousOn y' (Icc a b)) :
-    eVariationOn (fun t ↦ !₂[x t, y t]) (Icc a b) =
+    arcLength (fun t ↦ !₂[x t, y t]) a b =
       ENNReal.ofReal (∫ t in a..b, √(x' t ^ 2 + y' t ^ 2)) := by
   let L := (EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap
   have hd : ∀ t ∈ Icc a b, HasDerivAt (fun t ↦ !₂[x t, y t]) !₂[x' t, y' t] t := by
@@ -177,36 +180,36 @@ theorem eVariationOn_eq_ofReal_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : �
     exact L.hasFDerivAt.comp_hasDerivAt t hpi
   have hc : ContinuousOn (fun t ↦ !₂[x' t, y' t]) (Icc a b) :=
     L.continuous.comp_continuousOn (continuousOn_pi.2 fun i ↦ by fin_cases i <;> simpa)
-  have hne : eVariationOn (fun t ↦ !₂[x t, y t]) (Icc a b) ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (eVariationOn_le_integral_norm hab hd hc)
-  rw [← ENNReal.ofReal_toReal hne, eVariationOn_eq_integral_norm hab hd hc]
+  have hne : arcLength (fun t ↦ !₂[x t, y t]) a b ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (arcLength_le_integral_norm hab hd hc)
+  rw [← ENNReal.ofReal_toReal hne, arcLength_eq_integral_norm hab hd hc]
   simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
 
 /-- 曲線の長さの公式：a ≤ t ≤ b で点 (x(t), y(t)) が描く曲線の長さは
-∫_a^b √(x'(t)² + y'(t)²) dt。`eVariationOn_eq_ofReal_integral_sqrt` を実数で書いたもの。 -/
-theorem eVariationOn_eq_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+∫_a^b √(x'(t)² + y'(t)²) dt。`arcLength_eq_ofReal_integral_sqrt` を実数で書いたもの。 -/
+theorem arcLength_eq_integral_sqrt {x y x' y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hx : ∀ t ∈ Icc a b, HasDerivAt x (x' t) t) (hy : ∀ t ∈ Icc a b, HasDerivAt y (y' t) t)
     (hx' : ContinuousOn x' (Icc a b)) (hy' : ContinuousOn y' (Icc a b)) :
-    (eVariationOn (fun t ↦ !₂[x t, y t]) (Icc a b)).toReal =
+    (arcLength (fun t ↦ !₂[x t, y t]) a b).toReal =
       ∫ t in a..b, √(x' t ^ 2 + y' t ^ 2) := by
-  rw [eVariationOn_eq_ofReal_integral_sqrt hab hx hy hx' hy',
+  rw [arcLength_eq_ofReal_integral_sqrt hab hx hy hx' hy',
     ENNReal.toReal_ofReal (intervalIntegral.integral_nonneg hab fun t _ ↦ Real.sqrt_nonneg _)]
 
 /-- 曲線 y = f(x) の長さの公式：a ≤ x ≤ b での曲線 y = f(x) の長さは
-∫_a^b √(1 + f'(x)²) dx（長さが有限であることを含む）。`eVariationOn_eq_ofReal_integral_sqrt` で
+∫_a^b √(1 + f'(x)²) dx（長さが有限であることを含む）。`arcLength_eq_ofReal_integral_sqrt` で
 x(t) = t の場合。 -/
-theorem eVariationOn_graph_eq_integral_sqrt {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+theorem arcLength_graph_eq_integral_sqrt {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ∀ x ∈ Icc a b, HasDerivAt f (f' x) x) (hf' : ContinuousOn f' (Icc a b)) :
-    eVariationOn (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2))) (Icc a b) =
+    arcLength (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2))) a b =
       ENNReal.ofReal (∫ x in a..b, √(1 + f' x ^ 2)) := by
-  simpa using eVariationOn_eq_ofReal_integral_sqrt (x := id) (x' := fun _ ↦ 1) hab
+  simpa using arcLength_eq_ofReal_integral_sqrt (x := id) (x' := fun _ ↦ 1) hab
     (fun t _ ↦ hasDerivAt_id t) hf continuousOn_const hf'
 
 /-- 道のりの公式：数直線上を動く点の時刻 t での位置が x(t)，速度が v(t) のとき，
-a ≤ t ≤ b で動く道のりは ∫_a^b |v(t)| dt。`eVariationOn_eq_integral_norm` で数直線の場合。 -/
-theorem eVariationOn_eq_integral_abs {x v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+a ≤ t ≤ b で動く道のりは ∫_a^b |v(t)| dt。`arcLength_eq_integral_norm` で数直線の場合。 -/
+theorem arcLength_eq_integral_abs {x v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hx : ∀ t ∈ Icc a b, HasDerivAt x (v t) t) (hv : ContinuousOn v (Icc a b)) :
-    (eVariationOn x (Icc a b)).toReal = ∫ t in a..b, |v t| :=
-  eVariationOn_eq_integral_norm hab hx hv
+    (arcLength x a b).toReal = ∫ t in a..b, |v t| :=
+  arcLength_eq_integral_norm hab hx hv
 
 end NyushiMath

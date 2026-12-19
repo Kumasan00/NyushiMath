@@ -24,10 +24,9 @@ def IsF (f : ℝ → ℝ) : Prop :=
 noncomputable def g (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   dist (0 : EuclideanSpace ℝ (Fin 2)) !₂[t, f t]
 
-/-- h(t)：曲線 y = f(x)（1 ≤ x ≤ t）の長さ。曲線 x ↦ (x, f(x)) の全変動（内接する折れ線の
-長さの上限）で，t = 1 では 0。 -/
+/-- h(t)：曲線 y = f(x)（1 ≤ x ≤ t）の長さ。t = 1 では 0。 -/
 noncomputable def h (f : ℝ → ℝ) (t : ℝ) : ENNReal :=
-  eVariationOn (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2))) (Icc 1 t)
+  arcLength (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2))) 1 t
 
 /-- x > 0 のとき，(f(x)/x)' = -(f(x) - x f'(x))/x²。 -/
 theorem hasDerivAt_div_self {f : ℝ → ℝ} (hf : IsF f) {x : ℝ} (hx : 0 < x) :
@@ -74,7 +73,7 @@ theorem exists_isF : ∃ f, IsF f ∧ ∀ t ≥ 1, ENNReal.ofReal (g f t) = h f 
     rw [g_eq, mul_pow, h3, show t ^ 2 + 3 * t ^ 2 = (2 * t) ^ 2 by ring, Real.sqrt_sq (by linarith)]
   -- h(t) = ∫_1^t √(1 + 3) dx = 2(t - 1)
   have hh : h (fun x ↦ √3 * x) t = ENNReal.ofReal (2 * (t - 1)) := by
-    rw [h, NyushiMath.eVariationOn_graph_eq_integral_sqrt (f' := fun _ ↦ √3) ht
+    rw [h, NyushiMath.arcLength_graph_eq_integral_sqrt (f' := fun _ ↦ √3) ht
       (fun x _ ↦ hd x) continuousOn_const, h3,
       show √(1 + 3 : ℝ) = 2 by rw [show (1 + 3 : ℝ) = 2 ^ 2 by norm_num]; simp]
     simp [mul_comm]
@@ -85,7 +84,7 @@ theorem exists_isF : ∃ f, IsF f ∧ ∀ t ≥ 1, ENNReal.ofReal (g f t) = h f 
 theorem h_eq {f : ℝ → ℝ} (hf : IsF f) {t : ℝ} (ht : 1 ≤ t) :
     h f t = ENNReal.ofReal (∫ x in 1..t, √(1 + deriv f x ^ 2)) := by
   have hsub : Icc 1 t ⊆ Ioi 0 := fun x hx ↦ lt_of_lt_of_le one_pos hx.1
-  exact NyushiMath.eVariationOn_graph_eq_integral_sqrt ht
+  exact NyushiMath.arcLength_graph_eq_integral_sqrt ht
     (fun x hx ↦ (hf.2.2.1.differentiableAt (Ioi_mem_nhds (hsub hx))).hasDerivAt)
     (hf.2.2.2.mono hsub)
 
@@ -190,8 +189,7 @@ theorem dist_add_dist_le {f : ℝ → ℝ} (hf : IsF f)
   -- 弦の長さは曲線の長さ以下
   have hchord : ENNReal.ofReal (dist (P f 1) (P f t)) ≤ h f t := by
     rw [← edist_dist, h]
-    exact eVariationOn.edist_le (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2)))
-      (left_mem_Icc.2 ht) (right_mem_Icc.2 ht)
+    exact edist_le_arcLength (fun x ↦ (!₂[x, f x] : EuclideanSpace ℝ (Fin 2))) ht
   have hle : ENNReal.ofReal (dist (P f 1) (P f t) + 2) ≤ ENNReal.ofReal (g f t) := by
     rw [hgh t ht, ENNReal.ofReal_add dist_nonneg (by norm_num), ENNReal.ofReal_ofNat]
     exact add_le_add_left hchord 2

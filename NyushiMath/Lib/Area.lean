@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ParametricCurve
 
 /-!
 # 面積
@@ -199,39 +200,12 @@ theorem area_param {x x' y : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hx : Cont
   have hxmem (t : ℝ) (ht : t ∈ Icc a b) : x t ∈ Icc (x a) (x b) :=
     ⟨hmono.monotoneOn (left_mem_Icc.2 hab) ht ht.1,
       hmono.monotoneOn ht (right_mem_Icc.2 hab) ht.2⟩
-  -- [x(a), x(b)] への押し込み c と，x の逆関数 x⁻¹ = x⁻¹ ∘ c（外側は端点の値で延長）。
-  let c : ℝ → ℝ := fun u ↦ max (x a) (min u (x b))
-  have hc (u : ℝ) : c u ∈ Icc (x a) (x b) := ⟨le_max_left _ _, max_le hX (min_le_right _ _)⟩
-  have hc_of (u : ℝ) (hu : u ∈ Icc (x a) (x b)) : c u = u := by
-    simp only [c, min_eq_left hu.2, max_eq_right hu.1]
-  have hc_mono : Monotone c := fun _ _ h ↦ max_le_max le_rfl (min_le_min h le_rfl)
-  let xInv : ℝ → ℝ := fun u ↦ Function.invFunOn x (Icc a b) (c u)
-  have hInv_mem (u : ℝ) : xInv u ∈ Icc a b := Function.invFunOn_mem (hsurj _ (hc u))
-  have hx_inv (u : ℝ) : x (xInv u) = c u := Function.invFunOn_eq (hsurj _ (hc u))
-  have hinv_x (t : ℝ) (ht : t ∈ Icc a b) : xInv (x t) = t := by
-    apply hmono.injOn (hInv_mem _) ht
-    rw [hx_inv, hc_of _ (hxmem t ht)]
-  have hInv_mono : Monotone xInv := by
-    intro u v huv
-    by_contra! h
-    have := hmono (hInv_mem v) (hInv_mem u) h
-    rw [hx_inv, hx_inv] at this
-    exact absurd (hc_mono huv) (not_le.2 this)
-  -- 上側の境界 g(u) = y(x⁻¹(u))。y を [a, b] の外へ端点の値で延長した連続関数 ŷ を使う。
-  let yExt : ℝ → ℝ := fun t ↦ y (max a (min t b))
-  have hyExt : Continuous yExt := hy.comp_continuous (by fun_prop)
-    fun t ↦ ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
-  let g : ℝ → ℝ := fun u ↦ y (xInv u)
-  have hg_eq : g = yExt ∘ xInv := by
-    funext u
-    simp only [g, yExt, Function.comp_apply, min_eq_left (hInv_mem u).2,
-      max_eq_right (hInv_mem u).1]
-  have hg_meas : Measurable g := hg_eq ▸ hyExt.measurable.comp hInv_mono.measurable
-  have hg0 (u : ℝ) : 0 ≤ g u := hy0 _ (hInv_mem u)
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hy
-  have hgi : IntegrableOn g (Icc (x a) (x b)) :=
-    Measure.integrableOn_of_bounded (M := C) (by simp) hg_meas.aestronglyMeasurable
-      (ae_of_all _ fun u ↦ hC _ (hInv_mem u))
+  -- 曲線は連続関数 g のグラフ v = g(u)（g(x(t)) = y(t)）になる。
+  obtain ⟨g, hg, hgx⟩ := NyushiMath.exists_continuous_comp_eq_of_strictMonoOn hab hy hx hmono
+  have hg0 (u : ℝ) (hu : u ∈ Icc (x a) (x b)) : 0 ≤ g u := by
+    obtain ⟨t, ht, rfl⟩ := hsurj u hu
+    rw [hgx t ht]
+    exact hy0 t ht
   -- 図形は x(a) ≤ u ≤ x(b)，0 ≤ v ≤ g(u) と表せる。
   have hregion : {p : ℝ × ℝ | ∃ t ∈ Icc a b, p.1 = x t ∧ 0 ≤ p.2 ∧ p.2 ≤ y t} =
       {p : ℝ × ℝ | p.1 ∈ Icc (x a) (x b) ∧ p.2 ∈ Icc ((fun _ ↦ (0 : ℝ)) p.1) (g p.1)} := by
@@ -239,11 +213,12 @@ theorem area_param {x x' y : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hx : Cont
     simp only [Set.mem_ofPred_eq, mem_Icc]
     constructor
     · rintro ⟨t, ht, rfl, h₀, h₁⟩
-      exact ⟨hxmem t ht, h₀, by simp only [g, hinv_x t ht]; exact h₁⟩
+      exact ⟨hxmem t ht, h₀, by rwa [hgx t ht]⟩
     · rintro ⟨hu, h₀, h₁⟩
-      exact ⟨xInv u, hInv_mem u, by rw [hx_inv, hc_of u hu], h₀, h₁⟩
-  rw [hregion, area_between measurable_const hg_meas hX continuous_const.integrableOn_Icc hgi
-    fun u _ ↦ hg0 u]
+      obtain ⟨t, ht, rfl⟩ := hsurj u hu
+      exact ⟨t, ht, rfl, h₀, by rwa [← hgx t ht]⟩
+  rw [hregion, area_between measurable_const hg.measurable hX continuous_const.integrableOn_Icc
+    hg.integrableOn_Icc hg0]
   simp only [sub_zero]
   -- 置換積分 u = x(t)。
   rw [← intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg (g := g)
@@ -251,7 +226,7 @@ theorem area_param {x x' y : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hx : Cont
     (by simpa [min_eq_left hab, max_eq_right hab] using fun t ht ↦ (hpos t ht).le)]
   refine intervalIntegral.integral_congr fun t ht ↦ ?_
   rw [uIcc_of_le hab] at ht
-  simp only [Function.comp_apply, g, hinv_x t ht]
+  simp only [Function.comp_apply, hgx t ht]
 
 /-- 0 ≤ r₁ ≤ r₂ のとき，円環 r₁² ≤ y² + z² ≤ r₂² の面積は π(r₂² - r₁²)。 -/
 theorem volume_annulus {r₁ r₂ : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂) :

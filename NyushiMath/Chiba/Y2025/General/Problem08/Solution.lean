@@ -361,13 +361,11 @@ theorem side_of_corner {P Q W : ℂ} {τ : ℝ} (hPQ : P ≠ Q) (hQW : Q ≠ W)
 
 /-- 半平面 {z | 0 ≤ c Im((z - P)/u)} は凸。 -/
 theorem convex_halfPlane (P u : ℂ) (c : ℝ) : Convex ℝ {z : ℂ | 0 ≤ c * ((z - P) / u).im} := by
-  intro x hx y hy a b ha hb hab
-  simp only [Set.mem_ofPred_eq] at hx hy ⊢
-  have hab' : (a : ℂ) + b = 1 := by exact_mod_cast hab
-  have e : a • x + b • y - P = (a : ℂ) * (x - P) + (b : ℂ) * (y - P) := by
-    simp only [real_smul]; linear_combination P * hab'
-  rw [e, add_div, mul_div_assoc, mul_div_assoc, add_im, im_ofReal_mul, im_ofReal_mul]
-  nlinarith [mul_nonneg ha hx, mul_nonneg hb hy]
+  -- c Im((z - P)/u) = c Im(z/u) - c Im(P/u) で z ↦ c Im(z/u) は実線形写像なので，半平面は
+  -- 線形写像の値が c Im(P/u) 以上の部分。
+  have h : IsLinearMap ℝ fun z : ℂ ↦ c * (z / u).im :=
+    ⟨fun x y ↦ by simp [add_div, mul_add], fun a x ↦ by simp [real_smul, mul_div_assoc]; ring⟩
+  simpa [sub_div, mul_sub] using convex_halfSpace_ge h (c * (P / u).im)
 
 /-- 図形 K が閉半平面 {z | 0 ≤ τ Im((z - P)/u)} に含まれるならば，K の内部は開半平面
 {z | 0 < τ Im((z - P)/u)} に含まれる。 -/

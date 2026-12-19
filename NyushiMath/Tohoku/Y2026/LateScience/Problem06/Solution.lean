@@ -302,9 +302,10 @@ theorem integral_sin_pow_four_mul_cos_sq :
     ((by fun_prop : Continuous fun t ↦ sin t ^ 6).intervalIntegrable _ _), h6, h4, h2]
   ring
 
-/-- x = cos³t と置換すると ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt = 3π/32。 -/
-theorem integral_astroid :
-    ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) = 3 * π / 32 := by
+/-- x = cos³t と置換すると ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt。 -/
+theorem integral_astroid_eq :
+    ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) =
+      3 * ∫ t in (0 : ℝ)..π / 2, sin t ^ 4 * cos t ^ 2 := by
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := π / 2) (b := 0)
     (f := fun t ↦ cos t ^ 3) (f' := fun t ↦ -(3 * cos t ^ 2 * sin t))
     (fun t _ ↦ ((hasDerivAt_cos t).pow 3).congr_deriv (by ring)) (by fun_prop)
@@ -319,11 +320,18 @@ theorem integral_astroid :
     rw [← astroid_eq_max ⟨by linarith [pow_nonneg hc 3], pow_le_one₀ hc (cos_le_one t)⟩,
       astroid_cos_cube ht]
     ring]
-  rw [intervalIntegral.integral_const_mul, integral_sin_pow_four_mul_cos_sq]
+  rw [intervalIntegral.integral_const_mul]
+
+/-- ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt = 3π/32。 -/
+theorem integral_astroid :
+    ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) = 3 * π / 32 := by
+  rw [integral_astroid_eq, integral_sin_pow_four_mul_cos_sq]
   ring
 
-/-- (2) D の面積は 3π/8。 -/
-theorem part2 : (volume D).toReal = 3 * π / 8 := by
+/-- D は -1 ≤ x ≤ 1 で -(1 - |x|^{2/3})^{3/2} ≤ y ≤ (1 - |x|^{2/3})^{3/2} の部分で，y 軸に関して
+対称なので，D の面積は 4∫_0^1 (1 - |x|^{2/3})^{3/2} dx。 -/
+theorem volume_D_eq :
+    (volume D).toReal = 4 * ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) := by
   have hc := continuous_astroid
   have hD : D = {p : ℝ × ℝ | p.1 ∈ Icc (-1) 1 ∧
       p.2 ∈ Icc (-(max 0 (1 - |p.1| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
@@ -342,7 +350,12 @@ theorem part2 : (volume D).toReal = 3 * π / 8 := by
   rw [intervalIntegral.integral_const_mul,
     NyushiMath.integral_of_even (f := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
       (fun x ↦ by rw [abs_neg]) (hc.intervalIntegrable 0 1),
-    ← intervalIntegral.integral_congr astroid_eqOn_max, integral_astroid]
+    ← intervalIntegral.integral_congr astroid_eqOn_max]
+  ring
+
+/-- (2) D の面積は 3π/8。 -/
+theorem part2 : (volume D).toReal = 3 * π / 8 := by
+  rw [volume_D_eq, integral_astroid]
   ring
 
 /-- 回転体は -1 ≤ x ≤ 1 で，x 軸からの距離が (1 - |x|^{2/3})^{3/2} 以下の点全体（(1) より
@@ -751,49 +764,16 @@ theorem integral_sin_pow_four_mul_cos_sq :
     ← integral_sin_pow_four_mul_cos_sq_eq] at h
   linarith
 
-/-- x = cos³t と置換すると ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt = 3π/32
-（最後の積分に対称性による `Alt.Symmetry.integral_sin_pow_four_mul_cos_sq` を使う。置換は主証明の
-`integral_astroid` と同じ）。 -/
+/-- ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt = 3π/32（最後の積分に対称性による
+`Alt.Symmetry.integral_sin_pow_four_mul_cos_sq` を使う）。 -/
 theorem integral_astroid :
     ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) = 3 * π / 32 := by
-  have hsub := intervalIntegral.integral_comp_mul_deriv (a := π / 2) (b := 0)
-    (f := fun t ↦ cos t ^ 3) (f' := fun t ↦ -(3 * cos t ^ 2 * sin t))
-    (fun t _ ↦ ((hasDerivAt_cos t).pow 3).congr_deriv (by ring)) (by fun_prop)
-    continuous_astroid
-  norm_num only [Function.comp_def, cos_pi_div_two, cos_zero] at hsub
-  rw [intervalIntegral.integral_congr astroid_eqOn_max, ← hsub, intervalIntegral.integral_symm,
-    ← intervalIntegral.integral_neg]
-  rw [intervalIntegral.integral_congr (g := fun t ↦ 3 * (sin t ^ 4 * cos t ^ 2)) fun t ht ↦ by
-    rw [uIcc_of_le (by positivity)] at ht
-    have hc : 0 ≤ cos t := cos_nonneg_of_mem_Icc ⟨by linarith [ht.1, pi_pos], ht.2⟩
-    simp only
-    rw [← astroid_eq_max ⟨by linarith [pow_nonneg hc 3], pow_le_one₀ hc (cos_le_one t)⟩,
-      astroid_cos_cube ht]
-    ring]
-  rw [intervalIntegral.integral_const_mul, Alt.Symmetry.integral_sin_pow_four_mul_cos_sq]
+  rw [integral_astroid_eq, Alt.Symmetry.integral_sin_pow_four_mul_cos_sq]
   ring
 
 /-- (2) 別解（対称性）：D の面積は 3π/8。 -/
 theorem part2 : (volume D).toReal = 3 * π / 8 := by
-  have hc := continuous_astroid
-  have hD : D = {p : ℝ × ℝ | p.1 ∈ Icc (-1) 1 ∧
-      p.2 ∈ Icc (-(max 0 (1 - |p.1| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-      ((max 0 (1 - |p.1| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))} := by
-    rw [D_eq]
-    ext ⟨x, y⟩
-    constructor <;> rintro ⟨hx, hy⟩ <;> refine ⟨hx, ?_⟩
-    · rwa [← astroid_eq_max hx]
-    · rwa [astroid_eq_max hx]
-  rw [hD]
-  refine (NyushiMath.area_between (f := fun x ↦ -(max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-    (g := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-    hc.measurable.neg hc.measurable (by norm_num) hc.neg.integrableOn_Icc hc.integrableOn_Icc
-    fun x _ ↦ neg_le_self (rpow_nonneg (le_max_left _ _) _)).trans ?_
-  simp_rw [sub_neg_eq_add, ← two_mul]
-  rw [intervalIntegral.integral_const_mul,
-    NyushiMath.integral_of_even (f := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-      (fun x ↦ by rw [abs_neg]) (hc.intervalIntegrable 0 1),
-    ← intervalIntegral.integral_congr astroid_eqOn_max, Alt.Symmetry.integral_astroid]
+  rw [volume_D_eq, Alt.Symmetry.integral_astroid]
   ring
 
 end Alt.Symmetry

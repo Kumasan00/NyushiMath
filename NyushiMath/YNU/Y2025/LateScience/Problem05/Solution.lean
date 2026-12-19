@@ -869,6 +869,120 @@ theorem part3 : (volume E).toReal = 2 * π - 4 * √2 / 3 := by
 
 namespace Alt.Sector
 
+/-- (2)(ii) の別解で使う：図形 |x| ≤ c，|y| ≤ c，x² + y² ≤ 1 は凸。 -/
+theorem convex_slice (c : ℝ) :
+    Convex ℝ {w : ℝ × ℝ | |w.1| ≤ c ∧ |w.2| ≤ c ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+  rintro ⟨p₁, p₂⟩ ⟨hp₁, hp₂, hp⟩ ⟨q₁, q₂⟩ ⟨hq₁, hq₂, hq⟩ a b ha hb hab
+  -- |a p + b q| ≤ a |p| + b |q| ≤ (a + b) c = c。
+  have habs : ∀ u v : ℝ, |u| ≤ c → |v| ≤ c → |a * u + b * v| ≤ c := fun u v hu hv ↦ by
+    calc |a * u + b * v| ≤ a * |u| + b * |v| := by
+          refine (abs_add_le _ _).trans ?_
+          rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+      _ ≤ a * c + b * c := by gcongr
+      _ = c := by rw [← add_mul, hab, one_mul]
+  refine ⟨habs _ _ hp₁ hq₁, habs _ _ hp₂ hq₂, ?_⟩
+  change (a * p₁ + b * q₁) ^ 2 + (a * p₂ + b * q₂) ^ 2 ≤ 1
+  obtain rfl : b = 1 - a := by linarith
+  nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (p₁ - q₁)),
+    mul_nonneg (mul_nonneg ha hb) (sq_nonneg (p₂ - q₂))]
+
+/-- (2)(ii) の別解で使う：|cos ψ| ≤ c，|sin ψ| ≤ c ならば，ψ を π/2 の自然数倍だけずらしても
+|cos|，|sin| は c 以下（π/2 ずらすごとに |cos| と |sin| が入れかわる）。 -/
+theorem abs_cos_sin_add_nat_mul_le {ψ c : ℝ} (hc : |cos ψ| ≤ c) (hs : |sin ψ| ≤ c) (n : ℕ) :
+    |cos (ψ + n * (π / 2))| ≤ c ∧ |sin (ψ + n * (π / 2))| ≤ c := by
+  induction n with
+  | zero => simpa using ⟨hc, hs⟩
+  | succ n ih =>
+    rw [Nat.cast_succ, add_one_mul, ← add_assoc, cos_add_pi_div_two, sin_add_pi_div_two, abs_neg]
+    exact ⟨ih.2, ih.1⟩
+
+/-- (2)(ii) の別解で使う：α ≤ β のとき，x² + y² ≤ 1 で，点 (x, y) が偏角 α の半直線の
+左側かつ（偏角 α の向きと鋭角をなし），偏角 β の半直線の右側にあれば，(x, y) は半径 1，偏角
+α から β までの扇形の点。 -/
+theorem mem_sector_of {α β x y : ℝ} (hαβ : α ≤ β) (h1 : x ^ 2 + y ^ 2 ≤ 1)
+    (hcα : 0 ≤ cos α * y - sin α * x) (hdα : 0 ≤ cos α * x + sin α * y)
+    (hcβ : 0 ≤ sin β * x - cos β * y) :
+    ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc α β, (x, y) = (ρ * cos φ, ρ * sin φ) := by
+  have hpi := pi_pos
+  set u := cos α * x + sin α * y with hu
+  set v := cos α * y - sin α * x with hv
+  have hα := sin_sq_add_cos_sq α
+  have huv : u ^ 2 + v ^ 2 = x ^ 2 + y ^ 2 := by
+    rw [hu, hv]
+    linear_combination (x ^ 2 + y ^ 2) * hα
+  set ρ := √(x ^ 2 + y ^ 2) with hρ
+  have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
+  have hρsq : ρ ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt (by positivity)
+  have hρ1 : ρ ≤ 1 := by nlinarith
+  rcases hρ0.eq_or_lt with h0 | hpos
+  · -- ρ = 0 なら (x, y) は原点。
+    have hxy : x ^ 2 + y ^ 2 = 0 := by rw [← hρsq, ← h0]; ring
+    have hx : x = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
+    have hy : y = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
+    exact ⟨0, ⟨le_rfl, zero_le_one⟩, α, ⟨le_rfl, hαβ⟩, by simp [hx, hy]⟩
+  -- ρ > 0 のとき，偏角 α からの角 ψ = arccos(u/ρ)（0 ≤ ψ ≤ π/2）をとると，偏角 α + ψ。
+  have huρ : u ≤ ρ := by nlinarith [sq_nonneg v]
+  have hcosψ : cos (arccos (u / ρ)) = u / ρ :=
+    cos_arccos (by rw [le_div_iff₀ hpos]; nlinarith) (by rw [div_le_one hpos]; exact huρ)
+  have hsinψ : sin (arccos (u / ρ)) = v / ρ := by
+    rw [sin_arccos, show 1 - (u / ρ) ^ 2 = (v / ρ) ^ 2 by field_simp; nlinarith,
+      Real.sqrt_sq (div_nonneg hcα hρ0)]
+  set ψ := arccos (u / ρ) with hψ
+  have hψ0 : 0 ≤ ψ := arccos_nonneg _
+  have hψ1 : ψ ≤ π / 2 := arccos_le_pi_div_two.2 (div_nonneg hdα hρ0)
+  have hx : x = ρ * cos (α + ψ) := by
+    rw [cos_add, hcosψ, hsinψ, show ρ * (cos α * (u / ρ) - sin α * (v / ρ)) =
+      cos α * u - sin α * v by field_simp, hu, hv]
+    linear_combination (-x) * hα
+  have hy : y = ρ * sin (α + ψ) := by
+    rw [sin_add, hcosψ, hsinψ, show ρ * (sin α * (u / ρ) + cos α * (v / ρ)) =
+      sin α * u + cos α * v by field_simp, hu, hv]
+    linear_combination (-y) * hα
+  refine ⟨ρ, ⟨hρ0, hρ1⟩, α + ψ, ⟨by linarith, le_of_not_gt fun hlt ↦ ?_⟩, by rw [← hx, ← hy]⟩
+  -- sin β · x - cos β · y = ρ sin(β - (α + ψ)) ≥ 0 で，-π < β - (α + ψ) なので β - (α + ψ) ≥ 0。
+  have hneg : sin (β - (α + ψ)) < 0 := sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
+  have he : sin β * x - cos β * y = ρ * sin (β - (α + ψ)) := by
+    rw [hx, hy, sin_sub]
+    ring
+  nlinarith
+
+/-- (2)(ii) の別解で使う：0 < c，0 ≤ s のとき，0 ≤ x ≤ c，c|y| ≤ s x を満たす点 (x, y) は，
+a，b ≥ 0，a + b ≤ 1 として a(c, -s) + b(c, s) と表せる（三角形の点）。 -/
+theorem exists_coeff_triangle {c s x y : ℝ} (hc : 0 < c) (hs : 0 ≤ s) (hx0 : 0 ≤ x) (hx : x ≤ c)
+    (hy : c * |y| ≤ s * x) :
+    ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ a + b ≤ 1 ∧ x = c * (a + b) ∧ y = s * (b - a) := by
+  have hya := abs_nonneg y
+  rcases hs.eq_or_lt with h0 | hpos
+  · -- s = 0 のとき y = 0。
+    subst h0
+    have hy0 : y = 0 := abs_eq_zero.1 (by nlinarith)
+    refine ⟨x / (2 * c), x / (2 * c), by positivity, by positivity, ?_, ?_, by rw [hy0]; ring⟩
+    · rw [← add_div, div_le_one (by positivity)]
+      linarith
+    · field_simp
+      ring
+  · have h1 := le_abs_self y
+    have h2 := neg_abs_le y
+    refine ⟨(x / c - y / s) / 2, (x / c + y / s) / 2, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [div_nonneg_iff]
+      left
+      refine ⟨?_, by norm_num⟩
+      rw [sub_nonneg, div_le_div_iff₀ hpos hc]
+      nlinarith
+    · rw [div_nonneg_iff]
+      left
+      refine ⟨?_, by norm_num⟩
+      have : -(y / s) ≤ x / c := by
+        rw [← neg_div, div_le_div_iff₀ hpos hc]
+        nlinarith
+      linarith
+    · have : x / c ≤ 1 := by rw [div_le_one hc]; exact hx
+      linarith
+    · field_simp
+      ring
+    · field_simp
+      ring
+
 /-- (2)(ii) の別解で使う：0 ≤ θ ≤ π/4 のとき，|x| ≤ cos θ，|y| ≤ cos θ，x² + y² ≤ 1 の表す図形は，
 原点を中心とする半径 1，中心角 π/2 - 2θ の 4 つの扇形（偏角 θ + kπ/2 から π/2 - θ + kπ/2 まで，
 k = 0, 1, 2, 3）と，原点と正方形の各辺上で円と交わる 2 点を頂点とする 4 つの三角形の和集合。 -/
@@ -881,7 +995,176 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
         convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)} ∪
         convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)} ∪
         convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)}) := by
-  sorry
+  obtain ⟨hθ0, hθ1⟩ := hθ
+  have hpi := pi_pos
+  have hc0 : 0 < cos θ := cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+  have hs0 : 0 ≤ sin θ := sin_nonneg_of_nonneg_of_le_pi hθ0 (by linarith)
+  have hsc : sin θ ≤ cos θ := by
+    rw [← cos_pi_div_two_sub]
+    exact cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith) (by linarith)
+  have hcs : sin θ ^ 2 + cos θ ^ 2 = 1 := sin_sq_add_cos_sq θ
+  -- 偏角を π/2 の自然数倍だけずらしたときの cos，sin。
+  have e1 : ∀ ψ : ℝ, cos (ψ + ((1 : ℕ) : ℝ) * (π / 2)) = -sin ψ ∧
+      sin (ψ + ((1 : ℕ) : ℝ) * (π / 2)) = cos ψ := fun ψ ↦ by
+    rw [Nat.cast_one, one_mul, cos_add_pi_div_two, sin_add_pi_div_two]
+    exact ⟨rfl, rfl⟩
+  have e2 : ∀ ψ : ℝ, cos (ψ + ((2 : ℕ) : ℝ) * (π / 2)) = -cos ψ ∧
+      sin (ψ + ((2 : ℕ) : ℝ) * (π / 2)) = -sin ψ := fun ψ ↦ by
+    rw [show ψ + ((2 : ℕ) : ℝ) * (π / 2) = ψ + π by push_cast; ring, cos_add_pi, sin_add_pi]
+    exact ⟨rfl, rfl⟩
+  have e3 : ∀ ψ : ℝ, cos (ψ + ((3 : ℕ) : ℝ) * (π / 2)) = sin ψ ∧
+      sin (ψ + ((3 : ℕ) : ℝ) * (π / 2)) = -cos ψ := fun ψ ↦ by
+    rw [show ψ + ((3 : ℕ) : ℝ) * (π / 2) = ψ + π / 2 + π by push_cast; ring, cos_add_pi,
+      sin_add_pi, cos_add_pi_div_two, sin_add_pi_div_two, neg_neg]
+    exact ⟨rfl, rfl⟩
+  have hcβ : cos (π / 2 - θ) = sin θ := cos_pi_div_two_sub θ
+  have hsβ : sin (π / 2 - θ) = cos θ := sin_pi_div_two_sub θ
+  apply Set.Subset.antisymm
+  · -- 原点からみた方向で場合分けし，各点がどの扇形・三角形に入るかを示す。
+    rintro ⟨x, y⟩ ⟨hx, hy, h1⟩
+    change |x| ≤ cos θ at hx
+    change |y| ≤ cos θ at hy
+    change x ^ 2 + y ^ 2 ≤ 1 at h1
+    have hxc := le_of_abs_le hx
+    have hyc := le_of_abs_le hy
+    have hxc' := neg_le_of_abs_le hx
+    have hyc' := neg_le_of_abs_le hy
+    rcases le_total 0 x with hx0 | hx0 <;> rcases le_total 0 y with hy0 | hy0
+    · -- x ≥ 0，y ≥ 0。
+      by_cases hA : cos θ * y ≤ sin θ * x
+      · obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ :=
+          exists_coeff_triangle hc0 hs0 hx0 hxc (by rwa [abs_of_nonneg hy0])
+        refine .inr (.inl (.inl (.inl (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨a, b, ha, hb, hab, ?_⟩))))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor <;> ring
+      by_cases hB : cos θ * x ≤ sin θ * y
+      · obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ :=
+          exists_coeff_triangle hc0 hs0 hy0 hyc (by rwa [abs_of_nonneg hx0])
+        refine .inr (.inl (.inl (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨b, a, hb, ha, by linarith, ?_⟩))))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor <;> ring
+      refine .inl (Set.mem_iUnion.2 ⟨0, ?_⟩)
+      change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((0 : ℕ) : ℝ) * (π / 2))
+        (π / 2 - θ + ((0 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
+      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+        simp only [Nat.cast_zero, zero_mul, add_zero, hcβ, hsβ] <;> nlinarith
+    · -- x ≥ 0，y ≤ 0。
+      by_cases hA : cos θ * x ≤ sin θ * -y
+      · obtain ⟨a, b, ha, hb, hab, hye, rfl⟩ :=
+          exists_coeff_triangle (x := -y) (y := x) hc0 hs0 (by linarith) (by linarith)
+            (by rwa [abs_of_nonneg hx0])
+        refine .inr (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨a, b, ha, hb, hab, ?_⟩))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor
+        · ring
+        · linear_combination -hye
+      by_cases hB : cos θ * -y ≤ sin θ * x
+      · obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ :=
+          exists_coeff_triangle hc0 hs0 hx0 hxc (by rwa [abs_of_nonpos hy0])
+        refine .inr (.inl (.inl (.inl (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨a, b, ha, hb, hab, ?_⟩))))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor <;> ring
+      refine .inl (Set.mem_iUnion.2 ⟨3, ?_⟩)
+      change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((3 : ℕ) : ℝ) * (π / 2))
+        (π / 2 - θ + ((3 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
+      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+        simp only [e3 θ, e3 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+    · -- x ≤ 0，y ≥ 0。
+      by_cases hA : cos θ * -x ≤ sin θ * y
+      · obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ :=
+          exists_coeff_triangle hc0 hs0 hy0 hyc (by rwa [abs_of_nonpos hx0])
+        refine .inr (.inl (.inl (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨b, a, hb, ha, by linarith, ?_⟩))))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor <;> ring
+      by_cases hB : cos θ * y ≤ sin θ * -x
+      · obtain ⟨a, b, ha, hb, hab, hxe, rfl⟩ :=
+          exists_coeff_triangle (x := -x) (y := y) hc0 hs0 (by linarith) (by linarith)
+            (by rwa [abs_of_nonneg hy0])
+        refine .inr (.inl (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨b, a, hb, ha, by linarith, ?_⟩)))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor
+        · linear_combination -hxe
+        · ring
+      refine .inl (Set.mem_iUnion.2 ⟨1, ?_⟩)
+      change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((1 : ℕ) : ℝ) * (π / 2))
+        (π / 2 - θ + ((1 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
+      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+        simp only [e1 θ, e1 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+    · -- x ≤ 0，y ≤ 0。
+      by_cases hA : cos θ * -y ≤ sin θ * -x
+      · obtain ⟨a, b, ha, hb, hab, hxe, rfl⟩ :=
+          exists_coeff_triangle (x := -x) (y := y) hc0 hs0 (by linarith) (by linarith)
+            (by rwa [abs_of_nonpos hy0])
+        refine .inr (.inl (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨b, a, hb, ha, by linarith, ?_⟩)))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor
+        · linear_combination -hxe
+        · ring
+      by_cases hB : cos θ * -x ≤ sin θ * -y
+      · obtain ⟨a, b, ha, hb, hab, hye, rfl⟩ :=
+          exists_coeff_triangle (x := -y) (y := x) hc0 hs0 (by linarith) (by linarith)
+            (by rwa [abs_of_nonpos hx0])
+        refine .inr (.inr (NyushiMath.mem_convexHull_triangle_zero_iff.2
+          ⟨a, b, ha, hb, hab, ?_⟩))
+        simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, Prod.mk.injEq]
+        constructor
+        · ring
+        · linear_combination -hye
+      refine .inl (Set.mem_iUnion.2 ⟨2, ?_⟩)
+      change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((2 : ℕ) : ℝ) * (π / 2))
+        (π / 2 - θ + ((2 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
+      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+        simp only [e2 θ, e2 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+  · -- 各扇形・三角形は図形に含まれる。
+    have hmem : ∀ a b : ℝ, |a| ≤ cos θ → |b| ≤ cos θ → a ^ 2 + b ^ 2 ≤ 1 →
+        (a, b) ∈ {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} :=
+      fun a b ha hb h ↦ ⟨ha, hb, h⟩
+    have hc : |cos θ| ≤ cos θ := (abs_of_pos hc0).le
+    have hc' : |-cos θ| ≤ cos θ := by rw [abs_neg]; exact hc
+    have hs : |sin θ| ≤ cos θ := by rw [abs_of_nonneg hs0]; exact hsc
+    have hs' : |-sin θ| ≤ cos θ := by rw [abs_neg]; exact hs
+    have h0 : (0 : ℝ × ℝ) ∈
+        {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} :=
+      hmem 0 0 (by simpa using hc0.le) (by simpa using hc0.le) (by norm_num)
+    have hT : ∀ P Q : ℝ × ℝ,
+        P ∈ {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} →
+        Q ∈ {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} →
+        convexHull ℝ {0, P, Q} ⊆
+          {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} :=
+      fun P Q hP hQ ↦ convexHull_min (by
+        rw [Set.insert_subset_iff, Set.insert_subset_iff, Set.singleton_subset_iff]
+        exact ⟨h0, hP, hQ⟩) (convex_slice _)
+    refine Set.union_subset (Set.iUnion_subset fun k ↦ ?_) (Set.union_subset (Set.union_subset
+      (Set.union_subset (hT _ _ (hmem _ _ hc hs' (by nlinarith))
+        (hmem _ _ hc hs (by nlinarith)))
+      (hT _ _ (hmem _ _ hs hc (by nlinarith)) (hmem _ _ hs' hc (by nlinarith))))
+      (hT _ _ (hmem _ _ hc' hs (by nlinarith)) (hmem _ _ hc' hs' (by nlinarith))))
+      (hT _ _ (hmem _ _ hs' hc' (by nlinarith)) (hmem _ _ hs hc' (by nlinarith))))
+    -- 扇形の点 (ρ cos φ, ρ sin φ) は，ψ = φ - kπ/2（θ ≤ ψ ≤ π/2 - θ）として
+    -- |cos φ|，|sin φ| ≤ cos θ を満たす。
+    rintro _ ⟨ρ, ⟨hρ0, hρ1⟩, φ, ⟨hφ1, hφ2⟩, rfl⟩
+    have hψc : |cos (φ - (k : ℕ) * (π / 2))| ≤ cos θ := by
+      rw [abs_of_nonneg (cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩)]
+      exact cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith) (by linarith)
+    have hψs : |sin (φ - (k : ℕ) * (π / 2))| ≤ cos θ := by
+      rw [← cos_pi_div_two_sub, abs_of_nonneg (cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩)]
+      exact cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith) (by linarith)
+    obtain ⟨h1, h2⟩ := abs_cos_sin_add_nat_mul_le hψc hψs k
+    rw [sub_add_cancel] at h1 h2
+    have hρ : (ρ * cos φ) ^ 2 + (ρ * sin φ) ^ 2 = ρ ^ 2 := by
+      rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
+    refine hmem _ _ ?_ ?_ (by rw [hρ]; nlinarith)
+    · rw [abs_mul, abs_of_nonneg hρ0]
+      nlinarith [abs_nonneg (cos φ)]
+    · rw [abs_mul, abs_of_nonneg hρ0]
+      nlinarith [abs_nonneg (sin φ)]
 
 /-- (2)(ii) の別解で使う：`slice_eq_union` の 8 つの部分は，境界の線分（原点からの半直線上）でしか
 重ならないので，和集合の面積は各部分の面積の和。 -/

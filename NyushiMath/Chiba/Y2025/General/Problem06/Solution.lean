@@ -402,27 +402,30 @@ theorem region_eq {C : Sphere Plane} (hr : C.radius = 2 * √3 / 3)
     obtain ⟨hy0, hx0, hC, hD⟩ := hpS
     rcases lt_or_gt_of_ne hx0 with hx | hx
     · -- x < 0：左向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left ?_
+      rintro ⟨a, b⟩ hq rfl
+      refine not_le.1 fun ha ↦ ?_
       rcases (mem_boundary_iff hr h₀ h₁ _).1 hq with hq | hq | ⟨hq, -⟩ | ⟨hq, -⟩ <;>
-        dsimp only at hq
-      · exact hy0 (by linarith)
+        dsimp only at ha hq
+      · exact hy0 hq
       · linarith
       · nlinarith
       · linarith
     rcases lt_or_gt_of_ne (hD hx) with hyl | hyl
     · -- 曲線 D より下：右向きの半直線（D は右上がりで，円 C は D より上）
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      have hxt : 0 < x + t * 1 := by linarith
-      have hlog := Real.log_le_log hx (by linarith : x ≤ x + t * 1)
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_right ?_
+      rintro ⟨a, b⟩ hq rfl
+      refine not_le.1 fun ha ↦ ?_
+      dsimp only at ha
+      have hat : 0 < a := by linarith
+      have hlog := Real.log_le_log hx ha
       rcases (mem_boundary_iff hr h₀ h₁ _).1 hq with hq | hq | ⟨hq, -⟩ | ⟨-, hq⟩ <;>
         dsimp only at hq
-      · exact hy0 (by linarith)
+      · exact hy0 hq
       · linarith
       · have := tangent_le_of_mem_circle hq
-        have := log_le_tangent hxt
-        nlinarith [sq_nonneg (x + t * 1 - √3)]
+        have := log_le_tangent hat
+        nlinarith [sq_nonneg (a - √3)]
       · linarith
     rcases lt_or_gt_of_ne hy0 with hy | hy
     · -- D より上で x 軸より下：(x e⁻ᵗ, y - t) と y 軸に沿って下へ進む道

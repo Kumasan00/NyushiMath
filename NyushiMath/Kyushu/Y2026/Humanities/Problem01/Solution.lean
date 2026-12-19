@@ -275,16 +275,17 @@ theorem enclosed_eq :
         exact hR₁ ⟨hx, hl, hc⟩
       rcases hx with hx | hx
       · -- x < -1：左向きの水平な半直線
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_left ?_
+        rintro ⟨c, d⟩ hq rfl
+        refine not_le.1 fun hcx ↦ ?_
+        dsimp only at hcx
         rcases hq with hq | hq
-        · change y = |(x + -t) ^ 2 - 1| at hq
+        · change _ = |c ^ 2 - 1| at hq
           rw [abs_eq_of_one_le_sq (by nlinarith)] at hq
           rw [abs_eq_of_one_le_sq (by nlinarith)] at hc
           nlinarith
         · rw [mem_l] at hq
-          change y = x + -t + 1 at hq
+          change _ = c + 1 at hq
           linarith
       · -- x > 2：傾き 1 の向きの半直線
         have hx2 : 2 < x := by

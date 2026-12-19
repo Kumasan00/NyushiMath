@@ -376,31 +376,24 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
   rcases lt_or_gt_of_ne hl with hx | hx
   · rcases le_or_gt x 0 with hx0 | hx0
     · -- y 軸より左（y 軸上を含む）：左向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-      · simp only [Prod.mk.injEq] at hseq
-        have := xC_nonneg hs
-        have ht0 : t = 0 := by linarith
-        subst ht0
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦
+        not_le.1 fun hqx ↦ ?_
+      rcases hq with (⟨s, hs, rfl⟩ | hq) | hq <;> dsimp only at hqx hqy
+      · have := xC_nonneg hs
         exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
-      · change x + -t = a at hq
+      · change q.1 = a at hq
         linarith
-      · change y = 0 at hq
+      · change q.2 = 0 at hq
         linarith
     -- 0 < x < x(π/4)：上側の弧（π/4 ≤ t ≤ π/2）で x = x(t₁) となる t₁ をとる
     obtain ⟨t₁, ht₁, hxt₁⟩ := exists_xC_eq_upper ⟨hx0.le, hx.le⟩
     have ht₁' : t₁ ∈ Icc 0 (π / 2) := ⟨by linarith [ht₁.1], ht₁.2⟩
     rcases lt_trichotomy y (yC t₁) with hyt | hyt | hyt
     · -- y < y(t₁)：左向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-      · simp only [Prod.mk.injEq] at hseq
-        obtain ⟨hxs, hys⟩ := hseq
-        -- y(s) = y < y(t₁) より s < t₁
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦
+        not_le.1 fun hqx ↦ ?_
+      rcases hq with (⟨s, hs, rfl⟩ | hq) | hq <;> dsimp only at hqx hqy
+      · -- y(s) = y < y(t₁) より s < t₁
         have hst : s < t₁ := by
           by_contra h
           push Not at h
@@ -408,7 +401,7 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
         rcases le_or_gt (π / 4) s with hs4 | hs4
         · have := strictAntiOn_xC ⟨hs4, hs.2⟩ ht₁ hst
           linarith
-        · -- s < π/4：x ≤ x(s) を示せば t = 0 で，(x, y) が C 上にあることになる
+        · -- s < π/4：x ≤ x(s) を示せば x(s) = x で，(x, y) が C 上にあることになる
           have hs4' : s ∈ Icc 0 (π / 4) := ⟨hs.1, hs4.le⟩
           have hxs' : x ≤ xC s := by
             rcases le_or_gt x 1 with hx1 | hx1
@@ -422,12 +415,10 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
                 (by linarith)
               have := strictMonoOn_xC.monotoneOn hu hs4' hus
               linarith
-          have ht0 : t = 0 := by linarith
-          subst ht0
           exact hc ⟨s, hs, by simp only [Prod.mk.injEq]; constructor <;> linarith⟩
-      · change x + -t = a at hq
+      · change q.1 = a at hq
         linarith
-      · change y = 0 at hq
+      · change q.2 = 0 at hq
         linarith
     · exact (hc ⟨t₁, ht₁', by simp only [hxt₁, hyt]⟩).elim
     · -- y > y(t₁)：上向きの半直線
@@ -445,15 +436,13 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
       · change q.2 = 0 at hq
         linarith
   · -- x > x(π/4)：右向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    simp only [mul_zero, add_zero, mul_one] at hq
-    rcases hq with (⟨s, hs, hseq⟩ | hq) | hq
-    · simp only [Prod.mk.injEq] at hseq
-      linarith [xC_le hs]
-    · change x + t = a at hq
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_right fun q hq hqy ↦
+      not_le.1 fun hqx ↦ ?_
+    rcases hq with (⟨s, hs, rfl⟩ | hq) | hq <;> dsimp only at hqx hqy
+    · linarith [xC_le hs]
+    · change q.1 = a at hq
       linarith
-    · change y = 0 at hq
+    · change q.2 = 0 at hq
       linarith
 
 /-- D を x 軸の周りに1回転させてできる立体は，1 ≤ x ≤ x(π/4) で x 軸からの距離 √(y² + z²) が

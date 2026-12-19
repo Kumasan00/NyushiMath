@@ -9,7 +9,8 @@ import NyushiMath.Lib.ParametricCurve
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
-- 回転体の体積 V = π∫_a^b (f(x)² - g(x)²) dx。
+- 回転体の体積 V = π∫_a^b (f(x)² - g(x)²) dx。y 軸のまわりの回転体 V = π∫_a^b (f(y)² - g(y)²) dy も
+  （x 座標と y 座標を入れ替えても体積は変わらないことから）置く。
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
@@ -69,6 +70,34 @@ theorem volume_solid_of_revolution {f g : ℝ → ℝ} (hf : Continuous f) (hg :
   rw [hvol, ← ofReal_integral_eq_lintegral_ofReal hF.integrableOn_Icc hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab, intervalIntegral.integral_const_mul]
+
+/-- 座標空間で x 座標と y 座標を入れ替えても体積は変わらない（y 軸のまわりの回転体を x 軸のまわりの
+回転体に帰着するのに使う）。 -/
+theorem volume_preserving_swap_xy :
+    MeasurePreserving (fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) volume volume :=
+  ((volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).comp
+    ((Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))).prod
+      (MeasurePreserving.id (volume : Measure ℝ)))).comp
+    (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).symm
+
+/-- y 軸のまわりの回転体の体積：a ≤ b で，a ≤ y ≤ b において 0 ≤ g(y) ≤ f(y) のとき，
+a ≤ y ≤ b で y 軸からの距離が g(y) 以上 f(y) 以下の点全体（2曲線 x = f(y), x = g(y) の間を
+y 軸のまわりに1回転してできる立体）の体積は π∫_a^b (f(y)² - g(y)²) dy
+（`volume_solid_of_revolution` で x 座標と y 座標を入れ替えた場合）。 -/
+theorem volume_solid_of_revolution_y {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
+    {a b : ℝ} (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y) (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
+    (volume {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc a b ∧
+        g q.2.1 ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧ q.1 ^ 2 + q.2.2 ^ 2 ≤ f q.2.1 ^ 2}).toReal =
+      π * ∫ y in a..b, (f y ^ 2 - g y ^ 2) := by
+  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
+  have hmeas : MeasurableSet {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
+      g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} :=
+    (measurableSet_Icc.preimage measurable_fst).inter
+      ((measurableSet_le (by fun_prop) hs.measurable).inter
+        (measurableSet_le hs.measurable (by fun_prop)))
+  rw [← volume_solid_of_revolution hf hg hab hg₀ hgf,
+    ← volume_preserving_swap_xy.measure_preimage hmeas.nullMeasurableSet]
+  rfl
 
 /-- 体積 = 断面積の積分：有界な立体 S が a ≤ x ≤ b の範囲にあるとき，S の体積は
 平面 x = t による断面 {(y, z) | (t, y, z) ∈ S} の面積 S(t) の積分 ∫_a^b S(t) dt。 -/

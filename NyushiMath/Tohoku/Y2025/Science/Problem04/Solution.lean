@@ -456,16 +456,15 @@ theorem not_isBounded {n : ℕ} (hn : 0 < n) (p : ℝ × ℝ)
     refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
     rcases hq with (⟨-, hq⟩ | (hq : q.2 = _)) | (hq : q.2 = 0) <;> simp only [hq, hqx] <;> linarith
   · -- f より下で y > 0：右向きの半直線（f は増加）
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;> simp only [mul_zero, add_zero, mul_one]
-    · have : f n x ≤ f n (x + τ) :=
-        mul_le_mul_of_nonneg_left (log_le_log hx (by linarith)) (Nat.cast_nonneg n)
-      exact (by linarith : y < f n (x + τ)).ne
-    · have : f n x ≤ f n (x + τ) :=
-        mul_le_mul_of_nonneg_left (log_le_log hx (by linarith)) (Nat.cast_nonneg n)
-      have := f_le_g n hn (by linarith : 0 < x + τ)
-      exact (by linarith : y < g n (1 / exp 1) (x + τ)).ne
-    · exact hy.ne'
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_right fun q hq hqy ↦
+      not_le.1 fun hqx ↦ ?_
+    dsimp only at hqx hqy
+    have : f n x ≤ f n q.1 :=
+      mul_le_mul_of_nonneg_left (log_le_log hx hqx) (Nat.cast_nonneg n)
+    rcases hq with (⟨-, hq⟩ | (hq : q.2 = _)) | (hq : q.2 = 0)
+    · linarith
+    · linarith [f_le_g n hn (by linarith : 0 < q.1)]
+    · linarith
   · exact not_isBounded_of_f_lt_neg hx hf' hy
   · -- f < y < g で y > 0：0 < x < e^(1/n) では囲まれた部分に入り，x = e^(1/n) では f = g
     have hxt : exp (1 / n) < x := by

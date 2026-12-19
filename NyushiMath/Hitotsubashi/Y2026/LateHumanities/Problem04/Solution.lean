@@ -139,11 +139,8 @@ theorem enclosed_eq : enclosed = {p | p.1 ∈ Set.Icc 2 6 ∧
   simp only [Set.mem_Icc, not_and_or, not_le] at hx
   rcases hx with hx | hx
   · -- x < 2：左向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-      (fun t ht hc ↦ ?_)
-    have := (mem_curve_cases hc).1
-    simp only at this
-    linarith
+    exact NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hc _ ↦
+      hx.trans_le (mem_curve_cases hc).1
   have hL : y ≠ (1 - x / 2) ^ 3 - 12 * (1 - x / 2) := by
     rintro rfl
     exact hpc (mem_curve_left (by linarith))
@@ -156,36 +153,24 @@ theorem enclosed_eq : enclosed = {p | p.1 ∈ Set.Icc 2 6 ∧
     mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith) (by linarith)) (by linarith)
   rcases lt_or_gt_of_ne hL with hL | hL <;> rcases lt_or_gt_of_ne hR' with hR' | hR'
   · -- 2曲線より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hc ↦ ?_)
-    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
-    · simp only [mul_zero, add_zero, mul_neg, mul_one] at h
-      linarith
-    · simp only [mul_zero, add_zero, mul_neg, mul_one] at h
-      linarith
-    · simp only [mul_zero, add_zero] at h₂
-      linarith
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below ?_
+    rintro ⟨a, b⟩ hc rfl
+    refine not_le.1 fun hb ↦ ?_
+    obtain ⟨-, h | h | ⟨h, -, -⟩⟩ := mem_curve_cases hc <;> dsimp only at hb h <;> linarith
   · linarith
   · -- 2曲線の間：右向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      (fun t ht hc ↦ ?_)
-    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
-    · simp only [mul_zero, add_zero, mul_one] at h
-      linarith [left_anti hx.le (by linarith : x ≤ x + t)]
-    · simp only [mul_zero, add_zero, mul_one] at h
-      linarith [right_mono hx.le (by linarith : x ≤ x + t)]
-    · simp only [mul_one] at h₂
-      linarith
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_right ?_
+    rintro ⟨a, b⟩ hc rfl
+    refine not_le.1 fun ha ↦ ?_
+    obtain ⟨-, h | h | ⟨h, -, -⟩⟩ := mem_curve_cases hc <;> dsimp only at ha h
+    · linarith [left_anti hx.le ha]
+    · linarith [right_mono hx.le ha]
+    · linarith
   · -- 2曲線より上：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hc ↦ ?_)
-    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
-    · simp only [mul_zero, add_zero, mul_one] at h
-      linarith
-    · simp only [mul_zero, add_zero, mul_one] at h
-      linarith
-    · simp only [mul_zero, add_zero] at h₂
-      linarith
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_above ?_
+    rintro ⟨a, b⟩ hc rfl
+    refine not_le.1 fun hb ↦ ?_
+    obtain ⟨-, h | h | ⟨h, -, -⟩⟩ := mem_curve_cases hc <;> dsimp only at hb h <;> linarith
 
 /-- ∫_2^6 [(1 - x/2)³ - 12(1 - x/2) - {(1 + x/2)³ - 12(1 + x/2)}] dx = 64。 -/
 theorem integral_eq :

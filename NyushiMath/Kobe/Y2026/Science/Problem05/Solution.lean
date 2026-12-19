@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 神戸大学 2026年度入試 理系 第5問
@@ -120,18 +120,7 @@ theorem part1 : {p : ℂ × ℝ | 0 < p.2 ∧ IsC p.1 p.2} = {(1 / 2, 1 / 2)} :=
 
 /-- 三角形 OAB の面積は ½·OB·|Im α| = |Im α|/2（辺 OB は実軸上にある）。 -/
 theorem area_eq (α : ℂ) : area α = |α.im| / 2 := by
-  -- ℂ を ℝ × ℝ と同一視して，三角形の面積公式を使う。
-  have himg : (equivRealProdLm : ℂ →ₗ[ℝ] ℝ × ℝ) '' convexHull ℝ {0, α, 1} =
-      convexHull ℝ {(0 : ℝ × ℝ), (α.re, α.im), (1, 0)} := by
-    rw [LinearMap.image_convexHull]
-    simp [Set.image_insert_eq]
-    rfl
-  have hset : convexHull ℝ {0, α, 1} = measurableEquivRealProd ⁻¹'
-      convexHull ℝ {(0 : ℝ × ℝ), (α.re, α.im), (1, 0)} := by
-    rw [← himg]
-    exact (Set.preimage_image_eq _ equivRealProdLm.injective).symm
-  rw [area, hset, volume_preserving_equiv_real_prod.measure_preimage_equiv,
-    NyushiMath.area_triangle_origin]
+  rw [area, NyushiMath.area_triangle_origin_complex]
   simp
 
 /-- r > 0 のとき，三角形 OAB の面積は S = r/(2(1 + r²))。 -/

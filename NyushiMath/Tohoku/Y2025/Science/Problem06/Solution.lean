@@ -89,50 +89,13 @@ theorem cos_three_pi_div_five : cos (3 * π / 5) = -(√5 - 1) / 4 := by
   rw [show 3 * π / 5 = π - 2 * (π / 5) by ring, cos_pi_sub, cos_two_mul, cos_pi_div_five]
   linear_combination -h5 / 8
 
-/-- PQ = 1 のとき，ベクトル PQ と PX の外積が 0 ならば X は直線 PQ 上にある。 -/
-theorem mem_line_of_cross_eq_zero {P Q X : Plane} (hPQ : dist P Q = 1)
-    (h : (Q 0 - P 0) * (X 1 - P 1) - (Q 1 - P 1) * (X 0 - P 0) = 0) : X ∈ line[ℝ, P, Q] := by
-  have hd := dist_sq_coord P Q
-  rw [hPQ] at hd
-  refine mem_affineSpan_pair_iff_exists_lineMap_eq.2
-    ⟨(Q 0 - P 0) * (X 0 - P 0) + (Q 1 - P 1) * (X 1 - P 1), ?_⟩
-  ext i
-  fin_cases i
-  · simp [AffineMap.lineMap_apply]
-    linear_combination -(X 0 - P 0) * hd + (Q 1 - P 1) * h
-  · simp [AffineMap.lineMap_apply]
-    linear_combination -(X 1 - P 1) * hd - (Q 0 - P 0) * h
-
 /-- PQ = 1 のとき，X，Y が直線 PQ に関して同じ側にある（直線上にない）ならば，ベクトル PQ と
 PX，PY の外積は同符号（積が正）。 -/
 theorem cross_mul_cross_pos {P Q X Y : Plane} (hPQ : dist P Q = 1)
     (h : line[ℝ, P, Q].SSameSide X Y) :
     0 < ((Q 0 - P 0) * (X 1 - P 1) - (Q 1 - P 1) * (X 0 - P 0)) *
-      ((Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0)) := by
-  obtain ⟨⟨p₁, hp₁, p₂, hp₂, hray⟩, hX, hY⟩ := h
-  obtain ⟨r₁, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hp₁
-  obtain ⟨r₂, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hp₂
-  have hXc : (Q 0 - P 0) * (X 1 - P 1) - (Q 1 - P 1) * (X 0 - P 0) ≠ 0 :=
-    fun h ↦ hX (mem_line_of_cross_eq_zero hPQ h)
-  have hYc : (Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0) ≠ 0 :=
-    fun h ↦ hY (mem_line_of_cross_eq_zero hPQ h)
-  rcases hray with h0 | h0 | ⟨a, b, ha, hb, hab⟩
-  · exact absurd (by
-      rw [vsub_eq_zero_iff_eq.1 h0]; exact AffineMap.lineMap_mem_affineSpan_pair _ _ _) hX
-  · exact absurd (by
-      rw [vsub_eq_zero_iff_eq.1 h0]; exact AffineMap.lineMap_mem_affineSpan_pair _ _ _) hY
-  · have h0 := congrArg (· 0) hab
-    have h1 := congrArg (· 1) hab
-    simp only [Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, PiLp.smul_apply,
-      PiLp.sub_apply, PiLp.add_apply, smul_eq_mul] at h0 h1
-    have key : a * ((Q 0 - P 0) * (X 1 - P 1) - (Q 1 - P 1) * (X 0 - P 0)) =
-        b * ((Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0)) := by
-      linear_combination (Q 0 - P 0) * h1 - (Q 1 - P 1) * h0
-    set u := (Q 0 - P 0) * (X 1 - P 1) - (Q 1 - P 1) * (X 0 - P 0)
-    set v := (Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0)
-    have : b * (u * v) = a * u ^ 2 := by linear_combination (-u) * key
-    have : 0 < b * (u * v) := by rw [this]; positivity
-    exact pos_of_mul_pos_right this hb.le
+      ((Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0)) :=
+  NyushiMath.cross_mul_cross_pos_of_sSameSide (dist_ne_zero.1 (by rw [hPQ]; norm_num)) h
 
 /-- 単位ベクトル (x, y)，(x', y') の内積が c ならば，外積の2乗は 1 - c²。 -/
 theorem cross_sq_eq {x y x' y' c : ℝ} (hu : x ^ 2 + y ^ 2 = 1) (hu' : x' ^ 2 + y' ^ 2 = 1)

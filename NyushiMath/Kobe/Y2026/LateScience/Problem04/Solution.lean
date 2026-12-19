@@ -448,14 +448,6 @@ theorem mem_iff_washer {X Y Z : ℝ} :
         ⟨arccos_nonneg Y, by linarith⟩ h₂'
       rwa [cos_arccos (by linarith) hY₁] at this
 
-/-- 座標 (x, y, z) を (y, x, z) に入れ替えても体積は変わらない。 -/
-theorem volume_preserving_swap_xy :
-    MeasurePreserving (fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) volume volume :=
-  ((volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).comp
-    ((Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))).prod
-      (MeasurePreserving.id (volume : Measure ℝ)))).comp
-    (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).symm
-
 /-- 高さ y での断面（内半径 (1 - y)π/2，外半径 arccos y の円環）の面積を積分して，
 V = π∫_0^1 (arccos y)² dy - π∫_0^1 ((1 - y)π/2)² dy（y = cos x（0 ≤ x ≤ π/2）と y 軸で囲まれた部分を
 y 軸の周りに回転した立体の体積 V₁ から，円錐の体積 V₂ を引いたもの）。 -/
@@ -464,16 +456,9 @@ theorem volume_solid_eq :
       π * (∫ y in (0 : ℝ)..1, arccos y ^ 2) - π * ∫ y in (0 : ℝ)..1, ((1 - y) * (π / 2)) ^ 2 := by
   have hf : Continuous fun y : ℝ ↦ arccos y := continuous_arccos
   have hg : Continuous fun y : ℝ ↦ (1 - y) * (π / 2) := by fun_prop
-  set L : Set (ℝ × ℝ × ℝ) := {q | q.1 ∈ Icc 0 1 ∧
-    ((1 - q.1) * (π / 2)) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
-    q.2.1 ^ 2 + q.2.2 ^ 2 ≤ arccos q.1 ^ 2} with hL
-  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hLc : IsClosed L :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le ((hg.comp continuous_fst).pow 2) hs).inter
-        (isClosed_le hs ((hf.comp continuous_fst).pow 2)))
   have hpre : solid = (fun q : ℝ × ℝ × ℝ ↦ ((-(π / 2), 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹'
-      ((fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) ⁻¹' L) := by
+      {q | q.2.1 ∈ Icc 0 1 ∧ ((1 - q.2.1) * (π / 2)) ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧
+        q.1 ^ 2 + q.2.2 ^ 2 ≤ arccos q.2.1 ^ 2} := by
     rw [solid_eq]
     congr 1
     ext ⟨X, Y, Z⟩
@@ -481,8 +466,7 @@ theorem volume_solid_eq :
   have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
     Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
   rw [hpre, measure_preimage_add,
-    volume_preserving_swap_xy.measure_preimage hLc.measurableSet.nullMeasurableSet, hL,
-    NyushiMath.volume_solid_of_revolution hf hg zero_le_one
+    NyushiMath.volume_solid_of_revolution_y hf hg zero_le_one
       (fun y hy ↦ mul_nonneg (by linarith [hy.2]) (by linarith [pi_pos]))
       (fun y hy ↦ ?_),
     intervalIntegral.integral_sub

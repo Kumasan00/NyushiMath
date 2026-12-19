@@ -145,28 +145,37 @@ theorem not_isBounded_connectedComponentIn_of_path {S : Set (ℝ × ℝ)} {p : �
   rcases hCt with hCt | hCt <;> linarith
 
 /-- S 上にない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が S と交わらなければ，S 上の点を
-除いた集合で p を含む連結成分は有界でない（`not_isBounded_connectedComponentIn_of_path` で
-道が半直線の場合）。 -/
+除いた集合で p を含む連結成分は有界でない（半直線を通っていくらでも遠くへ行ける）。ノルム空間の点で
+書いた一般形。 -/
+theorem not_isBounded_connectedComponentIn_of_add_smul {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {S : Set E} {p v : E} (hv : v ≠ 0) (h : ∀ t : ℝ, 0 ≤ t → p + t • v ∉ S) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  intro hb
+  have hsub : (fun t : ℝ ↦ p + t • v) '' Set.Ici 0 ⊆ connectedComponentIn Sᶜ p := by
+    apply IsPreconnected.subset_connectedComponentIn
+    · exact isPreconnected_Ici.image _ (by fun_prop)
+    · exact ⟨0, Set.mem_Ici.2 le_rfl, by simp⟩
+    · rintro _ ⟨t, ht, rfl⟩
+      exact h t ht
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hsub)
+  -- t = (|C| + ‖p‖ + 1) / ‖v‖ の点はノルムが C より大きい
+  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
+  have ht : 0 ≤ (|C| + ‖p‖ + 1) / ‖v‖ := by positivity
+  have h₁ := hC _ ⟨_, ht, rfl⟩
+  have h₂ : ‖((|C| + ‖p‖ + 1) / ‖v‖) • v‖ = |C| + ‖p‖ + 1 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht, div_mul_cancel₀ _ hv'.ne']
+  have h₃ := norm_sub_le (p + ((|C| + ‖p‖ + 1) / ‖v‖) • v) p
+  rw [add_sub_cancel_left, h₂] at h₃
+  linarith [le_abs_self C]
+
+/-- S 上にない点 p から伸びる半直線 {p + tv | t ≥ 0}（v ≠ 0）が S と交わらなければ，S 上の点を
+除いた集合で p を含む連結成分は有界でない（`not_isBounded_connectedComponentIn_of_add_smul` で
+座標平面 `ℝ × ℝ` の場合。半直線の点を成分で書く）。 -/
 theorem not_isBounded_connectedComponentIn_of_ray {S : Set (ℝ × ℝ)} {p v : ℝ × ℝ} (hv : v ≠ 0)
     (h : ∀ t : ℝ, 0 ≤ t → (p.1 + t * v.1, p.2 + t * v.2) ∉ S) :
-    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
-  -- 成分 c ≠ 0 の向きには，座標 a + tc の絶対値がいくらでも大きくなる
-  have key (C a c : ℝ) (hc : c ≠ 0) : ∃ t, 0 ≤ t ∧ C < |a + t * c| := by
-    have hc' := abs_pos.2 hc
-    refine ⟨(|C| + |a| + 1) / |c|, by positivity, ?_⟩
-    have h₁ : |(|C| + |a| + 1) / |c| * c| = |C| + |a| + 1 := by
-      rw [abs_mul, abs_div, abs_abs, abs_of_pos (by positivity : 0 < |C| + |a| + 1),
-        div_mul_cancel₀ _ hc'.ne']
-    have h₂ := abs_sub (a + (|C| + |a| + 1) / |c| * c) a
-    rw [add_sub_cancel_left, h₁] at h₂
-    linarith [le_abs_self C]
-  refine not_isBounded_connectedComponentIn_of_path (fun t ↦ (p.1 + t * v.1, p.2 + t * v.2))
-    (by fun_prop) (by simp) h (fun C ↦ ?_)
-  rcases eq_or_ne v.1 0 with h₁ | h₁
-  · obtain ⟨t, ht, hC⟩ := key C p.2 v.2 fun h₂ ↦ hv (Prod.ext h₁ h₂)
-    exact ⟨t, ht, Or.inr hC⟩
-  · obtain ⟨t, ht, hC⟩ := key C p.1 v.1 h₁
-    exact ⟨t, ht, Or.inl hC⟩
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) :=
+  not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ by
+    convert h t ht using 1
 
 /-- S 上の点のうち p と x 座標が等しいものがすべて p より下にあれば，S 上の点を除いた集合で p を
 含む連結成分は有界でない（`not_isBounded_connectedComponentIn_of_ray` で上向きの半直線の場合）。 -/
@@ -184,6 +193,26 @@ theorem not_isBounded_connectedComponentIn_of_below {S : Set (ℝ × ℝ)} {p : 
     (h : ∀ q ∈ S, q.1 = p.1 → p.2 < q.2) :
     ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
   refine not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp) fun t ht hq ↦ ?_
+  have := h _ hq (by simp)
+  simp only [mul_neg, mul_one] at this
+  linarith
+
+/-- S 上の点のうち p と y 座標が等しいものがすべて p より左にあれば，S 上の点を除いた集合で p を
+含む連結成分は有界でない（`not_isBounded_connectedComponentIn_of_ray` で右向きの半直線の場合）。 -/
+theorem not_isBounded_connectedComponentIn_of_right {S : Set (ℝ × ℝ)} {p : ℝ × ℝ}
+    (h : ∀ q ∈ S, q.2 = p.2 → q.1 < p.1) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  refine not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp) fun t ht hq ↦ ?_
+  have := h _ hq (by simp)
+  simp only [mul_one] at this
+  linarith
+
+/-- S 上の点のうち p と y 座標が等しいものがすべて p より右にあれば，S 上の点を除いた集合で p を
+含む連結成分は有界でない（`not_isBounded_connectedComponentIn_of_ray` で左向きの半直線の場合）。 -/
+theorem not_isBounded_connectedComponentIn_of_left {S : Set (ℝ × ℝ)} {p : ℝ × ℝ}
+    (h : ∀ q ∈ S, q.2 = p.2 → p.1 < q.1) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  refine not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp) fun t ht hq ↦ ?_
   have := h _ hq (by simp)
   simp only [mul_neg, mul_one] at this
   linarith

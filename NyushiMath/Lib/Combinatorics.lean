@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# 重複組合せ・同じものを含む順列・試行の列の数え上げ
+# 重複組合せ・同じものを含む順列・試行の列の数え上げ・独立な試行
 
 受験数学で公式として使われる，または答案で暗黙に使われるが Mathlib に（その形では）ないもの。
 
@@ -13,6 +13,11 @@ public import Mathlib
   2 種類なら ₙCᵣ 通り。
 - n + 1 回の試行の結果のうち条件を満たすものの個数は，最後（または最初）の 1 回の結果ごとに，
   残りの n 回の結果で条件を満たすものの個数を足したもの（確率の漸化式を立てるときに使う）。
+- 重複組合せを整数の組 `ℤ × ℤ`・`ℤ × ℤ × ℤ` の点集合で数えた形：x + y + z = n の正の整数解は
+  ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。
+- 独立な試行の積の法則：標本空間 Ω₁ × Ω₂ で，Ω₁ だけで決まる事象と Ω₂ だけで決まる事象がともに
+  起こる確率はそれぞれの確率の積。また，試行の列の i 回目の結果は，i 回目の結果によらない事象と
+  独立（その事象が起こり i 回目が x である列の個数の |α| 倍は，その事象が起こる列の個数）。
 
 重複組合せについて，Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose`
 だけがある。同じものを含む順列について，Mathlib には多項係数 `Nat.multinomial` と多項定理
@@ -20,6 +25,8 @@ public import Mathlib
 試行の列の数え上げについて，Mathlib には列と (最後の結果, 最初の n 回の結果) の対応
 `Fin.snocEquiv`・`Fin.consEquiv` と，条件が最初の n 回（残りの n 回）だけによる場合の
 `Finset.card_snocEquiv_filter_piFinset` などはあるが，一般の条件での和の形はない。
+独立な試行について，Mathlib には直積の個数 `Finset.card_product`・`Finset.filter_product` はあるが，
+確率（個数の比）の形と，列の1回の結果についての形はない。
 -/
 
 @[expose] public section
@@ -142,5 +149,183 @@ theorem card_filter_cons {α : Type*} [Fintype α] {n : ℕ} (Q : (Fin (n + 1) �
   simp only [card_filter]
   rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
   rfl
+
+/-- 重複組合せ（3変数の正の整数解）：n ≥ 1 のとき，x + y + z = n を満たす正の整数の組 (x, y, z) の
+個数は ₙ₋₁C₂。`ncard_sum_eq_of_pos` で k = 3 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_pos_triple_sum_eq {n : ℕ} (hn : 1 ≤ n) :
+    {(x, y, z) : ℤ × ℤ × ℤ | 0 < x ∧ 0 < y ∧ 0 < z ∧ x + y + z = n}.ncard =
+      (n - 1).choose 2 := by
+  have h : {(x, y, z) : ℤ × ℤ × ℤ | 0 < x ∧ 0 < y ∧ 0 < z ∧ x + y + z = n} =
+      (fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ))) ''
+        {v | (∀ i, 1 ≤ v i) ∧ ∑ i, v i = n} := by
+    ext ⟨x, y, z⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.forall_fin_succ,
+      Fin.sum_univ_three]
+    constructor
+    · rintro ⟨hx, hy, hz, h⟩
+      lift x to ℕ using hx.le
+      lift y to ℕ using hy.le
+      lift z to ℕ using hz.le
+      refine ⟨![x, y, z], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, ⟨hv, h⟩, rfl, rfl, rfl⟩
+      simp at hv
+      omega
+  have hinj : Function.Injective fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2.1, h.2.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq_of_pos (by norm_num) hn]
+
+/-- 重複組合せ（2変数の正の整数解）：n ≥ 1 のとき，x + y = n を満たす正の整数の組 (x, y) の個数は
+n - 1。`ncard_sum_eq_of_pos` で k = 2 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_pos_pair_sum_eq {n : ℕ} (hn : 1 ≤ n) :
+    {(x, y) : ℤ × ℤ | 0 < x ∧ 0 < y ∧ x + y = n}.ncard = n - 1 := by
+  have h : {(x, y) : ℤ × ℤ | 0 < x ∧ 0 < y ∧ x + y = n} =
+      (fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ))) ''
+        {v | (∀ i, 1 ≤ v i) ∧ ∑ i, v i = n} := by
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.forall_fin_succ,
+      Fin.sum_univ_two]
+    constructor
+    · rintro ⟨hx, hy, h⟩
+      lift x to ℕ using hx.le
+      lift y to ℕ using hy.le
+      refine ⟨![x, y], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, ⟨hv, h⟩, rfl, rfl⟩
+      simp at hv
+      omega
+  have hinj : Function.Injective fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq_of_pos (by norm_num) hn,
+    Nat.choose_one_right]
+
+/-- 重複組合せ（3変数の0以上の整数解）：x + y + z = n を満たす0以上の整数の組 (x, y, z) の個数は
+ₙ₊₂C₂。`ncard_sum_eq` で k = 3 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_nonneg_triple_sum_eq (n : ℕ) :
+    {(x, y, z) : ℤ × ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z = n}.ncard =
+      (n + 2).choose 2 := by
+  have h : {(x, y, z) : ℤ × ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z = n} =
+      (fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ))) '' {v | ∑ i, v i = n} := by
+    ext ⟨x, y, z⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_three]
+    constructor
+    · rintro ⟨hx, hy, hz, h⟩
+      lift x to ℕ using hx
+      lift y to ℕ using hy
+      lift z to ℕ using hz
+      refine ⟨![x, y, z], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, h, rfl, rfl, rfl⟩
+      omega
+  have hinj : Function.Injective fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2.1, h.2.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq,
+    show n + 3 - 1 = n + 2 by omega, Nat.choose_symm_of_eq_add rfl]
+
+/-- 重複組合せ（2変数の0以上の整数解）：x + y = n を満たす0以上の整数の組 (x, y) の個数は n + 1。
+`ncard_sum_eq` で k = 2 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_nonneg_pair_sum_eq (n : ℕ) :
+    {(x, y) : ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ x + y = n}.ncard = n + 1 := by
+  have h : {(x, y) : ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ x + y = n} =
+      (fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ))) '' {v | ∑ i, v i = n} := by
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_two]
+    constructor
+    · rintro ⟨hx, hy, h⟩
+      lift x to ℕ using hx
+      lift y to ℕ using hy
+      refine ⟨![x, y], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, h, rfl, rfl⟩
+      omega
+  have hinj : Function.Injective fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq,
+    show n + 2 - 1 = n + 1 by omega, Nat.choose_symm_of_eq_add rfl, Nat.choose_one_right]
+
+/-- 独立な試行の積の法則：標本空間が Ω₁ × Ω₂（どの結果も同様に確からしい）のとき，Ω₁ の結果だけで
+決まる事象 E₁ と Ω₂ の結果だけで決まる事象 E₂ がともに起こる確率は，それぞれの確率の積。
+確率は（事象が起こる結果の個数）/（全体の個数）で表す。 -/
+theorem prob_prod_eq_mul {K Ω₁ Ω₂ : Type*} [Field K] [CharZero K] [Fintype Ω₁] [Fintype Ω₂]
+    [Nonempty Ω₁] [Nonempty Ω₂] (E₁ : Ω₁ → Prop) (E₂ : Ω₂ → Prop) [DecidablePred E₁]
+    [DecidablePred E₂] :
+    (#{ω : Ω₁ × Ω₂ | E₁ ω.1 ∧ E₂ ω.2} : K) / Fintype.card (Ω₁ × Ω₂) =
+      (#{ω | E₁ ω} / Fintype.card Ω₁) * (#{ω | E₂ ω} / Fintype.card Ω₂) := by
+  have h₁ : (Fintype.card Ω₁ : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have h₂ : (Fintype.card Ω₂ : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have hc : #{ω : Ω₁ × Ω₂ | E₁ ω.1 ∧ E₂ ω.2} = #{ω | E₁ ω} * #{ω | E₂ ω} := by
+    rw [← card_product, ← filter_product, univ_product_univ]
+  rw [hc, Fintype.card_prod]
+  push_cast
+  field_simp
+
+/-- 独立な試行：標本空間が Ω₁ × Ω₂ のとき，Ω₁ の結果だけで決まる事象 E₁ の確率は，Ω₁ だけを
+標本空間としたときの確率に等しい。`prob_prod_eq_mul` で E₂ が常に起こる場合。 -/
+theorem prob_prod_fst {K Ω₁ Ω₂ : Type*} [Field K] [CharZero K] [Fintype Ω₁] [Fintype Ω₂]
+    [Nonempty Ω₁] [Nonempty Ω₂] (E₁ : Ω₁ → Prop) [DecidablePred E₁] :
+    (#{ω : Ω₁ × Ω₂ | E₁ ω.1} : K) / Fintype.card (Ω₁ × Ω₂) = #{ω | E₁ ω} / Fintype.card Ω₁ := by
+  have h₂ : (Fintype.card Ω₂ : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have h := prob_prod_eq_mul (K := K) E₁ (fun _ : Ω₂ ↦ True)
+  simp only [and_true, filter_true, card_univ] at h
+  rw [h, div_self h₂, mul_one]
+
+/-- 独立な試行：標本空間が Ω₁ × Ω₂ のとき，Ω₂ の結果だけで決まる事象 E₂ の確率は，Ω₂ だけを
+標本空間としたときの確率に等しい。`prob_prod_eq_mul` で E₁ が常に起こる場合。 -/
+theorem prob_prod_snd {K Ω₁ Ω₂ : Type*} [Field K] [CharZero K] [Fintype Ω₁] [Fintype Ω₂]
+    [Nonempty Ω₁] [Nonempty Ω₂] (E₂ : Ω₂ → Prop) [DecidablePred E₂] :
+    (#{ω : Ω₁ × Ω₂ | E₂ ω.2} : K) / Fintype.card (Ω₁ × Ω₂) = #{ω | E₂ ω} / Fintype.card Ω₂ := by
+  have h₁ : (Fintype.card Ω₁ : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have h := prob_prod_eq_mul (K := K) (fun _ : Ω₁ ↦ True) E₂
+  simp only [true_and, filter_true, card_univ] at h
+  rw [h, div_self h₁, one_mul]
+
+/-- 試行の列の1回の結果の独立性：結果の列 ω : ι → α（どの列も同様に確からしい）のうち，i 回目の結果を
+変えても成り立つかどうかが変わらない事象 R について，R が起こり i 回目の結果が x である列の個数の
+|α| 倍は，R が起こる列の個数（i 回目の結果は R と独立で，どの結果も確率 1/|α|）。
+（i 回目の結果を x と y で入れ替えると，R が起こり i 回目が x である列と y である列が1対1に
+対応する。） -/
+theorem card_filter_and_apply_eq {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    [DecidableEq α] (R : (ι → α) → Prop) [DecidablePred R] (i : ι)
+    (hR : ∀ ω y, R (Function.update ω i y) ↔ R ω) (x : α) :
+    #{ω | R ω ∧ ω i = x} * Fintype.card α = #{ω | R ω} := by
+  have h : ∀ y, #{ω ∈ ({ω | R ω} : Finset _) | ω i = y} = #{ω | R ω ∧ ω i = x} := by
+    intro y
+    rw [filter_filter]
+    apply card_nbij' (fun ω ↦ Function.update ω i x) (fun ω ↦ Function.update ω i y)
+    · intro ω hω
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
+      exact ⟨(hR ω x).2 hω.1, by simp⟩
+    · intro ω hω
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
+      exact ⟨(hR ω y).2 hω.1, by simp⟩
+    · intro ω hω
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
+      simp [← hω.2]
+    · intro ω hω
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
+      simp [← hω.2]
+  rw [card_eq_sum_card_fiberwise (s := ({ω | R ω} : Finset _)) (f := fun ω ↦ ω i) (t := univ)
+    (by simp)]
+  simp [h, mul_comm]
 
 end NyushiMath

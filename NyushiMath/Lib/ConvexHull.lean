@@ -9,6 +9,8 @@ public import Mathlib
 
 - 三角形 ABC の周と内部は AX→ = s AB→ + t AC→（s, t ≥ 0，s + t ≤ 1）の点 X 全体。
   四面体 ABCD の周と内部は AX→ = s AB→ + t AC→ + u AD→（s, t, u ≥ 0，s + t + u ≤ 1）の点 X 全体。
+  任意の点 O から見ると，三角形 ABC の周と内部は OX→ = a OA→ + b OB→ + c OC→（a, b, c ≥ 0，
+  a + b + c = 1）の点 X 全体（四面体も同様）。
 - 平面上の三角形 ABC の内部（周を除く）は AX→ = s AB→ + t AC→（s, t > 0，s + t < 1）の点 X 全体。
 - 平行四辺形 ABCD の周と内部は AX→ = s AB→ + t AD→（0 ≤ s ≤ 1，0 ≤ t ≤ 1）の点 X 全体。
 
@@ -100,6 +102,38 @@ theorem mem_convexHull_triangle_zero_iff {P Q p : E} :
     p ∈ convexHull ℝ {0, P, Q} ↔
       ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ a + b ≤ 1 ∧ p = a • P + b • Q := by
   simp [mem_convexHull_triangle_iff]
+
+/-- 三角形の周と内部（任意の点 O から見た形）：三角形 ABC の点は，
+OX→ = a OA→ + b OB→ + c OC→（a, b, c ≥ 0，a + b + c = 1）と表される点 X。
+`mem_convexHull_triangle_iff` で a = 1 - s - t，b = s，c = t とおいたもの。 -/
+theorem mem_convexHull_triangle_iff_sub {O A B C p : E} :
+    p ∈ convexHull ℝ {A, B, C} ↔
+      ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧
+        p - O = a • (A - O) + b • (B - O) + c • (C - O) := by
+  rw [mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    exact ⟨1 - s - t, s, t, by linarith, hs, ht, by ring, by module⟩
+  · rintro ⟨a, b, c, ha, hb, hc, habc, hp⟩
+    refine ⟨b, c, hb, hc, by linarith, ?_⟩
+    rw [show a = 1 - b - c by linarith] at hp
+    linear_combination (norm := module) hp
+
+/-- 四面体の周と内部（任意の点 O から見た形）：四面体 ABCD の点は，
+OX→ = a OA→ + b OB→ + c OC→ + d OD→（a, b, c, d ≥ 0，a + b + c + d = 1）と表される点 X。
+`mem_convexHull_tetrahedron_iff` で a = 1 - s - t - u，b = s，c = t，d = u とおいたもの。 -/
+theorem mem_convexHull_tetrahedron_iff_sub {O A B C D p : E} :
+    p ∈ convexHull ℝ {A, B, C, D} ↔
+      ∃ a b c d : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ 0 ≤ d ∧ a + b + c + d = 1 ∧
+        p - O = a • (A - O) + b • (B - O) + c • (C - O) + d • (D - O) := by
+  rw [mem_convexHull_tetrahedron_iff]
+  constructor
+  · rintro ⟨s, t, u, hs, ht, hu, hstu, rfl⟩
+    exact ⟨1 - s - t - u, s, t, u, by linarith, hs, ht, hu, by ring, by module⟩
+  · rintro ⟨a, b, c, d, ha, hb, hc, hd, habcd, hp⟩
+    refine ⟨b, c, d, hb, hc, hd, by linarith, ?_⟩
+    rw [show a = 1 - b - c - d by linarith] at hp
+    linear_combination (norm := module) hp
 
 section Interior
 

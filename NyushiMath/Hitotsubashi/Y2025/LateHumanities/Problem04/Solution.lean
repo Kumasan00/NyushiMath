@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第4問
@@ -145,21 +146,7 @@ theorem card_filter_and_coin {n : ℕ} (hn : n < 7) (Q : (Fin 7 → Bool) → Pr
     (hQ : ∀ s c, Q (Function.update s ⟨n, hn⟩ c) ↔ Q s) (b : Bool) :
     (Finset.univ.filter fun s ↦ Q s ∧ s ⟨n, hn⟩ = b).card * 2 =
       (Finset.univ.filter Q).card := by
-  set i : Fin 7 := ⟨n, hn⟩
-  have hflip : (Finset.univ.filter fun s ↦ Q s ∧ s i = b).card =
-      (Finset.univ.filter fun s ↦ Q s ∧ s i = !b).card := by
-    refine Finset.card_nbij' (fun s ↦ Function.update s i (!s i))
-      (fun s ↦ Function.update s i (!s i)) ?_ ?_ ?_ ?_ <;> intro s hs <;>
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hs ⊢ <;>
-      simp [hQ, hs]
-  have hsplit : Finset.univ.filter Q = (Finset.univ.filter fun s ↦ Q s ∧ s i = b) ∪
-      (Finset.univ.filter fun s ↦ Q s ∧ s i = !b) := by
-    ext s
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    cases s i <;> cases b <;> simp
-  rw [hsplit, Finset.card_union_of_disjoint (Finset.disjoint_filter.2 fun s _ h₁ h₂ ↦ by
-    cases b <;> simp_all), ← hflip]
-  ring
+  simpa using NyushiMath.card_filter_and_apply_eq Q ⟨n, hn⟩ hQ b
 
 set_option quotPrecheck false in
 /-- `N(n, x)`：n 回目までの移動で P が 3 にも -2 にも達せず，n 回目の後に x にある出方の数

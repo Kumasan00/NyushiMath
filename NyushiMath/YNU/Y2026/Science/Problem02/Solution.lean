@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 横浜国立大学 2026年度入試 理系 第2問
@@ -77,25 +78,7 @@ x が出る結果の個数の 10 倍は，R が起こる結果の個数（i + 1 
 theorem card_and_apply_eq (R : (Fin 5 → Fin 10) → Prop) [DecidablePred R] (i : Fin 5)
     (hR : ∀ ω y, R (Function.update ω i y) ↔ R ω) (x : Fin 10) :
     #{ω | R ω ∧ ω i = x} * 10 = #{ω | R ω} := by
-  have h : ∀ y, #{ω ∈ ({ω | R ω} : Finset _) | ω i = y} = #{ω | R ω ∧ ω i = x} := by
-    intro y
-    rw [filter_filter]
-    apply card_nbij' (fun ω ↦ Function.update ω i x) (fun ω ↦ Function.update ω i y)
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
-      exact ⟨(hR ω x).2 hω.1, by simp⟩
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
-      exact ⟨(hR ω y).2 hω.1, by simp⟩
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
-      simp [← hω.2]
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
-      simp [← hω.2]
-  rw [card_eq_sum_card_fiberwise (s := ({ω | R ω} : Finset _)) (f := fun ω ↦ ω i) (t := univ)
-    (by simp)]
-  simp [h, mul_comm]
+  simpa using NyushiMath.card_filter_and_apply_eq R i hR x
 
 /-- n 回目までの値 s_n から n + 1 回目までの値 s_{n+1} への推移（全確率の公式）：s_n = j で場合分けし，
 n + 1 回目の結果は s_n と独立なので，(s_n, s_{n+1}) が Q を満たす結果の個数の 10 倍は，
@@ -208,34 +191,21 @@ theorem part1 (ωA ωB : Fin 5 → Fin 10) (hA : ∀ i, num (ωA i) = ![5, 2, 4,
   subst hωA hωB
   decide
 
-/-- A の結果と B の結果の組のうち，A だけで決まる事象 EA と B だけで決まる事象 EB がともに起こるものの
-個数は，それぞれの個数の積。 -/
-theorem card_filter_and (EA EB : (Fin 5 → Fin 10) → Prop) [DecidablePred EA] [DecidablePred EB] :
-    #{ω : (Fin 5 → Fin 10) × (Fin 5 → Fin 10) | EA ω.1 ∧ EB ω.2} =
-      #{ωA | EA ωA} * #{ωB | EB ωB} := by
-  rw [← card_product, ← filter_product, univ_product_univ]
-
 /-- A だけで決まる事象の確率は，A の結果 10⁵ 通りのうちその事象が起こるものの割合。 -/
 theorem prob_fst (EA : (Fin 5 → Fin 10) → Prop) [DecidablePred EA] :
     prob (fun ωA _ ↦ EA ωA) = #{ωA | EA ωA} / 10 ^ 5 := by
-  have h := card_filter_and EA (fun _ ↦ True)
-  simp only [and_true, filter_true, card_univ, Fintype.card_fun, Fintype.card_fin] at h
-  unfold prob
-  rw [h]
-  push_cast
-  field_simp
-  ring
+  have h := NyushiMath.prob_prod_fst (K := ℚ) (Ω₂ := Fin 5 → Fin 10) EA
+  simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] at h
+  rw [prob]
+  convert h using 2 <;> norm_num
 
 /-- B だけで決まる事象の確率は，B の結果 10⁵ 通りのうちその事象が起こるものの割合。 -/
 theorem prob_snd (EB : (Fin 5 → Fin 10) → Prop) [DecidablePred EB] :
     prob (fun _ ωB ↦ EB ωB) = #{ωB | EB ωB} / 10 ^ 5 := by
-  have h := card_filter_and (fun _ ↦ True) EB
-  simp only [true_and, filter_true, card_univ, Fintype.card_fun, Fintype.card_fin] at h
-  unfold prob
-  rw [h]
-  push_cast
-  field_simp
-  ring
+  have h := NyushiMath.prob_prod_snd (K := ℚ) (Ω₁ := Fin 5 → Fin 10) EB
+  simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] at h
+  rw [prob]
+  convert h using 2 <;> norm_num
 
 /-- 積の法則：A に関する事象 EA と B に関する事象 EB は独立なので，ともに起こる確率は
 それぞれの確率の積。 -/
@@ -243,11 +213,10 @@ theorem prob_eq_mul (E : (Fin 5 → Fin 10) → (Fin 5 → Fin 10) → Prop)
     [∀ ωA ωB, Decidable (E ωA ωB)] (EA EB : (Fin 5 → Fin 10) → Prop) [DecidablePred EA]
     [DecidablePred EB] (h : ∀ ωA ωB, E ωA ωB ↔ EA ωA ∧ EB ωB) :
     prob E = prob (fun ωA _ ↦ EA ωA) * prob (fun _ ωB ↦ EB ωB) := by
-  rw [prob_fst, prob_snd]
-  unfold prob
-  rw [filter_congr (fun ω _ ↦ h ω.1 ω.2), card_filter_and]
-  push_cast
-  ring
+  have hp := NyushiMath.prob_prod_eq_mul (K := ℚ) EA EB
+  simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] at hp
+  rw [prob_fst, prob_snd, prob, filter_congr (fun ω _ ↦ h ω.1 ω.2)]
+  convert hp using 2 <;> norm_num
 
 /-- 5 の倍数が出たとき：a_n = a_{n-1} + 1（a_{n-1} ≤ 4），a_{n-1}（それ以外）。 -/
 theorem stepA_four (j : ℕ) : stepA j 4 = if j ≤ 4 then j + 1 else j := by

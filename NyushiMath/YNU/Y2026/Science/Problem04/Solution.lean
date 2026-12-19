@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 横浜国立大学 2026年度入試 理系 第4問
@@ -27,72 +28,23 @@ def W : Set ℂ :=
   {w | (0 < ‖w‖ ∧ ‖w‖ ≤ 1) ∧
     ∃ α ∈ Set.Icc (3 * π / 4) (5 * π / 4), w = ‖w‖ * (Real.cos α + Real.sin α * I)}
 
-/-- 極形式の絶対値：r ≥ 0 のとき |r(cos θ + i sin θ)| = r。 -/
-theorem norm_polar {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
-    ‖(r : ℂ) * (Real.cos θ + Real.sin θ * I)‖ = r := by
-  rw [norm_mul, ofReal_cos, ofReal_sin, ← exp_mul_I, norm_exp_ofReal_mul_I, norm_real,
-    Real.norm_of_nonneg hr, mul_one]
-
 /-- r > 0 のとき r(cos θ + i sin θ) ≠ 0。 -/
 theorem polar_ne_zero {r : ℝ} (hr : 0 < r) (θ : ℝ) :
     (r : ℂ) * (Real.cos θ + Real.sin θ * I) ≠ 0 := by
-  rw [← norm_pos_iff, norm_polar hr.le]
+  rw [← norm_pos_iff, NyushiMath.norm_polar hr.le]
   exact hr
-
-/-- 極形式の一意性：r, r' > 0，0 ≤ θ, θ' < 2π で r(cos θ + i sin θ) = r'(cos θ' + i sin θ') なら
-r = r'，θ = θ'。 -/
-theorem polar_unique {r r' θ θ' : ℝ} (hr : 0 < r) (hr' : 0 < r') (hθ₀ : 0 ≤ θ) (hθ : θ < 2 * π)
-    (hθ₀' : 0 ≤ θ') (hθ' : θ' < 2 * π)
-    (h : (r : ℂ) * (Real.cos θ + Real.sin θ * I) = r' * (Real.cos θ' + Real.sin θ' * I)) :
-    r = r' ∧ θ = θ' := by
-  have hrr : r = r' := by
-    have := congrArg norm h
-    rwa [norm_polar hr.le, norm_polar hr'.le] at this
-  subst hrr
-  refine ⟨rfl, ?_⟩
-  have h' := mul_left_cancel₀ (ofReal_ne_zero.2 hr.ne') h
-  rw [ofReal_cos, ofReal_sin, ofReal_cos, ofReal_sin, ← exp_mul_I, ← exp_mul_I,
-    exp_eq_exp_iff_exists_int] at h'
-  obtain ⟨n, hn⟩ := h'
-  have hn' : θ = θ' + n * (2 * π) := by
-    have := congrArg im hn
-    simpa using this
-  have h1 : (n : ℝ) < 1 := by
-    by_contra hc
-    push Not at hc
-    nlinarith [Real.pi_pos]
-  have h2 : (-1 : ℝ) < n := by
-    by_contra hc
-    push Not at hc
-    nlinarith [Real.pi_pos]
-  have : n = 0 := by
-    have h1' : n < 1 := by exact_mod_cast h1
-    have h2' : -1 < n := by exact_mod_cast h2
-    omega
-  simpa [this] using hn'
-
-/-- 複素数 z は z = |z|(cos θ + i sin θ)（0 ≤ θ < 2π）と表せる（θ は偏角 arg z を
-0 ≤ θ < 2π の範囲にとり直したもの）。 -/
-theorem exists_polar (z : ℂ) :
-    ∃ θ, 0 ≤ θ ∧ θ < 2 * π ∧ z = (‖z‖ : ℂ) * (Real.cos θ + Real.sin θ * I) := by
-  have hz' : (‖z‖ : ℂ) * (Real.cos (arg z) + Real.sin (arg z) * I) = z := by
-    rw [ofReal_cos, ofReal_sin]
-    exact norm_mul_cos_add_sin_mul_I z
-  rcases le_or_gt 0 (arg z) with h | h
-  · exact ⟨arg z, h, (arg_le_pi z).trans_lt (by linarith [Real.pi_pos]), hz'.symm⟩
-  · refine ⟨arg z + 2 * π, by linarith [neg_pi_lt_arg z], by linarith, ?_⟩
-    rw [Real.cos_add_two_pi, Real.sin_add_two_pi, hz']
 
 /-- 条件をみたす f が存在する（0 でない複素数の極形式 (*) がただ1通りに定まる）。 -/
 theorem exists_isF : ∃ f, IsF f := by
   classical
   -- 0 ≤ θ < 2π にとった偏角 θ で f(z) = √|z| (cos(θ/2) + i sin(θ/2)) と定める
-  refine ⟨fun z ↦ √‖z‖ * (Real.cos (Classical.choose (exists_polar z) / 2) +
-      Real.sin (Classical.choose (exists_polar z) / 2) * I), ?_⟩
+  refine ⟨fun z ↦ √‖z‖ * (Real.cos (Classical.choose (NyushiMath.exists_eq_polar_zero z) / 2) +
+      Real.sin (Classical.choose (NyushiMath.exists_eq_polar_zero z) / 2) * I), ?_⟩
   intro z hz r θ hr hθ₀ hθ hrθ
-  obtain ⟨hφ₀, hφ, hzφ⟩ := Classical.choose_spec (exists_polar z)
+  obtain ⟨hφ₀, hφ, hzφ⟩ := Classical.choose_spec (NyushiMath.exists_eq_polar_zero z)
   -- 極形式の一意性から r = |z|，θ は選んだ偏角に等しい
-  obtain ⟨rfl, rfl⟩ := polar_unique hr (norm_pos_iff.2 hz) hθ₀ hθ hφ₀ hφ (hrθ.symm.trans hzφ)
+  obtain ⟨rfl, rfl⟩ :=
+    NyushiMath.polar_unique_zero hr (norm_pos_iff.2 hz) hθ₀ hθ hφ₀ hφ (hrθ.symm.trans hzφ)
   rfl
 
 /-- (*) で表される z について f(z)/z = (1/√r)(cos(θ/2) - i sin(θ/2))。 -/
@@ -184,14 +136,6 @@ theorem polar_re_im (r θ : ℝ) :
   rw [re_ofReal_mul, im_ofReal_mul]
   simp [-ofReal_cos, -ofReal_sin]
 
-/-- ド・モアブルの定理（2乗）：(R(cos α + i sin α))² = R²(cos 2α + i sin 2α)。 -/
-theorem sq_polar (R α : ℝ) :
-    ((R : ℂ) * (Real.cos α + Real.sin α * I)) ^ 2 =
-      ((R ^ 2 : ℝ) : ℂ) * (Real.cos (2 * α) + Real.sin (2 * α) * I) := by
-  rw [Real.cos_two_mul', Real.sin_two_mul]
-  push_cast
-  linear_combination ((R : ℂ) ^ 2 * Complex.sin α ^ 2) * I_sq
-
 /-- 偏角による極形式：z = |z|(cos(arg z) + i sin(arg z))。 -/
 theorem polar_arg (z : ℂ) : z = (‖z‖ : ℂ) * (Real.cos (arg z) + Real.sin (arg z) * I) := by
   rw [ofReal_cos, ofReal_sin]
@@ -201,7 +145,8 @@ theorem polar_arg (z : ℂ) : z = (‖z‖ : ℂ) * (Real.cos (arg z) + Real.sin
 theorem mem_W_of_polar {R α : ℝ} (hR : 0 < R) (hR1 : R ≤ 1)
     (hα : α ∈ Set.Icc (3 * π / 4) (5 * π / 4)) :
     (R : ℂ) * (Real.cos α + Real.sin α * I) ∈ W := by
-  refine ⟨by rw [norm_polar hR.le]; exact ⟨hR, hR1⟩, α, hα, by rw [norm_polar hR.le]⟩
+  refine ⟨by rw [NyushiMath.norm_polar hR.le]; exact ⟨hR, hR1⟩, α, hα,
+    by rw [NyushiMath.norm_polar hR.le]⟩
 
 /-- (3) w² の動く範囲は，単位円の周と内部のうち実部が 0 以上の部分から原点を除いたもの。 -/
 theorem part3 : (fun w ↦ w ^ 2) '' W = {z | z ≠ 0 ∧ ‖z‖ ≤ 1 ∧ 0 ≤ z.re} := by
@@ -210,9 +155,9 @@ theorem part3 : (fun w ↦ w ^ 2) '' W = {z | z ≠ 0 ∧ ‖z‖ ≤ 1 ∧ 0 �
   constructor
   · -- w = R(cos α + i sin α) なら w² = R²(cos 2α + i sin 2α)，0 < R² ≤ 1，3π/2 ≤ 2α ≤ 5π/2
     rintro ⟨w, ⟨⟨h0, h1⟩, α, ⟨hα1, hα2⟩, hw⟩, rfl⟩
-    rw [hw, sq_polar]
+    rw [hw, NyushiMath.polar_sq]
     refine ⟨polar_ne_zero (by positivity) _, ?_, ?_⟩
-    · rw [norm_polar (by positivity)]
+    · rw [NyushiMath.norm_polar (by positivity)]
       nlinarith
     · have hc : 0 ≤ Real.cos (2 * α) := by
         rw [← Real.cos_sub_two_pi]
@@ -226,7 +171,7 @@ theorem part3 : (fun w ↦ w ^ 2) '' W = {z | z ≠ 0 ∧ ‖z‖ ≤ 1 ∧ 0 �
     refine ⟨(√‖z‖ : ℂ) * (Real.cos (arg z / 2 + π) + Real.sin (arg z / 2 + π) * I),
       mem_W_of_polar (Real.sqrt_pos.2 hn) (Real.sqrt_le_one.2 hz1)
         ⟨by linarith, by linarith⟩, ?_⟩
-    rw [sq_polar, Real.sq_sqrt hn.le, show 2 * (arg z / 2 + π) = arg z + 2 * π by ring,
+    rw [NyushiMath.polar_sq, Real.sq_sqrt hn.le, show 2 * (arg z / 2 + π) = arg z + 2 * π by ring,
       Real.cos_add_two_pi, Real.sin_add_two_pi, ← polar_arg]
 
 /-- [1] 3π/2 ≤ 2α < 2π のとき f(w²) = w（w = R(cos α + i sin α)）。 -/
@@ -235,7 +180,7 @@ theorem f_sq_of_lt {f : ℂ → ℂ} (hf : IsF f) {R α : ℝ} (hR : 0 < R) (hα
     f (((R : ℂ) * (Real.cos α + Real.sin α * I)) ^ 2) =
       (R : ℂ) * (Real.cos α + Real.sin α * I) := by
   have hπ := Real.pi_pos
-  rw [sq_polar, hf _ (polar_ne_zero (by positivity) _) (R ^ 2) (2 * α) (by positivity)
+  rw [NyushiMath.polar_sq, hf _ (polar_ne_zero (by positivity) _) (R ^ 2) (2 * α) (by positivity)
     (by linarith) (by linarith) rfl, Real.sqrt_sq hR.le,
     mul_div_cancel_left₀ α (two_ne_zero' ℝ)]
 
@@ -246,7 +191,7 @@ theorem f_sq_of_ge {f : ℂ → ℂ} (hf : IsF f) {R α : ℝ} (hR : 0 < R) (hα
       -((R : ℂ) * (Real.cos α + Real.sin α * I)) := by
   have hπ := Real.pi_pos
   -- w² = R²(cos(2α - 2π) + i sin(2α - 2π))，0 ≤ 2α - 2π < 2π
-  rw [sq_polar, ← Real.cos_sub_two_pi, ← Real.sin_sub_two_pi,
+  rw [NyushiMath.polar_sq, ← Real.cos_sub_two_pi, ← Real.sin_sub_two_pi,
     hf _ (polar_ne_zero (by positivity) _) (R ^ 2) (2 * α - 2 * π) (by positivity)
     (by linarith) (by linarith) rfl, Real.sqrt_sq hR.le,
     show (2 * α - 2 * π) / 2 = α - π by ring, Real.cos_sub_pi, Real.sin_sub_pi]
@@ -334,7 +279,7 @@ theorem part4 {f : ℂ → ℂ} (hf : IsF f) :
     rcases lt_or_ge α π with h | h
     · -- [1] f(w²) = w で 3π/4 ≤ arg f(w²) < π
       rw [hw, f_sq_of_lt hf h0 hα1 h]
-      exact ⟨polar_ne_zero h0 _, by rwa [norm_polar h0.le], Or.inr (polar_high h0 hα1 h)⟩
+      exact ⟨polar_ne_zero h0 _, by rwa [NyushiMath.norm_polar h0.le], Or.inr (polar_high h0 hα1 h)⟩
     · -- [2] f(w²) = -w = R(cos(α - π) + i sin(α - π)) で 0 ≤ arg f(w²) ≤ π/4
       have hneg : -((‖w‖ : ℂ) * (Real.cos α + Real.sin α * I)) =
           (‖w‖ : ℂ) * (Real.cos (α - π) + Real.sin (α - π) * I) := by
@@ -342,7 +287,7 @@ theorem part4 {f : ℂ → ℂ} (hf : IsF f) :
         push_cast
         ring
       rw [hw, f_sq_of_ge hf h0 h hα2, hneg]
-      exact ⟨polar_ne_zero h0 _, by rwa [norm_polar h0.le],
+      exact ⟨polar_ne_zero h0 _, by rwa [NyushiMath.norm_polar h0.le],
         Or.inl (polar_low h0 (by linarith) (by linarith))⟩
   · rintro ⟨hz0, hz1, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
     · -- 0 ≤ arg z ≤ π/4 なら w = -z（偏角 arg z + π）ととれば f(w²) = -w = z
@@ -374,7 +319,8 @@ theorem f_sq_of_im_pos {f : ℂ → ℂ} (hf : IsF f) {w : ℂ} (hw : 0 < w.im) 
   have h₀ := arg_nonneg_iff.2 hw.le
   have h₁ := arg_lt_pi_iff.2 (Or.inr hw.ne')
   conv_lhs => rw [polar_arg w]
-  rw [sq_polar, hf _ (polar_ne_zero (by positivity) _) (‖w‖ ^ 2) (2 * arg w) (by positivity)
+  rw [NyushiMath.polar_sq,
+    hf _ (polar_ne_zero (by positivity) _) (‖w‖ ^ 2) (2 * arg w) (by positivity)
     (by linarith) (by linarith) rfl, Real.sqrt_sq hn.le,
     mul_div_cancel_left₀ (arg w) (two_ne_zero' ℝ), ← polar_arg]
 

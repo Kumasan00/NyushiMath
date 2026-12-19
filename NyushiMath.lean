@@ -248,12 +248,14 @@ public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.InscribedAngle
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
+public import NyushiMath.Lib.Limit
 public import NyushiMath.Lib.LocalExtremum
 public import NyushiMath.Lib.Order
 public import NyushiMath.Lib.ParametricCurve
 public import NyushiMath.Lib.Polygon
 public import NyushiMath.Lib.Polyhedron
 public import NyushiMath.Lib.Polynomial
+public import NyushiMath.Lib.Quadratic
 public import NyushiMath.Lib.Recurrence
 public import NyushiMath.Lib.RegionBetween
 public import NyushiMath.Lib.RegularPolygon

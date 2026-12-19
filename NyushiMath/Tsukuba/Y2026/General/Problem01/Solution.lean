@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 筑波大学 2026年度入試 文理共通 第1問
@@ -55,18 +56,8 @@ open RealInnerProductSpace
 XW→ = t XY→ + u XZ→ と表せるとき。 -/
 theorem mem_plane_iff {X Y Z W : Space} :
     W ∈ affineSpan ℝ {X, Y, Z} ↔ ∃ t u : ℝ, W - X = t • (Y - X) + u • (Z - X) := by
-  rw [← AffineSubspace.vsub_right_mem_direction_iff_mem
-      (mem_affineSpan ℝ (by simp : X ∈ ({X, Y, Z} : Set Space))),
-    direction_affineSpan,
-    vectorSpan_eq_span_vsub_set_right ℝ (by simp : X ∈ ({X, Y, Z} : Set Space)),
-    Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, vsub_self,
-    Submodule.span_insert_zero, Submodule.mem_span_pair]
+  rw [NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
   simp only [vsub_eq_sub]
-  constructor
-  · rintro ⟨t, u, h⟩
-    exact ⟨t, u, h.symm⟩
-  · rintro ⟨t, u, h⟩
-    exact ⟨t, u, h.symm⟩
 
 /-- 直線 PQ 上の点の z 座標は 0。 -/
 theorem coord_two_eq_zero_of_mem_line_PQ {X : Space} (hX : X ∈ line[ℝ, P, Q]) : X 2 = 0 := by

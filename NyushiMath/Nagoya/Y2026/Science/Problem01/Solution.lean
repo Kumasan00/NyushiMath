@@ -105,13 +105,12 @@ theorem not_isBounded_of_not_mem {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ
     rcases lt_or_gt_of_ne hpa with h₁ | h₁
     · rcases lt_or_gt_of_ne hpb with h₂ | h₂
       · -- 直線 OB の下側：下向きの半直線
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [Set.mem_preimage, hmem, mul_zero, add_zero, mul_neg, mul_one] at hq
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+        simp only [Set.mem_preimage, hmem, hqx] at hq ⊢
         rcases hq with hq | hq | ⟨-, hq₁, hq⟩
         · linarith
         · linarith
-        · have : x * (y + -t) = 1 := by rw [hq]; field_simp
+        · have : x * q.2 = 1 := by rw [hq]; field_simp
           nlinarith
       · -- 直線 OB の上側かつ直線 OA の下側：囲まれた部分に入る
         refine absurd ⟨⟨hx, ?_⟩, h₂, lt_min h₁ ?_⟩ hR

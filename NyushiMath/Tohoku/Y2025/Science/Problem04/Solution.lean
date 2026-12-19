@@ -449,19 +449,12 @@ theorem not_isBounded {n : ℕ} (hn : 0 < n) (p : ℝ × ℝ)
   rcases lt_or_gt_of_ne hg with hg | hg
   swap
   · -- g より上：上向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;> simp only [mul_zero, add_zero, mul_one]
-    · exact (by linarith : f n x < y + τ).ne'
-    · exact (by linarith : g n (1 / exp 1) x < y + τ).ne'
-    · exact (by linarith : 0 < y + τ).ne'
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+    rcases hq with (⟨-, hq⟩ | (hq : q.2 = _)) | (hq : q.2 = 0) <;> simp only [hq, hqx] <;> linarith
   rcases lt_or_gt_of_ne (hf hx) with hf' | hf' <;> rcases lt_or_gt_of_ne h0 with hy | hy
   · -- f より下で y < 0：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;>
-      simp only [mul_zero, add_zero, mul_neg, mul_one]
-    · exact (by linarith : y + -τ < f n x).ne
-    · exact (by linarith : y + -τ < g n (1 / exp 1) x).ne
-    · exact (by linarith : y + -τ < 0).ne
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+    rcases hq with (⟨-, hq⟩ | (hq : q.2 = _)) | (hq : q.2 = 0) <;> simp only [hq, hqx] <;> linarith
   · -- f より下で y > 0：右向きの半直線（f は増加）
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
       (fun τ hτ ↦ notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩) <;> simp only [mul_zero, add_zero, mul_one]

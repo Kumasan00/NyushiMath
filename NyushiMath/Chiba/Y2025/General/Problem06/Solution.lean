@@ -493,15 +493,12 @@ theorem region_eq {C : Sphere Plane} (hr : C.radius = 2 * √3 / 3)
             (2 * √3 / 3) ^ 2 - (x - 2 * √3 / 3) ^ 2)
           rw [abs_le] at this
           linarith [this.1]
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      rcases (mem_boundary_iff hr h₀ h₁ _).1 hq with hq | hq | ⟨hq, hqb⟩ | ⟨-, hq⟩ <;>
-        simp only [mul_zero, add_zero, mul_one] at hq
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+      rcases (mem_boundary_iff hr h₀ h₁ q).1 hq with hq | hq | ⟨hq, hqb⟩ | ⟨-, hq⟩ <;>
+        simp only [hqx] at hq ⊢
       · linarith
-      · exact hx0 hq
-      · simp only [mul_one] at hqb
-        have := eq_of_mem_lowerHalf hq hqb
-        linarith
+      · exact (hx0 hq).elim
+      · linarith [eq_of_mem_lowerHalf hq hqb]
       · linarith
 
 /-- 円 C の下半分と x 軸の間で 0 ≤ x ≤ √3 の部分の面積：

@@ -468,16 +468,11 @@ theorem not_isBounded_of_notMem {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 
   rcases lt_or_gt_of_ne hb0 with hb | hb
   · rcases lt_or_gt_of_ne hcurve with hbx | hbx
     · -- C より左：x の負の向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        fun t ht h ↦ ?_
-      rcases (hS _).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> dsimp only at e
-      · have := hinj θ₁ hθ₁' (by linarith)
-        subst this
-        dsimp only at he
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q h hqa ↦ ?_
+      rcases (hS q).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> simp only [hqa] at e ⊢
+      · obtain rfl := hinj θ₁ hθ₁' e.symm
         linarith [he.1]
-      · have := hinj θ hθ (by linarith)
-        subst this
-        dsimp only at ex
+      · obtain rfl := hinj θ hθ e
         linarith
       · linarith
       · linarith
@@ -513,14 +508,10 @@ theorem not_isBounded_of_notMem {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 
       · linarith
       · linarith
     · -- C より右：x の正の向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        fun t ht h ↦ ?_
-      rcases (hS _).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> dsimp only at e
-      · dsimp only at he
-        linarith [he.2]
-      · have := hinj θ hθ (by linarith)
-        subst this
-        dsimp only at ex
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q h hqa ↦ ?_
+      rcases (hS q).1 h with ⟨e, he⟩ | ⟨θ, hθ, ex, e⟩ | e | e <;> simp only [hqa] at e ⊢
+      · linarith [he.2]
+      · obtain rfl := hinj θ hθ e
         linarith
       · linarith
       · linarith

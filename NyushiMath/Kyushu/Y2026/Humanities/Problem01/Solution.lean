@@ -262,13 +262,11 @@ theorem enclosed_eq :
     refine absurd hb ?_
     rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
     · -- C と l より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + -t = |x ^ 2 - 1| at hq
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+      rcases hq with (hq : q.2 = _) | hq
+      · simp only [hq, hqx]
         linarith
-      · rw [mem_l] at hq
+      · rw [mem_l, hqx] at hq
         linarith
     · -- x + 1 < y < |x² - 1|：-1 < x < 0 でないから x < -1 または x > 2
       have hx : x ≤ -1 ∨ 0 ≤ x := by
@@ -322,13 +320,11 @@ theorem enclosed_eq :
         rw [abs_eq_of_one_le_sq (by nlinarith)] at hc
         nlinarith
     · -- C と l より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = |x ^ 2 - 1| at hq
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+      rcases hq with (hq : q.2 = _) | hq
+      · simp only [hq, hqx]
         linarith
-      · rw [mem_l] at hq
+      · rw [mem_l, hqx] at hq
         linarith
   · rintro (hp | hp)
     · refine ⟨hR₁S hp, ?_⟩

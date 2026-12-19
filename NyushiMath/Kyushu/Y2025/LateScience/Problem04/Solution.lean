@@ -194,13 +194,13 @@ theorem part1 :
     · intro h; rw [h]; ring
 
 /-- θ₁ の条件：θ = 0 の位置から C 上を動く点 P が θ に対応する点に来たときの軌跡の長さ
-（0 ≤ θ' ≤ θ で P が描く曲線の全変動。内接する折れ線の長さの上限）が 2π²/9 である。 -/
+（0 ≤ θ' ≤ θ で P が描く曲線の長さ）が 2π²/9 である。 -/
 def IsTheta1 (θ : ℝ) : Prop :=
-  θ ∈ Icc 0 π ∧ eVariationOn P (Icc 0 θ) = ENNReal.ofReal (2 * π ^ 2 / 9)
+  θ ∈ Icc 0 π ∧ arcLength P 0 θ = ENNReal.ofReal (2 * π ^ 2 / 9)
 
 /-- 0 ≤ θ' ≤ θ で P が描く曲線の長さは ∫_0^θ θ' dθ' = θ²/2。 -/
-theorem eVariationOn_P {θ : ℝ} (hθ : 0 ≤ θ) :
-    eVariationOn P (Icc 0 θ) = ENNReal.ofReal (θ ^ 2 / 2) := by
+theorem arcLength_P {θ : ℝ} (hθ : 0 ≤ θ) :
+    arcLength P 0 θ = ENNReal.ofReal (θ ^ 2 / 2) := by
   have hx : ∀ t ∈ Icc 0 θ, HasDerivAt xC (-t * cos t) t := fun t _ ↦ hasDerivAt_xC t
   have hy : ∀ t ∈ Icc 0 θ, HasDerivAt yC (t * sin t) t := fun t _ ↦ hasDerivAt_yC t
   have hx' : ContinuousOn (fun t ↦ -t * cos t) (Icc 0 θ) := by fun_prop
@@ -213,18 +213,18 @@ theorem eVariationOn_P {θ : ℝ} (hθ : 0 ≤ θ) :
       linear_combination t ^ 2 * cos_sq_add_sin_sq t
     simp only [this, sqrt_sq ht.1]
   rw [← hint]
-  exact NyushiMath.eVariationOn_eq_ofReal_integral_sqrt hθ hx hy hx' hy'
+  exact NyushiMath.arcLength_eq_ofReal_integral_sqrt hθ hx hy hx' hy'
 
 /-- (2) θ₁ = 2π/3。 -/
 theorem part2 (θ : ℝ) : IsTheta1 θ ↔ θ = 2 * π / 3 := by
   have hπ := pi_pos
   constructor
   · rintro ⟨⟨h0, -⟩, h⟩
-    rw [eVariationOn_P h0, ENNReal.ofReal_eq_ofReal_iff (by positivity) (by positivity)] at h
+    rw [arcLength_P h0, ENNReal.ofReal_eq_ofReal_iff (by positivity) (by positivity)] at h
     nlinarith [sq_nonneg (θ - 2 * π / 3), sq_nonneg (θ + 2 * π / 3)]
   · rintro rfl
     refine ⟨⟨by positivity, by linarith⟩, ?_⟩
-    rw [eVariationOn_P (by positivity)]
+    rw [arcLength_P (by positivity)]
     congr 1
     ring
 

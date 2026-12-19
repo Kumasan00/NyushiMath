@@ -278,9 +278,6 @@ theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
 /-- 点 U_t を，ユークリッド距離を備えた平面の点とみなしたもの。 -/
 noncomputable def UE (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[(U t).1, (U t).2]
 
-/-- 0 ≤ t ≤ a で U_t が描く曲線の長さ：曲線の全変動（内接する折れ線の長さの上限）。 -/
-noncomputable def length (a : ℝ) : ℝ := (eVariationOn UE (Icc 0 a)).toReal
-
 /-- y'(t) = 3 - 6t。 -/
 theorem hasDerivAt_yU (t : ℝ) : HasDerivAt yU (3 - 6 * t) t := by
   have := ((hasDerivAt_id t).const_mul 3).sub ((hasDerivAt_pow 2 t).const_mul 3)
@@ -297,11 +294,12 @@ theorem speed_eq (t : ℝ) :
 
 /-- (3) 0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。 -/
 theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
-    length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
+    arcLength UE 0 a = ENNReal.ofReal (2 * a ^ 3 - 3 * a ^ 2 + 3 * a) := by
   have hUE : UE = fun t ↦ !₂[xU t, yU t] := funext fun t ↦ by simp [UE, U_eq, xU, yU]
-  rw [length, hUE, NyushiMath.eVariationOn_eq_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
+  rw [hUE, NyushiMath.arcLength_eq_ofReal_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
     (y' := fun t ↦ 3 - 6 * t) ha₀.le (fun t _ ↦ hasDerivAt_xU t) (fun t _ ↦ hasDerivAt_yU t)
     (by fun_prop) (by fun_prop)]
+  congr 1
   simp_rw [speed_eq]
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
     intervalIntegral.integral_sub, intervalIntegral.integral_const_mul,
@@ -330,11 +328,12 @@ theorem integral_subst (a : ℝ) :
 /-- (3) 別解（置換積分）：0 ≤ t ≤ a で U_t が描く曲線の長さは 2a³ - 3a² + 3a。
 s = 2t - 1 とおいて速さを (3/2)(1 + s²) と表し，s について積分する。 -/
 theorem part3 (a : ℝ) (ha₀ : 0 < a) (_ha₁ : a < 1) :
-    length a = 2 * a ^ 3 - 3 * a ^ 2 + 3 * a := by
+    arcLength UE 0 a = ENNReal.ofReal (2 * a ^ 3 - 3 * a ^ 2 + 3 * a) := by
   have hUE : UE = fun t ↦ !₂[xU t, yU t] := funext fun t ↦ by simp [UE, U_eq, xU, yU]
-  rw [length, hUE, NyushiMath.eVariationOn_eq_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
+  rw [hUE, NyushiMath.arcLength_eq_ofReal_integral_sqrt (x' := fun t ↦ 6 * t - 6 * t ^ 2)
     (y' := fun t ↦ 3 - 6 * t) ha₀.le (fun t _ ↦ hasDerivAt_xU t) (fun t _ ↦ hasDerivAt_yU t)
     (by fun_prop) (by fun_prop)]
+  congr 1
   simp_rw [speed_eq]
   rw [integral_subst, intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
     integral_pow]

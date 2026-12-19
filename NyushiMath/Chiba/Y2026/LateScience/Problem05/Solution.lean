@@ -345,4 +345,88 @@ theorem part4 (m : ℕ) (_hm : 0 < m) : prob (3 * m) (fun s ↦ ‖z s‖ = 3 * 
   rw [prob]
   exact div_ne_zero (Nat.cast_ne_zero.2 (card_ne_zero.2 ⟨s, by simpa using hs'⟩)) (by positivity)
 
+namespace Alt.RotationComposition
+
+/-- 目 d の試行 S は，中心 A_d（目 1，2 なら 0，3，4 なら 1，5，6 なら ω + 1）のまわりの 2π/3 の
+回転 w ↦ A_d + ω(w - A_d)。中心は d を 2 で割った商 `Fin.divNat d : Fin 3` で決まる。 -/
+theorem S_eq_rotation (d : Fin 6) (w : ℂ) :
+    S d w = ![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) d) +
+      ω * (w - ![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) d)) := by
+  simp only [S, f, g, h, exp_eq_ω]
+  fin_cases d <;> simp [face, Fin.divNat]
+
+/-- 中心 A₁，A₂，A₃ のまわりの 2π/3 の回転をこの順に合成すると，平行移動
+w ↦ w + (1 - ω)(ω²A₁ + ωA₂ + A₃) になる（ω³ = 1）。 -/
+theorem rotation_comp (A₁ A₂ A₃ w : ℂ) :
+    A₃ + ω * ((A₂ + ω * ((A₁ + ω * (w - A₁)) - A₂)) - A₃) =
+      w + (1 - ω) * (ω ^ 2 * A₁ + ω * A₂ + A₃) := by
+  linear_combination w * ω_cube
+
+/-- z_3 は z_0 = 0 を中心 A₁，A₂，A₃ のまわりに順に回転した点なので，
+z_3 = (1 - ω)(ω²A₁ + ωA₂ + A₃)。 -/
+theorem z_three (s : Fin 3 → Fin 6) :
+    z s = (1 - ω) * (ω ^ 2 * ![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 0)) +
+      ω * ![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 1)) +
+        ![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 2))) := by
+  have hc := rotation_comp (![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 0)))
+    (![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 1)))
+    (![0, 1, ω + 1] (Fin.divNat (n := 2) (m := 3) (s 2))) 0
+  rw [zero_add] at hc
+  rw [← hc]
+  simp only [z, S_eq_rotation]
+  rfl
+
+/-- 1 - ω ≠ 0。 -/
+theorem one_sub_ω_ne_zero : 1 - ω ≠ 0 := by
+  intro h
+  have := (add_mul_ω_eq_zero_iff 1 (-1)).1 (by push_cast; linear_combination h)
+  omega
+
+/-- 中心 0，1，ω + 1 を a + bω（a，b は整数）の形で表す。 -/
+theorem center_eq (i : Fin 3) :
+    ![0, 1, ω + 1] i = ((![0, 1, 1] i : ℤ) : ℂ) + ((![0, 0, 1] i : ℤ) : ℂ) * ω := by
+  fin_cases i <;> simp [add_comm]
+
+/-- ω²A₁ + ωA₂ + A₃ = 0 となるのは，3つの中心が同じとき（3通り）か，3つの中心が異なり
+0，ω + 1，1 の順に巡回して並ぶとき（3通り）。 -/
+theorem center_sum_eq_zero_iff (i j k : Fin 3) :
+    ω ^ 2 * ![0, 1, ω + 1] i + ω * ![0, 1, ω + 1] j + ![0, 1, ω + 1] k = 0 ↔
+      (i = j ∧ j = k) ∨ (j = i - 1 ∧ k = j - 1) := by
+  have hc : ω ^ 2 * ![0, 1, ω + 1] i + ω * ![0, 1, ω + 1] j + ![0, 1, ω + 1] k =
+      ((-(![0, 1, 1] i) + ![0, 0, 1] i - ![0, 0, 1] j + ![0, 1, 1] k : ℤ) : ℂ) +
+        ((-(![0, 1, 1] i) + ![0, 1, 1] j - ![0, 0, 1] j + ![0, 0, 1] k : ℤ) : ℂ) * ω := by
+    rw [center_eq, center_eq, center_eq]
+    push_cast
+    linear_combination ((![0, 1, 1] i : ℤ) + (![0, 0, 1] j : ℤ) : ℂ) * ω_sq +
+      ((![0, 0, 1] i : ℤ) : ℂ) * ω_cube
+  rw [hc, add_mul_ω_eq_zero_iff]
+  clear hc
+  revert i j k
+  decide
+
+/-- 目の列を中心の列に落とす：目の列 s のうち中心の列 `Fin.divNat ∘ s` が条件 P を満たすものの
+個数は，P を満たす中心の列の個数の 2³ = 8 倍（中心ごとに目が 2 通りずつ）。 -/
+theorem card_filter_divNat (P : (Fin 3 → Fin 3) → Prop) [DecidablePred P] :
+    #{s : Fin 3 → Fin 6 | P (fun i ↦ Fin.divNat (n := 2) (m := 3) (s i))} = 8 * #{c | P c} := by
+  let e : (Fin 3 → Fin 6) ≃ (Fin 3 → Fin 3) × (Fin 3 → Fin 2) :=
+    (Equiv.arrowCongr (Equiv.refl _) (finProdFinEquiv (m := 3) (n := 2)).symm).trans
+      (Equiv.arrowProdEquivProdArrow _ _ _)
+  rw [card_equiv e (t := {x | P x.1}) (fun s ↦ by simp [e]; rfl), ← univ_product_univ,
+    filter_product_left, card_product, card_univ, Fintype.card_fun]
+  simp [mul_comm]
+
+/-- (3) 別解（回転の合成）：z_3 = 0 となる確率は 2/9。 -/
+theorem part3 : prob 3 (fun s ↦ z s = 0) = 2 / 9 := by
+  have hc (s : Fin 3 → Fin 6) : z s = 0 ↔
+      (fun c : Fin 3 → Fin 3 ↦ (c 0 = c 1 ∧ c 1 = c 2) ∨ (c 1 = c 0 - 1 ∧ c 2 = c 1 - 1))
+        (fun i ↦ Fin.divNat (n := 2) (m := 3) (s i)) := by
+    rw [z_three, mul_eq_zero, or_iff_right one_sub_ω_ne_zero, center_sum_eq_zero_iff]
+  rw [prob, filter_congr (fun s _ ↦ hc s),
+    card_filter_divNat (fun c ↦ (c 0 = c 1 ∧ c 1 = c 2) ∨ (c 1 = c 0 - 1 ∧ c 2 = c 1 - 1)),
+    show #{c : Fin 3 → Fin 3 | (c 0 = c 1 ∧ c 1 = c 2) ∨ (c 1 = c 0 - 1 ∧ c 2 = c 1 - 1)} = 6
+      from by decide]
+  norm_num
+
+end Alt.RotationComposition
+
 end NyushiMath.Chiba.Y2026.LateScience.Problem05

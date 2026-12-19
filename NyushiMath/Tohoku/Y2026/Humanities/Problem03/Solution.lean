@@ -307,4 +307,108 @@ theorem part3 {O A B : Plane} (h : Triangle O A B) :
     rw [inner_OF_AB h hs]
     norm_num
 
+namespace Alt.Menelaus
+
+/-- 3点 P，Q，R が三角形をなす（アフィン独立）ことは，PQ→，PR→ が1次独立であることと同値。 -/
+theorem affineIndependent_iff_linearIndependent_sub {P Q R : Plane} :
+    AffineIndependent ℝ ![P, Q, R] ↔ LinearIndependent ℝ ![Q - P, R - P] := by
+  rw [affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 3),
+    ← linearIndependent_equiv (finSuccAboveEquiv (0 : Fin 3))]
+  congr!
+  ext i : 1
+  fin_cases i <;> rfl
+
+/-- メネラウスの定理：三角形 PQR の直線 PQ，QR，RP 上の点 X = (1 - x)P + xQ，
+Y = (1 - y)Q + yR，Z = (1 - z)R + zP が一直線上にあれば xyz + (1 - x)(1 - y)(1 - z) = 0。
+これは (PX/XQ)·(QY/YR)·(RZ/ZP) = -1（向きをこめた比。長さの比では 1）を分母を払って書いたもの。 -/
+theorem menelaus {P Q R X Y Z : Plane} (h : AffineIndependent ℝ ![P, Q, R]) {x y z : ℝ}
+    (hX : X = AffineMap.lineMap P Q x) (hY : Y = AffineMap.lineMap Q R y)
+    (hZ : Z = AffineMap.lineMap R P z) (hc : Collinear ℝ {X, Y, Z}) :
+    x * y * z + (1 - x) * (1 - y) * (1 - z) = 0 := by
+  by_contra hD
+  rw [collinear_iff_not_affineIndependent_set, affineIndependent_iff_linearIndependent_sub] at hc
+  rw [affineIndependent_iff_linearIndependent_sub] at h
+  refine hc (LinearIndependent.pair_iff.2 fun r q hrq ↦ ?_)
+  have e : (r * (1 - x - y) - q * x) • (Q - P) + (r * y + q * (1 - z)) • (R - P) = 0 := by
+    rw [← hrq, hX, hY, hZ]
+    simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
+    module
+  obtain ⟨h₁, h₂⟩ := LinearIndependent.pair_iff.1 h _ _ e
+  have hr : (x * y * z + (1 - x) * (1 - y) * (1 - z)) * r = 0 := by
+    linear_combination (1 - z) * h₁ + x * h₂
+  have hq : (x * y * z + (1 - x) * (1 - y) * (1 - z)) * q = 0 := by
+    linear_combination (1 - x - y) * h₂ - y * h₁
+  exact ⟨(mul_eq_zero.1 hr).resolve_left hD, (mul_eq_zero.1 hq).resolve_left hD⟩
+
+/-- E は辺 OB 上の O と異なる点なので，O，A，E も三角形をなす。 -/
+theorem affineIndependent_OAE {O A B E : Plane} (h : Triangle O A B) {t : ℝ} (ht : t ≠ 0)
+    (hE : E - O = t • (B - O)) : AffineIndependent ℝ ![O, A, E] := by
+  rw [affineIndependent_iff_linearIndependent_sub, LinearIndependent.pair_iff]
+  intro p q hpq
+  rw [hE, smul_smul] at hpq
+  have := LinearIndependent.pair_iff.1 (linearIndependent_of_triangle h) p (q * t) hpq
+  exact ⟨this.1, (mul_eq_zero.1 this.2).resolve_right ht⟩
+
+/-- B は直線 EO 上の点で B = (1 - z)E + zO，z = (t - 1)/t（EB : BO = (1 - t) : 1 で，
+B は線分 OE の E の側への延長上にある）。 -/
+theorem B_eq_lineMap {O B E : Plane} {t : ℝ} (ht : t ≠ 0) (hE : E - O = t • (B - O)) :
+    B = AffineMap.lineMap E O ((t - 1) / t) := by
+  have hz : (t - 1) / t * t = t - 1 := div_mul_cancel₀ _ ht
+  obtain rfl : E = O + t • (B - O) := by rw [← hE]; abel
+  rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
+  linear_combination (norm := module) hz • (B - O)
+
+/-- △OAE と直線 BD にメネラウスの定理を使う：(OD/DA)·(AF/FE)·(EB/BO) = 1 より，
+F = (1 - λ)A + λE とおくと s(1 - t)λ = (1 - s)(1 - λ)，すなわち AF : FE = (1 - s) : s(1 - t)。 -/
+theorem AF_FE {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
+    (hs : Setting s t O A B D E F) {l : ℝ} (hl : F = AffineMap.lineMap A E l) :
+    s * (1 - t) * l = (1 - s) * (1 - l) := by
+  obtain ⟨hde, -, hBD, -⟩ := hs
+  obtain ⟨-, hE⟩ := sub_eq_smul hde
+  obtain ⟨-, ⟨ht₀, -⟩, hD, -⟩ := hde
+  have ht : t ≠ 0 := ht₀.ne'
+  have hc : Collinear ℝ {D, F, B} := by
+    rw [Set.insert_comm, Set.pair_comm]
+    exact collinear_insert_of_mem_affineSpan_pair (mem_segment_iff_wbtw.1 hBD).mem_affineSpan
+  have hm := menelaus (affineIndependent_OAE h ht hE) hD hl (B_eq_lineMap ht hE) hc
+  have hz : (t - 1) / t * t = t - 1 := div_mul_cancel₀ _ ht
+  linear_combination -t * hm + (s * l - (1 - s) * (1 - l)) * hz
+
+/-- (1) の t = (1 - 2s)/(5 - s) を代入すると AF : FE = (5 - s)(1 - s) : s(4 + s) なので，
+λ = (5 - s)(1 - s)/(2s² - 2s + 5)。 -/
+theorem l_eq {s t l : ℝ} (hs : s < 1) (ht : t = (1 - 2 * s) / (5 - s))
+    (h : s * (1 - t) * l = (1 - s) * (1 - l)) :
+    l = (5 - s) * (1 - s) / (2 * s ^ 2 - 2 * s + 5) := by
+  have ht' : t * (5 - s) = 1 - 2 * s := by rw [ht]; exact div_mul_cancel₀ _ (by linarith)
+  have hden : 0 < 2 * s ^ 2 - 2 * s + 5 := by nlinarith
+  rw [eq_div_iff hden.ne']
+  linear_combination (5 - s) * h + s * l * ht'
+
+/-- (2) 別解（メネラウスの定理）：OF→ = {s(s + 4)a→ + (1 - s)(1 - 2s)b→}/(2s² - 2s + 5)。 -/
+theorem part2 {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
+    (hs : Setting s t O A B D E F) :
+    F - O = (s * (s + 4) / (2 * s ^ 2 - 2 * s + 5)) • (A - O) +
+      ((1 - s) * (1 - 2 * s) / (2 * s ^ 2 - 2 * s + 5)) • (B - O) := by
+  have ht := (part1 h).1 s t D E F hs
+  obtain ⟨l, -, hl⟩ : ∃ l ∈ Set.Icc (0 : ℝ) 1, AffineMap.lineMap A E l = F := by
+    rw [← Set.mem_image, ← segment_eq_image_lineMap]
+    exact hs.2.1
+  have hl' := l_eq hs.1.1.2 ht (AF_FE h hs hl.symm)
+  obtain ⟨-, hE⟩ := sub_eq_smul hs.1
+  have h₅ : 5 - s ≠ 0 := by linarith [hs.1.1.2]
+  have hden : 2 * s ^ 2 - 2 * s + 5 ≠ 0 := by nlinarith
+  -- F は線分 AE を λ : (1 - λ) に内分するので OF→ = (1 - λ)a→ + λ OE→
+  have hF : F - O = (1 - l) • (A - O) + l • (E - O) := by
+    rw [← hl, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
+    module
+  rw [hF, hE, smul_smul, hl', ht]
+  congr 2
+  · rw [one_sub_div hden]
+    congr 1
+    ring
+  · rw [div_mul_div_comm, div_eq_div_iff (mul_ne_zero hden h₅) hden]
+    ring
+
+end Alt.Menelaus
+
 end NyushiMath.Tohoku.Y2026.Humanities.Problem03

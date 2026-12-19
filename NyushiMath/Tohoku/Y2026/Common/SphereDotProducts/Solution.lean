@@ -439,4 +439,134 @@ theorem part3 :
 
 end Alt.Projection
 
+namespace Alt.Circumcircle
+
+/-! ### (2) 別解（△ABC の外接円）
+
+平面 x + y + z = 1 は A，B，C を通るので，球面 S との交わりの円は A，B，C を通り，
+△ABC の外接円になる。 -/
+
+/-- A，B，C は一直線上にない（アフィン独立。3 つとも基本ベクトルなので 1 次独立）。 -/
+theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
+  have h : LinearIndependent ℝ ![A, B, C] := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg i
+    have h0 := congrArg (· 0) hg
+    have h1 := congrArg (· 1) hg
+    have h2 := congrArg (· 2) hg
+    simp [Fin.sum_univ_three, A, B, C] at h0 h1 h2
+    fin_cases i <;> simp [h0, h1, h2]
+  exact h.affineIndependent
+
+/-- 平面 ABC は平面 x + y + z = 1 である。 -/
+theorem mem_affineSpan_iff (X : Space) :
+    X ∈ affineSpan ℝ (Set.range ![A, B, C]) ↔ X 0 + X 1 + X 2 = 1 := by
+  constructor
+  · intro hX
+    rw [← mem_plane_iff]
+    refine affineSpan_le.2 ?_ hX
+    rintro _ ⟨i, rfl⟩
+    rw [SetLike.mem_coe, mem_plane_iff]
+    fin_cases i <;> simp [A, B, C]
+  · intro hX
+    have hmem : ∀ i, ![A, B, C] i ∈ affineSpan ℝ (Set.range ![A, B, C]) :=
+      fun i => mem_affineSpan ℝ (Set.mem_range_self i)
+    have hXeq : X = (X 1 • (B - A) + X 2 • (C - A)) +ᵥ A := by
+      ext i
+      fin_cases i <;> simp [A, B, C]
+      linarith
+    rw [hXeq]
+    refine AffineSubspace.vadd_mem_of_mem_direction ?_ (hmem 0)
+    rw [direction_affineSpan]
+    exact Submodule.add_mem _
+      (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (Set.mem_range_self 1) (Set.mem_range_self 0)))
+      (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (Set.mem_range_self 2) (Set.mem_range_self 0)))
+
+/-- △ABC の重心 G(1/3, 1/3, 1/3) は平面 ABC 上にある。 -/
+theorem center_mem_affineSpan :
+    (!₂[1 / 3, 1 / 3, 1 / 3] : Space) ∈ affineSpan ℝ (Set.range ![A, B, C]) := by
+  rw [mem_affineSpan_iff]
+  norm_num
+
+/-- G から A，B，C までの距離はいずれも √(2/3)（△ABC は 1 辺 √2 の正三角形で，重心 G は外心）。 -/
+theorem dist_vertex_center (i : Fin 3) :
+    dist (![A, B, C] i) !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3) := by
+  rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) dist_nonneg, EuclideanSpace.dist_sq_eq,
+    Fin.sum_univ_three]
+  fin_cases i <;> simp [A, B, C, Real.dist_eq] <;> norm_num
+
+/-- A，B，C は球面 S 上にある。 -/
+theorem vertex_mem_S (i : Fin 3) : ![A, B, C] i ∈ S := by
+  rw [mem_S_iff_coord]
+  fin_cases i <;> simp [A, B, C]
+
+/-- 平面 ABC 上の点 X について，OX² = QX² + OQ²（Q は O から平面 ABC に下ろした垂線の足。
+三平方の定理）。 -/
+theorem dist_sq_eq_add {X : Space} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) :
+    dist X 0 ^ 2 =
+      dist X (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) 0) ^ 2 +
+        dist (0 : Space)
+          (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) 0) ^ 2 := by
+  simp only [sq]
+  exact EuclideanGeometry.dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq
+    _ hX
+
+/-- 球面 S と平面 ABC の交わりの円の中心 Q（O から平面 ABC に下ろした垂線の足）は，
+A，B，C から等距離にあるので △ABC の外心で，G に一致する。 -/
+theorem orthogonalProjection_eq_center :
+    (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) (0 : Space) :
+      Space) = !₂[1 / 3, 1 / 3, 1 / 3] := by
+  set T : Affine.Simplex ℝ Space 2 := ⟨![A, B, C], affineIndependent_ABC⟩
+  set Q := (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C]))
+    (0 : Space) : Space)
+  have hQ : Q = T.circumcenter := by
+    refine T.eq_circumcenter_of_dist_eq (EuclideanGeometry.orthogonalProjection_mem _)
+      (r := √(1 - dist (0 : Space) Q ^ 2)) fun i => ?_
+    have h := dist_sq_eq_add (mem_affineSpan ℝ (Set.mem_range_self i))
+    have hS := vertex_mem_S i
+    rw [S, Metric.mem_sphere] at hS
+    rw [hS] at h
+    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by nlinarith) dist_nonneg]
+    change _ = dist (![A, B, C] i) Q ^ 2
+    linarith
+  have hG : (!₂[1 / 3, 1 / 3, 1 / 3] : Space) = T.circumcenter :=
+    T.eq_circumcenter_of_dist_eq center_mem_affineSpan dist_vertex_center
+  rw [hQ, hG]
+
+/-- 平面 ABC 上の点 X について，X が球面 S 上にあることは GX = √(2/3) と同値
+（OX² = GX² + OG² で，X = A とすると OG² = OA² - GA² = 1/3）。 -/
+theorem mem_S_iff_dist {X : Space} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) :
+    X ∈ S ↔ dist X !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3) := by
+  have h := dist_sq_eq_add hX
+  have hA := dist_sq_eq_add (mem_affineSpan ℝ (Set.mem_range_self 0))
+  have hAS := vertex_mem_S 0
+  rw [S, Metric.mem_sphere] at hAS
+  rw [orthogonalProjection_eq_center] at h hA
+  rw [hAS, dist_vertex_center] at hA
+  rw [Real.sq_sqrt (by norm_num)] at hA
+  rw [S, Metric.mem_sphere, ← sq_eq_sq₀ dist_nonneg (Real.sqrt_nonneg _),
+    Real.sq_sqrt (by norm_num), ← sq_eq_sq₀ dist_nonneg zero_le_one]
+  constructor <;> intro h1 <;> linarith
+
+/-- (2) 別解（△ABC の外接円）：球面 S 上の点 P で w = 1 を満たすもの全体は，ある平面上の，
+中心 (1/3, 1/3, 1/3)，半径 √(2/3) の円である。 -/
+theorem part2 :
+    ∃ H : AffineSubspace ℝ Space, Module.finrank ℝ H.direction = 2 ∧
+      !₂[1 / 3, 1 / 3, 1 / 3] ∈ H ∧
+      wCircle = {X | X ∈ H ∧ dist X !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3)} := by
+  refine ⟨affineSpan ℝ (Set.range ![A, B, C]), ?_, center_mem_affineSpan, ?_⟩
+  · rw [direction_affineSpan]
+    exact affineIndependent_ABC.finrank_vectorSpan (by simp)
+  ext X
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hS, hw⟩
+    have hX := (mem_affineSpan_iff X).2 ((w_eq_one_iff hS).1 hw)
+    exact ⟨hX, (mem_S_iff_dist hX).1 hS⟩
+  · rintro ⟨hX, hd⟩
+    have hS := (mem_S_iff_dist hX).2 hd
+    exact ⟨hS, (w_eq_one_iff hS).2 ((mem_affineSpan_iff X).1 hX)⟩
+
+end Alt.Circumcircle
+
 end NyushiMath.Tohoku.Y2026.Common.SphereDotProducts

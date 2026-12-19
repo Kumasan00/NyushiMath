@@ -508,4 +508,301 @@ theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
 
 end Alt.Factorization
 
+namespace Alt.FixPoint
+
+/-- 0 < a < 1，|x| = s³，|y| = t³ のとき，(x, y) ∈ C_a ⟺ g(a) = s⁶/a² + t⁶/(1 - a)² - 1 = 0
+（g(a) = x²/a² + y²/(1 - a)² - 1）。 -/
+theorem mem_C_iff {a x y s t : ℝ} (ha : a ∈ Ioo 0 1) (hx : |x| = s ^ 3) (hy : |y| = t ^ 3) :
+    (x, y) ∈ C a ↔ s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1 = 0 := by
+  have hx2 : x ^ 2 = s ^ 6 := by rw [← sq_abs, hx]; ring
+  have hy2 : y ^ 2 = t ^ 6 := by rw [← sq_abs, hy]; ring
+  rw [mem_C_of_mem_Ioo ha, hx2, hy2, sub_eq_zero]
+
+/-- a ≠ 0，a ≠ 1 のとき，g(a) = s⁶/a² + t⁶/(1 - a)² - 1 の導関数は
+g'(a) = 2{(t²a)³ - (s²(1 - a))³}/{a³(1 - a)³}。 -/
+theorem hasDerivAt_g (s t : ℝ) {a : ℝ} (ha₀ : a ≠ 0) (ha₁ : 1 - a ≠ 0) :
+    HasDerivAt (fun a : ℝ ↦ s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1)
+      (2 * ((t ^ 2 * a) ^ 3 - (s ^ 2 * (1 - a)) ^ 3) / (a ^ 3 * (1 - a) ^ 3)) a := by
+  have h := (((hasDerivAt_const a (s ^ 6)).fun_div ((hasDerivAt_id' a).fun_pow 2)
+    (pow_ne_zero 2 ha₀)).fun_add ((hasDerivAt_const a (t ^ 6)).fun_div
+      (((hasDerivAt_id' a).const_sub 1).fun_pow 2) (pow_ne_zero 2 ha₁))).sub_const 1
+  refine h.congr_deriv ?_
+  field_simp
+  ring
+
+/-- s, t > 0 のとき，g は α = s²/(s² + t²) で値 (s² + t²)³ - 1 をとる。 -/
+theorem g_alpha {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
+    s ^ 6 / (s ^ 2 / (s ^ 2 + t ^ 2)) ^ 2 + t ^ 6 / (1 - s ^ 2 / (s ^ 2 + t ^ 2)) ^ 2 - 1 =
+      (s ^ 2 + t ^ 2) ^ 3 - 1 := by
+  have hst : s ^ 2 + t ^ 2 ≠ 0 := by positivity
+  have h : 1 - s ^ 2 / (s ^ 2 + t ^ 2) = t ^ 2 / (s ^ 2 + t ^ 2) := by
+    field_simp
+    ring
+  rw [h]
+  field_simp
+
+/-- s, t > 0，0 < a < 1 のとき，g'(a) の符号は t²a と s²(1 - a) の大小で決まり，
+g は 0 < a ≤ α で減少，α ≤ a < 1 で増加する（α = s²/(s² + t²)）ので，
+g(a) ≥ g(α) = (s² + t²)³ - 1。 -/
+theorem g_ge {a s t : ℝ} (hs : 0 < s) (ht : 0 < t) (ha : a ∈ Ioo 0 1) :
+    (s ^ 2 + t ^ 2) ^ 3 - 1 ≤ s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1 := by
+  set g : ℝ → ℝ := fun a ↦ s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1 with hg
+  set g' : ℝ → ℝ :=
+    fun a ↦ 2 * ((t ^ 2 * a) ^ 3 - (s ^ 2 * (1 - a)) ^ 3) / (a ^ 3 * (1 - a) ^ 3) with hg'
+  set α := s ^ 2 / (s ^ 2 + t ^ 2) with hα
+  have hS : 0 < s ^ 2 + t ^ 2 := by positivity
+  have hα₀ : 0 < α := by positivity
+  have hα₁ : α < 1 := by
+    rw [hα, div_lt_one hS]
+    nlinarith
+  have hd (x : ℝ) (hx : x ∈ Ioo 0 1) : HasDerivAt g (g' x) x :=
+    hasDerivAt_g s t hx.1.ne' (by linarith [hx.2])
+  have hcont : ContinuousOn g (Ioo 0 1) := fun x hx ↦ (hd x hx).continuousAt.continuousWithinAt
+  -- t²x - s²(1 - x) = (s² + t²)x - s² の符号は x と α の大小で決まる
+  have hlt {x : ℝ} : x < α ↔ t ^ 2 * x < s ^ 2 * (1 - x) := by
+    rw [hα, lt_div_iff₀ hS]
+    constructor <;> intro h <;> linarith
+  rw [← g_alpha hs ht]
+  change g α ≤ g a
+  rcases le_total a α with h | h
+  · have hanti : AntitoneOn g (Ioc 0 α) := by
+      refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioc _ _) (f' := g')
+        (hcont.mono fun x hx ↦ ⟨hx.1, hx.2.trans_lt hα₁⟩) (fun x hx ↦ ?_) fun x hx ↦ ?_
+      · rw [interior_Ioc] at hx
+        exact (hd x ⟨hx.1, hx.2.trans hα₁⟩).hasDerivWithinAt
+      · rw [interior_Ioc] at hx
+        have hx₀ := hx.1
+        have hx₁ : 0 < 1 - x := by linarith [hx.2]
+        have h3 : (t ^ 2 * x) ^ 3 ≤ (s ^ 2 * (1 - x)) ^ 3 :=
+          pow_le_pow_left₀ (by positivity) (hlt.1 hx.2).le 3
+        exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
+    exact hanti ⟨ha.1, h⟩ ⟨hα₀, le_rfl⟩ h
+  · have hmono : MonotoneOn g (Ico α 1) := by
+      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ico _ _) (f' := g')
+        (hcont.mono fun x hx ↦ ⟨hα₀.trans_le hx.1, hx.2⟩) (fun x hx ↦ ?_) fun x hx ↦ ?_
+      · rw [interior_Ico] at hx
+        exact (hd x ⟨hα₀.trans hx.1, hx.2⟩).hasDerivWithinAt
+      · rw [interior_Ico] at hx
+        have hx₀ : 0 < x := hα₀.trans hx.1
+        have hx₁ : 0 < 1 - x := by linarith [hx.2]
+        have h3 : (s ^ 2 * (1 - x)) ^ 3 ≤ (t ^ 2 * x) ^ 3 :=
+          pow_le_pow_left₀ (by positivity) (not_lt.1 (mt hlt.2 (not_lt.2 hx.1.le))) 3
+        exact div_nonneg (by linarith) (by positivity)
+    exact hmono ⟨le_rfl, hα₁⟩ ⟨h, ha.2⟩ h
+
+/-- s, t > 0，s² + t² ≤ 1 のとき，g(a) = 0 は 0 < a < 1 に解をもつ（a = s³ で
+g(s³) = t⁶/(1 - s³)² ≥ 0，最小値 g(α) = (s² + t²)³ - 1 ≤ 0 で，s³ ≤ s² ≤ α なので，
+s³ ≤ a ≤ α で中間値の定理による）。 -/
+theorem exists_g_eq_zero {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hst : s ^ 2 + t ^ 2 ≤ 1) :
+    ∃ a ∈ Ioo 0 1, s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1 = 0 := by
+  set α := s ^ 2 / (s ^ 2 + t ^ 2) with hα
+  have hS : 0 < s ^ 2 + t ^ 2 := by positivity
+  have hs₁ : s < 1 := by nlinarith
+  have hα₁ : α < 1 := by
+    rw [hα, div_lt_one hS]
+    nlinarith
+  have hle : s ^ 3 ≤ α := by
+    have h₁ : s ^ 3 ≤ s ^ 2 := pow_le_pow_of_le_one hs.le hs₁.le (by norm_num)
+    have h₂ : s ^ 2 ≤ α := by
+      rw [hα, le_div_iff₀ hS]
+      nlinarith
+    exact h₁.trans h₂
+  have hs3 : 0 < s ^ 3 := by positivity
+  have hcont : ContinuousOn (fun a : ℝ ↦ s ^ 6 / a ^ 2 + t ^ 6 / (1 - a) ^ 2 - 1)
+      (Icc (s ^ 3) α) := fun x hx ↦
+    (hasDerivAt_g s t (hs3.trans_le hx.1).ne' (by linarith [hx.2])).continuousAt.continuousWithinAt
+  have h₃ : 0 ≤ s ^ 6 / (s ^ 3) ^ 2 + t ^ 6 / (1 - s ^ 3) ^ 2 - 1 := by
+    have : s ^ 6 / (s ^ 3) ^ 2 = 1 := by
+      rw [div_eq_one_iff_eq (by positivity)]
+      ring
+    rw [this]
+    have : 0 ≤ t ^ 6 / (1 - s ^ 3) ^ 2 := by positivity
+    linarith
+  have hα' : s ^ 6 / α ^ 2 + t ^ 6 / (1 - α) ^ 2 - 1 ≤ 0 := by
+    rw [hα, g_alpha hs ht, sub_nonpos]
+    exact pow_le_one₀ hS.le hst
+  obtain ⟨a, ha, h⟩ := intermediate_value_Icc' hle hcont ⟨hα', h₃⟩
+  exact ⟨a, ⟨hs3.trans_le ha.1, ha.2.trans_lt hα₁⟩, h⟩
+
+/-- y 軸上の点：(0, y) ∈ D ⟺ |y| ≤ 1（C_0 は x = 0，-1 ≤ y ≤ 1 の線分，C_1 は y = 0 の点しか
+通らず，0 < a < 1 の C_a 上では y² = (1 - a)²）。 -/
+theorem mem_D_y_axis_iff {y : ℝ} : (0, y) ∈ D ↔ |y| ≤ 1 := by
+  simp only [D, mem_iUnion, exists_prop]
+  constructor
+  · rintro ⟨a, ⟨ha₀, ha₁⟩, h⟩
+    rcases ha₀.eq_or_lt with rfl | ha₀
+    · exact abs_le.2 (mem_C_zero.1 h).2
+    rcases ha₁.eq_or_lt with rfl | ha₁
+    · rw [(mem_C_one.1 h).1, abs_zero]
+      exact zero_le_one
+    · rw [mem_C_of_mem_Ioo ⟨ha₀, ha₁⟩, zero_pow two_ne_zero, zero_div, zero_add,
+        div_eq_one_iff_eq (pow_ne_zero 2 (by linarith))] at h
+      exact (sq_le_one_iff_abs_le_one y).1 (by nlinarith)
+  · intro h
+    exact ⟨0, ⟨le_rfl, zero_le_one⟩, mem_C_zero.2 ⟨rfl, abs_le.1 h⟩⟩
+
+/-- x 軸上の点：(x, 0) ∈ D ⟺ |x| ≤ 1（C_1 は y = 0，-1 ≤ x ≤ 1 の線分で，D の点は
+-1 ≤ x ≤ 1 にある）。 -/
+theorem mem_D_x_axis_iff {x : ℝ} : (x, 0) ∈ D ↔ |x| ≤ 1 := by
+  refine ⟨fun h ↦ abs_le.2 (fst_mem_Icc_of_mem_D h), fun h ↦ ?_⟩
+  simp only [D, mem_iUnion, exists_prop]
+  exact ⟨1, ⟨zero_le_one, le_rfl⟩, mem_C_one.2 ⟨rfl, abs_le.1 h⟩⟩
+
+/-- x ≠ 0，y ≠ 0 の点（|x| = s³，|y| = t³，s, t > 0）：(x, y) ∈ D ⟺ s² + t² ≤ 1（C_0，C_1 は
+通らないので，g(a) = 0 が 0 < a < 1 に解をもつ条件で，g の最小値 (s² + t²)³ - 1 が 0 以下と
+なること）。 -/
+theorem mem_D_iff_of_pos {x y s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hx : |x| = s ^ 3)
+    (hy : |y| = t ^ 3) : (x, y) ∈ D ↔ s ^ 2 + t ^ 2 ≤ 1 := by
+  have hx0 : x ≠ 0 := abs_pos.1 (by rw [hx]; positivity)
+  have hy0 : y ≠ 0 := abs_pos.1 (by rw [hy]; positivity)
+  simp only [D, mem_iUnion, exists_prop]
+  constructor
+  · rintro ⟨a, ⟨ha₀, ha₁⟩, h⟩
+    rcases ha₀.eq_or_lt with rfl | ha₀
+    · exact absurd (mem_C_zero.1 h).1 hx0
+    rcases ha₁.eq_or_lt with rfl | ha₁
+    · exact absurd (mem_C_one.1 h).1 hy0
+    have hg := (mem_C_iff ⟨ha₀, ha₁⟩ hx hy).1 h
+    have := g_ge hs ht ⟨ha₀, ha₁⟩
+    exact (pow_le_one_iff_of_nonneg (by positivity) three_ne_zero).1 (by linarith)
+  · intro hst
+    obtain ⟨a, ha, hg⟩ := exists_g_eq_zero hs ht hst
+    exact ⟨a, ⟨ha.1.le, ha.2.le⟩, (mem_C_iff ha hx hy).2 hg⟩
+
+/-- |x| = s³，|y| = t³（s, t ≥ 0）のとき，(x, y) ∈ D ⟺ s² + t² ≤ 1（x = 0 または y = 0 の点は
+`mem_D_y_axis_iff`・`mem_D_x_axis_iff` で，それ以外は `mem_D_iff_of_pos` で確かめる）。 -/
+theorem mem_D_iff {x y s t : ℝ} (hs₀ : 0 ≤ s) (ht₀ : 0 ≤ t) (hx : |x| = s ^ 3)
+    (hy : |y| = t ^ 3) : (x, y) ∈ D ↔ s ^ 2 + t ^ 2 ≤ 1 := by
+  rcases hs₀.eq_or_lt with rfl | hs
+  · obtain rfl : x = 0 := by simpa using hx
+    rw [mem_D_y_axis_iff, hy, pow_le_one_iff_of_nonneg ht₀ three_ne_zero, zero_pow two_ne_zero,
+      zero_add, pow_le_one_iff_of_nonneg ht₀ two_ne_zero]
+  rcases ht₀.eq_or_lt with rfl | ht
+  · obtain rfl : y = 0 := by simpa using hy
+    rw [mem_D_x_axis_iff, hx, pow_le_one_iff_of_nonneg hs₀ three_ne_zero, zero_pow two_ne_zero,
+      add_zero, pow_le_one_iff_of_nonneg hs₀ two_ne_zero]
+  exact mem_D_iff_of_pos hs ht hx hy
+
+/-- (1) 別解（点を固定して a の方程式を調べる）：-1 ≤ x ≤ 1 のとき，点 (x, y) が D に含まれる
+ような y の範囲は -(1 - |x|^{2/3})^{3/2} ≤ y ≤ (1 - |x|^{2/3})^{3/2}。 -/
+theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
+    (x, y) ∈ D ↔
+      y ∈ Icc (-(1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2))
+        ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) := by
+  set s := |x| ^ ((1 : ℝ) / 3) with hs
+  set t := |y| ^ ((1 : ℝ) / 3) with ht
+  have hs₀ : 0 ≤ s := rpow_nonneg (abs_nonneg x) _
+  have ht₀ : 0 ≤ t := rpow_nonneg (abs_nonneg y) _
+  have hs3 : |x| = s ^ 3 := by
+    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
+    norm_num
+  have ht3 : |y| = t ^ 3 := by
+    rw [ht, ← rpow_natCast, ← rpow_mul (abs_nonneg y)]
+    norm_num
+  have hs₁ : s ≤ 1 := by
+    have : |x| ≤ 1 := abs_le.2 hx
+    by_contra! h
+    have := one_lt_pow₀ h (n := 3) (by norm_num)
+    linarith
+  have h23 : |x| ^ ((2 : ℝ) / 3) = s ^ 2 := by
+    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
+    norm_num
+  have h1 : 0 ≤ 1 - s ^ 2 := by nlinarith
+  have h32 : (t ^ 2) ^ ((3 : ℝ) / 2) = t ^ 3 := by
+    rw [← Real.rpow_natCast_mul ht₀]
+    norm_num
+  rw [mem_D_iff hs₀ ht₀ hs3 ht3, h23, mem_Icc, ← abs_le, ht3, ← h32,
+    rpow_le_rpow_iff (sq_nonneg t) h1 (by norm_num)]
+  constructor <;> intro h <;> linarith
+
+end Alt.FixPoint
+
+namespace Alt.Symmetry
+
+/-- θ = π/2 - t と置換すると ∫_0^{π/2} sin⁴θ cos²θ dθ = ∫_0^{π/2} cos⁴θ sin²θ dθ。 -/
+theorem integral_sin_pow_four_mul_cos_sq_eq :
+    ∫ t in (0 : ℝ)..π / 2, sin t ^ 4 * cos t ^ 2 =
+      ∫ t in (0 : ℝ)..π / 2, cos t ^ 4 * sin t ^ 2 := by
+  have h := intervalIntegral.integral_comp_sub_left (fun t ↦ sin t ^ 4 * cos t ^ 2)
+    (a := 0) (b := π / 2) (π / 2)
+  simp only [sin_pi_div_two_sub, cos_pi_div_two_sub, sub_self, sub_zero] at h
+  exact h.symm
+
+/-- sin⁴θ cos²θ + cos⁴θ sin²θ = sin²θ cos²θ(sin²θ + cos²θ) = sin²2θ/4 = (1 - cos 4θ)/8 なので，
+∫_0^{π/2} (sin⁴θ cos²θ + cos⁴θ sin²θ) dθ = π/16。 -/
+theorem integral_sin_pow_four_mul_cos_sq_add :
+    ∫ t in (0 : ℝ)..π / 2, (sin t ^ 4 * cos t ^ 2 + cos t ^ 4 * sin t ^ 2) = π / 16 := by
+  have h : (fun t ↦ sin t ^ 4 * cos t ^ 2 + cos t ^ 4 * sin t ^ 2) =
+      fun t ↦ (1 - cos (4 * t)) / 8 := by
+    funext t
+    rw [show 4 * t = 2 * (2 * t) by ring, cos_two_mul, cos_sq' (2 * t), sin_two_mul]
+    linear_combination (sin t ^ 2 * cos t ^ 2) * sin_sq_add_cos_sq t
+  rw [h, intervalIntegral.integral_div, intervalIntegral.integral_sub intervalIntegrable_const
+    ((by fun_prop : Continuous fun t ↦ cos (4 * t)).intervalIntegrable _ _),
+    intervalIntegral.integral_comp_mul_left (fun t ↦ cos t) (by norm_num : (4 : ℝ) ≠ 0),
+    integral_cos]
+  have : sin (4 * (π / 2)) = 0 := by
+    rw [show 4 * (π / 2) = (2 : ℕ) * π by push_cast; ring]
+    exact sin_nat_mul_pi 2
+  simp [this]
+  ring
+
+/-- (2) の補題の別証明（対称性）：∫_0^{π/2} sin⁴θ cos²θ dθ = π/32（θ = π/2 - t の置換で
+∫_0^{π/2} cos⁴θ sin²θ dθ と等しく，2つの和は π/16）。 -/
+theorem integral_sin_pow_four_mul_cos_sq :
+    ∫ t in (0 : ℝ)..π / 2, sin t ^ 4 * cos t ^ 2 = π / 32 := by
+  have h := integral_sin_pow_four_mul_cos_sq_add
+  rw [intervalIntegral.integral_add
+    ((by fun_prop : Continuous fun t ↦ sin t ^ 4 * cos t ^ 2).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun t ↦ cos t ^ 4 * sin t ^ 2).intervalIntegrable _ _),
+    ← integral_sin_pow_four_mul_cos_sq_eq] at h
+  linarith
+
+/-- x = cos³t と置換すると ∫_0^1 (1 - |x|^{2/3})^{3/2} dx = 3∫_0^{π/2} sin⁴t cos²t dt = 3π/32
+（最後の積分に対称性による `Alt.Symmetry.integral_sin_pow_four_mul_cos_sq` を使う。置換は主証明の
+`integral_astroid` と同じ）。 -/
+theorem integral_astroid :
+    ∫ x in (0 : ℝ)..1, (1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2) = 3 * π / 32 := by
+  have hsub := intervalIntegral.integral_comp_mul_deriv (a := π / 2) (b := 0)
+    (f := fun t ↦ cos t ^ 3) (f' := fun t ↦ -(3 * cos t ^ 2 * sin t))
+    (fun t _ ↦ ((hasDerivAt_cos t).pow 3).congr_deriv (by ring)) (by fun_prop)
+    continuous_astroid
+  norm_num only [Function.comp_def, cos_pi_div_two, cos_zero] at hsub
+  rw [intervalIntegral.integral_congr astroid_eqOn_max, ← hsub, intervalIntegral.integral_symm,
+    ← intervalIntegral.integral_neg]
+  rw [intervalIntegral.integral_congr (g := fun t ↦ 3 * (sin t ^ 4 * cos t ^ 2)) fun t ht ↦ by
+    rw [uIcc_of_le (by positivity)] at ht
+    have hc : 0 ≤ cos t := cos_nonneg_of_mem_Icc ⟨by linarith [ht.1, pi_pos], ht.2⟩
+    simp only
+    rw [← astroid_eq_max ⟨by linarith [pow_nonneg hc 3], pow_le_one₀ hc (cos_le_one t)⟩,
+      astroid_cos_cube ht]
+    ring]
+  rw [intervalIntegral.integral_const_mul, Alt.Symmetry.integral_sin_pow_four_mul_cos_sq]
+  ring
+
+/-- (2) 別解（対称性）：D の面積は 3π/8。 -/
+theorem part2 : (volume D).toReal = 3 * π / 8 := by
+  have hc := continuous_astroid
+  have hD : D = {p : ℝ × ℝ | p.1 ∈ Icc (-1) 1 ∧
+      p.2 ∈ Icc (-(max 0 (1 - |p.1| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
+      ((max 0 (1 - |p.1| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))} := by
+    rw [D_eq]
+    ext ⟨x, y⟩
+    constructor <;> rintro ⟨hx, hy⟩ <;> refine ⟨hx, ?_⟩
+    · rwa [← astroid_eq_max hx]
+    · rwa [astroid_eq_max hx]
+  rw [hD]
+  refine (NyushiMath.area_between (f := fun x ↦ -(max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
+    (g := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
+    hc.measurable.neg hc.measurable (by norm_num) hc.neg.integrableOn_Icc hc.integrableOn_Icc
+    fun x _ ↦ neg_le_self (rpow_nonneg (le_max_left _ _) _)).trans ?_
+  simp_rw [sub_neg_eq_add, ← two_mul]
+  rw [intervalIntegral.integral_const_mul,
+    NyushiMath.integral_of_even (f := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
+      (fun x ↦ by rw [abs_neg]) (hc.intervalIntegrable 0 1),
+    ← intervalIntegral.integral_congr astroid_eqOn_max, Alt.Symmetry.integral_astroid]
+  ring
+
+end Alt.Symmetry
+
 end NyushiMath.Tohoku.Y2026.LateScience.Problem06

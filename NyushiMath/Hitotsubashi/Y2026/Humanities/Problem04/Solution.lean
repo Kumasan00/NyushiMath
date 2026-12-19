@@ -247,14 +247,20 @@ theorem volume_ORID : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
 ORID（5z ≥ 4x + 3y + 4z の部分）に分かれる。それらの重なりは平面 5x = 4x + 3y + 4z などに含まれて
 体積 0 なので，四面体 OPQR の体積は4つの体積の和。 -/
 theorem volume_OPQR_eq :
-    volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} =
-      volume cone +
-        volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.1} +
-        volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.2.1} +
-        volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.2.2} := by
+    (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+      4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30}).toReal =
+      (volume cone).toReal +
+        (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧
+            4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.1}).toReal +
+        (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧
+            4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.2.1}).toReal +
+        (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+          4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧
+            4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.2.2}).toReal := by
+  set T : Set Space := {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+    4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} with hT
   set T₁ : Set Space := {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
     4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.1} with hT₁
   set T₂ : Set Space := {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
@@ -263,10 +269,9 @@ theorem volume_OPQR_eq :
     4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 5 * q.2.2} with hT₃
   -- 四面体 OPQR の点は，5x, 5y, 5z がすべて 4x + 3y + 4z 以下なら錐体に，そうでなければ
   -- 四面体 OPGH，OQFE，ORID のどれかに入る。
-  have hunion : {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-      4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} = cone ∪ T₁ ∪ T₂ ∪ T₃ := by
+  have hunion : T = cone ∪ T₁ ∪ T₂ ∪ T₃ := by
     ext q
-    simp only [mem_ofPred_eq, mem_union, mem_cone, hT₁, hT₂, hT₃]
+    simp only [hT, mem_ofPred_eq, mem_union, mem_cone, hT₁, hT₂, hT₃]
     constructor
     · rintro ⟨h₀, h₁, h₂, hl⟩
       rcases le_or_gt (5 * q.1) (4 * q.1 + 3 * q.2.1 + 4 * q.2.2) with hx | hx
@@ -278,28 +283,31 @@ theorem volume_OPQR_eq :
       · exact Or.inl (Or.inl (Or.inr ⟨h₀, h₁, h₂, hl, hx.le⟩))
     · rintro (((⟨h₀, h₁, h₂, hl, -⟩ | ⟨h₀, h₁, h₂, hl, -⟩) | ⟨h₀, h₁, h₂, hl, -⟩) |
         ⟨h₀, h₁, h₂, hl, -⟩) <;> exact ⟨h₀, h₁, h₂, hl⟩
-  have hm₁ : MeasurableSet T₁ := by
-    simp only [hT₁, ofPred_and]
-    apply_rules [MeasurableSet.inter, measurableSet_le] <;> fun_prop
-  have hm₂ : MeasurableSet T₂ := by
-    simp only [hT₂, ofPred_and]
-    apply_rules [MeasurableSet.inter, measurableSet_le] <;> fun_prop
-  have hm₃ : MeasurableSet T₃ := by
-    simp only [hT₃, ofPred_and]
-    apply_rules [MeasurableSet.inter, measurableSet_le] <;> fun_prop
+  -- 四面体 OPQR は有界閉集合なのでコンパクトで，錐体と OPGH，OQFE，ORID はその閉部分集合。
+  have hc : IsCompact T := by
+    refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+    · simp only [hT, ofPred_and]
+      apply_rules [IsClosed.inter, isClosed_le] <;> fun_prop
+    · refine (Metric.isBounded_Icc (0 : Space) 10).subset fun q ⟨h₀, h₁, h₂, hl⟩ ↦ ?_
+      simp only [mem_Icc, Prod.le_def, Prod.fst_zero, Prod.snd_zero, Prod.fst_ofNat,
+        Prod.snd_ofNat]
+      refine ⟨⟨h₀, h₁, h₂⟩, ?_, ?_, ?_⟩ <;> linarith
+  -- 錐体は mem_cone の不等式で表される部分。
+  obtain ⟨hc₀, hc₁, hc₂, hc₃⟩ : IsCompact cone ∧ IsCompact T₁ ∧ IsCompact T₂ ∧ IsCompact T₃ := by
+    rw [show cone = {q | _} from ext fun _ ↦ mem_cone]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;>
+      refine hc.of_isClosed_subset ?_ fun q hq ↦ ⟨hq.1, hq.2.1, hq.2.2.1, hq.2.2.2.1⟩ <;>
+      simp only [hT₁, hT₂, hT₃, ofPred_and] <;>
+      apply_rules [IsClosed.inter, isClosed_le] <;> fun_prop
   -- 錐体と四面体 OPGH の共通部分は平面 5x = 4x + 3y + 4z に含まれる。
-  have hd₁ : AEDisjoint volume cone T₁ := by
-    refine measure_mono_null ?_
-      (NyushiMath.volume_plane (a := 1) (b := -3) (c := -4) (by norm_num) 0)
+  have hd₁ : cone ∩ T₁ ⊆ {q | 1 * q.1 + -3 * q.2.1 + -4 * q.2.2 = 0} := by
     rintro q ⟨hq, h₀, h₁, h₂, hl, hx⟩
     rw [mem_cone] at hq
     simp only [mem_ofPred_eq]
     linarith [hq.2.2.2.2.1]
   -- 四面体 OQFE と錐体，OPGH の共通部分は平面 5y = 4x + 3y + 4z に含まれる
   -- （OPGH との共通部分は原点だけ）。
-  have hd₂ : AEDisjoint volume (cone ∪ T₁) T₂ := by
-    refine measure_mono_null ?_
-      (NyushiMath.volume_plane (a := -4) (b := 2) (c := -4) (by norm_num) 0)
+  have hd₂ : (cone ∪ T₁) ∩ T₂ ⊆ {q | -4 * q.1 + 2 * q.2.1 + -4 * q.2.2 = 0} := by
     rintro q ⟨hq | ⟨h₀, h₁, h₂, hl, hx⟩, -, -, -, -, hy⟩
     · rw [mem_cone] at hq
       simp only [mem_ofPred_eq]
@@ -308,9 +316,7 @@ theorem volume_OPQR_eq :
       linarith
   -- 四面体 ORID と錐体，OPGH，OQFE の共通部分は平面 5z = 4x + 3y + 4z に含まれる
   -- （OPGH，OQFE との共通部分は原点だけ）。
-  have hd₃ : AEDisjoint volume (cone ∪ T₁ ∪ T₂) T₃ := by
-    refine measure_mono_null ?_
-      (NyushiMath.volume_plane (a := -4) (b := -3) (c := 1) (by norm_num) 0)
+  have hd₃ : (cone ∪ T₁ ∪ T₂) ∩ T₃ ⊆ {q | -4 * q.1 + -3 * q.2.1 + 1 * q.2.2 = 0} := by
     rintro q ⟨(hq | ⟨h₀, h₁, h₂, hl, hx⟩) | ⟨h₀, h₁, h₂, hl, hy⟩, -, -, -, -, hz⟩
     · rw [mem_cone] at hq
       simp only [mem_ofPred_eq]
@@ -319,28 +325,16 @@ theorem volume_OPQR_eq :
       linarith
     · simp only [mem_ofPred_eq]
       linarith
-  rw [hunion, measure_union₀ hm₃.nullMeasurableSet hd₃, measure_union₀ hm₂.nullMeasurableSet hd₂,
-    measure_union₀ hm₁.nullMeasurableSet hd₁]
+  rw [hunion, NyushiMath.volume_union_of_inter_subset_plane ((hc₀.union hc₁).union hc₂) hc₃
+      (by norm_num) 0 hd₃,
+    NyushiMath.volume_union_of_inter_subset_plane (hc₀.union hc₁) hc₂ (by norm_num) 0 hd₂,
+    NyushiMath.volume_union_of_inter_subset_plane hc₀ hc₁ (by norm_num) 0 hd₁]
 
 /-- 錐体の体積は 285/4。 -/
 theorem main : (volume cone).toReal = 285 / 4 := by
   -- 375/4 - 15/4 - 15 - 15/4 = 285/4。
   have h := volume_OPQR_eq
-  have htop : volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
-      4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} ≠ ⊤ := by
-    -- 四面体 OPQR は有界なので，体積は有限。
-    refine (Bornology.IsBounded.measure_lt_top ?_).ne
-    refine (Metric.isBounded_Icc (0 : Space) 10).subset fun q ⟨h₀, h₁, h₂, hl⟩ ↦ ?_
-    simp only [mem_Icc, Prod.le_def, Prod.fst_zero, Prod.snd_zero, Prod.fst_ofNat,
-      Prod.snd_ofNat]
-    refine ⟨⟨h₀, h₁, h₂⟩, ?_, ?_, ?_⟩ <;> linarith
-  rw [h] at htop
-  obtain ⟨h₁₂₃, h₄⟩ := ENNReal.add_ne_top.1 htop
-  obtain ⟨h₁₂, h₃⟩ := ENNReal.add_ne_top.1 h₁₂₃
-  obtain ⟨h₁, h₂⟩ := ENNReal.add_ne_top.1 h₁₂
-  have h' := congrArg ENNReal.toReal h
-  rw [ENNReal.toReal_add h₁₂₃ h₄, ENNReal.toReal_add h₁₂ h₃, ENNReal.toReal_add h₁ h₂,
-    volume_OPQR, volume_OPGH, volume_OQFE, volume_ORID] at h'
+  rw [volume_OPQR, volume_OPGH, volume_OQFE, volume_ORID] at h
   linarith
 
 namespace Alt.Slice

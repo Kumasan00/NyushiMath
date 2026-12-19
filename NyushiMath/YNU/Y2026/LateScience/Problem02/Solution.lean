@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Sum
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -348,5 +349,111 @@ theorem part4 : Tendsto (fun n ↦ (b n : ℝ) / a n) atTop (𝓝 (1 / 4)) := by
     rcases Nat.even_or_odd n with he | ho
     · linarith [b_div_a_of_even hn he]
     · linarith [b_div_a_of_odd hn ho]
+
+namespace Alt.DirectCount
+
+open Finset
+
+/-- n = 2m + 1 のとき，2x < n より 1 ≤ x ≤ m で，x を固定すると，2y < n，2z < n，y + z = n - x を
+みたす (y, z) は m - x < y ≤ m，z = n - x - y で与えられる。 -/
+theorem triangleTriples_odd (m : ℕ) :
+    triangleTriples (2 * m + 1) = ↑((Icc 1 m).biUnion fun x : ℕ ↦
+      (Ioc ((m : ℤ) - x) m).image fun y : ℤ ↦ ((x : ℤ), y, 2 * (m : ℤ) + 1 - x - y)) := by
+  ext ⟨x, y, z⟩
+  rw [mem_triangleTriples_iff]
+  simp only [triples, Set.mem_ofPred_eq, coe_biUnion, coe_Icc, Set.mem_Icc, coe_image, coe_Ioc,
+    Set.mem_iUnion, Set.mem_image, Set.mem_Ioc, Prod.mk.injEq, exists_prop]
+  push_cast
+  constructor
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    lift x to ℕ using hx.le
+    exact ⟨x, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩, rfl, rfl, by omega⟩
+  · rintro ⟨x, ⟨h₁, h₂⟩, ⟨h₃, h₄⟩, rfl, -, rfl⟩
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> omega
+
+/-- n = 2m + 1 のとき，x = 1, 2, …, m のそれぞれについて (y, z) は x 個あるので，
+b_n = 1 + 2 + ⋯ + m。 -/
+theorem b_odd (m : ℕ) : (b (2 * m + 1) : ℚ) = ∑ x ∈ Icc 1 m, (x : ℚ) := by
+  rw [b, triangleTriples_odd, Set.ncard_coe_finset, card_biUnion, Nat.cast_sum]
+  · refine sum_congr rfl fun x hx ↦ ?_
+    rw [mem_Icc] at hx
+    rw [card_image_of_injective _ fun y y' h ↦ (Prod.mk.inj (Prod.mk.inj h).2).1]
+    have h := Int.card_Ioc_of_le (a := (m : ℤ) - x) (b := m) (by omega)
+    have h' : (#(Ioc ((m : ℤ) - x) m) : ℤ) = x := by rw [h]; ring
+    exact_mod_cast h'
+  · intro x _ x' _ hne
+    rw [Function.onFun, disjoint_left]
+    rintro p hp hp'
+    simp only [mem_image] at hp hp'
+    obtain ⟨y, -, rfl⟩ := hp
+    obtain ⟨y', -, h⟩ := hp'
+    exact hne (by exact_mod_cast (Prod.mk.inj h).1.symm)
+
+/-- n = 2k のとき，2x < n より 1 ≤ x < k で，x を固定すると，2y < n，2z < n，y + z = n - x を
+みたす (y, z) は k - x < y < k，z = n - x - y で与えられる。 -/
+theorem triangleTriples_even (k : ℕ) :
+    triangleTriples (k + k) = ↑((Ico 1 k).biUnion fun x : ℕ ↦
+      (Ioo ((k : ℤ) - x) k).image fun y : ℤ ↦ ((x : ℤ), y, 2 * (k : ℤ) - x - y)) := by
+  ext ⟨x, y, z⟩
+  rw [mem_triangleTriples_iff]
+  simp only [triples, Set.mem_ofPred_eq, coe_biUnion, coe_Ico, Set.mem_Ico, coe_image, coe_Ioo,
+    Set.mem_iUnion, Set.mem_image, Set.mem_Ioo, Prod.mk.injEq, exists_prop]
+  push_cast
+  constructor
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    lift x to ℕ using hx.le
+    exact ⟨x, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩, rfl, rfl, by omega⟩
+  · rintro ⟨x, ⟨h₁, h₂⟩, ⟨h₃, h₄⟩, rfl, -, rfl⟩
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> omega
+
+/-- n = 2k のとき，x = 1, 2, …, k - 1 のそれぞれについて (y, z) は x - 1 個あるので，
+b_n = 0 + 1 + ⋯ + (k - 2)。 -/
+theorem b_even (k : ℕ) : (b (k + k) : ℚ) = ∑ x ∈ Ico 1 k, ((x : ℚ) - 1) := by
+  rw [b, triangleTriples_even, Set.ncard_coe_finset, card_biUnion, Nat.cast_sum]
+  · refine sum_congr rfl fun x hx ↦ ?_
+    rw [mem_Ico] at hx
+    rw [card_image_of_injective _ fun y y' h ↦ (Prod.mk.inj (Prod.mk.inj h).2).1]
+    have h := Int.card_Ioo_of_lt (a := (k : ℤ) - x) (b := k) (by omega)
+    have h' : (#(Ioo ((k : ℤ) - x) k) : ℤ) = x - 1 := by rw [h]; ring
+    exact_mod_cast h'
+  · intro x _ x' _ hne
+    rw [Function.onFun, disjoint_left]
+    rintro p hp hp'
+    simp only [mem_image] at hp hp'
+    obtain ⟨y, -, rfl⟩ := hp
+    obtain ⟨y', -, h⟩ := hp'
+    exact hne (by exact_mod_cast (Prod.mk.inj h).1.symm)
+
+/-- 1 + 2 + ⋯ + m = m(m + 1)/2（`NyushiMath.sum_Icc_id` を ℚ に移したもの）。 -/
+theorem sum_Icc_id_rat (m : ℕ) : ∑ x ∈ Icc 1 m, (x : ℚ) = m * (m + 1) / 2 := by
+  refine Rat.cast_injective (α := ℝ) ?_
+  push_cast
+  exact NyushiMath.sum_Icc_id m
+
+/-- (3) 別解（直接数える）：a_n = (n - 1)(n - 2)/2 で，b_n は，n が奇数のとき (n + 1)(n - 1)/8，
+n が偶数のとき (n - 2)(n - 4)/8。 -/
+theorem part3 (n : ℕ) (hn : 3 ≤ n) :
+    (a n : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2 ∧
+      (Odd n → (b n : ℚ) = ((n : ℚ) + 1) * ((n : ℚ) - 1) / 8) ∧
+      (Even n → (b n : ℚ) = ((n : ℚ) - 2) * ((n : ℚ) - 4) / 8) := by
+  refine ⟨?_, fun hodd ↦ ?_, fun heven ↦ ?_⟩
+  · rw [a_eq (by omega), Nat.cast_choose_two, Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  · -- n = 2m + 1 のとき，b_n = 1 + 2 + ⋯ + m = m(m + 1)/2。
+    obtain ⟨m, rfl⟩ := hodd
+    rw [b_odd, sum_Icc_id_rat]
+    push_cast
+    ring
+  · -- n = 2(j + 1) のとき，b_n = 0 + 1 + ⋯ + (j - 1) = (1 + 2 + ⋯ + j) - j。
+    obtain ⟨k, rfl⟩ := heven
+    obtain _ | j := k
+    · omega
+    rw [b_even, Ico_add_one_right_eq_Icc, sum_sub_distrib, sum_Icc_id_rat, sum_const, Nat.card_Icc,
+      Nat.add_sub_cancel]
+    push_cast
+    ring
+
+end Alt.DirectCount
 
 end NyushiMath.YNU.Y2026.LateScience.Problem02

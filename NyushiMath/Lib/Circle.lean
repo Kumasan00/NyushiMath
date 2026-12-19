@@ -20,6 +20,7 @@ import NyushiMath.Lib.Sphere
   あることとも同値で，円上の点 (x₁, y₁) での接線は (x₁ - a)(x - a) + (y₁ - b)(y - b) = r²。
   直線が2点 X，Y を通るときは，垂直であることを内積 XY→・(Q - 中心) = 0 で書ける。円が辺 XY に
   辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
+- 円と直線が共有点をもつ条件：中心と直線の距離が半径以下のとき（球と直線・平面も同じ）。
 - 円が直線に接する条件：円と直線が接すること（共有点がただ1つ）と，中心と直線の距離が
   半径に等しいことは同値（球と平面も同じ）。
 - 円と直線を方程式で与えた座標平面 `ℝ × ℝ` の形：直線 ax + by + c = 0（または y = mx + k）と
@@ -811,5 +812,61 @@ theorem encard_inter_affineSpan_pair_eq_one_iff
   ring_nf
 
 end Tangent
+
+section Secant
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 球面と直線（平面）が共有点をもつ条件：内積空間の部分空間 ℓ（直線・平面など，点でないもの）と
+中心 c，半径 r の球面が共有点をもつのは，中心と ℓ の距離が r 以下のとき。共有点は c から ℓ に
+下ろした垂線の足 H から，ℓ に沿って √(r² - CH²) 進んだ点（三平方の定理）。 -/
+theorem nonempty_inter_sphere_iff_infDist_le (ℓ : AffineSubspace ℝ E) [Nonempty ℓ]
+    [ℓ.direction.HasOrthogonalProjection] (hℓ : ℓ.direction ≠ ⊥) (c : E) (r : ℝ) :
+    ((ℓ : Set E) ∩ Metric.sphere c r).Nonempty ↔ Metric.infDist c ℓ ≤ r := by
+  constructor
+  -- 中心と ℓ 上の共有点の距離は r なので，中心と ℓ の距離は r 以下。
+  · rintro ⟨x, hxℓ, hxs⟩
+    rw [Metric.mem_sphere, dist_comm] at hxs
+    exact hxs ▸ Metric.infDist_le_dist_of_mem hxℓ
+  · intro hd
+    set h : E := (EuclideanGeometry.orthogonalProjection ℓ c : E)
+    set d := Metric.infDist c ℓ
+    have hhd : dist c h = d := EuclideanGeometry.dist_orthogonalProjection_eq_infDist ℓ c
+    have hch : c - h ∈ ℓ.directionᗮ :=
+      EuclideanGeometry.vsub_orthogonalProjection_mem_direction_orthogonal ℓ c
+    have hd0 : 0 ≤ d := Metric.infDist_nonneg
+    -- ℓ の方向の単位ベクトル u。
+    obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hℓ
+    set u := ‖v‖⁻¹ • v
+    have hu : ‖u‖ = 1 := by
+      rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv0)]
+    have huℓ : u ∈ ℓ.direction := Submodule.smul_mem _ _ hv
+    have hcu : ⟪c - h, u⟫ = 0 := Submodule.inner_left_of_mem_orthogonal huℓ hch
+    -- x = H + √(r² - d²) u とおく。
+    set t := √(r ^ 2 - d ^ 2)
+    have ht : t ^ 2 = r ^ 2 - d ^ 2 := Real.sq_sqrt (by nlinarith)
+    refine ⟨t • u + h, ?_, ?_⟩
+    · exact AffineSubspace.vadd_mem_of_mem_direction (Submodule.smul_mem _ _ huℓ)
+        (EuclideanGeometry.orthogonalProjection_mem c)
+    · -- |x - c|² = t² + CH² = r²。
+      rw [Metric.mem_sphere, dist_eq_norm, ← sq_eq_sq₀ (norm_nonneg _) (hd0.trans hd),
+        show t • u + h - c = t • u - (c - h) by abel, norm_sub_sq_real, real_inner_smul_left,
+        real_inner_comm, hcu, norm_smul, hu, ← dist_eq_norm, hhd, Real.norm_eq_abs, mul_one, sq_abs]
+      linear_combination ht
+
+/-- 球面と直線が共有点をもつ条件：相異なる2点 A，B を通る直線と中心 c，半径 r の球面（円）が
+共有点をもつのは，中心と直線 AB の距離が r 以下のとき。
+`nonempty_inter_sphere_iff_infDist_le` で ℓ が直線 AB の場合。 -/
+theorem nonempty_affineSpan_pair_inter_sphere_iff {A B : E} (hAB : A ≠ B) (c : E) (r : ℝ) :
+    ((line[ℝ, A, B] : Set E) ∩ Metric.sphere c r).Nonempty ↔
+      Metric.infDist c (line[ℝ, A, B] : Set E) ≤ r := by
+  refine nonempty_inter_sphere_iff_infDist_le _ ?_ c r
+  rw [direction_affineSpan]
+  intro h
+  have : B -ᵥ A ∈ vectorSpan ℝ {A, B} := vsub_rev_mem_vectorSpan_pair ℝ A B
+  rw [h, Submodule.mem_bot, vsub_eq_zero_iff_eq] at this
+  exact hAB this.symm
+
+end Secant
 
 end NyushiMath

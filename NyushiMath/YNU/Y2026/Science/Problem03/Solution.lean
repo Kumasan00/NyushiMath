@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Vector
@@ -279,5 +280,51 @@ theorem part2 (S : Sphere Space) (D : Space) (hS : IsS S D) :
     linarith
 
 end Alt.Normal
+
+namespace Alt.Distance
+
+/-- P から直線 QR に下ろした垂線の足 H：k = (3X + 10)/(X² + Y² + 25) とおくと，
+H = OQ→ + k QR→ = (kX, kY, 5 - 5k) は直線 QR 上にあり，PH→·QR→ = (3X + 10) - k(X² + Y² + 25) = 0。
+よって中心 P と直線 QR の距離は PH。 -/
+theorem infDist_P_line_QR (X Y : ℝ) :
+    Metric.infDist P (line[ℝ, Q, R X Y] : Set Space) =
+      dist P !₂[(3 * X + 10) / (X ^ 2 + Y ^ 2 + 25) * X, (3 * X + 10) / (X ^ 2 + Y ^ 2 + 25) * Y,
+        5 - 5 * ((3 * X + 10) / (X ^ 2 + Y ^ 2 + 25))] := by
+  -- |QR→|² = X² + Y² + 25 ≠ 0。
+  have hN : X ^ 2 + Y ^ 2 + 25 ≠ 0 := by positivity
+  refine NyushiMath.infDist_line_eq_dist (mem_line_QR_iff.2 ⟨_, rfl⟩) ?_
+  simp only [P, Q, R]
+  rw [NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three, NyushiMath.vec_inner_fin_three]
+  field_simp
+  ring
+
+/-- PH² = |QP→ - k QR→|² = 13 - 2k(3X + 10) + k²(X² + Y² + 25) = 13 - (3X + 10)²/(X² + Y² + 25)
+（QP→ = (3, 0, -2)，QP→·QR→ = 3X + 10）。 -/
+theorem dist_P_foot_sq (X Y : ℝ) :
+    dist P (!₂[(3 * X + 10) / (X ^ 2 + Y ^ 2 + 25) * X, (3 * X + 10) / (X ^ 2 + Y ^ 2 + 25) * Y,
+        5 - 5 * ((3 * X + 10) / (X ^ 2 + Y ^ 2 + 25))] : Space) ^ 2 =
+      13 - (3 * X + 10) ^ 2 / (X ^ 2 + Y ^ 2 + 25) := by
+  -- |QR→|² = X² + Y² + 25 ≠ 0。
+  have hN : X ^ 2 + Y ^ 2 + 25 ≠ 0 := by positivity
+  simp only [P]
+  rw [NyushiMath.vec_dist_fin_three, Real.sq_sqrt (by positivity)]
+  field_simp
+  ring
+
+/-- (3) 別解（中心と直線の距離）：直線 QR が S（(2) の答えを代入：中心 P，半径 1 の球面）と
+共有点をもつのは，(X - 10)² + 4Y² ≤ 100/3 のとき。 -/
+theorem part3 (X Y : ℝ) :
+    ((line[ℝ, Q, R X Y] : Set Space) ∩ Metric.sphere P 1).Nonempty ↔
+      (X - 10) ^ 2 + 4 * Y ^ 2 ≤ 100 / 3 := by
+  have hN : 0 < X ^ 2 + Y ^ 2 + 25 := by positivity
+  -- 共有点をもつ ⟺ 中心 P と直線 QR の距離 PH が半径 1 以下 ⟺ PH² ≤ 1。
+  rw [NyushiMath.nonempty_affineSpan_pair_inter_sphere_iff (Q_ne_R X Y), infDist_P_line_QR,
+    ← sq_le_one_iff₀ dist_nonneg, dist_P_foot_sq]
+  -- 13 - (3X + 10)²/(X² + Y² + 25) ≤ 1 ⟺ 12(X² + Y² + 25) ≤ (3X + 10)²。
+  rw [sub_le_iff_le_add, ← sub_le_iff_le_add', show (13 : ℝ) - 1 = 12 by norm_num,
+    le_div_iff₀ hN]
+  constructor <;> intro h <;> linarith
+
+end Alt.Distance
 
 end NyushiMath.YNU.Y2026.Science.Problem03

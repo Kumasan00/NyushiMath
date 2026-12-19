@@ -26,17 +26,17 @@ $$
 
 また，$z=z_{n,k}$ に対して，規則 $(R_n[z_{n,k}])$ により定まる三角形 $\mathrm{ABC}$ の重心を表す複素数を $w_{n,k}$ とおく。このとき，以下の各問いに答えよ。
 
-(1) $N_n$ と $\theta_{n,k}$ を求めよ。
+問 1　$N_n$ と $\theta_{n,k}$ を求めよ。
 
-(2) $(z_{n,k})^{4n+1}$ を求めよ。答えのみでよい。
+問 2　$(z_{n,k})^{4n+1}$ を求めよ。答えのみでよい。
 
-(3) 次の不等式が成り立つことを示せ。
+問 3　次の不等式が成り立つことを示せ。
 
 $$
   \frac{k-1}{2N_n}\pi\leqq\theta_{n,k}\leqq\frac{k}{2N_n}\pi \quad (k=1,2,\ldots,N_n)
 $$
 
-(4) 次の極限を求めよ。
+問 4　次の極限を求めよ。
 
 $$
   \lim_{n\to\infty}\frac{1}{N_n}\sum_{k=1}^{N_n}\frac{w_{n,k}}{i}
@@ -44,10 +44,10 @@ $$
 
 ## 答え
 
-(1) $N_n=n$，$\theta_{n,k}=\dfrac{4k-3}{2(4n+1)}\pi$（$k=1,2,\ldots,n$）。
+問 1　$N_n=n$，$\theta_{n,k}=\dfrac{4k-3}{2(4n+1)}\pi$（$k=1,2,\ldots,n$）。
 
-(2) $i$。
+問 2　$i$。
 
-(3) 証明問題（[Solution.lean](Solution.lean) の `part3`）
+問 3　証明問題（[Solution.lean](Solution.lean) の `part3`）
 
-(4) $\dfrac{2}{3}\left(1+\dfrac{4}{\pi}\right)$。
+問 4　$\dfrac{2}{3}\left(1+\dfrac{4}{\pi}\right)$。

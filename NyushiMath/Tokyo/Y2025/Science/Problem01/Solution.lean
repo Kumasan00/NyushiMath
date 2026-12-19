@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.ArcLength
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -110,81 +111,27 @@ theorem xU_mem (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : xU t ∈ Icc (0 : ℝ) 1
   constructor <;> nlinarith [mul_nonneg (mul_nonneg h₀ h₀) (by linarith : (0 : ℝ) ≤ 1 - t),
     mul_nonneg (sq_nonneg (1 - t)) (by linarith : (0 : ℝ) ≤ 1 + 2 * t)]
 
-/-- u を [0, 1] に押し込む。 -/
-def clamp (u : ℝ) : ℝ := max 0 (min u 1)
-
-/-- clamp の値は [0, 1] に入る。 -/
-theorem clamp_mem (u : ℝ) : clamp u ∈ Icc (0 : ℝ) 1 :=
-  ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
-
-/-- [0, 1] 上では clamp は恒等写像。 -/
-theorem clamp_of_mem (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : clamp u = u := by
-  unfold clamp
-  rw [min_eq_left hu.2, max_eq_right hu.1]
-
-/-- clamp は単調増加。 -/
-theorem monotone_clamp : Monotone clamp := fun _ _ h ↦ max_le_max le_rfl (min_le_min h le_rfl)
-
-/-- x(t) の [0, 1] 上の逆関数（[0, 1] の外では端点の値に延長して単調にする）。 -/
-noncomputable def xInv (u : ℝ) : ℝ := Function.invFunOn xU (Icc 0 1) (clamp u)
-
-/-- x⁻¹(u) は [0, 1] に入る。 -/
-theorem xInv_mem (u : ℝ) : xInv u ∈ Icc (0 : ℝ) 1 :=
-  Function.invFunOn_mem (surjOn_xU _ (clamp_mem u))
-
-/-- x(x⁻¹(u)) = clamp(u)。 -/
-theorem xU_xInv (u : ℝ) : xU (xInv u) = clamp u :=
-  Function.invFunOn_eq (surjOn_xU _ (clamp_mem u))
-
-/-- 0 ≤ t ≤ 1 なら x⁻¹(x(t)) = t。 -/
-theorem xInv_xU (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : xInv (xU t) = t := by
-  apply strictMonoOn_xU.injOn (xInv_mem _) ht
-  rw [xU_xInv, clamp_of_mem _ (xU_mem t ht)]
-
-/-- x⁻¹ は単調増加。 -/
-theorem monotone_xInv : Monotone xInv := by
-  intro u v huv
-  by_contra! h
-  have := strictMonoOn_xU (xInv_mem v) (xInv_mem u) h
-  rw [xU_xInv, xU_xInv] at this
-  exact absurd (monotone_clamp huv) (not_le.2 this)
-
-/-- 囲まれた部分の上側の境界 y = g(u) = y(x⁻¹(u))。 -/
-noncomputable def g (u : ℝ) : ℝ := yU (xInv u)
-
-/-- g は可測。 -/
-theorem measurable_g : Measurable g :=
-  continuous_yU.measurable.comp monotone_xInv.measurable
-
-/-- x⁻¹ は連続：単調で，[0, 1] の上への写像だから。 -/
-theorem continuous_xInv : Continuous xInv := by
-  let f : ℝ → Icc (0 : ℝ) 1 := fun u ↦ ⟨xInv u, xInv_mem u⟩
-  have hf : Continuous f := Monotone.continuous_of_surjective
-    (fun _ _ huv ↦ Subtype.mk_le_mk.2 (monotone_xInv huv))
-    (fun ⟨t, ht⟩ ↦ ⟨xU t, Subtype.ext (xInv_xU t ht)⟩)
-  exact continuous_subtypeVal.comp hf
-
-/-- g は連続。 -/
-theorem continuous_g : Continuous g := continuous_yU.comp continuous_xInv
-
-/-- 0 ≤ u ≤ 1 なら x(x⁻¹(u)) = u。 -/
-theorem xU_xInv_of_mem (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : xU (xInv u) = u := by
-  rw [xU_xInv, clamp_of_mem u hu]
+/-- 曲線 U_t (0 ≤ t ≤ 1) は y = g(x) の形のグラフ（g は連続）：x(t) は t について単調増加なので，
+t を x の関数とみて y を x の連続関数として表せる。 -/
+theorem exists_graph : ∃ g : ℝ → ℝ, Continuous g ∧ ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t :=
+  NyushiMath.exists_continuous_comp_eq_of_strictMonoOn zero_le_one continuous_yU.continuousOn
+    continuous_xU.continuousOn strictMonoOn_xU
 
 /-- 曲線 U_t (0 ≤ t ≤ 1) は y = g(u) (0 ≤ u ≤ 1) のグラフ。 -/
-theorem image_U : U '' Icc 0 1 = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = g p.1} := by
+theorem image_U {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
+    U '' Icc 0 1 = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = g p.1} := by
   ext ⟨u, v⟩
   constructor
   · rintro ⟨t, ht, he⟩
     rw [show U t = (xU t, yU t) from U_eq t, Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
-    exact ⟨xU_mem t ht, by rw [g, xInv_xU t ht]⟩
+    exact ⟨xU_mem t ht, (hgx t ht).symm⟩
   · rintro ⟨hu, hv⟩
     change u ∈ Icc 0 1 at hu
     change v = g u at hv
-    refine ⟨xInv u, xInv_mem u, ?_⟩
-    rw [show U (xInv u) = (xU (xInv u), yU (xInv u)) from U_eq _, xU_xInv_of_mem u hu, hv]
-    rfl
+    obtain ⟨t, ht, rfl⟩ := surjOn_xU u hu
+    refine ⟨t, ht, ?_⟩
+    rw [show U t = (xU t, yU t) from U_eq t, hv, hgx t ht]
 
 /-- 線分 AD は y = 0 (0 ≤ u ≤ 1)。 -/
 theorem segment_AD : segment ℝ A D = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = 0} := by
@@ -194,60 +141,57 @@ theorem segment_AD : segment ℝ A D = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = 0}
 
 /-- 点が曲線 U_t (0 ≤ t ≤ 1) と線分 AD の和集合の上にあるのは，0 ≤ u ≤ 1 で v = g(u) または
 v = 0 のとき。 -/
-theorem mem_boundary (p : ℝ × ℝ) :
+theorem mem_boundary {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) (p : ℝ × ℝ) :
     p ∈ boundary ↔ p.1 ∈ Icc (0 : ℝ) 1 ∧ (p.2 = g p.1 ∨ p.2 = 0) := by
-  rw [boundary, image_U, segment_AD]
+  rw [boundary, image_U hgx, segment_AD]
   simp only [mem_union, mem_ofPred_eq]
   tauto
 
-/-- x⁻¹(0) = 0。 -/
-theorem xInv_zero : xInv 0 = 0 := by
-  have h := xInv_xU 0 ⟨le_rfl, zero_le_one⟩
-  rwa [show xU 0 = 0 by norm_num [xU]] at h
-
-/-- x⁻¹(1) = 1。 -/
-theorem xInv_one : xInv 1 = 1 := by
-  have h := xInv_xU 1 ⟨zero_le_one, le_rfl⟩
-  rwa [show xU 1 = 1 by norm_num [xU]] at h
-
 /-- g(0) = y(0) = 0。 -/
-theorem g_zero : g 0 = 0 := by
-  rw [g, xInv_zero]
-  norm_num [yU]
+theorem g_zero {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) : g 0 = 0 := by
+  have h := hgx 0 ⟨le_rfl, zero_le_one⟩
+  norm_num [xU, yU] at h
+  exact h
 
 /-- g(1) = y(1) = 0。 -/
-theorem g_one : g 1 = 0 := by
-  rw [g, xInv_one]
-  norm_num [yU]
+theorem g_one {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) : g 1 = 0 := by
+  have h := hgx 1 ⟨zero_le_one, le_rfl⟩
+  norm_num [xU, yU] at h
+  exact h
 
-/-- 0 < u < 1 なら 0 < x⁻¹(u) < 1 だから g(u) = 3t(1 - t) > 0（t = x⁻¹(u)）。 -/
-theorem g_pos (u : ℝ) (hu : u ∈ Ioo (0 : ℝ) 1) : 0 < g u := by
-  obtain ⟨h₀, h₁⟩ := xInv_mem u
-  have hx := xU_xInv_of_mem u (Ioo_subset_Icc_self hu)
-  have ht₀ : xInv u ≠ 0 := fun h ↦ by
-    rw [h, show xU 0 = 0 by norm_num [xU]] at hx
-    exact hu.1.ne hx
-  have ht₁ : xInv u ≠ 1 := fun h ↦ by
-    rw [h, show xU 1 = 1 by norm_num [xU]] at hx
-    exact hu.2.ne' hx
+/-- 0 < u < 1 なら u = x(t) となる t は 0 < t < 1 だから g(u) = 3t(1 - t) > 0。 -/
+theorem g_pos {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) (u : ℝ)
+    (hu : u ∈ Ioo (0 : ℝ) 1) : 0 < g u := by
+  obtain ⟨t, ⟨h₀, h₁⟩, rfl⟩ := surjOn_xU u (Ioo_subset_Icc_self hu)
+  have ht₀ : t ≠ 0 := fun h ↦ by
+    rw [h, show xU 0 = 0 by norm_num [xU]] at hu
+    exact hu.1.ne rfl
+  have ht₁ : t ≠ 1 := fun h ↦ by
+    rw [h, show xU 1 = 1 by norm_num [xU]] at hu
+    exact hu.2.ne rfl
   have := mul_pos (lt_of_le_of_ne h₀ (Ne.symm ht₀)) (sub_pos.2 (lt_of_le_of_ne h₁ ht₁))
-  unfold g yU
+  rw [hgx t ⟨h₀, h₁⟩, yU]
   nlinarith
 
-/-- 0 ≤ g ≤ 1。 -/
-theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
-  obtain ⟨h₀, h₁⟩ := xInv_mem u
-  unfold g yU
-  constructor <;> nlinarith [sq_nonneg (xInv u - 1 / 2)]
+/-- 0 ≤ u ≤ 1 なら g(u) ≥ 0：u = x(t) となる t をとると g(u) = 3t(1 - t) ≥ 0。 -/
+theorem g_nonneg {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) (u : ℝ)
+    (hu : u ∈ Icc (0 : ℝ) 1) : 0 ≤ g u := by
+  obtain ⟨t, ht, rfl⟩ := surjOn_xU u hu
+  rw [hgx t ht, yU]
+  nlinarith [mul_nonneg ht.1 (sub_nonneg.2 ht.2)]
 
 /-- 囲まれた部分は 0 ≤ u ≤ 1, 0 ≤ v ≤ g(u) と表せる。 -/
-theorem enclosed_eq : enclosed = {p | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
+theorem enclosed_eq {g : ℝ → ℝ} (hg : Continuous g)
+    (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
+    enclosed = {p | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
   -- 境界は曲線 y = g(x) と線分 AD（y = 0）の 0 ≤ x ≤ 1 の部分で，x = 0，1 でつながる
-  exact NyushiMath.closure_enclosed_arcs continuous_const continuous_g
-    (fun q ↦ by rw [mem_boundary, or_comm]) zero_lt_one g_pos g_zero.symm g_one.symm
+  exact NyushiMath.closure_enclosed_arcs continuous_const hg
+    (fun q ↦ by rw [mem_boundary hgx, or_comm]) zero_lt_one (g_pos hgx) (g_zero hgx).symm
+    (g_one hgx).symm
 
 /-- 置換積分：∫₀¹ g(u) du = ∫₀¹ y(t) x'(t) dt = 3/5。 -/
-theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
+theorem integral_g {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
+    ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
   have hsub := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg (g := g) (a := 0) (b := 1)
     continuous_xU.continuousOn (fun t _ ↦ hasDerivAt_xU t) (fun t ht ↦ by
       simp only [zero_le_one, min_eq_left, max_eq_right, mem_Ioo] at ht
@@ -260,7 +204,7 @@ theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
       (fun t ↦ 18 * t ^ 2 - 36 * t ^ 3 + 18 * t ^ 4) (uIcc 0 1) := by
     intro t ht
     rw [uIcc_of_le zero_le_one] at ht
-    simp only [Function.comp_apply, g, xInv_xU t ht, yU]
+    simp only [Function.comp_apply, hgx t ht, yU]
     ring
   rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_add,
     intervalIntegral.integral_sub]
@@ -269,9 +213,10 @@ theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
 
 /-- (2) 囲まれた部分の面積は 3/5。 -/
 theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
-  rw [enclosed_eq, NyushiMath.area_between measurable_const measurable_g zero_le_one
-    continuous_const.integrableOn_Icc continuous_g.integrableOn_Icc fun u _ ↦ (g_mem u).1]
-  simp only [sub_zero, integral_g]
+  obtain ⟨g, hg, hgx⟩ := exists_graph
+  rw [enclosed_eq hg hgx, NyushiMath.area_between measurable_const hg.measurable zero_le_one
+    continuous_const.integrableOn_Icc hg.integrableOn_Icc (g_nonneg hgx)]
+  simp only [sub_zero, integral_g hgx]
 
 /-! ### (3) 曲線の長さ -/
 

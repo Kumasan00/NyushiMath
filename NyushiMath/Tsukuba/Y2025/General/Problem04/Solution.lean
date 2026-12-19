@@ -24,24 +24,191 @@ def IsArg (z : ℂ) (θ : ℝ) : Prop :=
 /-- w = z - 1/z。 -/
 noncomputable def w (z : ℂ) : ℂ := z - 1 / z
 
+/-- |z - a²i|² - (a|z - i|)² = (1 - a²)(|z|² - a²)。 -/
+theorem sq_norm_sub_sub_sq (a : ℝ) (z : ℂ) :
+    ‖z - a ^ 2 * I‖ ^ 2 - (a * ‖z - I‖) ^ 2 = (1 - a ^ 2) * (‖z‖ ^ 2 - a ^ 2) := by
+  rw [mul_pow, Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, normSq_apply, normSq_apply,
+    normSq_apply]
+  simp [← ofReal_pow]
+  ring
+
+/-- z が C 上にあることは |z|² = a² と同値（a > 0，a ≠ 1）。 -/
+theorem mem_C_iff {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} :
+    z ∈ C a ↔ ‖z‖ ^ 2 = a ^ 2 := by
+  have h1 : 1 - a ^ 2 ≠ 0 := by
+    intro h
+    have : (a - 1) * (a + 1) = 0 := by linear_combination -h
+    rcases mul_eq_zero.1 this with h' | h'
+    · exact ha1 (by linarith)
+    · linarith
+  have hsq := sq_norm_sub_sub_sq a z
+  have hnn : 0 ≤ a * ‖z - I‖ := mul_nonneg ha.le (norm_nonneg _)
+  unfold C
+  rw [Set.mem_ofPred_eq]
+  constructor
+  · intro h
+    rw [h, sub_self] at hsq
+    have := (mul_eq_zero.1 hsq.symm).resolve_left h1
+    linarith
+  · intro h
+    rw [h, sub_self, mul_zero, sub_eq_zero] at hsq
+    exact (pow_left_inj₀ (norm_nonneg _) hnn two_ne_zero).1 hsq
+
 /-- (1) C は原点 O を中心とする半径 a の円である。 -/
 theorem part1 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) : C a = Metric.sphere 0 a := by
-  sorry
+  ext z
+  rw [mem_C_iff ha ha1, mem_sphere_zero_iff_norm]
+  exact pow_left_inj₀ (norm_nonneg _) ha.le two_ne_zero
+
+/-- C 上の点 z は |z| = a を満たす。 -/
+theorem norm_eq_of_mem_C {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} (hz : z ∈ C a) :
+    ‖z‖ = a := by
+  have := part1 ha ha1 ▸ hz
+  rwa [mem_sphere_zero_iff_norm] at this
 
 /-- C 上の点 z は，0 ≤ θ < 2π を満たす偏角 θ をもつ。 -/
-theorem exists_isArg {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} (hz : z ∈ C a) :
+theorem exists_isArg {a : ℝ} (_ha : 0 < a) (_ha1 : a ≠ 1) {z : ℂ} (_hz : z ∈ C a) :
     ∃ θ, IsArg z θ := by
-  sorry
+  have h1 := neg_pi_lt_arg z
+  have h2 := arg_le_pi z
+  have hpi := Real.pi_pos
+  by_cases h : 0 ≤ arg z
+  · exact ⟨arg z, ⟨h, by linarith⟩, (norm_mul_exp_arg_mul_I z).symm⟩
+  · refine ⟨arg z + 2 * π, ⟨by linarith, by linarith⟩, ?_⟩
+    have : Complex.exp (((arg z + 2 * π : ℝ) : ℂ) * I) = Complex.exp (arg z * I) := by
+      push_cast
+      rw [add_mul, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+    rw [this, norm_mul_exp_arg_mul_I]
+
+/-- C 上の点 z の偏角を θ とすると，z = a(cos θ + i sin θ)。 -/
+theorem eq_of_isArg {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
+    (hθ : IsArg z θ) : z = a * (Real.cos θ + Real.sin θ * I) := by
+  rw [hθ.2, norm_eq_of_mem_C ha ha1 hz, Complex.exp_mul_I, ← ofReal_cos, ← ofReal_sin]
+
+/-- C 上の点 z の偏角を θ とすると，w = (a - 1/a) cos θ + i(a + 1/a) sin θ。 -/
+theorem w_eq {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
+    (hθ : IsArg z θ) :
+    w z = ((a - 1 / a) * Real.cos θ : ℝ) + ((a + 1 / a) * Real.sin θ : ℝ) * I := by
+  have hz' := eq_of_isArg ha ha1 hz hθ
+  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.2 ha.ne'
+  have hcs : (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq θ
+  -- 1/z = (1/a)(cos θ - i sin θ)
+  have hinv : 1 / z = 1 / a * (Real.cos θ - Real.sin θ * I) := by
+    have hmul : z * (1 / a * (Real.cos θ - Real.sin θ * I)) = 1 := by
+      rw [hz']
+      field_simp
+      linear_combination hcs - (Real.sin θ : ℂ) ^ 2 * I_sq
+    exact (eq_one_div_of_mul_eq_one_right hmul).symm
+  rw [w, hinv, hz']
+  push_cast
+  ring
 
 /-- (2) C 上の点 z の偏角を θ とすると，|w - 2i|² = (a + 1/a - 2 sin θ)²。 -/
 theorem part2 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
     (hθ : IsArg z θ) :
     ‖w z - 2 * I‖ ^ 2 = (a + 1 / a - 2 * Real.sin θ) ^ 2 := by
-  sorry
+  have hw : w z - 2 * I =
+      ((a - 1 / a) * Real.cos θ : ℝ) + ((a + 1 / a) * Real.sin θ - 2 : ℝ) * I := by
+    rw [w_eq ha ha1 hz hθ]
+    push_cast
+    ring
+  rw [hw, Complex.sq_norm, normSq_add_mul_I]
+  have hb : a * (1 / a) = 1 := mul_one_div_cancel ha.ne'
+  linear_combination (a - 1 / a) ^ 2 * Real.sin_sq_add_cos_sq θ + (4 * Real.sin θ ^ 2 - 4) * hb
+
+/-- (2) と同様に，C 上の点 z の偏角を θ とすると，|w + 2i|² = (a + 1/a + 2 sin θ)²。 -/
+theorem sq_norm_w_add {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
+    (hθ : IsArg z θ) :
+    ‖w z + 2 * I‖ ^ 2 = (a + 1 / a + 2 * Real.sin θ) ^ 2 := by
+  have hw : w z + 2 * I =
+      ((a - 1 / a) * Real.cos θ : ℝ) + ((a + 1 / a) * Real.sin θ + 2 : ℝ) * I := by
+    rw [w_eq ha ha1 hz hθ]
+    push_cast
+    ring
+  rw [hw, Complex.sq_norm, normSq_add_mul_I]
+  have hb : a * (1 / a) = 1 := mul_one_div_cancel ha.ne'
+  linear_combination (a - 1 / a) ^ 2 * Real.sin_sq_add_cos_sq θ + (4 * Real.sin θ ^ 2 - 4) * hb
+
+/-- 相加相乗平均の関係（等号は成り立たない）：a > 0，a ≠ 1 のとき a + 1/a > 2。 -/
+theorem two_lt_add_one_div {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) : 2 < a + 1 / a := by
+  have h : 0 < (a - 1) ^ 2 := by
+    have : a - 1 ≠ 0 := sub_ne_zero.2 ha1
+    positivity
+  have hb : a * (1 / a) = 1 := mul_one_div_cancel ha.ne'
+  have h1a : 0 < 1 / a := by positivity
+  nlinarith
 
 /-- (3) |w - 2i| + |w + 2i| は C 上の点 z の位置によらない定数である。 -/
 theorem part3 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) :
     ∃ k : ℝ, ∀ z ∈ C a, ‖w z - 2 * I‖ + ‖w z + 2 * I‖ = k := by
-  sorry
+  refine ⟨2 * (a + 1 / a), fun z hz => ?_⟩
+  obtain ⟨θ, hθ⟩ := exists_isArg ha ha1 hz
+  have h2 := two_lt_add_one_div ha ha1
+  have hs1 := Real.sin_le_one θ
+  have hs2 := Real.neg_one_le_sin θ
+  have hm : ‖w z - 2 * I‖ = a + 1 / a - 2 * Real.sin θ :=
+    (pow_left_inj₀ (norm_nonneg _) (by linarith) two_ne_zero).1 (part2 ha ha1 hz hθ)
+  have hp : ‖w z + 2 * I‖ = a + 1 / a + 2 * Real.sin θ :=
+    (pow_left_inj₀ (norm_nonneg _) (by linarith) two_ne_zero).1 (sq_norm_w_add ha ha1 hz hθ)
+  rw [hm, hp]
+  ring
+
+namespace Alt.Factorization
+
+/-- z ≠ 0 のとき，w - 2i = (z - i)²/z，w + 2i = (z + i)²/z。 -/
+theorem w_sub_add_two_I {z : ℂ} (hz : z ≠ 0) :
+    w z - 2 * I = (z - I) ^ 2 / z ∧ w z + 2 * I = (z + I) ^ 2 / z := by
+  constructor <;>
+  · rw [w, eq_div_iff hz]
+    field_simp
+    linear_combination (-1 : ℂ) * I_sq
+
+/-- C 上の点 z について，|w - 2i| = |z - i|²/a，|w + 2i| = |z + i|²/a。 -/
+theorem norm_w_sub_add_two_I {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} (hz : z ∈ C a) :
+    ‖w z - 2 * I‖ = ‖z - I‖ ^ 2 / a ∧ ‖w z + 2 * I‖ = ‖z + I‖ ^ 2 / a := by
+  have hn := norm_eq_of_mem_C ha ha1 hz
+  have hz0 : z ≠ 0 := norm_pos_iff.1 (hn ▸ ha)
+  obtain ⟨h1, h2⟩ := w_sub_add_two_I hz0
+  rw [h1, h2, norm_div, norm_div, norm_pow, norm_pow, hn]
+  exact ⟨rfl, rfl⟩
+
+/-- C 上の点 z の偏角を θ とすると，|z - i|² = a² + 1 - 2a sin θ。 -/
+theorem sq_norm_sub_I {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
+    (hθ : IsArg z θ) : ‖z - I‖ ^ 2 = a ^ 2 + 1 - 2 * a * Real.sin θ := by
+  have hz' : z - I = ((a * Real.cos θ : ℝ) : ℂ) + ((a * Real.sin θ - 1 : ℝ) : ℂ) * I := by
+    rw [eq_of_isArg ha ha1 hz hθ]
+    push_cast
+    ring
+  rw [hz', Complex.sq_norm, normSq_add_mul_I]
+  linear_combination a ^ 2 * Real.sin_sq_add_cos_sq θ
+
+/-- (2) 別解（因数分解）：C 上の点 z の偏角を θ とすると，|w - 2i|² = (a + 1/a - 2 sin θ)²。 -/
+theorem part2 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
+    (hθ : IsArg z θ) :
+    ‖w z - 2 * I‖ ^ 2 = (a + 1 / a - 2 * Real.sin θ) ^ 2 := by
+  rw [(norm_w_sub_add_two_I ha ha1 hz).1, sq_norm_sub_I ha ha1 hz hθ]
+  have ha0 : a ≠ 0 := ha.ne'
+  congr 1
+  field_simp
+
+/-- 中線定理：|z - i|² + |z + i|² = 2|z|² + 2。 -/
+theorem sq_norm_sub_I_add_sq_norm_add_I (z : ℂ) :
+    ‖z - I‖ ^ 2 + ‖z + I‖ ^ 2 = 2 * ‖z‖ ^ 2 + 2 := by
+  rw [Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, normSq_apply, normSq_apply,
+    normSq_apply]
+  simp
+  ring
+
+/-- (3) 別解（因数分解）：|w - 2i| + |w + 2i| は C 上の点 z の位置によらない定数である。 -/
+theorem part3 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) :
+    ∃ k : ℝ, ∀ z ∈ C a, ‖w z - 2 * I‖ + ‖w z + 2 * I‖ = k := by
+  refine ⟨2 * (a + 1 / a), fun z hz => ?_⟩
+  obtain ⟨h1, h2⟩ := norm_w_sub_add_two_I ha ha1 hz
+  rw [h1, h2, ← add_div, sq_norm_sub_I_add_sq_norm_add_I, norm_eq_of_mem_C ha ha1 hz]
+  have ha0 : a ≠ 0 := ha.ne'
+  field_simp
+
+end Alt.Factorization
 
 end NyushiMath.Tsukuba.Y2025.General.Problem04

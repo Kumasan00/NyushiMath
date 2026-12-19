@@ -562,4 +562,354 @@ theorem part4 : p 5 = 61 / 2000 ∧ q 5 = 61 / 1000 := by
       (fun _ _ ↦ by norm_num), probA_lt_five, probB_lt_eq_five_five]
     norm_num
 
+namespace Alt.StepPattern
+
+/-! ### 別解（ステップの並び方）
+
+A では 5 の倍数が出ると +1，それ以外が出ると +2 進み（値が 4 以下・3 以下のとき），B では偶数が
+出ると +1，奇数が出ると +2 進む。1 回ごとの結果を「+1 の数字か +2 の数字か」の種類（`true` が +1）
+に分けると，a_n・b_n は最初の n 回の種類の並びだけで決まる。そこで，事象が起こる種類の並びを
+書き出し，それぞれの並びの起こる確率（A なら +1 が 1/5，+2 が 4/5，B ならどちらも 1/2 の積）を
+足し合わせる。並びは (+1, +2, …) のように書く（値が 4 のときに出た +2 の数字は，値を変えない）。
+A と B の事象を合わせるところは主証明と同じく積の法則（`prob_eq_mul`）による。 -/
+
+/-- 種類 s（`true` なら +1 の数字，`false` なら +2 の数字）が出たときの値の変化（(ii)(iii) 共通）：
++1 は値が 4 以下のとき，+2 は値が 3 以下のときだけ進む。 -/
+def step (j : ℕ) (s : Bool) : ℕ :=
+  if s then (if j ≤ 4 then j + 1 else j) else (if j ≤ 3 then j + 2 else j)
+
+/-- 種類の並び τ のうち最初の m 回で，0 から順に `step` を適用して到達する値。 -/
+def walk {n : ℕ} (τ : Fin n → Bool) (m : ℕ) : ℕ := ((List.ofFn τ).take m).foldl step 0
+
+/-- A で 1 回まわした結果 x の種類：5 の倍数（+1 の数字）なら `true`。 -/
+def kindA (x : Fin 10) : Bool := decide (5 ∣ num x)
+
+/-- B で 1 回まわした結果 x の種類：偶数（+1 の数字）なら `true`。 -/
+def kindB (x : Fin 10) : Bool := decide (Even (num x))
+
+/-- 5 回まわした結果 ω のうち，1 回目から n 回目までの結果の種類の並び。 -/
+def kinds (t : Fin 10 → Bool) {n : ℕ} (hn : n ≤ 5) (ω : Fin 5 → Fin 10) : Fin n → Bool :=
+  fun i ↦ t (ω (Fin.castLE hn i))
+
+/-- (ii) の値は，出た数字の種類で決まる：stepA j x = step j (kindA x)。 -/
+theorem step_kindA (j : ℕ) (x : Fin 10) : step j (kindA x) = stepA j x := by
+  rw [stepA_eq, stepA_four, stepA_zero]
+  unfold step kindA
+  by_cases h : 5 ∣ num x <;> simp [h]
+
+/-- (iii) の値は，出た数字の種類で決まる：stepB j x = step j (kindB x)。 -/
+theorem step_kindB (j : ℕ) (x : Fin 10) : step j (kindB x) = stepB j x := by
+  rw [stepB_eq, stepB_zero, stepB_one]
+  unfold step kindB
+  by_cases h : Odd (num x)
+  · simp [h, Nat.not_even_iff_odd.mpr h]
+  · simp [h, Nat.not_odd_iff_even.mp h]
+
+/-- 1 回ごとの値の変化 g が種類だけで決まる（g j x = step j (t x)）なら，m ≤ n 回目までの値は，
+n 回目までの種類の並びの最初の m 回で到達する値。 -/
+theorem foldl_eq_walk (t : Fin 10 → Bool) (g : ℕ → Fin 10 → ℕ) (hg : ∀ j x, step j (t x) = g j x)
+    {n m : ℕ} (hn : n ≤ 5) (hm : m ≤ n) (ω : Fin 5 → Fin 10) :
+    ((List.ofFn ω).take m).foldl g 0 = walk (kinds t hn ω) m := by
+  have h : List.ofFn (kinds t hn ω) = ((List.ofFn ω).take n).map t := by
+    apply List.ext_getElem (by simp [hn])
+    intro i h1 _
+    simp only [kinds, List.getElem_ofFn, List.getElem_map, List.getElem_take]
+    rfl
+  unfold walk
+  rw [h, ← List.map_take, List.take_take, min_eq_left hm, List.foldl_map]
+  simp only [hg]
+
+/-- a_m（m ≤ n）は，A の n 回目までの種類の並びの最初の m 回で到達する値。 -/
+theorem a_eq_walk {n m : ℕ} (hn : n ≤ 5) (hm : m ≤ n) (ωA : Fin 5 → Fin 10) :
+    a ωA m = walk (kinds kindA hn ωA) m :=
+  foldl_eq_walk kindA stepA step_kindA hn hm ωA
+
+/-- b_m（m ≤ n）は，B の n 回目までの種類の並びの最初の m 回で到達する値。 -/
+theorem b_eq_walk {n m : ℕ} (hn : n ≤ 5) (hm : m ≤ n) (ωB : Fin 5 → Fin 10) :
+    b ωB m = walk (kinds kindB hn ωB) m :=
+  foldl_eq_walk kindB stepB step_kindB hn hm ωB
+
+/-- 並び τ の起こる場合の数：1 回目から n 回目までの種類の並びが τ になる結果の個数の 10ⁿ 倍は，
+各回で種類 τ i の数字が出る場合の数の積の 10⁵ 倍（各回の結果は互いに独立に選べ，n + 1 回目から
+5 回目までは 10 通りずつ）。 -/
+theorem card_kinds_eq (t : Fin 10 → Bool) {n : ℕ} (hn : n ≤ 5) (τ : Fin n → Bool) :
+    #{ω : Fin 5 → Fin 10 | kinds t hn ω = τ} * 10 ^ n = (∏ i, #{x | t x = τ i}) * 10 ^ 5 := by
+  set F : ℕ → Finset (Fin 10) :=
+    fun j ↦ if h : j < n then univ.filter (fun x ↦ t x = τ ⟨j, h⟩) else univ with hF
+  have h : ({ω : Fin 5 → Fin 10 | kinds t hn ω = τ} : Finset _) =
+      Fintype.piFinset fun j : Fin 5 ↦ F j := by
+    ext ω
+    simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, hF]
+    constructor
+    · rintro rfl j
+      split_ifs with h
+      · simp only [mem_filter, mem_univ, true_and]
+        rfl
+      · simp
+    · intro hω
+      funext i
+      have := hω (Fin.castLE hn i)
+      simpa [i.isLt, kinds] using this
+  rw [h, Fintype.card_piFinset, Fin.prod_univ_eq_prod_range (fun j ↦ #(F j)) 5,
+    ← prod_range_mul_prod_Ico _ hn, prod_range (fun j ↦ #(F j))]
+  have h1 : ∀ i : Fin n, #(F i) = #{x | t x = τ i} := fun i ↦ by simp [hF, i.isLt]
+  have h2 : ∀ j ∈ Ico n 5, #(F j) = 10 := fun j hj ↦ by
+    simp only [mem_Ico] at hj
+    simp [hF, not_lt.mpr hj.1]
+  rw [prod_congr rfl fun i _ ↦ h1 i, prod_congr rfl h2, prod_const, Nat.card_Ico, mul_assoc,
+    ← pow_add, Nat.sub_add_cancel hn]
+
+/-- A で 1 回まわすとき，+1 の数字（5 の倍数：5，10）は 2 通り，+2 の数字は 8 通り。 -/
+theorem card_kindA (s : Bool) : #{x | kindA x = s} = if s then 2 else 8 := by
+  cases s <;> decide
+
+/-- B で 1 回まわすとき，+1 の数字（偶数）も +2 の数字（奇数）も 5 通り。 -/
+theorem card_kindB (s : Bool) : #{x | kindB x = s} = 5 := by
+  cases s <;> decide
+
+/-- 並びの確率（A）：1 回目から n 回目までの種類の並びが τ になる確率は，+1 なら 1/5，+2 なら 4/5 を
+掛けた積。 -/
+theorem probA_kinds_eq {n : ℕ} (hn : n ≤ 5) (τ : Fin n → Bool) :
+    prob (fun ωA _ ↦ kinds kindA hn ωA = τ) = ∏ i, if τ i then (1 / 5 : ℚ) else 4 / 5 := by
+  have h := card_kinds_eq kindA hn τ
+  simp only [card_kindA] at h
+  have h' : (#{ωA | kinds kindA hn ωA = τ} : ℚ) * 10 ^ n =
+      (∏ i, if τ i then (2 : ℚ) else 8) * 10 ^ 5 := by
+    exact_mod_cast h
+  have h10 : ∀ i, (if τ i then (1 / 5 : ℚ) else 4 / 5) = (if τ i then (2 : ℚ) else 8) / 10 :=
+    fun i ↦ by split_ifs <;> norm_num
+  rw [prob_fst, prod_congr rfl fun i _ ↦ h10 i, prod_div_distrib, prod_const, card_univ,
+    Fintype.card_fin, div_eq_div_iff (by positivity) (by positivity), h']
+
+/-- 並びの確率（B）：1 回目から n 回目までの種類の並びが τ になる確率は，+1・+2 ともに 1/2 を
+掛けた積。 -/
+theorem probB_kinds_eq {n : ℕ} (hn : n ≤ 5) (τ : Fin n → Bool) :
+    prob (fun _ ωB ↦ kinds kindB hn ωB = τ) = ∏ _i : Fin n, (1 / 2 : ℚ) := by
+  have h := card_kinds_eq kindB hn τ
+  simp only [card_kindB, prod_const, card_univ, Fintype.card_fin] at h
+  have h' : (#{ωB | kinds kindB hn ωB = τ} : ℚ) * 10 ^ n = 5 ^ n * 10 ^ 5 := by
+    exact_mod_cast h
+  rw [prob_snd, prod_congr rfl fun _ _ ↦ (by norm_num : (1 / 2 : ℚ) = 5 / 10), prod_div_distrib,
+    prod_const, prod_const, card_univ, Fintype.card_fin,
+    div_eq_div_iff (by positivity) (by positivity), h']
+
+/-- 種類の並びで決まる事象 E の起こる結果の個数は，E を満たす並び τ ごとの個数の和。 -/
+theorem card_filter_kinds (t : Fin 10 → Bool) {n : ℕ} (hn : n ≤ 5) (E : (Fin n → Bool) → Prop)
+    [DecidablePred E] (EA : (Fin 5 → Fin 10) → Prop) [DecidablePred EA]
+    (hE : ∀ ω, EA ω ↔ E (kinds t hn ω)) :
+    #{ω | EA ω} = ∑ τ ∈ ({τ | E τ} : Finset _), #{ω | kinds t hn ω = τ} := by
+  rw [card_eq_sum_card_fiberwise (f := kinds t hn) (t := ({τ | E τ} : Finset _))
+    fun ω hω ↦ by simpa using (hE ω).1 (by simpa using hω)]
+  refine sum_congr rfl fun τ hτ ↦ ?_
+  rw [filter_filter]
+  congr 1
+  ext ω
+  simp only [mem_filter, mem_univ, true_and] at hτ ⊢
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨(hE ω).2 (h ▸ hτ), h⟩⟩
+
+/-- A の事象 EA が 1 回目から n 回目までの種類の並びで決まる（並びが E を満たす）なら，その確率は
+E を満たす並びそれぞれの確率（+1 なら 1/5，+2 なら 4/5 の積）の和。 -/
+theorem probA_pattern {n : ℕ} (hn : n ≤ 5) (E : (Fin n → Bool) → Prop) [DecidablePred E]
+    (EA : (Fin 5 → Fin 10) → Prop) [DecidablePred EA] (hE : ∀ ωA, EA ωA ↔ E (kinds kindA hn ωA)) :
+    prob (fun ωA _ ↦ EA ωA) =
+      ∑ τ ∈ ({τ | E τ} : Finset _), ∏ i, if τ i then (1 / 5 : ℚ) else 4 / 5 := by
+  rw [prob_fst, card_filter_kinds kindA hn E EA hE]
+  push_cast
+  rw [sum_div]
+  refine sum_congr rfl fun τ _ ↦ ?_
+  rw [← probA_kinds_eq hn τ, prob_fst]
+
+/-- B の事象 EB が 1 回目から n 回目までの種類の並びで決まる（並びが E を満たす）なら，その確率は
+E を満たす並びそれぞれの確率（1/2 の積）の和。 -/
+theorem probB_pattern {n : ℕ} (hn : n ≤ 5) (E : (Fin n → Bool) → Prop) [DecidablePred E]
+    (EB : (Fin 5 → Fin 10) → Prop) [DecidablePred EB] (hE : ∀ ωB, EB ωB ↔ E (kinds kindB hn ωB)) :
+    prob (fun _ ωB ↦ EB ωB) = ∑ _τ ∈ ({τ | E τ} : Finset _), ∏ _i : Fin n, (1 / 2 : ℚ) := by
+  rw [prob_snd, card_filter_kinds kindB hn E EB hE]
+  push_cast
+  rw [sum_div]
+  refine sum_congr rfl fun τ _ ↦ ?_
+  rw [← probB_kinds_eq hn τ, prob_snd]
+
+/-- ちょうど 3 回目で 5 に到達する（2 回目までは 5 未満）並びは，(+1, +2, +2)，(+2, +1, +2)，
+(+2, +2, +1) の 3 通り。 -/
+theorem patterns_reach_three :
+    ({τ : Fin 3 → Bool | walk τ 2 < 5 ∧ walk τ 3 = 5} : Finset _) =
+      {![true, false, false], ![false, true, false], ![false, false, true]} := by
+  decide
+
+/-- ちょうど 4 回目で 5 に到達する（3 回目までは 5 未満）並びは，+1 を 3 回と +2 を 1 回で 5 に
+到達する (+1, +1, +1, +2)，(+1, +1, +2, +1)，(+1, +2, +1, +1)，(+2, +1, +1, +1) と，+2 を 2 回で 4 に
+なった後 +2 の数字が出て 4 にとどまり，+1 で 5 に到達する (+2, +2, +2, +1) の 5 通り。 -/
+theorem patterns_reach_four :
+    ({τ : Fin 4 → Bool | walk τ 3 < 5 ∧ walk τ 4 = 5} : Finset _) =
+      {![true, true, true, false], ![true, true, false, true], ![true, false, true, true],
+        ![false, true, true, true], ![false, false, false, true]} := by
+  decide
+
+/-- ちょうど 5 回目で 5 に到達する（4 回目までは 5 未満）並びは，4 回目までに 4 になり（4 で
+とどまる +2 の数字を含む），5 回目の +1 で 5 に到達する (+1, +1, +1, +1, +1)，(+1, +1, +2, +2, +1)，
+(+1, +2, +1, +2, +1)，(+2, +1, +1, +2, +1)，(+2, +2, +2, +2, +1) の 5 通り。 -/
+theorem patterns_reach_five :
+    ({τ : Fin 5 → Bool | walk τ 4 < 5 ∧ walk τ 5 = 5} : Finset _) =
+      {![true, true, true, true, true], ![true, true, false, false, true],
+        ![true, false, true, false, true], ![false, true, true, false, true],
+        ![false, false, false, false, true]} := by
+  decide
+
+/-- 2 回目で 5 未満の並びは，(+1, +1)，(+1, +2)，(+2, +1)，(+2, +2) の 4 通り（すべての並び）。 -/
+theorem patterns_lt_two :
+    ({τ : Fin 2 → Bool | walk τ 2 < 5} : Finset _) =
+      {![true, true], ![true, false], ![false, true], ![false, false]} := by
+  decide
+
+/-- 3 回目で 5 未満の並びは，(+1, +1, +1)，(+1, +1, +2)，(+1, +2, +1)，(+2, +1, +1)，(+2, +2, +2)
+（2 回目で 4 になり，3 回目はとどまる）の 5 通り。 -/
+theorem patterns_lt_three :
+    ({τ : Fin 3 → Bool | walk τ 3 < 5} : Finset _) =
+      {![true, true, true], ![true, true, false], ![true, false, true],
+        ![false, true, true], ![false, false, false]} := by
+  decide
+
+/-- 4 回目で 5 未満（値は 4）の並びは，(+1, +1, +1, +1)，(+1, +1, +2, +2)，(+1, +2, +1, +2)，
+(+2, +1, +1, +2)，(+2, +2, +2, +2) の 5 通り。 -/
+theorem patterns_lt_four :
+    ({τ : Fin 4 → Bool | walk τ 4 < 5} : Finset _) =
+      {![true, true, true, true], ![true, true, false, false], ![true, false, true, false],
+        ![false, true, true, false], ![false, false, false, false]} := by
+  decide
+
+/-- 5 回目で 5 未満（値は 4）の並びは，(+1, +1, +1, +1, +2)，(+1, +1, +2, +2, +2)，
+(+1, +2, +1, +2, +2)，(+2, +1, +1, +2, +2)，(+2, +2, +2, +2, +2) の 5 通り。 -/
+theorem patterns_lt_five :
+    ({τ : Fin 5 → Bool | walk τ 5 < 5} : Finset _) =
+      {![true, true, true, true, false], ![true, true, false, false, false],
+        ![true, false, true, false, false], ![false, true, true, false, false],
+        ![false, false, false, false, false]} := by
+  decide
+
+/-- [3] a₂ < 5 かつ a₃ = 5 となる並びは 3 通りで，どれも確率 (1/5)(4/5)² なので，確率は 48/125。 -/
+theorem probA_lt_eq_five_three_of_patterns :
+    prob (fun ωA _ ↦ a ωA 2 < 5 ∧ a ωA 3 = 5) = 48 / 125 := by
+  rw [probA_pattern (n := 3) (by norm_num) (fun τ ↦ walk τ 2 < 5 ∧ walk τ 3 = 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 2 ≤ 3), a_eq_walk _ (by norm_num : 3 ≤ 3)],
+    patterns_reach_three]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [3] a₃ < 5 となる並びは 5 通りで，確率は (1/5)³ + 3(1/5)²(4/5) + (4/5)³ = 77/125。 -/
+theorem probA_lt_three_of_patterns : prob (fun ωA _ ↦ a ωA 3 < 5) = 77 / 125 := by
+  rw [probA_pattern (n := 3) (by norm_num) (fun τ ↦ walk τ 3 < 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 3 ≤ 3)],
+    patterns_lt_three]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [4] a₃ < 5 かつ a₄ = 5 となる並びは 5 通りで，確率は 4(1/5)³(4/5) + (4/5)³(1/5) = 16/125。 -/
+theorem probA_lt_eq_five_four_of_patterns :
+    prob (fun ωA _ ↦ a ωA 3 < 5 ∧ a ωA 4 = 5) = 16 / 125 := by
+  rw [probA_pattern (n := 4) (by norm_num) (fun τ ↦ walk τ 3 < 5 ∧ walk τ 4 = 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 3 ≤ 4), a_eq_walk _ (by norm_num : 4 ≤ 4)],
+    patterns_reach_four]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [4] a₄ < 5 となる並びは 5 通りで，確率は (1/5)⁴ + 3(1/5)²(4/5)² + (4/5)⁴ = 61/125。 -/
+theorem probA_lt_four_of_patterns : prob (fun ωA _ ↦ a ωA 4 < 5) = 61 / 125 := by
+  rw [probA_pattern (n := 4) (by norm_num) (fun τ ↦ walk τ 4 < 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 4 ≤ 4)],
+    patterns_lt_four]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [5] a₄ < 5 かつ a₅ = 5 となる並びは 5 通りで，確率は (1/5)⁵ + 3(1/5)³(4/5)² + (4/5)⁴(1/5) = 61/625。 -/
+theorem probA_lt_eq_five_five_of_patterns :
+    prob (fun ωA _ ↦ a ωA 4 < 5 ∧ a ωA 5 = 5) = 61 / 625 := by
+  rw [probA_pattern (n := 5) (by norm_num) (fun τ ↦ walk τ 4 < 5 ∧ walk τ 5 = 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 4 ≤ 5), a_eq_walk _ (by norm_num : 5 ≤ 5)],
+    patterns_reach_five]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [5] a₅ < 5 となる並びは 5 通りで，確率は (1/5)⁴(4/5) + 3(1/5)²(4/5)³ + (4/5)⁵ = 244/625。 -/
+theorem probA_lt_five_of_patterns : prob (fun ωA _ ↦ a ωA 5 < 5) = 244 / 625 := by
+  rw [probA_pattern (n := 5) (by norm_num) (fun τ ↦ walk τ 5 < 5) _ fun ωA ↦ by
+      rw [a_eq_walk _ (by norm_num : 5 ≤ 5)],
+    patterns_lt_five]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [2] b₂ < 5 となる並びは 4 通り（すべて）で，どれも確率 (1/2)² なので，確率は 1。 -/
+theorem probB_lt_two_of_patterns : prob (fun _ ωB ↦ b ωB 2 < 5) = 1 := by
+  rw [probB_pattern (n := 2) (by norm_num) (fun τ ↦ walk τ 2 < 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 2 ≤ 2)],
+    patterns_lt_two]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [3] b₂ < 5 かつ b₃ = 5 となる並びは 3 通りで，どれも確率 (1/2)³ なので，確率は 3/8。 -/
+theorem probB_lt_eq_five_three_of_patterns : prob (fun _ ωB ↦ b ωB 2 < 5 ∧ b ωB 3 = 5) = 3 / 8 := by
+  rw [probB_pattern (n := 3) (by norm_num) (fun τ ↦ walk τ 2 < 5 ∧ walk τ 3 = 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 2 ≤ 3), b_eq_walk _ (by norm_num : 3 ≤ 3)],
+    patterns_reach_three]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [3] b₃ < 5 となる並びは 5 通りで，どれも確率 (1/2)³ なので，確率は 5/8。 -/
+theorem probB_lt_three_of_patterns : prob (fun _ ωB ↦ b ωB 3 < 5) = 5 / 8 := by
+  rw [probB_pattern (n := 3) (by norm_num) (fun τ ↦ walk τ 3 < 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 3 ≤ 3)],
+    patterns_lt_three]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [4] b₃ < 5 かつ b₄ = 5 となる並びは 5 通りで，どれも確率 (1/2)⁴ なので，確率は 5/16。 -/
+theorem probB_lt_eq_five_four_of_patterns : prob (fun _ ωB ↦ b ωB 3 < 5 ∧ b ωB 4 = 5) = 5 / 16 := by
+  rw [probB_pattern (n := 4) (by norm_num) (fun τ ↦ walk τ 3 < 5 ∧ walk τ 4 = 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 3 ≤ 4), b_eq_walk _ (by norm_num : 4 ≤ 4)],
+    patterns_reach_four]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [4] b₄ < 5 となる並びは 5 通りで，どれも確率 (1/2)⁴ なので，確率は 5/16。 -/
+theorem probB_lt_four_of_patterns : prob (fun _ ωB ↦ b ωB 4 < 5) = 5 / 16 := by
+  rw [probB_pattern (n := 4) (by norm_num) (fun τ ↦ walk τ 4 < 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 4 ≤ 4)],
+    patterns_lt_four]
+  norm_num [Fin.prod_univ_succ]
+
+/-- [5] b₄ < 5 かつ b₅ = 5 となる並びは 5 通りで，どれも確率 (1/2)⁵ なので，確率は 5/32。 -/
+theorem probB_lt_eq_five_five_of_patterns : prob (fun _ ωB ↦ b ωB 4 < 5 ∧ b ωB 5 = 5) = 5 / 32 := by
+  rw [probB_pattern (n := 5) (by norm_num) (fun τ ↦ walk τ 4 < 5 ∧ walk τ 5 = 5) _ fun ωB ↦ by
+      rw [b_eq_walk _ (by norm_num : 4 ≤ 5), b_eq_walk _ (by norm_num : 5 ≤ 5)],
+    patterns_reach_five]
+  norm_num [Fin.prod_univ_succ]
+
+/-- (2) 別解（ステップの並び方）：p₃ = 48/125，q₃ = 231/1000。 -/
+theorem part2 : p 3 = 48 / 125 ∧ q 3 = 231 / 1000 := by
+  constructor
+  · unfold p
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 2 < 5 ∧ a ωA 3 = 5) (fun ωB ↦ b ωB 2 < 5)
+      (fun _ _ ↦ by norm_num; tauto), probA_lt_eq_five_three_of_patterns, probB_lt_two_of_patterns]
+    norm_num
+  · unfold q
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 3 < 5) (fun ωB ↦ b ωB 2 < 5 ∧ b ωB 3 = 5)
+      (fun _ _ ↦ by norm_num), probA_lt_three_of_patterns, probB_lt_eq_five_three_of_patterns]
+    norm_num
+
+/-- (3) 別解（ステップの並び方）：p₄ = 2/25，q₄ = 61/400。 -/
+theorem part3 : p 4 = 2 / 25 ∧ q 4 = 61 / 400 := by
+  constructor
+  · unfold p
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 3 < 5 ∧ a ωA 4 = 5) (fun ωB ↦ b ωB 3 < 5)
+      (fun _ _ ↦ by norm_num; tauto), probA_lt_eq_five_four_of_patterns, probB_lt_three_of_patterns]
+    norm_num
+  · unfold q
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 4 < 5) (fun ωB ↦ b ωB 3 < 5 ∧ b ωB 4 = 5)
+      (fun _ _ ↦ by norm_num), probA_lt_four_of_patterns, probB_lt_eq_five_four_of_patterns]
+    norm_num
+
+/-- (4) 別解（ステップの並び方）：p₅ = 61/2000，q₅ = 61/1000。 -/
+theorem part4 : p 5 = 61 / 2000 ∧ q 5 = 61 / 1000 := by
+  constructor
+  · unfold p
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 4 < 5 ∧ a ωA 5 = 5) (fun ωB ↦ b ωB 4 < 5)
+      (fun _ _ ↦ by norm_num; tauto), probA_lt_eq_five_five_of_patterns, probB_lt_four_of_patterns]
+    norm_num
+  · unfold q
+    rw [prob_eq_mul _ (fun ωA ↦ a ωA 5 < 5) (fun ωB ↦ b ωB 4 < 5 ∧ b ωB 5 = 5)
+      (fun _ _ ↦ by norm_num), probA_lt_five_of_patterns, probB_lt_eq_five_five_of_patterns]
+    norm_num
+
+end Alt.StepPattern
+
 end NyushiMath.YNU.Y2026.Science.Problem02

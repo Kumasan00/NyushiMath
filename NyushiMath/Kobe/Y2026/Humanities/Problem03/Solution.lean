@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegularPolygon
 
 /-!
 # 神戸大学 2026年度入試 文系 第3問
@@ -30,9 +31,17 @@ def IsRegularHexagon (H : Fin 6 → Plane) : Prop :=
     (∀ i, dist (H i) (H (i + 1)) = 1) ∧
     ∀ i j, ∠ (H (i - 1)) (H i) (H (i + 1)) = ∠ (H (j - 1)) (H j) (H (j + 1))
 
-/-- 一辺の長さが 1 の正六角形が存在する：Hₖ = (cos (kπ/3), sin (kπ/3))（k = 0, 1, …, 5）。 -/
+/-- 一辺の長さが 1 の正六角形が存在する：円に内接する正 N 角形の存在で，N = 6，半径 1 とする
+（1辺の長さは 2 sin(π/6) = 1）。 -/
 theorem exists_isRegularHexagon : ∃ H : Fin 6 → Plane, IsRegularHexagon H := by
-  sorry
+  have : Fact (Module.finrank ℝ Plane = 2) := ⟨finrank_euclideanSpace_fin⟩
+  obtain ⟨H, -, -, hconv, hside, hangle⟩ := NyushiMath.exists_regularPolygon 6 (by norm_num)
+    (0 : Plane) (EuclideanSpace.single 0 1) one_pos (by simp)
+  refine ⟨H, hconv, fun i ↦ ?_, hangle⟩
+  rw [hside]
+  push_cast
+  rw [sin_pi_div_six]
+  norm_num
 
 /-- 三角形全体の集合 T：三角形を頂点の集合 X で表す。X は A，…，F のいずれかである相異なる
 3 点からなり，その 3 点は同一直線上にない。 -/

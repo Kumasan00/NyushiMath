@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Polygon
+import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -28,10 +29,19 @@ def IsRegularPentagon (A : Fin 5 → Plane) : Prop :=
     (∀ i, dist (A i) (A (i + 1)) = 1) ∧
     ∀ i j, ∠ (A (i - 1)) (A i) (A (i + 1)) = ∠ (A (j - 1)) (A j) (A (j + 1))
 
-/-- 1辺の長さが1の正五角形が存在する（受験で証明なしに使う事実）。外接円の中心の存在は
+/-- 1辺の長さが1の正五角形が存在する：円に内接する正 N 角形の存在で，N = 5，半径
+r = 1/(2 sin(π/5)) とする（1辺の長さは 2r sin(π/5) = 1）。外接円の中心の存在は
 `exists_circumcenter`。 -/
 theorem exists_isRegularPentagon : ∃ A : Fin 5 → Plane, IsRegularPentagon A := by
-  sorry
+  have : Fact (Module.finrank ℝ Plane = 2) := ⟨finrank_euclideanSpace_fin⟩
+  have hs : 0 < sin (π / 5) := sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
+  have hr : 0 < 1 / (2 * sin (π / 5)) := by positivity
+  obtain ⟨V, -, -, hconv, hside, hangle⟩ := NyushiMath.exists_regularPolygon 5 (by norm_num)
+    (0 : Plane) (EuclideanSpace.single 0 (1 / (2 * sin (π / 5)))) hr (by simp [hs.le])
+  refine ⟨V, hconv, fun i ↦ ?_, hangle⟩
+  rw [hside]
+  push_cast
+  field_simp
 
 /-- O は K の外接円の中心：5つの頂点から等距離にある点。 -/
 def IsCircumcenter (A : Fin 5 → Plane) (O : Plane) : Prop :=

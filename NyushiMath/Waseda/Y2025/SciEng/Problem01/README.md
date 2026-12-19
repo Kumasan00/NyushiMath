@@ -18,6 +18,8 @@ $$
 
 (1) 原点を中心とし，実軸と $\pm 1$ で，虚軸と $\pm\sqrt{2}i$ で交わる楕円。$w=x+yi$ とおくと，方程式は $x^2+\dfrac{y^2}{2}=1$。
 
+![図形 C](answer-1.svg)
+
 (2) $\dfrac{\sqrt{2}}{2}\pm i$。
 
 (3) $\dfrac{2+\sqrt{2}}{4}\pi-\dfrac{2+\sqrt{2}}{2}$。

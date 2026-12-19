@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 462" width="446" height="462" role="img" aria-label="2 直線の両方より上の領域と両方より下の領域，および点 A">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="400" height="416"/></clipPath>
+  </defs>
+  <rect width="446" height="462" fill="white"/>
+  <path d="M176 206 L201.1 30 L16 30 L16 183.1Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <path d="M176 206 L141.7 446 L416 446 L416 240.3Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 270H416" marker-end="url(#arrow)"/><path d="M224 446V30" marker-end="url(#arrow)"/></g>
+  <path d="M141.7 446 L201.1 30" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" clip-path="url(#plot)"/>
+  <path d="M16 183.1 L416 240.3" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="420" y="275" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">x</tspan></text></g>
+    <g fill="#222"><text x="224" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan></text></g>
+    <g fill="#222"><text x="219" y="285" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="176" cy="206" r="3.4" fill="#1f5f8b"/>
+    <g fill="#222"><text x="166" y="198" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">A</text></g>
+    <g fill="#222"><text x="154" y="430" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan> = 7<tspan font-style="italic">x</tspan> + 5</text></g>
+    <g fill="#222"><text x="380.7" y="211.7" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan> = </text><text x="396.4" y="202.5" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">5 − <tspan font-style="italic">x</tspan></text><text x="396.4" y="219" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">7</text><path d="M381.7 207.5H411" stroke="#222" stroke-width="0.9"/></g>
+  </g>
+</svg>

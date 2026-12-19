@@ -38,3 +38,5 @@
 (3) $\overrightarrow{\mathrm{OH}}=\dfrac{\vec{a}+2(1-p)\vec{b}+2p\vec{c}}{3-2p}$，$0<p\leqq\dfrac{1}{2}$。
 
 (4) 辺 $\mathrm{BA}$ を $1:2$ に内分する点と辺 $\mathrm{BE}$ の中点を結ぶ線分から，辺 $\mathrm{BA}$ 上の端点を除いたもの。線分 $\mathrm{BH}$ の長さの最小値は $\dfrac{\sqrt{21}}{14}$。
+
+![点 H が描く図形](answer-4.svg)

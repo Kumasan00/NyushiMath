@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 466 251" width="466" height="251" role="img" aria-label="y = g(x) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="420" height="204"/></clipPath>
+  </defs>
+  <rect width="466" height="251" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 138H436" marker-end="url(#arrow)"/><path d="M106 234V30" marker-end="url(#arrow)"/></g>
+  <path d="M166 138 L166 198 L106 198" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M286 138 L286 198" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M166 135v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M286 135v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M103 198h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M16 48 L166 198 L226 138 L286 198 L436 48" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="440" y="143" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">x</tspan></text></g>
+    <g fill="#222"><text x="106" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan></text></g>
+    <g fill="#222"><text x="101" y="153" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="166" cy="198" r="2.8" fill="#1f5f8b"/>
+    <circle cx="226" cy="138" r="2.8" fill="#1f5f8b"/>
+    <circle cx="286" cy="198" r="2.8" fill="#1f5f8b"/>
+    <g fill="#222"><text x="166" y="131" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">1</text></g>
+    <g fill="#222"><text x="226" y="130" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2</text></g>
+    <g fill="#222"><text x="286" y="131" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">3</text></g>
+    <g fill="#222"><text x="112" y="214" font-size="16" xml:space="preserve" style="white-space:pre">−1</text></g>
+  </g>
+</svg>

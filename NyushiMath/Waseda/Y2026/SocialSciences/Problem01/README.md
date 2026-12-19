@@ -12,6 +12,8 @@
 
 (1) $\left(\dfrac{1}{5},\dfrac{2}{5}\right)$，$\left(-\dfrac{2}{5},\dfrac{1}{5}\right)$，$\left(-\dfrac{1}{5},-\dfrac{2}{5}\right)$，$\left(\dfrac{2}{5},-\dfrac{1}{5}\right)$ をこの順に結んでできる正方形の内部と周。
 
+![領域 D](answer-1.svg)
+
 (2) 最大値は $\dfrac{3}{5}$（$(x,y) = \left(\dfrac{2}{5},-\dfrac{1}{5}\right)$），最小値は $-\dfrac{3}{5}$（$(x,y) = \left(-\dfrac{2}{5},\dfrac{1}{5}\right)$）。
 
 (3) 最大値は $\dfrac{1}{3}$（$(x,y) = \left(\pm\dfrac{1}{3},0\right)$），最小値は $-\dfrac{1}{3}$（$(x,y) = \left(0,\pm\dfrac{1}{3}\right)$）。

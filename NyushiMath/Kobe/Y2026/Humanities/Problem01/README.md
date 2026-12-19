@@ -15,3 +15,5 @@ $y = x^3$ のグラフを $C$ とする。$C$ 上の点 $\mathrm{P}(-1,-1)$ を�
 (2) $\alpha\beta = -t$，$\alpha^2+\beta^2 = 2t+1$。
 
 (3) 放物線 $y = \dfrac{9}{2}\left(x-\dfrac{2}{3}\right)^2$ のうち $\dfrac{1}{2} < x < 2$ または $2 < x$ の部分。頂点は $\left(\dfrac{2}{3},0\right)$ で，左端の点 $\left(\dfrac{1}{2},\dfrac{1}{8}\right)$ と途中の点 $(2,8)$ を含まない。
+
+![軌跡の図](answer-3.svg)

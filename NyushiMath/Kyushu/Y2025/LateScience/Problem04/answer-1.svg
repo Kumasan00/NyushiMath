@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 486" width="442" height="486" role="img" aria-label="曲線 C の概形">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="396" height="440"/></clipPath>
+  </defs>
+  <rect width="442" height="486" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 426H412" marker-end="url(#arrow)"/><path d="M236 470V30" marker-end="url(#arrow)"/></g>
+  <path d="M63.2 426 L63.2 316 L236 316" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M346 426 L346 80.4 L236 80.4" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M126 423v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M63.2 423v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M346 423v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M233 316h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M233 80.4h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M126 426 L125.9 426 L125.8 426 L125.7 426 L125.5 426 L125.3 426 L125.1 425.9 L124.9 425.9 L124.7 425.9 L124.4 425.8 L124.1 425.8 L123.7 425.7 L123.4 425.6 L123 425.5 L122.6 425.4 L122.1 425.3 L121.7 425.2 L121.2 425 L120.7 424.9 L120.2 424.7 L119.6 424.5 L119.1 424.3 L118.5 424.1 L117.8 423.8 L117.2 423.5 L116.5 423.3 L115.9 422.9 L115.2 422.6 L114.5 422.2 L113.7 421.9 L113 421.5 L112.2 421 L111.4 420.6 L110.6 420.1 L109.8 419.6 L109 419 L108.1 418.5 L107.3 417.9 L106.4 417.3 L105.5 416.6 L104.6 415.9 L103.7 415.2 L102.8 414.5 L101.9 413.7 L100.9 412.9 L100 412 L99 411.2 L98.1 410.3 L97.1 409.3 L96.2 408.3 L95.2 407.3 L94.2 406.3 L93.3 405.2 L92.3 404.1 L91.3 402.9 L90.4 401.7 L89.4 400.5 L88.4 399.2 L87.5 397.9 L86.5 396.6 L85.6 395.2 L84.6 393.8 L83.7 392.4 L82.8 390.9 L81.8 389.4 L80.9 387.8 L80 386.2 L79.2 384.6 L78.3 382.9 L77.4 381.2 L76.6 379.4 L75.8 377.7 L75 375.8 L74.2 374 L73.4 372.1 L72.7 370.1 L71.9 368.2 L71.2 366.1 L70.5 364.1 L69.9 362 L69.3 359.9 L68.6 357.7 L68.1 355.6 L67.5 353.3 L67 351.1 L66.5 348.8 L66 346.4 L65.6 344.1 L65.2 341.7 L64.8 339.3 L64.5 336.8 L64.2 334.3 L63.9 331.8 L63.7 329.2 L63.5 326.6 L63.4 324 L63.3 321.4 L63.2 318.7 L63.2 316 L63.2 313.3 L63.3 310.5 L63.4 307.7 L63.6 304.9 L63.8 302.1 L64 299.3 L64.3 296.4 L64.6 293.5 L65 290.6 L65.5 287.6 L66 284.7 L66.5 281.7 L67.1 278.7 L67.8 275.7 L68.5 272.7 L69.2 269.6 L70 266.6 L70.9 263.5 L71.8 260.4 L72.8 257.3 L73.8 254.2 L74.9 251.1 L76.1 248 L77.3 244.9 L78.6 241.7 L79.9 238.6 L81.3 235.4 L82.7 232.3 L84.2 229.2 L85.8 226 L87.4 222.9 L89.1 219.7 L90.9 216.6 L92.7 213.5 L94.6 210.3 L96.5 207.2 L98.5 204.1 L100.6 201 L102.8 197.9 L105 194.8 L107.2 191.8 L109.5 188.7 L111.9 185.7 L114.4 182.6 L116.9 179.6 L119.5 176.7 L122.2 173.7 L124.9 170.8 L127.7 167.8 L130.5 164.9 L133.4 162.1 L136.4 159.2 L139.4 156.4 L142.5 153.7 L145.7 150.9 L148.9 148.2 L152.2 145.5 L155.6 142.9 L159 140.3 L162.5 137.7 L166 135.1 L169.6 132.7 L173.3 130.2 L177 127.8 L180.8 125.4 L184.7 123.1 L188.6 120.9 L192.5 118.6 L196.6 116.5 L200.7 114.3 L204.8 112.3 L209 110.3 L213.2 108.3 L217.6 106.4 L221.9 104.5 L226.3 102.8 L230.8 101 L235.3 99.4 L239.9 97.8 L244.5 96.2 L249.2 94.7 L253.9 93.3 L258.7 92 L263.5 90.7 L268.3 89.5 L273.2 88.4 L278.2 87.3 L283.2 86.3 L288.2 85.4 L293.3 84.5 L298.4 83.8 L303.6 83.1 L308.7 82.5 L314 81.9 L319.2 81.5 L324.5 81.1 L329.8 80.8 L335.2 80.6 L340.6 80.5 L346 80.4" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="416" y="431" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">x</tspan></text></g>
+    <g fill="#222"><text x="236" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan></text></g>
+    <g fill="#222"><text x="231" y="441" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="126" cy="426" r="3.4" fill="#1f5f8b"/>
+    <circle cx="346" cy="80.4" r="3.4" fill="#1f5f8b"/>
+    <circle cx="63.2" cy="316" r="2.8" fill="#1f5f8b"/>
+    <g fill="#222"><text x="132" y="443" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">−1</text></g>
+    <g fill="#222"><text x="53.8" y="449.9" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">−</text><text x="59.7" y="440.7" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">π</text><text x="59.7" y="457.2" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">2</text><path d="M54.8 445.8H64.7" stroke="#222" stroke-width="0.9"/></g>
+    <g fill="#222"><text x="346" y="443" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">1</text></g>
+    <g fill="#222"><text x="242" y="312" font-size="16" xml:space="preserve" style="white-space:pre">1</text></g>
+    <g fill="#222"><text x="242" y="76.4" font-size="16" xml:space="preserve" style="white-space:pre">π</text></g>
+  </g>
+</svg>

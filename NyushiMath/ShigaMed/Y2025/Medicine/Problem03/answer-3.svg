@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 366" width="366" height="366" role="img" aria-label="2 つの領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="320" height="320"/></clipPath>
+  </defs>
+  <rect width="366" height="366" fill="white"/>
+  <path d="M176 143.8 L16 143.8 L16 30 L176 30Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <path d="M176 236.2 L336 236.2 L336 350 L176 350Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 190H336" marker-end="url(#arrow)"/><path d="M176 350V30" marker-end="url(#arrow)"/></g>
+  <path d="M16 143.8 L176 143.8 L176 30" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" clip-path="url(#plot)"/>
+  <path d="M336 236.2 L176 236.2 L176 350" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="340" y="195" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">a</tspan></text></g>
+    <g fill="#222"><text x="176" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">b</tspan></text></g>
+    <g fill="#222"><text x="171" y="205" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="176" cy="143.8" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="176" cy="236.2" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <g fill="#222"><text x="191.1" y="157.5" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">√3</text><text x="191.1" y="174" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">3</text><path d="M183 162.6H199.3" stroke="#222" stroke-width="0.9"/></g>
+    <g fill="#222"><text x="193" y="223.6" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">−</text><text x="202.1" y="214.4" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">√3</text><text x="202.1" y="230.9" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">3</text><path d="M194 219.4H210.3" stroke="#222" stroke-width="0.9"/></g>
+  </g>
+</svg>

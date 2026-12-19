@@ -33,8 +33,12 @@ $$
 
 (1) $y=-\sqrt{2}\tan\theta\,x+\sin\theta$。
 
-(2) $f(\alpha)=(1-k^{\frac{2}{3}})^{\frac{3}{2}}$。$\theta\to0+$ で $0$ に近づき，$\theta=\alpha$ まで増加する。その後は減少して $\theta=\beta$ で横軸と交わり，$\theta\to\dfrac{\pi}{2}-$ で $-\infty$ に発散する。
+(2) $f(\alpha)=(1-k^{\frac{2}{3}})^{\frac{3}{2}}$。$\theta\to0+$ で $0$ に近づき，$\theta=\alpha$ まで増加する。その後は減少して $\theta=\beta$ で横軸と交わり，$\theta\to\dfrac{\pi}{2}-$ で $-\infty$ に発散する（図は $k=\dfrac{1}{4}$ の場合）。
+
+![グラフの概形](answer-2.svg)
 
 (3) $0<x\leqq\dfrac{1}{4}$ では，直線 $y=0$ から曲線 $(\sqrt{2}x)^{\frac{2}{3}}+y^{\frac{2}{3}}=1$ までの間（両端を含む）。$x=0$ では $0<y<1$。右端 $x=\dfrac{1}{4}$ では $0\leqq y\leqq\dfrac{\sqrt{2}}{4}$ となる。
+
+![領域 D](answer-3.svg)
 
 (4) $S=\dfrac{3\sqrt{2}}{128}\pi+\dfrac{\sqrt{2}}{32}$。

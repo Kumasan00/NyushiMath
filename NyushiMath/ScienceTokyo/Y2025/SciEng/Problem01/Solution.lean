@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Integral
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第1問
@@ -501,5 +502,26 @@ theorem part2 (g : ℝ → ℝ) (hg : IsInverse g f) (a b : ℝ) (ha : 0 ≤ a) 
   linarith [f_one, f_two]
 
 end Alt.Area
+
+namespace Alt.InverseIntegral
+
+/-- 逆関数の積分の公式（長方形の面積から引く）より，∫_{f(1)}^{f(2)} g(x) dx = 2f(2) - f(1) - ∫₁² f(t) dt。 -/
+theorem integral_g_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
+    ∫ x in f 1..f 2, g x = 2 * f 2 - 1 * f 1 - ∫ t in (1 : ℝ)..2, f t := by
+  have hI : Set.Icc (1 : ℝ) 2 ⊆ Set.Ici 0 := fun t ht ↦ show (0 : ℝ) ≤ t by linarith [ht.1]
+  exact NyushiMath.integral_inverse (by norm_num)
+    (continuousOn_f.mono fun t ht ↦ show (-1 : ℝ) < t by linarith [ht.1])
+    (Or.inl (strictMonoOn_f.mono hI)) fun t ht ↦ hg.2.1 (hI ht)
+
+/-- (2) 別解（逆関数の積分の公式）：g(a) = 1，g(b) = 2 のとき
+I = ∫ₐᵇ g(x) dx = (5/2) log 3 - log 2 + 1/4。 -/
+theorem part2 (g : ℝ → ℝ) (hg : IsInverse g f) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hga : g a = 1) (hgb : g b = 2) :
+    ∫ x in a..b, g x = 5 / 2 * Real.log 3 - Real.log 2 + 1 / 4 := by
+  rw [eq_log_two hg ha hga, eq_two_log_three hg hb hgb, ← f_one, ← f_two, integral_g_eq hg,
+    integral_f_one_two, f_one, f_two]
+  ring
+
+end Alt.InverseIntegral
 
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem01

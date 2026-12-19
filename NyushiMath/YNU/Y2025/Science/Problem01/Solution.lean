@@ -255,32 +255,6 @@ theorem localMax_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMax f x} = {11 * π / 
   · rintro rfl
     exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, isLocalMax_f⟩
 
-/-- 変曲点の x 座標 a を含む開区間 (u, v) で，曲線が狭義に下に凸になることはない。 -/
-theorem false_of_isInflectionPoint_of_strictConvexOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
-    (hQ : IsInflectionPoint g Q) {u v : ℝ} (hu : u < Q.1) (hv : Q.1 < v)
-    (h : StrictConvexOn ℝ (Set.Ioo u v) g) : False := by
-  have hδ : 0 < min (Q.1 - u) (v - Q.1) := lt_min (by linarith) (by linarith)
-  have h' : StrictConvexOn ℝ
-      (Set.Ioo (Q.1 - min (Q.1 - u) (v - Q.1)) (Q.1 + min (Q.1 - u) (v - Q.1))) g :=
-    h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left (Q.1 - u) (v - Q.1)])
-      (by linarith [min_le_right (Q.1 - u) (v - Q.1)])) (convex_Ioo _ _)
-  obtain ⟨-, ε, hε, h'' | h''⟩ := hQ
-  · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn hδ hε h' h''.2
-  · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn hδ hε h' h''.1
-
-/-- 変曲点の x 座標 a を含む開区間 (u, v) で，曲線が狭義に上に凸になることはない。 -/
-theorem false_of_isInflectionPoint_of_strictConcaveOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
-    (hQ : IsInflectionPoint g Q) {u v : ℝ} (hu : u < Q.1) (hv : Q.1 < v)
-    (h : StrictConcaveOn ℝ (Set.Ioo u v) g) : False := by
-  have hδ : 0 < min (Q.1 - u) (v - Q.1) := lt_min (by linarith) (by linarith)
-  have h' : StrictConcaveOn ℝ
-      (Set.Ioo (Q.1 - min (Q.1 - u) (v - Q.1)) (Q.1 + min (Q.1 - u) (v - Q.1))) g :=
-    h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left (Q.1 - u) (v - Q.1)])
-      (by linarith [min_le_right (Q.1 - u) (v - Q.1)])) (convex_Ioo _ _)
-  obtain ⟨-, ε, hε, h'' | h''⟩ := hQ
-  · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε h' h''.1
-  · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε h' h''.2
-
 /-- 変曲点は (π/2, 0)，(3π/2, 0)：x = π/2, 3π/2 の左右で凹凸が入れ替わり，それ以外の点では
 そのまわりで凹凸が一定。 -/
 theorem inflection_set :
@@ -299,10 +273,10 @@ theorem inflection_set :
     by_contra ha
     push Not at ha
     rcases lt_or_gt_of_ne ha.1 with h | h
-    · exact false_of_isInflectionPoint_of_strictConcaveOn hQ h₀ h strictConcaveOn_left
+    · exact NyushiMath.not_concavity_change_of_strictConcaveOn h₀ h strictConcaveOn_left hQ.2
     rcases lt_or_gt_of_ne ha.2 with h' | h'
-    · exact false_of_isInflectionPoint_of_strictConvexOn hQ h h' strictConvexOn_mid
-    · exact false_of_isInflectionPoint_of_strictConcaveOn hQ h' h₁ strictConcaveOn_right
+    · exact NyushiMath.not_concavity_change_of_strictConvexOn h h' strictConvexOn_mid hQ.2
+    · exact NyushiMath.not_concavity_change_of_strictConcaveOn h' h₁ strictConcaveOn_right hQ.2
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, by simp [f], π / 2, by
         linarith [pi_pos], Or.inr ⟨?_, ?_⟩⟩

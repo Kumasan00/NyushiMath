@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Order
 
 /-!
 # 横浜国立大学 2025年度入試 後期 文系 第2問
@@ -73,26 +74,6 @@ theorem strictMonoOn_Ici (a : ℝ) : StrictMonoOn (f a) (Ici 2) := by
   have hx : 2 < x := hx
   rw [deriv_f]
   nlinarith [mul_pos (by linarith : (0 : ℝ) < x) (sub_pos.2 hx)]
-
-/-- 要素が3個の実数の集合は，小さい順に p < q < r と並べて {p, q, r} と書ける。 -/
-theorem exists_lt_lt_of_encard_eq_three {S : Set ℝ} (h : S.encard = 3) :
-    ∃ p q r, p < q ∧ q < r ∧ S = {p, q, r} := by
-  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Set.encard_eq_three.1 h
-  rcases hxy.lt_or_gt with hxy | hxy <;> rcases hxz.lt_or_gt with hxz | hxz <;>
-    rcases hyz.lt_or_gt with hyz | hyz
-  all_goals first
-    | (exfalso; linarith)
-    | exact ⟨x, y, z, hxy, hyz, rfl⟩
-    | (refine ⟨x, z, y, by linarith, by linarith, ?_⟩; ext; simp only [mem_insert_iff,
-        mem_singleton_iff]; tauto)
-    | (refine ⟨y, x, z, by linarith, by linarith, ?_⟩; ext; simp only [mem_insert_iff,
-        mem_singleton_iff]; tauto)
-    | (refine ⟨y, z, x, by linarith, by linarith, ?_⟩; ext; simp only [mem_insert_iff,
-        mem_singleton_iff]; tauto)
-    | (refine ⟨z, x, y, by linarith, by linarith, ?_⟩; ext; simp only [mem_insert_iff,
-        mem_singleton_iff]; tauto)
-    | (refine ⟨z, y, x, by linarith, by linarith, ?_⟩; ext; simp only [mem_insert_iff,
-        mem_singleton_iff]; tauto)
 
 /-- p，q，r は f(x) = 0 の解。 -/
 theorem f_eq_zero_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) :
@@ -169,7 +150,7 @@ theorem hasThreeRoots_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) : HasThre
 
 /-- f(x) = 0 が異なる3つの実数解を持つとき，それらを p < q < r と並べられる。 -/
 theorem exists_isRoots {a : ℝ} (h : HasThreeRoots a) : ∃ p q r, IsRoots a p q r :=
-  exists_lt_lt_of_encard_eq_three h
+  NyushiMath.exists_lt_lt_of_encard_eq_three h
 
 /-- C と S における接線の差：f(x) - (f'(s)(x - s) + f(s)) = (x - s)²(x + 2s - 3)。 -/
 theorem f_sub_tangent (a s x : ℝ) :

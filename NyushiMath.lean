@@ -249,6 +249,7 @@ public import NyushiMath.Lib.InscribedAngle
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
 public import NyushiMath.Lib.LocalExtremum
+public import NyushiMath.Lib.Order
 public import NyushiMath.Lib.ParametricCurve
 public import NyushiMath.Lib.Polygon
 public import NyushiMath.Lib.Polyhedron

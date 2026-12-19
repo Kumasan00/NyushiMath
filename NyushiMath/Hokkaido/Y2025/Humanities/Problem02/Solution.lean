@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Triangle
 
 /-!
 # 北海道大学 2025年度入試 文系 第2問
@@ -81,53 +82,13 @@ abbrev Plane := EuclideanSpace ℝ (Fin 2)
 def IsTriangle (a b c : ℝ) (A B C : Plane) : Prop :=
   AffineIndependent ℝ ![A, B, C] ∧ dist B C = a ∧ dist C A = b ∧ dist A B = c
 
-/-- 3辺の長さが 3, 4, 5 の △ABC が存在する：C(0, 0)，B(3, 0)，A(0, 4)。 -/
-theorem exists_isTriangle_345 : ∃ A B C : Plane, IsTriangle 3 4 5 A B C := by
-  refine ⟨!₂[0, 4], !₂[3, 0], 0, ?_, ?_, ?_, ?_⟩
-  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
-    rintro ⟨v, hv⟩
-    obtain ⟨r₁, e₁⟩ := hv !₂[0, 4] (by simp)
-    obtain ⟨r₂, e₂⟩ := hv !₂[3, 0] (by simp)
-    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
-    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
-    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
-    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₀ e₂₁
-    -- (0, 4) = r₁ v，(3, 0) = r₂ v から v の両成分が 0 になり矛盾。
-    have hr₁ : r₁ ≠ 0 := by rintro rfl; norm_num at e₁₁
-    have hr₂ : r₂ ≠ 0 := by rintro rfl; norm_num at e₂₀
-    have hv₀ : v.ofLp 0 = 0 := (mul_eq_zero.1 e₁₀.symm).resolve_left hr₁
-    rw [hv₀, mul_zero] at e₂₀
-    norm_num at e₂₀
-  all_goals
-    rw [EuclideanSpace.dist_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
-    simp [Fin.sum_univ_two, Real.dist_eq]
-    norm_num
+/-- 3辺の長さが 3, 4, 5 の △ABC が存在する：3 < 4 + 5，4 < 5 + 3，5 < 3 + 4（三角形の成立条件）。 -/
+theorem exists_isTriangle_345 : ∃ A B C : Plane, IsTriangle 3 4 5 A B C :=
+  NyushiMath.exists_triangle_iff_fin_two.2 (by norm_num)
 
-/-- 3辺の長さが 4, 5, 6 の △ABC が存在する：C(0, 0)，B(4, 0)，A(5/8, 15√7/8)。 -/
-theorem exists_isTriangle_456 : ∃ A B C : Plane, IsTriangle 4 5 6 A B C := by
-  have h7 : √7 ^ 2 = 7 := Real.sq_sqrt (by norm_num)
-  refine ⟨!₂[5 / 8, 15 * √7 / 8], !₂[4, 0], 0, ?_, ?_, ?_, ?_⟩
-  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
-    rintro ⟨v, hv⟩
-    obtain ⟨r₁, e₁⟩ := hv !₂[5 / 8, 15 * √7 / 8] (by simp)
-    obtain ⟨r₂, e₂⟩ := hv !₂[4, 0] (by simp)
-    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
-    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
-    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₁ e₂₀ e₂₁
-    -- (4, 0) = r₂ v から v の y 成分が 0，すると A の y 成分 15√7/8 も 0 になり矛盾。
-    have hr₂ : r₂ ≠ 0 := by rintro rfl; norm_num at e₂₀
-    have hv₁ : v.ofLp 1 = 0 := (mul_eq_zero.1 e₂₁.symm).resolve_left hr₂
-    rw [hv₁, mul_zero] at e₁₁
-    have : (0 : ℝ) < 15 * √7 / 8 := by positivity
-    linarith
-  all_goals
-    rw [EuclideanSpace.dist_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
-    simp [Fin.sum_univ_two, Real.dist_eq, sq_abs]
-    linarith [h7]
+/-- 3辺の長さが 4, 5, 6 の △ABC が存在する：4 < 5 + 6，5 < 6 + 4，6 < 4 + 5（三角形の成立条件）。 -/
+theorem exists_isTriangle_456 : ∃ A B C : Plane, IsTriangle 4 5 6 A B C :=
+  NyushiMath.exists_triangle_iff_fin_two.2 (by norm_num)
 
 /-! ### (3) -/
 

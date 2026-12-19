@@ -22,11 +22,16 @@ import NyushiMath.Lib.Sphere
   辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
 - 円が直線に接する条件：円と直線が接すること（共有点がただ1つ）と，中心と直線の距離が
   半径に等しいことは同値（球と平面も同じ）。
+- 円と直線を方程式で与えた座標平面 `ℝ × ℝ` の形：直線 ax + by + c = 0（または y = mx + k）と
+  円 (x - x₀)² + (y - y₀)² = r² の共有点の個数，接する条件（中心と直線の距離 = 半径），
+  接点（中心から直線に下ろした垂線の足）。
 
 円は `Metric.sphere`（中心・半径を変数にとるときは `EuclideanGeometry.Sphere`），共有点の個数は
 `Set.encard` で書く。円と直線が接することは共有点がただ1つであること（接点 Q を名指すなら
 `ℓ ∩ s = {Q}`，名指さないなら `(ℓ ∩ s).encard = 1`）で書く。`ℝ × ℝ` の距離は max 距離なので，
-座標平面は `EuclideanSpace ℝ (Fin 2)` で書く。
+距離・半径を使う座標平面は `EuclideanSpace ℝ (Fin 2)` で書く。円も直線も方程式で与えられ，距離・角を
+使わない問題のための `ℝ × ℝ` の形は，`EuclideanSpace ℝ (Fin 2)` の形を (x, y) ↦ !₂[x, y] で
+移して示す。
 -/
 
 @[expose] public section
@@ -168,6 +173,149 @@ theorem encard_sphere_inter_line (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (h
     rintro s ⟨hr, hs⟩
     rw [← hd2] at hs
     nlinarith [sq_nonneg s]
+
+/-- 座標平面 ℝ × ℝ の点 (x, y) を `EuclideanSpace ℝ (Fin 2)` の点に移す写像は単射。 -/
+theorem injective_toEuclidean_fin_two :
+    Function.Injective (fun Z : ℝ × ℝ ↦ (!₂[Z.1, Z.2] : EuclideanSpace ℝ (Fin 2))) := by
+  intro Z W h
+  have h0 := congrArg (· 0) h
+  have h1 := congrArg (· 1) h
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h0 h1
+  exact Prod.ext h0 h1
+
+/-- 座標平面 ℝ × ℝ の直線 ax + by + c = 0 と円 (x - x₀)² + (y - y₀)² = r²（r ≥ 0）の共有点を
+`EuclideanSpace ℝ (Fin 2)` に移すと，中心 (x₀, y₀)，半径 r の円と直線の共有点になる。 -/
+theorem image_inter_circle (a b c x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    (fun Z : ℝ × ℝ ↦ (!₂[Z.1, Z.2] : EuclideanSpace ℝ (Fin 2))) ''
+        ({Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
+          {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}) =
+      Metric.sphere !₂[x₀, y₀] r ∩ {X : EuclideanSpace ℝ (Fin 2) | a * X 0 + b * X 1 + c = 0} := by
+  ext X
+  simp only [Set.mem_image, Set.mem_inter_iff, Set.mem_ofPred_eq, mem_sphere_iff_fin_two hr]
+  constructor
+  · rintro ⟨Z, ⟨hl, hc⟩, rfl⟩
+    simpa using ⟨hc, hl⟩
+  · rintro ⟨hc, hl⟩
+    refine ⟨(X 0, X 1), ⟨hl, by simpa using hc⟩, ?_⟩
+    ext i
+    fin_cases i <;> simp
+
+/-- 円と直線の位置関係（座標平面 ℝ × ℝ の方程式の形）：a ≠ 0 または b ≠ 0，r ≥ 0 のとき，
+直線 ax + by + c = 0 と円 (x - x₀)² + (y - y₀)² = r² の共有点の個数は，中心 (x₀, y₀) と直線の距離
+d = |ax₀ + by₀ + c|/√(a² + b²) について d < r なら2個，d = r なら1個（接する），d > r なら0個。
+`encard_sphere_inter_line` を `image_inter_circle` で ℝ × ℝ に移したもの。 -/
+theorem encard_inter_circle {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    ({Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
+        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}).encard =
+      if |a * x₀ + b * y₀ + c| / √(a ^ 2 + b ^ 2) < r then 2
+      else if |a * x₀ + b * y₀ + c| / √(a ^ 2 + b ^ 2) = r then 1 else 0 := by
+  rw [← injective_toEuclidean_fin_two.encard_image, image_inter_circle a b c x₀ y₀ hr,
+    encard_sphere_inter_line _ hab c r]
+  simp
+
+/-- 円と直線が接する条件（座標平面 ℝ × ℝ の方程式の形）：a ≠ 0 または b ≠ 0，r ≥ 0 のとき，
+直線 ax + by + c = 0 と円 (x - x₀)² + (y - y₀)² = r² の共有点がただ1つであることと，中心 (x₀, y₀) と
+直線の距離 |ax₀ + by₀ + c|/√(a² + b²) が半径 r に等しいことは同値。`encard_inter_circle` で
+共有点が1個の場合。 -/
+theorem encard_inter_circle_eq_one_iff {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c x₀ y₀ : ℝ) {r : ℝ}
+    (hr : 0 ≤ r) :
+    ({Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
+        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}).encard = 1 ↔
+      |a * x₀ + b * y₀ + c| / √(a ^ 2 + b ^ 2) = r := by
+  rw [encard_inter_circle hab c x₀ y₀ hr]
+  split_ifs with h₁ h₂
+  · simp only [OfNat.ofNat_ne_one, false_iff]
+    exact h₁.ne
+  · simp [h₂]
+  · simp [h₂]
+
+/-- 円と直線の接点は中心から下ろした垂線の足（座標平面 ℝ × ℝ の方程式の形）：a ≠ 0 または b ≠ 0，
+r ≥ 0 のとき，直線 ax + by + c = 0 と円 (x - x₀)² + (y - y₀)² = r² の共有点が Q だけであることと，
+中心 (x₀, y₀) と直線の距離 |k|/√(a² + b²)（k = ax₀ + by₀ + c）が半径 r に等しく，
+Q が中心から直線に下ろした垂線の足 (x₀ - ak/(a² + b²), y₀ - bk/(a² + b²)) であることは同値。 -/
+theorem inter_circle_eq_singleton_iff {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c x₀ y₀ : ℝ) {r : ℝ}
+    (hr : 0 ≤ r) (Q : ℝ × ℝ) :
+    {Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
+        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2} = {Q} ↔
+      |a * x₀ + b * y₀ + c| / √(a ^ 2 + b ^ 2) = r ∧
+        Q = (x₀ - a * (a * x₀ + b * y₀ + c) / (a ^ 2 + b ^ 2),
+          y₀ - b * (a * x₀ + b * y₀ + c) / (a ^ 2 + b ^ 2)) := by
+  have hN : 0 < a ^ 2 + b ^ 2 := by
+    rcases hab with h | h
+    · have := pow_pos (abs_pos.mpr h) 2; rw [sq_abs] at this; positivity
+    · have := pow_pos (abs_pos.mpr h) 2; rw [sq_abs] at this; positivity
+  -- d = r なら，共有点は垂線の足だけ。
+  have key (hd : |a * x₀ + b * y₀ + c| / √(a ^ 2 + b ^ 2) = r) :
+      {Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
+          {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2} =
+        {(x₀ - a * (a * x₀ + b * y₀ + c) / (a ^ 2 + b ^ 2),
+          y₀ - b * (a * x₀ + b * y₀ + c) / (a ^ 2 + b ^ 2))} := by
+    have hr2 : r ^ 2 = (a * x₀ + b * y₀ + c) ^ 2 / (a ^ 2 + b ^ 2) := by
+      rw [← hd, div_pow, sq_abs, Real.sq_sqrt hN.le]
+    ext Z
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff, Prod.ext_iff]
+    constructor
+    · rintro ⟨hl, hc⟩
+      -- (a² + b²){(x - x₀)² + (y - y₀)²} = {a(x - x₀) + b(y - y₀)}² + {b(x - x₀) - a(y - y₀)}² で，
+      -- a(x - x₀) + b(y - y₀) = -(ax₀ + by₀ + c) だから b(x - x₀) - a(y - y₀) = 0。
+      have hw : b * (Z.1 - x₀) - a * (Z.2 - y₀) = 0 := by
+        have h₁ : (a ^ 2 + b ^ 2) * ((Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2) =
+            (a * (Z.1 - x₀) + b * (Z.2 - y₀)) ^ 2 + (b * (Z.1 - x₀) - a * (Z.2 - y₀)) ^ 2 := by
+          ring
+        rw [hc, hr2, mul_div_cancel₀ _ hN.ne',
+          show a * (Z.1 - x₀) + b * (Z.2 - y₀) = -(a * x₀ + b * y₀ + c) by linarith] at h₁
+        exact pow_eq_zero_iff two_ne_zero |>.1 (by linarith)
+      constructor
+      · field_simp
+        linear_combination a * hl + b * hw
+      · field_simp
+        linear_combination b * hl - a * hw
+    · rintro ⟨h₁, h₂⟩
+      rw [h₁, h₂, hr2]
+      constructor
+      · field_simp
+        ring
+      · field_simp
+        ring
+  constructor
+  · intro h
+    have hd := (encard_inter_circle_eq_one_iff hab c x₀ y₀ hr).1 (by rw [h, Set.encard_singleton])
+    rw [key hd, Set.singleton_eq_singleton_iff] at h
+    exact ⟨hd, h.symm⟩
+  · rintro ⟨hd, rfl⟩
+    exact key hd
+
+/-- 円と直線が接する条件（直線を y = mx + k で与えた形）：r ≥ 0 のとき，直線 y = mx + k と
+円 (x - x₀)² + (y - y₀)² = r² の共有点がただ1つであることと，中心 (x₀, y₀) と直線の距離
+|mx₀ - y₀ + k|/√(m² + 1) が半径 r に等しいことは同値。`encard_inter_circle_eq_one_iff` で直線が
+mx - y + k = 0 の場合。 -/
+theorem encard_inter_circle_eq_one_iff_slope (m k x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    ({Z : ℝ × ℝ | Z.2 = m * Z.1 + k} ∩
+        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}).encard = 1 ↔
+      |m * x₀ - y₀ + k| / √(m ^ 2 + 1) = r := by
+  have hs : {Z : ℝ × ℝ | Z.2 = m * Z.1 + k} = {Z : ℝ × ℝ | m * Z.1 + -1 * Z.2 + k = 0} := by
+    ext Z
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linarith
+  rw [hs, encard_inter_circle_eq_one_iff (Or.inr (by norm_num)) k x₀ y₀ hr]
+  ring_nf
+
+/-- 円と直線の接点（直線を y = mx + k で与えた形）：r ≥ 0 のとき，直線 y = mx + k と
+円 (x - x₀)² + (y - y₀)² = r² の共有点が Q だけであることと，中心 (x₀, y₀) と直線の距離
+|l|/√(m² + 1)（l = mx₀ - y₀ + k）が半径 r に等しく，Q が中心から直線に下ろした垂線の足
+(x₀ - ml/(m² + 1), y₀ + l/(m² + 1)) であることは同値。`inter_circle_eq_singleton_iff` で直線が
+mx - y + k = 0 の場合。 -/
+theorem inter_circle_eq_singleton_iff_slope (m k x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) (Q : ℝ × ℝ) :
+    {Z : ℝ × ℝ | Z.2 = m * Z.1 + k} ∩
+        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2} = {Q} ↔
+      |m * x₀ - y₀ + k| / √(m ^ 2 + 1) = r ∧
+        Q = (x₀ - m * (m * x₀ - y₀ + k) / (m ^ 2 + 1), y₀ + (m * x₀ - y₀ + k) / (m ^ 2 + 1)) := by
+  have hs : {Z : ℝ × ℝ | Z.2 = m * Z.1 + k} = {Z : ℝ × ℝ | m * Z.1 + -1 * Z.2 + k = 0} := by
+    ext Z
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linarith
+  rw [hs, inter_circle_eq_singleton_iff (Or.inr (by norm_num)) k x₀ y₀ hr Q]
+  ring_nf
 
 /-- `encard_sphere_inter_sphere` で使う同値：中心間の距離 D > 0，半径 r₁, r₂ > 0 のとき，
 |D² + r₁² - r₂²|/(2D) < r₁ ⇔ |r₁ - r₂| < D < r₁ + r₂。 -/

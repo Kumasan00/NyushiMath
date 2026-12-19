@@ -814,33 +814,33 @@ theorem volume_swept {a r : ℝ} (ha : 0 < a) (hr : 0 ≤ r) :
       (((measurableSet_le ?_ ?_).inter (measurableSet_le ?_ ?_)).inter
         ((measurableSet_le ?_ ?_).inter (measurableSet_le ?_ ?_))) <;>
       exact Continuous.measurable (by fun_prop)
-  have hslice : ∀ x, volume (Prod.mk x ⁻¹' S) =
-      (Icc (-r) r).indicator (fun x ↦ ENNReal.ofReal (4 * a * r * (r ^ 2 - x ^ 2))) x := by
-    intro x
-    by_cases hx : x ∈ Icc (-r) r
-    · rw [indicator_of_mem hx, ← volume_slice ha hr hx]
-      congr 1
-      ext p
-      simp only [hSdef, mem_preimage, mem_ofPred_eq]
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
-    · rw [indicator_of_notMem hx]
-      convert measure_empty (μ := (volume : Measure (ℝ × ℝ)))
-      ext p
-      simp only [hSdef, mem_preimage, mem_ofPred_eq, mem_empty_iff_false, iff_false]
-      exact fun h ↦ hx h.1
-  have hc : Continuous fun x : ℝ ↦ 4 * a * r * (r ^ 2 - x ^ 2) := by fun_prop
-  have hnn : 0 ≤ᵐ[volume.restrict (Icc (-r) r)] fun x ↦ 4 * a * r * (r ^ 2 - x ^ 2) := by
-    refine ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ ?_
-    have : x ^ 2 ≤ r ^ 2 := sq_le_sq' hx.1 hx.2
-    simp only [Pi.zero_apply]
+  -- S は [-r, r] × [-r, r] × [0, 4ar²] に含まれる。
+  have hSb : Bornology.IsBounded S := by
+    refine ((Metric.isBounded_Icc (-r) r).prod
+      ((Metric.isBounded_Icc (-r) r).prod (Metric.isBounded_Icc 0 (4 * a * r ^ 2)))).subset
+      fun q ⟨hx, hy, hz⟩ ↦ ?_
+    have hρr : √(r ^ 2 - q.1 ^ 2) ≤ r :=
+      (Real.sqrt_le_left hr).2 (by nlinarith [sq_nonneg q.1])
+    have hm : 0 ≤ √(r ^ 2 - q.1 ^ 2) - |q.2.1| := by linarith [abs_le.2 hy]
+    have := pow_le_pow_left₀ (by linarith) (show r + (√(r ^ 2 - q.1 ^ 2) - |q.2.1|) ≤ 2 * r by
+      linarith [abs_nonneg q.2.1]) 2
+    exact ⟨hx, ⟨by linarith [hy.1], by linarith [hy.2]⟩,
+      le_trans (by positivity) hz.1, hz.2.trans (by nlinarith)⟩
+  have hslice : EqOn (fun x ↦ (volume {w : ℝ × ℝ | (x, w) ∈ S}).toReal)
+      (fun x ↦ 4 * a * r * (r ^ 2 - x ^ 2)) (uIcc (-r) r) := by
+    intro x hx
+    dsimp only
+    rw [uIcc_of_le (by linarith)] at hx
     have : 0 ≤ 4 * a * r := by positivity
-    nlinarith
-  rw [Measure.volume_eq_prod, Measure.prod_apply hS]
-  simp only [hslice]
-  rw [lintegral_indicator measurableSet_Icc,
-    ← ofReal_integral_eq_lintegral_ofReal hc.integrableOn_Icc hnn,
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_sub intervalIntegrable_const
+    have hnn : 0 ≤ 4 * a * r * (r ^ 2 - x ^ 2) := by nlinarith [sq_le_sq' hx.1 hx.2]
+    rw [← ENNReal.toReal_ofReal hnn, ← volume_slice ha hr hx]
+    congr 2
+    ext p
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
+  rw [← ENNReal.ofReal_toReal hSb.measure_lt_top.ne,
+    NyushiMath.volume_eq_integral_slice hS hSb (by linarith) fun q hq ↦ hq.1,
+    intervalIntegral.integral_congr hslice, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub intervalIntegrable_const
       ((by fun_prop : Continuous fun x : ℝ ↦ x ^ 2).intervalIntegrable _ _)]
   simp only [intervalIntegral.integral_const, integral_pow, smul_eq_mul]
   congr 1

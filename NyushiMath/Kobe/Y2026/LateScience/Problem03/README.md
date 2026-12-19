@@ -22,6 +22,6 @@ $$
 
 (1) $49$。
 
-(2) $f(x) = e^{(\log 2)(\log x)^2}$ である。$\lim_{x\to+0}f(x) = \infty$，$\lim_{x\to\infty}f(x) = \infty$。$0 < x < 1$ で減少し，$x = 1$ で最小値 $1$ をとり，$x > 1$ で増加する。
+(2) $\lim_{x\to+0}f(x) = \infty$，$\lim_{x\to\infty}f(x) = \infty$。$0 < x < 1$ で減少し，$x = 1$ で最小値 $1$ をとり，$x > 1$ で増加する。
 
 ![グラフの概形](answer-2.svg)

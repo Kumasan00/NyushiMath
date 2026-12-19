@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 514 349" width="514" height="349" role="img" aria-label="y = x²e^(1−x) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="468" height="302.5"/></clipPath>
+  </defs>
+  <rect width="514" height="349" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 283H484" marker-end="url(#arrow)"/><path d="M88.8 332.5V30" marker-end="url(#arrow)"/></g>
+  <path d="M192.8 283 L192.8 121.1 L88.8 121.1" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M119.3 283 L119.3 225.9" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M266.3 283 L266.3 168.3" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M192.8 280v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M119.3 280v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M266.3 280v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M85.8 121.1h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M16 -2093.6 L18.3 -1845.3 L20.7 -1618.8 L23 -1412.3 L25.4 -1224.5 L27.7 -1053.8 L30 -898.9 L32.4 -758.7 L34.7 -632 L37.1 -517.7 L39.4 -414.8 L41.7 -322.4 L44.1 -239.6 L46.4 -165.7 L48.8 -99.9 L51.1 -41.5 L53.4 10.1 L55.8 55.5 L58.1 95.2 L60.5 129.8 L62.8 159.8 L65.1 185.4 L67.5 207.3 L69.8 225.6 L72.2 240.8 L74.5 253.2 L76.8 263.1 L79.2 270.7 L81.5 276.3 L83.9 280 L86.2 282.2 L88.5 283 L90.9 282.5 L93.2 281 L95.6 278.6 L97.9 275.3 L100.2 271.4 L102.6 266.9 L104.9 261.9 L107.3 256.6 L109.6 250.9 L111.9 245.1 L114.3 239 L116.6 232.9 L119 226.7 L121.3 220.5 L123.6 214.3 L126 208.2 L128.3 202.2 L130.7 196.4 L133 190.7 L135.3 185.1 L137.7 179.8 L140 174.7 L142.4 169.7 L144.7 165.1 L147 160.6 L149.4 156.4 L151.7 152.5 L154.1 148.7 L156.4 145.3 L158.7 142.1 L161.1 139.1 L163.4 136.4 L165.8 133.9 L168.1 131.7 L170.4 129.7 L172.8 127.9 L175.1 126.3 L177.5 125 L179.8 123.9 L182.1 122.9 L184.5 122.2 L186.8 121.7 L189.2 121.3 L191.5 121.2 L193.8 121.1 L196.2 121.3 L198.5 121.6 L200.9 122.1 L203.2 122.6 L205.5 123.4 L207.9 124.2 L210.2 125.2 L212.6 126.2 L214.9 127.4 L217.2 128.7 L219.6 130.1 L221.9 131.5 L224.3 133 L226.6 134.6 L228.9 136.3 L231.3 138 L233.6 139.8 L236 141.7 L238.3 143.6 L240.6 145.5 L243 147.5 L245.3 149.5 L247.7 151.5 L250 153.6 L252.3 155.6 L254.7 157.7 L257 159.8 L259.4 162 L261.7 164.1 L264 166.2 L266.4 168.4 L268.7 170.5 L271.1 172.6 L273.4 174.8 L275.7 176.9 L278.1 179 L280.4 181.1 L282.8 183.2 L285.1 185.3 L287.4 187.3 L289.8 189.4 L292.1 191.4 L294.5 193.4 L296.8 195.4 L299.1 197.3 L301.5 199.3 L303.8 201.2 L306.2 203.1 L308.5 204.9 L310.8 206.8 L313.2 208.6 L315.5 210.4 L317.9 212.1 L320.2 213.8 L322.5 215.5 L324.9 217.2 L327.2 218.9 L329.6 220.5 L331.9 222.1 L334.2 223.6 L336.6 225.1 L338.9 226.6 L341.3 228.1 L343.6 229.5 L345.9 230.9 L348.3 232.3 L350.6 233.7 L353 235 L355.3 236.3 L357.6 237.6 L360 238.8 L362.3 240 L364.7 241.2 L367 242.4 L369.3 243.5 L371.7 244.6 L374 245.7 L376.4 246.7 L378.7 247.8 L381 248.8 L383.4 249.7 L385.7 250.7 L388.1 251.6 L390.4 252.5 L392.7 253.4 L395.1 254.3 L397.4 255.1 L399.8 256 L402.1 256.8 L404.4 257.5 L406.8 258.3 L409.1 259 L411.5 259.8 L413.8 260.5 L416.1 261.1 L418.5 261.8 L420.8 262.4 L423.2 263.1 L425.5 263.7 L427.8 264.3 L430.2 264.8 L432.5 265.4 L434.9 265.9 L437.2 266.5 L439.5 267 L441.9 267.5 L444.2 268 L446.6 268.4 L448.9 268.9 L451.2 269.4 L453.6 269.8 L455.9 270.2 L458.3 270.6 L460.6 271 L462.9 271.4 L465.3 271.8 L467.6 272.1 L470 272.5 L472.3 272.8 L474.6 273.1 L477 273.5 L479.3 273.8 L481.7 274.1 L484 274.4" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="488" y="288" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">x</tspan></text></g>
+    <g fill="#222"><text x="88.8" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan></text></g>
+    <g fill="#222"><text x="83.8" y="298" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="192.8" cy="121.1" r="2.8" fill="#1f5f8b"/>
+    <circle cx="88.8" cy="283" r="2.8" fill="#1f5f8b"/>
+    <circle cx="119.3" cy="225.9" r="2.8" fill="#1f5f8b"/>
+    <circle cx="266.3" cy="168.3" r="2.8" fill="#1f5f8b"/>
+    <g fill="#222"><text x="192.8" y="300" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2</text></g>
+    <g fill="#222"><text x="119.3" y="300" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2−√2</text></g>
+    <g fill="#222"><text x="266.3" y="300" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2+√2</text></g>
+    <g fill="#222"><text x="77.2" y="116.9" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">4</text><text x="77.2" y="133.4" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">e</tspan></text><path d="M72.5 122H81.8" stroke="#222" stroke-width="0.9"/></g>
+    <g fill="#222"><text x="374.8" y="232" font-size="16" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan><tspan font-size="11.5" dy="-6.7">2</tspan><tspan font-style="italic" dy="6.7">e</tspan><tspan font-size="11.5" dy="-6.7">1−</tspan><tspan font-size="11.5" font-style="italic">x</tspan></text></g>
+  </g>
+</svg>

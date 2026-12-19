@@ -15,3 +15,5 @@ $\mathrm{O}$ を原点とする $xyz$ 空間に，$3$ 点 $\mathrm{A}(3,0,5)$，
 (2) $\mathrm{D}\left(\dfrac{7}{2},\dfrac{\sqrt{2}}{2},\dfrac{7}{2}\right)$，$r=1$。
 
 (3) $(X-10)^2+4Y^2\leqq\dfrac{100}{3}$。中心が $(10,0)$，$X$ 軸に平行な長半径が $\dfrac{10}{\sqrt{3}}$，$Y$ 軸に平行な短半径が $\dfrac{5}{\sqrt{3}}$ の楕円の周および内部。
+
+![(X, Y) の範囲](answer-3.svg)

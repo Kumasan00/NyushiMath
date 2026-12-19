@@ -18,6 +18,8 @@ $$
 
 (1) $\dfrac{dx}{d\theta} = -\theta\cos\theta$，$\dfrac{dy}{d\theta} = \theta\sin\theta$。$x$ は $0 \leqq \theta \leqq \dfrac{\pi}{2}$ で減少し，$\theta = \dfrac{\pi}{2}$ で極小値 $-\dfrac{\pi}{2}$ をとり，$\dfrac{\pi}{2} \leqq \theta \leqq \pi$ で増加する。極大値はない。$y$ は全区間で増加し，極値をもたない。曲線は $(-1, 0)$ から左上に進み，$\left(-\dfrac{\pi}{2}, 1\right)$ で接線が $y$ 軸と平行になる。その後は右上に進み，$(1, \pi)$ に至る。両端の接線は水平である。
 
+![曲線 C の概形](answer-1.svg)
+
 (2) $\theta_1 = \dfrac{2\pi}{3}$
 
 (3) $\dfrac{4\pi^3}{81} + \dfrac{\sqrt{3}\,\pi^2}{18} + \dfrac{\pi}{6} - \dfrac{\sqrt{3}}{8}$

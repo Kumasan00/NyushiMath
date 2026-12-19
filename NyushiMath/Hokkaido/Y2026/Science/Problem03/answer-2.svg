@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 476 316" width="476" height="316" role="img" aria-label="直線 u + √3 v = 1">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="420" height="270"/></clipPath>
+  </defs>
+  <rect width="476" height="316" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 180H436" marker-end="url(#arrow)"/><path d="M176 300V30" marker-end="url(#arrow)"/></g>
+  <path d="M16 29.9 L436 272.4" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="440" y="185" font-size="16" xml:space="preserve" style="white-space:pre">実軸</text></g>
+    <g fill="#222"><text x="176" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">虚軸</text></g>
+    <g fill="#222"><text x="171" y="195" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="276" cy="180" r="2.6" fill="#1f5f8b"/>
+    <circle cx="176" cy="122.3" r="2.6" fill="#1f5f8b"/>
+    <g fill="#222"><text x="274" y="197" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">1</text></g>
+    <g fill="#222"><text x="193.1" y="100.5" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">i</tspan></text><text x="193.1" y="117" font-size="12.8" text-anchor="middle" xml:space="preserve" style="white-space:pre">√3</text><path d="M185 105.5H201.3" stroke="#222" stroke-width="0.9"/></g>
+  </g>
+</svg>

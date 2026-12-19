@@ -20,4 +20,6 @@ $$
 
 (1) $x<0$ と $x>\log 9$ で増加し，$0<x<\log 3$ と $\log 3<x<\log 9$ で減少する。$x=0$ で極大値 $-1$，$x=\log 9$ で極小値 $\log 9+\dfrac{5}{3}$ をとる。$x\to-\infty$ と $x\to\log 3-$ で $f(x)\to-\infty$，$x\to\infty$ と $x\to\log 3+$ で $f(x)\to\infty$ となる。
 
+![曲線 C の概形](answer-1.svg)
+
 (2) $\dfrac{2\sqrt{3}}{5}+\dfrac{1}{15}$。

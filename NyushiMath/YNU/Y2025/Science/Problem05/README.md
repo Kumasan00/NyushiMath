@@ -14,4 +14,6 @@ $xy$ 平面上の曲線 $C:x = y^2$ を考える。実数 $t$ に対して，曲
 
 (2) $0 \leqq x \leqq \dfrac{1}{2}$ では $-\sqrt{x} \leqq y \leqq 0$，$\dfrac{1}{2} \leqq x \leqq 1$ では $-\sqrt{x} \leqq y \leqq \dfrac{\sqrt{6}}{9}(2x-1)^{\frac{3}{2}}$。下側の境界は原点から $(1,-1)$ に至る放物線 $x=y^2$ の枝で，上側の境界は $\left(\dfrac{1}{2},0\right)$ まで $x$ 軸上にあり，そこから右に向かって増加する。右側の境界は $x=1$ 上にある。
 
+![D と E の共通部分](answer-2.svg)
+
 (3) $\dfrac{2}{3}+\dfrac{\sqrt{6}}{45}$。

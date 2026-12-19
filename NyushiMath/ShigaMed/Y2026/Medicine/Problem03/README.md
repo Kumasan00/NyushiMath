@@ -21,3 +21,5 @@ $$
 (2) $\left(\dfrac{a+\sqrt{a^2-4k^2}}{2},\dfrac{a-\sqrt{a^2-4k^2}}{2}\right)$。
 
 (3) $\left(\dfrac{a}{2},\dfrac{a}{2}\right)$ から $(a,0)$ と $(a,a)$ へ延びる $2$ 本の線分。$(a,0)$ と $(a,a)$ は含まず，共通の端点 $\left(\dfrac{a}{2},\dfrac{a}{2}\right)$ は含む。
+
+![点 P の軌跡](answer-3.svg)

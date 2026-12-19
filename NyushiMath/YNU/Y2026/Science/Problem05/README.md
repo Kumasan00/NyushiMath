@@ -14,6 +14,8 @@
 
 (1) $(-\infty,-3)$ と $\left(-\dfrac{1}{3},\infty\right)$ で増加し，$\left(-3,-\dfrac{1}{3}\right)$ で減少する。$x=-3$ で極大値 $5\log 10-9>0$，$x=-\dfrac{1}{3}$ で極小値 $5\log\dfrac{10}{9}-1<0$ をとる。$x<-1$ と $x>1$ では上に凸，$-1<x<1$ では下に凸で，変曲点は $(-1,5\log 2-3)$ と $(1,5\log 2+3)$。原点を通り，$x\to-\infty$ で $y\to-\infty$，$x\to\infty$ で $y\to\infty$ となる。
 
+![曲線 C の概形](answer-1.svg)
+
 (2) $y=-2x+5\log 2-5$。
 
 (3) $\dfrac{5}{2}(\pi-3)$。

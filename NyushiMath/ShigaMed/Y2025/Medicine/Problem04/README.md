@@ -20,7 +20,9 @@ $$
 
 (1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
 
-(2) $f(x)=0$ の解は $\dfrac{-1\pm\sqrt{3}i}{2}$，$\dfrac{1\pm\sqrt{3}i}{2}$。複素数平面上で実部が $\pm\dfrac{1}{2}$，虚部が $\pm\dfrac{\sqrt{3}}{2}$ の $4$ 点。$g(x)=0$ の解は $\dfrac{-\sqrt{3}\pm i}{2}$，$\dfrac{\sqrt{3}\pm i}{2}$。実部が $\pm\dfrac{\sqrt{3}}{2}$，虚部が $\pm\dfrac{1}{2}$ の $4$ 点。
+(2) $f(x)=0$ の解は $\dfrac{-1\pm\sqrt{3}i}{2}$，$\dfrac{1\pm\sqrt{3}i}{2}$。複素数平面上で実部が $\pm\dfrac{1}{2}$，虚部が $\pm\dfrac{\sqrt{3}}{2}$ の $4$ 点。$g(x)=0$ の解は $\dfrac{-\sqrt{3}\pm i}{2}$，$\dfrac{\sqrt{3}\pm i}{2}$。実部が $\pm\dfrac{\sqrt{3}}{2}$，虚部が $\pm\dfrac{1}{2}$ の $4$ 点。$8$ 点はいずれも単位円周上にある。
+
+![解の図](answer-2.svg)
 
 (3) $f(x)=(x^2+x+1)(x^2-x+1)$，$g(x)=(x^2+\sqrt{3}x+1)(x^2-\sqrt{3}x+1)$。
 

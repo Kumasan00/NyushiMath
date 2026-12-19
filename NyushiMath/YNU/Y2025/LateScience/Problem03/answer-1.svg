@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462 417" width="462" height="417" role="img" aria-label="点 √2 i を中心とする半径 2 の円">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="406" height="371"/></clipPath>
+  </defs>
+  <rect width="462" height="417" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 317H422" marker-end="url(#arrow)"/><path d="M212 401V30" marker-end="url(#arrow)"/></g>
+  <path d="M352 218 L351.9 213.6 L351.7 209.2 L351.4 204.8 L350.9 200.5 L350.3 196.1 L349.5 191.8 L348.6 187.5 L347.6 183.2 L346.4 178.9 L345.1 174.7 L343.7 170.6 L342.2 166.5 L340.5 162.4 L338.7 158.4 L336.7 154.4 L334.7 150.6 L332.5 146.7 L330.2 143 L327.8 139.3 L325.3 135.7 L322.6 132.2 L319.9 128.8 L317 125.4 L314.1 122.2 L311 119 L307.8 115.9 L304.6 113 L301.2 110.1 L297.8 107.4 L294.3 104.7 L290.7 102.2 L287 99.8 L283.3 97.5 L279.4 95.3 L275.6 93.3 L271.6 91.3 L267.6 89.5 L263.5 87.8 L259.4 86.3 L255.3 84.9 L251.1 83.6 L246.8 82.4 L242.5 81.4 L238.2 80.5 L233.9 79.7 L229.5 79.1 L225.2 78.6 L220.8 78.3 L216.4 78.1 L212 78 L207.6 78.1 L203.2 78.3 L198.8 78.6 L194.5 79.1 L190.1 79.7 L185.8 80.5 L181.5 81.4 L177.2 82.4 L172.9 83.6 L168.7 84.9 L164.6 86.3 L160.5 87.8 L156.4 89.5 L152.4 91.3 L148.4 93.3 L144.6 95.3 L140.7 97.5 L137 99.8 L133.3 102.2 L129.7 104.7 L126.2 107.4 L122.8 110.1 L119.4 113 L116.2 115.9 L113 119 L109.9 122.2 L107 125.4 L104.1 128.8 L101.4 132.2 L98.7 135.7 L96.2 139.3 L93.8 143 L91.5 146.7 L89.3 150.6 L87.3 154.4 L85.3 158.4 L83.5 162.4 L81.8 166.5 L80.3 170.6 L78.9 174.7 L77.6 178.9 L76.4 183.2 L75.4 187.5 L74.5 191.8 L73.7 196.1 L73.1 200.5 L72.6 204.8 L72.3 209.2 L72.1 213.6 L72 218 L72.1 222.4 L72.3 226.8 L72.6 231.2 L73.1 235.6 L73.7 239.9 L74.5 244.2 L75.4 248.5 L76.4 252.8 L77.6 257.1 L78.9 261.3 L80.3 265.4 L81.8 269.5 L83.5 273.6 L85.3 277.6 L87.3 281.6 L89.3 285.5 L91.5 289.3 L93.8 293 L96.2 296.7 L98.7 300.3 L101.4 303.8 L104.1 307.2 L107 310.6 L109.9 313.8 L113 317 L116.2 320.1 L119.4 323 L122.8 325.9 L126.2 328.6 L129.7 331.3 L133.3 333.8 L137 336.2 L140.7 338.5 L144.6 340.7 L148.4 342.7 L152.4 344.7 L156.4 346.5 L160.5 348.2 L164.6 349.7 L168.7 351.2 L172.9 352.4 L177.2 353.6 L181.5 354.6 L185.8 355.5 L190.1 356.3 L194.5 356.9 L198.8 357.4 L203.2 357.7 L207.6 357.9 L212 358 L216.4 357.9 L220.8 357.7 L225.2 357.4 L229.5 356.9 L233.9 356.3 L238.2 355.5 L242.5 354.6 L246.8 353.6 L251.1 352.4 L255.3 351.2 L259.4 349.7 L263.5 348.2 L267.6 346.5 L271.6 344.7 L275.6 342.7 L279.4 340.7 L283.3 338.5 L287 336.2 L290.7 333.8 L294.3 331.3 L297.8 328.6 L301.2 325.9 L304.6 323 L307.8 320.1 L311 317 L314.1 313.8 L317 310.6 L319.9 307.2 L322.6 303.8 L325.3 300.3 L327.8 296.7 L330.2 293 L332.5 289.3 L334.7 285.5 L336.7 281.6 L338.7 277.6 L340.5 273.6 L342.2 269.5 L343.7 265.4 L345.1 261.3 L346.4 257.1 L347.6 252.8 L348.6 248.5 L349.5 244.2 L350.3 239.9 L350.9 235.6 L351.4 231.2 L351.7 226.8 L351.9 222.4 L352 218" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="426" y="322" font-size="16" xml:space="preserve" style="white-space:pre">実軸</text></g>
+    <g fill="#222"><text x="212" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">虚軸</text></g>
+    <g fill="#222"><text x="207" y="332" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">O</text></g>
+    <circle cx="212" cy="218" r="2.4" fill="#222"/>
+    <circle cx="311" cy="317" r="2.8" fill="#1f5f8b"/>
+    <circle cx="113" cy="317" r="2.8" fill="#1f5f8b"/>
+    <circle cx="212" cy="78" r="2.8" fill="#1f5f8b"/>
+    <circle cx="212" cy="358" r="2.8" fill="#1f5f8b"/>
+    <g fill="#222"><text x="317" y="334" font-size="16" xml:space="preserve" style="white-space:pre">√2</text></g>
+    <g fill="#222"><text x="107" y="334" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">−√2</text></g>
+    <g fill="#222"><text x="218" y="70" font-size="16" xml:space="preserve" style="white-space:pre">(√2 + 2)<tspan font-style="italic">i</tspan></text></g>
+    <g fill="#222"><text x="218" y="376" font-size="16" xml:space="preserve" style="white-space:pre">(√2 − 2)<tspan font-style="italic">i</tspan></text></g>
+    <g fill="#222"><text x="218" y="212" font-size="16" xml:space="preserve" style="white-space:pre">√2<tspan font-style="italic">i</tspan></text></g>
+  </g>
+</svg>

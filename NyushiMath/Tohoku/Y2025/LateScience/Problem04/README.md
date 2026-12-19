@@ -14,4 +14,6 @@ $k$ を正の実数，$f(x) = kx^2 e^{-x}$ とする。曲線 $y = f(x)$ が直�
 
 (2) $f(x) = x^2 e^{1-x}$ である。$x \leqq 0$ で減少，$0 \leqq x \leqq 2$ で増加，$x \geqq 2$ で減少し，$x = 0$ で極小値 $0$，$x = 2$ で極大値 $\dfrac{4}{e}$ をとる。$x < 2 - \sqrt{2}$ と $x > 2 + \sqrt{2}$ で下に凸，$2 - \sqrt{2} < x < 2 + \sqrt{2}$ で上に凸であり，変曲点は $\left(2 \pm \sqrt{2},\ (6 \pm 4\sqrt{2})e^{-1 \mp \sqrt{2}}\right)$（複号同順）の $2$ 点で，$y$ 座標は $(6 + 4\sqrt{2})e^{-1-\sqrt{2}} > (6 - 4\sqrt{2})e^{-1+\sqrt{2}}$ である。漸近線は $x \to \infty$ で $x$ 軸（$y = 0$）であり，$x \to -\infty$ では $f(x) \to \infty$ である。
 
+![グラフの概形](answer-2.svg)
+
 (3) $S = \dfrac{11}{2} - 2e$

@@ -14,4 +14,6 @@ $$
 
 (1) $0 < x < \dfrac{7\pi}{6}$ で減少，$\dfrac{7\pi}{6} < x < \dfrac{11\pi}{6}$ で増加，$\dfrac{11\pi}{6} < x < 2\pi$ で減少する。$x = \dfrac{7\pi}{6}$ で極小値 $-\dfrac{\sqrt{3}}{3}$，$x = \dfrac{11\pi}{6}$ で極大値 $\dfrac{\sqrt{3}}{3}$ をとる。$0 < x < \dfrac{\pi}{2}$ と $\dfrac{3\pi}{2} < x < 2\pi$ で上に凸，$\dfrac{\pi}{2} < x < \dfrac{3\pi}{2}$ で下に凸で，変曲点は $\left(\dfrac{\pi}{2},0\right)$ と $\left(\dfrac{3\pi}{2},0\right)$。$x \to +0$ と $x \to 2\pi - 0$ で $f(x) \to \dfrac{1}{2}$。
 
+![曲線 C の概形](answer-1.svg)
+
 (2) $1-2\log 2$。

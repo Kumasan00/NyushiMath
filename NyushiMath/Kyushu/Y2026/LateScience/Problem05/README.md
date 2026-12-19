@@ -18,6 +18,8 @@ $$
 
 (1) 点 $1 + i$ を中心とする半径 $2$ の円周。
 
+![図形 C](answer-1.svg)
+
 (2) $\dfrac{\pi}{2} \leqq \arg(iz - 1 + i) \leqq \pi$（偏角を $0$ 以上 $2\pi$ 未満にとる）。
 
 (3) $\sqrt{6} - \sqrt{2}$，$\sqrt{6} + \sqrt{2}$

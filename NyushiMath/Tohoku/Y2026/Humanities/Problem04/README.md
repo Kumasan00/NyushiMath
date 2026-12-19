@@ -12,6 +12,8 @@
 
 (1) $x = 0$ で極大値 $0$，$x = \pm\dfrac{\sqrt{2}}{2}$ で極小値 $-\dfrac{1}{4}$。グラフは $y$ 軸に関して対称で，$x \leqq -\dfrac{\sqrt{2}}{2}$ で減少，$-\dfrac{\sqrt{2}}{2} \leqq x \leqq 0$ で増加，$0 \leqq x \leqq \dfrac{\sqrt{2}}{2}$ で減少，$x \geqq \dfrac{\sqrt{2}}{2}$ で増加する。$x$ 軸とは $x = 0$（接する），$x = \pm 1$ で交わり，$|x| \to \infty$ で $y \to \infty$ となる。
 
+![グラフの概形](answer-1.svg)
+
 (2) $y = -\dfrac{1}{4}$
 
 (3) 証明問題（[Solution.lean](Solution.lean) の `part3`）

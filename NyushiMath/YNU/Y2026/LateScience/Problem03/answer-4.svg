@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 331" width="370" height="331" role="img" aria-label="点 H が描く線分">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="16" width="338" height="299"/></clipPath>
+  </defs>
+  <rect width="370" height="331" fill="white"/>
+  <path d="M55 276 L315 276 L185 50.8Z" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <path d="M141.7 276 L120 163.4" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <circle cx="120" cy="163.4" r="3.4" fill="#1f5f8b"/>
+    <circle cx="141.7" cy="276" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <g fill="#222"><text x="49" y="290" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre">B</text></g>
+    <g fill="#222"><text x="321" y="290" font-size="16" xml:space="preserve" style="white-space:pre">A</text></g>
+    <g fill="#222"><text x="185" y="42.8" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">E</text></g>
+    <g fill="#222"><text x="141.7" y="296" font-size="14" text-anchor="middle" xml:space="preserve" style="white-space:pre">1 : 2 の内分点</text></g>
+    <g fill="#222"><text x="112" y="161.4" font-size="14" text-anchor="end" xml:space="preserve" style="white-space:pre">BE の中点</text></g>
+  </g>
+</svg>

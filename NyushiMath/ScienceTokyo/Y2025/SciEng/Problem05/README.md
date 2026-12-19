@@ -25,4 +25,6 @@ $$
 
 (1) $t < -\sqrt{3}$ および $t > \sqrt{3}$ で減少，$-\sqrt{3} < t < 0$ および $0 < t < \sqrt{3}$ で増加。$t = -\sqrt{3}$ で極小値 $-\dfrac{2\sqrt{3}}{9}$，$t = \sqrt{3}$ で極大値 $\dfrac{2\sqrt{3}}{9}$ をとり，$t = \pm 1$ で $f(t) = 0$。$\displaystyle\lim_{t \to \pm\infty} f(t) = 0$，$\displaystyle\lim_{t \to -0} f(t) = \infty$，$\displaystyle\lim_{t \to +0} f(t) = -\infty$
 
+![グラフの概形](answer-1.svg)
+
 (2) $x < -\sqrt{3}$，$-1 < x < -\dfrac{\sqrt{3}}{2}$

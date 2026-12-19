@@ -92,27 +92,18 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 2) ∧ p.2 ∈ Icc (sin p.1) 1} := b
         rintro rfl
         rw [sin_pi_div_two] at h₂
         linarith
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun s hs hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with (hq | hq) | hq
-      · obtain ⟨⟨-, h₁⟩, h₂⟩ := hq
-        dsimp only at h₁ h₂
-        rcases hlow with h | h <;> linarith
-      · exact ha.ne' hq
-      · change y + -s = 1 at hq
-        linarith
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+      rcases hq with (⟨⟨-, h₁⟩, h₂⟩ | hq) | hq
+      · rw [h₂, hqx]
+        exact hlow.resolve_left (by linarith)
+      · exact absurd (hq.symm.trans hqx) ha.ne
+      · exact hq ▸ hl
     · -- 直線 y = 1 より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun s hs hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with (hq | hq) | hq
-      · have := hq.2
-        dsimp only at this
-        linarith [sin_le_one x]
-      · exact ha.ne' hq
-      · change y + s = 1 at hq
-        linarith
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+      rcases hq with (⟨-, hq⟩ | hq) | hq
+      · exact hq ▸ (sin_le_one _).trans_lt hl
+      · exact absurd (hq.symm.trans hqx) ha.ne
+      · exact hq ▸ hl
 
 
 /-- 高さ y での D の切り口は 0 ≤ x ≤ arcsin y（0 ≤ y ≤ 1）：点 (x, y) が D に属するのは，

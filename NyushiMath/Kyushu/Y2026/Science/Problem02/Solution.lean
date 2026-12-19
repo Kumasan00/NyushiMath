@@ -270,63 +270,13 @@ theorem preimage_region :
     (ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).trans Complex.equivRealProdCLM.symm with he
   have hfe : (fun p : ℝ × ℝ ↦ (⟨p.2, p.1⟩ : ℂ)) = e := rfl
   set B := C ∪ segment ℝ 0 (⟨√3, 1⟩ : ℂ) ∪ segment ℝ 0 (⟨√3, -1⟩ : ℂ) with hB
-  have hS : ∀ y x : ℝ, (y, x) ∈ e ⁻¹' B ↔
-      y ∈ Icc (-1) 1 ∧ (x = √(2 + y ^ 2) ∨ x = √3 * |y|) := fun y x ↦ mem_boundary_iff x y
   rw [hfe]
   change e ⁻¹' closure {P | P ∉ B ∧ Bornology.IsBounded (connectedComponentIn Bᶜ P)} = _
   rw [NyushiMath.preimage_closure_enclosed e B]
-  have hRS : regionBetween (fun y ↦ √3 * |y|) (fun y ↦ √(2 + y ^ 2)) (Ioo (-1) 1) ⊆
-      (e ⁻¹' B)ᶜ := by
-    rintro ⟨y, x⟩ ⟨_, h₁, h₂⟩ hmem
-    obtain ⟨_, h | h⟩ := (hS y x).1 hmem
-    · exact (ne_of_lt h₂) h
-    · exact (ne_of_gt h₁) h
-  have hKS : ∀ q : ℝ × ℝ, q.1 ∈ Icc (-1) 1 →
-      q.2 ∈ Icc ((fun y ↦ √3 * |y|) q.1) ((fun y ↦ √(2 + y ^ 2)) q.1) → q ∈ (e ⁻¹' B)ᶜ →
-      q ∈ regionBetween (fun y ↦ √3 * |y|) (fun y ↦ √(2 + y ^ 2)) (Ioo (-1) 1) := by
-    rintro ⟨y, x⟩ hy ⟨h₁, h₂⟩ hq
-    have hv : x ≠ √(2 + y ^ 2) := fun h ↦ hq ((hS y x).2 ⟨hy, Or.inl h⟩)
-    have hu : x ≠ √3 * |y| := fun h ↦ hq ((hS y x).2 ⟨hy, Or.inr h⟩)
-    refine ⟨⟨lt_of_le_of_ne hy.1 ?_, lt_of_le_of_ne hy.2 ?_⟩, lt_of_le_of_ne h₁ hu.symm,
-      lt_of_le_of_ne h₂ hv⟩
-    · -- y = -1 なら √3|y| = √(2 + y²) = √3 で，x = √3|y| となる
-      rintro rfl
-      refine hu (le_antisymm (h₂.trans_eq ?_) h₁)
-      norm_num
-    · rintro rfl
-      refine hu (le_antisymm (h₂.trans_eq ?_) h₁)
-      norm_num
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) (by fun_prop) (by norm_num)
-    (fun y hy ↦ u_lt_v hy) hRS hKS ?_
-  rintro ⟨y, x⟩ hpS hR
-  rcases lt_or_ge x (√3 * |y|) with hx | hx
-  · -- 線分より虚軸側：x が減る向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    obtain ⟨hy, h | h⟩ := (hS _ _).1 hq <;> simp only [mul_zero, add_zero] at h hy
-    · linarith [u_le_v hy]
-    · linarith
-  rcases lt_or_ge (√(2 + y ^ 2)) x with hx' | hx'
-  · -- C より外側：x が増える向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    obtain ⟨hy, h | h⟩ := (hS _ _).1 hq <;> simp only [mul_zero, add_zero] at h hy
-    · linarith
-    · linarith [u_le_v hy]
-  by_cases hy : y ∈ Icc (-1) 1
-  · exact absurd (hKS (y, x) hy ⟨hx, hx'⟩ hpS) hR
-  rw [mem_Icc, not_and_or, not_le, not_le] at hy
-  rcases hy with hy | hy
-  · -- y < -1：y が減る向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    obtain ⟨hy', -⟩ := (hS _ _).1 hq
-    linarith [hy'.1]
-  · -- y > 1：y が増える向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    obtain ⟨hy', -⟩ := (hS _ _).1 hq
-    linarith [hy'.2]
+  -- 境界は2つの弧 x = √3|y|，x = √(2 + y²)（-1 ≤ y ≤ 1）からなり，y = ±1 で x = √3 としてつながる
+  refine NyushiMath.closure_enclosed_arcs (by fun_prop) (by fun_prop)
+    (fun ⟨y, x⟩ ↦ (mem_boundary_iff x y).trans (and_congr_right fun _ ↦ or_comm)) (by norm_num)
+    (fun y hy ↦ u_lt_v hy) (by norm_num) (by norm_num)
 
 /-- w = x + yi が C，OP₁，OP₂ で囲まれる領域にあるのは，-1 ≤ y ≤ 1，√3|y| ≤ x ≤ √(2 + y²) の
 とき。 -/

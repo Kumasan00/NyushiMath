@@ -1,6 +1,12 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Volume
 
 /-!
 # 横浜国立大学 2025年度入試 後期 理系 第5問
@@ -81,29 +87,878 @@ def IsQ (t : ℝ) (Q : Space) : Prop :=
 /-- 点 R(0, 0, t)。 -/
 def R (t : ℝ) : Space := !₂[0, 0, t]
 
+/-- 座標空間の点は成分で X = (X₀, X₁, X₂) と書ける。 -/
+theorem eq_vec (X : Space) : X = !₂[X 0, X 1, X 2] := by
+  ext i
+  fin_cases i <;> rfl
+
+/-- 原点からの距離の2乗：OX² = X₀² + X₁² + X₂²。 -/
+theorem dist_O_sq (X : Space) : dist X O ^ 2 = X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 := by
+  rw [EuclideanSpace.dist_sq_eq]
+  simp [Fin.sum_univ_three, O, sq_abs]
+
+/-- X と X を z 軸の正の向きに 2 だけ平行移動した点を結ぶ線分上の点 P は，P₀ = X₀，P₁ = X₁，
+X₂ ≤ P₂ ≤ X₂ + 2 を満たす点。 -/
+theorem mem_segment_vertical_iff {X P : Space} :
+    P ∈ segment ℝ X (X + !₂[0, 0, 2]) ↔ P 0 = X 0 ∧ P 1 = X 1 ∧ X 2 ≤ P 2 ∧ P 2 ≤ X 2 + 2 := by
+  rw [segment_eq_image']
+  constructor
+  · rintro ⟨μ, ⟨h0, h1⟩, rfl⟩
+    simp only [add_sub_cancel_left, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    simp
+    constructor <;> linarith
+  · rintro ⟨h0, h1, h2, h3⟩
+    refine ⟨(P 2 - X 2) / 2, ⟨by linarith, by linarith⟩, ?_⟩
+    ext i
+    fin_cases i <;> simp [h0, h1]
+
+/-- D の側面の点は，x² + y² = 1，0 ≤ z ≤ 2 を満たす点。 -/
+theorem mem_cylinderSide_iff {P : Space} :
+    P ∈ cylinderSide ↔ P 0 ^ 2 + P 1 ^ 2 = 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
+  constructor
+  · rintro ⟨X, ⟨hX2, hXO⟩, hP⟩
+    rw [mem_segment_vertical_iff] at hP
+    have h := dist_O_sq X
+    rw [hXO, hX2] at h
+    obtain ⟨h0, h1, h2, h3⟩ := hP
+    refine ⟨by rw [h0, h1]; linarith, by linarith, by linarith⟩
+  · rintro ⟨h, h2, h3⟩
+    refine ⟨!₂[P 0, P 1, 0], ⟨by simp, ?_⟩, ?_⟩
+    · have := dist_O_sq !₂[P 0, P 1, 0]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons] at this
+      nlinarith [dist_nonneg (x := (!₂[P 0, P 1, 0] : Space)) (y := O)]
+    · rw [mem_segment_vertical_iff]
+      simp
+      constructor <;> linarith
+
+/-- 直円柱 D の点は，x² + y² ≤ 1，0 ≤ z ≤ 2 を満たす点。 -/
+theorem mem_D_iff {P : Space} :
+    P ∈ D ↔ P 0 ^ 2 + P 1 ^ 2 ≤ 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
+  constructor
+  · rintro ⟨X, ⟨hX2, hXO⟩, hP⟩
+    rw [mem_segment_vertical_iff] at hP
+    have h := dist_O_sq X
+    rw [hX2] at h
+    have : dist X O ^ 2 ≤ 1 := by nlinarith [dist_nonneg (x := X) (y := O)]
+    obtain ⟨h0, h1, h2, h3⟩ := hP
+    refine ⟨by rw [h0, h1]; linarith, by linarith, by linarith⟩
+  · rintro ⟨h, h2, h3⟩
+    refine ⟨!₂[P 0, P 1, 0], ⟨by simp, ?_⟩, ?_⟩
+    · have := dist_O_sq !₂[P 0, P 1, 0]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons] at this
+      nlinarith [dist_nonneg (x := (!₂[P 0, P 1, 0] : Space)) (y := O)]
+    · rw [mem_segment_vertical_iff]
+      simp
+      constructor <;> linarith
+
+/-- 三角形 AB₁B₂ の点は，x = 2 - z，|y| ≤ 2 - z，0 ≤ z を満たす点。 -/
+theorem mem_AB₁B₂_iff {X : Space} :
+    X ∈ convexHull ℝ {A, B₁, B₂} ↔ X 0 = 2 - X 2 ∧ |X 1| ≤ 2 - X 2 ∧ 0 ≤ X 2 := by
+  rw [NyushiMath.mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, u, hs, hu, hsu, rfl⟩
+    simp only [Fin.isValue, A, B₁, B₂, PiLp.add_apply, Matrix.cons_val_zero, PiLp.smul_apply,
+      PiLp.sub_apply, sub_zero, smul_eq_mul, zero_add, Matrix.cons_val, zero_sub, mul_neg,
+      Matrix.cons_val_one, abs_le, neg_sub, le_neg_add_iff_add_le, neg_add_le_iff_le_add,
+      le_add_neg_iff_add_le]
+    refine ⟨by ring, ⟨by linarith, by linarith⟩, by linarith⟩
+  · rintro ⟨h0, h1, h2⟩
+    rw [abs_le] at h1
+    refine ⟨(X 0 - X 1) / 4, (X 0 + X 1) / 4, by linarith, by linarith, by linarith, ?_⟩
+    ext i
+    fin_cases i <;> simp [A, B₁, B₂] <;> linarith
+
+/-- 三角形 AB₂B₃ の点は，y = 2 - z，|x| ≤ 2 - z，0 ≤ z を満たす点。 -/
+theorem mem_AB₂B₃_iff {X : Space} :
+    X ∈ convexHull ℝ {A, B₂, B₃} ↔ X 1 = 2 - X 2 ∧ |X 0| ≤ 2 - X 2 ∧ 0 ≤ X 2 := by
+  rw [NyushiMath.mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, u, hs, hu, hsu, rfl⟩
+    simp only [Fin.isValue, A, B₂, B₃, PiLp.add_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+      PiLp.smul_apply, PiLp.sub_apply, sub_zero, smul_eq_mul, zero_add, Matrix.cons_val, zero_sub,
+      mul_neg, abs_le, neg_sub, le_add_neg_iff_add_le, add_neg_le_iff_le_add]
+    refine ⟨by ring, ⟨by linarith, by linarith⟩, by linarith⟩
+  · rintro ⟨h0, h1, h2⟩
+    rw [abs_le] at h1
+    refine ⟨(X 1 + X 0) / 4, (X 1 - X 0) / 4, by linarith, by linarith, by linarith, ?_⟩
+    ext i
+    fin_cases i <;> simp [A, B₂, B₃] <;> linarith
+
+/-- 三角形 AB₃B₄ の点は，x = -(2 - z)，|y| ≤ 2 - z，0 ≤ z を満たす点。 -/
+theorem mem_AB₃B₄_iff {X : Space} :
+    X ∈ convexHull ℝ {A, B₃, B₄} ↔ X 0 = -(2 - X 2) ∧ |X 1| ≤ 2 - X 2 ∧ 0 ≤ X 2 := by
+  rw [NyushiMath.mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, u, hs, hu, hsu, rfl⟩
+    simp only [Fin.isValue, A, B₃, B₄, PiLp.add_apply, Matrix.cons_val_zero, PiLp.smul_apply,
+      PiLp.sub_apply, sub_zero, smul_eq_mul, mul_neg, zero_add, Matrix.cons_val, zero_sub, neg_sub,
+      Matrix.cons_val_one, abs_le, le_add_neg_iff_add_le, add_neg_le_iff_le_add]
+    refine ⟨by ring, ⟨by linarith, by linarith⟩, by linarith⟩
+  · rintro ⟨h0, h1, h2⟩
+    rw [abs_le] at h1
+    refine ⟨(X 1 - X 0) / 4, (-X 0 - X 1) / 4, by linarith, by linarith, by linarith, ?_⟩
+    ext i
+    fin_cases i <;> simp [A, B₃, B₄] <;> linarith
+
+/-- 三角形 AB₄B₁ の点は，y = -(2 - z)，|x| ≤ 2 - z，0 ≤ z を満たす点。 -/
+theorem mem_AB₄B₁_iff {X : Space} :
+    X ∈ convexHull ℝ {A, B₄, B₁} ↔ X 1 = -(2 - X 2) ∧ |X 0| ≤ 2 - X 2 ∧ 0 ≤ X 2 := by
+  rw [NyushiMath.mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, u, hs, hu, hsu, rfl⟩
+    simp only [Fin.isValue, A, B₄, B₁, PiLp.add_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+      PiLp.smul_apply, PiLp.sub_apply, sub_zero, smul_eq_mul, mul_neg, zero_add, Matrix.cons_val,
+      zero_sub, neg_sub, abs_le, le_neg_add_iff_add_le, neg_add_le_iff_le_add,
+      le_add_neg_iff_add_le]
+    refine ⟨by ring, ⟨by linarith, by linarith⟩, by linarith⟩
+  · rintro ⟨h0, h1, h2⟩
+    rw [abs_le] at h1
+    refine ⟨(-X 1 - X 0) / 4, (X 0 - X 1) / 4, by linarith, by linarith, by linarith, ?_⟩
+    ext i
+    fin_cases i <;> simp [A, B₄, B₁] <;> linarith
+
+/-- 四角錐の側面の点は，0 ≤ z で，|x|，|y| の大きいほうが 2 - z に等しい点（平面 z = t による切り口は
+1辺 2(2 - t) の正方形の周）。 -/
+theorem mem_pyramidSide_iff {X : Space} :
+    X ∈ pyramidSide ↔ 0 ≤ X 2 ∧
+      ((|X 0| = 2 - X 2 ∧ |X 1| ≤ 2 - X 2) ∨ (|X 1| = 2 - X 2 ∧ |X 0| ≤ 2 - X 2)) := by
+  simp only [pyramidSide, Set.mem_union, mem_AB₁B₂_iff, mem_AB₂B₃_iff, mem_AB₃B₄_iff,
+    mem_AB₄B₁_iff]
+  constructor
+  · rintro (((⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩) | ⟨h0, h1, h2⟩) | ⟨h0, h1, h2⟩)
+    · have : 0 ≤ 2 - X 2 := (abs_nonneg _).trans h1
+      exact ⟨h2, Or.inl ⟨by rw [h0, abs_of_nonneg this], h1⟩⟩
+    · have : 0 ≤ 2 - X 2 := (abs_nonneg _).trans h1
+      exact ⟨h2, Or.inr ⟨by rw [h0, abs_of_nonneg this], h1⟩⟩
+    · have : 0 ≤ 2 - X 2 := (abs_nonneg _).trans h1
+      exact ⟨h2, Or.inl ⟨by rw [h0, abs_neg, abs_of_nonneg this], h1⟩⟩
+    · have : 0 ≤ 2 - X 2 := (abs_nonneg _).trans h1
+      exact ⟨h2, Or.inr ⟨by rw [h0, abs_neg, abs_of_nonneg this], h1⟩⟩
+  · rintro ⟨h2, ⟨h0, h1⟩ | ⟨h0, h1⟩⟩
+    · rcases (abs_eq ((abs_nonneg _).trans h1)).1 h0 with h | h
+      · exact Or.inl (Or.inl (Or.inl ⟨h, h1, h2⟩))
+      · exact Or.inl (Or.inr ⟨h, h1, h2⟩)
+    · rcases (abs_eq ((abs_nonneg _).trans h1)).1 h0 with h | h
+      · exact Or.inl (Or.inl (Or.inr ⟨h, h1, h2⟩))
+      · exact Or.inr ⟨h, h1, h2⟩
+
+/-- 四角錐 A-B₁B₂B₃B₄ の点は，0 ≤ z，|x| ≤ 2 - z，|y| ≤ 2 - z を満たす点。 -/
+theorem mem_pyramid_iff {X : Space} :
+    X ∈ pyramid ↔ 0 ≤ X 2 ∧ |X 0| ≤ 2 - X 2 ∧ |X 1| ≤ 2 - X 2 := by
+  constructor
+  -- 右辺は 5 頂点を含む凸集合。
+  · intro hX
+    refine convexHull_min (t := {X : Space | 0 ≤ X 2 ∧ |X 0| ≤ 2 - X 2 ∧ |X 1| ≤ 2 - X 2})
+      ?_ ?_ hX
+    · rintro Y (rfl | rfl | rfl | rfl | rfl) <;> norm_num [A, B₁, B₂, B₃, B₄]
+    · rintro Y ⟨hY2, hY0, hY1⟩ Z ⟨hZ2, hZ0, hZ1⟩ a b ha hb hab
+      rw [abs_le] at hY0 hY1 hZ0 hZ1
+      simp only [Set.mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, abs_le]
+      refine ⟨by positivity, ⟨?_, ?_⟩, ?_, ?_⟩
+      · nlinarith [mul_nonneg ha (by linarith : 0 ≤ Y 0 + (2 - Y 2)),
+          mul_nonneg hb (by linarith : 0 ≤ Z 0 + (2 - Z 2))]
+      · nlinarith [mul_nonneg ha (by linarith : 0 ≤ (2 - Y 2) - Y 0),
+          mul_nonneg hb (by linarith : 0 ≤ (2 - Z 2) - Z 0)]
+      · nlinarith [mul_nonneg ha (by linarith : 0 ≤ Y 1 + (2 - Y 2)),
+          mul_nonneg hb (by linarith : 0 ≤ Z 1 + (2 - Z 2))]
+      · nlinarith [mul_nonneg ha (by linarith : 0 ≤ (2 - Y 2) - Y 1),
+          mul_nonneg hb (by linarith : 0 ≤ (2 - Z 2) - Z 1)]
+  -- 平面 x + y = 0 で 2 つの四面体 AB₁B₂B₃，AB₃B₄B₁ に分けると，X はそのどちらかに含まれる。
+  · rintro ⟨h2, h0, h1⟩
+    rw [abs_le] at h0 h1
+    rcases le_total 0 (X 0 + X 1) with h | h
+    · have hsub : convexHull ℝ {A, B₁, B₂, B₃} ⊆ pyramid :=
+        convexHull_mono (by simp [Set.insert_subset_iff])
+      refine hsub (NyushiMath.mem_convexHull_tetrahedron_iff.2
+        ⟨(2 - X 2 - X 1) / 4, (X 0 + X 1) / 4, (2 - X 2 - X 0) / 4, by linarith, by linarith,
+          by linarith, by linarith, ?_⟩)
+      ext i
+      fin_cases i <;> simp [A, B₁, B₂, B₃] <;> linarith
+    · have hsub : convexHull ℝ {A, B₃, B₄, B₁} ⊆ pyramid :=
+        convexHull_mono (by simp [Set.insert_subset_iff])
+      refine hsub (NyushiMath.mem_convexHull_tetrahedron_iff.2
+        ⟨(2 - X 2 + X 1) / 4, -(X 0 + X 1) / 4, (2 - X 2 + X 0) / 4, by linarith, by linarith,
+          by linarith, by linarith, ?_⟩)
+      ext i
+      fin_cases i <;> simp [A, B₃, B₄, B₁] <;> linarith
+
+/-- E の点は，0 ≤ z，|x| ≤ 2 - z，|y| ≤ 2 - z，x² + y² ≤ 1 を満たす点。 -/
+theorem mem_E_iff {X : Space} :
+    X ∈ E ↔ 0 ≤ X 2 ∧ |X 0| ≤ 2 - X 2 ∧ |X 1| ≤ 2 - X 2 ∧ X 0 ^ 2 + X 1 ^ 2 ≤ 1 := by
+  simp only [E, Set.mem_inter_iff, mem_pyramid_iff, mem_D_iff]
+  constructor
+  · rintro ⟨⟨h2, h0, h1⟩, h, -, -⟩
+    exact ⟨h2, h0, h1, h⟩
+  · rintro ⟨h2, h0, h1, h⟩
+    exact ⟨⟨h2, h0, h1⟩, h, h2, by linarith [abs_nonneg (X 0)]⟩
+
+/-- 平面 z = t において四角錐の側面と D の側面が共有する点は，0 ≤ t で，|x|，|y| の大きいほうが
+2 - t に等しく，x² + y² = 1 を満たす点。 -/
+theorem mem_section_iff {t : ℝ} {X : Space} :
+    X ∈ plane t ∩ pyramidSide ∩ cylinderSide ↔ X 2 = t ∧ 0 ≤ t ∧
+      ((|X 0| = 2 - t ∧ |X 1| ≤ 2 - t) ∨ (|X 1| = 2 - t ∧ |X 0| ≤ 2 - t)) ∧
+      X 0 ^ 2 + X 1 ^ 2 = 1 := by
+  simp only [plane, Set.mem_inter_iff, Set.mem_ofPred_eq, mem_pyramidSide_iff,
+    mem_cylinderSide_iff]
+  constructor
+  · rintro ⟨⟨rfl, h2, h⟩, h', -, -⟩
+    exact ⟨rfl, h2, h, h'⟩
+  · rintro ⟨rfl, h2, h, h'⟩
+    refine ⟨⟨rfl, h2, h⟩, h', h2, ?_⟩
+    rcases h with ⟨h, -⟩ | ⟨h, -⟩ <;> linarith [abs_nonneg (X 0), abs_nonneg (X 1)]
+
+/-- 1 < t < 2 - √2/2 のとき，0 < √(1 - (2 - t)²) < 2 - t（√2/2 < 2 - t < 1 による）。 -/
+theorem sqrt_pos_lt {t : ℝ} (ht : t ∈ Set.Ioo 1 (2 - √2 / 2)) :
+    0 < √(1 - (2 - t) ^ 2) ∧ √(1 - (2 - t) ^ 2) < 2 - t := by
+  obtain ⟨h1, h2⟩ := ht
+  have hs : √2 / 2 < 2 - t := by linarith
+  have h22 : (√2 / 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have hs0 : 0 < 2 - t + √2 / 2 := by linarith [Real.sqrt_nonneg 2]
+  have hs2 : 1 / 2 < (2 - t) ^ 2 := by nlinarith [mul_pos (sub_pos.2 hs) hs0]
+  have hs1 : 2 - t < 1 := by linarith
+  have hs3 : 0 < 2 - t := by linarith [Real.sqrt_nonneg 2]
+  constructor
+  · exact Real.sqrt_pos.2 (by nlinarith)
+  · rw [Real.sqrt_lt' (by linarith)]
+    nlinarith
+
+/-- 1 < t < 2 - √2/2 のとき，平面 z = t において四角錐の側面と D の側面が共有する点は，
+s = 2 - t，r = √(1 - s²) として (±s, ±r, t)，(±r, ±s, t) の 8 点。 -/
+theorem section_eq {t : ℝ} (ht : t ∈ Set.Ioo 1 (2 - √2 / 2)) :
+    plane t ∩ pyramidSide ∩ cylinderSide =
+      {!₂[2 - t, √(1 - (2 - t) ^ 2), t], !₂[2 - t, -√(1 - (2 - t) ^ 2), t],
+        !₂[-(2 - t), √(1 - (2 - t) ^ 2), t], !₂[-(2 - t), -√(1 - (2 - t) ^ 2), t],
+        !₂[√(1 - (2 - t) ^ 2), 2 - t, t], !₂[-√(1 - (2 - t) ^ 2), 2 - t, t],
+        !₂[√(1 - (2 - t) ^ 2), -(2 - t), t], !₂[-√(1 - (2 - t) ^ 2), -(2 - t), t]} := by
+  obtain ⟨hr0, hrs⟩ := sqrt_pos_lt ht
+  have ht1 := ht.1
+  set s := 2 - t with hs
+  set r := √(1 - s ^ 2) with hr
+  have hs1 : s < 1 := by linarith
+  have hr2 : r ^ 2 = 1 - s ^ 2 := Real.sq_sqrt (by nlinarith)
+  ext X
+  rw [mem_section_iff]
+  constructor
+  · rintro ⟨h2, -, h, h'⟩
+    rw [eq_vec X, h2]
+    rcases h with ⟨h0, -⟩ | ⟨h1, -⟩
+    · have hx : X 0 = s ∨ X 0 = -s := (abs_eq (by linarith)).1 h0
+      have hy : X 1 = r ∨ X 1 = -r := by
+        apply sq_eq_sq_iff_eq_or_eq_neg.1
+        rcases hx with hx | hx <;> rw [hx] at h' <;> linarith
+      rcases hx with hx | hx <;> rcases hy with hy | hy <;> simp [hx, hy]
+    · have hy : X 1 = s ∨ X 1 = -s := (abs_eq (by linarith)).1 h1
+      have hx : X 0 = r ∨ X 0 = -r := by
+        apply sq_eq_sq_iff_eq_or_eq_neg.1
+        rcases hy with hy | hy <;> rw [hy] at h' <;> linarith
+      rcases hx with hx | hx <;> rcases hy with hy | hy <;> simp [hx, hy]
+  · have hsa : |s| = s := abs_of_pos (by linarith)
+    have hra : |r| = r := abs_of_pos hr0
+    intro hX
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hX
+    rcases hX with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [Fin.isValue, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, abs_neg,
+        hsa, hra, even_two, Even.neg_pow, true_and]
+    all_goals
+      refine ⟨by linarith, ?_, by linarith⟩
+      first
+        | exact Or.inl ⟨by linarith, by linarith⟩
+        | exact Or.inr ⟨by linarith, by linarith⟩
+
+/-- 1 < t < 2 - √2/2 のとき，平面 z = t において四角錐の側面と D の側面はちょうど 8 個の共有点を
+もつ。 -/
+theorem encard_section {t : ℝ} (ht : t ∈ Set.Ioo 1 (2 - √2 / 2)) :
+    (plane t ∩ pyramidSide ∩ cylinderSide).encard = 8 := by
+  obtain ⟨hr0, hrs⟩ := sqrt_pos_lt ht
+  rw [section_eq ht]
+  set s := 2 - t with hs
+  set r := √(1 - s ^ 2) with hr
+  rw [Set.encard_insert_of_notMem, Set.encard_insert_of_notMem, Set.encard_insert_of_notMem,
+    Set.encard_insert_of_notMem, Set.encard_insert_of_notMem, Set.encard_insert_of_notMem,
+    Set.encard_insert_of_notMem, Set.encard_singleton]
+  · rfl
+  all_goals
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    repeat' apply And.intro
+    all_goals
+      intro h
+      have h0 := congrArg (fun X : Space ↦ X 0) h
+      have h1 := congrArg (fun X : Space ↦ X 1) h
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
+      linarith
+
+/-- 4 点からなる集合の元の個数は 4 以下。 -/
+theorem encard_four_le (a b c d : Space) : ({a, b, c, d} : Set Space).encard ≤ 4 := by
+  classical
+  have : ({a, b, c, d} : Set Space) = ↑({a, b, c, d} : Finset Space) := by simp
+  rw [this, Set.encard_coe_eq_coe_finsetCard]
+  exact_mod_cast Finset.card_le_four
+
+/-- t ≤ 1 または 2 - √2/2 ≤ t のとき，平面 z = t において四角錐の側面と D の側面の共有点は 4 個以下
+（t ≤ 1 なら (±1, 0, t)，(0, ±1, t) のどれか，2 - √2/2 ≤ t なら s = 2 - t として (±s, ±s, t) の
+どれか）。 -/
+theorem encard_section_le_four {t : ℝ} (ht : t ∉ Set.Ioo 1 (2 - √2 / 2)) :
+    (plane t ∩ pyramidSide ∩ cylinderSide).encard ≤ 4 := by
+  rw [Set.mem_Ioo, not_and_or, not_lt, not_lt] at ht
+  rcases ht with ht | ht
+  -- t ≤ 1：|x| = 2 - t ≥ 1 なら x² ≥ 1 なので y = 0，x = ±1（|y| = 2 - t も同様）。
+  · refine (Set.encard_le_encard (t := {!₂[1, 0, t], !₂[-1, 0, t], !₂[0, 1, t], !₂[0, -1, t]})
+      ?_).trans (encard_four_le _ _ _ _)
+    intro X hX
+    obtain ⟨h2, -, h, h'⟩ := mem_section_iff.1 hX
+    rw [eq_vec X, h2]
+    rcases h with ⟨h0, -⟩ | ⟨h1, -⟩
+    · have hx2 : 1 ≤ X 0 ^ 2 := by rw [← sq_abs, h0]; nlinarith
+      have hy : X 1 = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by nlinarith [sq_nonneg (X 1)])
+      have hx : X 0 = 1 ∨ X 0 = -1 :=
+        sq_eq_sq_iff_eq_or_eq_neg.1 (by rw [hy] at h'; linarith)
+      rcases hx with hx | hx <;> simp [hx, hy]
+    · have hy2 : 1 ≤ X 1 ^ 2 := by rw [← sq_abs, h1]; nlinarith
+      have hx : X 0 = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by nlinarith [sq_nonneg (X 0)])
+      have hy : X 1 = 1 ∨ X 1 = -1 :=
+        sq_eq_sq_iff_eq_or_eq_neg.1 (by rw [hx] at h'; linarith)
+      rcases hy with hy | hy <;> simp [hx, hy]
+  -- 2 - √2/2 ≤ t：s = 2 - t とおくと s² ≤ 1/2 なので，x² = s²，y² ≤ s²，x² + y² = 1 から y² = s²。
+  · refine (Set.encard_le_encard (t := {!₂[2 - t, 2 - t, t], !₂[2 - t, -(2 - t), t],
+      !₂[-(2 - t), 2 - t, t], !₂[-(2 - t), -(2 - t), t]}) ?_).trans (encard_four_le _ _ _ _)
+    intro X hX
+    obtain ⟨h2, -, h, h'⟩ := mem_section_iff.1 hX
+    rw [eq_vec X, h2]
+    have h22 : (√2 / 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+    set s := 2 - t with hs
+    have hsle : s ≤ √2 / 2 := by linarith
+    rcases h with ⟨h0, h1⟩ | ⟨h1, h0⟩
+    · have hs0 : 0 ≤ s := h0 ▸ abs_nonneg _
+      have hss : s ^ 2 ≤ 1 / 2 := by nlinarith
+      have hx2 : X 0 ^ 2 = s ^ 2 := by rw [← sq_abs, h0]
+      have hy2 : X 1 ^ 2 ≤ s ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+      have hx : X 0 = s ∨ X 0 = -s := sq_eq_sq_iff_eq_or_eq_neg.1 hx2
+      have hy : X 1 = s ∨ X 1 = -s := sq_eq_sq_iff_eq_or_eq_neg.1 (by nlinarith)
+      rcases hx with hx | hx <;> rcases hy with hy | hy <;> simp [hx, hy]
+    · have hs0 : 0 ≤ s := h1 ▸ abs_nonneg _
+      have hss : s ^ 2 ≤ 1 / 2 := by nlinarith
+      have hy2 : X 1 ^ 2 = s ^ 2 := by rw [← sq_abs, h1]
+      have hx2 : X 0 ^ 2 ≤ s ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h0 2
+      have hy : X 1 = s ∨ X 1 = -s := sq_eq_sq_iff_eq_or_eq_neg.1 hy2
+      have hx : X 0 = s ∨ X 0 = -s := sq_eq_sq_iff_eq_or_eq_neg.1 (by nlinarith)
+      rcases hx with hx | hx <;> rcases hy with hy | hy <;> simp [hx, hy]
+
+/-- 平面 z = t において四角錐の側面と D の側面がちょうど 8 個の共有点をもつのは，
+1 < t < 2 - √2/2 のときに限る。 -/
+theorem mem_eightPoints_iff {t : ℝ} : t ∈ eightPoints ↔ t ∈ Set.Ioo 1 (2 - √2 / 2) := by
+  constructor
+  · intro h
+    by_contra hn
+    have h4 := encard_section_le_four hn
+    rw [show (plane t ∩ pyramidSide ∩ cylinderSide).encard = 8 from h] at h4
+    exact absurd h4 (by decide)
+  · exact encard_section
+
 /-- t が (1) の範囲にあるとき，点 P，Q が存在する。 -/
 theorem exists_isP_isQ {t : ℝ} (ht : t ∈ eightPoints) : ∃ P Q, IsP t P ∧ IsQ t Q := by
-  sorry
+  rw [mem_eightPoints_iff] at ht
+  obtain ⟨hr0, hrs⟩ := sqrt_pos_lt ht
+  have ht1 := ht.1
+  -- P = (2 - t, √(1 - (2 - t)²), t)，Q = (2 - t, -√(1 - (2 - t)²), t)。
+  refine ⟨!₂[2 - t, √(1 - (2 - t) ^ 2), t], !₂[2 - t, -√(1 - (2 - t) ^ 2), t],
+    ⟨?_, ?_, by simpa using hr0⟩, ⟨?_, ?_, by simpa using hr0⟩⟩
+  · rw [section_eq ht]
+    simp
+  · rw [mem_AB₁B₂_iff]
+    simp [abs_of_pos hr0]
+    constructor <;> linarith
+  · rw [section_eq ht]
+    simp
+  · rw [mem_AB₁B₂_iff]
+    simp [abs_of_pos hr0]
+    constructor <;> linarith
 
 /-- (1) 平面 z = t において四角錐の側面と D の側面がちょうど 8 個の共有点をもつような t の範囲は
 1 < t < 2 - √2/2。 -/
-theorem part1 : eightPoints = Set.Ioo 1 (2 - √2 / 2) := by
-  sorry
+theorem part1 : eightPoints = Set.Ioo 1 (2 - √2 / 2) :=
+  Set.ext fun _ ↦ mem_eightPoints_iff
+
+/-- 点 P は P = (2 - t, p, t)（0 < p，(2 - t)² + p² = 1，0 ≤ 2 - t）と表される。 -/
+theorem isP_coord {t : ℝ} {P : Space} (hP : IsP t P) :
+    P = !₂[2 - t, P 1, t] ∧ 0 < P 1 ∧ (2 - t) ^ 2 + P 1 ^ 2 = 1 ∧ 0 ≤ 2 - t := by
+  obtain ⟨hPs, hPf, hP1⟩ := hP
+  obtain ⟨h2, -, -, h'⟩ := mem_section_iff.1 hPs
+  obtain ⟨h0, h1, -⟩ := mem_AB₁B₂_iff.1 hPf
+  rw [h2] at h0 h1
+  refine ⟨?_, hP1, by rw [← h0]; exact h', (abs_nonneg _).trans h1⟩
+  conv_lhs => rw [eq_vec P]
+  rw [h0, h2]
+
+/-- 点 Q は Q = (2 - t, q, t)（q < 0，(2 - t)² + q² = 1）と表される。 -/
+theorem isQ_coord {t : ℝ} {Q : Space} (hQ : IsQ t Q) :
+    Q = !₂[2 - t, Q 1, t] ∧ Q 1 < 0 ∧ (2 - t) ^ 2 + Q 1 ^ 2 = 1 := by
+  obtain ⟨hQs, hQf, hQ1⟩ := hQ
+  obtain ⟨h2, -, -, h'⟩ := mem_section_iff.1 hQs
+  obtain ⟨h0, -, -⟩ := mem_AB₁B₂_iff.1 hQf
+  rw [h2] at h0
+  refine ⟨?_, hQ1, by rw [← h0]; exact h'⟩
+  conv_lhs => rw [eq_vec Q]
+  rw [h0, h2]
+
+/-- cos∠PRQ = 2(2 - t)² - 1：RP→ = (2 - t, p, 0)，RQ→ = (2 - t, -p, 0)（p² = 1 - (2 - t)²）は
+大きさ 1 で，内積は (2 - t)² - p²。 -/
+theorem cos_angle_PRQ {t : ℝ} {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q) :
+    cos (∠ P (R t) Q) = 2 * (2 - t) ^ 2 - 1 := by
+  obtain ⟨hPe, hP1, hP', -⟩ := isP_coord hP
+  obtain ⟨hQe, hQ1, hQ'⟩ := isQ_coord hQ
+  -- Q の y 座標は -p。
+  have hq : Q 1 = -P 1 := by
+    have : (-Q 1) ^ 2 = P 1 ^ 2 := by rw [neg_sq]; linarith
+    linarith [(sq_eq_sq₀ (by linarith) hP1.le).1 this]
+  have hu : P -ᵥ R t = !₂[2 - t, P 1, 0] := by
+    rw [vsub_eq_sub, hPe, R, NyushiMath.vec_sub_fin_three]
+    simp
+  have hv : Q -ᵥ R t = !₂[2 - t, -P 1, 0] := by
+    rw [vsub_eq_sub, hQe, R, NyushiMath.vec_sub_fin_three, hq]
+    simp
+  have hnorm : ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → ‖(!₂[a, b, 0] : Space)‖ = 1 := by
+    intro a b hab
+    rw [EuclideanSpace.norm_eq]
+    simp [Fin.sum_univ_three, hab]
+  rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, hu, hv, hnorm _ _ hP',
+    hnorm _ _ (by rw [neg_sq]; exact hP'), NyushiMath.vec_inner_fin_three]
+  linarith
 
 /-- (2)(i) t が (1) の範囲にあり，∠PRQ = 2θ のとき，t = 2 - cos θ。 -/
-theorem part2_1 {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q)
+theorem part2_1 {t : ℝ} (_ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q)
     {θ : ℝ} (hθ : ∠ P (R t) Q = 2 * θ) : t = 2 - cos θ := by
-  sorry
+  have hs := (isP_coord hP).2.2.2
+  -- 0 ≤ 2θ ≤ π より 0 ≤ θ ≤ π/2 なので cos θ ≥ 0。
+  have h0 : 0 ≤ θ := by linarith [EuclideanGeometry.angle_nonneg P (R t) Q]
+  have h1 : θ ≤ π / 2 := by linarith [EuclideanGeometry.angle_le_pi P (R t) Q]
+  have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [pi_pos], h1⟩
+  -- cos 2θ = 2cos²θ - 1 = 2(2 - t)² - 1 より cos θ = 2 - t。
+  have h := cos_angle_PRQ hP hQ
+  rw [hθ, cos_two_mul] at h
+  have : cos θ = 2 - t := (sq_eq_sq₀ hc hs).1 (by linarith)
+  linarith
+
+/-- 切り口の面積：0 ≤ θ ≤ π/4 のとき，|x| ≤ cos θ，|y| ≤ cos θ，x² + y² ≤ 1 の表す図形の面積は
+π - 4θ + 2 sin 2θ。図形は2曲線 y = ±min(cos θ, √(1 - x²))（-cos θ ≤ x ≤ cos θ）の間の部分で，
+|x| ≤ sin θ では min = cos θ，sin θ ≤ |x| では min = √(1 - x²)。 -/
+theorem volume_slice {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
+    volume {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      ENNReal.ofReal (π - 4 * θ + 2 * sin (2 * θ)) := by
+  obtain ⟨hθ0, hθ1⟩ := hθ
+  set c := cos θ with hc
+  set r := sin θ with hr
+  have hpi := pi_pos
+  have hc0 : 0 ≤ c := cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
+  have hr0 : 0 ≤ r := sin_nonneg_of_nonneg_of_le_pi hθ0 (by linarith)
+  have hrc : r ≤ c := by
+    rw [hr, hc, ← cos_pi_div_two_sub]
+    exact cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith) (by linarith)
+  have hcr : r ^ 2 + c ^ 2 = 1 := sin_sq_add_cos_sq θ
+  have hc1 : c ≤ 1 := cos_le_one θ
+  set g : ℝ → ℝ := fun x ↦ min c √(1 - x ^ 2) with hg
+  have hgc : Continuous g := continuous_const.min (by fun_prop)
+  -- 図形は2曲線 y = -g(x)，y = g(x)（-c ≤ x ≤ c）の間の部分。
+  have hset : {w : ℝ × ℝ | |w.1| ≤ c ∧ |w.2| ≤ c ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (-c) c ∧ p.2 ∈ Set.Icc (-g p.1) (g p.1)} := by
+    ext ⟨x, y⟩
+    change |x| ≤ c ∧ |y| ≤ c ∧ x ^ 2 + y ^ 2 ≤ 1 ↔
+      (-c ≤ x ∧ x ≤ c) ∧ (-min c √(1 - x ^ 2) ≤ y ∧ y ≤ min c √(1 - x ^ 2))
+    rw [← abs_le, ← abs_le, le_min_iff]
+    constructor
+    · rintro ⟨hx, hy, h⟩
+      exact ⟨hx, hy, Real.abs_le_sqrt (by linarith)⟩
+    · rintro ⟨hx, hy, h⟩
+      refine ⟨hx, hy, ?_⟩
+      have hx1 : x ^ 2 ≤ 1 := by
+        rw [← sq_abs]; nlinarith [abs_nonneg x]
+      have := (Real.le_sqrt (abs_nonneg y) (by linarith)).1 h
+      rw [sq_abs] at this
+      linarith
+  have hfin : volume {w : ℝ × ℝ | |w.1| ≤ c ∧ |w.2| ≤ c ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} ≠ ⊤ := by
+    refine ne_top_of_le_ne_top (b := volume (Set.Icc (-c) c ×ˢ Set.Icc (-c) c)) ?_
+      (measure_mono fun w hw ↦ ⟨abs_le.1 hw.1, abs_le.1 hw.2.1⟩)
+    rw [Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_ne_top (by simp) (by simp)
+  rw [← ENNReal.ofReal_toReal hfin, hset, NyushiMath.area_between (f := fun x ↦ -g x) (g := g)
+    hgc.measurable.neg hgc.measurable (by linarith) hgc.neg.integrableOn_Icc hgc.integrableOn_Icc
+    (fun x _ ↦ by have : 0 ≤ g x := le_min hc0 (Real.sqrt_nonneg _); linarith)]
+  congr 1
+  -- |x| ≤ r では g(x) = c，r ≤ |x| ≤ c では g(x) = √(1 - x²)。
+  have hin : ∀ x ∈ Set.uIcc (-r) r, g x - -g x = 2 * c := by
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith)] at hx
+    have : c ≤ √(1 - x ^ 2) := Real.le_sqrt_of_sq_le (by nlinarith [hx.1, hx.2])
+    simp only [hg, min_eq_left this]
+    ring
+  have hout : ∀ x, r ^ 2 ≤ x ^ 2 → g x - -g x = 2 * √(1 - x ^ 2) := by
+    intro x hx
+    have : √(1 - x ^ 2) ≤ c := by
+      rw [Real.sqrt_le_left hc0]
+      linarith
+    simp only [hg, min_eq_right this]
+    ring
+  have hl : ∀ x ∈ Set.uIcc (-c) (-r), g x - -g x = 2 * √(1 - x ^ 2) := by
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith)] at hx
+    exact hout x (by nlinarith [hx.1, hx.2])
+  have hrt : ∀ x ∈ Set.uIcc r c, g x - -g x = 2 * √(1 - x ^ 2) := by
+    intro x hx
+    rw [Set.uIcc_of_le hrc] at hx
+    exact hout x (by nlinarith [hx.1, hx.2])
+  have hi : ∀ a b : ℝ, IntervalIntegrable (fun x ↦ g x - -g x) volume a b :=
+    fun a b ↦ (by fun_prop : Continuous fun x ↦ g x - -g x).intervalIntegrable a b
+  have hj : ∀ a b : ℝ, IntervalIntegrable (fun x ↦ 2 * √(1 - x ^ 2)) volume a b :=
+    fun a b ↦ (by fun_prop : Continuous fun x ↦ 2 * √(1 - x ^ 2)).intervalIntegrable a b
+  -- ∫_{-c}^{c} = ∫_{-c}^{-r} + ∫_{-r}^{r} + ∫_{r}^{c}。
+  have h1 := intervalIntegral.integral_add_adjacent_intervals (hi (-c) (-r)) (hi (-r) r)
+  have h2 := intervalIntegral.integral_add_adjacent_intervals (hi (-c) r) (hi r c)
+  have h3 := intervalIntegral.integral_add_adjacent_intervals (hj (-c) (-r)) (hj (-r) r)
+  have h4 := intervalIntegral.integral_add_adjacent_intervals (hj (-c) r) (hj r c)
+  rw [intervalIntegral.integral_congr hl, intervalIntegral.integral_congr hin] at h1
+  rw [intervalIntegral.integral_congr hrt] at h2
+  -- ∫_{-c}^{c} √(1 - x²) dx = π/2 - θ + sin θ cos θ（c = sin(π/2 - θ)），
+  -- ∫_{-r}^{r} √(1 - x²) dx = θ + sin θ cos θ。
+  have hC := NyushiMath.integral_sqrt_sq_sub_sq zero_le_one
+    (θ := π / 2 - θ) ⟨by linarith, by linarith⟩
+  have hR := NyushiMath.integral_sqrt_sq_sub_sq zero_le_one (θ := θ) ⟨hθ0, by linarith⟩
+  rw [sin_pi_div_two_sub, cos_pi_div_two_sub] at hC
+  simp only [one_mul, one_pow] at hC hR
+  rw [← hc, ← hr] at hC hR
+  have e1 : ∫ x in -r..r, 2 * √(1 - x ^ 2) = 2 * (θ + r * c) := by
+    rw [intervalIntegral.integral_const_mul, hR]
+  have e2 : ∫ x in -c..c, 2 * √(1 - x ^ 2) = 2 * (π / 2 - θ + c * r) := by
+    rw [intervalIntegral.integral_const_mul, hC]
+  rw [e1] at h3
+  rw [e2] at h4
+  rw [intervalIntegral.integral_const, smul_eq_mul] at h1
+  rw [← h2, ← h1, sin_two_mul, ← hr, ← hc]
+  linarith
+
+/-- 0 ≤ θ ≤ π/4 のとき π - 4θ + 2 sin 2θ ≥ 0。 -/
+theorem area_nonneg {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) : 0 ≤ π - 4 * θ + 2 * sin (2 * θ) := by
+  have := sin_nonneg_of_nonneg_of_le_pi (x := 2 * θ) (by linarith [hθ.1])
+    (by linarith [hθ.2, pi_pos])
+  linarith [hθ.2]
+
+/-- 平面 z = t（0 ≤ t）による E の切り口：(x, y, t) ∈ E ⟺ |x| ≤ 2 - t，|y| ≤ 2 - t，x² + y² ≤ 1。 -/
+theorem slice_E {t : ℝ} (ht : 0 ≤ t) :
+    {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E} =
+      {w : ℝ × ℝ | |w.1| ≤ 2 - t ∧ |w.2| ≤ 2 - t ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+  ext w
+  simp only [Set.mem_ofPred_eq, mem_E_iff, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨ht, h⟩⟩
+
+/-- t が (1) の範囲にあり，∠PRQ = 2θ のとき，0 ≤ θ ≤ π/4 で cos θ = 2 - t。 -/
+theorem theta_mem {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q)
+    {θ : ℝ} (hθ : ∠ P (R t) Q = 2 * θ) : θ ∈ Set.Icc 0 (π / 4) ∧ cos θ = 2 - t := by
+  have hc : cos θ = 2 - t := by linarith [part2_1 ht hP hQ hθ]
+  have ht' := mem_eightPoints_iff.1 ht
+  have h0 : 0 ≤ θ := by linarith [EuclideanGeometry.angle_nonneg P (R t) Q]
+  have h1 : θ ≤ π := by linarith [EuclideanGeometry.angle_le_pi P (R t) Q, pi_pos]
+  refine ⟨⟨h0, ?_⟩, hc⟩
+  rw [← arccos_cos h0 h1, hc, arccos_le_pi_div_four]
+  linarith [ht'.2]
+
+/-- t が (1) の範囲にあり，∠PRQ = 2θ のとき，平面 z = t による E の切り口の面積は，
+|x| ≤ cos θ，|y| ≤ cos θ，x² + y² ≤ 1 の表す図形の面積：切り口は平面 z = t 上で R を原点，
+e₁ = (1, 0, 0)，e₂ = (0, 1, 0) を基本ベクトルとする直交座標 (x, y) でこう表される。 -/
+theorem area_section_eq {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P)
+    (hQ : IsQ t Q) {θ : ℝ} (hθ : ∠ P (R t) Q = 2 * θ) :
+    μHE[2] (plane t ∩ E) =
+      volume {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+  have hc := (theta_mem ht hP hQ hθ).2
+  have ht0 : 0 ≤ t := by linarith [(mem_eightPoints_iff.1 ht).1]
+  set e₁ : Space := !₂[1, 0, 0] with he₁
+  set e₂ : Space := !₂[0, 1, 0] with he₂
+  have hon : Orthonormal ℝ ![e₁, e₂] := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, he₁, he₂,
+        NyushiMath.vec_inner_fin_three] <;> norm_num
+  -- 切り口は R を通り e₁ = (1, 0, 0)，e₂ = (0, 1, 0) の張る平面 z = t 上にある。
+  have hK : plane t ∩ E ⊆ (AffineSubspace.mk' (R t) (Submodule.span ℝ {e₁, e₂}) : Set Space) := by
+    rintro X ⟨hX, -⟩
+    have hX2 : X 2 = t := hX
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub]
+    have : X - R t = X 0 • e₁ + X 1 • e₂ := by
+      ext i
+      fin_cases i <;> simp [R, he₁, he₂, hX2]
+    rw [this]
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  have hpt : ∀ w : ℝ × ℝ, R t + w.1 • e₁ + w.2 • e₂ = !₂[w.1, w.2, t] := by
+    intro w
+    ext i
+    fin_cases i <;> simp [R, he₁, he₂]
+  have hset : {w : ℝ × ℝ | R t + w.1 • e₁ + w.2 • e₂ ∈ plane t ∩ E} =
+      {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+    rw [hc, ← slice_E ht0]
+    ext w
+    simp only [hpt, Set.mem_ofPred_eq, Set.mem_inter_iff, plane]
+    simp
+  rw [NyushiMath.euclideanHausdorffMeasure_two_eq_volume_coord hon hK, hset]
 
 /-- (2)(ii) t が (1) の範囲にあり，∠PRQ = 2θ のとき，平面 z = t による E の切り口の面積
 （2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は S = π - 4θ + 2 sin 2θ。 -/
 theorem part2_2 {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q)
     {θ : ℝ} (hθ : ∠ P (R t) Q = 2 * θ) :
     (μHE[2] (plane t ∩ E)).toReal = π - 4 * θ + 2 * sin (2 * θ) := by
-  sorry
+  have hθ' := (theta_mem ht hP hQ hθ).1
+  rw [area_section_eq ht hP hQ hθ, volume_slice hθ', ENNReal.toReal_ofReal (area_nonneg hθ')]
+
+/-- 0 ≤ t ≤ 1 のとき，平面 z = t による E の切り口（単位円板）の面積は π。 -/
+theorem area_slice_of_le_one {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
+    (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal = π := by
+  have hs : {w : ℝ × ℝ | |w.1| ≤ 2 - t ∧ |w.2| ≤ 2 - t ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      {w : ℝ × ℝ | |w.1| ≤ cos 0 ∧ |w.2| ≤ cos 0 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+    ext w
+    simp only [Set.mem_ofPred_eq, cos_zero]
+    constructor
+    · rintro ⟨-, -, h⟩
+      exact ⟨(sq_le_one_iff_abs_le_one _).1 (by nlinarith), (sq_le_one_iff_abs_le_one _).1
+        (by nlinarith), h⟩
+    · rintro ⟨h0, h1, h⟩
+      exact ⟨by linarith [ht.2], by linarith [ht.2], h⟩
+  have h0 : (0 : ℝ) ∈ Set.Icc 0 (π / 4) := ⟨le_rfl, by positivity⟩
+  rw [slice_E ht.1, hs, volume_slice h0, ENNReal.toReal_ofReal (area_nonneg h0)]
+  simp
+
+/-- 1 ≤ t ≤ 2 - √2/2 のとき，平面 z = t による E の切り口の面積は，θ = arccos(2 - t)
+（cos θ = 2 - t，0 ≤ θ ≤ π/4）として π - 4θ + 2 sin 2θ。 -/
+theorem area_slice_mid {t : ℝ} (ht : t ∈ Set.Icc 1 (2 - √2 / 2)) :
+    (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal =
+      π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t)) := by
+  have hθ : arccos (2 - t) ∈ Set.Icc 0 (π / 4) :=
+    ⟨arccos_nonneg _, arccos_le_pi_div_four.2 (by linarith [ht.2])⟩
+  have hs : {w : ℝ × ℝ | |w.1| ≤ 2 - t ∧ |w.2| ≤ 2 - t ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      {w : ℝ × ℝ | |w.1| ≤ cos (arccos (2 - t)) ∧ |w.2| ≤ cos (arccos (2 - t)) ∧
+        w.1 ^ 2 + w.2 ^ 2 ≤ 1} := by
+    rw [cos_arccos (by linarith [ht.2, Real.sqrt_nonneg 2]) (by linarith [ht.1])]
+  rw [slice_E (by linarith [ht.1]), hs, volume_slice hθ, ENNReal.toReal_ofReal (area_nonneg hθ)]
+
+/-- 2 - √2/2 ≤ t ≤ 2 のとき，平面 z = t による E の切り口（1辺 2(2 - t) の正方形）の面積は
+4(2 - t)²。 -/
+theorem area_slice_of_ge {t : ℝ} (ht : t ∈ Set.Icc (2 - √2 / 2) 2) :
+    (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal = 4 * (2 - t) ^ 2 := by
+  have h22 : (√2 / 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have hs0 : 0 ≤ 2 - t := by linarith [ht.2]
+  have hs1 : (2 - t) ^ 2 ≤ 1 / 2 := by
+    rw [← h22]
+    exact pow_le_pow_left₀ hs0 (by linarith [ht.1]) 2
+  have hs : {w : ℝ × ℝ | |w.1| ≤ 2 - t ∧ |w.2| ≤ 2 - t ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      Set.Icc (-(2 - t)) (2 - t) ×ˢ Set.Icc (-(2 - t)) (2 - t) := by
+    ext w
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_Icc, ← abs_le]
+    constructor
+    · rintro ⟨h0, h1, -⟩
+      exact ⟨h0, h1⟩
+    · rintro ⟨h0, h1⟩
+      refine ⟨h0, h1, ?_⟩
+      have := pow_le_pow_left₀ (abs_nonneg _) h0 2
+      have := pow_le_pow_left₀ (abs_nonneg _) h1 2
+      rw [sq_abs] at *
+      linarith
+  have h2 : √2 ≤ 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+  rw [slice_E (by linarith [ht.1]), hs, Measure.volume_eq_prod,
+    Measure.prod_prod, Real.volume_Icc, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith)]
+  ring
+
+/-- 1 ≤ t ≤ 2 - √2/2 の部分の体積：t = 2 - cos θ と置換して
+∫_1^{2-√2/2} S dt = ∫_0^{π/4} (π - 4θ + 2 sin 2θ) sin θ dθ = π - 5√2/3。 -/
+theorem integral_area_mid :
+    ∫ t in (1 : ℝ)..2 - √2 / 2, (π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t))) =
+      π - 5 * √2 / 3 := by
+  have h := intervalIntegral.integral_comp_mul_deriv (a := 0) (b := π / 4)
+    (f := fun θ ↦ 2 - cos θ) (f' := sin)
+    (g := fun t ↦ π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t)))
+    (fun θ _ ↦ by simpa using (hasDerivAt_cos θ).const_sub 2) continuous_sin.continuousOn
+    (by fun_prop)
+  simp only [cos_zero, cos_pi_div_four] at h
+  rw [show (2 : ℝ) - 1 = 1 by norm_num] at h
+  rw [← h]
+  -- 0 ≤ θ ≤ π/4 では arccos(cos θ) = θ。
+  have hc : ∀ θ ∈ Set.uIcc 0 (π / 4),
+      ((fun t ↦ π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t))) ∘
+        fun θ ↦ 2 - cos θ) θ * sin θ = (π - 4 * θ + 2 * sin (2 * θ)) * sin θ := by
+    intro θ hθ
+    rw [Set.uIcc_of_le (by positivity)] at hθ
+    simp only [Function.comp_apply, sub_sub_cancel, arccos_cos hθ.1 (by linarith [hθ.2, pi_pos])]
+  rw [intervalIntegral.integral_congr hc]
+  -- 原始関数 -π cos θ + 4θ cos θ - 4 sin θ + (4/3) sin³θ。
+  have hd : ∀ θ ∈ Set.uIcc 0 (π / 4), HasDerivAt
+      (fun θ ↦ -π * cos θ + 4 * θ * cos θ - 4 * sin θ + 4 / 3 * sin θ ^ 3)
+      ((π - 4 * θ + 2 * sin (2 * θ)) * sin θ) θ := by
+    intro θ _
+    have := ((((hasDerivAt_cos θ).const_mul (-π)).add
+      (((hasDerivAt_id θ).const_mul 4).mul (hasDerivAt_cos θ))).sub
+      ((hasDerivAt_sin θ).const_mul 4)).add (((hasDerivAt_sin θ).pow 3).const_mul (4 / 3))
+    convert this using 1
+    · funext x
+      simp
+    · simp only [id, sin_two_mul]
+      ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((by fun_prop : Continuous fun θ ↦ (π - 4 * θ + 2 * sin (2 * θ)) * sin θ).intervalIntegrable
+      _ _)]
+  simp only [cos_pi_div_four, sin_pi_div_four, cos_zero, sin_zero]
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3 : √2 ^ 3 = 2 * √2 := by rw [pow_succ, h2]
+  ring_nf
+  rw [h3]
+  ring
 
 /-- (3) E の体積は V = 2π - 4√2/3。 -/
 theorem part3 : (volume E).toReal = 2 * π - 4 * √2 / 3 := by
+  have hE : E = {X : Space | 0 ≤ X 2 ∧ |X 0| ≤ 2 - X 2 ∧ |X 1| ≤ 2 - X 2 ∧
+      X 0 ^ 2 + X 1 ^ 2 ≤ 1} := Set.ext fun X ↦ mem_E_iff
+  have hEm : MeasurableSet E := by
+    rw [hE]
+    have h0 : Continuous fun X : Space ↦ X 0 := by fun_prop
+    have h1 : Continuous fun X : Space ↦ X 1 := by fun_prop
+    have h2 : Continuous fun X : Space ↦ X 2 := by fun_prop
+    exact ((isClosed_le continuous_const h2).inter
+      ((isClosed_le h0.abs (continuous_const.sub h2)).inter
+      ((isClosed_le h1.abs (continuous_const.sub h2)).inter
+        (isClosed_le ((h0.pow 2).add (h1.pow 2)) continuous_const)))).measurableSet
+  have hEb : Bornology.IsBounded E :=
+    ((Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)).isBounded.subset Set.inter_subset_left
+  have hEz : ∀ q ∈ E, q 2 ∈ Set.Icc 0 2 := fun q hq ↦ by
+    obtain ⟨h2, h0, -⟩ := mem_E_iff.1 hq
+    exact ⟨h2, by linarith [abs_nonneg (q 0)]⟩
+  rw [NyushiMath.volume_eq_integral_slice_z_fin_three hEm hEb zero_le_two hEz]
+  have hc1 : (1 : ℝ) ≤ 2 - √2 / 2 := by
+    have : √2 ≤ 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+    linarith
+  have hc2 : 2 - √2 / 2 ≤ 2 := by linarith [Real.sqrt_nonneg 2]
+  -- V = ∫_0^1 π dt + ∫_1^{2-√2/2} S dt + ∫_{2-√2/2}^2 4(2 - t)² dt。
+  have e1 : Set.EqOn (fun t ↦ (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal)
+      (fun _ ↦ π) (Set.uIcc 0 1) := fun t ht ↦ by
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    exact area_slice_of_le_one ht
+  have e2 : Set.EqOn (fun t ↦ (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal)
+      (fun t ↦ π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t))) (Set.uIcc 1 (2 - √2 / 2)) :=
+    fun t ht ↦ by
+      rw [Set.uIcc_of_le hc1] at ht
+      exact area_slice_mid ht
+  have e3 : Set.EqOn (fun t ↦ (volume {w : ℝ × ℝ | (!₂[w.1, w.2, t] : Space) ∈ E}).toReal)
+      (fun t ↦ 4 * (2 - t) ^ 2) (Set.uIcc (2 - √2 / 2) 2) := fun t ht ↦ by
+    rw [Set.uIcc_of_le hc2] at ht
+    exact area_slice_of_ge ht
+  have i1 := (continuousOn_const.congr e1).intervalIntegrable (μ := volume)
+  have i2 := ((by fun_prop : Continuous fun t : ℝ ↦
+    π - 4 * arccos (2 - t) + 2 * sin (2 * arccos (2 - t))).continuousOn.congr e2).intervalIntegrable
+    (μ := volume)
+  have i3 := ((by fun_prop : Continuous fun t : ℝ ↦ 4 * (2 - t) ^ 2).continuousOn.congr
+    e3).intervalIntegrable (μ := volume)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (i1.trans i2) i3,
+    ← intervalIntegral.integral_add_adjacent_intervals i1 i2, intervalIntegral.integral_congr e1,
+    intervalIntegral.integral_congr e2, intervalIntegral.integral_congr e3, integral_area_mid]
+  -- ∫_{2-√2/2}^2 4(2 - t)² dt = 4 (√2/2)³/3 = √2/3。
+  have h3 := intervalIntegral.integral_comp_sub_left (a := 2 - √2 / 2) (b := 2)
+    (fun x ↦ 4 * x ^ 2) 2
+  rw [h3, intervalIntegral.integral_const_mul, integral_pow, intervalIntegral.integral_const]
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3' : √2 ^ 3 = 2 * √2 := by rw [pow_succ, h2]
+  ring_nf
+  rw [h3']
+  ring
+
+namespace Alt.Sector
+
+/-- (2)(ii) の別解で使う：0 ≤ θ ≤ π/4 のとき，|x| ≤ cos θ，|y| ≤ cos θ，x² + y² ≤ 1 の表す図形は，
+原点を中心とする半径 1，中心角 π/2 - 2θ の 4 つの扇形（偏角 θ + kπ/2 から π/2 - θ + kπ/2 まで，
+k = 0, 1, 2, 3）と，原点と正方形の各辺上で円と交わる 2 点を頂点とする 4 つの三角形の和集合。 -/
+theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
+    {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      (⋃ k : Fin 4, {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1,
+        ∃ φ ∈ Set.Icc (θ + (k : ℕ) * (π / 2)) (π / 2 - θ + (k : ℕ) * (π / 2)),
+          p = (ρ * cos φ, ρ * sin φ)}) ∪
+      (convexHull ℝ {0, (cos θ, -sin θ), (cos θ, sin θ)} ∪
+        convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)} ∪
+        convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)} ∪
+        convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)}) := by
   sorry
+
+/-- (2)(ii) の別解で使う：`slice_eq_union` の 8 つの部分は，境界の線分（原点からの半直線上）でしか
+重ならないので，和集合の面積は各部分の面積の和。 -/
+theorem volume_union_eq_sum {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
+    volume ((⋃ k : Fin 4, {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1,
+        ∃ φ ∈ Set.Icc (θ + (k : ℕ) * (π / 2)) (π / 2 - θ + (k : ℕ) * (π / 2)),
+          p = (ρ * cos φ, ρ * sin φ)}) ∪
+      (convexHull ℝ {0, (cos θ, -sin θ), (cos θ, sin θ)} ∪
+        convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)} ∪
+        convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)} ∪
+        convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)})) =
+      (∑ k : Fin 4, volume {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1,
+        ∃ φ ∈ Set.Icc (θ + (k : ℕ) * (π / 2)) (π / 2 - θ + (k : ℕ) * (π / 2)),
+          p = (ρ * cos φ, ρ * sin φ)}) +
+      (volume (convexHull ℝ {0, (cos θ, -sin θ), (cos θ, sin θ)}) +
+        volume (convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)}) +
+        volume (convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)}) +
+        volume (convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)})) := by
+  sorry
+
+/-- (2)(ii) の別解で使う：原点と 2 点 P(x₁, y₁)，Q(x₂, y₂) を頂点とする三角形の面積が
+c（c = ½|x₁y₂ - x₂y₁|）のとき，その面積（`volume`）は c。 -/
+theorem volume_triangle_origin_eq {P Q : ℝ × ℝ} {c : ℝ} (hc : |P.1 * Q.2 - Q.1 * P.2| / 2 = c) :
+    volume (convexHull ℝ {0, P, Q}) = ENNReal.ofReal c := by
+  have hfin : volume (convexHull ℝ {(0 : ℝ × ℝ), P, Q}) ≠ ⊤ :=
+    ((Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)).measure_lt_top.ne
+  rw [← ENNReal.ofReal_toReal hfin, NyushiMath.area_triangle_origin, hc]
+
+/-- (2)(ii) の別解で使う：切り口の面積は，中心角 π/2 - 2θ の扇形 4 つと，
+2 辺の長さ 1，間の角 2θ の三角形（△RPQ と合同）4 つの面積の和
+π · (2π - 8θ)/(2π) + 4 · ½ · 1 · 1 · sin 2θ = π - 4θ + 2 sin 2θ。 -/
+theorem volume_slice {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
+    volume {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} =
+      ENNReal.ofReal (π - 4 * θ + 2 * sin (2 * θ)) := by
+  obtain ⟨hθ0, hθ1⟩ := hθ
+  have hpi := pi_pos
+  have hcr : 0 ≤ cos θ * sin θ :=
+    mul_nonneg (cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩)
+      (sin_nonneg_of_nonneg_of_le_pi hθ0 (by linarith))
+  -- 扇形の面積は ½ · 1² · (π/2 - 2θ)。
+  have hS : ∀ k : Fin 4, volume {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1,
+      ∃ φ ∈ Set.Icc (θ + (k : ℕ) * (π / 2)) (π / 2 - θ + (k : ℕ) * (π / 2)),
+        p = (ρ * cos φ, ρ * sin φ)} = ENNReal.ofReal ((π / 2 - 2 * θ) / 2) := by
+    intro k
+    rw [NyushiMath.volume_sector zero_le_one (by linarith) (by linarith)]
+    congr 1
+    ring
+  -- 三角形の面積は ½ · |2 cos θ sin θ| = cos θ sin θ。
+  have hT : ∀ P Q : ℝ × ℝ, |P.1 * Q.2 - Q.1 * P.2| / 2 = cos θ * sin θ →
+      volume (convexHull ℝ {0, P, Q}) = ENNReal.ofReal (cos θ * sin θ) :=
+    fun P Q h ↦ volume_triangle_origin_eq h
+  have key : ∀ x : ℝ, x = 2 * (cos θ * sin θ) → |x| / 2 = cos θ * sin θ := by
+    rintro x rfl
+    rw [abs_of_nonneg (by positivity)]
+    ring
+  rw [slice_eq_union ⟨hθ0, hθ1⟩, volume_union_eq_sum ⟨hθ0, hθ1⟩, Fin.sum_univ_four, hS, hS, hS, hS,
+    hT _ _ (key _ (by ring)), hT _ _ (key _ (by ring)), hT _ _ (key _ (by ring)),
+    hT _ _ (key _ (by ring))]
+  set a := (π / 2 - 2 * θ) / 2 with ha
+  set b := cos θ * sin θ with hb
+  have ha0 : 0 ≤ a := by linarith
+  have h : π - 4 * θ + 2 * sin (2 * θ) = a + a + a + a + (b + b + b + b) := by
+    rw [sin_two_mul, ha, hb]
+    ring
+  rw [h, ENNReal.ofReal_add (by linarith) (by linarith), ENNReal.ofReal_add (by linarith) ha0,
+    ENNReal.ofReal_add (by linarith) ha0, ENNReal.ofReal_add ha0 ha0,
+    ENNReal.ofReal_add (by linarith) hcr, ENNReal.ofReal_add (by linarith) hcr,
+    ENNReal.ofReal_add hcr hcr]
+
+/-- (2)(ii) 別解（扇形と三角形への分割）：t が (1) の範囲にあり，∠PRQ = 2θ のとき，平面 z = t による
+E の切り口の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は S = π - 4θ + 2 sin 2θ。 -/
+theorem part2_2 {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q)
+    {θ : ℝ} (hθ : ∠ P (R t) Q = 2 * θ) :
+    (μHE[2] (plane t ∩ E)).toReal = π - 4 * θ + 2 * sin (2 * θ) := by
+  have hθ' := (theta_mem ht hP hQ hθ).1
+  rw [area_section_eq ht hP hQ hθ, volume_slice hθ', ENNReal.toReal_ofReal (area_nonneg hθ')]
+
+end Alt.Sector
 
 end NyushiMath.YNU.Y2025.LateScience.Problem05

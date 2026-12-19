@@ -52,105 +52,13 @@ theorem integral_parabola (k α β : ℝ) :
   rw [this, intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
   ring
 
-/-- k > 0，α ≤ β のとき，C が x 軸より上（x 軸上を含む）にあるのは α ≤ x ≤ β の範囲に限る。 -/
-theorem mem_Icc_of_nonneg {k α β x : ℝ} (hk : 0 < k) (hab : α ≤ β)
-    (h : 0 ≤ parabola k α β x) : x ∈ Set.Icc α β := by
-  unfold parabola at h
-  constructor <;> by_contra hx <;> push Not at hx
-  · nlinarith [mul_pos (mul_pos hk (sub_pos.2 hx)) (by linarith : 0 < β - x)]
-  · nlinarith [mul_pos (mul_pos hk (by linarith : 0 < x - α)) (sub_pos.2 hx)]
-
 /-- k > 0，α < β のとき，図形は α ≤ x ≤ β で 0 ≤ y ≤ k(x - α)(β - x) の部分。 -/
 theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) :
     region k α β = {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc 0 (parabola k α β p.1)} := by
   have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  have hRS : regionBetween (fun _ ↦ 0) (parabola k α β) (Set.Ioo α β) ⊆ (C k α β ∪ xAxis)ᶜ := by
-    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change y = parabola k α β x at h
-      exact absurd h h₂.ne
-    · change y = 0 at h
-      exact absurd h h₁.ne'
-  refine NyushiMath.closure_enclosed_eq_between continuous_const hc hab ?_ hRS ?_ ?_
-  · -- α < x < β で C は x 軸より上
-    rintro x ⟨hx₁, hx₂⟩
-    exact mul_pos (mul_pos hk (sub_pos.2 hx₁)) (sub_pos.2 hx₂)
-  · -- 境界のうち C 上にも x 軸上にもない点は図形に入る（x = α，β では C は x 軸上）
-    rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
-    have hC : y ≠ parabola k α β x := fun h ↦ hq (Or.inl h)
-    have hl : y ≠ 0 := fun h ↦ hq (Or.inr h)
-    have hy₁' : 0 < y := lt_of_le_of_ne hy₁ hl.symm
-    have hy₂' : y < parabola k α β x := lt_of_le_of_ne hy₂ hC
-    refine ⟨⟨lt_of_le_of_ne hx₁ ?_, lt_of_le_of_ne hx₂ ?_⟩, hy₁', hy₂'⟩
-    · rintro rfl
-      simp only [parabola, sub_self, mul_zero, zero_mul] at hy₂'
-      linarith
-    · rintro rfl
-      simp only [parabola, sub_self, mul_zero] at hy₂'
-      linarith
-  rintro ⟨x, y⟩ hpS hR
-  have hC : y ≠ parabola k α β x := fun h ↦ hpS (Or.inl h)
-  have hl : y ≠ 0 := fun h ↦ hpS (Or.inr h)
-  rcases lt_or_gt_of_ne hC with hC | hC
-  · rcases lt_or_gt_of_ne hl with hl | hl
-    · -- C より下かつ x 軸より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + -t = parabola k α β x at hq
-        linarith
-      · change y + -t = 0 at hq
-        linarith
-    · -- 0 < y < k(x - α)(β - x) ならば α < x < β で，図形に入る
-      exfalso
-      have hx := mem_Icc_of_nonneg hk hab.le (by linarith : 0 ≤ parabola k α β x)
-      refine hR ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hl, hC⟩
-      · rintro rfl
-        simp only [parabola, sub_self, mul_zero, zero_mul] at hC
-        linarith
-      · rintro rfl
-        simp only [parabola, sub_self, mul_zero] at hC
-        linarith
-  · rcases lt_or_gt_of_ne hl with hl | hl
-    · -- C より上で x 軸より下：x < α または x > β で，外向きの水平な半直線
-      have hx : x < α ∨ β < x := by
-        by_contra hx
-        push Not at hx
-        have : 0 ≤ parabola k α β x :=
-          mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)
-        linarith
-      rcases hx with hx | hx
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = parabola k α β (x + -t) at hq
-          have : parabola k α β (x + -t) ≤ parabola k α β x := by
-            unfold parabola
-            nlinarith [mul_nonneg (mul_nonneg hk.le ht) (by linarith : 0 ≤ α + β - 2 * x + t)]
-          linarith
-        · change y = 0 at hq
-          linarith
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_zero, add_zero, mul_one] at hq
-        rcases hq with hq | hq
-        · change y = parabola k α β (x + t) at hq
-          have : parabola k α β (x + t) ≤ parabola k α β x := by
-            unfold parabola
-            nlinarith [mul_nonneg (mul_nonneg hk.le ht) (by linarith : 0 ≤ 2 * x - α - β + t)]
-          linarith
-        · change y = 0 at hq
-          linarith
-    · -- C より上かつ x 軸より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = parabola k α β x at hq
-        linarith
-      · change y + t = 0 at hq
-        linarith
+  -- C と x 軸の差は k(x - α)(β - x)
+  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic continuous_const hc
+    (fun _ ↦ or_comm) hk hab fun x ↦ by unfold parabola; ring
 
 /-- k > 0，α < β のとき，面積は k(β - α)³/6。 -/
 theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) : area k α β = k * (β - α) ^ 3 / 6 := by

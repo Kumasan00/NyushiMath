@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 東京大学 2025年度入試 文科 第3問
@@ -82,10 +83,8 @@ theorem card_succ (n : ℕ) (P : List Bool → Prop) [DecidablePred P] :
     (univ.filter fun s : Fin (n + 1) → Bool ↦ P (balls (List.ofFn s))).card =
       (univ.filter fun s : Fin n → Bool ↦ P (step (balls (List.ofFn s)) true)).card +
         (univ.filter fun s : Fin n → Bool ↦ P (step (balls (List.ofFn s)) false)).card := by
-  simp only [card_filter]
-  rw [← Fintype.sum_equiv (Fin.snocEquiv fun _ ↦ Bool) _ _ (fun _ ↦ rfl),
-    Fintype.sum_prod_type, Fintype.sum_bool]
-  simp only [Fin.snocEquiv_apply, balls_snoc]
+  rw [NyushiMath.card_filter_snoc, Fintype.sum_bool]
+  simp only [balls_snoc]
 
 /-- 手順 (∗) を n 回行った時点で右端2つが v となるコインの出方の数。 -/
 def count (n : ℕ) (v : Bool × Bool) : ℕ :=

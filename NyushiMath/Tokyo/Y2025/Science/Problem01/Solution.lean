@@ -242,63 +242,9 @@ theorem g_mem (u : ℝ) : g u ∈ Icc (0 : ℝ) 1 := by
 
 /-- 囲まれた部分は 0 ≤ u ≤ 1, 0 ≤ v ≤ g(u) と表せる。 -/
 theorem enclosed_eq : enclosed = {p | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
-  have hRS : regionBetween (fun _ ↦ 0) g (Ioo 0 1) ⊆ boundaryᶜ := by
-    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ h
-    rcases ((mem_boundary _).1 h).2 with h | h
-    · exact h₂.ne h
-    · exact h₁.ne' h
-  refine NyushiMath.closure_enclosed_eq_between continuous_const continuous_g zero_lt_one g_pos hRS
-    ?_ ?_
-  · rintro ⟨x, y⟩ hx ⟨hy₀, hy₁⟩ hq
-    rw [mem_compl_iff, mem_boundary] at hq
-    have hy : y ≠ g x := fun h ↦ hq ⟨hx, Or.inl h⟩
-    have hy' : y ≠ 0 := fun h ↦ hq ⟨hx, Or.inr h⟩
-    have hy₀' : 0 < y := lt_of_le_of_ne hy₀ (Ne.symm hy')
-    refine ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hy₀', lt_of_le_of_ne hy₁ hy⟩
-    · rintro h
-      change 0 = x at h
-      rw [← h, g_zero] at hy₁
-      linarith
-    · rintro rfl
-      rw [g_one] at hy₁
-      linarith
-  rintro ⟨x, y⟩ hp hR
-  rw [mem_boundary] at hp
-  -- 上向きの半直線が曲線とも線分とも交わらないとき
-  have up (h : x ∈ Icc (0 : ℝ) 1 → g x < y ∧ 0 < y) :
-      ¬ Bornology.IsBounded (connectedComponentIn boundaryᶜ (x, y)) := by
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    obtain ⟨hqx, hq⟩ := (mem_boundary _).1 hq
-    simp only [mul_zero, add_zero, mul_one] at hqx hq
-    obtain ⟨h₁, h₂⟩ := h hqx
-    rcases hq with hq | hq <;> linarith
-  by_cases hx : x ∈ Icc (0 : ℝ) 1
-  · have hy : y ≠ g x := fun h ↦ hp ⟨hx, Or.inl h⟩
-    have hy' : y ≠ 0 := fun h ↦ hp ⟨hx, Or.inr h⟩
-    rcases lt_or_gt_of_ne hy' with hy' | hy'
-    · -- 線分 AD より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      obtain ⟨_, hq⟩ := (mem_boundary _).1 hq
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · linarith [(g_mem x).1]
-      · linarith
-    rcases lt_or_gt_of_ne hy with hy | hy
-    · -- 0 < y < g(x)：g(0) = g(1) = 0 より 0 < x < 1 だから囲まれた部分に入る
-      refine absurd ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hy', hy⟩ hR
-      · rintro h
-        change 0 = x at h
-        rw [← h, g_zero] at hy
-        linarith
-      · rintro rfl
-        rw [g_one] at hy
-        linarith
-    · -- 曲線より上：上向きの半直線
-      exact up fun _ ↦ ⟨hy, hy'⟩
-  · -- 0 ≤ x ≤ 1 の外：上向きの半直線
-    exact up fun h ↦ absurd h hx
+  -- 境界は曲線 y = g(x) と線分 AD（y = 0）の 0 ≤ x ≤ 1 の部分で，x = 0，1 でつながる
+  exact NyushiMath.closure_enclosed_arcs continuous_const continuous_g
+    (fun q ↦ by rw [mem_boundary, or_comm]) zero_lt_one g_pos g_zero.symm g_one.symm
 
 /-- 置換積分：∫₀¹ g(u) du = ∫₀¹ y(t) x'(t) dt = 3/5。 -/
 theorem integral_g : ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by

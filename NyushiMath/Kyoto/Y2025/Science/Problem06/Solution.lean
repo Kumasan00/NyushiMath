@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 京都大学 2025年度入試 理系 第6問
@@ -68,11 +69,8 @@ d_{n+1} = (b_n + c_n)/2 を，出方の数で表したもの。 -/
 theorem cnt_succ (n : ℕ) (o t : Bool) :
     cnt (n + 1) o t = cnt n o false + cnt n (o ^^ t) true := by
   unfold cnt
-  simp only [card_filter]
-  rw [← (Fin.snocEquiv fun _ : Fin (n + 2) ↦ Bool).sum_comp (fun s ↦
-      if decide (Odd (Y s)) = o ∧ s (Fin.last (n + 1)) = t then 1 else 0),
-    Fintype.sum_prod_type, Fintype.sum_bool]
-  simp only [Fin.snocEquiv_apply, Fin.snoc_last, Y_snoc]
+  rw [NyushiMath.card_filter_snoc, Fintype.sum_bool]
+  simp only [card_filter, Fin.snoc_last, Y_snoc]
   rw [← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun s _ ↦ ?_
   cases s (Fin.last n) <;> cases t <;> cases o <;> by_cases hY : Odd (Y s) <;>

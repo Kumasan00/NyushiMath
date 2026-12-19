@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Convexity
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第5問
@@ -158,53 +159,21 @@ theorem strictConvexOn_Ioi {n : ℕ} (hn : 2 ≤ n) :
   have h₂ : 0 < (x - (n - √n)) * (x - (n + √n)) := mul_pos (by linarith) (by linarith)
   positivity
 
-/-- 開区間 (u, v)（u < v）で狭義に下に凸かつ狭義に上に凸な関数はない。 -/
-theorem false_of_strictConvexOn_of_strictConcaveOn {g : ℝ → ℝ} {u v : ℝ} (huv : u < v)
-    (h₁ : StrictConvexOn ℝ (Set.Ioo u v) g) (h₂ : StrictConcaveOn ℝ (Set.Ioo u v) g) : False := by
-  have hx : u + (v - u) / 4 ∈ Set.Ioo u v := ⟨by linarith, by linarith⟩
-  have hy : u + 3 * (v - u) / 4 ∈ Set.Ioo u v := ⟨by linarith, by linarith⟩
-  have hne : u + (v - u) / 4 ≠ u + 3 * (v - u) / 4 := by
-    intro h
-    linarith
-  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
-  exact lt_asymm (h₁.2 hx hy hne hhalf hhalf (by norm_num))
-    (h₂.2 hx hy hne hhalf hhalf (by norm_num))
-
 /-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に下に凸になることはない。 -/
 theorem false_of_isInflectionPoint_of_strictConvexOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
     (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
     (h : StrictConvexOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
   obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · -- 右側 (a, a + min ε δ) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 < Q.1 + min ε δ)
-      (h.subset (Set.Ioo_subset_Ioo (by linarith) (by linarith [min_le_right ε δ]))
-        (convex_Ioo _ _))
-      (h'.2.subset (Set.Ioo_subset_Ioo le_rfl (by linarith [min_le_left ε δ])) (convex_Ioo _ _))
-  · -- 左側 (a - min ε δ, a) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 - min ε δ < Q.1)
-      (h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_right ε δ]) (by linarith))
-        (convex_Ioo _ _))
-      (h'.1.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left ε δ]) le_rfl) (convex_Ioo _ _))
+  · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn hδ hε h h'.2
+  · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn hδ hε h h'.1
 
 /-- 変曲点の x 座標 a を中心とする開区間 (a - δ, a + δ) で，曲線が狭義に上に凸になることはない。 -/
 theorem false_of_isInflectionPoint_of_strictConcaveOn {g : ℝ → ℝ} {Q : ℝ × ℝ}
     (hQ : IsInflectionPoint g Q) {δ : ℝ} (hδ : 0 < δ)
     (h : StrictConcaveOn ℝ (Set.Ioo (Q.1 - δ) (Q.1 + δ)) g) : False := by
   obtain ⟨-, ε, hε, h' | h'⟩ := hQ
-  · -- 左側 (a - min ε δ, a) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 - min ε δ < Q.1)
-      (h'.1.subset (Set.Ioo_subset_Ioo (by linarith [min_le_left ε δ]) le_rfl) (convex_Ioo _ _))
-      (h.subset (Set.Ioo_subset_Ioo (by linarith [min_le_right ε δ]) (by linarith))
-        (convex_Ioo _ _))
-  · -- 右側 (a, a + min ε δ) で下に凸かつ上に凸
-    have hm : 0 < min ε δ := lt_min hε hδ
-    exact false_of_strictConvexOn_of_strictConcaveOn (by linarith : Q.1 < Q.1 + min ε δ)
-      (h'.2.subset (Set.Ioo_subset_Ioo le_rfl (by linarith [min_le_left ε δ])) (convex_Ioo _ _))
-      (h.subset (Set.Ioo_subset_Ioo (by linarith) (by linarith [min_le_right ε δ]))
-        (convex_Ioo _ _))
+  · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε h h'.1
+  · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε h h'.2
 
 /-- n ≥ 2 のとき，曲線 y = fₙ(x) の x > 0 の部分の変曲点の x 座標は n ± √n：x 座標がそれ以外の
 正の数である点では，その点のまわりで凹凸が一定（0 < x < n - √n，n - √n < x < n + √n，x > n + √n の

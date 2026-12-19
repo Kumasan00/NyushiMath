@@ -1,0 +1,78 @@
+module
+
+public import Mathlib
+
+/-!
+# 凹凸が一定な区間には変曲点がない
+
+受験数学で（変曲点の候補を「凹凸が入れ替わる点」に絞るときに）暗黙に使われるが Mathlib に
+（その形では）ないもの。
+
+- 開区間で狭義に下に凸かつ狭義に上に凸な関数はない。
+- c を中心とするある開区間で狭義に下に凸（上に凸）なら，c の右側・左側のどんな小区間でも
+  狭義に上に凸（下に凸）でない。つまり c の左右で凹凸は入れ替わらない。
+
+下に凸・上に凸は `StrictConvexOn`・`StrictConcaveOn` で表す。
+-/
+
+@[expose] public section
+
+namespace NyushiMath
+
+open Set
+
+/-- 凹凸が一定な区間：空でない開区間 (u, v) で，狭義に下に凸かつ狭義に上に凸な関数はない
+（区間内の2点の中点で，2つの不等式が逆向きになる）。 -/
+theorem not_strictConvexOn_and_strictConcaveOn {g : ℝ → ℝ} {u v : ℝ} (huv : u < v) :
+    ¬(StrictConvexOn ℝ (Ioo u v) g ∧ StrictConcaveOn ℝ (Ioo u v) g) := by
+  rintro ⟨h₁, h₂⟩
+  have hx : u + (v - u) / 4 ∈ Ioo u v := ⟨by linarith, by linarith⟩
+  have hy : u + 3 * (v - u) / 4 ∈ Ioo u v := ⟨by linarith, by linarith⟩
+  have hne : u + (v - u) / 4 ≠ u + 3 * (v - u) / 4 := by
+    intro h
+    linarith
+  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
+  exact lt_asymm (h₁.2 hx hy hne hhalf hhalf (by norm_num))
+    (h₂.2 hx hy hne hhalf hhalf (by norm_num))
+
+/-- c を中心とする開区間 (c - δ, c + δ) で狭義に下に凸なら，c の右側の区間 (c, c + ε) で狭義に
+上に凸でない。一般形 `not_strictConvexOn_and_strictConcaveOn` を区間 (c, c + min δ ε) に使った
+場合。 -/
+theorem not_strictConcaveOn_right_of_strictConvexOn {g : ℝ → ℝ} {c δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) (h : StrictConvexOn ℝ (Ioo (c - δ) (c + δ)) g) :
+    ¬StrictConcaveOn ℝ (Ioo c (c + ε)) g := fun h' ↦
+  not_strictConvexOn_and_strictConcaveOn (by linarith [lt_min hδ hε] : c < c + min δ ε)
+    ⟨h.subset (Ioo_subset_Ioo (by linarith) (by linarith [min_le_left δ ε])) (convex_Ioo _ _),
+      h'.subset (Ioo_subset_Ioo le_rfl (by linarith [min_le_right δ ε])) (convex_Ioo _ _)⟩
+
+/-- c を中心とする開区間 (c - δ, c + δ) で狭義に下に凸なら，c の左側の区間 (c - ε, c) で狭義に
+上に凸でない。一般形 `not_strictConvexOn_and_strictConcaveOn` を区間 (c - min δ ε, c) に使った
+場合。 -/
+theorem not_strictConcaveOn_left_of_strictConvexOn {g : ℝ → ℝ} {c δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) (h : StrictConvexOn ℝ (Ioo (c - δ) (c + δ)) g) :
+    ¬StrictConcaveOn ℝ (Ioo (c - ε) c) g := fun h' ↦
+  not_strictConvexOn_and_strictConcaveOn (by linarith [lt_min hδ hε] : c - min δ ε < c)
+    ⟨h.subset (Ioo_subset_Ioo (by linarith [min_le_left δ ε]) (by linarith)) (convex_Ioo _ _),
+      h'.subset (Ioo_subset_Ioo (by linarith [min_le_right δ ε]) le_rfl) (convex_Ioo _ _)⟩
+
+/-- c を中心とする開区間 (c - δ, c + δ) で狭義に上に凸なら，c の右側の区間 (c, c + ε) で狭義に
+下に凸でない。一般形 `not_strictConvexOn_and_strictConcaveOn` を区間 (c, c + min δ ε) に使った
+場合。 -/
+theorem not_strictConvexOn_right_of_strictConcaveOn {g : ℝ → ℝ} {c δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) (h : StrictConcaveOn ℝ (Ioo (c - δ) (c + δ)) g) :
+    ¬StrictConvexOn ℝ (Ioo c (c + ε)) g := fun h' ↦
+  not_strictConvexOn_and_strictConcaveOn (by linarith [lt_min hδ hε] : c < c + min δ ε)
+    ⟨h'.subset (Ioo_subset_Ioo le_rfl (by linarith [min_le_right δ ε])) (convex_Ioo _ _),
+      h.subset (Ioo_subset_Ioo (by linarith) (by linarith [min_le_left δ ε])) (convex_Ioo _ _)⟩
+
+/-- c を中心とする開区間 (c - δ, c + δ) で狭義に上に凸なら，c の左側の区間 (c - ε, c) で狭義に
+下に凸でない。一般形 `not_strictConvexOn_and_strictConcaveOn` を区間 (c - min δ ε, c) に使った
+場合。 -/
+theorem not_strictConvexOn_left_of_strictConcaveOn {g : ℝ → ℝ} {c δ ε : ℝ} (hδ : 0 < δ)
+    (hε : 0 < ε) (h : StrictConcaveOn ℝ (Ioo (c - δ) (c + δ)) g) :
+    ¬StrictConvexOn ℝ (Ioo (c - ε) c) g := fun h' ↦
+  not_strictConvexOn_and_strictConcaveOn (by linarith [lt_min hδ hε] : c - min δ ε < c)
+    ⟨h'.subset (Ioo_subset_Ioo (by linarith [min_le_right δ ε]) le_rfl) (convex_Ioo _ _),
+      h.subset (Ioo_subset_Ioo (by linarith [min_le_left δ ε]) (by linarith)) (convex_Ioo _ _)⟩
+
+end NyushiMath

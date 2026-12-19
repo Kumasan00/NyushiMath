@@ -15,6 +15,10 @@ public import Mathlib
   Mathlib には内積とノルムで表した `InnerProductGeometry.cos_angle_mul_norm_mul_norm`，
   `InnerProductGeometry.sin_angle_mul_norm_mul_norm` がある。
   2直線の傾きから tan(α - β) で求める式と違い，鈍角もそのまま扱える。
+- 2直線のなす角：0 でないベクトル u, v を方向ベクトルとする2直線のなす角 θ（0 ≤ θ ≤ π/2）について
+  cos θ = |u · v|/(|u||v|)。θ は方向ベクトルのとり方（0 でない定数倍）によらない。
+  なす角は，u, v のなす角（0 以上 π 以下）を π/2 を超えるとき π から引いたもの
+  `min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v)` で書く。
 -/
 
 @[expose] public section
@@ -73,5 +77,73 @@ theorem tan_angle (A B C : EuclideanSpace ℝ (Fin 2))
     rw [← cos_angle_mul_dist_mul_dist_fin_two, h0, mul_zero]
   rw [tan_eq_sin_div_cos, ← sin_angle_mul_dist_mul_dist, ← cos_angle_mul_dist_mul_dist_fin_two,
     mul_div_mul_right _ _ hd]
+
+section LineAngle
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 2直線のなす角は方向ベクトルのとり方によらない：方向ベクトル u, v を 0 でない定数倍した
+k u, l v を方向ベクトルとしても，2直線のなす角は変わらない。 -/
+theorem lineAngle_smul_smul {u v : E} {k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0) :
+    min (InnerProductGeometry.angle (k • u) (l • v))
+        (π - InnerProductGeometry.angle (k • u) (l • v)) =
+      min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v) := by
+  rcases lt_or_gt_of_ne hk with hk | hk <;> rcases lt_or_gt_of_ne hl with hl | hl
+  · rw [InnerProductGeometry.angle_smul_left_of_neg _ _ hk,
+      InnerProductGeometry.angle_smul_right_of_neg _ _ hl, InnerProductGeometry.angle_neg_neg]
+  · rw [InnerProductGeometry.angle_smul_left_of_neg _ _ hk,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hl, InnerProductGeometry.angle_neg_left,
+      sub_sub_cancel, min_comm]
+  · rw [InnerProductGeometry.angle_smul_left_of_pos _ _ hk,
+      InnerProductGeometry.angle_smul_right_of_neg _ _ hl, InnerProductGeometry.angle_neg_right,
+      sub_sub_cancel, min_comm]
+  · rw [InnerProductGeometry.angle_smul_left_of_pos _ _ hk,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hl]
+
+/-- 2直線のなす角の余弦：0 でないベクトル u, v を方向ベクトルとする2直線のなす角 θ について
+cos θ = |u · v|/(|u||v|)（u, v のなす角の余弦の絶対値）。 -/
+theorem cos_lineAngle {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) :
+    cos (min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v)) =
+      |inner ℝ u v| / (‖u‖ * ‖v‖) := by
+  set θ := InnerProductGeometry.angle u v
+  have hθ : cos (min θ (π - θ)) = |cos θ| := by
+    rcases le_total θ (π / 2) with h | h
+    · rw [min_eq_left (by linarith), abs_of_nonneg (cos_nonneg_of_mem_Icc
+        ⟨by linarith [pi_pos, InnerProductGeometry.angle_nonneg u v], h⟩)]
+    · rw [min_eq_right (by linarith), cos_pi_sub, abs_of_nonpos (cos_nonpos_of_pi_div_two_le_of_le
+        h (by linarith [pi_pos, InnerProductGeometry.angle_le_pi u v]))]
+  rw [hθ, InnerProductGeometry.cos_angle, abs_div,
+    abs_of_pos (mul_pos (norm_pos_iff.2 hu) (norm_pos_iff.2 hv))]
+
+/-- 2直線のなす角が φ（0 ≤ φ ≤ π/2）であるための条件：0 でないベクトル u, v を方向ベクトルとする
+2直線のなす角が φ であるのは，(u · v)² = cos²φ |u|²|v|² のとき（`cos_lineAngle` の両辺を2乗）。 -/
+theorem lineAngle_eq_iff {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) {φ : ℝ}
+    (hφ : φ ∈ Set.Icc 0 (π / 2)) :
+    min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v) = φ ↔
+      inner ℝ u v ^ 2 = cos φ ^ 2 * (‖u‖ ^ 2 * ‖v‖ ^ 2) := by
+  set θ := InnerProductGeometry.angle u v
+  have h0 := InnerProductGeometry.angle_nonneg u v
+  have hπ := InnerProductGeometry.angle_le_pi u v
+  have hm : min θ (π - θ) ∈ Set.Icc 0 π :=
+    ⟨le_min h0 (by linarith), (min_le_right _ _).trans (by linarith)⟩
+  have hφ' : φ ∈ Set.Icc 0 π := ⟨hφ.1, by linarith [hφ.2, pi_pos]⟩
+  have hcφ : 0 ≤ cos φ := cos_nonneg_of_mem_Icc ⟨by linarith [hφ.1, pi_pos], hφ.2⟩
+  have hn : 0 < ‖u‖ * ‖v‖ := mul_pos (norm_pos_iff.2 hu) (norm_pos_iff.2 hv)
+  rw [← injOn_cos.eq_iff hm hφ', cos_lineAngle hu hv, div_eq_iff hn.ne', ← mul_pow, ← mul_pow,
+    ← sq_abs (inner ℝ u v)]
+  exact (pow_left_inj₀ (abs_nonneg _) (by positivity) two_ne_zero).symm
+
+/-- なす角が 45° の2直線：0 でないベクトル u, v を方向ベクトルとする2直線のなす角が π/4 である
+のは，2(u · v)² = |u|²|v|² のとき。`lineAngle_eq_iff` で φ = π/4 の場合。 -/
+theorem lineAngle_eq_pi_div_four_iff {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) :
+    min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v) = π / 4 ↔
+      2 * inner ℝ u v ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 := by
+  have hs : cos (π / 4) ^ 2 = 1 / 2 := by
+    rw [cos_pi_div_four, div_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num
+  rw [lineAngle_eq_iff hu hv ⟨by positivity, by linarith [pi_pos]⟩, hs]
+  constructor <;> intro h <;> linarith
+
+end LineAngle
 
 end NyushiMath

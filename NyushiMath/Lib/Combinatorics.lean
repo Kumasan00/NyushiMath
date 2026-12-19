@@ -3,18 +3,23 @@ module
 public import Mathlib
 
 /-!
-# 重複組合せ・同じものを含む順列
+# 重複組合せ・同じものを含む順列・試行の列の数え上げ
 
-受験数学で公式として使われるが Mathlib に（その形では）ないもの。
+受験数学で公式として使われる，または答案で暗黙に使われるが Mathlib に（その形では）ないもの。
 
 - x₁ + x₂ + ⋯ + xₖ = n を満たす0以上の整数の組 (x₁, …, xₖ) の個数は ₙ₊ₖ₋₁Cₙ（= ₖHₙ）。
 - x₁ + x₂ + ⋯ + xₖ = n を満たす正の整数の組の個数は ₙ₋₁Cₖ₋₁。
 - 同じものを含む順列：各 a を k a 個ずつ（合計 n 個）1 列に並べる仕方は n! / ∏ (k a)! 通り。
   2 種類なら ₙCᵣ 通り。
+- n + 1 回の試行の結果のうち条件を満たすものの個数は，最後（または最初）の 1 回の結果ごとに，
+  残りの n 回の結果で条件を満たすものの個数を足したもの（確率の漸化式を立てるときに使う）。
 
 重複組合せについて，Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose`
 だけがある。同じものを含む順列について，Mathlib には多項係数 `Nat.multinomial` と多項定理
 `MvPolynomial.coeff_sum_X_pow_of_fintype` はあるが，並べ方の個数としての形はない。
+試行の列の数え上げについて，Mathlib には列と (最後の結果, 最初の n 回の結果) の対応
+`Fin.snocEquiv`・`Fin.consEquiv` と，条件が最初の n 回（残りの n 回）だけによる場合の
+`Finset.card_snocEquiv_filter_piFinset` などはあるが，一般の条件での和の形はない。
 -/
 
 @[expose] public section
@@ -117,5 +122,25 @@ theorem card_eq_choose (n r m : ℕ) (h : r + m = n) :
   ext s
   simp only [mem_filter, mem_univ, true_and, Fin.forall_fin_two, Matrix.cons_val_zero,
     Matrix.cons_val_one]
+
+/-- 最後の 1 回の結果で場合分けして数える：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
+Q を満たすものの個数は，最後の 1 回の結果 d ごとの，最初の n 回の結果 τ で τ のあとに d を続けた列が
+Q を満たすものの個数の和。 -/
+theorem card_filter_snoc {α : Type*} [Fintype α] {n : ℕ} (Q : (Fin (n + 1) → α) → Prop)
+    [DecidablePred Q] :
+    #{ω : Fin (n + 1) → α | Q ω} = ∑ d : α, #{τ : Fin n → α | Q (Fin.snoc τ d)} := by
+  simp only [card_filter]
+  rw [← (Fin.snocEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
+  rfl
+
+/-- 最初の 1 回の結果で場合分けして数える：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
+Q を満たすものの個数は，最初の 1 回の結果 d ごとの，残りの n 回の結果 τ で d のあとに τ を続けた列が
+Q を満たすものの個数の和。 -/
+theorem card_filter_cons {α : Type*} [Fintype α] {n : ℕ} (Q : (Fin (n + 1) → α) → Prop)
+    [DecidablePred Q] :
+    #{ω : Fin (n + 1) → α | Q ω} = ∑ d : α, #{τ : Fin n → α | Q (Fin.cons d τ)} := by
+  simp only [card_filter]
+  rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
+  rfl
 
 end NyushiMath

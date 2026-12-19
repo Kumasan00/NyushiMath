@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # さいころの持ち点が 4 の倍数となる確率（北海道大学 2026年度入試 理系 第5問 (1)・文系 第4問 (1)）
@@ -186,14 +187,6 @@ theorem card_count_two_eq_one (n : ℕ) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
     exact hij (Finset.singleton_inj.1 (h₁.symm.trans h₂))
 
-/-- 1 回目の目 d とそれ以降の n 回の目の列 τ に分けて数える：n + 1 回の目の列のうち Q を満たすもの
-の数は，1 回目の目 d ごとの，Q (d, τ) を満たす τ の数の和。 -/
-theorem card_filter_cons {n : ℕ} (Q : (Fin (n + 1) → Fin 6) → Prop) [DecidablePred Q] :
-    #{ω | Q ω} = ∑ d : Fin 6, #{τ : Fin n → Fin 6 | Q (Fin.cons d τ)} := by
-  simp only [Finset.card_filter]
-  rw [← (Fin.consEquiv (fun _ ↦ Fin 6)).sum_comp, Fintype.sum_prod_type]
-  rfl
-
 /-- 1 回目に目 d が出て，残り n 回が τ のときの持ち点は，τ のときの持ち点の mult d 倍。 -/
 theorem score_ofFn_cons {n : ℕ} (d : Fin 6) (τ : Fin n → Fin 6) :
     score (List.ofFn (Fin.cons d τ : Fin (n + 1) → Fin 6)) = mult d * score (List.ofFn τ) := by
@@ -248,7 +241,7 @@ theorem card_odd (n : ℕ) : #{ω : Fin n → Fin 6 | ¬ 2 ∣ score (List.ofFn 
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [card_filter_cons]
+    rw [NyushiMath.card_filter_cons]
     have h (d : Fin 6) : #{τ : Fin n → Fin 6 | ¬ 2 ∣ score (List.ofFn (Fin.cons d τ :
         Fin (n + 1) → Fin 6))} = if mult d = 2 then 0 else 2 ^ n := by
       simp only [score_ofFn_cons, odd_mult_mul_iff]
@@ -267,7 +260,7 @@ theorem card_two_mod_four (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [card_filter_cons]
+    rw [NyushiMath.card_filter_cons]
     have h (d : Fin 6) : #{τ : Fin n → Fin 6 |
         2 ∣ score (List.ofFn (Fin.cons d τ : Fin (n + 1) → Fin 6)) ∧
           ¬ 4 ∣ score (List.ofFn (Fin.cons d τ : Fin (n + 1) → Fin 6))} =

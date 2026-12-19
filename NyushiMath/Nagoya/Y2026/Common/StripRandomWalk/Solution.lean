@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 帯状領域内の点の移動（名古屋大学 2026年度入試 理系 第4問・文系 第3問）
@@ -121,9 +122,8 @@ theorem sub_cases {n : ℕ} {s : Fin n → Move} (h : Cond s) :
 /-- 時刻 n + 1 までの移動の仕方の数え上げを，最後の移動で分ける。 -/
 theorem card_succ {n : ℕ} (Q : (Fin (n + 1) → Move) → Prop) [DecidablePred Q] :
     #{s | Q s} = ∑ s : Fin n → Move, ∑ m, if Q (Fin.snoc s m) then 1 else 0 := by
-  rw [card_filter, ← (Fin.snocEquiv fun _ ↦ Move).sum_comp, Fintype.sum_prod_type,
-    Finset.sum_comm]
-  rfl
+  rw [NyushiMath.card_filter_snoc, Finset.sum_comm]
+  simp only [card_filter]
 
 /-- 時刻 n + 1 で y - x = 0 となるのは，時刻 n で y - x = 0 から (x + 1, y + 1) へ移るか，
 y - x = ±1 から直線 y - x = 0 へ移るとき（それぞれ 1 通り）。 -/

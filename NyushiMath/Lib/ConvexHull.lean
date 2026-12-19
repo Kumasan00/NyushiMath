@@ -9,9 +9,11 @@ public import Mathlib
 
 - 三角形 ABC の周と内部は AX→ = s AB→ + t AC→（s, t ≥ 0，s + t ≤ 1）の点 X 全体。
   四面体 ABCD の周と内部は AX→ = s AB→ + t AC→ + u AD→（s, t, u ≥ 0，s + t + u ≤ 1）の点 X 全体。
+- 平面上の三角形 ABC の内部（周を除く）は AX→ = s AB→ + t AC→（s, t > 0，s + t < 1）の点 X 全体。
 - 平行四辺形 ABCD の周と内部は AX→ = s AB→ + t AD→（0 ≤ s ≤ 1，0 ≤ t ≤ 1）の点 X 全体。
 
-図形は頂点の凸包 `convexHull` で表し，実ベクトル空間 `E` で示す。
+図形は頂点の凸包 `convexHull` で表し，実ベクトル空間 `E` で示す。内部は `interior` で表し，平面
+（2次元の実内積空間 `V`。座標平面 `EuclideanSpace ℝ (Fin 2)` と複素数平面 `ℂ` を含む）で示す。
 -/
 
 @[expose] public section
@@ -98,6 +100,82 @@ theorem mem_convexHull_triangle_zero_iff {P Q p : E} :
     p ∈ convexHull ℝ {0, P, Q} ↔
       ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ a + b ≤ 1 ∧ p = a • P + b • Q := by
   simp [mem_convexHull_triangle_iff]
+
+section Interior
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- 三角形の内部：平面上の一直線上にない3点 A, B, C について，三角形 ABC の内部（周を除く）の点は，
+AX→ = s AB→ + t AC→（s, t > 0，s + t < 1）と表される点 X。平面は2次元の実内積空間で表す。 -/
+theorem mem_interior_convexHull_triangle_iff (hV : Module.finrank ℝ V = 2) {A B C p : V}
+    (h : ¬ Collinear ℝ {A, B, C}) :
+    p ∈ interior (convexHull ℝ {A, B, C}) ↔
+      ∃ s t : ℝ, 0 < s ∧ 0 < t ∧ s + t < 1 ∧ p = A + s • (B - A) + t • (C - A) := by
+  -- A, B, C はアフィン独立で，平面全体を張るので，アフィン基底をなす。
+  have : FiniteDimensional ℝ V := Module.finite_of_finrank_eq_succ hV
+  have hind : AffineIndependent ℝ ![A, B, C] := affineIndependent_iff_not_collinear_set.2 h
+  have htot : affineSpan ℝ (range ![A, B, C]) = ⊤ := by
+    rw [hind.affineSpan_eq_top_iff_card_eq_finrank_add_one, hV]
+    simp
+  let b : AffineBasis (Fin 3) ℝ V := ⟨![A, B, C], hind, htot⟩
+  have hb : range b = {A, B, C} := by
+    change range ![A, B, C] = _
+    rw [Matrix.range_cons, Matrix.range_cons_cons_empty, singleton_union]
+  -- 凸包の内部は，重心座標（A, B, C の重み）がすべて正の点全体。
+  rw [← hb, b.interior_convexHull, mem_ofPred_eq]
+  constructor
+  -- p は重心座標を重みとする A, B, C の重み付き和。
+  · intro hp
+    have hw := b.sum_coord_apply_eq_one p
+    have hp' := b.affineCombination_coord_eq_self p
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ hw] at hp'
+    simp only [Fin.sum_univ_three, show b 0 = A from rfl, show b 1 = B from rfl,
+      show b 2 = C from rfl] at hw hp'
+    refine ⟨b.coord 1 p, b.coord 2 p, hp 1, hp 2, by linarith [hp 0], ?_⟩
+    calc p = b.coord 0 p • A + b.coord 1 p • B + b.coord 2 p • C := hp'.symm
+      _ = A + b.coord 1 p • (B - A) + b.coord 2 p • (C - A) := by
+        rw [show b.coord 0 p = 1 - b.coord 1 p - b.coord 2 p by linarith]
+        module
+  -- 逆に，p = (1 - s - t)A + sB + tC の重心座標は 1 - s - t, s, t。
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    have hw : ∑ i, ![1 - s - t, s, t] i = 1 := by simp [Fin.sum_univ_three]; ring
+    have hm : A + s • (B - A) + t • (C - A) =
+        Finset.univ.affineCombination ℝ b ![1 - s - t, s, t] := by
+      rw [Finset.affineCombination_eq_linear_combination _ _ _ hw]
+      change _ = ∑ i, ![1 - s - t, s, t] i • ![A, B, C] i
+      simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons]
+      module
+    intro i
+    rw [hm, b.coord_apply_combination_of_mem (Finset.mem_univ i) hw]
+    fin_cases i <;> simp <;> linarith
+
+/-- 三角形の内部：平面上の一直線上にない3点 A, B, C について，三角形 ABC の内部（周を除く）の点は，
+X = aA + bB + cC（a, b, c > 0，a + b + c = 1）と表される点 X。
+`mem_interior_convexHull_triangle_iff` で a = 1 - s - t，b = s，c = t とおいたもの。 -/
+theorem mem_interior_convexHull_triangle_iff_weights (hV : Module.finrank ℝ V = 2) {A B C p : V}
+    (h : ¬ Collinear ℝ {A, B, C}) :
+    p ∈ interior (convexHull ℝ {A, B, C}) ↔
+      ∃ a b c : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ a + b + c = 1 ∧ p = a • A + b • B + c • C := by
+  rw [mem_interior_convexHull_triangle_iff hV h]
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    exact ⟨1 - s - t, s, t, by linarith, hs, ht, by ring, by module⟩
+  · rintro ⟨a, b, c, ha, hb, hc, habc, rfl⟩
+    refine ⟨b, c, hb, hc, by linarith, ?_⟩
+    rw [show a = 1 - b - c by linarith]
+    module
+
+/-- 三角形の内部：平面上の原点 O と，O と一直線上にない P, Q を頂点とする三角形の内部（周を除く）
+の点は，OX→ = a OP→ + b OQ→（a, b > 0，a + b < 1）と表される点 X。
+`mem_interior_convexHull_triangle_iff` で A = O の場合。 -/
+theorem mem_interior_convexHull_triangle_zero_iff (hV : Module.finrank ℝ V = 2) {P Q p : V}
+    (h : ¬ Collinear ℝ {0, P, Q}) :
+    p ∈ interior (convexHull ℝ {0, P, Q}) ↔
+      ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ a + b < 1 ∧ p = a • P + b • Q := by
+  simp [mem_interior_convexHull_triangle_iff hV h]
+
+end Interior
 
 /-- 平行四辺形の周と内部：平行四辺形 ABCD（AB→ = DC→）の点は，AX→ = s AB→ + t AD→
 （0 ≤ s ≤ 1，0 ≤ t ≤ 1）と表される点 X。 -/

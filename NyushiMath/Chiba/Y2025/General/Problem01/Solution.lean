@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Digits
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第1問
@@ -17,38 +18,21 @@ namespace NyushiMath.Chiba.Y2025.General.Problem01
 theorem pow_lt_twelve_pow_lt : 10 ^ 83 < 12 ^ 77 ∧ 12 ^ 77 < 10 ^ 84 := by
   norm_num
 
-/-- 10ᵏ ≦ n < 10ᵏ⁺¹ ならば n は k + 1 桁。 -/
-theorem length_digits_eq {n k : ℕ} (h₁ : 10 ^ k ≤ n) (h₂ : n < 10 ^ (k + 1)) :
-    (Nat.digits 10 n).length = k + 1 :=
-  le_antisymm ((Nat.digits_length_le_iff (by norm_num) n).2 h₂)
-    ((Nat.lt_digits_length_iff (by norm_num) n).2 h₁)
-
 /-- (1) 12⁷⁷ < 2·10⁸³（小数部分 0.0907 < 0.3010 = log₁₀ 2 の評価に当たる）。 -/
 theorem twelve_pow_lt : 12 ^ 77 < 2 * 10 ^ 83 := by
   norm_num
-
-/-- 10ᵏ ≦ n < 2·10ᵏ ならば n の最高位の数字は 1。 -/
-theorem getLast?_digits_eq_one {n k : ℕ} (h₁ : 10 ^ k ≤ n) (h₂ : n < 2 * 10 ^ k) :
-    (Nat.digits 10 n).getLast? = some 1 := by
-  have hdiv : n / 10 ^ k = 1 :=
-    Nat.div_eq_of_lt_le (by simpa using h₁) (by simpa [add_mul] using h₂)
-  have hn : n ≠ 0 := (lt_of_lt_of_le (by positivity) h₁).ne'
-  rw [Nat.self_div_pow_eq_ofDigits_drop k n (by norm_num)] at hdiv
-  -- n を 10ᵏ で割った商 1 の各位の数字は，n の各位の数字の下 k 桁を除いたもの
-  have hdrop : (Nat.digits 10 n).drop k = [1] := by
-    rw [← Nat.digits_ofDigits 10 (by norm_num) ((Nat.digits 10 n).drop k)
-      (fun l hl ↦ Nat.digits_lt_base (by norm_num) (List.mem_of_mem_drop hl))
-      (fun h ↦ by rw [List.getLast_drop]; exact Nat.getLast_digit_ne_zero 10 hn), hdiv]
-    norm_num
-  rw [← List.take_append_drop k (Nat.digits 10 n), List.getLast?_append, hdrop]
-  simp
 
 /-- (1) 12⁷⁷ は 84 桁で，最高位の数字は 1。（問題文の log₁₀2 = 0.3010，log₁₀3 = 0.4771 は
 近似値で，等式としては偽なので仮定にしない。） -/
 theorem part1 :
     (Nat.digits 10 (12 ^ 77)).length = 84 ∧ (Nat.digits 10 (12 ^ 77)).getLast? = some 1 := by
-  exact ⟨length_digits_eq pow_lt_twelve_pow_lt.1.le pow_lt_twelve_pow_lt.2,
-    getLast?_digits_eq_one pow_lt_twelve_pow_lt.1.le twelve_pow_lt⟩
+  obtain ⟨h₁, h₂⟩ := pow_lt_twelve_pow_lt
+  -- 10⁸³ ≦ 12⁷⁷ < 10⁸⁴ より 84 桁
+  refine ⟨le_antisymm ((Nat.digits_length_le_iff (by norm_num) _).2 h₂)
+    ((Nat.lt_digits_length_iff (by norm_num) _).2 h₁.le), ?_⟩
+  -- 1·10⁸³ ≦ 12⁷⁷ < 2·10⁸³ より最高位の数字は 1
+  exact NyushiMath.getLast?_digits_ten_eq le_rfl (by norm_num) (by rw [one_mul]; exact h₁.le)
+    (by rw [one_add_one_eq_two]; exact twelve_pow_lt)
 
 /-- (1/√2)² = 1/2。 -/
 theorem one_div_sqrt_two_sq : (1 / √2) ^ 2 = 1 / 2 := by

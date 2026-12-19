@@ -205,7 +205,6 @@ theorem eVariationOn_P {θ : ℝ} (hθ : 0 ≤ θ) :
   have hy : ∀ t ∈ Icc 0 θ, HasDerivAt yC (t * sin t) t := fun t _ ↦ hasDerivAt_yC t
   have hx' : ContinuousOn (fun t ↦ -t * cos t) (Icc 0 θ) := by fun_prop
   have hy' : ContinuousOn (fun t ↦ t * sin t) (Icc 0 θ) := by fun_prop
-  have h := NyushiMath.eVariationOn_eq_integral_sqrt hθ hx hy hx' hy'
   have hint : ∫ t in (0 : ℝ)..θ, √((-t * cos t) ^ 2 + (t * sin t) ^ 2) = θ ^ 2 / 2 := by
     rw [intervalIntegral.integral_congr (g := fun t ↦ t) fun t ht ↦ ?_, integral_id]
     · ring
@@ -213,30 +212,8 @@ theorem eVariationOn_P {θ : ℝ} (hθ : 0 ≤ θ) :
     have : (-t * cos t) ^ 2 + (t * sin t) ^ 2 = t ^ 2 := by
       linear_combination t ^ 2 * cos_sq_add_sin_sq t
     simp only [this, sqrt_sq ht.1]
-  change (eVariationOn P (Icc 0 θ)).toReal = _ at h
-  rw [hint] at h
-  -- 曲線の長さは速さの積分以下なので有限
-  have hd : ∀ t ∈ Icc 0 θ, HasDerivAt P !₂[-t * cos t, t * sin t] t := by
-    intro t _
-    have hpi : HasDerivAt (fun t ↦ ![xC t, yC t]) ![-t * cos t, t * sin t] t := by
-      rw [hasDerivAt_pi]
-      intro i
-      fin_cases i
-      · simpa using hasDerivAt_xC t
-      · simpa using hasDerivAt_yC t
-    exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt
-      t hpi
-  have hc : ContinuousOn (fun t ↦ (!₂[-t * cos t, t * sin t] : Plane)) (Icc 0 θ) :=
-    (EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap.continuous.comp_continuousOn
-      (continuousOn_pi.2 fun i ↦ by
-        fin_cases i <;>
-          simp only [neg_mul, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.zero_eta, Fin.mk_one,
-            Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-            continuousOn_fun_neg_iff] <;>
-          fun_prop)
-  have hne : eVariationOn P (Icc 0 θ) ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (NyushiMath.eVariationOn_le_integral_norm hθ hd hc)
-  rw [← h, ENNReal.ofReal_toReal hne]
+  rw [← hint]
+  exact NyushiMath.eVariationOn_eq_ofReal_integral_sqrt hθ hx hy hx' hy'
 
 /-- (2) θ₁ = 2π/3。 -/
 theorem part2 (θ : ℝ) : IsTheta1 θ ↔ θ = 2 * π / 3 := by

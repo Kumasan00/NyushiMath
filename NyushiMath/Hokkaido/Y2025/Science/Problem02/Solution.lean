@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.RegionBetween
@@ -254,29 +255,24 @@ theorem area_triangle_right {P Q : Plane} (hQ : ‖Q‖ = 1) (hPQ : ⟪Q, P⟫ =
     norm_sub_sq hQ hPQ, inner_neg_left, inner_sub_right, real_inner_self_eq_norm_sq, hQ, hPQ]
   norm_num
 
-/-- 2 つの三角形 OQ₁P，OPQ₂ の共通部分は直線 OP 上にあり，面積は 0。 -/
-theorem volume_inter_triangles {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1)
+/-- 2 つの三角形 OQ₁P，OPQ₂ の共通部分は直線 OP 上にある。 -/
+theorem inter_triangles_subset {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1)
     (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) (hc : ⟪Q₁, Q₂⟫ < 1) :
-    volume (convexHull ℝ {O, Q₁, P} ∩ convexHull ℝ {O, P, Q₂}) = 0 := by
-  apply measure_mono_null (t := ((ℝ ∙ P : Submodule ℝ Plane) : Set Plane))
-  · rintro X ⟨h1, h2⟩
-    rw [O_eq, NyushiMath.mem_convexHull_triangle_zero_iff] at h1 h2
-    obtain ⟨a, b, ha, hb, -, rfl⟩ := h1
-    obtain ⟨a', b', ha', hb', -, h⟩ := h2
-    -- OQ₁→ - OQ₂→ との内積を比べる
-    have h' := congrArg (fun X ↦ ⟪Q₁ - Q₂, X⟫) h
-    simp only [inner_add_right, inner_smul_right, inner_sub_left, real_inner_self_eq_norm_sq,
-      hQ₁, hQ₂, hP₁, hP₂, real_inner_comm Q₁ Q₂] at h'
-    have h0 : (a + b') * (1 - ⟪Q₁, Q₂⟫) = 0 := by linear_combination h'
-    have ha0 : a = 0 := by
-      linarith [(mul_eq_zero.1 h0).resolve_right (by linarith)]
-    rw [ha0, zero_smul, zero_add]
-    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self P)
-  · apply Measure.addHaar_submodule
-    intro h
-    have := finrank_span_le_card (R := ℝ) ({P} : Set Plane)
-    rw [h, finrank_top, finrank_euclideanSpace_fin] at this
-    simp at this
+    convexHull ℝ {O, Q₁, P} ∩ convexHull ℝ {O, P, Q₂} ⊆ line[ℝ, O, P] := by
+  rintro X ⟨h1, h2⟩
+  rw [O_eq, NyushiMath.mem_convexHull_triangle_zero_iff] at h1 h2
+  obtain ⟨a, b, ha, hb, -, rfl⟩ := h1
+  obtain ⟨a', b', ha', hb', -, h⟩ := h2
+  -- OQ₁→ - OQ₂→ との内積を比べる
+  have h' := congrArg (fun X ↦ ⟪Q₁ - Q₂, X⟫) h
+  simp only [inner_add_right, inner_smul_right, inner_sub_left, real_inner_self_eq_norm_sq,
+    hQ₁, hQ₂, hP₁, hP₂, real_inner_comm Q₁ Q₂] at h'
+  have h0 : (a + b') * (1 - ⟪Q₁, Q₂⟫) = 0 := by linear_combination h'
+  have ha0 : a = 0 := by
+    linarith [(mul_eq_zero.1 h0).resolve_right (by linarith)]
+  rw [ha0, zero_smul, zero_add, O_eq]
+  convert AffineMap.lineMap_mem_affineSpan_pair b (0 : Plane) P using 1
+  simp [AffineMap.lineMap_apply_module]
 
 /-- (1) S = √(p² + q² - 1)。 -/
 theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane)
@@ -298,10 +294,9 @@ theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspac
   have hcpt : ∀ A B C : Plane, IsCompact (convexHull ℝ {A, B, C}) :=
     fun A B C ↦ Set.Finite.isCompact_convexHull ℝ (Set.toFinite {A, B, C})
   rw [area, region_eq hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂,
-    measure_union₀ (hcpt _ _ _).isClosed.measurableSet.nullMeasurableSet
-      (volume_inter_triangles hQ₁ hQ₂ hP₁ hP₂
+    NyushiMath.volume_union_of_inter_subset_affineSpan_pair finrank_euclideanSpace_fin volume
+      (hcpt _ _ _) (hcpt _ _ _) (inter_triangles_subset hQ₁ hQ₂ hP₁ hP₂
         (NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hQne)),
-    ENNReal.toReal_add (hcpt _ _ _).measure_lt_top.ne (hcpt _ _ _).measure_lt_top.ne,
     area_triangle_right hQ₁ hP₁, Set.pair_comm, area_triangle_right hQ₂ hP₂, norm_P_sq]
   ring
 
@@ -408,42 +403,34 @@ theorem region_eq {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plan
       subst hx
       refine ⟨by nlinarith, by positivity, ?_, ?_⟩ <;> dsimp only <;> nlinarith
 
-/-- 2 つの三角形 OQ₁Q₂，Q₁PQ₂ の共通部分は直線 Q₁Q₂ 上にあり，面積は 0。 -/
-theorem volume_inter_triangles {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plane}
+/-- 2 つの三角形 OQ₁Q₂，Q₁PQ₂ の共通部分は直線 Q₁Q₂ 上にある。 -/
+theorem inter_triangles_subset {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plane}
     (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1) (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) (hne : Q₁ ≠ Q₂)
     (hℓ₁ : (ℓ₁ : Set Plane) = {X | ⟪Q₁, X⟫ = 1}) (hℓ₂ : (ℓ₂ : Set Plane) = {X | ⟪Q₂, X⟫ = 1}) :
-    volume (convexHull ℝ {O, Q₁, Q₂} ∩ convexHull ℝ {Q₁, P, Q₂}) = 0 := by
+    convexHull ℝ {O, Q₁, Q₂} ∩ convexHull ℝ {Q₁, P, Q₂} ⊆ line[ℝ, Q₁, Q₂] := by
   have hc₂ : ⟪Q₁, Q₂⟫ < 1 := NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hne
   obtain ⟨e, α, he, hα, hP, -⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
-  apply measure_mono_null (t := (line[ℝ, Q₁, Q₂] : Set Plane))
-  · rintro X ⟨h1, h2⟩
-    rw [O_eq, NyushiMath.mem_convexHull_triangle_zero_iff] at h1
-    rw [NyushiMath.mem_convexHull_triangle_iff] at h2
-    obtain ⟨a, b, ha, hb, hab, rfl⟩ := h1
-    obtain ⟨a', b', ha', hb', -, h⟩ := h2
-    -- 斜交座標を比べると a + b = 1
-    have hx : ((a, b) : ℝ × ℝ) = (1 - a' + a' * α - b', a' * α + b') := e.injective (by
-      rw [he, he, h, hP]
-      module)
-    simp only [Prod.mk.injEq] at hx
-    have hsum : a + b = 1 := by
-      have : a' * α * (1 - ⟪Q₁, Q₂⟫) ≥ 0 := by
-        have : 0 < α := by nlinarith [NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂]
-        have : 0 < 1 - ⟪Q₁, Q₂⟫ := by linarith
-        positivity
-      nlinarith
-    have : a • Q₁ + b • Q₂ = AffineMap.lineMap Q₁ Q₂ b := by
-      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, show a = 1 - b by linarith]
-      module
-    rw [this]
-    exact AffineMap.lineMap_mem_affineSpan_pair b Q₁ Q₂
-  · apply Measure.addHaar_affineSubspace
-    intro h
-    have := congrArg AffineSubspace.direction h
-    rw [direction_affineSpan, AffineSubspace.direction_top, vectorSpan_pair] at this
-    have h' := finrank_span_le_card (R := ℝ) ({Q₁ -ᵥ Q₂} : Set Plane)
-    rw [this, finrank_top, finrank_euclideanSpace_fin] at h'
-    simp at h'
+  rintro X ⟨h1, h2⟩
+  rw [O_eq, NyushiMath.mem_convexHull_triangle_zero_iff] at h1
+  rw [NyushiMath.mem_convexHull_triangle_iff] at h2
+  obtain ⟨a, b, ha, hb, hab, rfl⟩ := h1
+  obtain ⟨a', b', ha', hb', -, h⟩ := h2
+  -- 斜交座標を比べると a + b = 1
+  have hx : ((a, b) : ℝ × ℝ) = (1 - a' + a' * α - b', a' * α + b') := e.injective (by
+    rw [he, he, h, hP]
+    module)
+  simp only [Prod.mk.injEq] at hx
+  have hsum : a + b = 1 := by
+    have : a' * α * (1 - ⟪Q₁, Q₂⟫) ≥ 0 := by
+      have : 0 < α := by nlinarith [NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂]
+      have : 0 < 1 - ⟪Q₁, Q₂⟫ := by linarith
+      positivity
+    nlinarith
+  have : a • Q₁ + b • Q₂ = AffineMap.lineMap Q₁ Q₂ b := by
+    rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, show a = 1 - b by linarith]
+    module
+  rw [this]
+  exact AffineMap.lineMap_mem_affineSpan_pair b Q₁ Q₂
 
 /-- 三角形 OQ₁Q₂ の面積は ½√(1 - c²)（c = OQ₁→·OQ₂→）。 -/
 theorem area_triangle_O {Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1) :
@@ -495,9 +482,8 @@ theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspac
   have hcpt : ∀ A B C : Plane, IsCompact (convexHull ℝ {A, B, C}) :=
     fun A B C ↦ Set.Finite.isCompact_convexHull ℝ (Set.toFinite {A, B, C})
   rw [area, region_eq hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂,
-    measure_union₀ (hcpt _ _ _).isClosed.measurableSet.nullMeasurableSet
-      (volume_inter_triangles hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂),
-    ENNReal.toReal_add (hcpt _ _ _).measure_lt_top.ne (hcpt _ _ _).measure_lt_top.ne,
+    NyushiMath.volume_union_of_inter_subset_affineSpan_pair finrank_euclideanSpace_fin volume
+      (hcpt _ _ _) (hcpt _ _ _) (inter_triangles_subset hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂),
     area_triangle_O hQ₁ hQ₂, area_triangle_P hQ₁ hQ₂ hP₁ hP₂, ← norm_P_sq]
   -- u = √(OP² - 1) とおくと，2 つの面積は ½(1 + c)u，½(1 - c)u
   set c := ⟪Q₁, Q₂⟫

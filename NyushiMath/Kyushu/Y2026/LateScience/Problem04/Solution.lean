@@ -83,11 +83,6 @@ theorem isFoot_iff (X H : Plane) :
 theorem exists_isFoot (X : Plane) : ∃ H, IsFoot X H := by
   exact ⟨_, (isFoot_iff X _).2 rfl⟩
 
-/-- 放物線 C と直線 l の交点の x 座標は 0，1 で，0 < x < 1 では C は l より下にある：
-(x - 2) - (2x² - x - 2) = -2x(x - 1) > 0。 -/
-theorem parabola_lt_line {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 2 * x ^ 2 - x - 2 < x - 2 := by
-  nlinarith [hx.1, hx.2]
-
 /-- 平面の点 (x, y) を `ℝ × ℝ` の元とみなすと，C 上または l 上にあることは
 y = 2x² - x - 2 または y = x - 2。 -/
 theorem mem_boundary_iff (q : ℝ × ℝ) :
@@ -100,70 +95,10 @@ theorem mem_boundary_iff (q : ℝ × ℝ) :
 theorem region_eq : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' region =
     {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (2 * p.1 ^ 2 - p.1 - 2) (p.1 - 2)} := by
   rw [region, NyushiMath.preimage_toLp_fin_two_closure_enclosed]
-  refine NyushiMath.closure_enclosed_eq_between (u := fun x ↦ 2 * x ^ 2 - x - 2)
-    (v := fun x ↦ x - 2) (by fun_prop) (by fun_prop) zero_lt_one
-    (fun x hx ↦ parabola_lt_line hx) ?_ ?_ ?_
-  · -- 領域は C とも l とも交わらない
-    rintro ⟨x, y⟩ ⟨-, h₁, h₂⟩ hq
-    rcases (mem_boundary_iff _).1 hq with hq | hq
-    · exact h₁.ne' hq
-    · exact h₂.ne hq
-  · -- 境界を含めた部分のうち，C 上にも l 上にもない点は領域に入る（x = 0，1 では C と l は交わる）
-    rintro ⟨x, y⟩ ⟨hx₀, hx₁⟩ ⟨h₁, h₂⟩ hq
-    rw [Set.mem_compl_iff, mem_boundary_iff, not_or] at hq
-    obtain ⟨hC, hl⟩ := hq
-    dsimp only at hx₀ hx₁ h₁ h₂ hC hl
-    have h₁' : 2 * x ^ 2 - x - 2 < y := lt_of_le_of_ne h₁ (Ne.symm hC)
-    have h₂' : y < x - 2 := lt_of_le_of_ne h₂ hl
-    refine ⟨⟨lt_of_le_of_ne hx₀ ?_, lt_of_le_of_ne hx₁ ?_⟩, h₁', h₂'⟩
-    · rintro rfl
-      linarith
-    · rintro rfl
-      linarith
-  · -- 領域の外の点を含む連結成分は有界でない
-    rintro ⟨x, y⟩ hpS hR
-    rw [mem_boundary_iff, not_or] at hpS
-    obtain ⟨hC, hl⟩ := hpS
-    dsimp only at hC hl
-    rcases lt_or_gt_of_ne hC with hC | hC <;> rcases lt_or_gt_of_ne hl with hl | hl
-    · -- C より下かつ l より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      rcases (mem_boundary_iff _).1 hq with hq | hq
-      · dsimp only at hq
-        linarith
-      · dsimp only at hq
-        linarith
-    · -- C より下で l より上：x < 0 または 1 < x で，l に平行な半直線
-      have hx : x < 0 ∨ 1 < x := by
-        by_contra h
-        push Not at h
-        nlinarith [h.1, h.2]
-      rcases hx with hx | hx
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, -1)) (by simp)
-          (fun t ht hq ↦ ?_)
-        rcases (mem_boundary_iff _).1 hq with hq | hq
-        · dsimp only at hq
-          nlinarith [mul_nonneg ht (by linarith : 0 ≤ t - 2 * x + 1)]
-        · dsimp only at hq
-          linarith
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1)) (by simp)
-          (fun t ht hq ↦ ?_)
-        rcases (mem_boundary_iff _).1 hq with hq | hq
-        · dsimp only at hq
-          nlinarith [mul_nonneg ht (by linarith : 0 ≤ t + 2 * x - 1)]
-        · dsimp only at hq
-          linarith
-    · -- C より上で l より下：0 < x < 1 で，領域に入る
-      exact absurd ⟨⟨by nlinarith, by nlinarith⟩, hC, hl⟩ hR
-    · -- C より上かつ l より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      rcases (mem_boundary_iff _).1 hq with hq | hq
-      · dsimp only at hq
-        linarith
-      · dsimp only at hq
-        linarith
+  -- l と C の差は (x - 2) - (2x² - x - 2) = 2x(1 - x)
+  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic
+    (u := fun x ↦ 2 * x ^ 2 - x - 2) (v := fun x ↦ x - 2) (by fun_prop) (by fun_prop)
+    mem_boundary_iff two_pos zero_lt_one fun x ↦ by ring
 
 /-- (1) 放物線 C と直線 l で囲まれた領域の面積は 1/3。 -/
 theorem part1 : (volume region).toReal = 1 / 3 := by

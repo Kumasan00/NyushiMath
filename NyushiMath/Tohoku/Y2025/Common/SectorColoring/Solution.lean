@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.Recurrence
 
 /-!
@@ -61,23 +62,11 @@ theorem card_snoc (m : ℕ) (p : (Fin (m + 1) → Color) → Prop) [DecidablePre
     (q : (Fin (m + 1) → Color) → Color → Prop) [∀ d, DecidablePred (q d)] :
     #{c : Fin (m + 2) → Color | p (Fin.init c) ∧ q (Fin.init c) (c (Fin.last (m + 1)))} =
       ∑ d ∈ {d | p d}, #{x | q d x} := by
-  rw [← card_sigma]
-  symm
-  apply card_nbij' (fun x ↦ Fin.snoc (α := fun _ ↦ Color) x.1 x.2)
-    (fun c ↦ ⟨Fin.init c, c (Fin.last (m + 1))⟩)
-  · rintro ⟨d, x⟩ h
-    simp only [coe_sigma, Set.mem_sigma_iff, coe_filter, mem_univ, true_and,
-      Set.mem_ofPred_eq] at h ⊢
-    rw [Fin.init_snoc, Fin.snoc_last]
-    exact h
-  · intro c h
-    simp only [coe_sigma, Set.mem_sigma_iff, coe_filter, mem_univ, true_and,
-      Set.mem_ofPred_eq] at h ⊢
-    exact h
-  · rintro ⟨d, x⟩ -
-    simp
-  · rintro c -
-    simp
+  rw [NyushiMath.card_filter_snoc]
+  simp only [Fin.init_snoc, Fin.snoc_last, card_filter, sum_filter]
+  rw [sum_comm]
+  refine sum_congr rfl fun d _ ↦ ?_
+  by_cases hd : p d <;> simp [hd]
 
 /-- 一列の塗り方 P_1，…，P_{m+2}（P_1 を黒，隣り合う P_k と P_{k+1} を異なる色）は，P_1，…，P_{m+1}
 の一列の塗り方に，P_{m+1} と異なる P_{m+2} の色を付け加えたもの。 -/

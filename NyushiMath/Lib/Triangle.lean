@@ -15,7 +15,10 @@ import NyushiMath.Lib.Distance
 - 三角形の面積公式 S = ½ AB · AC sin A，S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，
   正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))，
   S = ½ × 底辺 × 高さ（高さは頂点と対辺の直線との距離）。
-  角・距離を使うので，座標平面を `EuclideanSpace ℝ (Fin 2)` で表した形で示す。
+  ½ AB · AC sin A，ベクトルの形，½ × 底辺 × 高さは，平面・空間の三角形をまとめて扱うため，
+  有限次元の内積空間 `E` で面積を 2 次元のユークリッド Hausdorff 測度 `μHE[2]` として示し
+  （`area_triangle_sin_hausdorff` など），座標平面 `EuclideanSpace ℝ (Fin 2)` の `volume` の形は
+  その場合として導く。
   Mathlib には三角形（`Affine.Triangle`）の体積 `Affine.Simplex.volume` についての
   `Affine.Triangle.volume_eq_mul_sin` やヘロンの公式があり，S = ½ AB · AC sin A はそれを凸包の面積に
   書き直して示す（3点が一直線上にある場合も含める）。
@@ -89,77 +92,111 @@ theorem area_triangle (A B C : ℝ × ℝ) :
   rw [h, measure_vadd, area_triangle_origin]
   simp
 
+section Hausdorff
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
 open EuclideanGeometry in
-/-- 三角形の面積公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は ½ AB · AC sin A。
-3点が一直線上になければ Mathlib の `Affine.Triangle.volume_eq_mul_sin`（三角形の体積
-`Affine.Simplex.volume` は凸包の面積に等しい）。一直線上にあれば両辺とも 0。 -/
-theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
-    (volume (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
-  have hset : ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) = {B, A, C} := Set.insert_comm _ _ _
-  by_cases hcol : Collinear ℝ ({B, A, C} : Set (EuclideanSpace ℝ (Fin 2)))
-  · -- 3点が一直線上にあれば，凸包は直線に含まれて面積 0。右辺も B = A，C = A，sin A = 0 のいずれかで 0。
-    have hne : affineSpan ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ≠ ⊤ := by
-      intro htop
-      have hv := (AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ _ _
-        (by simp)).mp htop
+/-- 三角形の面積公式：平面・空間の3点 A, B, C を頂点とする三角形の面積（2 次元のユークリッド
+Hausdorff 測度 `μHE[2]`）は ½ AB · AC sin A。3点が一直線上になければ Mathlib の
+`Affine.Triangle.volume_eq_mul_sin`（三角形の体積 `Affine.Simplex.volume` は凸包の `μHE[2]` に
+等しい）。一直線上にあれば，凸包は直線に含まれる（Hausdorff 次元が 1 以下）ので面積 0 で，
+右辺も 0。 -/
+theorem area_triangle_sin_hausdorff (A B C : E) :
+    (μHE[2] (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
+  have hset : ({A, B, C} : Set E) = {B, A, C} := Set.insert_comm _ _ _
+  by_cases hcol : Collinear ℝ ({B, A, C} : Set E)
+  · -- 3点が一直線上にあれば，凸包の Hausdorff 次元は 1 以下で，面積 0。
+    -- 右辺も B = A，C = A，sin A = 0 のいずれかで 0。
+    have hdim : dimH (convexHull ℝ {A, B, C} : Set E) < (2 : NNReal) := by
+      rw [Real.Convex.dimH_eq_finrank_vectorSpan (convex_convexHull ℝ _) (by simp),
+        ← direction_affineSpan, affineSpan_convexHull, direction_affineSpan]
       have h1 := collinear_iff_finrank_le_one.mp (hset ▸ hcol)
-      rw [hv, finrank_top, finrank_euclideanSpace_fin] at h1
-      omega
-    rw [measure_mono_null (convexHull_subset_affineSpan _)
-      (Measure.addHaar_affineSubspace volume _ hne), ENNReal.toReal_zero]
+      exact_mod_cast (show Module.finrank ℝ (vectorSpan ℝ ({A, B, C} : Set E)) < 2 by omega)
+    have h0 : (μH[(2 : ℕ)] : Measure E) (convexHull ℝ {A, B, C}) = 0 := by
+      exact_mod_cast hausdorffMeasure_of_dimH_lt hdim
+    rw [Measure.euclideanHausdorffMeasure_def, smul_apply, h0, smul_zero,
+      ENNReal.toReal_zero]
     rcases collinear_iff_eq_or_eq_or_sin_eq_zero.mp hcol with h | h | h
     · simp [h]
     · simp [h]
     · simp [h]
   · -- 3点が一直線上になければ三角形 BAC で，Mathlib の S = ½ BA · AC sin A を使う。
-    let t : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)) :=
-      ⟨![B, A, C], affineIndependent_iff_not_collinear_set.mpr hcol⟩
+    let t : Affine.Triangle ℝ E := ⟨![B, A, C], affineIndependent_iff_not_collinear_set.mpr hcol⟩
     have h := t.volume_eq_mul_sin (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by decide)
     have hr : Set.range t.points = {A, B, C} := by
       simp only [t, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.union_singleton]
       ext
       simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
-    rw [Affine.Simplex.volume_eq_volume_real_closedInterior (by simp) t,
+    rw [Affine.Simplex.volume_eq_euclideanHausdorffMeasure_real_closedInterior,
       ← Affine.Simplex.convexHull_eq_closedInterior, hr] at h
     rw [← measureReal_def, h]
     simp [t, dist_comm A B]
     ring
 
 open RealInnerProductSpace in
-/-- 三角形の面積公式（ベクトル）：座標平面上の3点 A, B, C を頂点とする三角形の面積は
-½√(|AB→|²|AC→|² - (AB→·AC→)²)。`area_triangle_sin` の sin A を内積で表した形。 -/
-theorem area_triangle_inner (A B C : EuclideanSpace ℝ (Fin 2)) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
+/-- 三角形の面積公式（ベクトル）：平面・空間の3点 A, B, C を頂点とする三角形の面積
+（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は ½√(|AB→|²|AC→|² - (AB→·AC→)²)。
+`area_triangle_sin_hausdorff` の sin A を内積で表した形。 -/
+theorem area_triangle_inner_hausdorff (A B C : E) :
+    (μHE[2] (convexHull ℝ {A, B, C})).toReal =
       √(‖B - A‖ ^ 2 * ‖C - A‖ ^ 2 - ⟪B - A, C - A⟫ ^ 2) / 2 := by
-  rw [area_triangle_sin, EuclideanGeometry.angle, dist_comm A B, dist_comm A C, dist_eq_norm,
-    dist_eq_norm, vsub_eq_sub, vsub_eq_sub, mul_comm (_ * _),
+  rw [area_triangle_sin_hausdorff, EuclideanGeometry.angle, dist_comm A B, dist_comm A C,
+    dist_eq_norm, dist_eq_norm, vsub_eq_sub, vsub_eq_sub, mul_comm (_ * _),
     InnerProductGeometry.sin_angle_mul_norm_mul_norm, real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq]
   ring_nf
 
 open EuclideanGeometry in
-/-- 三角形の面積 = ½ × 底辺 × 高さ：座標平面上の3点 A, B, C を頂点とする三角形の面積は
-½ BC · d（d は A と直線 BC の距離）。B ≠ C なら，A から直線 BC に下ろした垂線の長さ d は
-AB sin B で，`area_triangle_sin`。B = C なら両辺とも 0。 -/
-theorem area_triangle_infDist (A B C : EuclideanSpace ℝ (Fin 2)) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
-      dist B C * Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) / 2 := by
+/-- 三角形の面積 = ½ × 底辺 × 高さ：平面・空間の3点 A, B, C を頂点とする三角形の面積
+（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は ½ BC · d（d は A と直線 BC の距離）。
+B ≠ C なら，A から直線 BC に下ろした垂線の長さ d は AB sin B で，`area_triangle_sin_hausdorff`。
+B = C なら両辺とも 0。 -/
+theorem area_triangle_infDist_hausdorff (A B C : E) :
+    (μHE[2] (convexHull ℝ {A, B, C})).toReal =
+      dist B C * Metric.infDist A (line[ℝ, B, C] : Set E) / 2 := by
   rcases eq_or_ne B C with rfl | hBC
-  · rw [dist_self, zero_mul, zero_div, area_triangle_sin]
+  · rw [dist_self, zero_mul, zero_div, area_triangle_sin_hausdorff]
     rcases eq_or_ne A B with rfl | hAB
     · simp
     · rw [angle_self_of_ne hAB.symm]
       simp
-  · have hd : Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) =
-        Real.sin (∠ A B C) * dist A B := by
+  · have hd : Metric.infDist A (line[ℝ, B, C] : Set E) = Real.sin (∠ A B C) * dist A B := by
       rw [← dist_orthogonalProjection_eq_infDist]
       exact dist_orthogonalProjection_eq_sin_mul_dist_of_collinear A
         (left_mem_affineSpan_pair ℝ B C) (right_mem_affineSpan_pair ℝ B C)
         (collinear_insert_of_mem_affineSpan_pair (orthogonalProjection_mem _)) hBC
-    rw [hd, show ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) = {B, A, C} from
-      Set.insert_comm _ _ _, area_triangle_sin, dist_comm B A]
+    rw [hd, show ({A, B, C} : Set E) = {B, A, C} from Set.insert_comm _ _ _,
+      area_triangle_sin_hausdorff, dist_comm B A]
     ring
+
+end Hausdorff
+
+open EuclideanGeometry in
+/-- 三角形の面積公式：座標平面上の3点 A, B, C を頂点とする三角形の面積は ½ AB · AC sin A。
+`area_triangle_sin_hausdorff` で E が座標平面の場合（座標平面では `μHE[2]` は `volume`）。 -/
+theorem area_triangle_sin (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal = dist A B * dist A C * Real.sin (∠ B A C) / 2 := by
+  rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume, area_triangle_sin_hausdorff]
+
+open RealInnerProductSpace in
+/-- 三角形の面積公式（ベクトル）：座標平面上の3点 A, B, C を頂点とする三角形の面積は
+½√(|AB→|²|AC→|² - (AB→·AC→)²)。`area_triangle_inner_hausdorff` で E が座標平面の場合
+（座標平面では `μHE[2]` は `volume`）。 -/
+theorem area_triangle_inner (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      √(‖B - A‖ ^ 2 * ‖C - A‖ ^ 2 - ⟪B - A, C - A⟫ ^ 2) / 2 := by
+  rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume, area_triangle_inner_hausdorff]
+
+/-- 三角形の面積 = ½ × 底辺 × 高さ：座標平面上の3点 A, B, C を頂点とする三角形の面積は
+½ BC · d（d は A と直線 BC の距離）。`area_triangle_infDist_hausdorff` で E が座標平面の場合
+（座標平面では `μHE[2]` は `volume`）。 -/
+theorem area_triangle_infDist (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      dist B C * Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) / 2 := by
+  rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume, area_triangle_infDist_hausdorff]
 
 /-- 三角形の面積 = ½ × 底辺 × 高さ（点と直線の距離の公式）：2点 B, C が直線 ax + by + c = 0
 （(a, b) ≠ (0, 0)）上にあるとき，3点 A(x₀, y₀), B, C を頂点とする三角形の面積は

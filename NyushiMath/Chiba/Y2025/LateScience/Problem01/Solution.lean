@@ -122,122 +122,25 @@ theorem f_lt_tangent {x : ℝ} (hx : x ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2)) : f x
     mul_neg_of_pos_of_neg (pow_pos (by linarith [hx.1]) 3) (by linarith [hx.2])
   linarith
 
-/-- C が接線より上（接線上を含む）にあるのは x ≤ -1/2 または x ≥ 1/2 の範囲に限る。 -/
-theorem le_or_le_of_tangent_le {x : ℝ} (h : x / 4 + 1 / 16 ≤ f x) : x ≤ -1 / 2 ∨ 1 / 2 ≤ x := by
-  by_contra hx
-  push Not at hx
-  linarith [f_lt_tangent ⟨hx.1, hx.2⟩]
-
-/-- x ≤ -1/2 では f(x) - (x/4 + 1/16) は減少：s ≤ x ≤ -1/2 ならば
-(x + 1/2)³(x - 1/2) ≤ (s + 1/2)³(s - 1/2)。 -/
-theorem f_sub_tangent_anti {s x : ℝ} (hs : s ≤ x) (hx : x ≤ -1 / 2) :
-    (x + 1 / 2) ^ 3 * (x - 1 / 2) ≤ (s + 1 / 2) ^ 3 * (s - 1 / 2) := by
-  -- c = -1/2 - x，d = -1/2 - s とおくと (c + 1)c³ ≤ (d + 1)d³（0 ≤ c ≤ d）
-  have hc : 0 ≤ -1 / 2 - x := by linarith
-  have hcd : -1 / 2 - x ≤ -1 / 2 - s := by linarith
-  have h₁ : (x + 1 / 2) ^ 3 * (x - 1 / 2) = (-1 / 2 - x) ^ 4 + (-1 / 2 - x) ^ 3 := by ring
-  have h₂ : (s + 1 / 2) ^ 3 * (s - 1 / 2) = (-1 / 2 - s) ^ 4 + (-1 / 2 - s) ^ 3 := by ring
-  rw [h₁, h₂]
-  have := pow_le_pow_left₀ hc hcd 4
-  have := pow_le_pow_left₀ hc hcd 3
-  linarith
-
-/-- x ≥ 1/2 では f(x) - (x/4 + 1/16) は増加：1/2 ≤ x ≤ s ならば
-(x + 1/2)³(x - 1/2) ≤ (s + 1/2)³(s - 1/2)。 -/
-theorem f_sub_tangent_mono {s x : ℝ} (hx : 1 / 2 ≤ x) (hs : x ≤ s) :
-    (x + 1 / 2) ^ 3 * (x - 1 / 2) ≤ (s + 1 / 2) ^ 3 * (s - 1 / 2) := by
-  have h₁ : 0 ≤ x - 1 / 2 := by linarith
-  have h₂ : 0 ≤ x + 1 / 2 := by linarith
-  have := pow_le_pow_left₀ h₂ (by linarith : x + 1 / 2 ≤ s + 1 / 2) 3
-  exact mul_le_mul this (by linarith) h₁ (pow_nonneg (by linarith) 3)
-
 /-- 図形は -1/2 ≤ x ≤ 1/2 で f(x) ≤ y ≤ x/4 + 1/16 の部分。 -/
 theorem region_eq :
     region = {p | p.1 ∈ Set.Icc (-1 / 2) (1 / 2) ∧ p.2 ∈ Set.Icc (f p.1) (p.1 / 4 + 1 / 16)} := by
   have hf : Continuous f := by unfold f; fun_prop
-  have hl : Continuous fun x : ℝ ↦ x / 4 + 1 / 16 := by fun_prop
   rw [region, tangent_eq]
-  set S : Set (ℝ × ℝ) := C ∪ {X | X.2 = X.1 / 4 + 1 / 16}
-  have hR : regionBetween f (fun x ↦ x / 4 + 1 / 16) (Set.Ioo (-1 / 2) (1 / 2)) ⊆ Sᶜ := by
-    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change y = f x at h
-      exact absurd h h₁.ne'
-    · change y = x / 4 + 1 / 16 at h
-      exact absurd h h₂.ne
-  refine NyushiMath.closure_enclosed_eq_between hf hl (by norm_num)
-    (fun x hx ↦ f_lt_tangent hx) hR ?_ ?_
-  · -- 境界のうち C 上にも接線上にもない点は図形に入る（x = ±1/2 では C と接線は交わる）
-    rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
-    have hC : y ≠ f x := fun h ↦ hq (Or.inl h)
-    have hL : y ≠ x / 4 + 1 / 16 := fun h ↦ hq (Or.inr h)
-    have hy₁' : f x < y := lt_of_le_of_ne hy₁ hC.symm
-    have hy₂' : y < x / 4 + 1 / 16 := lt_of_le_of_ne hy₂ hL
-    have hg := f_sub_tangent x
-    refine ⟨⟨lt_of_le_of_ne hx₁ ?_, lt_of_le_of_ne hx₂ ?_⟩, hy₁', hy₂'⟩
-    · rintro rfl
-      norm_num at hg
-      linarith
-    · rintro rfl
-      norm_num at hg
-      linarith
-  rintro ⟨x, y⟩ hpS hR'
-  have hC : y ≠ f x := fun h ↦ hpS (Or.inl h)
-  have hL : y ≠ x / 4 + 1 / 16 := fun h ↦ hpS (Or.inr h)
-  rcases lt_or_gt_of_ne hC with hC | hC
-  · rcases lt_or_gt_of_ne hL with hL | hL
-    · -- C より下かつ接線より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + -t = f x at hq
-        linarith
-      · change y + -t = x / 4 + 1 / 16 at hq
-        linarith
-    · -- 接線より上で C より下：x ≤ -1/2 または x ≥ 1/2 で，接線に平行な外向きの半直線
-      have hx := le_or_le_of_tangent_le (by linarith : x / 4 + 1 / 16 ≤ f x)
-      have hg := f_sub_tangent x
-      rcases hx with hx | hx
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, -1 / 4))
-          (by simp) (fun t ht hq ↦ ?_)
-        rcases hq with hq | hq
-        · change y + t * (-1 / 4) = f (x + t * -1) at hq
-          have h₁ := f_sub_tangent (x + t * -1)
-          have h₂ := f_sub_tangent_anti (by linarith : x + t * -1 ≤ x) hx
-          linarith
-        · change y + t * (-1 / 4) = (x + t * -1) / 4 + 1 / 16 at hq
-          linarith
-      · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1 / 4))
-          (by simp) (fun t ht hq ↦ ?_)
-        rcases hq with hq | hq
-        · change y + t * (1 / 4) = f (x + t * 1) at hq
-          have h₁ := f_sub_tangent (x + t * 1)
-          have h₂ := f_sub_tangent_mono hx (by linarith : x ≤ x + t * 1)
-          linarith
-        · change y + t * (1 / 4) = (x + t * 1) / 4 + 1 / 16 at hq
-          linarith
-  · rcases lt_or_gt_of_ne hL with hL | hL
-    · -- C より上で接線より下：-1/2 < x < 1/2 だから図形に入る
-      exfalso
-      have hg := f_sub_tangent x
-      refine hR' ⟨⟨?_, ?_⟩, hC, hL⟩
-      · by_contra hx
-        push Not at hx
-        nlinarith [mul_nonneg (pow_nonneg (by linarith : (0 : ℝ) ≤ -1 / 2 - x) 3)
-          (by linarith : (0 : ℝ) ≤ 1 / 2 - x)]
-      · by_contra hx
-        push Not at hx
-        nlinarith [mul_nonneg (pow_nonneg (by linarith : (0 : ℝ) ≤ x + 1 / 2) 3)
-            (by linarith : (0 : ℝ) ≤ x - 1 / 2)]
-    · -- C より上かつ接線より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-        (fun t ht hq ↦ ?_)
-      simp only [mul_zero, add_zero, mul_one] at hq
-      rcases hq with hq | hq
-      · change y + t = f x at hq
-        linarith
-      · change y + t = x / 4 + 1 / 16 at hq
-        linarith
+  refine NyushiMath.closure_enclosed_graph_union_graph hf (by fun_prop) (fun _ ↦ Iff.rfl)
+    (by norm_num) (fun x hx ↦ f_lt_tangent hx) (by norm_num [f]) (by norm_num [f])
+    fun x hx h ↦ ?_
+  -- x < -1/2 または x > 1/2 では f(x) - (x/4 + 1/16) = (x + 1/2)³(x - 1/2) > 0
+  have hg := f_sub_tangent x
+  rw [h, sub_self] at hg
+  rcases not_and_or.1 hx with hx | hx <;> push Not at hx
+  · have : (x + 1 / 2) ^ 3 * (x - 1 / 2) = (-1 / 2 - x) ^ 3 * (1 / 2 - x) := by ring
+    have := mul_pos (pow_pos (by linarith : (0 : ℝ) < -1 / 2 - x) 3)
+      (by linarith : (0 : ℝ) < 1 / 2 - x)
+    linarith
+  · have := mul_pos (pow_pos (by linarith : (0 : ℝ) < x + 1 / 2) 3)
+      (by linarith : (0 : ℝ) < x - 1 / 2)
+    linarith
 
 /-- ∫_{-1/2}^{1/2} {(x/4 + 1/16) - f(x)} dx = ∫_{-1/2}^{1/2} (x + 1/2)³(1/2 - x) dx = 3!1!/5! = 1/20
 （ベータ積分の公式）。 -/

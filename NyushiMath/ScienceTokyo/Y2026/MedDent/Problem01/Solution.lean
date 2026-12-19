@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Volume
@@ -132,38 +133,26 @@ theorem integral_square {a b h : ℝ} (hh : 0 < h) :
 /-- 角錐台の体積：V = h(a² + ab + b²)/3。 -/
 theorem V_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :
     V a b h = h * (a ^ 2 + a * b + b ^ 2) / 3 := by
-  set S : Set (ℝ × ℝ × ℝ) := {q | 0 ≤ q.1 ∧ q.1 ≤ h ∧ 0 ≤ q.2.1 ∧
-    h * q.2.1 ≤ a * h + (b - a) * q.1 ∧ 0 ≤ q.2.2 ∧ h * q.2.2 ≤ a * h + (b - a) * q.1} with hSdef
-  have hpre : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : Space)) ⁻¹'
-      {p | 0 ≤ p 2 ∧ p 2 ≤ h ∧ 0 ≤ p 0 ∧ h * p 0 ≤ a * h + (b - a) * p 2 ∧
-        0 ≤ p 1 ∧ h * p 1 ≤ a * h + (b - a) * p 2} = S := by
-    ext q
-    simp [S]
-  have hS : MeasurableSet S := by
-    simp only [S, Set.ofPred_and]
-    refine .inter (measurableSet_le (by fun_prop) (by fun_prop)) (.inter
-      (measurableSet_le (by fun_prop) (by fun_prop)) (.inter
-      (measurableSet_le (by fun_prop) (by fun_prop)) (.inter
-      (measurableSet_le (by fun_prop) (by fun_prop)) (.inter
-      (measurableSet_le (by fun_prop) (by fun_prop))
-      (measurableSet_le (by fun_prop) (by fun_prop))))))
-  have hSb : Bornology.IsBounded S := by
-    refine (Metric.isBounded_Icc ((0 : ℝ), (0 : ℝ), (0 : ℝ)) (h, b, b)).subset ?_
-    rintro q ⟨h1, h2, h3, h4, h5, h6⟩
-    simp only [Set.mem_Icc, Prod.le_def]
-    refine ⟨⟨h1, h3, h5⟩, h2, ?_, ?_⟩ <;> nlinarith
-  have hSx : ∀ q ∈ S, q.1 ∈ Set.Icc 0 h := fun q hq ↦ ⟨hq.1, hq.2.1⟩
+  unfold V
+  set H := convexHull ℝ ({O, A a, B a, C a, O' h, A' b h, B' b h, C' b h} : Set Space) with hH
+  have hK : IsCompact H := (Set.toFinite _).isCompact_convexHull ℝ
+  have hSz : ∀ q ∈ H, q 2 ∈ Set.Icc 0 h := by
+    rw [hH, convexHull_eq ha hab hh]
+    exact fun q hq ↦ ⟨hq.1, hq.2.1⟩
   have hslice : ∀ z ∈ Set.uIcc 0 h,
-      (volume {w : ℝ × ℝ | (z, w) ∈ S}).toReal = ((a * h + (b - a) * z) / h) ^ 2 := by
+      (volume {w : ℝ × ℝ | (!₂[w.1, w.2, z] : Space) ∈ H}).toReal =
+        ((a * h + (b - a) * z) / h) ^ 2 := by
     intro z hz
     rw [Set.uIcc_of_le hh.le] at hz
     have hc : 0 ≤ (a * h + (b - a) * z) / h := by
       apply div_nonneg _ hh.le
       nlinarith [hz.1]
-    have hset : {w : ℝ × ℝ | (z, w) ∈ S} =
+    have hset : {w : ℝ × ℝ | (!₂[w.1, w.2, z] : Space) ∈ H} =
         Set.Icc 0 ((a * h + (b - a) * z) / h) ×ˢ Set.Icc 0 ((a * h + (b - a) * z) / h) := by
       ext w
-      simp only [S, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_Icc, le_div_iff₀ hh]
+      simp only [hH, convexHull_eq ha hab hh, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_Icc,
+        le_div_iff₀ hh, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons]
       constructor
       · rintro ⟨-, -, h3, h4, h5, h6⟩
         exact ⟨⟨h3, by linarith⟩, h5, by linarith⟩
@@ -171,10 +160,8 @@ theorem V_eq {a b h : ℝ} (ha : 0 < a) (hab : a ≤ b) (hh : 0 < h) :
         exact ⟨hz.1, hz.2, h3, by linarith, h5, by linarith⟩
     rw [hset, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal hc, sq]
-  unfold V
-  rw [convexHull_eq ha hab hh, ← NyushiMath.volume_preimage_toLp_fin_three_rotate, hpre,
-    NyushiMath.volume_eq_integral_slice hS hSb hh.le hSx, intervalIntegral.integral_congr hslice,
-    integral_square hh]
+  rw [NyushiMath.volume_eq_integral_slice_z_fin_three hK.measurableSet hK.isBounded hh.le hSz,
+    intervalIntegral.integral_congr hslice, integral_square hh]
 
 /-- OA = a。 -/
 theorem dist_O_A {a : ℝ} (ha : 0 ≤ a) : dist O (A a) = a := by
@@ -476,16 +463,6 @@ end Alt.ExtremeValue
 
 namespace Alt.SimilarPyramids
 
-/-- 2つの立体 S, T の共通部分が平面 f = 0 に含まれるとき，S と T を合わせた立体の体積は
-S, T の体積の和。 -/
-theorem volume_union {S T : Set Space} (hS : IsCompact S) (hT : IsCompact T) {f : Space →ₗ[ℝ] ℝ}
-    (hf : f ≠ 0) (hST : ∀ p ∈ S, p ∈ T → f p = 0) :
-    (volume (S ∪ T)).toReal = (volume S).toReal + (volume T).toReal := by
-  have h0 : volume (S ∩ T) = 0 := measure_mono_null (fun p hp ↦ hST p hp.1 hp.2)
-    (Measure.addHaar_submodule volume f.ker (by rwa [Ne, LinearMap.ker_eq_top]))
-  rw [measure_union₀ hT.measurableSet.nullMeasurableSet h0,
-    ENNReal.toReal_add hS.measure_lt_top.ne hT.measure_lt_top.ne]
-
 /-- a < b のとき，4直線 OO'，AA'，BB'，CC' が通る z 軸上の点 D(0, 0, -d)（d = OD）。 -/
 def D (d : ℝ) : Space := !₂[0, 0, -d]
 
@@ -557,12 +534,12 @@ theorem volume_pyramid {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
     simpa using LinearMap.congr_fun h (EuclideanSpace.single 0 1)
   have hdiv := pyramid_eq_union ha (z := 0) (by simpa using hd)
   rw [show convexHull ℝ {D d, O, A a, B a, C a} = _ from hdiv,
-    volume_union ((Set.toFinite _).isCompact_convexHull ℝ)
-      ((Set.toFinite _).isCompact_convexHull ℝ) hf ?_,
+    NyushiMath.volume_union_of_inter_subset_hyperplane volume
+      ((Set.toFinite _).isCompact_convexHull ℝ) ((Set.toFinite _).isCompact_convexHull ℝ) hf 0 ?_,
     NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron]
   · simp [Matrix.det_fin_three, D, O', A', B', C', abs_of_pos, ha, hd]
     ring
-  · intro p h₁ h₂
+  · rintro p ⟨h₁, h₂⟩
     obtain ⟨s, t, u, -, ht, -, -, rfl⟩ := NyushiMath.mem_convexHull_tetrahedron_iff.1 h₁
     obtain ⟨s', t', u', -, -, hu', -, h⟩ := NyushiMath.mem_convexHull_tetrahedron_iff.1 h₂
     have h0 := congrArg (fun q : Space ↦ q 0) h
@@ -627,10 +604,10 @@ theorem V_eq_sub {a b h d : ℝ} (ha : 0 < a) (hab : a < b) (hh : 0 < h) (hd : 0
   have hf : (EuclideanSpace.proj 2 : Space →L[ℝ] ℝ).toLinearMap ≠ 0 := by
     intro h
     simpa using LinearMap.congr_fun h (EuclideanSpace.single 2 1)
-  have hsum := volume_union ((Set.toFinite _).isCompact_convexHull ℝ)
-    ((Set.toFinite _).isCompact_convexHull ℝ) hf (S := convexHull ℝ
-      ({O, A a, B a, C a, O' h, A' b h, B' b h, C' b h} : Set Space))
-    (T := convexHull ℝ {D d, O, A a, B a, C a}) fun p h₁ h₂ ↦ by
+  have hsum := NyushiMath.volume_union_of_inter_subset_hyperplane volume
+    ((Set.toFinite _).isCompact_convexHull ℝ) ((Set.toFinite _).isCompact_convexHull ℝ) hf 0
+    (S := convexHull ℝ ({O, A a, B a, C a, O' h, A' b h, B' b h, C' b h} : Set Space))
+    (T := convexHull ℝ {D d, O, A a, B a, C a}) fun p ⟨h₁, h₂⟩ ↦ by
       rw [convexHull_eq ha hab.le hh] at h₁
       have h₂' := pyramid_subset ha (z := 0) (by simpa using hd) h₂
       exact le_antisymm h₂'.2.1 h₁.1

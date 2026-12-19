@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 大阪大学 2025年度入試 理系 第5問
@@ -53,12 +54,10 @@ theorem prob_succ (n : ℕ) (w : List Char) :
   have hcard : #{s : Fin (n + 1) → Bool | after (List.ofFn s) = w} =
       #{s : Fin n → Bool | after (List.ofFn s) = op w true} +
         #{s : Fin n → Bool | after (List.ofFn s) = op w false} := by
-    simp only [card_filter]
-    rw [← (Fin.snocEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool]
-    congr 1 <;> refine Finset.sum_congr rfl fun s _ ↦ ?_ <;>
-      simp only [Fin.snocEquiv_apply, List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last,
-        List.concat_eq_append, after_concat] <;>
-      congr 1 <;> apply propext <;>
+    rw [NyushiMath.card_filter_snoc, Fintype.sum_bool]
+    congr 1 <;> refine congrArg card (Finset.filter_congr fun s _ ↦ ?_) <;>
+      simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append,
+        after_concat] <;>
       exact ⟨fun h ↦ h ▸ (op_op _ _).symm, fun h ↦ h ▸ op_op _ _⟩
   simp only [prob, hcard, pow_succ]
   push_cast

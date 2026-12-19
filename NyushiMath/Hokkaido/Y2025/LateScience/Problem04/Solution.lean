@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 
@@ -789,29 +790,24 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
   have hh1 : √2 / 2 < 1 := by
     have : √2 < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
     linarith
-  rw [volume_V_eq h, ← NyushiMath.volume_preimage_toLp_fin_three_rotate]
-  set W : Set (ℝ × ℝ × ℝ) := {q | q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 1 ∧ 0 ≤ q.1 ∧
-    (1 + √2 / 2) * q.1 ≤ q.2.1 + √2 / 2} with hW
-  have hWeq : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.2.1, q.2.2, q.1] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
-      {q : EuclideanSpace ℝ (Fin 3) | q 0 ^ 2 + q 1 ^ 2 ≤ 1 ∧ 0 ≤ q 2 ∧
-        (1 + √2 / 2) * q 2 ≤ q 0 + √2 / 2} = W := by
-    ext q; simp [hW]
+  rw [volume_V_eq h]
+  set W : Set (EuclideanSpace ℝ (Fin 3)) := {q | q 0 ^ 2 + q 1 ^ 2 ≤ 1 ∧ 0 ≤ q 2 ∧
+    (1 + √2 / 2) * q 2 ≤ q 0 + √2 / 2} with hW
   have hWc : IsClosed W := by
     simp only [hW, Set.ofPred_and]
     exact (isClosed_le (by fun_prop) (by fun_prop)).inter
       ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
-  have hWz : ∀ q ∈ W, q.1 ∈ Set.Icc 0 1 := by
+  have hWz : ∀ q ∈ W, q 2 ∈ Set.Icc 0 1 := by
     rintro q ⟨h1, h2, h3⟩
-    have hx : q.2.1 ≤ 1 := by nlinarith [sq_nonneg q.2.2, sq_nonneg (q.2.1 - 1)]
+    have hx : q 0 ≤ 1 := by nlinarith [sq_nonneg (q 1), sq_nonneg (q 0 - 1)]
     exact ⟨h2, by nlinarith⟩
   have hWb : Bornology.IsBounded W := by
-    refine ((Metric.isBounded_Icc (0 : ℝ) 1).prod ((Metric.isBounded_Icc (-1 : ℝ) 1).prod
-      (Metric.isBounded_Icc (-1 : ℝ) 1))).subset ?_
-    rintro q hq
+    refine (Metric.isBounded_closedBall (x := 0) (r := 2)).subset fun q hq ↦ ?_
     have hz := hWz q hq
-    obtain ⟨h1, h2, h3⟩ := hq
-    exact ⟨hz, ⟨by nlinarith [sq_nonneg q.2.2], by nlinarith [sq_nonneg q.2.2]⟩,
-      by nlinarith [sq_nonneg q.2.1], by nlinarith [sq_nonneg q.2.1]⟩
+    obtain ⟨h1, -, -⟩ := hq
+    rw [NyushiMath.mem_closedBall_iff_fin_three zero_le_two]
+    simp only [PiLp.zero_apply, sub_zero]
+    nlinarith [hz.1, hz.2]
   -- 高さ z の断面積を z の関数 g(z) とする
   set g : ℝ → ℝ := fun z ↦ ∫ x in (1 + √2 / 2) * z - √2 / 2..1, 2 * √(1 - x ^ 2) with hg
   have hcF : Continuous fun x : ℝ ↦ 2 * √(1 - x ^ 2) := by fun_prop
@@ -821,7 +817,7 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
     rw [this]
     exact ((intervalIntegral.continuous_primitive (fun a b ↦ hcF.intervalIntegrable a b) 1).comp
       (by fun_prop)).neg
-  rw [hWeq, NyushiMath.volume_eq_integral_slice hWc.measurableSet hWb zero_le_one hWz]
+  rw [NyushiMath.volume_eq_integral_slice_z_fin_three hWc.measurableSet hWb zero_le_one hWz]
   rw [intervalIntegral.integral_congr (g := g) fun z hz ↦ by
     rw [Set.uIcc_of_le zero_le_one] at hz
     exact area_slice hz]

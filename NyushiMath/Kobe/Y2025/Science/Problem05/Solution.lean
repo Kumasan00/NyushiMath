@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ArcLength
 
 /-!
 # 神戸大学 2025年度入試 理系 第5問
@@ -38,6 +39,14 @@ theorem part1 {f : ℝ → ℝ} (hf : IsF f) {t : ℝ} (ht : 1 < t)
 /-- (2) の仮定を満たす f が存在する（例：f(x) = √3 x）。 -/
 theorem exists_isF : ∃ f, IsF f ∧ ∀ t ≥ 1, ENNReal.ofReal (g f t) = h f t + 2 := by
   sorry
+
+/-- t ≥ 1 のとき，曲線 y = f(x)（1 ≤ x ≤ t）の長さは h(t) = ∫_1^t √(1 + f'(x)²) dx。 -/
+theorem h_eq {f : ℝ → ℝ} (hf : IsF f) {t : ℝ} (ht : 1 ≤ t) :
+    h f t = ENNReal.ofReal (∫ x in 1..t, √(1 + deriv f x ^ 2)) := by
+  have hsub : Icc 1 t ⊆ Ioi 0 := fun x hx ↦ lt_of_lt_of_le one_pos hx.1
+  exact NyushiMath.eVariationOn_graph_eq_integral_sqrt ht
+    (fun x hx ↦ (hf.2.2.1.differentiableAt (Ioi_mem_nhds (hsub hx))).hasDerivAt)
+    (hf.2.2.2.mono hsub)
 
 /-- (2) t ≥ 1 を満たす任意の t で g(t) = h(t) + 2 ならば，f(1) = √3 で，t ≥ 1 のとき
 f(t) = √3 t。 -/

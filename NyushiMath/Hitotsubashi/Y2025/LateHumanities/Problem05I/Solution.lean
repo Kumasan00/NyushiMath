@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Sphere
 
 /-!
@@ -94,38 +95,16 @@ theorem admissible_iff (t : ℝ) :
       exact ⟨h2, by nlinarith⟩
   · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;> constructor <;> nlinarith
 
-/-- (s - a)(s - b) ≤ 0，a ≤ b ならば a ≤ s ≤ b。 -/
-theorem mem_Icc_of_mul_nonpos {a b s : ℝ} (hab : a ≤ b) (h : (s - a) * (s - b) ≤ 0) :
-    s ∈ Set.Icc a b := by
-  constructor <;> by_contra hs <;> push Not at hs
-  · nlinarith [mul_pos (sub_pos.2 hs) (by linarith : 0 < b - s)]
-  · nlinarith [mul_pos (by linarith : 0 < s - a) (sub_pos.2 hs)]
-
 /-- t の 1 次式 f(t) = u - tv について，方程式 f(t) = 0 が a ≤ t ≤ b に実数解をもつことは
 f(a)f(b) ≤ 0 と同値。 -/
 theorem exists_root_iff {a b u v : ℝ} (hab : a ≤ b) :
     (∃ t ∈ Set.Icc a b, u - t * v = 0) ↔ (u - a * v) * (u - b * v) ≤ 0 := by
-  constructor
-  · rintro ⟨t, ⟨ha, hb⟩, ht⟩
-    have hu : u = t * v := by linarith
-    rw [hu]
-    have : (t * v - a * v) * (t * v - b * v) = v ^ 2 * ((t - a) * (t - b)) := by ring
-    rw [this]
-    exact mul_nonpos_of_nonneg_of_nonpos (sq_nonneg v)
-      (mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith))
-  · intro h
-    rcases eq_or_ne v 0 with hv | hv
-    · subst hv
-      have : u = 0 := by nlinarith
-      exact ⟨a, ⟨le_rfl, hab⟩, by simp [this]⟩
-    · refine ⟨u / v, mem_Icc_of_mul_nonpos hab ?_, by field_simp; ring⟩
-      have hv2 : 0 < v ^ 2 := by positivity
-      have : (u - a * v) * (u - b * v) = v ^ 2 * ((u / v - a) * (u / v - b)) := by
-        field_simp
-      rw [this] at h
-      by_contra h'
-      push Not at h'
-      linarith [mul_pos hv2 h']
+  -- f(t) = u - tv は u と u - v を結ぶアフィン写像
+  have hf (t : ℝ) : AffineMap.lineMap u (u - v) t = u - t * v := by
+    rw [AffineMap.lineMap_apply_ring']
+    ring
+  simpa only [segment_eq_Icc hab, hf] using
+    NyushiMath.exists_mem_segment_eq_zero_iff (AffineMap.lineMap u (u - v)) a b
 
 /-- 円 x² + y² = 1 の周および内部は，円 (x + 2)² + (y + 1)² = 16 の内部に含まれる。 -/
 theorem lt_of_unit_disk {x y : ℝ} (h : x ^ 2 + y ^ 2 ≤ 1) : (x + 2) ^ 2 + (y + 1) ^ 2 < 16 := by

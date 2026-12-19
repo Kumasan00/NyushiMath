@@ -295,9 +295,8 @@ theorem card_path_succ {n k : ℕ} (hn : n = k + 1) {j : ℤ} (hj : 0 ≤ j) :
         exact h' m (mem_Icc.2 ⟨hm.1, by omega⟩)
       · rw [filter_true_of_mem fun i _ ↦ by omega, sum_snoc, h]
         exact hj
-  rw [card_filter, ← Fintype.sum_equiv (Fin.snocEquiv fun _ ↦ Fin 3) _ _ (fun _ ↦ rfl),
-    Fintype.sum_prod_type, Fin.sum_univ_three, card_filter, card_filter, card_filter]
-  simp only [Fin.snocEquiv_apply, key, show dy 0 = 0 from rfl, show dy 1 = 1 from rfl,
+  rw [NyushiMath.card_filter_snoc, Fin.sum_univ_three]
+  simp only [key, show dy 0 = 0 from rfl, show dy 1 = 1 from rfl,
     show dy 2 = -1 from rfl, add_zero, ← eq_sub_iff_add_eq, sub_neg_eq_add]
 
 /-- y₁, …, y₅ がすべて 0 以上で y₆ = 0 となるのは，動きの列 s で，y 成分の最初の m 回の和

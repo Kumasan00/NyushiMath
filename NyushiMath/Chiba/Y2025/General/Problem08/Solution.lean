@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ConvexHull
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第8問
@@ -460,40 +461,19 @@ theorem exists_setting {α β γ δ : ℂ} (h : IsConvexQuad α β γ δ) :
     isOuterSquareCenter_of hτ hcd (quad_subset_halfPlane hcd hda h3 h4 (by intro z; tauto)),
     isOuterSquareCenter_of hτ hda (quad_subset_halfPlane hda hab h4 h1 (by intro z; tauto))⟩
 
-/-- P，Q，V が同一直線上にないとき，正の重み a，b，c（a + b + c = 1）での aP + bQ + cV は
-三角形 PQV の内部にある。 -/
-theorem mem_interior_triangle {P Q V : ℂ} (hPQ : P ≠ Q) (hV : ((V - P) / (Q - P)).im ≠ 0)
-    {a b c : ℝ}
-    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (habc : a + b + c = 1) :
-    (a : ℂ) * P + b * Q + c * V ∈ interior (convexHull ℝ {P, Q, V}) := by
-  have hind : AffineIndependent ℝ ![P, Q, V] := by
-    rw [affineIndependent_iff_not_collinear_set]
-    intro hcol
-    obtain ⟨v, hv⟩ := (collinear_iff_of_mem (Set.mem_insert P _)).1 hcol
-    obtain ⟨r₁, hr₁⟩ := hv Q (by simp)
-    obtain ⟨r₂, hr₂⟩ := hv V (by simp)
-    rw [vadd_eq_add, real_smul] at hr₁ hr₂
-    have hQP : (r₁ : ℂ) * v ≠ 0 := by
-      intro h0; apply hPQ; rw [hr₁, h0, zero_add]
-    apply hV
-    rw [hr₁, hr₂, add_sub_cancel_right, add_sub_cancel_right,
-      mul_div_mul_right _ _ (right_ne_zero_of_mul hQP), ← ofReal_div, ofReal_im]
-  have htot : affineSpan ℝ (Set.range ![P, Q, V]) = ⊤ := by
-    rw [hind.affineSpan_eq_top_iff_card_eq_finrank_add_one, Complex.finrank_real_complex]
-    simp
-  let B : AffineBasis (Fin 3) ℝ ℂ := ⟨![P, Q, V], hind, htot⟩
-  have hB : Set.range B = {P, Q, V} := by
-    change Set.range ![P, Q, V] = _
-    rw [Matrix.range_cons, Matrix.range_cons_cons_empty, Set.singleton_union]
-  have hw : ∑ i, ![a, b, c] i = 1 := by simp [Fin.sum_univ_three, habc]
-  have hm : (a : ℂ) * P + b * Q + c * V = Finset.univ.affineCombination ℝ B ![a, b, c] := by
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ hw]
-    simp [Fin.sum_univ_three, real_smul, B]
-    rfl
-  rw [hm, ← hB, B.interior_convexHull]
-  intro i
-  rw [B.coord_apply_combination_of_mem (Finset.mem_univ i) hw]
-  fin_cases i <;> simp [ha, hb, hc]
+/-- P ≠ Q で Im((V - P)/(Q - P)) ≠ 0 ならば，P，Q，V は一直線上にない。 -/
+theorem not_collinear_of_im_ne_zero {P Q V : ℂ} (hPQ : P ≠ Q) (hV : ((V - P) / (Q - P)).im ≠ 0) :
+    ¬ Collinear ℝ {P, Q, V} := by
+  intro hcol
+  obtain ⟨v, hv⟩ := (collinear_iff_of_mem (Set.mem_insert P _)).1 hcol
+  obtain ⟨r₁, hr₁⟩ := hv Q (by simp)
+  obtain ⟨r₂, hr₂⟩ := hv V (by simp)
+  rw [vadd_eq_add, real_smul] at hr₁ hr₂
+  have hQP : (r₁ : ℂ) * v ≠ 0 := by
+    intro h0; apply hPQ; rw [hr₁, h0, zero_add]
+  apply hV
+  rw [hr₁, hr₂, add_sub_cancel_right, add_sub_cancel_right,
+    mul_div_mul_right _ _ (right_ne_zero_of_mul hQP), ← ofReal_div, ofReal_im]
 
 /-- 0 ≤ X ≤ 1，0 ≤ Y ≤ 1 のとき，P + X(Q - P) + Yσi(Q - P) は正方形 P，Q，Q + σi(Q - P)，
 P + σi(Q - P)（周とその内部）に属する。 -/
@@ -548,8 +528,12 @@ theorem outerCenter_eq {P Q V x : ℂ} {K : Set ℂ} {τ : ℝ} (hτ : τ = 1 �
   have hl : 0 < l := by positivity
   have hlD : l * D = 1 := by simp only [l]; field_simp
   have hl2 : l ≤ 1 / 2 := by nlinarith [sq_nonneg s, sq_nonneg t]
-  have hint := mem_interior_triangle hPQ hw0 (by linarith : 0 < (1 - l) / 2)
-    (by linarith : 0 < (1 - l) / 2) hl (by ring)
+  have hint : (((1 - l) / 2 : ℝ) : ℂ) * P + (((1 - l) / 2 : ℝ) : ℂ) * Q + (l : ℂ) * V ∈
+      interior (convexHull ℝ {P, Q, V}) := by
+    simp only [← real_smul]
+    exact (NyushiMath.mem_interior_convexHull_triangle_iff_weights Complex.finrank_real_complex
+      (not_collinear_of_im_ne_zero hPQ hw0)).2
+      ⟨(1 - l) / 2, (1 - l) / 2, l, by linarith, by linarith, hl, by ring, rfl⟩
   have hX₀ : 0 ≤ (1 - l) / 2 + l * s := by
     have : 1 - 2 * s ≤ D := by nlinarith [sq_nonneg (s + 1 / 2), sq_nonneg t]
     nlinarith [mul_le_mul_of_nonneg_left this hl.le]

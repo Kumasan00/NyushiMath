@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Convexity
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第7問
@@ -231,19 +232,6 @@ theorem strictConcaveOn_Ioo : StrictConcaveOn ℝ (Set.Ioo (-2) 2) f :=
     differentiable_f.continuous.continuousOn
     (strictAntiOn_deriv_f.mono (interior_subset.trans Set.Ioo_subset_Icc_self))
 
-/-- 区間 p < x < q で下に凸かつ上に凸ということはない。 -/
-theorem false_of_strictConvexOn_of_strictConcaveOn {g : ℝ → ℝ} {s t : Set ℝ} {p q : ℝ}
-    (hpq : p < q) (h₁ : StrictConvexOn ℝ s g) (h₂ : StrictConcaveOn ℝ t g)
-    (hs : Set.Ioo p q ⊆ s) (ht : Set.Ioo p q ⊆ t) : False := by
-  have hx : p + (q - p) / 3 ∈ Set.Ioo p q := ⟨by linarith, by linarith⟩
-  have hy : p + 2 * (q - p) / 3 ∈ Set.Ioo p q := ⟨by linarith, by linarith⟩
-  have hxy : p + (q - p) / 3 ≠ p + 2 * (q - p) / 3 := by intro h; linarith
-  have e₁ := h₁.2 (hs hx) (hs hy) hxy (by norm_num : (0 : ℝ) < 1 / 2)
-    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  have e₂ := h₂.2 (ht hx) (ht hy) hxy (by norm_num : (0 : ℝ) < 1 / 2)
-    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  linarith
-
 /-- √24 = 2√6。 -/
 theorem sqrt_24 : √(24 : ℝ) = 2 * √6 := by
   rw [show (24 : ℝ) = 2 ^ 2 * 6 by norm_num, Real.sqrt_mul (by norm_num),
@@ -274,33 +262,30 @@ theorem isInflectionPoint_iff (Q : ℝ × ℝ) :
     by_contra ha
     push Not at ha
     rcases lt_trichotomy a (-2) with h₁ | h₁ | h₁
-    · rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := a) (q := min (a + ε) (-2))
-          (lt_min (by linarith) h₁) strictConvexOn_Iio h
-          (fun x hx ↦ show x < -2 from hx.2.trans_le (min_le_right _ _))
-          (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩)
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := a - ε) (q := a)
-          (by linarith) strictConvexOn_Iio h
-          (fun x hx ↦ show x < -2 from hx.2.trans h₁) le_rfl
+    · -- a を中心とする区間 (a - δ, a + δ)（δ = -2 - a）で下に凸
+      have hc : StrictConvexOn ℝ (Set.Ioo (a - (-2 - a)) (a + (-2 - a))) f :=
+        strictConvexOn_Iio.subset (fun x hx ↦ show x < -2 by linarith [hx.2]) (convex_Ioo _ _)
+      rcases h with ⟨_, h⟩ | ⟨h, _⟩
+      · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h
+      · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h
     · exact ha.1 h₁
     rcases lt_trichotomy a 2 with h₂ | h₂ | h₂
-    · rcases h with ⟨h, _⟩ | ⟨_, h⟩
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := max (a - ε) (-2)) (q := a)
-          (max_lt (by linarith) h₁) h strictConcaveOn_Ioo
-          (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩)
-          (fun x hx ↦ ⟨(le_max_right _ _).trans_lt hx.1, hx.2.trans h₂⟩)
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := a) (q := min (a + ε) 2)
-          (lt_min (by linarith) h₂) h strictConcaveOn_Ioo
-          (fun x hx ↦ ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩)
-          (fun x hx ↦ ⟨h₁.trans hx.1, hx.2.trans_le (min_le_right _ _)⟩)
+    · -- a を中心とする区間 (a - δ, a + δ)（δ = min (a + 2) (2 - a)）で上に凸
+      have hc : StrictConcaveOn ℝ
+          (Set.Ioo (a - min (a + 2) (2 - a)) (a + min (a + 2) (2 - a))) f :=
+        strictConcaveOn_Ioo.subset (fun x hx ↦ ⟨by linarith [hx.1, min_le_left (a + 2) (2 - a)],
+          by linarith [hx.2, min_le_right (a + 2) (2 - a)]⟩) (convex_Ioo _ _)
+      have hδ : 0 < min (a + 2) (2 - a) := lt_min (by linarith) (by linarith)
+      rcases h with ⟨h, _⟩ | ⟨_, h⟩
+      · exact NyushiMath.not_strictConvexOn_left_of_strictConcaveOn hδ hε hc h
+      · exact NyushiMath.not_strictConvexOn_right_of_strictConcaveOn hδ hε hc h
     · exact ha.2 h₂
-    · rcases h with ⟨_, h⟩ | ⟨h, _⟩
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := a) (q := a + ε)
-          (by linarith) strictConvexOn_Ioi h (fun x hx ↦ show 2 < x from h₂.trans hx.1) le_rfl
-      · exact false_of_strictConvexOn_of_strictConcaveOn (p := max (a - ε) 2) (q := a)
-          (max_lt (by linarith) h₂) strictConvexOn_Ioi h
-          (fun x hx ↦ show 2 < x from (le_max_right _ _).trans_lt hx.1)
-          (fun x hx ↦ ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩)
+    · -- a を中心とする区間 (a - δ, a + δ)（δ = a - 2）で下に凸
+      have hc : StrictConvexOn ℝ (Set.Ioo (a - (a - 2)) (a + (a - 2))) f :=
+        strictConvexOn_Ioi.subset (fun x hx ↦ show 2 < x by linarith [hx.1]) (convex_Ioo _ _)
+      rcases h with ⟨_, h⟩ | ⟨h, _⟩
+      · exact NyushiMath.not_strictConcaveOn_right_of_strictConvexOn (by linarith) hε hc h
+      · exact NyushiMath.not_strictConcaveOn_left_of_strictConvexOn (by linarith) hε hc h
   · rintro (rfl | rfl)
     · refine ⟨f_two.2.symm, 2, by norm_num, Or.inl ⟨?_, ?_⟩⟩
       · exact strictConvexOn_Iio.subset (fun x hx ↦ show x < -2 by simpa using hx.2)

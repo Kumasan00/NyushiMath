@@ -14,6 +14,8 @@ public import Mathlib
   半円 ∫_{-r}^r = πr²/2，四分円 ∫_0^r = πr²/4（Mathlib には r = 1 の
   `integral_sqrt_one_sub_sq` だけがある）。
 - 弓形の面積としての ∫_{r cos φ}^r 2√(r² - x²) dx = r²(φ - sin φ cos φ)（扇形 - 三角形）。
+- 逆関数の積分 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = b f(b) - a f(a) - ∫_a^b f(x) dx（長方形の面積から引く）。
+  f の微分可能性は仮定しない。
 -/
 
 @[expose] public section
@@ -211,5 +213,125 @@ open Real in
 theorem integral_sqrt_one_sub_sq_cos {φ : ℝ} (hφ : φ ∈ Icc 0 π) :
     ∫ x in cos φ..1, 2 * √(1 - x ^ 2) = φ - sin φ * cos φ := by
   simpa using integral_sqrt_sq_sub_sq_cos zero_le_one hφ
+
+/-- 逆関数の積分（f が単調増加の場合）：`integral_inverse` で f が狭義単調増加の場合。
+F(t) = ∫ₐᵗ f(x) dx + ∫_{f(a)}^{f(t)} g(y) dy - (t f(t) - a f(a)) が
+|F(s) - F(t)| ≤ (s - t)(f(s) - f(t))（t ≤ s）を満たし，右微分係数が 0 なので定数であることから示す
+（f の微分可能性は使わない）。 -/
+theorem integral_inverse_of_strictMonoOn {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))
+    (hg : ∀ x ∈ Icc a b, g (f x) = x) :
+    ∫ y in f a..f b, g y = b * f b - a * f a - ∫ x in a..b, f x := by
+  have hmem {t : ℝ} (ht : t ∈ Icc a b) : f t ∈ Icc (f a) (f b) :=
+    ⟨hmono.monotoneOn ⟨le_rfl, hab⟩ ht ht.1, hmono.monotoneOn ht ⟨hab, le_rfl⟩ ht.2⟩
+  -- f(t) ≤ y ≤ f(s) ならば t ≤ g(y) ≤ s（中間値の定理で y = f(x) となる x をとる）
+  have hgI {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hts : t ≤ s) {y : ℝ}
+      (hy : y ∈ Icc (f t) (f s)) : g y ∈ Icc t s := by
+    obtain ⟨x, hx, rfl⟩ := intermediate_value_Icc hts (hf.mono (Icc_subset_Icc ht.1 hs.2)) hy
+    rw [hg x ⟨ht.1.trans hx.1, hx.2.trans hs.2⟩]
+    exact hx
+  -- g は f(a) ≤ y ≤ f(b) で単調増加
+  have hgmono : MonotoneOn g (Icc (f a) (f b)) := by
+    intro y₁ hy₁ y₂ hy₂ hy
+    obtain ⟨x₁, hx₁, rfl⟩ := intermediate_value_Icc hab hf hy₁
+    obtain ⟨x₂, hx₂, rfl⟩ := intermediate_value_Icc hab hf hy₂
+    rw [hg x₁ hx₁, hg x₂ hx₂]
+    exact (hmono.le_iff_le hx₁ hx₂).1 hy
+  have hfint {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) :
+      IntervalIntegrable f volume t s :=
+    (hf.mono (uIcc_subset_Icc ht hs)).intervalIntegrable
+  have hgint {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) :
+      IntervalIntegrable g volume (f t) (f s) :=
+    (hgmono.mono (uIcc_subset_Icc (hmem ht) (hmem hs))).intervalIntegrable
+  -- F(t) = ∫ₐᵗ f + ∫_{f(a)}^{f(t)} g - (t f(t) - a f(a)) について，t ≤ s ならば
+  -- |F(s) - F(t)| ≤ (s - t)(f(s) - f(t))
+  set F : ℝ → ℝ := fun t ↦ (∫ x in a..t, f x) + (∫ y in f a..f t, g y) - (t * f t - a * f a)
+    with hF
+  have hbound {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hts : t ≤ s) :
+      |F s - F t| ≤ (s - t) * (f s - f t) := by
+    have hfts : f t ≤ f s := hmono.monotoneOn ht hs hts
+    have hsub : Icc t s ⊆ Icc a b := Icc_subset_Icc ht.1 hs.2
+    have hdiff : F s - F t =
+        (∫ x in t..s, f x) + (∫ y in f t..f s, g y) - (s * f s - t * f t) := by
+      simp only [hF]
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hfint ⟨le_rfl, hab⟩ ht)
+          (hfint ht hs),
+        ← intervalIntegral.integral_add_adjacent_intervals (hgint ⟨le_rfl, hab⟩ ht)
+          (hgint ht hs)]
+      ring
+    have hf₁ : ∫ x in t..s, f x ≤ ∫ x in t..s, f s :=
+      intervalIntegral.integral_mono_on hts (hfint ht hs) intervalIntegrable_const
+        fun x hx ↦ hmono.monotoneOn (hsub hx) hs hx.2
+    have hf₂ : ∫ x in t..s, f t ≤ ∫ x in t..s, f x :=
+      intervalIntegral.integral_mono_on hts intervalIntegrable_const (hfint ht hs)
+        fun x hx ↦ hmono.monotoneOn ht (hsub hx) hx.1
+    have hg₁ : ∫ y in f t..f s, g y ≤ ∫ y in f t..f s, s :=
+      intervalIntegral.integral_mono_on hfts (hgint ht hs) intervalIntegrable_const
+        fun y hy ↦ (hgI ht hs hts hy).2
+    have hg₂ : ∫ y in f t..f s, t ≤ ∫ y in f t..f s, g y :=
+      intervalIntegral.integral_mono_on hfts intervalIntegrable_const (hgint ht hs)
+        fun y hy ↦ (hgI ht hs hts hy).1
+    simp only [intervalIntegral.integral_const, smul_eq_mul] at hf₁ hf₂ hg₁ hg₂
+    rw [hdiff, abs_le]
+    constructor <;> nlinarith
+  -- F は連続（Lipschitz）
+  have hcont : ContinuousOn F (Icc a b) := by
+    refine (LipschitzOnWith.of_dist_le_mul (K := (f b - f a).toNNReal)
+      fun s hs t ht ↦ ?_).continuousOn
+    rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (sub_nonneg.2 (hmem ⟨hab, le_rfl⟩).1)]
+    have key {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hts : t ≤ s) :
+        |F s - F t| ≤ (f b - f a) * |s - t| := by
+      rw [abs_of_nonneg (sub_nonneg.2 hts), mul_comm]
+      refine (hbound ht hs hts).trans (mul_le_mul_of_nonneg_left ?_ (sub_nonneg.2 hts))
+      linarith [(hmem ht).1, (hmem hs).2]
+    rcases le_total t s with h | h
+    · exact key ht hs h
+    · rw [abs_sub_comm, abs_sub_comm s]
+      exact key hs ht h
+  -- F の右微分係数は 0
+  have hderiv : ∀ x ∈ Ico a b, HasDerivWithinAt F 0 (Ici x) x := by
+    intro x hx
+    have hxI : x ∈ Icc a b := ⟨hx.1, hx.2.le⟩
+    have hc : ContinuousWithinAt f (Ici x) x :=
+      ((hf x hxI).mono (Icc_subset_Icc hx.1 le_rfl)).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE hx.2)
+    rw [hasDerivWithinAt_iff_isLittleO, Asymptotics.isLittleO_iff]
+    intro ε hε
+    filter_upwards [Icc_mem_nhdsGE hx.2, Metric.tendsto_nhds.1 hc ε hε] with s hs hfs
+    have hsI : s ∈ Icc a b := ⟨hx.1.trans hs.1, hs.2⟩
+    rw [Real.dist_eq, abs_lt] at hfs
+    simp only [smul_zero, sub_zero, Real.norm_eq_abs]
+    rw [abs_of_nonneg (sub_nonneg.2 hs.1)]
+    exact (hbound hxI hsI hs.1).trans (by nlinarith [sub_nonneg.2 hs.1])
+  have h := constant_of_has_deriv_right_zero hcont hderiv b ⟨hab, le_rfl⟩
+  simp only [hF, intervalIntegral.integral_same, sub_self, add_zero] at h
+  linarith
+
+/-- 逆関数の積分（∫ f⁻¹ を長方形の面積から引いて求める）：f が a ≤ x ≤ b で連続な狭義単調関数
+（増加でも減少でもよい）で，g がその逆関数（a ≤ x ≤ b で g(f(x)) = x）のとき，
+∫_{f(a)}^{f(b)} g(y) dy = b f(b) - a f(a) - ∫_a^b f(x) dx。f の微分可能性は仮定しない。 -/
+theorem integral_inverse {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hf : ContinuousOn f (Icc a b))
+    (hmono : StrictMonoOn f (Icc a b) ∨ StrictAntiOn f (Icc a b))
+    (hg : ∀ x ∈ Icc a b, g (f x) = x) :
+    ∫ y in f a..f b, g y = b * f b - a * f a - ∫ x in a..b, f x := by
+  rcases hmono with hmono | hanti
+  · exact integral_inverse_of_strictMonoOn hab hf hmono hg
+  -- 減少のときは，増加関数 -f とその逆関数 y ↦ g(-y) に帰着する
+  have h := integral_inverse_of_strictMonoOn (f := fun x ↦ -f x) (g := fun y ↦ g (-y)) hab
+    hf.neg hanti.neg fun x hx ↦ by simp only [neg_neg, hg x hx]
+  rw [intervalIntegral.integral_comp_neg (fun y ↦ g y), neg_neg, neg_neg,
+    intervalIntegral.integral_symm, intervalIntegral.integral_neg] at h
+  linarith
+
+/-- 逆関数の積分（原点を通る場合）：f が 0 ≤ x ≤ b で連続な狭義単調関数で f(0) = 0，g がその
+逆関数のとき，∫_0^{f(b)} g(y) dy = b f(b) - ∫_0^b f(x) dx。`integral_inverse` で a = 0，f(0) = 0 の
+場合。 -/
+theorem integral_inverse_zero {f g : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b) (hf : ContinuousOn f (Icc 0 b))
+    (hmono : StrictMonoOn f (Icc 0 b) ∨ StrictAntiOn f (Icc 0 b)) (hf0 : f 0 = 0)
+    (hg : ∀ x ∈ Icc 0 b, g (f x) = x) :
+    ∫ y in (0 : ℝ)..f b, g y = b * f b - ∫ x in (0 : ℝ)..b, f x := by
+  have h := integral_inverse hb hf hmono hg
+  rw [hf0, zero_mul, sub_zero] at h
+  exact h
 
 end NyushiMath

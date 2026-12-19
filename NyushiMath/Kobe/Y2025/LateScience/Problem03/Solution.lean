@@ -1,6 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 神戸大学 2025年度入試 後期 理系 第3問
@@ -38,18 +41,346 @@ noncomputable def S₂ (ω : Sphere Plane) : ℝ :=
 /-- 0 < θ < π/2 の各 θ に対して，AB = AC = 1，∠CAB = 2θ である三角形 ABC が存在する。 -/
 theorem exists_isTriangle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
     ∃ A B C : Plane, IsTriangle θ A B C := by
-  sorry
+  -- A(0, 0)，B(1, 0)，C(cos 2θ, sin 2θ) とする
+  refine ⟨0, !₂[1, 0], !₂[cos (2 * θ), sin (2 * θ)], ?_, ?_, ?_⟩
+  · simp [EuclideanSpace.dist_eq]
+  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
+    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
+      EuclideanSpace.norm_eq] using arccos_cos (by linarith [hθ.1]) (by linarith [hθ.2])
+
+open RealInnerProductSpace
+
+/-- 0 < θ < π/2 のとき sin θ > 0，cos θ > 0。 -/
+theorem sin_pos_cos_pos {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) : 0 < sin θ ∧ 0 < cos θ :=
+  ⟨sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos]),
+    cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩⟩
+
+/-- 三角形 ABC で |AB→| = |AC→| = 1，AB→・AC→ = cos 2θ。 -/
+theorem norm_inner_of_isTriangle {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A B C) :
+    ‖B - A‖ = 1 ∧ ‖C - A‖ = 1 ∧ ⟪B - A, C - A⟫ = cos (2 * θ) := by
+  obtain ⟨hB, hC, hθ⟩ := h
+  have hB' : ‖B - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hB]
+  have hC' : ‖C - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hC]
+  refine ⟨hB', hC', ?_⟩
+  rw [← hθ, EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
+    hB', hC', real_inner_comm]
+  simp
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，u→・(au→ + bv→) = a + bc。 -/
+theorem inner_left_smul_add_smul {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪u, a • u + b • v⟫ = a + b * c := by
+  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu, huv]
+  ring
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，v→・(au→ + bv→) = ac + b。 -/
+theorem inner_right_smul_add_smul {u v : Plane} {c : ℝ} (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪v, a • u + b • v⟫ = a * c + b := by
+  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hv,
+    real_inner_comm u v, huv]
+  ring
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，|au→ + bv→|² = a² + 2abc + b²。 -/
+theorem norm_smul_add_smul_sq {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + 2 * a * b * c + b ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq]
+  simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hu, hv,
+    real_inner_comm u v, huv]
+  ring
+
+/-- 接点で半径に垂直な直線は接線：Q = X + t(Y - X)（0 ≤ t ≤ 1）が円 ω 上にあり，中心と Q を
+結ぶ半径が XY に垂直ならば，ω は辺 XY に辺上の点 Q で接する。 -/
+theorem tangent_of_inner_eq_zero {X Y : Plane} {ω : Sphere Plane} {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) (hd : dist (AffineMap.lineMap X Y t) ω.center = ω.radius)
+    (hp : ⟪Y - X, AffineMap.lineMap X Y t - ω.center⟫ = 0) :
+    ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ ω = {Q} := by
+  refine ⟨_, by rw [segment_eq_image_lineMap]; exact ⟨t, ht, rfl⟩, ?_⟩
+  rw [NyushiMath.inter_sphere_eq_singleton_iff]
+  refine ⟨mem_sphere.2 hd, AffineMap.lineMap_mem_affineSpan_pair _ _ _, fun x hx ↦ ?_⟩
+  obtain ⟨r, hr⟩ := mem_vectorSpan_pair_rev.1
+    (direction_affineSpan (k := ℝ) ({X, Y} : Set Plane) ▸
+      AffineSubspace.vsub_mem_direction hx (AffineMap.lineMap_mem_affineSpan_pair t X Y))
+  rw [Sphere.mem_orthRadius_iff_inner_left, ← hr, inner_smul_left]
+  simp only [vsub_eq_sub, hp, mul_zero]
+
+/-- 円 ω が辺 XY に辺上の点 Q で接するとき，Q = X + t(Y - X)（0 ≤ t ≤ 1）は ω 上にあり，
+中心と Q を結ぶ半径は辺 XY に垂直である。 -/
+theorem exists_tangent_point {X Y : Plane} {ω : Sphere Plane}
+    (h : ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ ω = {Q}) :
+    ∃ t ∈ Set.Icc (0 : ℝ) 1, dist (AffineMap.lineMap X Y t) ω.center = ω.radius ∧
+      ⟪Y - X, AffineMap.lineMap X Y t - ω.center⟫ = 0 := by
+  obtain ⟨Q, hQ, hS⟩ := h
+  rw [segment_eq_image_lineMap] at hQ
+  obtain ⟨t, ht, rfl⟩ := hQ
+  have hT := (NyushiMath.inter_sphere_eq_singleton_iff ω _ _).1 hS
+  refine ⟨t, ht, mem_sphere.1 hT.mem_sphere, ?_⟩
+  have hX := hT.inner_left_eq_zero_of_mem (left_mem_affineSpan_pair ℝ X Y)
+  have hY := hT.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ X Y)
+  rw [vsub_eq_sub, vsub_eq_sub] at hX hY
+  rw [show Y - X = (Y - AffineMap.lineMap X Y t) - (X - AffineMap.lineMap X Y t) by abel,
+    inner_sub_left, hX, hY, sub_zero]
 
 /-- 0 < θ < π/2 のとき，AB = AC = 1，∠CAB = 2θ である三角形 ABC には内接円が存在する。 -/
 theorem exists_isIncircle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
     (h : IsTriangle θ A B C) : ∃ ω, IsIncircle A B C ω := by
-  sorry
+  -- 中心 O は AO→ = (AB→ + AC→)/(2(1 + sin θ)) の点（A と辺 BC の中点 H を結ぶ線分上），
+  -- 半径は sin θ cos θ/(1 + sin θ)。接点は AB 上で AI = 1 - sin θ の点，BC の中点 H，
+  -- CA 上で AJ = 1 - sin θ の点。
+  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  have hc : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := by
+    rw [cos_two_mul]; linarith [sin_sq_add_cos_sq θ]
+  have hk2 : cos θ ^ 2 = 1 - sin θ ^ 2 := by linarith [sin_sq_add_cos_sq θ]
+  set s := sin θ
+  set k := cos θ
+  set c := cos (2 * θ)
+  set x := 1 / (2 * (1 + s)) with hx
+  set ρ := s * k / (1 + s) with hρ
+  have hs1 : 1 + s ≠ 0 := by positivity
+  have hρ0 : 0 ≤ ρ := by positivity
+  set O := A + x • ((B - A) + (C - A)) with hO
+  refine ⟨⟨O, ρ⟩, ?_, ?_, ?_⟩
+  · -- 辺 AB とは AI = 1 - sin θ の点 I で接する
+    have hQ : AffineMap.lineMap A B (1 - s) - O = (1 - s - x) • (B - A) + (-x) • (C - A) := by
+      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
+      module
+    refine tangent_of_inner_eq_zero (t := 1 - s) ⟨by linarith [sin_le_one θ], by linarith⟩ ?_ ?_
+    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
+        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
+      field_simp
+      ring
+    · rw [hQ, inner_left_smul_add_smul hu huv, hc, hx]
+      field_simp
+      ring
+  · -- 辺 BC とは中点 H で接する
+    have hQ : AffineMap.lineMap B C (1 / 2 : ℝ) - O =
+        (1 / 2 - x) • (B - A) + (1 / 2 - x) • (C - A) := by
+      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
+      module
+    refine tangent_of_inner_eq_zero (t := 1 / 2) ⟨by norm_num, by norm_num⟩ ?_ ?_
+    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
+        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
+      field_simp
+      ring
+    · rw [hQ, ← sub_sub_sub_cancel_right C B A, inner_sub_left,
+        inner_left_smul_add_smul hu huv, inner_right_smul_add_smul hv huv]
+      ring
+  · -- 辺 CA とは AJ = 1 - sin θ の点 J で接する
+    have hQ : AffineMap.lineMap C A s - O = (-x) • (B - A) + (1 - s - x) • (C - A) := by
+      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
+      module
+    refine tangent_of_inner_eq_zero (t := s) ⟨hs.le, sin_le_one θ⟩ ?_ ?_
+    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
+        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
+      field_simp
+      ring
+    · rw [hQ, ← neg_sub C A, inner_neg_left, inner_right_smul_add_smul hv huv, hc, hx]
+      field_simp
+      ring
+
+/-- AB→，AC→ は1次独立なので，平面上の任意の点 O について AO→ = xAB→ + yAC→ と書ける。 -/
+theorem exists_vsub_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
+    (h : IsTriangle θ A B C) (O : Plane) : ∃ x y : ℝ, O - A = x • (B - A) + y • (C - A) := by
+  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  -- 1 - cos² 2θ = sin² 2θ > 0
+  have hc : 0 < 1 - cos (2 * θ) ^ 2 := by
+    rw [cos_two_mul]
+    nlinarith [sin_sq_add_cos_sq θ, mul_pos (mul_pos hs hs) (mul_pos hk hk)]
+  have hi : LinearIndependent ℝ ![B -ᵥ A, C -ᵥ A] := by
+    rw [LinearIndependent.pair_iff]
+    intro a b hab
+    rw [vsub_eq_sub, vsub_eq_sub] at hab
+    have h₁ := congrArg (fun w ↦ ⟪B - A, w⟫) hab
+    have h₂ := congrArg (fun w ↦ ⟪C - A, w⟫) hab
+    simp only [inner_left_smul_add_smul hu huv, inner_right_smul_add_smul hv huv,
+      inner_zero_right] at h₁ h₂
+    have hb : b * (1 - cos (2 * θ) ^ 2) = 0 := by linear_combination h₂ - cos (2 * θ) * h₁
+    have hb0 := (mul_eq_zero.1 hb).resolve_right hc.ne'
+    subst hb0
+    exact ⟨by linarith, rfl⟩
+  obtain ⟨x, y, hxy⟩ := NyushiMath.exists_eq_add_of_coplanar
+    (coplanar_of_finrank_eq_two {A, B, C, O} finrank_euclideanSpace_fin) hi
+  exact ⟨x, y, hxy⟩
+
+/-- 内接円の半径は 0 以上（中心と接点の距離）。 -/
+theorem radius_nonneg_of_isIncircle {A B C : Plane} {ω : Sphere Plane}
+    (hω : IsIncircle A B C ω) : 0 ≤ ω.radius := by
+  obtain ⟨t, -, hd, -⟩ := exists_tangent_point hω.1
+  exact hd ▸ dist_nonneg
+
+/-- 辺 AB との接点 I：AO→ = xAB→ + yAC→ のとき，OI ⊥ AB から AI→ = (x + y cos 2θ)AB→ で，
+I は辺 AB 上なので 0 ≤ x + y cos 2θ ≤ 1。また r² = OI² = y²(1 - cos² 2θ)。 -/
+theorem tangent_AB {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A B C) {ω : Sphere Plane}
+    {x y : ℝ} (hO : ω.center - A = x • (B - A) + y • (C - A))
+    (hAB : ∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set Plane) ∩ ω = {Q}) :
+    x + y * cos (2 * θ) ∈ Set.Icc 0 1 ∧ ω.radius ^ 2 = y ^ 2 * (1 - cos (2 * θ) ^ 2) := by
+  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
+  obtain ⟨t, ht, hd, hp⟩ := exists_tangent_point hAB
+  have hQ : AffineMap.lineMap A B t - ω.center = (t - x) • (B - A) + (-y) • (C - A) := by
+    have : ω.center = A + (x • (B - A) + y • (C - A)) := by rw [← hO]; abel
+    rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, this]
+    module
+  rw [hQ, inner_left_smul_add_smul hu huv] at hp
+  rw [dist_eq_norm, hQ] at hd
+  have ht' : t = x + y * cos (2 * θ) := by linarith
+  subst ht'
+  refine ⟨ht, ?_⟩
+  rw [← hd, norm_smul_add_smul_sq hu hv huv]
+  ring
+
+/-- 辺 CA との接点 J：AO→ = xAB→ + yAC→ のとき，OJ ⊥ CA から AJ→ = (y + x cos 2θ)AC→ で，
+J は辺 CA 上なので 0 ≤ y + x cos 2θ ≤ 1。また r² = OJ² = x²(1 - cos² 2θ)。 -/
+theorem tangent_CA {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A B C) {ω : Sphere Plane}
+    {x y : ℝ} (hO : ω.center - A = x • (B - A) + y • (C - A))
+    (hCA : ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set Plane) ∩ ω = {Q}) :
+    y + x * cos (2 * θ) ∈ Set.Icc 0 1 ∧ ω.radius ^ 2 = x ^ 2 * (1 - cos (2 * θ) ^ 2) := by
+  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
+  obtain ⟨t, ht, hd, hp⟩ := exists_tangent_point hCA
+  have hQ : AffineMap.lineMap C A t - ω.center = (-x) • (B - A) + (1 - t - y) • (C - A) := by
+    have : ω.center = A + (x • (B - A) + y • (C - A)) := by rw [← hO]; abel
+    rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, this]
+    module
+  rw [← neg_sub C A, inner_neg_left, hQ, inner_right_smul_add_smul hv huv] at hp
+  rw [dist_eq_norm, hQ] at hd
+  have ht' : 1 - t = y + x * cos (2 * θ) := by linarith
+  refine ⟨⟨by linarith [ht.2], by linarith [ht.1]⟩, ?_⟩
+  rw [← hd, norm_smul_add_smul_sq hu hv huv]
+  rw [show 1 - t - y = x * cos (2 * θ) by linarith]
+  ring
+
+/-- 辺 BC との接点：AO→ = xAB→ + yAC→ のとき，接点を P とすると OP ⊥ BC から
+r² = OP² = (1 - x - y)²(1 + cos 2θ)/2。 -/
+theorem tangent_BC {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : IsTriangle θ A B C)
+    {ω : Sphere Plane} {x y : ℝ} (hO : ω.center - A = x • (B - A) + y • (C - A))
+    (hBC : ∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set Plane) ∩ ω = {Q}) :
+    ω.radius ^ 2 = (1 - x - y) ^ 2 * (1 + cos (2 * θ)) / 2 := by
+  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
+  obtain ⟨hs, -⟩ := sin_pos_cos_pos hθ
+  obtain ⟨t, -, hd, hp⟩ := exists_tangent_point hBC
+  have hQ : AffineMap.lineMap B C t - ω.center = (1 - t - x) • (B - A) + (t - y) • (C - A) := by
+    have : ω.center = A + (x • (B - A) + y • (C - A)) := by rw [← hO]; abel
+    rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, this]
+    module
+  rw [hQ, ← sub_sub_sub_cancel_right C B A, inner_sub_left,
+    inner_left_smul_add_smul hu huv, inner_right_smul_add_smul hv huv] at hp
+  rw [dist_eq_norm, hQ] at hd
+  -- 1 - cos 2θ = 2 sin² θ > 0 で割って，2t = 1 - x + y
+  have hc : 0 < 1 - cos (2 * θ) := by rw [cos_two_mul]; nlinarith [sin_sq_add_cos_sq θ]
+  have ht : (2 * t - 1 + x - y) * (1 - cos (2 * θ)) = 0 := by linear_combination hp
+  have ht' := (mul_eq_zero.1 ht).resolve_right hc.ne'
+  rw [← hd, norm_smul_add_smul_sq hu hv huv, show t = (1 - x + y) / 2 by linarith]
+  ring
+
+/-- 内接円の中心 O は A と辺 BC の中点 H を結ぶ直線上にある（AB = AC による）：
+AO→ = x(AB→ + AC→) で，接点 I が辺 AB 上にあることから 0 ≤ x，x(1 + cos 2θ) ≤ 1。 -/
+theorem center_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : IsTriangle θ A B C)
+    {ω : Sphere Plane} (hω : IsIncircle A B C ω) {x y : ℝ}
+    (hO : ω.center - A = x • (B - A) + y • (C - A)) :
+    y = x ∧ 0 ≤ x ∧ x * (1 + cos (2 * θ)) ≤ 1 := by
+  obtain ⟨hAB, hBC, hCA⟩ := hω
+  obtain ⟨⟨h₁l, h₁u⟩, h₁⟩ := tangent_AB h hO hAB
+  obtain ⟨⟨h₂l, h₂u⟩, h₂⟩ := tangent_CA h hO hCA
+  have h₃ := tangent_BC hθ h hO hBC
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  have hsk := sin_sq_add_cos_sq θ
+  rw [cos_two_mul] at h₁l h₁u h₁ h₂l h₂u h₂ h₃ ⊢
+  -- AB，CA への距離が等しいことから x² = y²
+  have hxy : (y - x) * (y + x) = 0 := by
+    have hpos : 0 < 1 - (2 * cos θ ^ 2 - 1) ^ 2 := by
+      nlinarith [mul_pos (mul_pos hs hs) (mul_pos hk hk)]
+    have : (y ^ 2 - x ^ 2) * (1 - (2 * cos θ ^ 2 - 1) ^ 2) = 0 := by linear_combination h₂ - h₁
+    linear_combination (mul_eq_zero.1 this).resolve_right hpos.ne'
+  rcases mul_eq_zero.1 hxy with hxy | hxy
+  · have hy : y = x := by linarith
+    subst hy
+    refine ⟨rfl, ?_, by nlinarith⟩
+    nlinarith
+  · -- y = -x とすると，接点が辺上にあることから x = y = 0 となり，BC への距離と矛盾する
+    exfalso
+    have hy : y = -x := by linarith
+    subst hy
+    have hx₁ : 0 ≤ x * (2 * sin θ ^ 2) := by linear_combination h₁l - 2 * x * hsk
+    have hx₂ : x * (2 * sin θ ^ 2) ≤ 0 := by linear_combination h₂l + 2 * x * hsk
+    have hx : x = 0 := by
+      have := le_antisymm hx₂ hx₁
+      have hs2 : 2 * sin θ ^ 2 ≠ 0 := by positivity
+      exact (mul_eq_zero.1 this).resolve_right hs2
+    subst hx
+    nlinarith
+
+/-- AO = 2x cos θ として OI = AO sin θ：内接円の半径は r = 2x sin θ cos θ。 -/
+theorem radius_eq_AO_mul_sin {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
+    (h : IsTriangle θ A B C) {ω : Sphere Plane} (hω : IsIncircle A B C ω) {x : ℝ}
+    (hO : ω.center - A = x • (B - A) + x • (C - A)) :
+    ω.radius = 2 * x * cos θ * sin θ := by
+  obtain ⟨-, hx, -⟩ := center_eq hθ h hω hO
+  obtain ⟨-, h₁⟩ := tangent_AB h hO hω.1
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  rw [← pow_left_inj₀ (radius_nonneg_of_isIncircle hω) (by positivity) two_ne_zero, h₁,
+    cos_two_mul]
+  linear_combination (-4 * x ^ 2 * cos θ ^ 2) * sin_sq_add_cos_sq θ
+
+/-- AH = cos θ，AO = 2x cos θ として r = OH = AH - AO = cos θ - 2x cos θ（O は線分 AH 上にある）。 -/
+theorem radius_eq_AH_sub_AO {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
+    (h : IsTriangle θ A B C) {ω : Sphere Plane} (hω : IsIncircle A B C ω) {x : ℝ}
+    (hO : ω.center - A = x • (B - A) + x • (C - A)) :
+    ω.radius = cos θ - 2 * x * cos θ := by
+  obtain ⟨-, hx, hx₁⟩ := center_eq hθ h hω hO
+  have h₃ := tangent_BC hθ h hO hω.2.1
+  have hr := radius_eq_AO_mul_sin hθ h hω hO
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  have hsk := sin_sq_add_cos_sq θ
+  rw [cos_two_mul] at h₃ hx₁
+  -- r² = (1 - 2x)² cos² θ
+  have hsq : ω.radius ^ 2 = ((1 - 2 * x) * cos θ) ^ 2 := by rw [h₃]; ring
+  rcases le_or_gt (2 * x) 1 with h2 | h2
+  · rw [pow_left_inj₀ (radius_nonneg_of_isIncircle hω)
+      (mul_nonneg (by linarith) hk.le) two_ne_zero] at hsq
+    rw [hsq]
+    ring
+  · -- O が線分 AH の延長上にあるとすると，2x sin θ = 2x - 1 で，接点 I が辺 AB 上にないことになる
+    exfalso
+    rw [hr] at hsq
+    have h' : (2 * x * sin θ - (2 * x - 1)) * (2 * x * sin θ + (2 * x - 1)) = 0 := by
+      have hk2 : cos θ ^ 2 ≠ 0 := by positivity
+      have : (2 * x * sin θ - (2 * x - 1)) * (2 * x * sin θ + (2 * x - 1)) * cos θ ^ 2 = 0 := by
+        linear_combination hsq
+      exact (mul_eq_zero.1 this).resolve_right hk2
+    have hpos : 0 < 2 * x * sin θ + (2 * x - 1) := by
+      have : 0 < 2 * x * sin θ := by positivity
+      linarith
+    have he := (mul_eq_zero.1 h').resolve_right hpos.ne'
+    -- x(1 + cos 2θ) = 2x cos² θ = 2x(1 - sin θ)(1 + sin θ) = 1 + sin θ > 1
+    nlinarith
+
+/-- r = (cos θ - r) sin θ を解いて，内接円の半径は r = sin θ cos θ/(1 + sin θ)。 -/
+theorem radius_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
+    (h : IsTriangle θ A B C) {ω : Sphere Plane} (hω : IsIncircle A B C ω) :
+    ω.radius = sin θ * cos θ / (1 + sin θ) := by
+  obtain ⟨x, y, hO⟩ := exists_vsub_eq hθ h ω.center
+  obtain ⟨rfl, -, -⟩ := center_eq hθ h hω hO
+  have h₁ := radius_eq_AO_mul_sin hθ h hω hO
+  have h₂ := radius_eq_AH_sub_AO hθ h hω hO
+  obtain ⟨hs, -⟩ := sin_pos_cos_pos hθ
+  -- r = (cos θ - r) sin θ
+  have hr : ω.radius = (cos θ - ω.radius) * sin θ := by linear_combination h₁ + sin θ * h₂
+  rw [eq_div_iff (by positivity)]
+  linear_combination hr
 
 /-- (1) S₁ = sin θ cos θ，S₂ = π(sin θ cos θ/(1 + sin θ))²。 -/
 theorem part1 {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : IsTriangle θ A B C) :
     S₁ A B C = sin θ * cos θ ∧
       ∀ ω, IsIncircle A B C ω → S₂ ω = π * (sin θ * cos θ / (1 + sin θ)) ^ 2 := by
-  sorry
+  refine ⟨?_, fun ω hω ↦ ?_⟩
+  · -- S₁ = (1/2) AB・AC sin ∠CAB = (1/2) sin 2θ
+    rw [S₁, NyushiMath.area_triangle_sin, h.1, h.2.1, angle_comm, h.2.2, sin_two_mul]
+    ring
+  · rw [S₂, EuclideanSpace.volume_closedBall_fin_two, ENNReal.toReal_mul, ENNReal.toReal_pow,
+      ENNReal.toReal_ofReal (radius_nonneg_of_isIncircle hω), ENNReal.toReal_ofReal pi_pos.le,
+      radius_eq hθ h hω]
+    ring
 
 /-- (2) の対象：0 < θ < π/2 の範囲で θ を動かしたときの S₂/S₁ の値全体。 -/
 def ratios : Set ℝ :=
@@ -62,8 +393,187 @@ def maximizers : Set ℝ :=
   {θ | θ ∈ Set.Ioo 0 (π / 2) ∧ ∃ A B C ω,
     IsTriangle θ A B C ∧ IsIncircle A B C ω ∧ IsGreatest ratios (S₂ ω / S₁ A B C)}
 
+/-- (1) より S₂/S₁ = π sin θ cos θ/(1 + sin θ)²。 -/
+theorem ratio_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : IsTriangle θ A B C)
+    {ω : Sphere Plane} (hω : IsIncircle A B C ω) :
+    S₂ ω / S₁ A B C = π * (sin θ * cos θ / (1 + sin θ) ^ 2) := by
+  obtain ⟨hS₁, hS₂⟩ := part1 hθ h
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  have hsk : sin θ * cos θ ≠ 0 := by positivity
+  have hs1 : 1 + sin θ ≠ 0 := by positivity
+  rw [hS₁, hS₂ ω hω, div_eq_iff hsk]
+  field_simp
+
+/-- S₂/S₁ の値全体は，0 < θ < π/2 での π sin θ cos θ/(1 + sin θ)² の値全体。 -/
+theorem mem_ratios_iff (x : ℝ) :
+    x ∈ ratios ↔ ∃ θ ∈ Set.Ioo 0 (π / 2), x = π * (sin θ * cos θ / (1 + sin θ) ^ 2) := by
+  constructor
+  · rintro ⟨θ, hθ, A, B, C, ω, h, hω, rfl⟩
+    exact ⟨θ, hθ, ratio_eq hθ h hω⟩
+  · rintro ⟨θ, hθ, rfl⟩
+    obtain ⟨A, B, C, h⟩ := exists_isTriangle hθ
+    obtain ⟨ω, hω⟩ := exists_isIncircle hθ h
+    exact ⟨θ, hθ, A, B, C, ω, h, hω, (ratio_eq hθ h hω).symm⟩
+
+/-- θ = π/6 のとき sin θ cos θ/(1 + sin θ)² = √3/9。 -/
+theorem ratio_pi_div_six : sin (π / 6) * cos (π / 6) / (1 + sin (π / 6)) ^ 2 = √3 / 9 := by
+  rw [sin_pi_div_six, cos_pi_div_six]
+  ring
+
+/-- f(θ) = sin θ cos θ/(1 + sin θ)² の導関数は，t = sin θ として f'(θ) = (1 - 2t)/(1 + t)²
+（1 + sin θ ≠ 0 のとき）。 -/
+theorem hasDerivAt_ratio {θ : ℝ} (hθ : 1 + sin θ ≠ 0) :
+    HasDerivAt (fun θ ↦ sin θ * cos θ / (1 + sin θ) ^ 2)
+      ((1 - 2 * sin θ) / (1 + sin θ) ^ 2) θ := by
+  have h := ((hasDerivAt_sin θ).mul (hasDerivAt_cos θ)).div
+    (((hasDerivAt_sin θ).const_add 1).pow 2) (pow_ne_zero 2 hθ)
+  convert h using 1
+  simp only [Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat]
+  field_simp
+  -- 分子は (cos² θ - sin² θ)(1 + t)² - 2 sin θ cos² θ (1 + t) = (1 + t)²(1 - 2t)
+  linear_combination (sin θ ^ 2 - 1) * sin_sq_add_cos_sq θ
+
+/-- 0 ≤ θ ≤ π/2 のとき 1 + sin θ > 0。 -/
+theorem one_add_sin_pos {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 2)) : 0 < 1 + sin θ := by
+  have := sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2, pi_pos])
+  linarith
+
+/-- 0 < θ < π/6 では t = sin θ < 1/2 なので f'(θ) > 0：f は 0 ≤ θ ≤ π/6 で増加。 -/
+theorem strictMonoOn_ratio :
+    StrictMonoOn (fun θ ↦ sin θ * cos θ / (1 + sin θ) ^ 2) (Set.Icc 0 (π / 6)) := by
+  have hsub {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 6)) : θ ∈ Set.Icc 0 (π / 2) :=
+    ⟨hθ.1, by linarith [hθ.2, pi_pos]⟩
+  refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc _ _)
+    (fun θ hθ ↦ (hasDerivAt_ratio (one_add_sin_pos (hsub hθ)).ne').continuousAt.continuousWithinAt)
+    (fun θ hθ ↦ (hasDerivAt_ratio (one_add_sin_pos
+      (hsub (interior_subset hθ))).ne').hasDerivWithinAt) fun θ hθ ↦ ?_
+  rw [interior_Icc] at hθ
+  have hs : sin θ < 1 / 2 := by
+    rw [← sin_pi_div_six]
+    exact sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [hθ.1, pi_pos]) (by linarith [pi_pos])
+      hθ.2
+  have := one_add_sin_pos (hsub (Set.Ioo_subset_Icc_self hθ))
+  exact div_pos (by linarith) (by positivity)
+
+/-- π/6 < θ < π/2 では t = sin θ > 1/2 なので f'(θ) < 0：f は π/6 ≤ θ ≤ π/2 で減少。 -/
+theorem strictAntiOn_ratio :
+    StrictAntiOn (fun θ ↦ sin θ * cos θ / (1 + sin θ) ^ 2) (Set.Icc (π / 6) (π / 2)) := by
+  have hsub {θ : ℝ} (hθ : θ ∈ Set.Icc (π / 6) (π / 2)) : θ ∈ Set.Icc 0 (π / 2) :=
+    ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
+  refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc _ _)
+    (fun θ hθ ↦ (hasDerivAt_ratio (one_add_sin_pos (hsub hθ)).ne').continuousAt.continuousWithinAt)
+    (fun θ hθ ↦ (hasDerivAt_ratio (one_add_sin_pos
+      (hsub (interior_subset hθ))).ne').hasDerivWithinAt) fun θ hθ ↦ ?_
+  rw [interior_Icc] at hθ
+  have hs : 1 / 2 < sin θ := by
+    rw [← sin_pi_div_six]
+    exact sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [pi_pos]) hθ.2.le hθ.1
+  have := one_add_sin_pos (hsub (Set.Ioo_subset_Icc_self hθ))
+  exact div_neg_of_neg_of_pos (by linarith) (by positivity)
+
+/-- 増減表より，0 < θ < π/2，θ ≠ π/6 のとき sin θ cos θ/(1 + sin θ)² < √3/9（θ = π/6 での値）。 -/
+theorem ratio_lt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) (hne : θ ≠ π / 6) :
+    sin θ * cos θ / (1 + sin θ) ^ 2 < √3 / 9 := by
+  rw [← ratio_pi_div_six]
+  rcases hne.lt_or_gt with hlt | hlt
+  · exact strictMonoOn_ratio ⟨hθ.1.le, hlt.le⟩ ⟨by positivity, le_rfl⟩ hlt
+  · exact strictAntiOn_ratio ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hlt.le, hθ.2.le⟩ hlt
+
+/-- 0 < θ < π/2 のとき sin θ cos θ/(1 + sin θ)² ≤ √3/9。 -/
+theorem ratio_le {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
+    sin θ * cos θ / (1 + sin θ) ^ 2 ≤ √3 / 9 := by
+  rcases eq_or_ne θ (π / 6) with rfl | hne
+  · exact ratio_pi_div_six.le
+  · exact (ratio_lt hθ hne).le
+
 /-- (2) S₂/S₁ の最大値は √3π/9 で，最大となる θ はただ1つで θ = π/6。 -/
 theorem part2 : IsGreatest ratios (√3 * π / 9) ∧ maximizers = {π / 6} := by
-  sorry
+  have h6 : π / 6 ∈ Set.Ioo 0 (π / 2) := ⟨by positivity, by linarith [pi_pos]⟩
+  have hmax : IsGreatest ratios (√3 * π / 9) := by
+    refine ⟨(mem_ratios_iff _).2 ⟨π / 6, h6, ?_⟩, fun x hx ↦ ?_⟩
+    · rw [ratio_pi_div_six]
+      ring
+    · obtain ⟨θ, hθ, rfl⟩ := (mem_ratios_iff _).1 hx
+      have := mul_le_mul_of_nonneg_left (ratio_le hθ) pi_pos.le
+      linarith
+  refine ⟨hmax, Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩⟩
+  · obtain ⟨A, B, C, h⟩ := exists_isTriangle h6
+    obtain ⟨ω, hω⟩ := exists_isIncircle h6 h
+    refine ⟨h6, A, B, C, ω, h, hω, ?_⟩
+    rw [ratio_eq h6 h hω, ratio_pi_div_six, show π * (√3 / 9) = √3 * π / 9 by ring]
+    exact hmax
+  · rintro θ ⟨hθ, A, B, C, ω, h, hω, hg⟩
+    have he := hg.unique hmax
+    rw [ratio_eq hθ h hω] at he
+    by_contra hne
+    have := mul_lt_mul_of_pos_left (ratio_lt hθ hne) pi_pos
+    linarith
+
+namespace Alt.Factorization
+
+/-- t = sin θ として，3(1 + t)⁴ - 81t²(1 - t²) = 3(1 + t)(2t - 1)²(7t + 1)。 -/
+theorem factor (t : ℝ) :
+    3 * (1 + t) ^ 4 - 81 * t ^ 2 * (1 - t ^ 2) = 3 * (1 + t) * (2 * t - 1) ^ 2 * (7 * t + 1) := by
+  ring
+
+/-- cos² θ = 1 - sin² θ より，(√3(1 + sin θ)²)² - (9 sin θ cos θ)² = 3(1 + t)(2t - 1)²(7t + 1)
+（t = sin θ）。 -/
+theorem sq_sub_sq {θ : ℝ} :
+    (√3 * (1 + sin θ) ^ 2) ^ 2 - (sin θ * cos θ * 9) ^ 2 =
+      3 * (1 + sin θ) * (2 * sin θ - 1) ^ 2 * (7 * sin θ + 1) := by
+  rw [mul_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  linear_combination (-81 * sin θ ^ 2) * sin_sq_add_cos_sq θ + factor (sin θ)
+
+/-- 0 < θ < π/2 のとき sin θ cos θ/(1 + sin θ)² ≤ √3/9：両辺は正で，2乗の差が
+3(1 + t)(2t - 1)²(7t + 1) ≥ 0 となる。 -/
+theorem ratio_le {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
+    sin θ * cos θ / (1 + sin θ) ^ 2 ≤ √3 / 9 := by
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  rw [div_le_div_iff₀ (by positivity) (by norm_num),
+    ← pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero, ← sub_nonneg, sq_sub_sq]
+  positivity
+
+/-- 0 < θ < π/2 で sin θ cos θ/(1 + sin θ)² = √3/9 となるのは，(2t - 1)² = 0 すなわち
+sin θ = 1/2 のときで，θ = π/6。 -/
+theorem eq_pi_div_six {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2))
+    (h : sin θ * cos θ / (1 + sin θ) ^ 2 = √3 / 9) : θ = π / 6 := by
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  rw [div_eq_div_iff (by positivity) (by norm_num)] at h
+  have h0 : 3 * (1 + sin θ) * (2 * sin θ - 1) ^ 2 * (7 * sin θ + 1) = 0 := by
+    rw [← sq_sub_sq, h]
+    ring
+  have h1 : 3 * (1 + sin θ) * (7 * sin θ + 1) ≠ 0 := by positivity
+  have h2 : (2 * sin θ - 1) ^ 2 = 0 := by
+    have : 3 * (1 + sin θ) * (7 * sin θ + 1) * (2 * sin θ - 1) ^ 2 = 0 := by
+      linear_combination h0
+    exact (mul_eq_zero.1 this).resolve_left h1
+  have hs2 : sin θ = sin (π / 6) := by
+    rw [sin_pi_div_six]
+    linarith [pow_eq_zero_iff (n := 2) two_ne_zero |>.1 h2]
+  exact injOn_sin ⟨by linarith [hθ.1, pi_pos], hθ.2.le⟩
+    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ hs2
+
+/-- (2) 別解（因数分解）：S₂/S₁ の最大値は √3π/9 で，最大となる θ はただ1つで θ = π/6。 -/
+theorem part2 : IsGreatest ratios (√3 * π / 9) ∧ maximizers = {π / 6} := by
+  have h6 : π / 6 ∈ Set.Ioo 0 (π / 2) := ⟨by positivity, by linarith [pi_pos]⟩
+  have hmax : IsGreatest ratios (√3 * π / 9) := by
+    refine ⟨(mem_ratios_iff _).2 ⟨π / 6, h6, ?_⟩, fun x hx ↦ ?_⟩
+    · rw [ratio_pi_div_six]
+      ring
+    · obtain ⟨θ, hθ, rfl⟩ := (mem_ratios_iff _).1 hx
+      have := mul_le_mul_of_nonneg_left (ratio_le hθ) pi_pos.le
+      linarith
+  refine ⟨hmax, Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩⟩
+  · obtain ⟨A, B, C, h⟩ := exists_isTriangle h6
+    obtain ⟨ω, hω⟩ := exists_isIncircle h6 h
+    refine ⟨h6, A, B, C, ω, h, hω, ?_⟩
+    rw [ratio_eq h6 h hω, ratio_pi_div_six, show π * (√3 / 9) = √3 * π / 9 by ring]
+    exact hmax
+  · rintro θ ⟨hθ, A, B, C, ω, h, hω, hg⟩
+    have he := hg.unique hmax
+    rw [ratio_eq hθ h hω] at he
+    exact eq_pi_div_six hθ (mul_left_cancel₀ pi_pos.ne' (he.trans (by ring)))
+
+end Alt.Factorization
 
 end NyushiMath.Kobe.Y2025.LateScience.Problem03

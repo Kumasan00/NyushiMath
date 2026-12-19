@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
@@ -50,63 +51,16 @@ noncomputable def region (a b : ℝ) : Set Plane :=
 /-- 面積 S。 -/
 noncomputable def S (a b : ℝ) : ℝ := (volume (region a b)).toReal
 
-/-- 0 < a < b のとき，点 P が OA→, OB→ の非負結合で表せることは，
-P = (x, y) について x ≤ b²y かつ a²y ≤ x（直線 OB の上側かつ直線 OA の下側）と同値。 -/
-theorem mem_cone_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (P : Plane) :
-    (∃ s t : ℝ, 0 ≤ s ∧ 0 ≤ t ∧ P = s • pt a + t • pt b) ↔
-      P 0 ≤ b ^ 2 * P 1 ∧ a ^ 2 * P 1 ≤ P 0 := by
-  have hb : 0 < b := ha.trans hab
-  have hd : 0 < b ^ 2 - a ^ 2 := by nlinarith
-  constructor
-  · rintro ⟨s, t, hs, ht, rfl⟩
-    simp only [pt, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    constructor
-    · have : b ^ 2 * (s * (1 / a) + t * (1 / b)) - (s * a + t * b) = s * (b ^ 2 - a ^ 2) / a := by
-        field_simp
-        ring
-      have : 0 ≤ s * (b ^ 2 - a ^ 2) / a := by positivity
-      linarith
-    · have : s * a + t * b - a ^ 2 * (s * (1 / a) + t * (1 / b)) = t * (b ^ 2 - a ^ 2) / b := by
-        field_simp
-        ring
-      have : 0 ≤ t * (b ^ 2 - a ^ 2) / b := by positivity
-      linarith
-  · rintro ⟨h₁, h₂⟩
-    refine ⟨(b ^ 2 * P 1 - P 0) * a / (b ^ 2 - a ^ 2), (P 0 - a ^ 2 * P 1) * b / (b ^ 2 - a ^ 2),
-      by have := sub_nonneg.2 h₁; positivity, by have := sub_nonneg.2 h₂; positivity, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [pt, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-      simp only [Fin.isValue, Fin.zero_eta, Matrix.cons_val_zero]
-      field_simp
-      ring
-    · simp only [pt, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-      simp only [Fin.isValue, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      field_simp
-      ring
-
 /-- c > 0 のとき，直線 OP（P = (c, 1/c)）の方程式は y = x/c²。 -/
 theorem mem_line_iff {c : ℝ} (hc : 0 < c) (x y : ℝ) :
     !₂[x, y] ∈ (line[ℝ, O, pt c] : Set Plane) ↔ y = x / c ^ 2 := by
-  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq]
-  simp only [AffineMap.lineMap_apply, O, pt, vsub_eq_sub, sub_zero, vadd_eq_add, add_zero]
-  constructor
-  · rintro ⟨r, hr⟩
-    have h₀ := congrArg (· 0) hr
-    have h₁ := congrArg (· 1) hr
-    simp only [Fin.isValue, one_div, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₀ h₁
-    rw [← h₀, ← h₁]
-    field_simp
-  · intro h
-    refine ⟨x / c, ?_⟩
-    ext i
-    fin_cases i
-    · simp
-      field_simp
-    · simp [h]
-      field_simp
+  have hO : O ≠ pt c := fun h ↦ hc.ne (by simpa [O, pt] using congrArg (· 0) h)
+  rw [NyushiMath.coe_affineSpan_pair_eq hO, Set.mem_ofPred_eq]
+  simp only [Fin.isValue, pt, one_div, Matrix.cons_val_one, Matrix.cons_val_fin_one, O,
+    PiLp.zero_apply, sub_zero, Matrix.cons_val_zero]
+  rw [sub_eq_zero, eq_div_iff (by positivity)]
+  field_simp
+  exact eq_comm
 
 /-- 0 < a，0 < b のとき，点 (x, y) が2直線 OA，OB と C の和集合上にあるのは，y = x/a²（直線 OA），
 y = x/b²（直線 OB），または x > 0，y > 0，y = 1/x（C）のとき。 -/

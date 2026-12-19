@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 
 /-!
@@ -47,17 +48,9 @@ noncomputable def V (h : ℝ) (A B : Space) : ℝ :=
 表せることと同値。 -/
 theorem mem_α_iff {h : ℝ} {X : Space} :
     X ∈ α h ↔ ∃ s t : ℝ, X = C h + s • (P - C h) + t • (Q - C h) := by
-  have hC : C h ∈ ({C h, P, Q} : Set Space) := by simp
-  rw [α, ← AffineSubspace.vsub_right_mem_direction_iff_mem (mem_affineSpan ℝ hC),
-    direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ hC]
-  rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, vsub_self,
-    Submodule.span_insert_zero, Submodule.mem_span_pair]
-  simp only [vsub_eq_sub]
-  constructor
-  · rintro ⟨s, t, hst⟩
-    exact ⟨s, t, by rw [add_assoc, hst]; abel⟩
-  · rintro ⟨s, t, rfl⟩
-    exact ⟨s, t, by abel⟩
+  rw [α, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
+  refine exists₂_congr fun s t ↦ ?_
+  rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub, sub_eq_iff_eq_add', add_assoc]
 
 /-- ①：α 上の点 X は，実数 s，t を用いて X = (s, 2t, h + s(3 - h) + t(3 - h)) と表せる
 （CP→ = (1, 0, 3 - h)，CQ→ = (0, 2, 3 - h)。逆にこの形の点は α 上にある）。 -/

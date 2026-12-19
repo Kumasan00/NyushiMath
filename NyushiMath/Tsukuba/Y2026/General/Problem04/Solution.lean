@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -263,15 +264,10 @@ theorem gMinimizers_eq : gMinimizers = {z | z ∈ C ∧ g z = 0} := by
 /-- C 上の点 z は，0 ≤ α < 2π を満たす α を用いて z = cos α + i sin α と表される。 -/
 theorem exists_mem_Ico_eq {z : ℂ} (h : z ∈ C) :
     ∃ α ∈ Set.Ico 0 (2 * π), z = Real.cos α + I * Real.sin α := by
-  obtain ⟨θ, hθ⟩ := exists_eq_cos_add_I_mul_sin h
-  refine ⟨toIcoMod Real.two_pi_pos 0 θ, ?_, ?_⟩
-  · simpa using toIcoMod_mem_Ico Real.two_pi_pos 0 θ
-  · have : toIcoMod Real.two_pi_pos 0 θ =
-        θ + ((-toIcoDiv Real.two_pi_pos 0 θ : ℤ) : ℝ) * (2 * π) := by
-      rw [toIcoMod, zsmul_eq_mul]
-      push_cast
-      ring
-    rw [hθ, this, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]
+  obtain ⟨α, h₀, h₁, hz⟩ := NyushiMath.exists_eq_polar_zero z
+  have h1 : ‖z‖ = 1 := h
+  refine ⟨α, ⟨h₀, h₁⟩, ?_⟩
+  rw [hz, h1, ofReal_one, one_mul, mul_comm I]
 
 /-- 0 ≤ α < 2π のとき，cos 5α = -1/2 となるのは，整数 k = 0, 1, 2, 3, 4 を用いて
 5α = 2kπ + 2π/3 または 5α = 2kπ + 4π/3 と書けるとき。 -/
@@ -352,24 +348,8 @@ theorem encard_angles :
 theorem injOn_cos_add_I_mul_sin :
     Set.InjOn (fun α : ℝ ↦ (Real.cos α : ℂ) + I * Real.sin α) (Set.Ico 0 (2 * π)) := by
   intro a ha b hb h
-  have he : ∀ x : ℝ, (Real.cos x : ℂ) + I * Real.sin x = exp (x * I) := by
-    intro x
-    rw [exp_mul_I, ofReal_cos, ofReal_sin]
-    ring
-  simp only [he] at h
-  obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 h
-  have hab : a = b + n * (2 * π) := by
-    have := congrArg im hn
-    simpa using this
-  have hπ := Real.pi_pos
-  have h1 : (n : ℝ) < 1 := by nlinarith [ha.1, ha.2, hb.1, hb.2]
-  have h2 : (-1 : ℝ) < n := by nlinarith [ha.1, ha.2, hb.1, hb.2]
-  have : n = 0 := by
-    have : n < 1 := by exact_mod_cast h1
-    have : -1 < n := by exact_mod_cast h2
-    omega
-  rw [hab, this]
-  simp
+  refine (NyushiMath.polar_unique_zero one_pos one_pos ha.1 ha.2 hb.1 hb.2 ?_).2
+  simpa [mul_comm I] using h
 
 /-- (3) z が C 上を動くとき，|1 + 1/z⁵ + 1/z¹⁰| を最小にする z の個数は 10。 -/
 theorem part3 : gMinimizers.encard = 10 := by

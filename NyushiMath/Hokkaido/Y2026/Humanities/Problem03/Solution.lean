@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Vector
 
 /-!
 # 北海道大学 2026年度入試 文系 第3問
@@ -44,10 +45,8 @@ theorem direction_plane : plane.direction = Submodule.span ℝ {B - A, C - A} :=
 /-- 点 H が平面上にあることは，実数 s，t を用いて AH→ = s AB→ + t AC→ と表せることと同値。 -/
 theorem mem_plane_iff (H : Space) :
     H ∈ plane ↔ ∃ s t : ℝ, H - A = s • (B - A) + t • (C - A) := by
-  rw [← AffineSubspace.vsub_right_mem_direction_iff_mem
-    (show A ∈ plane from mem_affineSpan ℝ (Set.mem_insert A _)) H, direction_plane,
-    Submodule.mem_span_pair, vsub_eq_sub]
-  simp only [eq_comm]
+  rw [plane, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
+  simp only [vsub_eq_sub]
 
 /-- 平面上の点 H に対し，AH→ = s AB→ + t AC→ を満たす実数 s, t が存在する。 -/
 theorem exists_coeff {H : Space} (hH : H ∈ plane) :

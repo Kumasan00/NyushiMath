@@ -63,31 +63,16 @@ theorem pointsLt_finite (n : ℕ) : (pointsLt n).Finite := by
 仕切りを入れる 2 か所を選ぶ選び方と同じ ₖ₋₁C₂ 個。 -/
 theorem ncard_pointsLt_sum_eq (n k : ℕ) (hk : 3 ≤ k) (hkn : k < n) :
     {p ∈ pointsLt n | p.1 + p.2.1 + p.2.2 = k}.ncard = (k - 1).choose 2 := by
-  have himage : {p ∈ pointsLt n | p.1 + p.2.1 + p.2.2 = k} =
-      (fun x : Fin 3 → ℕ ↦ ((x 0 : ℤ), (x 1 : ℤ), (x 2 : ℤ))) ''
-        {x | (∀ i, 1 ≤ x i) ∧ ∑ i, x i = k} := by
+  have h : {p ∈ pointsLt n | p.1 + p.2.1 + p.2.2 = k} =
+      {(x, y, z) : ℤ × ℤ × ℤ | 0 < x ∧ 0 < y ∧ 0 < z ∧ x + y + z = k} := by
     ext ⟨x, y, z⟩
-    simp only [pointsLt, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.forall_fin_succ,
-      Fin.sum_univ_three]
+    simp only [pointsLt, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨⟨hx, hy, hz, -⟩, h⟩
-      lift x to ℕ using hx.le
-      lift y to ℕ using hy.le
-      lift z to ℕ using hz.le
-      refine ⟨![x, y, z], ?_⟩
-      simp
-      omega
-    · rintro ⟨a, ⟨ha, h⟩, rfl, rfl, rfl⟩
-      simp at ha
-      omega
-  have hinj : Function.Injective fun x : Fin 3 → ℕ ↦ ((x 0 : ℤ), (x 1 : ℤ), (x 2 : ℤ)) := by
-    intro a b h
-    simp only [Prod.mk.injEq, Nat.cast_inj] at h
-    ext i
-    fin_cases i
-    exacts [h.1, h.2.1, h.2.2]
-  rw [himage, Set.ncard_image_of_injective _ hinj,
-    NyushiMath.ncard_sum_eq_of_pos (by omega) (by omega)]
+      exact ⟨hx, hy, hz, h⟩
+    · rintro ⟨hx, hy, hz, h⟩
+      exact ⟨⟨hx, hy, hz, by omega⟩, h⟩
+  rw [h, NyushiMath.ncard_pos_triple_sum_eq (by omega)]
 
 /-- x + y + z の値 k = 3, 4, …, n - 1 ごとに分けて足すと，点の個数は
 Σ_{k=3}^{n-1} ₖ₋₁C₂ = Σ_{j=2}^{n-2} ⱼC₂。 -/

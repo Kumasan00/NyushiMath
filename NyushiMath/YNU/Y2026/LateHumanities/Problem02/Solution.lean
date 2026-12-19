@@ -66,21 +66,8 @@ theorem vec_OQ {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E) :
 /-- 点 X が平面 α 上にあるのは，OX→ = λ OP→ + μ OQ→ と表されるとき。 -/
 theorem mem_alpha_iff {O A B C D X : Space} {p : ℝ} :
     X ∈ alpha O A B C D p ↔ ∃ l m : ℝ, X - O = l • (P B C p - O) + m • (Q A D - O) := by
-  constructor
-  · intro hX
-    rw [alpha, ← AffineSubspace.vsub_right_mem_direction_iff_mem
-      (mem_affineSpan ℝ (by simp : O ∈ ({O, P B C p, Q A D} : Set Space))),
-      direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ (p := O) (by simp),
-      Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, vsub_self,
-      Submodule.span_insert_zero, Submodule.mem_span_pair] at hX
-    simp only [vsub_eq_sub] at hX
-    obtain ⟨l, m, hlm⟩ := hX
-    exact ⟨l, m, hlm.symm⟩
-  · rintro ⟨l, m, hlm⟩
-    refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O) (a := 1 - l - m) (b := l) (c := m)
-      (by ring) ?_
-    simp only [vsub_eq_sub, sub_self, smul_zero, zero_add]
-    exact hlm
+  rw [alpha, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
+  simp only [vsub_eq_sub]
 
 /-- R が辺 AE 上にあれば，AE→ = OC→ より OR→ = a→ + k c→ と表される。 -/
 theorem vec_OR_of_mem_segment {O A B C D E R : Space} (h : IsRegularOctahedron O A B C D E)

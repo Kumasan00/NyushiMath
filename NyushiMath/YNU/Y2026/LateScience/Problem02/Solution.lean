@@ -68,27 +68,8 @@ theorem mem_triangleTriples_iff {n : ℕ} {x y z : ℤ} :
 
 /-- x + y + z = m をみたす正の整数の組は，m 個の ○ の間の m - 1 か所から仕切りを入れる 2 か所を
 選ぶ方法と対応し，その個数は ₘ₋₁C₂。 -/
-theorem ncard_triples {m : ℕ} (hm : 1 ≤ m) : (triples m).ncard = (m - 1).choose 2 := by
-  have h : triples m = (fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ))) ''
-      {v : Fin 3 → ℕ | (∀ i, 1 ≤ v i) ∧ ∑ i, v i = m} := by
-    ext ⟨x, y, z⟩
-    simp only [triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_three]
-    constructor
-    · rintro ⟨hx, hy, hz, hs⟩
-      refine ⟨![x.toNat, y.toNat, z.toNat], ⟨fun i ↦ ?_, ?_⟩, ?_, ?_, ?_⟩
-      · fin_cases i <;> simp <;> omega
-      all_goals simp; omega
-    · rintro ⟨v, ⟨hv, hs⟩, rfl, rfl, rfl⟩
-      have h0 := hv 0
-      have h1 := hv 1
-      have h2 := hv 2
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
-  rw [h, Set.ncard_image_of_injective, NyushiMath.ncard_sum_eq_of_pos (by norm_num) hm]
-  · intro v w hvw
-    simp only [Prod.mk.injEq, Nat.cast_inj] at hvw
-    ext i
-    fin_cases i
-    exacts [hvw.1, hvw.2.1, hvw.2.2]
+theorem ncard_triples {m : ℕ} (hm : 1 ≤ m) : (triples m).ncard = (m - 1).choose 2 :=
+  NyushiMath.ncard_pos_triple_sum_eq hm
 
 /-- a_n = ₙ₋₁C₂。 -/
 theorem a_eq {n : ℕ} (hn : 1 ≤ n) : a n = (n - 1).choose 2 := ncard_triples hn

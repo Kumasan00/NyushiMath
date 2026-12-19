@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RiemannSum
 
@@ -227,33 +228,26 @@ theorem tendsto_numerator :
     ring
   simpa only [h4] using hc.tendsto (log 3)
 
+/-- 分母 eˣ - 3 は x → log 3 で e^{log 3} - 3 = 0 に近づく。 -/
+theorem tendsto_denominator : Tendsto (fun x ↦ exp x - 3) (𝓝 (log 3)) (𝓝 0) := by
+  have hc : Continuous fun x ↦ exp x - 3 := by fun_prop
+  simpa only [exp_log (by norm_num : (0 : ℝ) < 3), sub_self] using hc.tendsto (log 3)
+
 /-- x → log 3 - 0 で，分子 → 4 > 0，分母 eˣ - 3 → -0 だから f(x) → -∞。 -/
-theorem tendsto_log_three_left : Tendsto f (𝓝[<] (log 3)) atBot := by
-  have hD : Tendsto (fun x ↦ exp x - 3) (𝓝[<] (log 3)) (𝓝[<] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have hc : Continuous fun x ↦ exp x - 3 := by fun_prop
-      have h := (hc.tendsto (log 3)).mono_left (nhdsWithin_le_nhds (s := Set.Iio (log 3)))
-      simpa only [exp_log (by norm_num : (0 : ℝ) < 3), sub_self] using h
-    · filter_upwards [self_mem_nhdsWithin] with x hx
-      exact sub_neg.mpr ((lt_log_iff_exp_lt (by norm_num)).mp hx)
-  have h := (tendsto_numerator.mono_left nhdsWithin_le_nhds).pos_mul_atBot (by norm_num)
-    (tendsto_inv_nhdsLT_zero.comp hD)
-  refine h.congr fun x ↦ ?_
-  rw [Function.comp_apply, f, div_eq_mul_inv]
+theorem tendsto_log_three_left : Tendsto f (𝓝[<] (log 3)) atBot :=
+  NyushiMath.tendsto_div_atBot_of_pos_of_neg (by norm_num)
+    (tendsto_numerator.mono_left nhdsWithin_le_nhds)
+    (tendsto_denominator.mono_left nhdsWithin_le_nhds)
+    (eventually_nhdsWithin_of_forall fun _ hx ↦
+      sub_neg.mpr ((lt_log_iff_exp_lt (by norm_num)).mp hx))
 
 /-- x → log 3 + 0 で，分子 → 4 > 0，分母 eˣ - 3 → +0 だから f(x) → ∞。 -/
-theorem tendsto_log_three_right : Tendsto f (𝓝[>] (log 3)) atTop := by
-  have hD : Tendsto (fun x ↦ exp x - 3) (𝓝[>] (log 3)) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have hc : Continuous fun x ↦ exp x - 3 := by fun_prop
-      have h := (hc.tendsto (log 3)).mono_left (nhdsWithin_le_nhds (s := Set.Ioi (log 3)))
-      simpa only [exp_log (by norm_num : (0 : ℝ) < 3), sub_self] using h
-    · filter_upwards [self_mem_nhdsWithin] with x hx
-      exact sub_pos.mpr ((log_lt_iff_lt_exp (by norm_num)).mp hx)
-  have h := (tendsto_numerator.mono_left nhdsWithin_le_nhds).pos_mul_atTop (by norm_num)
-    (tendsto_inv_nhdsGT_zero.comp hD)
-  refine h.congr fun x ↦ ?_
-  rw [Function.comp_apply, f, div_eq_mul_inv]
+theorem tendsto_log_three_right : Tendsto f (𝓝[>] (log 3)) atTop :=
+  NyushiMath.tendsto_div_atTop_of_pos_of_pos (by norm_num)
+    (tendsto_numerator.mono_left nhdsWithin_le_nhds)
+    (tendsto_denominator.mono_left nhdsWithin_le_nhds)
+    (eventually_nhdsWithin_of_forall fun _ hx ↦
+      sub_pos.mpr ((log_lt_iff_lt_exp (by norm_num)).mp hx))
 
 /-- (1) f は x < 0 と x > log 9 で増加し，0 < x < log 3 と log 3 < x < log 9 で減少する。
 定義域 x ≠ log 3 で極大となるのは x = 0 だけで極大値は -1，極小となるのは x = log 9 だけで

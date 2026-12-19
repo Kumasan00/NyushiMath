@@ -7,13 +7,20 @@ public import Mathlib
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
-- 共面条件：OX = a OL + b OM + c ON，a + b + c = 1 ならば X は平面 LMN 上にある。
-  逆に，4点 A, D, E, P が同一平面上にあり AD, AE が1次独立ならば AP = s AD + u AE と書ける。
+- 3点を通る平面上の点のベクトル表示：X が3点 O, P, Q を通る平面上にある ⇔
+  OX = s OP + t OQ と書ける。任意の点 O から見ると，X が平面 LMN 上にある ⇔
+  OX = a OL + b OM + c ON，a + b + c = 1 と書ける。
+- 共面条件（逆）：4点 A, D, E, P が同一平面上にあり AD, AE が1次独立ならば AP = s AD + u AE と
+  書ける。
 - 4点 O, A, B, C が同一平面上にないとき，OA, OB, OC は1次独立で，
   OX を OA, OB, OC で表す係数はただ一通り（係数比較）。
 
 点は実ベクトル空間 `V` の元とする（座標空間 `EuclideanSpace ℝ (Fin 3)`・`ℝ × ℝ × ℝ` のどちらにも
 使う）。
+
+平面上の点のベクトル表示について，Mathlib には平面を `affineSpan` で表した形はなく，
+`AffineSubspace.vsub_right_mem_direction_iff_mem`・`direction_affineSpan`・
+`vectorSpan_eq_span_vsub_set_right`・`Submodule.mem_span_pair` を組み合わせて示す。
 -/
 
 @[expose] public section
@@ -22,7 +29,18 @@ namespace NyushiMath
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
-/-- 共面条件：OX = a OL + b OM + c ON，a + b + c = 1 ならば，点 X は平面 LMN 上にある。 -/
+/-- 3点を通る平面上の点のベクトル表示：点 X が3点 O, P, Q を通る平面上にあるのは，
+OX→ = s OP→ + t OQ→ をみたす実数 s, t があるとき。 -/
+theorem mem_affineSpan_iff_exists_vsub_eq {O P Q X : V} :
+    X ∈ affineSpan ℝ {O, P, Q} ↔ ∃ s t : ℝ, X -ᵥ O = s • (P -ᵥ O) + t • (Q -ᵥ O) := by
+  have hO : O ∈ ({O, P, Q} : Set V) := by simp
+  rw [← AffineSubspace.vsub_right_mem_direction_iff_mem (mem_affineSpan ℝ hO),
+    direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ hO, Set.image_insert_eq,
+    Set.image_insert_eq, Set.image_singleton, vsub_self, Submodule.span_insert_zero,
+    Submodule.mem_span_pair]
+  exact exists₂_congr fun s t ↦ eq_comm
+
+/-- 共面条件：OX→ = a OL→ + b OM→ + c ON→，a + b + c = 1 ならば，点 X は平面 LMN 上にある。 -/
 theorem mem_affineSpan_of_vsub_eq {O L M N X : V} {a b c : ℝ}
     (habc : a + b + c = 1) (hX : X -ᵥ O = a • (L -ᵥ O) + b • (M -ᵥ O) + c • (N -ᵥ O)) :
     X ∈ affineSpan ℝ {L, M, N} := by
@@ -36,6 +54,21 @@ theorem mem_affineSpan_of_vsub_eq {O L M N X : V} {a b c : ℝ}
   rw [direction_affineSpan]
   exact add_mem (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (by simp) (by simp)))
     (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (by simp) (by simp)))
+
+/-- 平面上の点のベクトル表示（任意の点 O から見た形）：点 X が3点 L, M, N を通る平面上にあるのは，
+OX→ = a OL→ + b OM→ + c ON→（a + b + c = 1）をみたす実数 a, b, c があるとき。
+`mem_affineSpan_iff_exists_vsub_eq`（O = L の場合）で a = 1 - b - c とおいたもの。 -/
+theorem mem_affineSpan_iff_exists_add_eq_one {O L M N X : V} :
+    X ∈ affineSpan ℝ {L, M, N} ↔ ∃ a b c : ℝ, a + b + c = 1 ∧
+      X -ᵥ O = a • (L -ᵥ O) + b • (M -ᵥ O) + c • (N -ᵥ O) := by
+  constructor
+  · intro hX
+    obtain ⟨s, t, h⟩ := mem_affineSpan_iff_exists_vsub_eq.1 hX
+    refine ⟨1 - s - t, s, t, by ring, ?_⟩
+    simp only [vsub_eq_sub] at h ⊢
+    linear_combination (norm := module) h
+  · rintro ⟨a, b, c, habc, hX⟩
+    exact mem_affineSpan_of_vsub_eq habc hX
 
 /-- 共面条件（逆）：4点 A, D, E, P が同一平面上にあり，AD→, AE→ が1次独立ならば，
 AP→ = s AD→ + u AE→ をみたす実数 s, u がある。 -/

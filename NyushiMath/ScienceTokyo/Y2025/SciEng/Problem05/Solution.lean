@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.IntermediateValue
+import NyushiMath.Lib.Limit
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -104,19 +105,9 @@ theorem f_neg (t : ℝ) : f (-t) = -f t := by
 theorem f_neg_sqrt_three : f (-Real.sqrt 3) = -(2 * Real.sqrt 3 / 9) := by
   rw [f_neg, f_sqrt_three]
 
-/-- t → -0 のとき 1/t³ → -∞。 -/
-theorem tendsto_inv_pow_three_nhdsLT :
-    Tendsto (fun t : ℝ ↦ (t ^ 3)⁻¹) (𝓝[<] 0) atBot := by
-  refine tendsto_inv_nhdsLT_zero.comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
-  · exact ((continuous_pow 3).tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-  · exact eventually_nhdsWithin_of_forall fun t (ht : t < 0) ↦ Odd.pow_neg (by decide) ht
-
-/-- t → +0 のとき 1/t³ → +∞。 -/
-theorem tendsto_inv_pow_three_nhdsGT :
-    Tendsto (fun t : ℝ ↦ (t ^ 3)⁻¹) (𝓝[>] 0) atTop := by
-  refine tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
-  · exact ((continuous_pow 3).tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-  · exact eventually_nhdsWithin_of_forall fun t (ht : 0 < t) ↦ pow_pos ht 3
+/-- t³ は t → 0 で 0 に収束する。 -/
+theorem tendsto_pow_three (l : Filter ℝ) (hl : l ≤ 𝓝 0) : Tendsto (fun t : ℝ ↦ t ^ 3) l (𝓝 0) :=
+  ((continuous_pow 3).tendsto' 0 0 (by simp)).mono_left hl
 
 /-- t² - 1 は t → 0 で -1 に収束する。 -/
 theorem tendsto_sq_sub_one (l : Filter ℝ) (hl : l ≤ 𝓝 0) :
@@ -136,7 +127,6 @@ theorem part1 :
       Tendsto f (𝓝[<] 0) atTop ∧ Tendsto f (𝓝[>] 0) atBot := by
   have h3 := sqrt_three_pos
   have hf : f = fun t ↦ t⁻¹ - t⁻¹ ^ 3 := funext f_eq_inv_sub
-  have hf' : f = fun t ↦ (t ^ 2 - 1) * (t ^ 3)⁻¹ := rfl
   refine ⟨strictAntiOn_Iic.mono Set.Iio_subset_Iic_self,
     strictMonoOn_Ico.mono Set.Ioo_subset_Ico_self,
     strictMonoOn_Ioc.mono Set.Ioo_subset_Ioc_self,
@@ -156,12 +146,14 @@ theorem part1 :
   · rw [hf]
     convert (tendsto_inv_atBot_zero (𝕜 := ℝ)).sub (tendsto_inv_atBot_zero.pow 3) using 2
     norm_num
-  · rw [hf']
-    exact (tendsto_sq_sub_one _ nhdsWithin_le_nhds).neg_mul_atBot (by norm_num)
-      tendsto_inv_pow_three_nhdsLT
-  · rw [hf']
-    exact (tendsto_sq_sub_one _ nhdsWithin_le_nhds).neg_mul_atTop (by norm_num)
-      tendsto_inv_pow_three_nhdsGT
+  · -- t → -0 で，分子 t² - 1 → -1 < 0，分母 t³ → -0
+    exact NyushiMath.tendsto_div_atTop_of_neg_of_neg (by norm_num)
+      (tendsto_sq_sub_one _ nhdsWithin_le_nhds) (tendsto_pow_three _ nhdsWithin_le_nhds)
+      (eventually_nhdsWithin_of_forall fun t (ht : t < 0) ↦ Odd.pow_neg (by decide) ht)
+  · -- t → +0 で，分子 t² - 1 → -1 < 0，分母 t³ → +0
+    exact NyushiMath.tendsto_div_atBot_of_neg_of_pos (by norm_num)
+      (tendsto_sq_sub_one _ nhdsWithin_le_nhds) (tendsto_pow_three _ nhdsWithin_le_nhds)
+      (eventually_nhdsWithin_of_forall fun t (ht : 0 < t) ↦ pow_pos ht 3)
 
 /-- 条件：x < y < z，xyz ≠ 0，x³y² - x³ = x²y³ - y³，y³z² - y³ = y²z³ - z³。 -/
 def Cond (x y z : ℝ) : Prop :=

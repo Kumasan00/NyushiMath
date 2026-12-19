@@ -19,6 +19,15 @@ import NyushiMath.Lib.Triangle
 
 三角形は頂点の凸包 `convexHull`，面積は `volume` で書く（`ℝ × ℝ` の `NyushiMath.area_triangle` を
 複素数平面に移したもの）。
+
+- 極形式：複素数 z は z = |z|(cos θ + i sin θ)（α ≤ θ < α + 2π）と表せ，r > 0 と偏角の範囲
+  α ≤ θ < α + 2π を決めると r(cos θ + i sin θ) の r と θ はただ一通り。|r(cos θ + i sin θ)| = r。
+- ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)。
+
+Mathlib の偏角 `Complex.arg` は -π < arg z ≤ π の範囲にとったもので，ほかの範囲での一意性は
+`Complex.exp_eq_exp_iff_exists_int` から整数倍のずれが 0 であることを示して導く。ド・モアブルの定理は
+`Complex.cos_add_sin_mul_I_pow`（r = 1 の形）にある。極形式は `(r : ℂ) * (cos θ + sin θ * I)`
+（`Real.cos`・`Real.sin` を複素数とみたもの）の形で書く。
 -/
 
 @[expose] public section
@@ -108,5 +117,89 @@ theorem area_triangle_complex (α β γ : ℂ) :
 theorem area_triangle_origin_complex (α β : ℂ) :
     (volume (convexHull ℝ {0, α, β})).toReal = |(conj α * β).im| / 2 := by
   simpa using area_triangle_complex 0 α β
+
+section Polar
+
+open Complex
+
+/-- 極形式の絶対値：r ≥ 0 のとき |r(cos θ + i sin θ)| = r。 -/
+theorem norm_polar {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
+    ‖(r : ℂ) * (Real.cos θ + Real.sin θ * I)‖ = r := by
+  rw [norm_mul, ofReal_cos, ofReal_sin, ← exp_mul_I, norm_exp_ofReal_mul_I, norm_real,
+    Real.norm_of_nonneg hr, mul_one]
+
+/-- ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)。 -/
+theorem polar_pow (r θ : ℝ) (n : ℕ) :
+    ((r : ℂ) * (Real.cos θ + Real.sin θ * I)) ^ n =
+      ((r ^ n : ℝ) : ℂ) * (Real.cos (n * θ) + Real.sin (n * θ) * I) := by
+  rw [mul_pow, ofReal_cos, ofReal_sin, cos_add_sin_mul_I_pow]
+  push_cast
+  rfl
+
+/-- ド・モアブルの定理（2乗）：(r(cos θ + i sin θ))² = r²(cos 2θ + i sin 2θ)。
+`polar_pow` で n = 2 の場合。 -/
+theorem polar_sq (r θ : ℝ) :
+    ((r : ℂ) * (Real.cos θ + Real.sin θ * I)) ^ 2 =
+      ((r ^ 2 : ℝ) : ℂ) * (Real.cos (2 * θ) + Real.sin (2 * θ) * I) := by
+  simpa using polar_pow r θ 2
+
+/-- 極形式の一意性：r, r' > 0，α ≤ θ, θ' < α + 2π で r(cos θ + i sin θ) = r'(cos θ' + i sin θ') なら
+r = r'，θ = θ'。 -/
+theorem polar_unique {α r r' θ θ' : ℝ} (hr : 0 < r) (hr' : 0 < r') (hθ₀ : α ≤ θ)
+    (hθ : θ < α + 2 * Real.pi) (hθ₀' : α ≤ θ') (hθ' : θ' < α + 2 * Real.pi)
+    (h : (r : ℂ) * (Real.cos θ + Real.sin θ * I) = r' * (Real.cos θ' + Real.sin θ' * I)) :
+    r = r' ∧ θ = θ' := by
+  have hrr : r = r' := by
+    have := congrArg norm h
+    rwa [norm_polar hr.le, norm_polar hr'.le] at this
+  subst hrr
+  refine ⟨rfl, ?_⟩
+  have h' := mul_left_cancel₀ (ofReal_ne_zero.2 hr.ne') h
+  rw [ofReal_cos, ofReal_sin, ofReal_cos, ofReal_sin, ← exp_mul_I, ← exp_mul_I,
+    exp_eq_exp_iff_exists_int] at h'
+  obtain ⟨n, hn⟩ := h'
+  have hn' : θ = θ' + n * (2 * Real.pi) := by
+    have := congrArg im hn
+    simpa using this
+  have hπ := Real.pi_pos
+  have h1 : (n : ℝ) < 1 := by
+    by_contra hc
+    push Not at hc
+    nlinarith
+  have h2 : (-1 : ℝ) < n := by
+    by_contra hc
+    push Not at hc
+    nlinarith
+  have : n = 0 := by
+    have h1' : n < 1 := by exact_mod_cast h1
+    have h2' : -1 < n := by exact_mod_cast h2
+    omega
+  simpa [this] using hn'
+
+/-- 極形式の一意性：r, r' > 0，0 ≤ θ, θ' < 2π で r(cos θ + i sin θ) = r'(cos θ' + i sin θ') なら
+r = r'，θ = θ'。`polar_unique` で α = 0 の場合。 -/
+theorem polar_unique_zero {r r' θ θ' : ℝ} (hr : 0 < r) (hr' : 0 < r') (hθ₀ : 0 ≤ θ)
+    (hθ : θ < 2 * Real.pi) (hθ₀' : 0 ≤ θ') (hθ' : θ' < 2 * Real.pi)
+    (h : (r : ℂ) * (Real.cos θ + Real.sin θ * I) = r' * (Real.cos θ' + Real.sin θ' * I)) :
+    r = r' ∧ θ = θ' :=
+  polar_unique hr hr' hθ₀ (by linarith) hθ₀' (by linarith) h
+
+/-- 極形式：複素数 z は，α ≤ θ < α + 2π を満たす θ を用いて z = |z|(cos θ + i sin θ) と表せる
+（θ は偏角 arg z を 2π の整数倍ずらして α ≤ θ < α + 2π にとり直したもの）。 -/
+theorem exists_eq_polar (z : ℂ) (α : ℝ) :
+    ∃ θ, α ≤ θ ∧ θ < α + 2 * Real.pi ∧ z = (‖z‖ : ℂ) * (Real.cos θ + Real.sin θ * I) := by
+  obtain ⟨h₁, h₂⟩ := toIcoMod_mem_Ico Real.two_pi_pos α (arg z)
+  refine ⟨toIcoMod Real.two_pi_pos α (arg z), h₁, h₂, ?_⟩
+  rw [toIcoMod, zsmul_eq_mul, Real.cos_sub_int_mul_two_pi,
+    Real.sin_sub_int_mul_two_pi, ofReal_cos, ofReal_sin]
+  exact (norm_mul_cos_add_sin_mul_I z).symm
+
+/-- 極形式：複素数 z は，0 ≤ θ < 2π を満たす θ を用いて z = |z|(cos θ + i sin θ) と表せる。
+`exists_eq_polar` で α = 0 の場合。 -/
+theorem exists_eq_polar_zero (z : ℂ) :
+    ∃ θ, 0 ≤ θ ∧ θ < 2 * Real.pi ∧ z = (‖z‖ : ℂ) * (Real.cos θ + Real.sin θ * I) := by
+  simpa using exists_eq_polar z 0
+
+end Polar
 
 end NyushiMath

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Vector
 
 /-!
 # 九州大学 2026年度入試 文系 第2問
@@ -141,9 +142,7 @@ theorem exists_isH (P : Space) : ∃ H, IsH P H := by
 /-- 点 X が α 上にあることは，実数 s，t を用いて AX→ = s AB→ + t AC→ と表せることと同値。 -/
 theorem mem_α_iff (X : Space) :
     X ∈ α ↔ ∃ s t : ℝ, X -ᵥ A = s • (B -ᵥ A) + t • (C -ᵥ A) := by
-  rw [← AffineSubspace.vsub_right_mem_direction_iff_mem
-    (show A ∈ α from mem_affineSpan ℝ (Set.mem_insert A _)) X, direction_α, Submodule.mem_span_pair]
-  simp only [eq_comm]
+  rw [α, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
 
 /-- P(1, -2, -1) のとき，PH→ = PA→ + s AB→ + t AC→ について
 PH→ · AB→ = PA→ · AB→ + s |AB→|² + t AB→ · AC→ = 1 + 3s + 3t。 -/

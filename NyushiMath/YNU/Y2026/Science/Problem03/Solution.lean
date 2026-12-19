@@ -3,7 +3,9 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Vector
 
 /-!
 # 横浜国立大学 2026年度入試 理系 第3問
@@ -60,17 +62,9 @@ theorem C_sub_A : C - A = !₂[0, 2 * √2, -4] := by
 /-- 平面 α 上の点：X が α 上にあることは，実数 s，t を用いて AX→ = s AB→ + t AC→，
 すなわち X = A + s AB→ + t AC→ と表せることと同値。 -/
 theorem mem_α_iff {X : Space} : X ∈ α ↔ ∃ s t : ℝ, X = A + s • (B - A) + t • (C - A) := by
-  have hA : A ∈ ({A, B, C} : Set Space) := by simp
-  rw [α, ← AffineSubspace.vsub_right_mem_direction_iff_mem (mem_affineSpan ℝ hA),
-    direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ hA]
-  rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, vsub_self,
-    Submodule.span_insert_zero, Submodule.mem_span_pair]
-  simp only [vsub_eq_sub]
-  constructor
-  · rintro ⟨s, t, hst⟩
-    exact ⟨s, t, by rw [add_assoc, hst]; abel⟩
-  · rintro ⟨s, t, rfl⟩
-    exact ⟨s, t, by abel⟩
+  rw [α, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
+  refine exists₂_congr fun s t ↦ ?_
+  rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub, sub_eq_iff_eq_add', add_assoc]
 
 /-- 座標で書くと，α 上の点 X は実数 s，t を用いて X = (3 - s, √2 s + 2√2 t, 5 - s - 4t)。 -/
 theorem A_add_smul (s t : ℝ) :
@@ -191,22 +185,10 @@ theorem mem_S_iff (X Y k : ℝ) :
 theorem exists_root_iff (X Y : ℝ) :
     (∃ k : ℝ, (X ^ 2 + Y ^ 2 + 25) * k ^ 2 - 2 * (3 * X + 10) * k + 12 = 0) ↔
       0 ≤ (3 * X + 10) ^ 2 - 12 * (X ^ 2 + Y ^ 2 + 25) := by
-  have ha : X ^ 2 + Y ^ 2 + 25 ≠ 0 := by positivity
-  have hd : discrim (X ^ 2 + Y ^ 2 + 25) (-2 * (3 * X + 10)) 12 =
-      4 * ((3 * X + 10) ^ 2 - 12 * (X ^ 2 + Y ^ 2 + 25)) := by
-    rw [discrim]
-    ring
-  constructor
-  · rintro ⟨k, hk⟩
-    have h := discrim_eq_sq_of_quadratic_eq_zero (a := X ^ 2 + Y ^ 2 + 25)
-      (b := -2 * (3 * X + 10)) (c := 12) (x := k) (by linear_combination hk)
-    rw [hd] at h
-    linarith [sq_nonneg (2 * (X ^ 2 + Y ^ 2 + 25) * k + -2 * (3 * X + 10))]
-  · intro h
-    obtain ⟨k, hk⟩ := exists_quadratic_eq_zero ha
-      ⟨√(discrim (X ^ 2 + Y ^ 2 + 25) (-2 * (3 * X + 10)) 12),
-        (Real.mul_self_sqrt (by rw [hd]; positivity)).symm⟩
-    exact ⟨k, by linear_combination hk⟩
+  have h := NyushiMath.exists_quadratic_eq_zero_iff_two_mul (a := X ^ 2 + Y ^ 2 + 25)
+    (b' := -(3 * X + 10)) (c := 12) (by positivity)
+  simp only [neg_sq, mul_neg, neg_mul, ← sub_eq_add_neg] at h
+  rwa [mul_comm _ (12 : ℝ)] at h
 
 /-- (3) 直線 QR が S（(2) の答えを代入：中心 P，半径 1 の球面）と共有点をもつのは，
 (X - 10)² + 4Y² ≤ 100/3 のとき。 -/

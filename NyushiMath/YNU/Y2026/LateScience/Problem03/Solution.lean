@@ -92,12 +92,13 @@ theorem mem_line_OM_iff {O X H : Space} : H ∈ line[ℝ, O, X] ↔ ∃ k : ℝ,
 theorem mem_triangle_ABE_iff {O A B E H : Space} :
     H ∈ convexHull ℝ {A, B, E} ↔ ∃ l μ : ℝ, 0 ≤ l ∧ 0 ≤ μ ∧ 0 ≤ 1 - l - μ ∧
       H - O = l • (A - O) + μ • (B - O) + (1 - l - μ) • (E - O) := by
-  rw [NyushiMath.mem_convexHull_triangle_iff]
+  rw [NyushiMath.mem_convexHull_triangle_iff_sub (O := O)]
   constructor
-  · rintro ⟨s, t, hs, ht, hst, rfl⟩
-    exact ⟨1 - s - t, s, by linarith, hs, by linarith, by module⟩
-  · rintro ⟨l, μ, hl, hμ, hlμ, hH⟩
-    exact ⟨μ, 1 - l - μ, hμ, hlμ, by linarith, by linear_combination (norm := module) hH⟩
+  · rintro ⟨l, μ, ν, hl, hμ, hν, h, hH⟩
+    rw [show ν = 1 - l - μ by linarith] at hH hν
+    exact ⟨l, μ, hl, hμ, hν, hH⟩
+  · rintro ⟨l, μ, hl, hμ, hν, hH⟩
+    exact ⟨l, μ, 1 - l - μ, hl, hμ, hν, by ring, hH⟩
 
 /-- k OM→ = λ a→ + μ b→ + (1 - λ - μ) OE→ ならば，OE→ = a→ + c→ を代入して a→，b→，c→ の係数を
 比べると k/4 = 1 - μ，k(1 - p)/2 = μ，kp/2 = 1 - λ - μ で，k = 4/(3 - 2p)，

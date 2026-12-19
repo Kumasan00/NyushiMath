@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vector
 
 /-!
 # 九州大学 2025年度入試 後期 理系 第1問
@@ -166,14 +167,7 @@ namespace Alt.Param
 /-- 平面 α 上の点は，実数 a，b を用いて
 (0, 0, 2) + a((1, 0, 3) - (0, 0, 2)) + b((0, 1, 3) - (0, 0, 2)) = (a, b, a + b + 2) と表せる。 -/
 theorem exists_param {p : Space} (hp : p ∈ α) : ∃ a b : ℝ, p = (a, b, a + b + 2) := by
-  have h₀ : ((0, 0, 2) : Space) ∈ ({(0, 0, 2), (1, 0, 3), (0, 1, 3)} : Set Space) := by simp
-  have hS : ({(0, 0, 2), (1, 0, 3), (0, 1, 3)} : Set Space) \ {(0, 0, 2)} =
-      {(1, 0, 3), (0, 1, 3)} := by
-    rw [Set.insert_sdiff_of_mem _ (Set.mem_singleton _), Set.sdiff_singleton_eq_self]
-    simp
-  rw [α, ← AffineSubspace.vsub_right_mem_direction_iff_mem (subset_affineSpan ℝ _ h₀),
-    direction_affineSpan, vectorSpan_eq_span_vsub_set_right_ne ℝ h₀, hS, Set.image_pair,
-    Submodule.mem_span_pair] at hp
+  rw [α, NyushiMath.mem_affineSpan_iff_exists_vsub_eq] at hp
   obtain ⟨a, b, hab⟩ := hp
   refine ⟨a, b, ?_⟩
   obtain ⟨x, y, z⟩ := p

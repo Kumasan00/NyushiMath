@@ -93,9 +93,9 @@ C の中心 T は接線に垂直な向きにあって AT→ = t(-1, a) と表せ
 theorem exists_center_eq {a : ℝ} {C : Sphere Plane} (ha : 0 < a)
     (h : tangentD a ∩ C = {A a}) :
     A a ∈ C ∧ ∃ t, C.center 0 = a - t ∧ C.center 1 = Real.log a + t * a := by
-  rw [tangentD_eq ha, NyushiMath.inter_sphere_eq_singleton_iff] at h
-  have hB := h.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ _ _)
-  refine ⟨h.mem_sphere, a - C.center 0, by ring, ?_⟩
+  rw [tangentD_eq ha, NyushiMath.inter_affineSpan_pair_eq_singleton_iff] at h
+  obtain ⟨hA, -, hB⟩ := h
+  refine ⟨hA, a - C.center 0, by ring, ?_⟩
   simp [A, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct] at hB
   linear_combination -hB
 
@@ -162,17 +162,15 @@ theorem exists_isSetting {a : ℝ} (ha : 0 < a) : ∃ r, ∃ C : Sphere Plane, I
   · simp [A, D, ha]
   · rw [yAxis_eq, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ origin_ne]
     simp [abs_of_pos hr0]
-  · rw [tangentD_eq ha, NyushiMath.inter_sphere_eq_singleton_iff]
-    refine ⟨?_, left_mem_affineSpan_pair _ _ _,
-      affineSpan_pair_le_of_mem_of_mem (Sphere.self_mem_orthRadius _ _) ?_⟩
+  · rw [tangentD_eq ha, NyushiMath.inter_affineSpan_pair_eq_singleton_iff]
+    refine ⟨?_, left_mem_affineSpan_pair _ _ _, ?_⟩
     · rw [EuclideanGeometry.mem_sphere, EuclideanSpace.dist_eq, Fin.sum_univ_two]
       simp only [A, Real.dist_eq, sq_abs]
       simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_fin_one, sub_add_cancel_left, even_two, Even.neg_pow]
       rw [show (a - r) ^ 2 + ((a - r) * a) ^ 2 = (a - r) ^ 2 * (1 + a ^ 2) by ring,
         Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith), hrs]
-    · rw [Sphere.mem_orthRadius_iff_inner_left]
-      simp [A, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    · simp [A, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
       ring
 
 /-- (1) r = a√(1 + a²)/(1 + √(1 + a²))。 -/

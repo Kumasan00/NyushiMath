@@ -37,18 +37,6 @@ def IsIncircle (S : Sphere Plane) : Prop :=
     (∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set Plane) ∩ S = {Q}) ∧
     (∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set Plane) ∩ S = {Q})
 
-/-- 接点で半径に垂直な直線は接線：Q が円 S 上にあって直線 XY 上にあり，中心と Q を結ぶ半径が
-XY に垂直ならば，直線 XY と S の共有点は Q だけである。 -/
-theorem inter_eq_singleton_of_inner_eq_zero {X Y Q : Plane} {S : Sphere Plane} (hQS : Q ∈ S)
-    (hQ : Q ∈ line[ℝ, X, Y]) (h : ⟪Y - X, Q - S.center⟫ = 0) :
-    (line[ℝ, X, Y] : Set Plane) ∩ S = {Q} := by
-  rw [NyushiMath.inter_sphere_eq_singleton_iff]
-  refine ⟨hQS, hQ, fun x hx ↦ ?_⟩
-  obtain ⟨r, hr⟩ := mem_vectorSpan_pair_rev.1
-    (direction_affineSpan (k := ℝ) ({X, Y} : Set Plane) ▸ AffineSubspace.vsub_mem_direction hx hQ)
-  rw [Sphere.mem_orthRadius_iff_inner_left, ← hr, inner_smul_left]
-  simp only [vsub_eq_sub, h, mul_zero]
-
 /-- 三角形 ABC の内接円が存在する。 -/
 theorem exists_isIncircle : ∃ S, IsIncircle S := by
   -- 原点 O を中心とする半径 1 の円は，3辺に各辺の中点で接する
@@ -56,10 +44,8 @@ theorem exists_isIncircle : ∃ S, IsIncircle S := by
   have key (X Y : Plane) (hd : dist (AffineMap.lineMap X Y (1 / 2 : ℝ)) O = 1)
       (hi : ⟪Y - X, AffineMap.lineMap X Y (1 / 2 : ℝ) - O⟫ = 0) :
       ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ (⟨O, 1⟩ : Sphere Plane) = {Q} := by
-    refine ⟨_, ?_, inter_eq_singleton_of_inner_eq_zero (mem_sphere.2 hd)
-      (AffineMap.lineMap_mem_affineSpan_pair _ _ _) hi⟩
-    rw [segment_eq_image_lineMap]
-    exact ⟨1 / 2, ⟨by norm_num, by norm_num⟩, rfl⟩
+    exact (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
+      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, hd, hi⟩
   refine ⟨⟨O, 1⟩, key A B ?_ ?_, key B C ?_ ?_, key C A ?_ ?_⟩ <;>
     simp [EuclideanSpace.dist_eq, Real.sqrt_eq_one, Fin.sum_univ_two, A, B, C, O,
       AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
@@ -71,28 +57,12 @@ theorem exists_isIncircle : ∃ S, IsIncircle S := by
   · linear_combination (1 / 4) * hs
   · linear_combination (-1 / 2) * hs
 
-/-- 円 S が辺 XY に辺上の点 Q で接するとき，Q = X + t(Y - X)（0 ≤ t ≤ 1）は S 上にあり，
-中心と Q を結ぶ半径は辺 XY に垂直である。 -/
-theorem exists_tangent_point {X Y : Plane} {S : Sphere Plane}
-    (h : ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ S = {Q}) :
-    ∃ t ∈ Set.Icc (0 : ℝ) 1, dist (AffineMap.lineMap X Y t) S.center = S.radius ∧
-      ⟪Y - X, AffineMap.lineMap X Y t - S.center⟫ = 0 := by
-  obtain ⟨Q, hQ, hS⟩ := h
-  rw [segment_eq_image_lineMap] at hQ
-  obtain ⟨t, ht, rfl⟩ := hQ
-  have hT := (NyushiMath.inter_sphere_eq_singleton_iff S _ _).1 hS
-  refine ⟨t, ht, mem_sphere.1 hT.mem_sphere, ?_⟩
-  have hX := hT.inner_left_eq_zero_of_mem (left_mem_affineSpan_pair ℝ X Y)
-  have hY := hT.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ X Y)
-  rw [vsub_eq_sub, vsub_eq_sub] at hX hY
-  rw [show Y - X = (Y - AffineMap.lineMap X Y t) - (X - AffineMap.lineMap X Y t) by abel,
-    inner_sub_left, hX, hY, sub_zero]
-
 /-- 内接円が辺 BC に接することから，中心 (x₀, y₀) と半径 r について (y₀ + 1)² = r²，r ≥ 0。 -/
 theorem side_BC {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set Plane) ∩ S = {Q}) :
     (S.center 1 + 1) ^ 2 = S.radius ^ 2 ∧ 0 ≤ S.radius := by
-  obtain ⟨t, -, hd, hp⟩ := exists_tangent_point h
+  obtain ⟨t, -, hd, hp⟩ :=
+    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
   have hr : 0 ≤ S.radius := hd ▸ dist_nonneg
   refine ⟨?_, hr⟩
   rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
@@ -106,7 +76,8 @@ theorem side_AB {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set Plane) ∩ S = {Q}) :
     (√3 * S.center 0 - S.center 1 + 2) ^ 2 = 4 * S.radius ^ 2 ∧
       -6 ≤ √3 * S.center 0 + 3 * S.center 1 ∧ √3 * S.center 0 + 3 * S.center 1 ≤ 6 := by
-  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ := exists_tangent_point h
+  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ :=
+    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
   simp only [B, A, AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct,
@@ -128,7 +99,8 @@ theorem side_CA {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set Plane) ∩ S = {Q}) :
     (-√3 * S.center 0 - S.center 1 + 2) ^ 2 = 4 * S.radius ^ 2 ∧
       -6 ≤ -√3 * S.center 0 + 3 * S.center 1 ∧ -√3 * S.center 0 + 3 * S.center 1 ≤ 6 := by
-  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ := exists_tangent_point h
+  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ :=
+    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
   simp only [A, C, AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct,

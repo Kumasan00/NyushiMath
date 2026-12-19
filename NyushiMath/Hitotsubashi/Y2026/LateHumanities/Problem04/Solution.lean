@@ -104,41 +104,40 @@ theorem right_mono {x x' : ℝ} (hx : 6 ≤ x) (hxx : x ≤ x') :
 theorem enclosed_eq : enclosed = {p | p.1 ∈ Set.Icc 2 6 ∧
     p.2 ∈ Set.Icc ((1 + p.1 / 2) ^ 3 - 12 * (1 + p.1 / 2))
       ((1 - p.1 / 2) ^ 3 - 12 * (1 - p.1 / 2))} := by
-  have hRS : regionBetween (fun x ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2))
-      (fun x ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2)) (Set.Ioo 2 6) ⊆ curveᶜ := by
-    rintro ⟨x, y⟩ ⟨hx, hyR, hyL⟩ hc
-    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
-    · simp only at h hyL
-      linarith
-    · simp only at h hyR
-      linarith
-    · simp only [Set.mem_Ioo] at h₂ hx
-      linarith [hx.1]
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) (by fun_prop) (by norm_num)
-    (fun x hx ↦ ?_) hRS ?_ ?_
+  have h₂ : ((1 : ℝ) + 2 / 2) ^ 3 - 12 * (1 + 2 / 2) = -16 ∧
+      ((1 : ℝ) - 2 / 2) ^ 3 - 12 * (1 - 2 / 2) = 0 := by norm_num
+  have h₆ : ((1 : ℝ) + 6 / 2) ^ 3 - 12 * (1 + 6 / 2) = 16 ∧
+      ((1 : ℝ) - 6 / 2) ^ 3 - 12 * (1 - 6 / 2) = 16 := by norm_num
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_segments
+    (u := fun x ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2))
+    (v := fun x ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2))
+    (by fun_prop) (by fun_prop) (by norm_num) (fun x hx ↦ ?_) (by norm_num) (by norm_num)
+    (fun q hq ↦ ?_) (fun x hx ↦ mem_curve_right hx.1) (fun x hx ↦ mem_curve_left hx.1)
+    (fun q hx hy ↦ ?_) ?_
   · -- 2 < x < 6 では t ≤ 0 の部分が上
     have := left_sub_right_eq x
     have : 0 < x * (6 - x) * (6 + x) :=
       mul_pos (mul_pos (by linarith [hx.1]) (by linarith [hx.2])) (by linarith [hx.1])
     linarith
-  · -- 2 ≤ x ≤ 6 で2曲線の間の部分のうち R に入らない点（境界）は C 上にある
-    rintro ⟨a, b⟩ ⟨ha2, ha6⟩ ⟨hbR, hbL⟩ hq
-    simp only at ha2 ha6 hbR hbL
-    rcases eq_or_lt_of_le ha2 with rfl | ha2
-    · norm_num at hbR hbL
-      exact absurd (mem_curve_segment hbR hbL) hq
-    rcases eq_or_lt_of_le ha6 with rfl | ha6
-    · norm_num at hbR hbL
-      have hb : b = (1 - 6 / 2) ^ 3 - 12 * (1 - 6 / 2) := by norm_num; linarith
-      exact absurd (hb ▸ mem_curve_left (by norm_num)) hq
-    rcases eq_or_lt_of_le hbR with hb | hbR
-    · exact absurd (hb ▸ mem_curve_right ha2.le) hq
-    rcases eq_or_lt_of_le hbL with hb | hbL
-    · exact absurd (hb.symm ▸ mem_curve_left ha2.le) hq
-    exact ⟨⟨ha2, ha6⟩, hbR, hbL⟩
-  rintro ⟨x, y⟩ hpc hR
-  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo] at hR
-  rcases lt_or_ge x 2 with hx | hx
+  · -- C 上の点は2曲線のどちらかの上か，x = 2 の縦の線分（-16 ≤ y ≤ 0）の上にある
+    obtain ⟨-, h | h | ⟨hx, hy₁, hy₂⟩⟩ := mem_curve_cases hq
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · refine Or.inr (Or.inr ⟨Or.inl hx, ?_⟩)
+      rw [hx, h₂.1, h₂.2]
+      exact ⟨hy₁, hy₂⟩
+  · -- x = 2 の縦の線分と，x = 6 の1点 (6, 16) は C 上にある
+    obtain ⟨x, y⟩ := q
+    dsimp only at hx hy
+    rcases hx with rfl | rfl
+    · rw [h₂.1, h₂.2] at hy
+      exact mem_curve_segment hy.1 hy.2
+    · rw [h₆.1, h₆.2] at hy
+      obtain rfl : y = 16 := le_antisymm hy.2 hy.1
+      simpa only [h₆.2] using mem_curve_left (x := 6) (by norm_num)
+  rintro ⟨x, y⟩ hpc hx
+  simp only [Set.mem_Icc, not_and_or, not_le] at hx
+  rcases hx with hx | hx
   · -- x < 2：左向きの半直線
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
       (fun t ht hc ↦ ?_)
@@ -147,59 +146,45 @@ theorem enclosed_eq : enclosed = {p | p.1 ∈ Set.Icc 2 6 ∧
     linarith
   have hL : y ≠ (1 - x / 2) ^ 3 - 12 * (1 - x / 2) := by
     rintro rfl
-    exact hpc (mem_curve_left hx)
+    exact hpc (mem_curve_left (by linarith))
   have hR' : y ≠ (1 + x / 2) ^ 3 - 12 * (1 + x / 2) := by
     rintro rfl
-    exact hpc (mem_curve_right hx)
+    exact hpc (mem_curve_right (by linarith))
+  -- x > 6 では t ≥ 2 の部分が上
   have hd := left_sub_right_eq x
+  have hneg : x * (6 - x) * (6 + x) < 0 :=
+    mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith) (by linarith)) (by linarith)
   rcases lt_or_gt_of_ne hL with hL | hL <;> rcases lt_or_gt_of_ne hR' with hR' | hR'
   · -- 2曲線より下：下向きの半直線
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
       (fun t ht hc ↦ ?_)
-    obtain ⟨-, h | h | ⟨h₂, h₀, -⟩⟩ := mem_curve_cases hc
+    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
     · simp only [mul_zero, add_zero, mul_neg, mul_one] at h
       linarith
     · simp only [mul_zero, add_zero, mul_neg, mul_one] at h
       linarith
-    · simp only [mul_zero, add_zero, mul_neg, mul_one] at h₂ h₀
-      rw [h₂] at hR'
-      norm_num at hR'
+    · simp only [mul_zero, add_zero] at h₂
       linarith
-  · -- 2曲線の間で x ≤ 6
-    rcases eq_or_lt_of_le hx with hx2 | hx2
-    · subst hx2
-      norm_num at hL hR'
-      exact (hpc (mem_curve_segment hR'.le hL.le)).elim
-    rcases lt_or_ge x 6 with hx6 | hx6
-    · exact (hR ⟨⟨hx2, hx6⟩, hR', hL⟩).elim
-    · nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ x) (sub_nonneg.2 hx6))
-        (by linarith : (0 : ℝ) ≤ 6 + x)]
-  · -- 2曲線の間で x > 6：右向きの半直線
-    have hx6 : 6 < x := by
-      by_contra hx6
-      push Not at hx6
-      nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ x) (sub_nonneg.2 hx6))
-        (by linarith : (0 : ℝ) ≤ 6 + x)]
+  · linarith
+  · -- 2曲線の間：右向きの半直線
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
       (fun t ht hc ↦ ?_)
     obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
     · simp only [mul_zero, add_zero, mul_one] at h
-      linarith [left_anti hx6.le (by linarith : x ≤ x + t)]
+      linarith [left_anti hx.le (by linarith : x ≤ x + t)]
     · simp only [mul_zero, add_zero, mul_one] at h
-      linarith [right_mono hx6.le (by linarith : x ≤ x + t)]
+      linarith [right_mono hx.le (by linarith : x ≤ x + t)]
     · simp only [mul_one] at h₂
       linarith
   · -- 2曲線より上：上向きの半直線
     refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
       (fun t ht hc ↦ ?_)
-    obtain ⟨-, h | h | ⟨h₂, -, h₀⟩⟩ := mem_curve_cases hc
+    obtain ⟨-, h | h | ⟨h₂, -, -⟩⟩ := mem_curve_cases hc
     · simp only [mul_zero, add_zero, mul_one] at h
       linarith
     · simp only [mul_zero, add_zero, mul_one] at h
       linarith
-    · simp only [mul_zero, add_zero, mul_one] at h₂ h₀
-      rw [h₂] at hL
-      norm_num at hL
+    · simp only [mul_zero, add_zero] at h₂
       linarith
 
 /-- ∫_2^6 [(1 - x/2)³ - 12(1 - x/2) - {(1 + x/2)³ - 12(1 + x/2)}] dx = 64。 -/

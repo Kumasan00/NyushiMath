@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sqrt
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第4問
@@ -106,8 +107,11 @@ theorem a_eq_sqrt_sub {a : ℕ → ℝ} (ha : IsA a) {n : ℕ} (hn : 1 ≤ n) :
 theorem a_mul_eq {a : ℕ → ℝ} (ha : IsA a) {n : ℕ} (hn : 1 ≤ n) :
     a n * (√((n : ℝ) ^ 2 + ⌊((n : ℝ) - 1) / 6⌋) + n) = ⌊((n : ℝ) - 1) / 6⌋ := by
   obtain ⟨hk₀, -, -⟩ := floor_bounds hn
-  rw [a_eq_sqrt_sub ha hn]
-  nlinarith [Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ 2 + ⌊((n : ℝ) - 1) / 6⌋)]
+  have hd : 0 < √((n : ℝ) ^ 2 + ⌊((n : ℝ) - 1) / 6⌋) + n :=
+    add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) (by exact_mod_cast hn)
+  rw [a_eq_sqrt_sub ha hn,
+    NyushiMath.sqrt_sub_eq_div (add_nonneg (sq_nonneg _) hk₀) (Nat.cast_nonneg n) hd,
+    div_mul_cancel₀ _ hd.ne', add_sub_cancel_left]
 
 /-- n ≥ 1 のとき (n - 7)/(6(2n + 1)) ≤ aₙ ≤ (n - 1)/(12n)。 -/
 theorem a_bounds {a : ℕ → ℝ} (ha : IsA a) {n : ℕ} (hn : 1 ≤ n) :

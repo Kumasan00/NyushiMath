@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Distance
 
 /-!
@@ -24,6 +25,8 @@ import NyushiMath.Lib.Distance
   書き直して示す（3点が一直線上にある場合も含める）。
 - 平行四辺形の面積公式 S = |x₁y₂ - x₂y₁|，S = √(|AB→|²|AD→|² - (AB→·AD→)²) と，
   長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
+- 三角形の面積と内接円の半径 S = ½ r(a + b + c)（r = 2S/(a + b + c)）。内接円は「3辺のそれぞれに，
+  その辺上の点で接する円」（辺を含む直線との共有点がただ1つで，それが辺上にある）として書く。
 -/
 
 @[expose] public section
@@ -348,5 +351,212 @@ theorem area_rectangle (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D
   rw [area_parallelogram_inner A B C D h, hD, horth, dist_comm A B, dist_eq_norm, dist_comm B C,
     dist_eq_norm, ← mul_pow, zero_pow two_ne_zero, sub_zero,
     Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
+
+/-! ### 三角形の面積と内接円の半径 -/
+
+open EuclideanGeometry RealInnerProductSpace in
+/-- 円 s が辺 XY に辺上の点で接するとき，中心 I，半径 r について，r ≥ 0，
+r²|XY→|² = (XY→ × XI→)²（中心と直線 XY の距離が r），XY→・XI→ ≥ 0，YX→・YI→ ≥ 0（接点が X 側にも
+Y 側にもはみ出さない）。ここで (a, b) × (c, d) = ad - bc。`area_triangle_eq_inradius` で使う。 -/
+theorem tangent_segment_coords {X Y : EuclideanSpace ℝ (Fin 2)}
+    {s : Sphere (EuclideanSpace ℝ (Fin 2))}
+    (h : ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set _) ∩ s = {Q}) :
+    0 ≤ s.radius ∧
+    s.radius ^ 2 * ((Y 0 - X 0) ^ 2 + (Y 1 - X 1) ^ 2) =
+      ((Y 0 - X 0) * (s.center 1 - X 1) - (Y 1 - X 1) * (s.center 0 - X 0)) ^ 2 ∧
+    0 ≤ (Y 0 - X 0) * (s.center 0 - X 0) + (Y 1 - X 1) * (s.center 1 - X 1) ∧
+    0 ≤ (X 0 - Y 0) * (s.center 0 - Y 0) + (X 1 - Y 1) * (s.center 1 - Y 1) := by
+  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ := (NyushiMath.exists_mem_segment_inter_eq_singleton_iff s).1 h
+  have hr : 0 ≤ s.radius := hd ▸ dist_nonneg
+  have hd2 : s.radius ^ 2 = ∑ i, (AffineMap.lineMap X Y t i - s.center i) ^ 2 := by
+    rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
+    simp [Real.dist_eq, sq_abs]
+  simp only [AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+    PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_sub, Pi.star_apply,
+    Pi.sub_apply, star_trivial, Fin.sum_univ_two, Fin.isValue] at hp hd2
+  -- 接点 X + t(Y - X) について，t|XY|² = XY→・XI→
+  have ht : (Y 0 - X 0) * (s.center 0 - X 0) + (Y 1 - X 1) * (s.center 1 - X 1) =
+      t * ((Y 0 - X 0) ^ 2 + (Y 1 - X 1) ^ 2) := by linear_combination -hp
+  refine ⟨hr, ?_, ?_, ?_⟩
+  · rw [hd2]
+    linear_combination (((1 - t) * X 0 + t * Y 0 - s.center 0) * (Y 0 - X 0) +
+      ((1 - t) * X 1 + t * Y 1 - s.center 1) * (Y 1 - X 1)) * hp
+  · rw [ht]; positivity
+  · have : (X 0 - Y 0) * (s.center 0 - Y 0) + (X 1 - Y 1) * (s.center 1 - Y 1) =
+        (1 - t) * ((Y 0 - X 0) ^ 2 + (Y 1 - X 1) ^ 2) := by linear_combination hp
+    rw [this]
+    exact mul_nonneg (by linarith) (by positivity)
+
+/-- 角の二等分線上の点は角の内側：u→ × v→ ≠ 0 のとき，点 w→ と2直線（u→，v→ の向き）の距離が
+等しく（(u→ × w→)²|v→|² = (v→ × w→)²|u→|²），v→・w→ ≥ 0 ならば，w→ は直線 u→ について v→ と
+同じ側にある（(u→ × w→)(u→ × v→) ≥ 0）。ここで (a, b) × (c, d) = ad - bc。
+`area_triangle_eq_inradius` で，内接円の中心が三角形の内側にあることを示すのに使う。 -/
+theorem cross_mul_cross_nonneg {u₀ u₁ v₀ v₁ w₀ w₁ : ℝ} (hΔ : u₀ * v₁ - u₁ * v₀ ≠ 0)
+    (hvw : 0 ≤ v₀ * w₀ + v₁ * w₁)
+    (heq : (u₀ * w₁ - u₁ * w₀) ^ 2 * (v₀ ^ 2 + v₁ ^ 2) =
+      (v₀ * w₁ - v₁ * w₀) ^ 2 * (u₀ ^ 2 + u₁ ^ 2)) :
+    0 ≤ (u₀ * w₁ - u₁ * w₀) * (u₀ * v₁ - u₁ * v₀) := by
+  set Δ := u₀ * v₁ - u₁ * v₀ with hΔdef
+  set X := (u₀ * w₁ - u₁ * w₀) * Δ with hX
+  set Y := (w₀ * v₁ - w₁ * v₀) * Δ with hY
+  by_contra hneg
+  push Not at hneg
+  have hΔ2 : 0 < Δ ^ 2 := by positivity
+  have hq : 0 < v₀ ^ 2 + v₁ ^ 2 := by
+    rcases lt_or_eq_of_le (by positivity : 0 ≤ v₀ ^ 2 + v₁ ^ 2) with h | h
+    · exact h
+    · have h₀ : v₀ = 0 := by nlinarith [sq_nonneg v₀, sq_nonneg v₁]
+      have h₁ : v₁ = 0 := by nlinarith [sq_nonneg v₀, sq_nonneg v₁]
+      exact absurd (by rw [hΔdef, h₀, h₁]; ring) hΔ
+  -- w = (Y u + X v)/Δ² の形から，(v・w)Δ² = Y(u・v) + X|v|²
+  have key : (v₀ * w₀ + v₁ * w₁) * Δ ^ 2 = Y * (u₀ * v₀ + u₁ * v₁) + X * (v₀ ^ 2 + v₁ ^ 2) := by
+    rw [hX, hY, hΔdef]; ring
+  have hYm : -X * (v₀ ^ 2 + v₁ ^ 2) ≤ Y * (u₀ * v₀ + u₁ * v₁) := by
+    nlinarith [mul_nonneg hvw hΔ2.le]
+  have hXq : 0 < -X * (v₀ ^ 2 + v₁ ^ 2) := mul_pos (by linarith) hq
+  have heq' : X ^ 2 * (v₀ ^ 2 + v₁ ^ 2) = Y ^ 2 * (u₀ ^ 2 + u₁ ^ 2) := by
+    rw [hX, hY]; linear_combination Δ ^ 2 * heq
+  -- Lagrange の恒等式 |u|²|v|² = (u・v)² + Δ²
+  have hL : (u₀ ^ 2 + u₁ ^ 2) * (v₀ ^ 2 + v₁ ^ 2) = (u₀ * v₀ + u₁ * v₁) ^ 2 + Δ ^ 2 := by
+    rw [hΔdef]; ring
+  have hsq : (-X * (v₀ ^ 2 + v₁ ^ 2)) ^ 2 ≤ (Y * (u₀ * v₀ + u₁ * v₁)) ^ 2 :=
+    pow_le_pow_left₀ hXq.le hYm 2
+  have hY0 : Y ^ 2 * Δ ^ 2 ≤ 0 := by
+    have : (-X * (v₀ ^ 2 + v₁ ^ 2)) ^ 2 = Y ^ 2 * ((u₀ * v₀ + u₁ * v₁) ^ 2 + Δ ^ 2) := by
+      rw [← hL]; linear_combination (v₀ ^ 2 + v₁ ^ 2) * heq'
+    nlinarith
+  have : Y = 0 := by
+    have := le_antisymm hY0 (by positivity)
+    rcases mul_eq_zero.1 this with h | h
+    · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h
+    · exact absurd h hΔ2.ne'
+  rw [this, zero_mul] at hYm
+  linarith
+
+open EuclideanGeometry in
+/-- 三角形の3頂点 A, B, C（アフィン独立）について，AB→ × AC→ ≠ 0。
+ここで (a, b) × (c, d) = ad - bc。 -/
+theorem cross_ne_zero_of_affineIndependent {A B C : EuclideanSpace ℝ (Fin 2)}
+    (hABC : AffineIndependent ℝ ![A, B, C]) :
+    (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) ≠ 0 := by
+  intro h0
+  refine affineIndependent_iff_not_collinear_set.1 hABC ?_
+  by_cases hAB : A = B
+  · rw [hAB, Set.insert_eq_of_mem (Set.mem_insert _ _)]
+    exact collinear_pair ℝ B C
+  -- A ≠ B のとき，AC→ は AB→ の実数倍
+  have hp : (B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2 ≠ 0 := by
+    intro hp
+    refine hAB (PiLp.ext fun i ↦ ?_)
+    fin_cases i
+    · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
+    · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
+  rw [collinear_iff_of_mem (p₀ := A) (by simp)]
+  refine ⟨B - A, ?_⟩
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  rintro p (rfl | rfl | rfl)
+  · exact ⟨0, by simp⟩
+  · exact ⟨1, by simp⟩
+  · refine ⟨((B 0 - A 0) * (p 0 - A 0) + (B 1 - A 1) * (p 1 - A 1)) /
+      ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2), PiLp.ext fun i ↦ ?_⟩
+    fin_cases i
+    · simp
+      field_simp
+      linear_combination -(B 1 - A 1) * h0
+    · simp
+      field_simp
+      linear_combination (B 0 - A 0) * h0
+
+open EuclideanGeometry in
+/-- 三角形の面積と内接円の半径（S = ½ r(a + b + c)）：三角形 ABC の3辺のそれぞれに，その辺上の点で
+接する円（内接円）の半径を r とすると，三角形 ABC の面積は ½ r(AB + BC + CA)。中心 I が三角形の
+内側にあり，三角形が IBC，ICA，IAB に分かれ，それぞれの高さが r であることから。 -/
+theorem area_triangle_eq_inradius {A B C : EuclideanSpace ℝ (Fin 2)}
+    (hABC : AffineIndependent ℝ ![A, B, C])
+    (ω : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2)))
+    (hAB : ∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set _) ∩ ω = {Q})
+    (hBC : ∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set _) ∩ ω = {Q})
+    (hCA : ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set _) ∩ ω = {Q}) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      ω.radius * (dist A B + dist B C + dist C A) / 2 := by
+  obtain ⟨hr, hAB₁, hAB₂, hAB₃⟩ := tangent_segment_coords hAB
+  obtain ⟨-, hBC₁, -, -⟩ := tangent_segment_coords hBC
+  obtain ⟨-, hCA₁, -, hCA₃⟩ := tangent_segment_coords hCA
+  have hΔ := cross_ne_zero_of_affineIndependent hABC
+  set I := ω.center
+  set r := ω.radius
+  clear_value I r
+  -- 中心と辺の距離は半径：r · XY = |T|（T は XY→ と XI→ の外積）
+  have hd {X Y : EuclideanSpace ℝ (Fin 2)} {T : ℝ}
+      (h : r ^ 2 * ((Y 0 - X 0) ^ 2 + (Y 1 - X 1) ^ 2) = T ^ 2) : r * dist X Y = |T| := by
+    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs,
+      ← Real.sqrt_sq hr, ← Real.sqrt_mul (sq_nonneg _), ← Real.sqrt_sq_eq_abs]
+    congr 1
+    linear_combination h
+  -- 三角形 ABC の面積は |Δ|/2（Δ は AB→ と AC→ の外積）
+  have hS : (volume (convexHull ℝ {A, B, C})).toReal =
+      |(B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0)| / 2 := by
+    rw [area_triangle_inner, ← Real.sqrt_sq_eq_abs]
+    congr 2
+    simp [EuclideanSpace.norm_sq_eq, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+      Fin.sum_univ_two, sq_abs]
+    ring
+  rw [hS, mul_add, mul_add, hd hAB₁, hd hBC₁,
+    hd (T := (I 0 - A 0) * (C 1 - A 1) - (I 1 - A 1) * (C 0 - A 0)) (by linear_combination hCA₁)]
+  -- 内接円の中心は3辺のどれについても頂点の側にある：三角形 ABI，AIC，IBC の符号つき面積（の2倍）
+  -- T₁，T₂，T₃ は Δ と同符号
+  have h₁ := cross_mul_cross_nonneg hΔ hCA₃ (by
+    linear_combination (-((C 0 - A 0) ^ 2 + (C 1 - A 1) ^ 2)) * hAB₁ +
+      ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2) * hCA₁)
+  have h₂ := cross_mul_cross_nonneg (u₀ := C 0 - A 0) (u₁ := C 1 - A 1) (v₀ := B 0 - A 0)
+    (v₁ := B 1 - A 1) (w₀ := I 0 - A 0) (w₁ := I 1 - A 1) (fun h ↦ hΔ (by linear_combination -h))
+    hAB₂ (by linear_combination ((C 0 - A 0) ^ 2 + (C 1 - A 1) ^ 2) * hAB₁ -
+      ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2) * hCA₁)
+  have h₃ := cross_mul_cross_nonneg (u₀ := C 0 - B 0) (u₁ := C 1 - B 1) (v₀ := A 0 - B 0)
+    (v₁ := A 1 - B 1) (w₀ := I 0 - B 0) (w₁ := I 1 - B 1) (fun h ↦ hΔ (by linear_combination h))
+    hAB₃ (by linear_combination ((C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2) * hAB₁ -
+      ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2) * hBC₁)
+  rw [show ((C 0 - A 0) * (I 1 - A 1) - (C 1 - A 1) * (I 0 - A 0)) *
+      ((C 0 - A 0) * (B 1 - A 1) - (C 1 - A 1) * (B 0 - A 0)) =
+      ((I 0 - A 0) * (C 1 - A 1) - (I 1 - A 1) * (C 0 - A 0)) *
+      ((B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0)) by ring] at h₂
+  rw [show (C 0 - B 0) * (A 1 - B 1) - (C 1 - B 1) * (A 0 - B 0) =
+      (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) by ring] at h₃
+  -- Δ = T₁ + T₂ + T₃
+  have hsum : (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) =
+      ((B 0 - A 0) * (I 1 - A 1) - (B 1 - A 1) * (I 0 - A 0)) +
+      ((I 0 - A 0) * (C 1 - A 1) - (I 1 - A 1) * (C 0 - A 0)) +
+      ((C 0 - B 0) * (I 1 - B 1) - (C 1 - B 1) * (I 0 - B 0)) := by ring
+  generalize (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) = Δ at hΔ h₁ h₂ h₃ hsum ⊢
+  generalize (B 0 - A 0) * (I 1 - A 1) - (B 1 - A 1) * (I 0 - A 0) = T₁ at h₁ hsum ⊢
+  generalize (I 0 - A 0) * (C 1 - A 1) - (I 1 - A 1) * (C 0 - A 0) = T₂ at h₂ hsum ⊢
+  generalize (C 0 - B 0) * (I 1 - B 1) - (C 1 - B 1) * (I 0 - B 0) = T₃ at h₃ hsum ⊢
+  rcases lt_or_gt_of_ne hΔ with hneg | hpos
+  · rw [abs_of_neg hneg, abs_of_nonpos (nonpos_of_mul_nonneg_left h₁ hneg),
+      abs_of_nonpos (nonpos_of_mul_nonneg_left h₂ hneg),
+      abs_of_nonpos (nonpos_of_mul_nonneg_left h₃ hneg)]
+    linarith
+  · rw [abs_of_pos hpos, abs_of_nonneg ((mul_nonneg_iff_of_pos_right hpos).1 h₁),
+      abs_of_nonneg ((mul_nonneg_iff_of_pos_right hpos).1 h₂),
+      abs_of_nonneg ((mul_nonneg_iff_of_pos_right hpos).1 h₃)]
+    linarith
+
+open EuclideanGeometry in
+/-- 内接円の半径（r = 2S/(a + b + c)）：三角形 ABC の3辺のそれぞれに，その辺上の点で接する円
+（内接円）の半径は 2S/(AB + BC + CA)（S は三角形 ABC の面積）。`area_triangle_eq_inradius` を
+半径について解いた形。 -/
+theorem inradius_eq_area {A B C : EuclideanSpace ℝ (Fin 2)}
+    (hABC : AffineIndependent ℝ ![A, B, C])
+    (ω : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2)))
+    (hAB : ∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set _) ∩ ω = {Q})
+    (hBC : ∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set _) ∩ ω = {Q})
+    (hCA : ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set _) ∩ ω = {Q}) :
+    ω.radius = 2 * (volume (convexHull ℝ {A, B, C})).toReal / (dist A B + dist B C + dist C A) := by
+  have hAB' : A ≠ B := fun h ↦ (hABC.injective.ne (show (0 : Fin 3) ≠ 1 by decide)) (by simpa)
+  have hp : 0 < dist A B + dist B C + dist C A := by
+    have := dist_pos.2 hAB'
+    positivity
+  rw [area_triangle_eq_inradius hABC ω hAB hBC hCA]
+  field_simp
 
 end NyushiMath

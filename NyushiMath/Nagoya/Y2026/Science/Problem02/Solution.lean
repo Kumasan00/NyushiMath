@@ -212,18 +212,6 @@ theorem mem_lineDE_iff (P : Space) : P ∈ line[ℝ, D, E] ↔ ∃ t : ℝ, P = 
   · rintro ⟨t, rfl⟩
     exact ⟨t, by abel⟩
 
-/-- 線分 DE 上の点 P は，0 ≤ t ≤ 1 の実数 t を用いて OP→ = OE→ + t ED→ と表せる
-（逆も成り立つ）。 -/
-theorem mem_segmentDE_iff (P : Space) :
-    P ∈ segment ℝ D E ↔ ∃ t ∈ Set.Icc (0 : ℝ) 1, P = E + t • (D - E) := by
-  rw [segment_symm, segment_eq_image_lineMap]
-  simp only [Set.mem_image, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨t, ht, by abel⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨t, ht, by abel⟩
-
 /-- 直線 DE 上の点 OE→ + t ED→ = (2t - 3, t + 1, t) を平面 H の方程式の左辺に代入すると
 (2a - 9)t + 3a + 19。 -/
 theorem eval_lineDE (a t : ℝ) :
@@ -268,19 +256,19 @@ theorem mul_nonpos_iff_mem_Icc (a : ℝ) :
 /-- (2) 別解（法線ベクトル）：平面 H が線分 DE（両端を含む）と共有点をもつための条件は
 -19/3 ≤ a ≤ -2。 -/
 theorem part2 (a : ℝ) : (∃ P, P ∈ H a ∧ P ∈ segment ℝ D E) ↔ a ∈ Set.Icc (-19 / 3) (-2) := by
-  -- 線分 DE 上の点 OE→ + t ED→ での値は (1 - t)f(E) + t f(D)，f(E) = 3a + 19，f(D) = 5a + 10
-  have hf (t : ℝ) : (2 * a - 9) * t + 3 * a + 19 = (1 - t) * (3 * a + 19) + t * (5 * a + 10) := by
-    ring
-  rw [← mul_nonpos_iff_mem_Icc, mul_comm (5 * a + 10), ← NyushiMath.exists_Icc_linear_eq_zero_iff]
-  constructor
-  · rintro ⟨P, hH, hs⟩
-    obtain ⟨t, ht, rfl⟩ := (mem_segmentDE_iff P).1 hs
-    rw [← SetLike.mem_coe, H_eq, Set.mem_ofPred_eq, eval_lineDE, hf] at hH
-    exact ⟨t, ht, hH⟩
-  · rintro ⟨t, ht, h⟩
-    refine ⟨E + t • (D - E), ?_, (mem_segmentDE_iff _).2 ⟨t, ht, rfl⟩⟩
-    rw [← SetLike.mem_coe, H_eq, Set.mem_ofPred_eq, eval_lineDE, hf]
-    exact h
+  -- 平面 H の方程式の左辺 f(P) = -5(x - 1) + (3a - 1)y + (2 - a)z は1次式（アフィン写像）
+  obtain ⟨f, hf⟩ : ∃ f : Space →ᵃ[ℝ] ℝ,
+      ∀ P : Space, f P = -5 * (P.1 - 1) + (3 * a - 1) * P.2.1 + (2 - a) * P.2.2 :=
+    ⟨((-5 : ℝ) • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
+        (3 * a - 1) • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
+        (2 - a) • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))).toAffineMap +
+      AffineMap.const ℝ Space 5, fun P ↦ by simp; ring⟩
+  -- f(D) = 5a + 10，f(E) = 3a + 19
+  have hD : f D = 5 * a + 10 := by rw [hf, D]; ring
+  have hE : f E = 3 * a + 19 := by rw [hf, E]; ring
+  rw [← mul_nonpos_iff_mem_Icc, ← hD, ← hE, ← NyushiMath.exists_mem_segment_eq_zero_iff]
+  simp only [← SetLike.mem_coe, H_eq, Set.mem_ofPred_eq, hf]
+  exact ⟨fun ⟨P, hH, hs⟩ ↦ ⟨P, hs, hH⟩, fun ⟨P, hs, hH⟩ ↦ ⟨P, hH, hs⟩⟩
 
 end Alt.NormalVector
 

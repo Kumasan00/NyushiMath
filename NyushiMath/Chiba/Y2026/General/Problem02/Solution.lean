@@ -29,10 +29,6 @@ theorem volume_union_of_inter_subset {α : Type*} [MeasureSpace α] {S T N : Set
     volume (S ∪ T) = volume S + volume T :=
   measure_union₀ hT.nullMeasurableSet (measure_mono_null h hN)
 
-/-- 直線 x = a の面積は 0。 -/
-theorem volume_vertical (a : ℝ) : volume {p : ℝ × ℝ | p.1 = a} = 0 := by
-  simpa using NyushiMath.volume_line (a := 1) (b := 0) (Or.inl one_ne_zero) a
-
 /-- 面積 y の部分を合わせると面積 x になるなら，もとの面積は x - y。 -/
 theorem eq_ofReal_sub_of_add_eq {a : ENNReal} {x y : ℝ} (hy : 0 ≤ y)
     (h : a + ENNReal.ofReal y = ENNReal.ofReal x) : a = ENNReal.ofReal (x - y) := by
@@ -369,19 +365,21 @@ theorem volume_stadium {r : ℝ} (hr : 0 ≤ r) :
       (isClosed_le (by fun_prop) (by fun_prop))).measurableSet
   have h1 : 0 ≤ π * r ^ 2 / 2 := by positivity
   have h2 : 0 ≤ (1 - 0) * (r - -r) := by linarith
-  rw [stadium_eq hr, volume_union_of_inter_subset hR (N := {p | p.1 = 1}) ?_ (volume_vertical 1),
-    volume_union_of_inter_subset hM (N := {p | p.1 = 0}) ?_ (volume_vertical 0),
+  rw [stadium_eq hr, volume_union_of_inter_subset hR (N := {p | 1 * p.1 + 0 * p.2 = 1}) ?_
+      (NyushiMath.volume_line (Or.inl one_ne_zero) 1),
+    volume_union_of_inter_subset hM (N := {p | 1 * p.1 + 0 * p.2 = 0}) ?_
+      (NyushiMath.volume_line (Or.inl one_ne_zero) 0),
     volume_halfDisc_left hr, volume_halfDisc_right hr, Measure.volume_eq_prod, Measure.prod_prod,
     Real.volume_Icc, Real.volume_Icc,
     show 2 * r + π * r ^ 2 = π * r ^ 2 / 2 + (1 - 0) * (r - -r) + π * r ^ 2 / 2 by ring,
     ENNReal.ofReal_add (by linarith) h1, ENNReal.ofReal_add h1 h2,
     ENNReal.ofReal_mul (by norm_num)]
   · rintro ⟨x, y⟩ ⟨⟨hx, -⟩, ⟨hx0, -⟩, -⟩
-    exact le_antisymm hx hx0
+    simpa using le_antisymm hx hx0
   · rintro ⟨x, y⟩ ⟨(⟨hx, h⟩ | ⟨⟨-, hx1⟩, -⟩), hx1', -⟩
     · simp only [Set.mem_ofPred_eq] at hx hx1' ⊢
       linarith
-    · exact le_antisymm hx1 hx1'
+    · simpa using le_antisymm hx1 hx1'
 
 /-- `stadium r` は閉集合の和集合なので可測。 -/
 theorem measurableSet_stadium {r : ℝ} (hr : 0 ≤ r) : MeasurableSet (stadium r) := by
@@ -766,14 +764,15 @@ theorem volume_stadium_cut {r θ : ℝ} (hr : 0 < r) (hθ₀ : 0 < θ) (hθ₁ :
     rw [Set.ofPred_and, Set.ofPred_and]
     exact ((isClosed_le (by fun_prop) (by fun_prop)).inter ((isClosed_le (by fun_prop)
       (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))).measurableSet
-  rw [hset, volume_union_of_inter_subset hT (N := {p | p.1 = 0}) ?_ (volume_vertical 0),
+  rw [hset, volume_union_of_inter_subset hT (N := {p | 1 * p.1 + 0 * p.2 = 0}) ?_
+      (NyushiMath.volume_line (Or.inl one_ne_zero) 0),
     volume_cutSector hr.le hθ₀ hθ₁.le, volume_cutTriangle hr.le hθ₀ hθ₁,
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   · congr 1
     field_simp
     ring
   · rintro ⟨x, y⟩ ⟨⟨hx, -⟩, hx0, -⟩
-    exact le_antisymm hx hx0
+    simpa using le_antisymm hx hx0
 
 /-- 0 < θ < π/2，r ≤ tan θ のとき，`stadium r` のうち直線 x sin θ = y cos θ の下側の面積は，
 全体の面積から上側の面積を引いた (2r + πr²) - r²/(2 tan θ) - ½r²(π/2 + θ)。 -/

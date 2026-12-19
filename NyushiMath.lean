@@ -254,6 +254,7 @@ public import NyushiMath.Lib.Polyhedron
 public import NyushiMath.Lib.Polynomial
 public import NyushiMath.Lib.Recurrence
 public import NyushiMath.Lib.RegionBetween
+public import NyushiMath.Lib.RegularPolygon
 public import NyushiMath.Lib.RiemannSum
 public import NyushiMath.Lib.Sphere
 public import NyushiMath.Lib.Sqrt

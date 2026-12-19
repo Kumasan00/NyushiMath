@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.RegularPolygon
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第5問
@@ -28,10 +29,17 @@ def Setting (A B C D E : ℂ) : Prop :=
   A = 1 ∧ IsRegularPentagon ![A, B, C, D, E] ∧
     ‖A‖ = 1 ∧ ‖B‖ = 1 ∧ ‖C‖ = 1 ∧ ‖D‖ = 1 ∧ ‖E‖ = 1
 
-/-- 設定をみたす正五角形 ABCDE が存在する（受験で証明なしに使う事実）：ω = e^{2πi/5} として
-A = 1，B = ω，C = ω²，D = ω³，E = ω⁴。 -/
+/-- 設定をみたす正五角形 ABCDE が存在する：円に内接する正 N 角形の存在で，N = 5，中心 0，
+頂点 A = 1 とする。 -/
 theorem exists_setting : ∃ A B C D E : ℂ, Setting A B C D E := by
-  sorry
+  have := Complex.finrank_real_complex_fact
+  obtain ⟨V, h0, hO, hconv, hside, hangle⟩ :=
+    NyushiMath.exists_regularPolygon 5 (by norm_num) (0 : ℂ) 1 one_pos (by simp)
+  have hV : ![V 0, V 1, V 2, V 3, V 4] = V := by ext i; fin_cases i <;> rfl
+  have hn : ∀ i, ‖V i‖ = 1 := fun i ↦ by rw [← dist_zero_right, hO]
+  refine ⟨V 0, V 1, V 2, V 3, V 4, h0, ?_, hn 0, hn 1, hn 2, hn 3, hn 4⟩
+  rw [hV]
+  exact ⟨hconv, fun i j ↦ by rw [hside, hside], hangle⟩
 
 /-- 求める対象：PA·PB·PC·PD·PE = 1 を満たす単位円周上の点 P を
 P = cos θ + i sin θ（0 ≤ θ < 2π）と表したときの θ のとり得る値全体。 -/

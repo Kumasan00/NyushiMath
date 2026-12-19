@@ -194,36 +194,45 @@ theorem sqrt_eight_thirds_div : √(8 / 3) / 18 = √6 / 27 := by
     Real.sqrt_sq (by norm_num)]
   ring
 
-/-- 三角形 PQS の面積は r = 7/9 のとき最小値 √6/27 をとる。 -/
-theorem isLeast_values : IsLeast values (√6 / 27) := by
+/-- 三角形 PQS の面積が √(27(r - 7/9)² + 8/3)/18 で表されるとき，面積は r = 7/9 のとき最小値
+√6/27 をとる。 -/
+theorem isLeast_values_of_area_eq
+    (harea : ∀ r, area !₂[0, r, 1 - r] = √(27 * (r - 7 / 9) ^ 2 + 8 / 3) / 18) :
+    IsLeast values (√6 / 27) := by
   have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
   constructor
   · refine ⟨7 / 9, h79, _, isS_of_eq h79, ?_⟩
-    rw [area_eq, ← sqrt_eight_thirds_div]
+    rw [harea, ← sqrt_eight_thirds_div]
     norm_num
   · -- 27(r - 7/9)² + 8/3 ≥ 8/3。
     rintro a ⟨r, hr, S, hS, rfl⟩
-    rw [(part2 r hr S).1 hS, area_eq, ← sqrt_eight_thirds_div]
+    rw [(part2 r hr S).1 hS, harea, ← sqrt_eight_thirds_div]
     gcongr
     nlinarith [sq_nonneg (r - 7 / 9)]
 
-/-- (3) 三角形 PQS の面積の最小値は √6/27 で，そのときの r の値は 7/9。 -/
-theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 9 := by
-  refine ⟨isLeast_values, fun r ↦ ⟨?_, ?_⟩⟩
+/-- 三角形 PQS の面積が √(27(r - 7/9)² + 8/3)/18 で表されるとき，面積が最小となる r は 7/9 だけ。 -/
+theorem isMinimizer_iff_of_area_eq
+    (harea : ∀ r, area !₂[0, r, 1 - r] = √(27 * (r - 7 / 9) ^ 2 + 8 / 3) / 18) (r : ℝ) :
+    IsMinimizer r ↔ r = 7 / 9 := by
+  constructor
   · -- 面積が最小値 √6/27 をとるとき，27(r - 7/9)² + 8/3 = 8/3 より r = 7/9。
     rintro ⟨hr, S, hS, hl⟩
-    have h := hl.unique isLeast_values
-    rw [(part2 r hr S).1 hS, area_eq, ← sqrt_eight_thirds_div,
+    have h := hl.unique (isLeast_values_of_area_eq harea)
+    rw [(part2 r hr S).1 hS, harea, ← sqrt_eight_thirds_div,
       div_left_inj₀ (by norm_num), Real.sqrt_inj (by positivity) (by norm_num)] at h
     have h0 : (r - 7 / 9) ^ 2 = 0 := by linarith
     linear_combination (exp := 2) h0
   · rintro rfl
     have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
     refine ⟨h79, _, isS_of_eq h79, ?_⟩
-    rw [area_eq]
-    convert isLeast_values using 1
+    rw [harea]
+    convert isLeast_values_of_area_eq harea using 1
     rw [← sqrt_eight_thirds_div]
     norm_num
+
+/-- (3) 三角形 PQS の面積の最小値は √6/27 で，そのときの r の値は 7/9。 -/
+theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 9 :=
+  ⟨isLeast_values_of_area_eq area_eq, isMinimizer_iff_of_area_eq area_eq⟩
 
 namespace Alt.NormalVector
 
@@ -294,36 +303,9 @@ theorem area_eq (r : ℝ) : area !₂[0, r, 1 - r] = √(27 * (r - 7 / 9) ^ 2 + 
     Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by norm_num)]
   ring
 
-/-- 三角形 PQS の面積は r = 7/9 のとき最小値 √6/27 をとる。 -/
-theorem isLeast_values : IsLeast values (√6 / 27) := by
-  have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
-  constructor
-  · refine ⟨7 / 9, h79, _, isS_of_eq h79, ?_⟩
-    rw [area_eq, ← sqrt_eight_thirds_div]
-    norm_num
-  · -- 27(r - 7/9)² + 8/3 ≥ 8/3。
-    rintro a ⟨r, hr, S, hS, rfl⟩
-    rw [(part2 r hr S).1 hS, area_eq, ← sqrt_eight_thirds_div]
-    gcongr
-    nlinarith [sq_nonneg (r - 7 / 9)]
-
 /-- (3) 別解（外積）：三角形 PQS の面積の最小値は √6/27 で，そのときの r の値は 7/9。 -/
-theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 9 := by
-  refine ⟨isLeast_values, fun r ↦ ⟨?_, ?_⟩⟩
-  · -- 面積が最小値 √6/27 をとるとき，27(r - 7/9)² + 8/3 = 8/3 より r = 7/9。
-    rintro ⟨hr, S, hS, hl⟩
-    have h := hl.unique isLeast_values
-    rw [(part2 r hr S).1 hS, area_eq, ← sqrt_eight_thirds_div,
-      div_left_inj₀ (by norm_num), Real.sqrt_inj (by positivity) (by norm_num)] at h
-    have h0 : (r - 7 / 9) ^ 2 = 0 := by linarith
-    linear_combination (exp := 2) h0
-  · rintro rfl
-    have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
-    refine ⟨h79, _, isS_of_eq h79, ?_⟩
-    rw [area_eq]
-    convert isLeast_values using 1
-    rw [← sqrt_eight_thirds_div]
-    norm_num
+theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 9 :=
+  ⟨isLeast_values_of_area_eq area_eq, isMinimizer_iff_of_area_eq area_eq⟩
 
 end Alt.CrossProduct
 

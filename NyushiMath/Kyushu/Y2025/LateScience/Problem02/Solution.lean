@@ -292,6 +292,26 @@ theorem exists_isA {g h : ℝ → ℝ} (hgh : IsGH g h) : ∃ a, IsA g h a := by
   choose a ha using key'
   exact ⟨a, ha⟩
 
+/-- 0 < 3x < 1 で (9x² - 1)u₂(x) + cxu₁(x) + du₀(x) = 0 で，u₂，u₁，u₀ が x → +0 で L₂，L₁，L₀ に
+収束するならば，x → +0 として -L₂ + dL₀ = 0，つまり L₂ = dL₀。 -/
+theorem eq_mul_of_tendsto {u₂ u₁ u₀ : ℝ → ℝ} {c d L₂ L₁ L₀ : ℝ}
+    (hu : ∀ y ∈ Ioo (0 : ℝ) (1 / 3), (9 * y ^ 2 - 1) * u₂ y + c * y * u₁ y + d * u₀ y = 0)
+    (h₂ : Tendsto u₂ (𝓝[>] 0) (𝓝 L₂)) (h₁ : Tendsto u₁ (𝓝[>] 0) (𝓝 L₁))
+    (h₀ : Tendsto u₀ (𝓝[>] 0) (𝓝 L₀)) : L₂ = d * L₀ := by
+  have hx : Tendsto (fun y : ℝ ↦ y) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  have hd : Tendsto (fun y : ℝ ↦ 9 * y ^ 2 - 1) (𝓝[>] 0) (𝓝 (9 * 0 ^ 2 - 1)) :=
+    ((continuous_const.mul (continuous_pow 2)).sub continuous_const).tendsto 0
+      |>.mono_left nhdsWithin_le_nhds
+  have hlim := ((hd.mul h₂).add (((tendsto_const_nhds (x := c)).mul hx).mul h₁)).add
+    ((tendsto_const_nhds (x := d)).mul h₀)
+  have hzero : Tendsto (fun y ↦ (9 * y ^ 2 - 1) * u₂ y + c * y * u₁ y + d * u₀ y)
+      (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 3)] with y hy
+    exact (hu y hy).symm
+  have := tendsto_nhds_unique hlim hzero
+  linear_combination -this
+
 /-- (1) 0 < 3x < 1 上で (9x² - 1)f⁽²⁾(x) + 9xf⁽¹⁾(x) = 18。 -/
 theorem part1 {g h : ℝ → ℝ} (hgh : IsGH g h) :
     ∀ x ∈ Ioo (0 : ℝ) (1 / 3),
@@ -303,24 +323,12 @@ theorem part2 {g h : ℝ → ℝ} {a : ℕ → ℝ} (hgh : IsGH g h) (ha : IsA g
     ∀ n, 1 ≤ n → a (n + 2) = 9 * (n : ℝ) ^ 2 * a n := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hx : Tendsto (fun y : ℝ ↦ y) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hd : Tendsto (fun y : ℝ ↦ 9 * y ^ 2 - 1) (𝓝[>] 0) (𝓝 (9 * 0 ^ 2 - 1)) :=
-    ((continuous_const.mul (continuous_pow 2)).sub continuous_const).tendsto 0
-      |>.mono_left nhdsWithin_le_nhds
   -- x → +0 として (9x² - 1)f⁽ᵐ⁺³⁾ + (18m + 27)xf⁽ᵐ⁺²⁾ + 9(m + 1)²f⁽ᵐ⁺¹⁾ = 0 の極限をとる
-  have hlim := ((hd.mul (ha (m + 3) (by omega))).add
-    (((tendsto_const_nhds (x := 18 * (m : ℝ) + 27)).mul hx).mul (ha (m + 2) (by omega)))).add
-      ((tendsto_const_nhds (x := 9 * ((m : ℝ) + 1) ^ 2)).mul (ha (m + 1) (by omega)))
-  have hzero : Tendsto (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv (m + 3) (f g h) y +
-      (18 * m + 27) * y * iteratedDeriv (m + 2) (f g h) y +
-        9 * (m + 1) ^ 2 * iteratedDeriv (m + 1) (f g h) y) (𝓝[>] 0) (𝓝 0) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 3)] with y hy
-    exact (ode_iter hgh m y hy).symm
-  have := tendsto_nhds_unique hlim hzero
+  have := eq_mul_of_tendsto (ode_iter hgh m) (ha (m + 3) (by omega)) (ha (m + 2) (by omega))
+    (ha (m + 1) (by omega))
   simp only [show m + 1 + 2 = m + 3 from rfl]
   push_cast
-  linear_combination -this
+  linear_combination this
 
 namespace Alt.Leibniz
 
@@ -438,22 +446,9 @@ theorem ode_leibniz {g h : ℝ → ℝ} (hgh : IsGH g h) {n : ℕ} (hn : 1 ≤ n
 theorem part2 {g h : ℝ → ℝ} {a : ℕ → ℝ} (hgh : IsGH g h) (ha : IsA g h a) :
     ∀ n, 1 ≤ n → a (n + 2) = 9 * (n : ℝ) ^ 2 * a n := by
   intro n hn
-  have hx : Tendsto (fun y : ℝ ↦ y) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hd : Tendsto (fun y : ℝ ↦ 9 * y ^ 2 - 1) (𝓝[>] 0) (𝓝 (9 * 0 ^ 2 - 1)) :=
-    ((continuous_const.mul (continuous_pow 2)).sub continuous_const).tendsto 0
-      |>.mono_left nhdsWithin_le_nhds
   -- x → +0 として (9x² - 1)f⁽ⁿ⁺²⁾ + (18n + 9)xf⁽ⁿ⁺¹⁾ + 9n²f⁽ⁿ⁾ = 0 の極限をとる
-  have hlim := ((hd.mul (ha (n + 2) (by omega))).add
-    (((tendsto_const_nhds (x := 18 * (n : ℝ) + 9)).mul hx).mul (ha (n + 1) (by omega)))).add
-      ((tendsto_const_nhds (x := 9 * (n : ℝ) ^ 2)).mul (ha n hn))
-  have hzero : Tendsto (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv (n + 2) (f g h) y +
-      (18 * n + 9) * y * iteratedDeriv (n + 1) (f g h) y +
-        9 * n ^ 2 * iteratedDeriv n (f g h) y) (𝓝[>] 0) (𝓝 0) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 3)] with y hy
-    exact (ode_leibniz hgh hn y hy).symm
-  have := tendsto_nhds_unique hlim hzero
-  linear_combination -this
+  exact eq_mul_of_tendsto (ode_leibniz hgh hn) (ha (n + 2) (by omega)) (ha (n + 1) (by omega))
+    (ha n hn)
 
 end Alt.Leibniz
 

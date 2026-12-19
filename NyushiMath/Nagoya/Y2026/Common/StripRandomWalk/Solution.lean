@@ -119,12 +119,6 @@ theorem sub_cases {n : ℕ} {s : Fin n → Move} (h : Cond s) :
   simp only [strip, Set.mem_ofPred_eq] at this
   omega
 
-/-- 時刻 n + 1 までの移動の仕方の数え上げを，最後の移動で分ける。 -/
-theorem card_succ {n : ℕ} (Q : (Fin (n + 1) → Move) → Prop) [DecidablePred Q] :
-    #{s | Q s} = ∑ s : Fin n → Move, ∑ m, if Q (Fin.snoc s m) then 1 else 0 := by
-  rw [NyushiMath.card_filter_snoc, Finset.sum_comm]
-  simp only [card_filter]
-
 /-- 時刻 n + 1 で y - x = 0 となるのは，時刻 n で y - x = 0 から (x + 1, y + 1) へ移るか，
 y - x = ±1 から直線 y - x = 0 へ移るとき（それぞれ 1 通り）。 -/
 theorem card_a_succ (n : ℕ) :
@@ -132,9 +126,10 @@ theorem card_a_succ (n : ℕ) :
       #{s : Fin n → Move | Cond s ∧ (pos s n).2 - (pos s n).1 = 0} +
         #{s : Fin n → Move | Cond s ∧
           ((pos s n).2 - (pos s n).1 = 1 ∨ (pos s n).2 - (pos s n).1 = -1)} := by
-  rw [card_succ, card_filter, card_filter, ← sum_add_distrib]
+  rw [NyushiMath.card_filter_snoc, Move.sum_univ]
+  simp only [card_filter, ← sum_add_distrib]
   refine sum_congr rfl fun s _ ↦ ?_
-  simp only [cond_snoc, pos_snoc_succ, Move.sum_univ, strip, Set.mem_ofPred_eq, sub_add_vec]
+  simp only [cond_snoc, pos_snoc_succ, strip, Set.mem_ofPred_eq, sub_add_vec]
   by_cases hc : Cond s
   · rcases sub_cases hc with h | h | h <;> simp [hc, h, Move.vec]
   · simp [hc]
@@ -147,9 +142,10 @@ theorem card_b_succ (n : ℕ) :
       2 * #{s : Fin n → Move | Cond s ∧ (pos s n).2 - (pos s n).1 = 0} +
         #{s : Fin n → Move | Cond s ∧
           ((pos s n).2 - (pos s n).1 = 1 ∨ (pos s n).2 - (pos s n).1 = -1)} := by
-  rw [card_succ, card_filter, card_filter, mul_sum, ← sum_add_distrib]
+  rw [NyushiMath.card_filter_snoc, Move.sum_univ]
+  simp only [card_filter, mul_sum, ← sum_add_distrib]
   refine sum_congr rfl fun s _ ↦ ?_
-  simp only [cond_snoc, pos_snoc_succ, Move.sum_univ, strip, Set.mem_ofPred_eq, sub_add_vec]
+  simp only [cond_snoc, pos_snoc_succ, strip, Set.mem_ofPred_eq, sub_add_vec]
   by_cases hc : Cond s
   · rcases sub_cases hc with h | h | h <;> simp [hc, h, Move.vec]
   · simp [hc]

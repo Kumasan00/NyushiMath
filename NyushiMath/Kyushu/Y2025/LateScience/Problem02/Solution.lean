@@ -322,4 +322,139 @@ theorem part2 {g h : ℝ → ℝ} {a : ℕ → ℝ} (hgh : IsGH g h) (ha : IsA g
   push_cast
   linear_combination -this
 
+namespace Alt.Leibniz
+
+/-- (9x² - 1)' = 18x。 -/
+theorem deriv_quad : deriv (fun y : ℝ ↦ 9 * y ^ 2 - 1) = fun y ↦ 18 * y := by
+  funext y
+  have : HasDerivAt (fun y : ℝ ↦ 9 * y ^ 2 - 1) (18 * y) y := by
+    convert ((hasDerivAt_pow 2 y).const_mul 9).sub_const 1 using 1
+    ring
+  exact this.deriv
+
+/-- (cx)' = c。 -/
+theorem deriv_lin (c : ℝ) : deriv (fun y : ℝ ↦ c * y) = fun _ ↦ c := by
+  funext y
+  exact (by simpa using (hasDerivAt_id y).const_mul c :
+    HasDerivAt (fun y : ℝ ↦ c * y) c y).deriv
+
+/-- 9x² - 1 の 3 階以上の導関数は 0。 -/
+theorem iteratedDeriv_quad_add_three (i : ℕ) (x : ℝ) :
+    iteratedDeriv (i + 3) (fun y : ℝ ↦ 9 * y ^ 2 - 1) x = 0 := by
+  rw [iteratedDeriv_succ', iteratedDeriv_succ', iteratedDeriv_succ', deriv_quad, deriv_lin,
+    deriv_const', iteratedDeriv_const]
+  split_ifs <;> rfl
+
+/-- (9x² - 1)'' = 18。 -/
+theorem iteratedDeriv_quad_two (x : ℝ) :
+    iteratedDeriv 2 (fun y : ℝ ↦ 9 * y ^ 2 - 1) x = 18 := by
+  rw [iteratedDeriv_succ', iteratedDeriv_one, deriv_quad, deriv_lin]
+
+/-- 9x の 2 階以上の導関数は 0。 -/
+theorem iteratedDeriv_lin_add_two (i : ℕ) (x : ℝ) :
+    iteratedDeriv (i + 2) (fun y : ℝ ↦ 9 * y) x = 0 := by
+  rw [iteratedDeriv_succ', iteratedDeriv_succ', deriv_lin, deriv_const', iteratedDeriv_const]
+  split_ifs <;> rfl
+
+/-- f は 0 < 3x < 1 で何回でも微分可能なので，各 f⁽ᵏ⁾ もそこで何回でも微分可能。 -/
+theorem contDiffAt_iteratedDeriv {g h : ℝ → ℝ} (hgh : IsGH g h) (k : ℕ) {x : ℝ}
+    (hx : x ∈ Ioo (0 : ℝ) (1 / 3)) : ContDiffAt ℝ ∞ (iteratedDeriv k (f g h)) x := by
+  induction k with
+  | zero =>
+    exact (hgh.2.2.1.mul hgh.2.2.2.1).contDiffAt (isOpen_Ioo.mem_nhds hx)
+  | succ k ih =>
+    rw [iteratedDeriv_succ]
+    exact ih.derivWithin (by simp)
+
+/-- f⁽ᵏ⁾ の n 階導関数は f⁽ⁿ⁺ᵏ⁾。 -/
+theorem iteratedDeriv_iteratedDeriv (n k : ℕ) (u : ℝ → ℝ) :
+    iteratedDeriv n (iteratedDeriv k u) = iteratedDeriv (n + k) u := by
+  simp only [iteratedDeriv_eq_iterate, Function.iterate_add_apply]
+
+/-- ライプニッツの公式：{(9x² - 1)f''}⁽ⁿ⁾ = (9x² - 1)f⁽ⁿ⁺²⁾ + 18nxf⁽ⁿ⁺¹⁾ + 9n(n - 1)f⁽ⁿ⁾
+（9x² - 1 の 3 階以上の導関数は 0）。 -/
+theorem iteratedDeriv_quad_mul {g h : ℝ → ℝ} (hgh : IsGH g h) (n : ℕ) {x : ℝ}
+    (hx : x ∈ Ioo (0 : ℝ) (1 / 3)) :
+    iteratedDeriv n (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv 2 (f g h) y) x =
+      (9 * x ^ 2 - 1) * iteratedDeriv (n + 2) (f g h) x +
+        18 * n * x * iteratedDeriv (n + 1) (f g h) x +
+          9 * n * (n - 1) * iteratedDeriv n (f g h) x := by
+  have hp : ContDiffAt ℝ n (fun y : ℝ ↦ 9 * y ^ 2 - 1) x := by fun_prop
+  have hu := (contDiffAt_iteratedDeriv hgh 2 hx).of_le (m := n) (by exact_mod_cast le_top)
+  rw [iteratedDeriv_fun_mul hp hu]
+  rcases n with _ | _ | m
+  · simp
+  · simp only [zero_add, Nat.reduceAdd, iteratedDeriv_iteratedDeriv, Finset.sum_range_succ,
+      Finset.range_one, Finset.sum_singleton, Nat.choose_succ_self_right, Nat.cast_one,
+      iteratedDeriv_zero, one_mul, tsub_zero, Nat.choose_self, iteratedDeriv_one,
+      deriv_sub_const_fun, differentiableAt_const, differentiableAt_fun_id,
+      DifferentiableAt.fun_pow, deriv_fun_mul, deriv_const', zero_mul, deriv_fun_pow,
+      Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, deriv_id'', mul_one, tsub_self, sub_self,
+      mul_zero, add_zero, add_right_inj, mul_eq_mul_right_iff]
+    left
+    ring
+  · simp [Finset.sum_range_succ', iteratedDeriv_quad_add_three, iteratedDeriv_iteratedDeriv,
+      iteratedDeriv_quad_two, Nat.cast_choose_two]
+    ring
+
+/-- ライプニッツの公式：(9xf')⁽ⁿ⁾ = 9xf⁽ⁿ⁺¹⁾ + 9nf⁽ⁿ⁾（9x の 2 階以上の導関数は 0）。 -/
+theorem iteratedDeriv_lin_mul {g h : ℝ → ℝ} (hgh : IsGH g h) (n : ℕ) {x : ℝ}
+    (hx : x ∈ Ioo (0 : ℝ) (1 / 3)) :
+    iteratedDeriv n (fun y ↦ 9 * y * iteratedDeriv 1 (f g h) y) x =
+      9 * x * iteratedDeriv (n + 1) (f g h) x + 9 * n * iteratedDeriv n (f g h) x := by
+  have hp : ContDiffAt ℝ n (fun y : ℝ ↦ 9 * y) x := by fun_prop
+  have hu := (contDiffAt_iteratedDeriv hgh 1 hx).of_le (m := n) (by exact_mod_cast le_top)
+  rw [iteratedDeriv_fun_mul hp hu]
+  simp only [iteratedDeriv_iteratedDeriv]
+  rcases n with _ | m
+  · simp
+  · simp [Finset.sum_range_succ', iteratedDeriv_lin_add_two]
+    ring
+
+/-- (1) の等式 (9x² - 1)f'' + 9xf' = 18 の両辺を n 回（n ≥ 1）微分すると，ライプニッツの公式より
+(9x² - 1)f⁽ⁿ⁺²⁾ + (18n + 9)xf⁽ⁿ⁺¹⁾ + 9n²f⁽ⁿ⁾ = 0。 -/
+theorem ode_leibniz {g h : ℝ → ℝ} (hgh : IsGH g h) {n : ℕ} (hn : 1 ≤ n) :
+    ∀ x ∈ Ioo (0 : ℝ) (1 / 3), (9 * x ^ 2 - 1) * iteratedDeriv (n + 2) (f g h) x +
+      (18 * n + 9) * x * iteratedDeriv (n + 1) (f g h) x +
+        9 * n ^ 2 * iteratedDeriv n (f g h) x = 0 := by
+  intro x hx
+  have hF : (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv 2 (f g h) y +
+      9 * y * iteratedDeriv 1 (f g h) y) =ᶠ[𝓝 x] fun _ ↦ (18 : ℝ) := by
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
+    exact ode hgh y hy
+  have h₁ : ContDiffAt ℝ n (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv 2 (f g h) y) x :=
+    (by fun_prop : ContDiffAt ℝ n (fun y : ℝ ↦ 9 * y ^ 2 - 1) x).mul
+      ((contDiffAt_iteratedDeriv hgh 2 hx).of_le (by exact_mod_cast le_top))
+  have h₂ : ContDiffAt ℝ n (fun y ↦ 9 * y * iteratedDeriv 1 (f g h) y) x :=
+    (by fun_prop : ContDiffAt ℝ n (fun y : ℝ ↦ 9 * y) x).mul
+      ((contDiffAt_iteratedDeriv hgh 1 hx).of_le (by exact_mod_cast le_top))
+  have := hF.iteratedDeriv_eq n
+  rw [iteratedDeriv_fun_add h₁ h₂, iteratedDeriv_quad_mul hgh n hx, iteratedDeriv_lin_mul hgh n hx,
+    iteratedDeriv_const] at this
+  simp only [Nat.one_le_iff_ne_zero.1 hn, ↓reduceIte] at this
+  linear_combination this
+
+/-- (2) 別解（ライプニッツの公式）：aₙ₊₂ = yₙaₙ を満たす yₙ は yₙ = 9n²。 -/
+theorem part2 {g h : ℝ → ℝ} {a : ℕ → ℝ} (hgh : IsGH g h) (ha : IsA g h a) :
+    ∀ n, 1 ≤ n → a (n + 2) = 9 * (n : ℝ) ^ 2 * a n := by
+  intro n hn
+  have hx : Tendsto (fun y : ℝ ↦ y) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  have hd : Tendsto (fun y : ℝ ↦ 9 * y ^ 2 - 1) (𝓝[>] 0) (𝓝 (9 * 0 ^ 2 - 1)) :=
+    ((continuous_const.mul (continuous_pow 2)).sub continuous_const).tendsto 0
+      |>.mono_left nhdsWithin_le_nhds
+  -- x → +0 として (9x² - 1)f⁽ⁿ⁺²⁾ + (18n + 9)xf⁽ⁿ⁺¹⁾ + 9n²f⁽ⁿ⁾ = 0 の極限をとる
+  have hlim := ((hd.mul (ha (n + 2) (by omega))).add
+    (((tendsto_const_nhds (x := 18 * (n : ℝ) + 9)).mul hx).mul (ha (n + 1) (by omega)))).add
+      ((tendsto_const_nhds (x := 9 * (n : ℝ) ^ 2)).mul (ha n hn))
+  have hzero : Tendsto (fun y ↦ (9 * y ^ 2 - 1) * iteratedDeriv (n + 2) (f g h) y +
+      (18 * n + 9) * y * iteratedDeriv (n + 1) (f g h) y +
+        9 * n ^ 2 * iteratedDeriv n (f g h) y) (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 3)] with y hy
+    exact (ode_leibniz hgh hn y hy).symm
+  have := tendsto_nhds_unique hlim hzero
+  linear_combination -this
+
+end Alt.Leibniz
+
 end NyushiMath.Kyushu.Y2025.LateScience.Problem02

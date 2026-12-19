@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
@@ -955,5 +956,182 @@ theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
     nine_iff hk]
 
 end Alt.Similarity
+
+/-! ### 別解（内積）
+
+接線の方向ベクトル (1, a), (1, b) の内積で，なす角が π/3 の条件を 4(1 + ab)² = (1 + a²)(1 + b²)
+と書く。O での接線の傾きは -k なので，P, Q での接線の傾き m は2次方程式
+(3k² - 1)m² - 8km + 3 - k² = 0 の解で，その解は t₁, t₂。 -/
+
+namespace Alt.InnerProduct
+
+/-- 接線のなす角が π/3 であるのは，傾き a, b について 4(1 + ab)² = (1 + a²)(1 + b²) のとき：
+方向ベクトル (1, a), (1, b) の内積は 1 + ab，大きさの2乗は 1 + a², 1 + b² で，cos²(π/3) = 1/4。 -/
+theorem angle_eq_iff (k s t : ℝ) :
+    lineAngle (dir k s) (dir k t) = π / 3 ↔
+      4 * (1 + slope k s * slope k t) ^ 2 = (1 + slope k s ^ 2) * (1 + slope k t ^ 2) := by
+  have hne (c : ℝ) : dir k c ≠ 0 := fun h ↦ by
+    simpa [dir] using congrArg (fun X : Plane ↦ X 0) h
+  have hin : inner ℝ (dir k s) (dir k t) = 1 + slope k s * slope k t := by
+    simp [dir, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+  have hn (c : ℝ) : ‖dir k c‖ ^ 2 = 1 + slope k c ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [dir, Fin.sum_univ_two]
+  rw [lineAngle, NyushiMath.lineAngle_eq_iff (hne s) (hne t) ⟨by positivity, by linarith [pi_pos]⟩,
+    cos_pi_div_three, hin, hn, hn]
+  constructor <;> intro h <;> linarith
+
+/-- なす角が π/3 の2接線の傾きは異なる：傾きが等しいと 4(1 + a²)² = (1 + a²)² となり矛盾。 -/
+theorem slope_ne {k s t : ℝ} (h : lineAngle (dir k s) (dir k t) = π / 3) :
+    slope k s ≠ slope k t := by
+  intro he
+  rw [angle_eq_iff, he] at h
+  have : 0 < 1 + slope k t ^ 2 := by positivity
+  nlinarith
+
+/-- O での接線（傾き -k）となす角が π/3 であるのは，傾き m が
+(3k² - 1)m² - 8km + 3 - k² = 0 を満たすとき：4(1 - km)² = (1 + k²)(1 + m²) を整理する。 -/
+theorem angle_origin_iff (k t : ℝ) :
+    lineAngle (dir k 0) (dir k t) = π / 3 ↔
+      (3 * k ^ 2 - 1) * slope k t ^ 2 - 8 * k * slope k t + (3 - k ^ 2) = 0 := by
+  have h0 : slope k 0 = -k := by simp [slope_eq]
+  rw [angle_eq_iff, h0]
+  constructor <;> intro h <;> linear_combination h
+
+/-- 原点以外の点での接線の傾き 3t² - k は -k より大きい。 -/
+theorem neg_lt_slope {k t : ℝ} (ht : t ≠ 0) : -k < slope k t := by
+  rw [slope_eq]
+  have : 0 < t ^ 2 := by positivity
+  linarith
+
+/-- 解と係数の関係：2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0 の相異なる2解 m₁, m₂ について
+(3k² - 1)(m₁ + m₂) = 8k，(3k² - 1)m₁m₂ = 3 - k²（2式の差を m₁ - m₂ で割る）。 -/
+theorem vieta {k m₁ m₂ : ℝ} (hne : m₁ ≠ m₂)
+    (h₁ : (3 * k ^ 2 - 1) * m₁ ^ 2 - 8 * k * m₁ + (3 - k ^ 2) = 0)
+    (h₂ : (3 * k ^ 2 - 1) * m₂ ^ 2 - 8 * k * m₂ + (3 - k ^ 2) = 0) :
+    (3 * k ^ 2 - 1) * (m₁ + m₂) = 8 * k ∧ (3 * k ^ 2 - 1) * (m₁ * m₂) = 3 - k ^ 2 := by
+  have hs : (3 * k ^ 2 - 1) * (m₁ + m₂) = 8 * k := by
+    apply mul_left_cancel₀ (sub_ne_zero.2 hne)
+    linear_combination h₁ - h₂
+  exact ⟨hs, by linear_combination m₁ * hs - h₁⟩
+
+/-- 2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0 が -k より大きい相異なる2解 m₁, m₂ をもつなら
+k > √3/3：(3k² - 1)(m₁ + k)(m₂ + k) = 3(1 + k²)² > 0 から 3k² - 1 > 0，
+(3k² - 1)((m₁ + k) + (m₂ + k)) = 6k(1 + k²) から k > 0。 -/
+theorem lt_of_roots {k m₁ m₂ : ℝ} (hne : m₁ ≠ m₂) (hm₁ : -k < m₁) (hm₂ : -k < m₂)
+    (h₁ : (3 * k ^ 2 - 1) * m₁ ^ 2 - 8 * k * m₁ + (3 - k ^ 2) = 0)
+    (h₂ : (3 * k ^ 2 - 1) * m₂ ^ 2 - 8 * k * m₂ + (3 - k ^ 2) = 0) :
+    √3 / 3 < k := by
+  obtain ⟨hs, hp⟩ := vieta hne h₁ h₂
+  have e₁ : (3 * k ^ 2 - 1) * ((m₁ + k) * (m₂ + k)) = 3 * (1 + k ^ 2) ^ 2 := by
+    linear_combination hp + k * hs
+  have e₂ : (3 * k ^ 2 - 1) * ((m₁ + k) + (m₂ + k)) = 6 * k * (1 + k ^ 2) := by
+    linear_combination hs
+  have hA : 0 < 3 * k ^ 2 - 1 :=
+    lt_of_mul_lt_mul_right (by rw [zero_mul, e₁]; positivity)
+      (mul_pos (by linarith) (by linarith) : 0 < (m₁ + k) * (m₂ + k)).le
+  have hk : 0 < 6 * k := (pos_iff_pos_of_mul_pos (e₂ ▸ mul_pos hA (by linarith))).2
+    (by positivity)
+  nlinarith [sqrt_three_mul_self, sqrt_three_pos]
+
+/-- 2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0 の解は t₁, t₂：左辺は
+((1 + √3k)m - (√3 - k))((√3k - 1)m - (√3 + k)) と因数分解できる。 -/
+theorem quadratic_iff {k : ℝ} (hk : √3 / 3 < k) (m : ℝ) :
+    (3 * k ^ 2 - 1) * m ^ 2 - 8 * k * m + (3 - k ^ 2) = 0 ↔ m = t₁ k ∨ m = t₂ k := by
+  have h₁ : 0 < 1 + √3 * k := by nlinarith [sqrt_three_pos]
+  have h₂ : 0 < √3 * k - 1 := by linarith [one_lt_sqrt_three_mul hk]
+  have hf : (3 * k ^ 2 - 1) * m ^ 2 - 8 * k * m + (3 - k ^ 2) =
+      ((1 + √3 * k) * m - (√3 - k)) * ((√3 * k - 1) * m - (√3 + k)) := by
+    linear_combination (-(k * m - 1) ^ 2) * sqrt_three_mul_self
+  rw [hf, mul_eq_zero, t₁, t₂, eq_div_iff h₁.ne', eq_div_iff h₂.ne']
+  constructor <;> rintro (h | h)
+  exacts [Or.inl (by linarith), Or.inr (by linarith), Or.inl (by linarith), Or.inr (by linarith)]
+
+/-- O での接線となす角が π/3 であることは，傾きが t₁ か t₂ であることと同値。 -/
+theorem angle_iff {k : ℝ} (hk : √3 / 3 < k) (t : ℝ) :
+    lineAngle (dir k 0) (dir k t) = π / 3 ↔ slope k t = t₁ k ∨ slope k t = t₂ k := by
+  rw [angle_origin_iff, quadratic_iff hk]
+
+/-- 2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0（3k² - 1 ≠ 0）の相異なる2解 m₁, m₂ を傾きとする
+2直線のなす角も π/3：解と係数の関係から (3k² - 1)²(4(1 + m₁m₂)² - (1 + m₁²)(1 + m₂²)) は
+3(3 - k²)² + 10(3k² - 1)(3 - k²) + 3(3k² - 1)² - 64k² = 0 に等しい。 -/
+theorem roots_angle {k m₁ m₂ : ℝ} (hA : 3 * k ^ 2 - 1 ≠ 0) (hne : m₁ ≠ m₂)
+    (h₁ : (3 * k ^ 2 - 1) * m₁ ^ 2 - 8 * k * m₁ + (3 - k ^ 2) = 0)
+    (h₂ : (3 * k ^ 2 - 1) * m₂ ^ 2 - 8 * k * m₂ + (3 - k ^ 2) = 0) :
+    4 * (1 + m₁ * m₂) ^ 2 = (1 + m₁ ^ 2) * (1 + m₂ ^ 2) := by
+  obtain ⟨hs, hp⟩ := vieta hne h₁ h₂
+  have h : (3 * k ^ 2 - 1) ^ 2 * (4 * (1 + m₁ * m₂) ^ 2 - (1 + m₁ ^ 2) * (1 + m₂ ^ 2)) = 0 := by
+    linear_combination
+      (3 * ((3 * k ^ 2 - 1) * (m₁ * m₂) + (3 - k ^ 2)) + 10 * (3 * k ^ 2 - 1)) * hp -
+        ((3 * k ^ 2 - 1) * (m₁ + m₂) + 8 * k) * hs
+  exact sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left (pow_ne_zero 2 hA))
+
+/-- -k < t₁ < t₂：t₁ + k = √3(1 + k²)/(1 + √3k)，t₂ + k = √3(1 + k²)/(√3k - 1) で，
+分母は 0 < √3k - 1 < 1 + √3k。 -/
+theorem t_lt {k : ℝ} (hk : √3 / 3 < k) : -k < t₁ k ∧ t₁ k < t₂ k := by
+  have hk0 : 0 < k := by nlinarith [sqrt_three_pos]
+  have h₂ : 0 < √3 * k - 1 := by linarith [one_lt_sqrt_three_mul hk]
+  have hc : 0 < √3 * (1 + k ^ 2) := by have := sqrt_three_pos; positivity
+  have e₁ := t₁_add hk0
+  have e₂ := t₂_add hk
+  have h₁ : 0 < √3 * (1 + k ^ 2) / (1 + √3 * k) := div_pos hc (by linarith)
+  have hlt : √3 * (1 + k ^ 2) / (1 + √3 * k) < √3 * (1 + k ^ 2) / (√3 * k - 1) :=
+    div_lt_div_of_pos_left hc h₂ (by linarith)
+  constructor <;> linarith
+
+/-- k > √3/3 のとき，条件 (∗) は P, Q での傾きが t₁, t₂（順不同）であることと同値。 -/
+theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
+    Cond k p q ↔ (slope k p = t₁ k ∧ slope k q = t₂ k) ∨ (slope k p = t₂ k ∧ slope k q = t₁ k) := by
+  obtain ⟨h₀₁, h₁₂⟩ := t_lt hk
+  have hA : 3 * k ^ 2 - 1 ≠ 0 := by nlinarith [one_lt_sqrt_three_mul hk, sqrt_three_mul_self]
+  have h0 : slope k 0 = -k := by simp [slope_eq]
+  constructor
+  · rintro ⟨-, -, -, -, -, -, hp, hq, hpq⟩
+    replace hpq := slope_ne hpq
+    rcases (angle_iff hk p).1 hp with hp | hp <;> rcases (angle_iff hk q).1 hq with hq | hq
+    · exact (hpq (hp.trans hq.symm)).elim
+    · exact Or.inl ⟨hp, hq⟩
+    · exact Or.inr ⟨hp, hq⟩
+    · exact (hpq (hp.trans hq.symm)).elim
+  · -- t₁, t₂ の接線のなす角も π/3
+    have hr₁ := (quadratic_iff hk (t₁ k)).2 (Or.inl rfl)
+    have hr₂ := (quadratic_iff hk (t₂ k)).2 (Or.inr rfl)
+    have hne {t : ℝ} (h : slope k t ≠ -k) : t ≠ 0 := by rintro rfl; exact h h0
+    rintro (⟨hp, hq⟩ | ⟨hp, hq⟩)
+    · have hp' : slope k p ≠ -k := by rw [hp]; exact h₀₁.ne'
+      have hq' : slope k q ≠ -k := by rw [hq]; linarith
+      have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
+        inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
+        (angle_iff hk p).2 (Or.inl hp), (angle_iff hk q).2 (Or.inr hq), ?_⟩
+      rw [angle_eq_iff, hp, hq]
+      exact roots_angle hA h₁₂.ne hr₁ hr₂
+    · have hp' : slope k p ≠ -k := by rw [hp]; linarith
+      have hq' : slope k q ≠ -k := by rw [hq]; exact h₀₁.ne'
+      have hpq : slope k p ≠ slope k q := by rw [hp, hq]; exact h₁₂.ne'
+      refine ⟨hne hp', hne hq', fun h ↦ hpq (h ▸ rfl), inter_nonempty (h0 ▸ hp'.symm),
+        inter_nonempty (h0 ▸ hq'.symm), inter_nonempty hpq,
+        (angle_iff hk p).2 (Or.inr hp), (angle_iff hk q).2 (Or.inl hq), ?_⟩
+      rw [angle_eq_iff, hp, hq]
+      exact roots_angle hA h₁₂.ne' hr₂ hr₁
+
+/-- 理科 (1)・文科 (2) 別解（内積）：条件 (∗) を満たす P, Q が存在する k の範囲は k > √3/3。
+
+P, Q での接線の傾きは2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0 の -k より大きい相異なる2解なので
+k > √3/3。逆に k > √3/3 なら，傾きが t₁, t₂ となる P, Q が条件 (∗) を満たす。 -/
+theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := by
+  change (∃ p q, Cond k p q) ↔ √3 / 3 < k
+  constructor
+  · rintro ⟨p, q, hp0, hq0, -, -, -, -, hp, hq, hpq⟩
+    exact lt_of_roots (slope_ne hpq) (neg_lt_slope hp0) (neg_lt_slope hq0)
+      ((angle_origin_iff k p).1 hp) ((angle_origin_iff k q).1 hq)
+  · intro hk
+    obtain ⟨h₀₁, h₁₂⟩ := t_lt hk
+    have ha : 0 < sqA k := by rw [sqA]; linarith
+    have hb : 0 < sqB k := by rw [sqB]; linarith
+    exact ⟨_, _, (cond_iff hk _ _).2 (Or.inl ⟨(slope_eq_iff _ _ _).2 (Real.sq_sqrt ha.le),
+      (slope_eq_iff _ _ _).2 (Real.sq_sqrt hb.le)⟩)⟩
+
+end Alt.InnerProduct
 
 end NyushiMath.Tokyo.Y2026.Common.CubicTangents

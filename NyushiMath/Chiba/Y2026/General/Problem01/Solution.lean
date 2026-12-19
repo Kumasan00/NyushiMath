@@ -156,6 +156,116 @@ theorem part2 : prob 3 (fun ω ↦ face (ω 2) ∣ face (ω 0) + face (ω 1)) = 
   rw [prob, card_dvd]
   norm_num
 
+namespace Alt.Residue
+
+/-- k + m が n で割り切れるのは，m を n で割った余りが，n から k の余りを引いたものを n で割った
+余りに等しいとき。 -/
+theorem dvd_add_iff_mod_eq {n : ℕ} (hn : 0 < n) (a b : ℕ) :
+    n ∣ a + b ↔ b % n = (n - a % n) % n := by
+  rw [← ZMod.natCast_eq_natCast_iff', ← ZMod.natCast_eq_zero_iff,
+    Nat.cast_sub (Nat.mod_lt _ hn).le, ZMod.natCast_self, ZMod.natCast_mod, Nat.cast_add, zero_sub,
+    add_eq_zero_iff_eq_neg']
+
+/-- (k, m) の組の数は，1 回目の目 k ごとの，k + m が n で割り切れる 2 回目の目 m の個数の和。 -/
+theorem card_dvd_add_eq_sum (n : ℕ) :
+    #{p : Fin 6 × Fin 6 | n ∣ face p.1 + face p.2} =
+      ∑ k : Fin 6, #{m : Fin 6 | n ∣ face k + face m} := by
+  simp only [card_filter]
+  exact Fintype.sum_prod_type _
+
+/-- 1 回目の目 k を決めると，k + m が n で割り切れる 2 回目の目 m は，n で割った余りが
+(n - (k の余り)) を n で割った余りであるもの。 -/
+theorem card_dvd_add_left {n : ℕ} (hn : 0 < n) (k : Fin 6) :
+    #{m : Fin 6 | n ∣ face k + face m} = #{m : Fin 6 | face m % n = (n - face k % n) % n} := by
+  simp only [dvd_add_iff_mod_eq hn]
+
+/-- n が 6 の約数なら，1 から 6 までの整数は n で割った余りがどれも同じ個数ずつあり，
+余りが r（r < n）のものは 6/n 個。 -/
+theorem card_mod_eq_of_dvd_six {n : ℕ} (hn : n ∣ 6) {r : ℕ} (hr : r < n) :
+    #{d : Fin 6 | face d % n = r} = 6 / n := by
+  have : n ∈ Nat.divisors 6 := Nat.mem_divisors.2 ⟨hn, by norm_num⟩
+  rw [show Nat.divisors 6 = {1, 2, 3, 6} by decide] at this
+  simp only [mem_insert, mem_singleton] at this
+  rcases this with rfl | rfl | rfl | rfl <;> interval_cases r <;> decide
+
+/-- n が 6 の約数なら，k ごとに k + m が n で割り切れる m は 6/n 個あるので，
+(k, m) の組は 6 · 6/n 通り。 -/
+theorem card_dvd_add_of_dvd_six {n : ℕ} (hn : n ∣ 6) :
+    #{p : Fin 6 × Fin 6 | n ∣ face p.1 + face p.2} = 6 * (6 / n) := by
+  have hn₀ : 0 < n := Nat.pos_of_dvd_of_pos hn (by norm_num)
+  rw [card_dvd_add_eq_sum]
+  simp only [card_dvd_add_left hn₀, card_mod_eq_of_dvd_six hn (Nat.mod_lt _ hn₀), sum_const,
+    Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
+/-- 1 回目の目 k を n で割った余り r でまとめると，(k, m) の組の数は，r ごとの
+（余りが r の目の個数）×（余りが (n - r) を n で割った余りである目の個数）の和。 -/
+theorem card_dvd_add_eq_sum_mul {n : ℕ} (hn : 0 < n) :
+    #{p : Fin 6 × Fin 6 | n ∣ face p.1 + face p.2} =
+      ∑ r ∈ range n, #{d : Fin 6 | face d % n = r} * #{d : Fin 6 | face d % n = (n - r) % n} := by
+  rw [card_dvd_add_eq_sum]
+  simp only [card_dvd_add_left hn]
+  rw [← sum_fiberwise_of_maps_to (t := range n) (g := fun k : Fin 6 ↦ face k % n)
+    fun k _ ↦ mem_range.2 (Nat.mod_lt _ hn)]
+  refine sum_congr rfl fun r _ ↦ ?_
+  rw [sum_congr rfl fun k hk ↦ by rw [(mem_filter.1 hk).2], sum_const, smul_eq_mul]
+
+/-- 1, 2, …, 6 を 4 で割った余りは 1, 2, 3, 0, 1, 2 で，余りが 0, 1, 2, 3 のものはそれぞれ
+1, 2, 2, 1 個。 -/
+theorem card_mod_four :
+    #{d : Fin 6 | face d % 4 = 0} = 1 ∧ #{d : Fin 6 | face d % 4 = 1} = 2 ∧
+      #{d : Fin 6 | face d % 4 = 2} = 2 ∧ #{d : Fin 6 | face d % 4 = 3} = 1 := by
+  decide
+
+/-- 1, 2, …, 6 を 5 で割った余りは 1, 2, 3, 4, 0, 1 で，余りが 0, 1, 2, 3, 4 のものはそれぞれ
+1, 2, 1, 1, 1 個。 -/
+theorem card_mod_five :
+    #{d : Fin 6 | face d % 5 = 0} = 1 ∧ #{d : Fin 6 | face d % 5 = 1} = 2 ∧
+      #{d : Fin 6 | face d % 5 = 2} = 1 ∧ #{d : Fin 6 | face d % 5 = 3} = 1 ∧
+        #{d : Fin 6 | face d % 5 = 4} = 1 := by
+  decide
+
+/-- n = 4 のとき，余りの和が 4 の倍数になる余りの組 (0, 0), (1, 3), (2, 2), (3, 1) について
+足して，(k, m) の組は 1 · 1 + 2 · 1 + 2 · 2 + 1 · 2 = 9 通り。 -/
+theorem card_dvd_add_four : #{p : Fin 6 × Fin 6 | 4 ∣ face p.1 + face p.2} = 9 := by
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := card_mod_four
+  rw [card_dvd_add_eq_sum_mul (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, zero_add]
+  norm_num only [h₀, h₁, h₂, h₃]
+
+/-- n = 5 のとき，余りの和が 5 の倍数になる余りの組 (0, 0), (1, 4), (2, 3), (3, 2), (4, 1) について
+足して，(k, m) の組は 1 · 1 + 2 · 1 + 1 · 1 + 1 · 1 + 1 · 2 = 7 通り。 -/
+theorem card_dvd_add_five : #{p : Fin 6 × Fin 6 | 5 ∣ face p.1 + face p.2} = 7 := by
+  obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := card_mod_five
+  rw [card_dvd_add_eq_sum_mul (by norm_num)]
+  simp only [sum_range_succ, sum_range_zero, zero_add]
+  norm_num only [h₀, h₁, h₂, h₃, h₄]
+
+/-- 3 回目の目 n ごとに，k + m が n で割り切れる (k, m) の組は，n = 1, 2, 3, 6 では 36/n 通り，
+n = 4, 5 では余りの組で数えて 9, 7 通り。 -/
+theorem card_dvd_add (n : Fin 6) :
+    #{p : Fin 6 × Fin 6 | face n ∣ face p.1 + face p.2} = ![36, 18, 12, 9, 7, 6] n := by
+  fin_cases n
+  · exact card_dvd_add_of_dvd_six (n := 1) (by norm_num)
+  · exact card_dvd_add_of_dvd_six (n := 2) (by norm_num)
+  · exact card_dvd_add_of_dvd_six (n := 3) (by norm_num)
+  · exact card_dvd_add_four
+  · exact card_dvd_add_five
+  · exact card_dvd_add_of_dvd_six (n := 6) (by norm_num)
+
+/-- k + m が n で割り切れる (k, m, n) の組は 36 + 18 + 12 + 9 + 7 + 6 = 88 通り。 -/
+theorem card_dvd : #{ω : Fin 3 → Fin 6 | face (ω 2) ∣ face (ω 0) + face (ω 1)} = 88 := by
+  rw [card_eq_sum_card_fiberwise (f := fun ω ↦ ω 2) (t := univ) (fun ω _ ↦ mem_coe.2 (mem_univ _)),
+    sum_congr rfl fun n _ ↦ (card_filter_eq n).trans (card_dvd_add n)]
+  rfl
+
+/-- (2) 別解（余りで数える）：さいころを 3 回投げて出た目を順に k，m，n とするとき，
+k + m が n で割り切れる確率は 11/27。 -/
+theorem part2 : prob 3 (fun ω ↦ face (ω 2) ∣ face (ω 0) + face (ω 1)) = 11 / 27 := by
+  rw [prob, card_dvd]
+  norm_num
+
+end Alt.Residue
+
 /-! ### (3) -/
 
 /-- 6! = 720。 -/

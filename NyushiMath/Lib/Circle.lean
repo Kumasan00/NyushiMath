@@ -16,6 +16,8 @@ import NyushiMath.Lib.Sphere
   共有点をもつのは |r₁ - r₂| ≤ d ≤ r₁ + r₂ のとき（2球面も同じ）。
 - 接線と半径：円と直線の共有点が Q だけであることと，Q が円上にあり，直線が Q を通って
   Q における半径に垂直であること（`EuclideanGeometry.Sphere.IsTangentAt`）は同値（球と平面も同じ）。
+  直線が2点 X，Y を通るときは，垂直であることを内積 XY→・(Q - 中心) = 0 で書ける。円が辺 XY に
+  辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
 - 円が直線に接する条件：円と直線が接すること（共有点がただ1つ）と，中心と直線の距離が
   半径に等しいことは同値（球と平面も同じ）。
 
@@ -429,6 +431,40 @@ theorem encard_inter_sphere_eq_one_iff (s : EuclideanGeometry.Sphere E) (ℓ : A
     ((ℓ : Set E) ∩ s).encard = 1 ↔ s.IsTangent ℓ := by
   rw [Set.encard_eq_one]
   exact exists_congr fun q ↦ inter_sphere_eq_singleton_iff s ℓ q
+
+/-- 接線は接点を通る半径に垂直（2点を通る直線の形）：2点 X，Y を通る直線と球面 s の共有点が Q だけで
+あることと，Q が s 上と直線 XY 上にあり，Q における半径が XY に垂直（XY→・(Q - 中心) = 0）である
+ことは同値。`inter_sphere_eq_singleton_iff` で ℓ が直線 XY の場合。 -/
+theorem inter_affineSpan_pair_eq_singleton_iff {X Y Q : E} (s : EuclideanGeometry.Sphere E) :
+    (line[ℝ, X, Y] : Set E) ∩ s = {Q} ↔
+      Q ∈ s ∧ Q ∈ line[ℝ, X, Y] ∧ ⟪Y - X, Q - s.center⟫ = 0 := by
+  rw [inter_sphere_eq_singleton_iff]
+  constructor
+  · intro h
+    refine ⟨h.mem_sphere, h.mem_space, ?_⟩
+    -- X，Y はどちらも直線上にあるので，XY→ = (Y - Q) - (X - Q) は半径に垂直
+    have hX := h.inner_left_eq_zero_of_mem (left_mem_affineSpan_pair ℝ X Y)
+    have hY := h.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ X Y)
+    rw [vsub_eq_sub, vsub_eq_sub] at hX hY
+    rw [show Y - X = (Y - Q) - (X - Q) by abel, inner_sub_left, hX, hY, sub_zero]
+  · rintro ⟨hQs, hQ, h⟩
+    refine ⟨hQs, hQ, fun x hx ↦ ?_⟩
+    -- 直線上の点 x について x - Q は XY→ の実数倍
+    obtain ⟨r, hr⟩ := mem_vectorSpan_pair_rev.1
+      (direction_affineSpan (k := ℝ) ({X, Y} : Set E) ▸ AffineSubspace.vsub_mem_direction hx hQ)
+    rw [EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, ← hr, inner_smul_left]
+    simp only [vsub_eq_sub, h, mul_zero]
+
+/-- 円が辺に辺上の点で接する条件：円（球面）s と2点 X，Y を通る直線の共有点がただ1つで，それが
+線分 XY 上にあることと，ある 0 ≤ t ≤ 1 について点 X + t(Y - X) が s 上にあり，そこでの半径が XY に
+垂直であることは同値。三角形の内接円（3辺のそれぞれに，その辺上の点で接する円）を扱うときに使う。
+`inter_affineSpan_pair_eq_singleton_iff` を線分のパラメータ表示で書いたもの。 -/
+theorem exists_mem_segment_inter_eq_singleton_iff {X Y : E} (s : EuclideanGeometry.Sphere E) :
+    (∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set E) ∩ s = {Q}) ↔
+      ∃ t ∈ Set.Icc (0 : ℝ) 1, dist (AffineMap.lineMap X Y t) s.center = s.radius ∧
+        ⟪Y - X, AffineMap.lineMap X Y t - s.center⟫ = 0 := by
+  simp only [segment_eq_image_lineMap, Set.exists_mem_image, inter_affineSpan_pair_eq_singleton_iff,
+    EuclideanGeometry.mem_sphere, AffineMap.lineMap_mem_affineSpan_pair, true_and]
 
 /-- 球面と超平面が接する条件：a ≠ 0 のとき，球面 s と超平面 ℓ: ⟪a, x⟫ + c = 0 が接すること
 （共有点がただ1つ）と，中心と ℓ の距離 |⟪a, 中心⟫ + c|/‖a‖ が半径に等しいことは同値。

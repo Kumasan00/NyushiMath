@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sqrt
 
 /-!
 # 神戸大学 2025年度入試 理系 第2問
@@ -20,10 +21,8 @@ noncomputable def b (n : ℕ) : ℝ := Int.fract (3 * n - 1 / a n)
 
 /-- 分子を有理化すると aₙ = 1/(√(n² + 1) + n)。 -/
 theorem a_eq_one_div (n : ℕ) : a n = 1 / (√((n : ℝ) ^ 2 + 1) + n) := by
-  have hs : 0 < √((n : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  have hd : √((n : ℝ) ^ 2 + 1) + n ≠ 0 := by positivity
-  rw [a, eq_div_iff hd]
-  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ (n : ℝ) ^ 2 + 1 by positivity)]
+  rw [a, NyushiMath.sqrt_sub_eq_div (by positivity) (Nat.cast_nonneg n) (by positivity),
+    add_sub_cancel_left]
 
 /-- n ≥ 1 のとき √(n² + 1) + n > 1。 -/
 theorem one_lt_sqrt_add {n : ℕ} (hn : 0 < n) : 1 < √((n : ℝ) ^ 2 + 1) + n := by
@@ -65,16 +64,6 @@ theorem part2 (n : ℕ) (hn : 0 < n) : b n = n + 1 - √((n : ℝ) ^ 2 + 1) := b
   push_cast
   ring
 
-/-- 分子を有理化すると √(m² + 1) - √(n² + 1) = (m + n)(m - n)/(√(m² + 1) + √(n² + 1))。 -/
-theorem sqrt_sub_sqrt (m n : ℕ) :
-    √((m : ℝ) ^ 2 + 1) - √((n : ℝ) ^ 2 + 1) =
-      ((m : ℝ) + n) * (m - n) / (√((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1)) := by
-  have hm : 0 < √((m : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  have hn : 0 < √((n : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  rw [eq_div_iff (by positivity)]
-  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ (m : ℝ) ^ 2 + 1 by positivity),
-    Real.sq_sqrt (show (0 : ℝ) ≤ (n : ℝ) ^ 2 + 1 by positivity)]
-
 /-- aₘ + bₙ = 1 ならば √(m² + 1) - √(n² + 1) = m - n。 -/
 theorem sqrt_sub_sqrt_eq_of_add_eq_one {m n : ℕ} (hn : 0 < n) (h : a m + b n = 1) :
     √((m : ℝ) ^ 2 + 1) - √((n : ℝ) ^ 2 + 1) = m - n := by
@@ -87,8 +76,10 @@ theorem add_eq_sqrt_add_sqrt {m n : ℕ} (hmn : m ≠ n)
     (m : ℝ) + n = √((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1) := by
   have hd : 0 < √((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1) := by positivity
   have hne : (m : ℝ) - n ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hmn)
-  rw [sqrt_sub_sqrt, div_eq_iff hd.ne'] at h
-  exact mul_left_cancel₀ hne (by linarith : ((m : ℝ) - n) * (m + n) =
+  -- 左辺の分子を有理化する
+  rw [NyushiMath.sqrt_sub_sqrt (by positivity) (by positivity) (by positivity),
+    div_eq_iff hd.ne'] at h
+  exact mul_left_cancel₀ hne (by linear_combination h : ((m : ℝ) - n) * (m + n) =
     ((m : ℝ) - n) * (√((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1)))
 
 /-- (3) 異なる自然数 m，n について aₘ + bₙ ≠ 1。 -/

@@ -191,12 +191,10 @@ theorem exists_Q {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
 theorem perp_AB {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
     (hP : (line[ℝ, A, B] : Set Plane) ∩ C₁ = {P}) : -4 * (P 0 - 6) + 3 * (P 1 - 6) = 0 := by
   -- 接線は接点を通る半径に垂直
-  replace hP := (NyushiMath.inter_sphere_eq_singleton_iff _ _ _).mp hP
-  have hA := hP.inner_left_eq_zero_of_mem (left_mem_affineSpan_pair ℝ A B)
-  have hB := hP.inner_left_eq_zero_of_mem (right_mem_affineSpan_pair ℝ A B)
-  rw [(center_radius hC₁).1] at hA hB
-  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, A, B] at hA hB
-  linear_combination hB - hA
+  obtain ⟨-, -, h⟩ := (NyushiMath.inter_affineSpan_pair_eq_singleton_iff _).1 hP
+  rw [(center_radius hC₁).1] at h
+  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, A, B] at h
+  linear_combination h
 
 /-- (2) の解答：垂線 -4(x - 6) + 3(y - 6) = 0 と直線 AB: 3x + 4y - 12 = 0 の交点として
 P(12/5, 6/5)。 -/

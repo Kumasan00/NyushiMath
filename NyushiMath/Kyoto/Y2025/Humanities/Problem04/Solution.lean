@@ -243,75 +243,27 @@ theorem region_eq :
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hf : f₁ (3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_pos]
   have hf' : f₁ (-3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_neg]
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hc (by norm_num)
-    (fun x hx ↦ l₂_lt_f₁ hx) ?_ ?_ ?_
-  · rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hS
-    rw [mem_boundary_iff] at hS
-    simp only at hS h₁ h₂
-    rcases hS with ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-    · linarith
-    · linarith
-    · linarith [hx.2]
-  · rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hS
-    rw [Set.mem_compl_iff, mem_boundary_iff] at hS
-    simp only at hS hx₁ hx₂ hy₁ hy₂ ⊢
-    have hc' : y ≠ f₁ x := fun h ↦ hS (Or.inl ⟨⟨hx₁, hx₂⟩, h⟩)
-    have hl : y ≠ -x - 9 / 4 := fun h ↦ hS (Or.inr (Or.inl ⟨⟨hx₁, hx₂⟩, h⟩))
-    have hy₂' : y < f₁ x := lt_of_le_of_ne hy₂ hc'
-    refine ⟨⟨lt_of_le_of_ne hx₁ ?_, lt_of_le_of_ne hx₂ ?_⟩, lt_of_le_of_ne hy₁ hl.symm, hy₂'⟩
-    · rintro rfl
-      rw [hf'] at hy₂'
-      linarith
-    · rintro rfl
-      rw [hf] at hy₂
-      exact hS (Or.inr (Or.inr ⟨rfl, by linarith, hy₂⟩))
-  rintro ⟨x, y⟩ hpS hR
-  rw [mem_boundary_iff] at hpS
-  simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo] at hpS hR
-  rcases le_or_gt x (-3 / 2) with hx | hx
-  · -- x ≤ -3/2：左向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    rw [mem_boundary_iff] at hq
-    simp only [mul_zero, add_zero, mul_neg, mul_one, Set.mem_Icc] at hq
-    obtain rfl : t = 0 := by rcases hq with ⟨⟨h, -⟩, -⟩ | ⟨⟨h, -⟩, -⟩ | ⟨h, -⟩ <;> linarith
-    simp only [neg_zero, add_zero] at hq
-    exact hpS hq
-  rcases le_or_gt (3 / 2) x with hx' | hx'
-  · -- x ≥ 3/2：右向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 0)) (by simp)
-      (fun t ht hq ↦ ?_)
-    rw [mem_boundary_iff] at hq
-    simp only [mul_zero, add_zero, mul_one, Set.mem_Icc] at hq
-    obtain rfl : t = 0 := by rcases hq with ⟨⟨-, h⟩, -⟩ | ⟨⟨-, h⟩, -⟩ | ⟨h, -⟩ <;> linarith
-    simp only [add_zero] at hq
-    exact hpS hq
-  have hx₀ : x ∈ Set.Icc (-3 / 2) (3 / 2) := ⟨hx.le, hx'.le⟩
-  have hc' : y ≠ f₁ x := fun h ↦ hpS (Or.inl ⟨hx₀, h⟩)
-  have hl : y ≠ -x - 9 / 4 := fun h ↦ hpS (Or.inr (Or.inl ⟨hx₀, h⟩))
-  rcases lt_or_gt_of_ne hl with hl | hl
-  · -- 直線 y = -x - 9/4 より下：下向きの半直線
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, -1)) (by simp)
-      (fun t ht hq ↦ ?_)
-    rw [mem_boundary_iff] at hq
-    simp only [mul_zero, add_zero, mul_neg, mul_one] at hq
-    rcases hq with ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-    · linarith [l₂_le_f₁ x]
-    · linarith
-    · linarith
-  have hu : f₁ x < y := by
-    rcases lt_or_gt_of_ne hc' with h | h
-    · exact absurd ⟨⟨hx, hx'⟩, hl, h⟩ hR
-    · exact h
-  -- C₁ より上：上向きの半直線
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (0, 1)) (by simp)
-    (fun t ht hq ↦ ?_)
-  rw [mem_boundary_iff] at hq
-  simp only [mul_zero, add_zero, mul_one] at hq
-  rcases hq with ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-  · linarith
-  · linarith [l₂_le_f₁ x]
-  · linarith
+  refine NyushiMath.closure_enclosed_arcs_segments (u := fun x ↦ -x - 9 / 4) (by fun_prop) hc
+    (by norm_num) (fun x hx ↦ l₂_lt_f₁ hx) (by rw [hf']; norm_num) (by rw [hf]; norm_num)
+    fun q ↦ ?_
+  obtain ⟨x, y⟩ := q
+  rw [mem_boundary_iff]
+  simp only [Set.mem_Icc]
+  constructor
+  · rintro (⟨hx, h⟩ | ⟨hx, h⟩ | ⟨rfl, h⟩)
+    · exact Or.inl ⟨hx, Or.inr h⟩
+    · exact Or.inl ⟨hx, Or.inl h⟩
+    · -- 線分 QR は x = 3/2 の縦の線分
+      rw [hf]
+      exact Or.inr ⟨Or.inr rfl, by linarith [h.1], h.2⟩
+  · rintro (⟨hx, h | h⟩ | ⟨rfl | rfl, h⟩)
+    · exact Or.inr (Or.inl ⟨hx, h⟩)
+    · exact Or.inl ⟨hx, h⟩
+    · -- x = -3/2 の縦の線分は1点 P(-3/2, -3/4) で，C₁ 上にある
+      rw [hf'] at h ⊢
+      exact Or.inl ⟨by norm_num, by linarith [h.1, h.2]⟩
+    · rw [hf] at h
+      exact Or.inr (Or.inr ⟨rfl, by linarith [h.1], h.2⟩)
 
 /-- 面積は ∫_{-3/2}^0 (x + 3/2)² dx + ∫_0^{3/2} (x² - x + 9/4) dx。 -/
 theorem area_eq_integral :

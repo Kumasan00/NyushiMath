@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sqrt
 
 /-!
 # 神戸大学 2025年度入試 文系 第2問
@@ -50,16 +51,6 @@ theorem part2 (n : ℕ) (hn : 0 < n) : b n = √((n : ℝ) ^ 2 + 1) - n := by
   push_cast
   rfl
 
-/-- 分子を有理化すると √(m² + 1) - √(n² + 1) = (m + n)(m - n)/(√(m² + 1) + √(n² + 1))。 -/
-theorem sqrt_sub_sqrt (m n : ℕ) :
-    √((m : ℝ) ^ 2 + 1) - √((n : ℝ) ^ 2 + 1) =
-      ((m : ℝ) + n) * (m - n) / (√((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1)) := by
-  have hm : 0 < √((m : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  have hn : 0 < √((n : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  rw [eq_div_iff (by positivity)]
-  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ (m : ℝ) ^ 2 + 1 by positivity),
-    Real.sq_sqrt (show (0 : ℝ) ≤ (n : ℝ) ^ 2 + 1 by positivity)]
-
 /-- bₘ = bₙ ならば √(m² + 1) - √(n² + 1) = m - n。 -/
 theorem sqrt_sub_sqrt_eq_of_b_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (h : b m = b n) :
     √((m : ℝ) ^ 2 + 1) - √((n : ℝ) ^ 2 + 1) = m - n := by
@@ -72,8 +63,10 @@ theorem add_eq_sqrt_add_sqrt {m n : ℕ} (hmn : m ≠ n)
     (m : ℝ) + n = √((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1) := by
   have hd : 0 < √((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1) := by positivity
   have hne : (m : ℝ) - n ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hmn)
-  rw [sqrt_sub_sqrt, div_eq_iff hd.ne'] at h
-  exact mul_left_cancel₀ hne (by linarith : ((m : ℝ) - n) * (m + n) =
+  -- 左辺の分子を有理化する
+  rw [NyushiMath.sqrt_sub_sqrt (by positivity) (by positivity) (by positivity),
+    div_eq_iff hd.ne'] at h
+  exact mul_left_cancel₀ hne (by linear_combination h : ((m : ℝ) - n) * (m + n) =
     ((m : ℝ) - n) * (√((m : ℝ) ^ 2 + 1) + √((n : ℝ) ^ 2 + 1)))
 
 /-- (3) 異なる自然数 m，n について bₘ ≠ bₙ。 -/
@@ -105,9 +98,8 @@ namespace Alt.Monotone
 
 /-- 分子を有理化すると bₙ = 1/(√(n² + 1) + n)。 -/
 theorem b_eq_one_div {n : ℕ} (hn : 0 < n) : b n = 1 / (√((n : ℝ) ^ 2 + 1) + n) := by
-  have hs : 0 < √((n : ℝ) ^ 2 + 1) := Real.sqrt_pos.2 (by positivity)
-  rw [part2 n hn, eq_div_iff (by positivity)]
-  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ (n : ℝ) ^ 2 + 1 by positivity)]
+  rw [part2 n hn, NyushiMath.sqrt_sub_eq_div (by positivity) (Nat.cast_nonneg n) (by positivity),
+    add_sub_cancel_left]
 
 /-- m < n ならば √(m² + 1) + m < √(n² + 1) + n より bₙ < bₘ。 -/
 theorem b_lt_b {m n : ℕ} (hm : 0 < m) (hlt : m < n) : b n < b m := by

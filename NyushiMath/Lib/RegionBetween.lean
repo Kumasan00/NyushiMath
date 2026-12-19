@@ -18,8 +18,8 @@ public import Mathlib
 - 以上をまとめて，囲まれた部分 = 2曲線で挟まれた部分。
 - 2点で交わる（または接する）2つのグラフ y = u(x)，y = v(x) で囲まれた部分（放物線と直線で囲まれた
   部分など）は，2つのグラフの間の縦線集合。
-- 端点でつながる2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）からなる閉曲線で囲まれた部分は，2つの弧の
-  間の縦線集合。
+- 2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）と両端の縦の線分 x = a，x = b からなる閉曲線で囲まれた
+  部分は，2つの弧の間の縦線集合（端点で2つの弧がつながるときは，線分が1点に縮む）。
 
 平面 `EuclideanSpace ℝ (Fin 2)` で書いた囲まれた部分を `ℝ × ℝ` の定理で扱うために，囲まれた部分が
 連続な線形同型で移ること（座標平面の囲まれた部分を `ℝ × ℝ` で考えてよいこと）も置く。
@@ -292,11 +292,80 @@ theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
 
 /-! ### 2つのグラフで囲まれた部分 -/
 
+/-- 2つのグラフと縦の線分で囲まれた図形（境界を含む）：S が2つのグラフ y = u(x)，y = v(x)（u，v は
+連続）と縦の線分 x = a，x = b（u(x) ≤ y ≤ v(x)）の上にあり，a ≤ x ≤ b の部分の2つの弧と2つの線分を
+含み，a < x < b で u(x) < v(x)，u(a) ≤ v(a)，u(b) ≤ v(b) のとき，S で囲まれた部分（境界を含む）は
+a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に一致する。ただし，x < a または x > b にある S 上にない点を
+含む Sᶜ の連結成分は有界でないとする。`closure_enclosed_eq_between` の仮定のうち，a ≤ x ≤ b の点に
+ついてのものを示したもの。 -/
+theorem closure_enclosed_eq_between_of_graphs_segments {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (hab : a < b)
+    (huv : ∀ x ∈ Set.Ioo a b, u x < v x) (ha : u a ≤ v a) (hb : u b ≤ v b)
+    (hS : ∀ q ∈ S, q.2 = u q.1 ∨ q.2 = v q.1 ∨
+      ((q.1 = a ∨ q.1 = b) ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)))
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S)
+    (hSab : ∀ q : ℝ × ℝ, (q.1 = a ∨ q.1 = b) → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ S)
+    (hout : ∀ p, p ∉ S → p.1 ∉ Set.Icc a b →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  -- a ≤ x ≤ b では u(x) ≤ v(x)
+  have hle {x : ℝ} (hx : x ∈ Set.Icc a b) : u x ≤ v x := by
+    rcases eq_or_lt_of_le hx.1 with rfl | h₁
+    · exact ha
+    rcases eq_or_lt_of_le hx.2 with rfl | h₂
+    · exact hb
+    exact (huv x ⟨h₁, h₂⟩).le
+  -- S 上の点 (x, y) で a ≤ x ≤ b のものは u(x) ≤ y ≤ v(x)
+  have hSK {q : ℝ × ℝ} (hq : q ∈ S) (hx : q.1 ∈ Set.Icc a b) :
+      q.2 ∈ Set.Icc (u q.1) (v q.1) := by
+    rcases hS q hq with h | h | ⟨-, h⟩
+    · rw [h]
+      exact ⟨le_rfl, hle hx⟩
+    · rw [h]
+      exact ⟨hle hx, le_rfl⟩
+    · exact h
+  -- a ≤ x ≤ b で S 上にない点 (x, y) が u(x) ≤ y ≤ v(x) ならば，a < x < b，u(x) < y < v(x)
+  have hR {x y : ℝ} (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc (u x) (v x)) (hq : (x, y) ∉ S) :
+      (x, y) ∈ regionBetween u v (Set.Ioo a b) := by
+    refine ⟨⟨lt_of_le_of_ne hx.1 fun h ↦ hq (hSab _ (Or.inl h.symm) hy),
+      lt_of_le_of_ne hx.2 fun h ↦ hq (hSab _ (Or.inr h) hy)⟩, lt_of_le_of_ne hy.1 ?_,
+      lt_of_le_of_ne hy.2 ?_⟩
+    · intro h
+      exact hq ((show (x, y) = (x, u x) from Prod.ext rfl h.symm) ▸ hSu x hx)
+    · intro h
+      exact hq ((show (x, y) = (x, v x) from Prod.ext rfl h) ▸ hSv x hx)
+  refine closure_enclosed_eq_between hu hv hab huv ?_ (fun q hx hy hq ↦ hR hx hy hq) ?_
+  · -- 2つのグラフで挟まれた a < x < b の部分は S と交わらない
+    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
+    rcases hS _ hq with h | h | ⟨h | h, -⟩
+    · exact h₁.ne' h
+    · exact h₂.ne h
+    · exact hx.1.ne' h
+    · exact hx.2.ne h
+  · -- 囲まれた部分の外の点：a ≤ x ≤ b でグラフより上なら上へ，下なら下へ，x < a，x > b なら仮定から
+    rintro ⟨x, y⟩ hq hnR
+    by_cases hx : x ∈ Set.Icc a b
+    · rcases lt_or_ge (v x) y with hy | hy
+      · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
+        dsimp only at hqx ⊢
+        have := (hSK hq' (hqx ▸ hx)).2
+        rw [hqx] at this
+        exact this.trans_lt hy
+      rcases lt_or_ge y (u x) with hy' | hy'
+      · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
+        dsimp only at hqx ⊢
+        have := (hSK hq' (hqx ▸ hx)).1
+        rw [hqx] at this
+        exact hy'.trans_le this
+      exact absurd (hR hx ⟨hy', hy⟩ hq) hnR
+    · exact hout _ hq hx
+
 /-- 2つのグラフで囲まれた図形（境界を含む）：S が2つのグラフ y = u(x)，y = v(x)（u，v は連続）の
 上にあり，a ≤ x ≤ b の部分の2つの弧を含み，a < x < b で u(x) < v(x)，x = a，b で u(x) = v(x) のとき，
 S で囲まれた部分（境界を含む）は a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に一致する。ただし，
 x < a または x > b にある S 上にない点を含む Sᶜ の連結成分は有界でないとする。
-`closure_enclosed_eq_between` の仮定のうち，a ≤ x ≤ b の点についてのものを示したもの。 -/
+`closure_enclosed_eq_between_of_graphs_segments` で両端の線分が1点に縮む場合。 -/
 theorem closure_enclosed_eq_between_of_graphs {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     (hu : Continuous u) (hv : Continuous v) {a b : ℝ} (hab : a < b)
     (huv : ∀ x ∈ Set.Ioo a b, u x < v x) (ha : u a = v a) (hb : u b = v b)
@@ -306,49 +375,15 @@ theorem closure_enclosed_eq_between_of_graphs {S : Set (ℝ × ℝ)} {u v : ℝ 
       ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
     closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
       {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  -- a ≤ x ≤ b で S 上にない点 (x, y) が u(x) ≤ y ≤ v(x) ならば，a < x < b，u(x) < y < v(x)
-  have hR {x y : ℝ} (hx : x ∈ Set.Icc a b) (hy₁ : u x ≤ y) (hy₂ : y ≤ v x) (hq : (x, y) ∉ S) :
-      (x, y) ∈ regionBetween u v (Set.Ioo a b) := by
-    have hyu : u x < y := lt_of_le_of_ne hy₁ fun h ↦ hq (h ▸ hSu x hx)
-    have hyv : y < v x := lt_of_le_of_ne hy₂ fun h ↦ hq (h ▸ hSv x hx)
-    refine ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩, hyu, hyv⟩
-    · rintro rfl
-      linarith
-    · rintro rfl
-      linarith
-  refine closure_enclosed_eq_between hu hv hab huv ?_ (fun q hx hy hq ↦ hR hx hy.1 hy.2 hq) ?_
-  · -- 2つのグラフで挟まれた部分は S と交わらない
-    rintro ⟨x, y⟩ ⟨_, h₁, h₂⟩ hq
-    rcases hS _ hq with h | h
-    · exact h₁.ne' h
-    · exact h₂.ne h
-  · -- 囲まれた部分の外の点：グラフより上なら上へ，下なら下へ，x < a，x > b なら仮定から
-    rintro ⟨x, y⟩ hq hnR
-    by_cases hx : x ∈ Set.Icc a b
-    · rcases lt_or_ge (max (u x) (v x)) y with hy | hy
-      · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
-        dsimp only at hqx ⊢
-        rcases hS q hq' with h | h <;> rw [h, hqx]
-        · exact (le_max_left _ _).trans_lt hy
-        · exact (le_max_right _ _).trans_lt hy
-      rcases lt_or_ge y (min (u x) (v x)) with hy' | hy'
-      · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
-        dsimp only at hqx ⊢
-        rcases hS q hq' with h | h <;> rw [h, hqx]
-        · exact hy'.trans_le (min_le_left _ _)
-        · exact hy'.trans_le (min_le_right _ _)
-      -- min(u(x), v(x)) ≤ y ≤ max(u(x), v(x)) で u(x) ≤ v(x) だから，囲まれた部分に入る
-      exfalso
-      have huv' : u x ≤ v x := by
-        rcases eq_or_lt_of_le hx.1 with rfl | h₁
-        · exact ha.le
-        rcases eq_or_lt_of_le hx.2 with rfl | h₂
-        · exact hb.le
-        exact (huv x ⟨h₁, h₂⟩).le
-      rw [max_eq_right huv'] at hy
-      rw [min_eq_left huv'] at hy'
-      exact hnR (hR hx hy' hy hq)
-    · exact hout _ hq hx
+  refine closure_enclosed_eq_between_of_graphs_segments hu hv hab huv ha.le hb.le
+    (fun q hq ↦ (hS q hq).imp_right Or.inl) hSu hSv (fun ⟨x, y⟩ hx hy ↦ ?_) hout
+  -- x = a，b では u(x) = v(x) だから，線分は1点 (x, u(x))
+  dsimp only at hx hy
+  rcases hx with rfl | rfl
+  · obtain rfl : y = u x := le_antisymm (ha ▸ hy.2) hy.1
+    exact hSu x ⟨le_rfl, hab.le⟩
+  · obtain rfl : y = u x := le_antisymm (hb ▸ hy.2) hy.1
+    exact hSu x ⟨hab.le, le_rfl⟩
 
 /-- 2つのグラフで囲まれた部分：u，v が連続で，a < x < b で u(x) < v(x)，x = a，b で u(x) = v(x)，
 x < a，x > b で u(x) ≠ v(x) のとき，2つのグラフ y = u(x)，y = v(x) の和集合 S で囲まれた部分（境界を
@@ -396,22 +431,59 @@ theorem closure_enclosed_graph_union_graph_of_quadratic {S : Set (ℝ × ℝ)} {
     intro he
     linarith [h x, mul_assoc k (x - a) (b - x)]
 
+/-- 2つのグラフと両端の縦の線分で囲まれた部分：u，v が連続で，a < b，a < x < b で u(x) < v(x)，
+u(a) ≤ v(a)，u(b) ≤ v(b) のとき，2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）と縦の線分 x = a
+（u(a) ≤ y ≤ v(a)），x = b（u(b) ≤ y ≤ v(b)）からなる閉曲線 S で囲まれた部分（境界を含む）は
+a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形（u(a) = v(a) なら x = a の線分は1点に縮む）。曲線と縦の線分で
+囲まれた図形の面積を出すときに答案で暗黙に使う。 -/
+theorem closure_enclosed_arcs_segments {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
+    {a b : ℝ} (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
+    (ha : u a ≤ v a) (hb : u b ≤ v b) {S : Set (ℝ × ℝ)}
+    (hS : ∀ q, q ∈ S ↔ (q.1 ∈ Set.Icc a b ∧ (q.2 = u q.1 ∨ q.2 = v q.1)) ∨
+      ((q.1 = a ∨ q.1 = b) ∧ q.2 ∈ Set.Icc (u q.1) (v q.1))) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  refine closure_enclosed_eq_between_of_graphs_segments hu hv hab huv ha hb (fun q hq ↦ ?_)
+    (fun x hx ↦ (hS _).2 (Or.inl ⟨hx, Or.inl rfl⟩)) (fun x hx ↦ (hS _).2 (Or.inl ⟨hx, Or.inr rfl⟩))
+    (fun q hx hy ↦ (hS q).2 (Or.inr ⟨hx, hy⟩)) fun p _ hp ↦ ?_
+  · rcases (hS q).1 hq with ⟨-, h | h⟩ | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+  · -- a ≤ x ≤ b の外では，縦の直線は S と交わらない
+    refine not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ absurd ?_ hp
+    rw [← hqp]
+    rcases (hS q).1 hq with ⟨hx, -⟩ | ⟨h | h, -⟩
+    · exact hx
+    · rw [h]
+      exact ⟨le_rfl, hab.le⟩
+    · rw [h]
+      exact ⟨hab.le, le_rfl⟩
+
 /-- 閉曲線で囲まれた部分：u，v が連続で，a < x < b で u(x) < v(x)，x = a，b で u(x) = v(x) のとき，
 2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）からなる閉曲線 S で囲まれた部分（境界を含む）は
 a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形。楕円や媒介変数表示の閉曲線を上側・下側のグラフに分けて
-面積を出すときに答案で暗黙に使う。 -/
+面積を出すときに答案で暗黙に使う。`closure_enclosed_arcs_segments` で両端の線分が1点に縮む場合。 -/
 theorem closure_enclosed_arcs {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     (hu : Continuous u) (hv : Continuous v) {a b : ℝ}
     (hS : ∀ q, q ∈ S ↔ q.1 ∈ Set.Icc a b ∧ (q.2 = u q.1 ∨ q.2 = v q.1))
     (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x) (ha : u a = v a) (hb : u b = v b) :
     closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
       {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  refine closure_enclosed_eq_between_of_graphs hu hv hab huv ha hb
-    (fun q hq ↦ ((hS q).1 hq).2) (fun x hx ↦ (hS _).2 ⟨hx, Or.inl rfl⟩)
-    (fun x hx ↦ (hS _).2 ⟨hx, Or.inr rfl⟩) fun p _ hp ↦ ?_
-  -- a ≤ x ≤ b の外では，縦の直線は S と交わらない
-  exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦
-    absurd (hqp ▸ ((hS q).1 hq).1) hp
+  refine closure_enclosed_arcs_segments hu hv hab huv ha.le hb.le fun q ↦ ?_
+  rw [hS]
+  -- x = a，b では u(x) ≤ y ≤ v(x) は y = u(x) と同じ
+  refine ⟨Or.inl, ?_⟩
+  rintro (h | ⟨hx, hy⟩)
+  · exact h
+  · have hy' : q.2 = u q.1 := by
+      rcases hx with h | h <;> rw [h] at hy ⊢
+      · exact le_antisymm (ha ▸ hy.2) hy.1
+      · exact le_antisymm (hb ▸ hy.2) hy.1
+    refine ⟨?_, Or.inl hy'⟩
+    rcases hx with h | h <;> rw [h]
+    · exact ⟨le_rfl, hab.le⟩
+    · exact ⟨hab.le, le_rfl⟩
 
 /-! ### 座標平面の囲まれた部分の言い換え -/
 

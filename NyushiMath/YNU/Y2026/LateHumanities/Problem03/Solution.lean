@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 横浜国立大学 2026年度入試 後期 文系 第3問
@@ -29,24 +31,307 @@ E を満たすものの割合。 -/
 def prob (m n : ℕ) (E : (Fin n → Fin m) → Prop) [DecidablePred E] : ℚ :=
   #{ω | E ω} / m ^ n
 
+/-- n + 1 回まわした結果 ω のあとに x を続けた列の合計は，ω の合計に x で出た整数を足したもの。 -/
+theorem M_snoc {m n : ℕ} (ω : Fin n → Fin m) (x : Fin m) :
+    M (Fin.snoc (α := fun _ ↦ Fin m) ω x) = M ω + num x := by
+  simp [M, Fin.sum_univ_castSucc]
+
+/-- n + 1 回目で場合分けして数える：n + 1 回まわした結果のうち合計が P を満たすものの個数は，
+n 回目までの結果 ω ごとの，n + 1 回目の結果 x で M(ω) + (x で出た整数) が P を満たすものの
+個数の和。 -/
+theorem card_succ {m n : ℕ} (P : ℕ → Prop) [DecidablePred P] :
+    #{ω : Fin (n + 1) → Fin m | P (M ω)} = ∑ ω : Fin n → Fin m, #{x : Fin m | P (M ω + num x)} := by
+  rw [NyushiMath.card_filter_snoc]
+  simp only [M_snoc, card_filter]
+  exact sum_comm
+
+/-- 余事象の確率：E が起こらない確率は 1 - (E の確率)。 -/
+theorem prob_not {m n : ℕ} (hm : 0 < m) (E : (Fin n → Fin m) → Prop) [DecidablePred E] :
+    prob m n (fun ω ↦ ¬E ω) = 1 - prob m n E := by
+  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n → Fin m))) E
+  rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
+  have hpow : (m : ℚ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm.ne')
+  unfold prob
+  rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq hpow]
+  have h' : #{ω : Fin n → Fin m | ¬E ω} + #{ω : Fin n → Fin m | E ω} = m ^ n := by
+    rw [add_comm]; exact h
+  exact_mod_cast h'
+
 /-- (1) M(2, 2) が 2 で割り切れる確率は 1/2。 -/
 theorem part1 : prob 2 2 (fun ω ↦ 2 ∣ M ω) = 1 / 2 := by
-  sorry
+  -- 4 通りの出方のうち，合計が 2（1 + 1）または 4（2 + 2）となる 2 通り
+  have h : #{ω : Fin 2 → Fin 2 | 2 ∣ M ω} = 2 := by decide
+  rw [prob, h]
+  norm_num
+
+/-- 1, 2, 3 のうち c に足して 2 で割り切れるものは，c が偶数なら 2 の 1 個，奇数なら 1, 3 の
+2 個。 -/
+theorem card_two_dvd_add (c : ℕ) :
+    #{x : Fin 3 | 2 ∣ c + num x} = if 2 ∣ c then 1 else 2 := by
+  have h : ∀ x : Fin 3, 2 ∣ c + num x ↔ 2 ∣ c % 2 + num x := fun x ↦ by
+    simp only [Nat.dvd_iff_mod_eq_zero]; omega
+  rw [filter_congr fun x _ ↦ h x]
+  rcases Nat.mod_two_eq_zero_or_one c with hc | hc <;>
+    simp only [hc, Nat.dvd_iff_mod_eq_zero] <;> decide
+
+/-- M(3, n) が 2 で割り切れる確率を pₙ とすると，pₙ₊₁ = (1/3)pₙ + (2/3)(1 - pₙ)：n 回目までの
+合計が偶数なら n + 1 回目に 2（確率 1/3），奇数なら 1 か 3（確率 2/3）が出ればよい。 -/
+theorem prob_two_dvd_succ (n : ℕ) :
+    prob 3 (n + 1) (fun ω ↦ 2 ∣ M ω) =
+      1 / 3 * prob 3 n (fun ω ↦ 2 ∣ M ω) + 2 / 3 * (1 - prob 3 n (fun ω ↦ 2 ∣ M ω)) := by
+  rw [← prob_not (by norm_num)]
+  unfold prob
+  rw [card_succ]
+  simp only [card_two_dvd_add, sum_ite, sum_const, smul_eq_mul]
+  push_cast
+  rw [pow_succ]
+  field_simp
+
+/-- p₁ = 1/3：1 回目に 2 が出るとき。 -/
+theorem prob_two_dvd_one : prob 3 1 (fun ω ↦ 2 ∣ M ω) = 1 / 3 := by
+  have h : #{ω : Fin 1 → Fin 3 | 2 ∣ M ω} = 1 := by decide
+  rw [prob, h]
+  norm_num
 
 /-- (2) M(3, n) が 2 で割り切れる確率は (1/2){1 + (-1/3)ⁿ}。 -/
 theorem part2 (n : ℕ) (hn : 0 < n) :
     prob 3 n (fun ω ↦ 2 ∣ M ω) = 1 / 2 * (1 + (-1 / 3) ^ n) := by
-  sorry
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  -- pₙ₊₁ = -(1/3)pₙ + 2/3 より pₙ₊₁ - 1/2 = -(1/3)(pₙ - 1/2)
+  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ prob 3 (k + 1) (fun ω ↦ 2 ∣ M ω))
+    (p := -1 / 3) (q := 2 / 3) (by norm_num) (fun k ↦ by
+      simp only [prob_two_dvd_succ (k + 1)]
+      ring) k
+  rw [h, show prob 3 (0 + 1) (fun ω ↦ 2 ∣ M ω) = 1 / 3 from prob_two_dvd_one]
+  ring
+
+/-- 1 から m までのうち c に足して m で割り切れるものはちょうど 1 個（m - (c を m で割った余り)）。 -/
+theorem card_dvd_add {m : ℕ} (hm : 0 < m) (c : ℕ) : #{x : Fin m | m ∣ c + num x} = 1 := by
+  have hc := Nat.mod_lt c hm
+  rw [card_eq_one]
+  refine ⟨⟨m - 1 - c % m, by omega⟩, ?_⟩
+  ext x
+  have hx := x.isLt
+  simp only [mem_filter, mem_univ, true_and, mem_singleton, Fin.ext_iff]
+  -- c = m q + r（0 ≤ r < m）で，m ∣ c + x + 1 ⇔ m ∣ r + x + 1 ⇔ r + x + 1 = m
+  have key : m ∣ c + num x ↔ m ∣ c % m + (x + 1) := by
+    conv_lhs => rw [← Nat.div_add_mod c m, add_assoc]
+    exact Nat.dvd_add_right (dvd_mul_right m _)
+  rw [key]
+  constructor
+  · rintro ⟨k, hk⟩
+    rcases k with _ | _ | k
+    · omega
+    · omega
+    · have : m * (k + 1 + 1) = m * k + 2 * m := by ring
+      omega
+  · intro h
+    exact ⟨1, by omega⟩
 
 /-- (3) M(m, n) が m で割り切れる確率は 1/m。 -/
 theorem part3 (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
     prob m n (fun ω ↦ m ∣ M ω) = 1 / m := by
-  sorry
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  -- n 回目までの合計がどうであっても，n + 1 回目に条件を満たす出方はちょうど 1 通り
+  -- （確率 1/m）なので，qₙ₊₁ = (1/m)qₙ + (1/m)(1 - qₙ) = 1/m
+  unfold prob
+  rw [card_succ]
+  simp only [card_dvd_add hm, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin,
+    smul_eq_mul, mul_one]
+  have hm' : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  push_cast
+  rw [pow_succ]
+  field_simp
+
+/-- 1 から 2026 までのうち c に足して 3 で割った余りが j となるものの個数：2026 = 675 × 3 + 1
+より，3 で割った余りが 1 の数が 676 個，2 の数と 0 の数が 675 個ずつあるので，c + 1 を 3 で
+割った余りが j なら 676 個，そうでなければ 675 個。 -/
+theorem card_mod_three (c : ℕ) {j : ℕ} (hj : j < 3) :
+    #{x : Fin 2026 | (c + num x) % 3 = j} = 675 + if (c + 1) % 3 = j then 1 else 0 := by
+  -- x で出た整数は k + 1（0 ≤ k < 2026）で，(c + k + 1) を 3 で割った余りが j ⇔ k ≡ 2(c + 1) + j
+  have h1 : #{x : Fin 2026 | (c + num x) % 3 = j} =
+      #{k ∈ range 2026 | (c + (k + 1)) % 3 = j} := by
+    simp only [card_filter]
+    exact Fin.sum_univ_eq_sum_range (fun k ↦ if (c + (k + 1)) % 3 = j then 1 else 0) 2026
+  have h2 : #{k ∈ range 2026 | (c + (k + 1)) % 3 = j} =
+      #{k ∈ range 2026 | k ≡ 2 * (c + 1) + j [MOD 3]} :=
+    congrArg card <| filter_congr fun k _ ↦ by unfold Nat.ModEq; omega
+  rw [h1, h2, ← Nat.count_eq_card_filter_range, Nat.count_modEq_card _ (by norm_num)]
+  split_ifs <;> omega
+
+/-- M(2026, n) を 3 で割った余りが 0, 1, 2 となる確率を rₙ, sₙ, tₙ とし，a = 675/2026，
+b = 1/2026 とおくと，rₙ₊₁ = a rₙ + a sₙ + (a + b) tₙ = a + b tₙ，sₙ₊₁ = a + b rₙ，
+tₙ₊₁ = a + b sₙ：n + 1 回目の合計を 3 で割った余りが j' となるのは，n 回目までの合計 c が
+c + 1 ≡ j'（余り j）なら確率 a + b，そうでなければ確率 a。 -/
+theorem prob_mod_three_succ (n : ℕ) {j j' : ℕ} (hj' : j' < 3)
+    (h : ∀ c, (c + 1) % 3 = j' ↔ c % 3 = j) :
+    prob 2026 (n + 1) (fun ω ↦ M ω % 3 = j') =
+      675 / 2026 + 1 / 2026 * prob 2026 n (fun ω ↦ M ω % 3 = j) := by
+  unfold prob
+  rw [card_succ (· % 3 = j')]
+  simp only [card_mod_three _ hj', h, sum_add_distrib, sum_const, card_univ, Fintype.card_fun,
+    Fintype.card_fin, smul_eq_mul, sum_boole]
+  push_cast
+  rw [pow_succ]
+  field_simp
+
+/-- rₙ₊₃ - 1/3 = b³(rₙ - 1/3)：rₙ₊₃ = a + b tₙ₊₂ = a + b(a + b sₙ₊₁) = a + ba + b²(a + b rₙ)
+= b³ rₙ + a(1 + b + b²) で，a = (1 - b)/3。 -/
+theorem prob_mod_three_add_three (n : ℕ) :
+    prob 2026 (n + 3) (fun ω ↦ M ω % 3 = 0) - 1 / 3 =
+      (1 / 2026) ^ 3 * (prob 2026 n (fun ω ↦ M ω % 3 = 0) - 1 / 3) := by
+  have hr := prob_mod_three_succ (n + 2) (j := 2) (j' := 0) (by norm_num) (fun c ↦ by omega)
+  have ht := prob_mod_three_succ (n + 1) (j := 1) (j' := 2) (by norm_num) (fun c ↦ by omega)
+  have hs := prob_mod_three_succ n (j := 0) (j' := 1) (by norm_num) (fun c ↦ by omega)
+  rw [hr, ht, hs]
+  ring
+
+/-- r₁ = a = 675/2026：1 回目に 3, 6, …, 2025 が出るとき。 -/
+theorem prob_mod_three_one : prob 2026 1 (fun ω ↦ M ω % 3 = 0) = 675 / 2026 := by
+  rw [prob_mod_three_succ 0 (j := 2) (j' := 0) (by norm_num) (fun c ↦ by omega)]
+  simp [prob, M]
 
 /-- (4) n を 3 で割った余りが 1 のとき，M(2026, n) が 3 で割り切れる確率は
 (1/3)(1 - 1/2026ⁿ)。 -/
 theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
     prob 2026 n (fun ω ↦ 3 ∣ M ω) = 1 / 3 * (1 - 1 / 2026 ^ n) := by
-  sorry
+  have h : prob 2026 n (fun ω ↦ 3 ∣ M ω) = prob 2026 n (fun ω ↦ M ω % 3 = 0) := by
+    simp only [prob, Nat.dvd_iff_mod_eq_zero]
+  -- n = 3k + 1 とおき，r₃ₖ₊₁ - 1/3 = b³ᵏ(r₁ - 1/3)
+  have key : ∀ k, prob 2026 (3 * k + 1) (fun ω ↦ M ω % 3 = 0) =
+      1 / 3 * (1 - 1 / 2026 ^ (3 * k + 1)) := by
+    intro k
+    induction k with
+    | zero => rw [prob_mod_three_one]; norm_num
+    | succ k ih =>
+      have h3 := prob_mod_three_add_three (3 * k + 1)
+      rw [show 3 * k + 1 + 3 = 3 * (k + 1) + 1 by ring] at h3
+      rw [sub_eq_iff_eq_add.mp h3, ih, show 3 * (k + 1) + 1 = 3 * k + 1 + 3 by ring, pow_add]
+      ring
+  obtain ⟨k, rfl⟩ : ∃ k, n = 3 * k + 1 := ⟨n / 3, by omega⟩
+  rw [h, key]
+
+namespace Alt.RootsOfUnity
+
+/-- 1 の原始 d 乗根 ζ について，∑_{k=0}^{d-1} (ζᵏ)ᵃ は d ∣ a なら d，そうでなければ 0。 -/
+theorem sum_pow_pow {K : Type*} [Field K] {ζ : K} {d : ℕ} (hζ : IsPrimitiveRoot ζ d) (a : ℕ) :
+    ∑ k ∈ range d, (ζ ^ k) ^ a = if d ∣ a then (d : K) else 0 := by
+  simp_rw [← pow_mul, mul_comm _ a, pow_mul]
+  split_ifs with h
+  · simp [(hζ.pow_eq_one_iff_dvd a).mpr h]
+  · have h1 : ζ ^ a ≠ 1 := fun h' ↦ h ((hζ.pow_eq_one_iff_dvd a).mp h')
+    rw [geom_sum_eq h1, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow, sub_self, zero_div]
+
+/-- 1 の原始 d 乗根 ζ による数え上げ：d ×（合計が d で割り切れる列の個数）は
+∑_{k=0}^{d-1} (∑_x (ζᵏ)^{(x で出た整数)})ⁿ。 -/
+theorem card_dvd_eq {K : Type*} [Field K] {ζ : K} {d : ℕ} (hζ : IsPrimitiveRoot ζ d) (m n : ℕ) :
+    (d : K) * #{ω : Fin n → Fin m | d ∣ M ω} =
+      ∑ k ∈ range d, (∑ x : Fin m, (ζ ^ k) ^ num x) ^ n := by
+  -- 展開すると (∑_x (ζᵏ)^{num x})ⁿ = ∑_ω (ζᵏ)^{M(ω)}
+  have h : ∀ k, (∑ x : Fin m, (ζ ^ k) ^ num x) ^ n = ∑ ω : Fin n → Fin m, (ζ ^ k) ^ M ω := by
+    intro k
+    rw [← Fin.prod_const, Fintype.prod_sum]
+    simp only [M, prod_pow_eq_pow_sum]
+  simp only [h]
+  rw [sum_comm]
+  simp only [sum_pow_pow hζ]
+  rw [sum_ite, sum_const_zero, add_zero, sum_const, nsmul_eq_mul, mul_comm]
+
+/-- ∑_{x} w^{(x で出た整数)} = w(1 + w + ⋯ + w^{N-1})。 -/
+theorem sum_pow_num {K : Type*} [Field K] (w : K) (N : ℕ) :
+    ∑ x : Fin N, w ^ num x = w * ∑ i ∈ range N, w ^ i := by
+  rw [mul_sum]
+  exact Fin.sum_univ_eq_sum_range (fun i ↦ w ^ (i + 1)) N |>.trans
+    (sum_congr rfl fun i _ ↦ by ring)
+
+/-- (2) 別解（1 の 2 乗根）：ζ = -1 とすると 2 × (個数) = 3ⁿ + (-1)ⁿ。 -/
+theorem part2 (n : ℕ) (_hn : 0 < n) :
+    prob 3 n (fun ω ↦ 2 ∣ M ω) = 1 / 2 * (1 + (-1 / 3) ^ n) := by
+  have h := card_dvd_eq (IsPrimitiveRoot.neg_one (R := ℚ) 0 (by norm_num)) 3 n
+  have h3 : ∑ x : Fin 3, ((-1 : ℚ) ^ 1) ^ num x = -1 := by
+    simp [Fin.sum_univ_three, num]
+    norm_num
+  simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, one_pow, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, h3] at h
+  unfold prob
+  rw [div_pow]
+  field_simp
+  push_cast at h
+  linear_combination (3 : ℚ) ^ n * h
+
+/-- (3) 別解（1 の m 乗根）：ζ を 1 の原始 m 乗根とすると，m × (個数) = mⁿ（k ≠ 0 の項は
+1 + ζᵏ + ⋯ + ζ^{k(m-1)} = 0 により消える）。 -/
+theorem part3 (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+    prob m n (fun ω ↦ m ∣ M ω) = 1 / m := by
+  have hζ := Complex.isPrimitiveRoot_exp m hm.ne'
+  set ζ := Complex.exp (2 * Real.pi * Complex.I / m)
+  have h := card_dvd_eq hζ m n
+  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  rw [sum_range_succ'] at h
+  have h0 : ∀ k ∈ range m', (∑ x : Fin (m' + 1), (ζ ^ (k + 1)) ^ num x) ^ n = 0 := by
+    intro k hk
+    have hk' : ¬(m' + 1 ∣ k + 1) := Nat.not_dvd_of_pos_of_lt (by omega) (by simp at hk; omega)
+    have hs : ∑ i ∈ range (m' + 1), (ζ ^ (k + 1)) ^ i = 0 := by
+      simp_rw [← pow_mul, mul_comm (k + 1), pow_mul]
+      rw [sum_pow_pow hζ, ite_eq_right_iff.mpr fun h ↦ absurd h hk']
+    rw [sum_pow_num, hs, mul_zero, zero_pow hn.ne']
+  rw [sum_congr rfl h0, sum_const_zero, zero_add] at h
+  simp only [pow_zero, one_pow, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
+    mul_one] at h
+  have h' : (m' + 1) * #{ω : Fin n → Fin (m' + 1) | m' + 1 ∣ M ω} = (m' + 1) ^ n := by
+    exact_mod_cast h
+  unfold prob
+  have hm' : ((m' + 1 : ℕ) : ℚ) ≠ 0 := by positivity
+  rw [div_eq_div_iff (pow_ne_zero _ hm') hm']
+  rw [one_mul, ← Nat.cast_pow, ← h']
+  push_cast
+  ring
+
+/-- w³ = 1，w ≠ 1 なら ∑_{x} w^{(x で出た整数)} = w：w(1 + w + ⋯ + w²⁰²⁵) =
+w(w²⁰²⁶ - 1)/(w - 1) で，w²⁰²⁶ = w。 -/
+theorem sum_pow_num_2026 {w : ℂ} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) :
+    ∑ x : Fin 2026, w ^ num x = w := by
+  have h2026 : w ^ 2026 = w := by
+    rw [show 2026 = 3 * 675 + 1 by norm_num, pow_add, pow_mul, hw3, one_pow, one_mul, pow_one]
+  rw [sum_pow_num, geom_sum_eq hw1, h2026, div_self (sub_ne_zero.mpr hw1), mul_one]
+
+/-- (4) 別解（1 の 3 乗根）：ζ を 1 の原始 3 乗根とすると，3 × (個数) = 2026ⁿ + ζⁿ + ζ²ⁿ で，
+n ≡ 1 (mod 3) なら ζⁿ + ζ²ⁿ = ζ + ζ² = -1。 -/
+theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
+    prob 2026 n (fun ω ↦ 3 ∣ M ω) = 1 / 3 * (1 - 1 / 2026 ^ n) := by
+  have hζ := Complex.isPrimitiveRoot_exp 3 (by norm_num)
+  set ζ := Complex.exp (2 * Real.pi * Complex.I / (3 : ℕ))
+  have h := card_dvd_eq hζ 2026 n
+  have hζ1 : ζ ≠ 1 := hζ.ne_one (by norm_num)
+  have hζ2 : ζ ^ 2 ≠ 1 := fun h' ↦ by
+    have := (hζ.pow_eq_one_iff_dvd 2).mp h'
+    omega
+  have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
+  have hsum : 1 + ζ + ζ ^ 2 = 0 := by
+    have := hζ.geom_sum_eq_zero (by norm_num)
+    simpa [sum_range_succ] using this
+  simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, one_pow, sum_const,
+    card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, pow_one,
+    sum_pow_num_2026 hζ3 hζ1,
+    sum_pow_num_2026 (by rw [← pow_mul, mul_comm, pow_mul, hζ3, one_pow]) hζ2] at h
+  obtain ⟨q, rfl⟩ : ∃ q, n = 3 * q + 1 := ⟨n / 3, by omega⟩
+  have h1 : ζ ^ (3 * q + 1) = ζ := by rw [pow_add, pow_mul, hζ3, one_pow, one_mul, pow_one]
+  have h2 : (ζ ^ 2) ^ (3 * q + 1) = ζ ^ 2 := by
+    rw [← pow_mul, mul_comm, pow_mul, h1]
+  rw [h1, h2] at h
+  have h' : 3 * #{ω : Fin (3 * q + 1) → Fin 2026 | 3 ∣ M ω} + 1 = 2026 ^ (3 * q + 1) := by
+    have : (3 : ℂ) * #{ω : Fin (3 * q + 1) → Fin 2026 | 3 ∣ M ω} + 1 =
+        2026 ^ (3 * q + 1) := by
+      linear_combination h + hsum
+    exact_mod_cast this
+  unfold prob
+  have hpow : ((2026 : ℕ) : ℚ) ^ (3 * q + 1) ≠ 0 := by positivity
+  rw [div_eq_iff hpow]
+  have h'' : (3 : ℚ) * #{ω : Fin (3 * q + 1) → Fin 2026 | 3 ∣ M ω} + 1 = 2026 ^ (3 * q + 1) := by
+    exact_mod_cast h'
+  field_simp
+  linear_combination (2026 : ℚ) ^ (3 * q + 1) * h''
+
+end Alt.RootsOfUnity
 
 end NyushiMath.YNU.Y2026.LateHumanities.Problem03

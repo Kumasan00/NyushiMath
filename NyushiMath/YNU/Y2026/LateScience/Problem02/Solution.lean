@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Triangle
 
 /-!
 # 横浜国立大学 2026年度入試 後期 理系 第2問
@@ -39,9 +41,190 @@ noncomputable def b (n : ℕ) : ℕ := (triangleTriples n).ncard
 /-- (2) の対象：(i) かつ (ii) をみたす組 (x, y, z) について，x がとりうる値全体。 -/
 def xValues (n : ℕ) : Set ℚ := (fun p : ℤ × ℤ × ℤ ↦ (p.1 : ℚ)) '' triangleTriples n
 
+/-! ### 条件の言い換え -/
+
+/-- 三角形の成立条件：3 辺の長さが x，y，z の三角形が存在するのは，x < y + z，y < z + x，
+z < x + y のとき。 -/
+theorem existsTriangle_iff (x y z : ℝ) :
+    ExistsTriangle x y z ↔ x < y + z ∧ y < z + x ∧ z < x + y :=
+  NyushiMath.exists_triangle_iff_fin_two
+
+/-- x + y + z = n のもとで，(ii) は 2x < n，2y < n，2z < n（各辺が他の 2 辺の和より小さい）と
+同値。 -/
+theorem mem_triangleTriples_iff {n : ℕ} {x y z : ℤ} :
+    (x, y, z) ∈ triangleTriples n ↔
+      (x, y, z) ∈ triples n ∧ 2 * x < n ∧ 2 * y < n ∧ 2 * z < n := by
+  simp only [triangleTriples, triples, Set.mem_ofPred_eq, existsTriangle_iff]
+  constructor
+  · rintro ⟨hx, hy, hz, hs, h₁, h₂, h₃⟩
+    have h₁' : x < y + z := by exact_mod_cast h₁
+    have h₂' : y < z + x := by exact_mod_cast h₂
+    have h₃' : z < x + y := by exact_mod_cast h₃
+    exact ⟨⟨hx, hy, hz, hs⟩, by omega, by omega, by omega⟩
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    refine ⟨hx, hy, hz, hs, ?_, ?_, ?_⟩ <;> norm_cast <;> omega
+
+/-! ### a_n の計算 -/
+
+/-- x + y + z = m をみたす正の整数の組は，m 個の ○ の間の m - 1 か所から仕切りを入れる 2 か所を
+選ぶ方法と対応し，その個数は ₘ₋₁C₂。 -/
+theorem ncard_triples {m : ℕ} (hm : 1 ≤ m) : (triples m).ncard = (m - 1).choose 2 := by
+  have h : triples m = (fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ))) ''
+      {v : Fin 3 → ℕ | (∀ i, 1 ≤ v i) ∧ ∑ i, v i = m} := by
+    ext ⟨x, y, z⟩
+    simp only [triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_three]
+    constructor
+    · rintro ⟨hx, hy, hz, hs⟩
+      refine ⟨![x.toNat, y.toNat, z.toNat], ⟨fun i ↦ ?_, ?_⟩, ?_, ?_, ?_⟩
+      · fin_cases i <;> simp <;> omega
+      all_goals simp; omega
+    · rintro ⟨v, ⟨hv, hs⟩, rfl, rfl, rfl⟩
+      have h0 := hv 0
+      have h1 := hv 1
+      have h2 := hv 2
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
+  rw [h, Set.ncard_image_of_injective, NyushiMath.ncard_sum_eq_of_pos (by norm_num) hm]
+  · intro v w hvw
+    simp only [Prod.mk.injEq, Nat.cast_inj] at hvw
+    ext i
+    fin_cases i
+    exacts [hvw.1, hvw.2.1, hvw.2.2]
+
+/-- a_n = ₙ₋₁C₂。 -/
+theorem a_eq {n : ℕ} (hn : 1 ≤ n) : a n = (n - 1).choose 2 := ncard_triples hn
+
+/-! ### b_n の計算 -/
+
+/-- (i) をみたす組は有限個。 -/
+theorem finite_triples (n : ℕ) : (triples n).Finite := by
+  refine ((Set.finite_Icc (0 : ℤ) n).prod ((Set.finite_Icc (0 : ℤ) n).prod
+    (Set.finite_Icc (0 : ℤ) n))).subset ?_
+  rintro ⟨x, y, z⟩ ⟨hx, hy, hz, hs⟩
+  simp only [Set.mem_prod, Set.mem_Icc]
+  omega
+
+/-- x が n/2 以上となる組（三角形を作れない）は，w = x - (n - [n/2] - 1) とおくと，
+y + z + w = [n/2] + 1 をみたす正の整数の組と 1 対 1 に対応し，その個数は [n/2]C₂。 -/
+theorem ncard_bad_fst (n : ℕ) :
+    {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1}.ncard = (n / 2).choose 2 := by
+  have h : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} =
+      (fun p : ℤ × ℤ × ℤ ↦ (p.1 + ((n : ℤ) - (n / 2 : ℕ) - 1), p.2)) '' triples (n / 2 + 1) := by
+    ext ⟨x, y, z⟩
+    simp only [triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Prod.exists]
+    constructor
+    · rintro ⟨⟨hx, hy, hz, hs⟩, h⟩
+      exact ⟨x - ((n : ℤ) - (n / 2 : ℕ) - 1), y, z, ⟨by omega, hy, hz, by push_cast; omega⟩,
+        by ring, rfl, rfl⟩
+    · rintro ⟨w, y, z, ⟨hw, hy, hz, hs⟩, rfl, rfl, rfl⟩
+      push_cast at hs
+      omega
+  rw [h, Set.ncard_image_of_injective _ (fun p q hpq ↦ by
+    simp only [Prod.mk.injEq, add_left_inj] at hpq; exact Prod.ext hpq.1 hpq.2),
+    ncard_triples (by omega)]
+  rfl
+
+/-- y が n/2 以上となる組の個数も [n/2]C₂（x と y を入れかえる）。 -/
+theorem ncard_bad_snd (n : ℕ) :
+    {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1}.ncard = (n / 2).choose 2 := by
+  have h : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1} =
+      (fun p : ℤ × ℤ × ℤ ↦ (p.2.1, p.1, p.2.2)) ''
+        {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} := by
+    ext ⟨x, y, z⟩
+    simp only [triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Prod.exists]
+    constructor
+    · rintro ⟨⟨hx, hy, hz, hs⟩, h⟩
+      exact ⟨y, x, z, ⟨⟨hy, hx, hz, by omega⟩, h⟩, rfl, rfl, rfl⟩
+    · rintro ⟨y, x, z, ⟨⟨hy, hx, hz, hs⟩, h⟩, rfl, rfl, rfl⟩
+      exact ⟨⟨hx, hy, hz, by omega⟩, h⟩
+  rw [h, Set.ncard_image_of_injective _ (fun p q hpq ↦ by
+    simp only [Prod.mk.injEq] at hpq; ext <;> simp [hpq]), ncard_bad_fst]
+
+/-- z が n/2 以上となる組の個数も [n/2]C₂（x と z を入れかえる）。 -/
+theorem ncard_bad_thd (n : ℕ) :
+    {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.2}.ncard = (n / 2).choose 2 := by
+  have h : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.2} =
+      (fun p : ℤ × ℤ × ℤ ↦ (p.2.2, p.2.1, p.1)) ''
+        {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} := by
+    ext ⟨x, y, z⟩
+    simp only [triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Prod.exists]
+    constructor
+    · rintro ⟨⟨hx, hy, hz, hs⟩, h⟩
+      exact ⟨z, y, x, ⟨⟨hz, hy, hx, by omega⟩, h⟩, rfl, rfl, rfl⟩
+    · rintro ⟨z, y, x, ⟨⟨hz, hy, hx, hs⟩, h⟩, rfl, rfl, rfl⟩
+      exact ⟨⟨hx, hy, hz, by omega⟩, h⟩
+  rw [h, Set.ncard_image_of_injective _ (fun p q hpq ↦ by
+    simp only [Prod.mk.injEq] at hpq; ext <;> simp [hpq]), ncard_bad_fst]
+
+/-- (i) をみたす組は，三角形を作れるもの，x が n/2 以上のもの，y が n/2 以上のもの，
+z が n/2 以上のものに重複なく分かれるので，a_n = b_n + 3 · [n/2]C₂。 -/
+theorem a_eq_b_add (n : ℕ) : a n = b n + 3 * (n / 2).choose 2 := by
+  have hdecomp : triples n = triangleTriples n ∪
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} ∪
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1} ∪
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.2} := by
+    ext ⟨x, y, z⟩
+    simp only [Set.mem_union, mem_triangleTriples_iff, Set.mem_ofPred_eq]
+    constructor
+    · intro h
+      by_contra hc
+      simp only [not_or, not_and, not_le] at hc
+      exact hc.1.1.1 h (hc.1.1.2 h) (hc.1.2 h) (hc.2 h)
+    · rintro (((h | h) | h) | h) <;> exact h.1
+  have hfin := finite_triples n
+  have hTf : (triangleTriples n).Finite := hfin.subset fun p hp ↦ by
+    obtain ⟨x, y, z⟩ := p
+    exact (mem_triangleTriples_iff.1 hp).1
+  have hXf : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1}.Finite :=
+    hfin.subset fun _ hp ↦ hp.1
+  have hYf : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1}.Finite :=
+    hfin.subset fun _ hp ↦ hp.1
+  have hZf : {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.2}.Finite :=
+    hfin.subset fun _ hp ↦ hp.1
+  -- 2 つ以上の辺が n/2 以上になることはなく，三角形を作れる組はどれにも入らない。
+  have hd : ∀ {s t : Set (ℤ × ℤ × ℤ)}, (∀ x y z : ℤ, (x, y, z) ∈ s → (x, y, z) ∈ t → False) →
+      Disjoint s t := fun h ↦ Set.disjoint_left.2 fun p hs ht ↦ by
+    obtain ⟨x, y, z⟩ := p
+    exact h x y z hs ht
+  have hd1 : Disjoint (triangleTriples n)
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} := hd fun x y z hs ht ↦ by
+    simp only [mem_triangleTriples_iff, Set.mem_ofPred_eq] at hs ht
+    omega
+  have hd2 : Disjoint (triangleTriples n ∪ {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1})
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1} := hd fun x y z hs ht ↦ by
+    simp only [Set.mem_union, mem_triangleTriples_iff, triples, Set.mem_ofPred_eq] at hs ht
+    omega
+  have hd3 : Disjoint (triangleTriples n ∪ {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.1} ∪
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.1})
+      {p : ℤ × ℤ × ℤ | p ∈ triples n ∧ (n : ℤ) ≤ 2 * p.2.2} := hd fun x y z hs ht ↦ by
+    simp only [Set.mem_union, mem_triangleTriples_iff, triples, Set.mem_ofPred_eq] at hs ht
+    omega
+  rw [a, hdecomp, Set.ncard_union_eq hd3 ((hTf.union hXf).union hYf) hZf,
+    Set.ncard_union_eq hd2 (hTf.union hXf) hYf, Set.ncard_union_eq hd1 hTf hXf,
+    ncard_bad_fst, ncard_bad_snd, ncard_bad_thd, b]
+  ring
+
+/-- n = 7 のとき，(i)，(ii) をみたす組は，2x < 7，2y < 7，2z < 7 をみたすもので，
+(1, 3, 3)，(3, 1, 3)，(3, 3, 1)，(2, 2, 3)，(2, 3, 2)，(3, 2, 2) の 6 個。 -/
+theorem triangleTriples_seven :
+    triangleTriples 7 = ↑({(1, 3, 3), (3, 1, 3), (3, 3, 1), (2, 2, 3), (2, 3, 2), (3, 2, 2)} :
+      Finset (ℤ × ℤ × ℤ)) := by
+  ext ⟨x, y, z⟩
+  rw [mem_triangleTriples_iff]
+  simp only [triples, Set.mem_ofPred_eq, Finset.coe_insert, Finset.coe_singleton,
+    Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    have hx' : x ≤ 3 := by omega
+    have hy' : y ≤ 3 := by omega
+    interval_cases x <;> interval_cases y <;> omega
+  · intro h
+    omega
+
 /-- (1) a₇ = 15，b₇ = 6。 -/
 theorem part1 : a 7 = 15 ∧ b 7 = 6 := by
-  sorry
+  refine ⟨by rw [a_eq (by norm_num)]; rfl, ?_⟩
+  rw [b, triangleTriples_seven, Set.ncard_coe_finset]
+  rfl
 
 /-- (2) x の最大値は，n が奇数のとき (n - 1)/2，n が 6 以上の偶数のとき n/2 - 1 で，n = 4 のときは
 (i) かつ (ii) をみたす組が存在しない。 -/
@@ -49,7 +232,40 @@ theorem part2 (n : ℕ) (hn : 3 ≤ n) :
     (Odd n → IsGreatest (xValues n) (((n : ℚ) - 1) / 2)) ∧
       (Even n → 6 ≤ n → IsGreatest (xValues n) ((n : ℚ) / 2 - 1)) ∧
       (n = 4 → triangleTriples n = ∅) := by
-  sorry
+  refine ⟨fun hodd ↦ ?_, fun heven h6 ↦ ?_, fun h4 ↦ ?_⟩
+  · -- n = 2k + 1 のとき，x < n/2 より x ≤ k で，(k, 1, k) で x = k となる。
+    obtain ⟨k, rfl⟩ := hodd
+    have hk : (((2 * k + 1 : ℕ) : ℚ) - 1) / 2 = ((k : ℤ) : ℚ) := by push_cast; ring
+    rw [hk]
+    constructor
+    · refine ⟨(k, 1, k), ?_, rfl⟩
+      rw [mem_triangleTriples_iff]
+      refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> push_cast <;> omega
+    · rintro q ⟨⟨x, y, z⟩, hp, rfl⟩
+      have h := (mem_triangleTriples_iff.1 hp).2.1
+      have : x ≤ k := by push_cast at h; omega
+      dsimp only
+      exact_mod_cast this
+  · -- n = 2k (k ≥ 3) のとき，x < n/2 より x ≤ k - 1 で，(k - 1, 2, k - 1) で x = k - 1 となる。
+    obtain ⟨k, rfl⟩ := heven
+    have hk : ((k + k : ℕ) : ℚ) / 2 - 1 = (k : ℚ) - 1 := by push_cast; ring
+    rw [hk]
+    constructor
+    · refine ⟨((k : ℤ) - 1, 2, (k : ℤ) - 1), ?_, by simp⟩
+      rw [mem_triangleTriples_iff]
+      refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> push_cast <;> omega
+    · rintro q ⟨⟨x, y, z⟩, hp, rfl⟩
+      have h := (mem_triangleTriples_iff.1 hp).2.1
+      have : x + 1 ≤ k := by push_cast at h; omega
+      have : (x : ℚ) + 1 ≤ k := by exact_mod_cast this
+      dsimp only
+      linarith
+  · -- n = 4 のとき，x，y，z ≤ 1 となり x + y + z = 4 とならない。
+    subst h4
+    ext ⟨x, y, z⟩
+    simp only [mem_triangleTriples_iff, triples, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
+      iff_false]
+    omega
 
 /-- (3) a_n = (n - 1)(n - 2)/2 で，b_n は，n が奇数のとき (n + 1)(n - 1)/8，n が偶数のとき
 (n - 2)(n - 4)/8。 -/
@@ -57,10 +273,99 @@ theorem part3 (n : ℕ) (hn : 3 ≤ n) :
     (a n : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2 ∧
       (Odd n → (b n : ℚ) = ((n : ℚ) + 1) * ((n : ℚ) - 1) / 8) ∧
       (Even n → (b n : ℚ) = ((n : ℚ) - 2) * ((n : ℚ) - 4) / 8) := by
-  sorry
+  have ha : (a n : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2 := by
+    rw [a_eq (by omega), Nat.cast_choose_two, Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  -- b_n = a_n - 3 · [n/2]C₂
+  have hb : (b n : ℚ) = (a n : ℚ) - 3 * ((n / 2 : ℕ) : ℚ) * (((n / 2 : ℕ) : ℚ) - 1) / 2 := by
+    rw [a_eq_b_add]
+    push_cast
+    rw [Nat.cast_choose_two]
+    ring
+  refine ⟨ha, fun hodd ↦ ?_, fun heven ↦ ?_⟩
+  · obtain ⟨k, rfl⟩ := hodd
+    rw [hb, ha, show (2 * k + 1) / 2 = k by omega]
+    push_cast
+    ring
+  · obtain ⟨k, rfl⟩ := heven
+    rw [hb, ha, show (k + k) / 2 = k by omega]
+    push_cast
+    ring
+
+/-- n ≥ 3 が奇数のとき，b_n/a_n = (n + 1)/(4(n - 2))。 -/
+theorem b_div_a_of_odd {n : ℕ} (hn : 3 ≤ n) (ho : Odd n) :
+    (b n : ℝ) / a n = ((n : ℝ) + 1) / (4 * ((n : ℝ) - 2)) := by
+  obtain ⟨ha, hodd, -⟩ := part3 n hn
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have ha' : (a n : ℝ) = ((n : ℝ) - 1) * ((n : ℝ) - 2) / 2 := by exact_mod_cast ha
+  have hb : (b n : ℝ) = ((n : ℝ) + 1) * ((n : ℝ) - 1) / 8 := by exact_mod_cast hodd ho
+  have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
+  rw [hb, ha']
+  field_simp
+  ring
+
+/-- n ≥ 3 が偶数のとき，b_n/a_n = (n - 4)/(4(n - 1))。 -/
+theorem b_div_a_of_even {n : ℕ} (hn : 3 ≤ n) (he : Even n) :
+    (b n : ℝ) / a n = ((n : ℝ) - 4) / (4 * ((n : ℝ) - 1)) := by
+  obtain ⟨ha, -, heven⟩ := part3 n hn
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have ha' : (a n : ℝ) = ((n : ℝ) - 1) * ((n : ℝ) - 2) / 2 := by exact_mod_cast ha
+  have hb : (b n : ℝ) = ((n : ℝ) - 2) * ((n : ℝ) - 4) / 8 := by exact_mod_cast heven he
+  have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
+  rw [hb, ha']
+  field_simp
+  ring
+
+/-- (n + 1)/(4(n - 2)) = (1 + 1/n)/(4(1 - 2/n)) → 1/4（n → ∞）。 -/
+theorem tendsto_odd :
+    Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1) / (4 * ((n : ℝ) - 2))) atTop (𝓝 (1 / 4)) := by
+  have h0 := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
+  have h : Tendsto (fun n : ℕ ↦ (1 + 1 / (n : ℝ)) / (4 * (1 - 2 * (1 / (n : ℝ))))) atTop
+      (𝓝 ((1 + 0) / (4 * (1 - 2 * 0)))) :=
+    (tendsto_const_nhds.add h0).div
+      (tendsto_const_nhds.mul (tendsto_const_nhds.sub (tendsto_const_nhds.mul h0))) (by norm_num)
+  norm_num at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have h0 : (n : ℝ) ≠ 0 := by linarith
+  have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
+  field_simp
+
+/-- (n - 4)/(4(n - 1)) = (1 - 4/n)/(4(1 - 1/n)) → 1/4（n → ∞）。 -/
+theorem tendsto_even :
+    Tendsto (fun n : ℕ ↦ ((n : ℝ) - 4) / (4 * ((n : ℝ) - 1))) atTop (𝓝 (1 / 4)) := by
+  have h0 := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
+  have h : Tendsto (fun n : ℕ ↦ (1 - 4 * (1 / (n : ℝ))) / (4 * (1 - 1 / (n : ℝ)))) atTop
+      (𝓝 ((1 - 4 * 0) / (4 * (1 - 0)))) :=
+    (tendsto_const_nhds.sub (tendsto_const_nhds.mul h0)).div
+      (tendsto_const_nhds.mul (tendsto_const_nhds.sub h0)) (by norm_num)
+  norm_num at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have h0 : (n : ℝ) ≠ 0 := by linarith
+  have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  field_simp
 
 /-- (4) b_n/a_n → 1/4（n → ∞）。 -/
 theorem part4 : Tendsto (fun n ↦ (b n : ℝ) / a n) atTop (𝓝 (1 / 4)) := by
-  sorry
+  -- 偶数のときの式 ≤ 1/4 ≤ 奇数のときの式 で，b_n/a_n はその間にある。
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_even tendsto_odd ?_ ?_
+  all_goals
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    have hle : ((n : ℝ) - 4) / (4 * ((n : ℝ) - 1)) ≤ 1 / 4 := by
+      rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+      linarith
+    have hge : 1 / 4 ≤ ((n : ℝ) + 1) / (4 * ((n : ℝ) - 2)) := by
+      rw [div_le_div_iff₀ (by norm_num) (by linarith)]
+      linarith
+    rcases Nat.even_or_odd n with he | ho
+    · linarith [b_div_a_of_even hn he]
+    · linarith [b_div_a_of_odd hn ho]
 
 end NyushiMath.YNU.Y2026.LateScience.Problem02

@@ -199,22 +199,12 @@ theorem part2 : groupings = {({c₂, c₅}, {c₁, c₃, c₄, c₆})} := by
   · rintro ⟨rfl, rfl⟩
     exact ⟨by decide, by decide, fun n _ ω ↦ allTails_iff ω⟩
 
-/-- s に属するコインが選ばれた回数の合計は，s に属するコインを選んだ回の数。 -/
-theorem sum_timesChosen_eq_card {n : ℕ} (ω : Fin n → Coin) (s : Finset Coin) :
-    ∑ c ∈ s, timesChosen ω c = #{k | ω k ∈ s} :=
-  sum_card_fiberwise_eq_card_filter _ _ _
-
-/-- s に属するコインが選ばれた回数の合計が n であるのは，毎回 s に属するコインを選ぶとき。 -/
-theorem sum_timesChosen_eq_iff {n : ℕ} (ω : Fin n → Coin) (s : Finset Coin) :
-    ∑ c ∈ s, timesChosen ω c = n ↔ ∀ k, ω k ∈ s := by
-  rw [sum_timesChosen_eq_card]
-  simpa using card_filter_eq_iff (s := univ) (p := fun k ↦ ω k ∈ s)
-
 /-- 各コインが選ばれた回数の合計は n。 -/
 theorem sum_timesChosen {n : ℕ} (ω : Fin n → Coin) :
     timesChosen ω c₁ + timesChosen ω c₂ + timesChosen ω c₃ + timesChosen ω c₄ +
       timesChosen ω c₅ + timesChosen ω c₆ = n := by
-  have h := (sum_timesChosen_eq_iff ω univ).2 fun k ↦ mem_univ _
+  have h : ∑ c, timesChosen ω c = n := by
+    simpa [timesChosen] using sum_card_fiberwise_eq_card_filter univ univ ω
   have hu : (univ : Finset Coin) = {c₁, c₂, c₃, c₄, c₅, c₆} := by decide
   rw [hu] at h
   simp (disch := decide) only [sum_insert, sum_singleton] at h

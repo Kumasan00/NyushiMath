@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 東北大学 2026年度入試 文系 第3問
@@ -57,22 +58,6 @@ theorem inner_values {O A B : Plane} (h : Triangle O A B) :
   refine ⟨?_, ?_, hab⟩ <;> rw [real_inner_self_eq_norm_sq]
   · rw [ha, Real.sq_sqrt (by norm_num)]
   · rw [hb, Real.sq_sqrt (by norm_num)]
-
-/-- O，A，B は三角形の3頂点なので，a→，b→ は1次独立。 -/
-theorem linearIndependent_of_triangle {O A B : Plane} (h : Triangle O A B) :
-    LinearIndependent ℝ ![A - O, B - O] := by
-  have h₀ := h.1
-  rw [affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 3)] at h₀
-  convert h₀.comp _ (finSuccAboveEquiv (0 : Fin 3)).injective using 1
-  ext i : 1
-  fin_cases i <;> rfl
-
-/-- a→，b→ は1次独立なので，a→，b→ による表し方の係数を比較できる。 -/
-theorem coeff_eq {O A B : Plane} (h : Triangle O A B) {x y x' y' : ℝ}
-    (hv : x • (A - O) + y • (B - O) = x' • (A - O) + y' • (B - O)) : x = x' ∧ y = y' := by
-  have := LinearIndependent.pair_iff.1 (linearIndependent_of_triangle h) (x - x') (y - y')
-    (by linear_combination (norm := module) hv)
-  exact ⟨sub_eq_zero.1 this.1, sub_eq_zero.1 this.2⟩
 
 /-- OD→ = s a→，OE→ = t b→。 -/
 theorem sub_eq_smul {s t : ℝ} {O A B D E : Plane} (h : IsDE s t O A B D E) :
@@ -154,7 +139,8 @@ theorem F_sub_eq {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane
   obtain ⟨⟨hs₀, hs₁⟩, ⟨ht₀, ht₁⟩, -, -⟩ := hde
   obtain ⟨l, hl⟩ := exists_of_mem_AE hE hAE
   obtain ⟨m, hm⟩ := exists_of_mem_BD hD hBD
-  obtain ⟨h₁, h₂⟩ := coeff_eq h (hl.symm.trans hm)
+  -- a→，b→ は1次独立なので係数を比較できる
+  obtain ⟨h₁, h₂⟩ := NyushiMath.coeff_eq_of_affineIndependent h.1 (hl.symm.trans hm)
   have hpos : 0 < 1 - s * t := by nlinarith
   have hl' : l * (1 - s * t) = 1 - s := by linear_combination -h₁ - s * h₂
   rw [hl]
@@ -299,15 +285,6 @@ theorem part3 {O A B : Plane} (h : Triangle O A B) :
 
 namespace Alt.Menelaus
 
-/-- 3点 P，Q，R が三角形をなす（アフィン独立）ことは，PQ→，PR→ が1次独立であることと同値。 -/
-theorem affineIndependent_iff_linearIndependent_sub {P Q R : Plane} :
-    AffineIndependent ℝ ![P, Q, R] ↔ LinearIndependent ℝ ![Q - P, R - P] := by
-  rw [affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 3),
-    ← linearIndependent_equiv (finSuccAboveEquiv (0 : Fin 3))]
-  congr!
-  ext i : 1
-  fin_cases i <;> rfl
-
 /-- メネラウスの定理：三角形 PQR の直線 PQ，QR，RP 上の点 X = (1 - x)P + xQ，
 Y = (1 - y)Q + yR，Z = (1 - z)R + zP が一直線上にあれば xyz + (1 - x)(1 - y)(1 - z) = 0。
 これは (PX/XQ)·(QY/YR)·(RZ/ZP) = -1（向きをこめた比。長さの比では 1）を分母を払って書いたもの。 -/
@@ -316,14 +293,14 @@ theorem menelaus {P Q R X Y Z : Plane} (h : AffineIndependent ℝ ![P, Q, R]) {x
     (hZ : Z = AffineMap.lineMap R P z) (hc : Collinear ℝ {X, Y, Z}) :
     x * y * z + (1 - x) * (1 - y) * (1 - z) = 0 := by
   by_contra hD
-  rw [collinear_iff_not_affineIndependent_set, affineIndependent_iff_linearIndependent_sub] at hc
-  rw [affineIndependent_iff_linearIndependent_sub] at h
+  rw [collinear_iff_not_affineIndependent_set,
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub] at hc
   refine hc (LinearIndependent.pair_iff.2 fun r q hrq ↦ ?_)
   have e : (r * (1 - x - y) - q * x) • (Q - P) + (r * y + q * (1 - z)) • (R - P) = 0 := by
     rw [← hrq, hX, hY, hZ]
     simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
     module
-  obtain ⟨h₁, h₂⟩ := LinearIndependent.pair_iff.1 h _ _ e
+  obtain ⟨h₁, h₂⟩ := NyushiMath.eq_zero_of_affineIndependent h e
   have hr : (x * y * z + (1 - x) * (1 - y) * (1 - z)) * r = 0 := by
     linear_combination (1 - z) * h₁ + x * h₂
   have hq : (x * y * z + (1 - x) * (1 - y) * (1 - z)) * q = 0 := by
@@ -333,10 +310,10 @@ theorem menelaus {P Q R X Y Z : Plane} (h : AffineIndependent ℝ ![P, Q, R]) {x
 /-- E は辺 OB 上の O と異なる点なので，O，A，E も三角形をなす。 -/
 theorem affineIndependent_OAE {O A B E : Plane} (h : Triangle O A B) {t : ℝ} (ht : t ≠ 0)
     (hE : E - O = t • (B - O)) : AffineIndependent ℝ ![O, A, E] := by
-  rw [affineIndependent_iff_linearIndependent_sub, LinearIndependent.pair_iff]
+  rw [NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub, LinearIndependent.pair_iff]
   intro p q hpq
-  rw [hE, smul_smul] at hpq
-  have := LinearIndependent.pair_iff.1 (linearIndependent_of_triangle h) p (q * t) hpq
+  rw [vsub_eq_sub, vsub_eq_sub, hE, smul_smul] at hpq
+  have := NyushiMath.eq_zero_of_affineIndependent h.1 hpq
   exact ⟨this.1, (mul_eq_zero.1 this.2).resolve_right ht⟩
 
 /-- B は直線 EO 上の点で B = (1 - z)E + zO，z = (t - 1)/t（EB : BO = (1 - t) : 1 で，

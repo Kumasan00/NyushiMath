@@ -66,14 +66,11 @@ theorem coords_of_setting {A B C D : Plane} (h : Setting A B C D) :
       C 0 = B 0 + D 0 - A 0 ∧ C 1 = B 1 + D 1 - A 1 := by
   obtain ⟨⟨-, -, -, -, hA, hB, hC, hD⟩, hAB, hBC⟩ := h
   have e1 := inner_eq_zero_of_angle hA
-  have e2 := inner_eq_zero_of_angle hB
-  have e3 := inner_eq_zero_of_angle hC
-  have e4 := inner_eq_zero_of_angle hD
-  -- 4つの角が直角であることから |BC→ - AD→|² = 0
-  have hw : (C 0 - B 0 - (D 0 - A 0)) ^ 2 + (C 1 - B 1 - (D 1 - A 1)) ^ 2 = 0 := by
-    linear_combination e1 + e2 + e3 + e4
-  have h0 : C 0 - B 0 - (D 0 - A 0) = 0 := by nlinarith
-  have h1 : C 1 - B 1 - (D 1 - A 1) = 0 := by nlinarith
+  -- 4つの角が直角なので BC→ = AD→
+  have hw := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hA hB hC hD
+  have h0 := congrArg (· 0) hw
+  have h1 := congrArg (· 1) hw
+  simp only [PiLp.sub_apply] at h0 h1
   have hAB' := dist_sq_eq A B
   have hBC' := dist_sq_eq B C
   rw [hAB] at hAB'

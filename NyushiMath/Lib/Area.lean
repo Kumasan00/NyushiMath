@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 面積
@@ -432,16 +433,8 @@ theorem volume_annularSector_neg_pi {r₁ r₂ φ : ℝ} (h₀ : 0 ≤ r₁) (h�
       subst hρρ
       have hcos : cos θ = cos θ' := mul_left_cancel₀ hρ.ne' hc
       have hsin : sin θ = sin θ' := mul_left_cancel₀ hρ.ne' hs
-      obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.1 (Real.Angle.cos_sin_inj hcos hsin)
-      have hk1 : (k : ℝ) < 1 := by nlinarith [pi_pos, hθ'.1, hθ'.2, hθ.1, hθ.2]
-      have hk2 : (-1 : ℝ) < k := by nlinarith [pi_pos, hθ'.1, hθ'.2, hθ.1, hθ.2]
-      have hk0 : k = 0 := by
-        have : k < 1 := by exact_mod_cast hk1
-        have : -1 < k := by exact_mod_cast hk2
-        omega
-      subst hk0
-      have : θ = θ' := by simp at hk; linarith
-      subst this
+      obtain rfl : θ = θ' := eq_of_cos_eq_of_sin_eq
+        (abs_sub_lt_iff.2 ⟨by linarith [hθ.2, hθ'.1], by linarith [hθ.1, hθ'.2, hφ]⟩) hcos hsin
       exact ⟨hρ', hθ'⟩
     · rintro ⟨hρ', hθ'⟩
       exact ⟨ρ, hρ', θ, hθ', rfl⟩
@@ -481,7 +474,7 @@ theorem volume_annularSector_neg_pi {r₁ r₂ φ : ℝ} (h₀ : 0 ≤ r₁) (h�
     ← ofReal_integral_eq_lintegral_ofReal (f := fun x : ℝ ↦ x) (continuous_id.integrableOn_Icc)
       (ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ h₀.trans hx.1),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h₁, integral_id,
-    ← ENNReal.ofReal_mul (by nlinarith)]
+    ← ENNReal.ofReal_mul' (by linarith)]
   congr 1
   ring
 
@@ -604,7 +597,7 @@ theorem sector_eq_disk_inter_halfPlanes (c : ℝ × ℝ) {r α β : ℝ} (hr : 0
       have hx0 : x = 0 := by nlinarith
       have hy0 : y = 0 := by nlinarith
       exact ⟨0, ⟨le_rfl, hr⟩, α, ⟨le_rfl, hαβ.le⟩, by simp [hx0], by simp [hy0]⟩
-    -- 偏角 α の向きから測った偏角 φ = arccos c'（0 ≤ φ ≤ π）をとる。
+    -- 偏角 α の向きから測った偏角 φ（0 ≤ φ ≤ π）を，単位円周上の点 (c', s')（s' ≥ 0）の偏角にとる。
     obtain ⟨c', hc'⟩ : ∃ c', c' = (x * cos α + y * sin α) / ρ := ⟨_, rfl⟩
     obtain ⟨s', hs'⟩ : ∃ s', s' = (y * cos α - x * sin α) / ρ := ⟨_, rfl⟩
     have hρc : ρ * c' = x * cos α + y * sin α := by rw [hc']; exact mul_div_cancel₀ _ h0.ne'
@@ -615,22 +608,21 @@ theorem sector_eq_disk_inter_halfPlanes (c : ℝ × ℝ) {r α β : ℝ} (hr : 0
         linear_combination (ρ * c' + x * cos α + y * sin α) * hρc +
           (ρ * s' + y * cos α - x * sin α) * hρs + (x ^ 2 + y ^ 2) * sin_sq_add_cos_sq α - hρ2
       exact mul_left_cancel₀ (by positivity) this
-    have hcosφ : cos (arccos c') = c' := cos_arccos (by nlinarith) (by nlinarith)
-    have hsinφ : sin (arccos c') = s' := by
-      rw [sin_arccos, show 1 - c' ^ 2 = s' ^ 2 by linarith, sqrt_sq hs0]
-    have hxe : x = ρ * cos (α + arccos c') := by
-      rw [cos_add, hcosφ, hsinφ]
+    obtain ⟨φ, ⟨hφ0, hφπ⟩, hcosφ, hsinφ⟩ := exists_cos_sin_mem_Icc (α := 0) (β := π) hcs hs0
+      le_rfl pi_pos.le le_rfl (by rw [cos_pi]; nlinarith) (by rw [cos_zero]; nlinarith)
+    have hxe : x = ρ * cos (α + φ) := by
+      rw [cos_add, ← hcosφ, ← hsinφ]
       linear_combination (-cos α) * hρc + sin α * hρs - x * sin_sq_add_cos_sq α
-    have hye : y = ρ * sin (α + arccos c') := by
-      rw [sin_add, hcosφ, hsinφ]
+    have hye : y = ρ * sin (α + φ) := by
+      rw [sin_add, ← hcosφ, ← hsinφ]
       linear_combination (-sin α) * hρc - cos α * hρs - y * sin_sq_add_cos_sq α
-    refine ⟨ρ, ⟨hρ0, hρr⟩, α + arccos c', ⟨by linarith [arccos_nonneg c'], ?_⟩, hxe, hye⟩
+    refine ⟨ρ, ⟨hρ0, hρr⟩, α + φ, ⟨by linarith, ?_⟩, hxe, hye⟩
     -- β < α + φ なら x sin β - y cos β = ρ sin(β - (α + φ)) < 0 となり矛盾。
     by_contra hlt
     push Not at hlt
-    have hneg : sin (β - (α + arccos c')) < 0 :=
-      sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith [arccos_le_pi c'])
-    have h3' : x * sin β - y * cos β = ρ * sin (β - (α + arccos c')) := by
+    have hneg : sin (β - (α + φ)) < 0 :=
+      sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
+    have h3' : x * sin β - y * cos β = ρ * sin (β - (α + φ)) := by
       rw [sin_sub]
       linear_combination sin β * hxe - cos β * hye
     rw [h3'] at h3

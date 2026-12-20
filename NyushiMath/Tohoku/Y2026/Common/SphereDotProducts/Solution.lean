@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Vector
 
 /-!
 # 球面上の内積の和と円（東北大学 2026年度入試 後期 理系 第1問 (2)(3)・文系 第1問）
@@ -91,11 +92,10 @@ theorem mem_wCircle_iff_coord (P : Space) :
 theorem mem_plane_iff (X : Space) :
     X ∈ AffineSubspace.mk' (!₂[1 / 3, 1 / 3, 1 / 3] : Space) (ℝ ∙ (!₂[1, 1, 1] : Space))ᗮ ↔
       X 0 + X 1 + X 2 = 1 := by
-  have h : inner ℝ (!₂[1, 1, 1] : Space) (X - !₂[1 / 3, 1 / 3, 1 / 3]) = X 0 + X 1 + X 2 - 1 := by
-    simp [PiLp.inner_apply, Fin.sum_univ_three]
-    ring
-  rw [AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_orthogonal_singleton_iff_inner_right, h,
-    sub_eq_zero]
+  rw [NyushiMath.mem_mk'_orthogonal_singleton_iff_fin_three]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
+    Matrix.head_cons, one_mul]
+  constructor <;> intro h <;> linarith
 
 /-- (1, 1, 1) に垂直なベクトル全体は 2 次元（平面の方向）。 -/
 theorem finrank_orthogonal_one_one_one :
@@ -446,41 +446,26 @@ namespace Alt.Circumcircle
 平面 x + y + z = 1 は A，B，C を通るので，球面 S との交わりの円は A，B，C を通り，
 △ABC の外接円になる。 -/
 
-/-- A，B，C は一直線上にない（アフィン独立。3 つとも基本ベクトルなので 1 次独立）。 -/
+/-- A，B，C は一直線上にない（アフィン独立）：AB→ = (-1, 1, 0)，AC→ = (-1, 0, 1) の外積は 0 でない。 -/
 theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
-  have h : LinearIndependent ℝ ![A, B, C] := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    have h0 := congrArg (· 0) hg
-    have h1 := congrArg (· 1) hg
-    have h2 := congrArg (· 2) hg
-    simp [Fin.sum_univ_three, A, B, C] at h0 h1 h2
-    fin_cases i <;> simp [h0, h1, h2]
-  exact h.affineIndependent
+  -- AB→ × AC→ = (1, 1, 1) ≠ 0
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, A, B, C] at this
 
 /-- 平面 ABC は平面 x + y + z = 1 である。 -/
 theorem mem_affineSpan_iff (X : Space) :
     X ∈ affineSpan ℝ (Set.range ![A, B, C]) ↔ X 0 + X 1 + X 2 = 1 := by
-  constructor
-  · intro hX
-    rw [← mem_plane_iff]
-    refine affineSpan_le.2 ?_ hX
-    rintro _ ⟨i, rfl⟩
-    rw [SetLike.mem_coe, mem_plane_iff]
-    fin_cases i <;> simp [A, B, C]
-  · intro hX
-    have hmem : ∀ i, ![A, B, C] i ∈ affineSpan ℝ (Set.range ![A, B, C]) :=
-      fun i => mem_affineSpan ℝ (Set.mem_range_self i)
-    have hXeq : X = (X 1 • (B - A) + X 2 • (C - A)) +ᵥ A := by
-      ext i
-      fin_cases i <;> simp [A, B, C]
-      linarith
-    rw [hXeq]
-    refine AffineSubspace.vadd_mem_of_mem_direction ?_ (hmem 0)
-    rw [direction_affineSpan]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (Set.mem_range_self 1) (Set.mem_range_self 0)))
-      (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (Set.mem_range_self 2) (Set.mem_range_self 0)))
+  have hr : Set.range ![A, B, C] = {A, B, C} := by
+    ext
+    simp [Matrix.range_cons, Matrix.range_empty]
+    tauto
+  -- A，B，C は x + y + z - 1 = 0 を満たす
+  rw [hr, ← SetLike.mem_coe, NyushiMath.affineSpan_eq_setOf_fin_three (a := 1) (b := 1) (c := 1)
+    (d := -1) (Or.inl one_ne_zero) affineIndependent_ABC (by norm_num [A]) (by norm_num [B])
+    (by norm_num [C]), Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
 
 /-- △ABC の重心 G(1/3, 1/3, 1/3) は平面 ABC 上にある。 -/
 theorem center_mem_affineSpan :

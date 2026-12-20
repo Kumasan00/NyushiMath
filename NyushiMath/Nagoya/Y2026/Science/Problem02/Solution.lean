@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.IntermediateValue
+import NyushiMath.Lib.Vector
 
 /-!
 # 名古屋大学 2026年度入試 理系 第2問
@@ -34,23 +35,15 @@ def E : Space := (-3, 1, 0)
 /-- 3 点 A, B, C を含む平面 H（A, B, C で張られるアフィン部分空間）。 -/
 noncomputable def H (a : ℝ) : AffineSubspace ℝ Space := affineSpan ℝ {A, B a, C}
 
-/-- A, B, C は同一直線上にない（AB→ = (a, 2, 1) と AC→ = (-1, -1, -3) は平行でない）ので，
+/-- A, B, C は同一直線上にない（AB→ = (a, 2, 1) と AC→ = (-1, -1, -3) の外積は 0 でない）ので，
 どの a に対しても H は平面として1つに定まる。 -/
 theorem affineIndependent_ABC (a : ℝ) : AffineIndependent ℝ ![A, B a, C] := by
-  rw [affineIndependent_iff_of_fintype]
-  intro w hw hs
-  rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hw 0,
-    Finset.weightedVSubOfPoint_apply] at hs
-  simp only [Fin.sum_univ_three] at hw hs
-  simp only [A, B, C, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.tail_cons, Matrix.head_cons, vsub_eq_sub, sub_zero, Prod.smul_mk, Prod.mk_add_mk,
-    smul_eq_mul, Prod.mk_eq_zero] at hs
-  obtain ⟨-, h₁, h₂⟩ := hs
-  have hw₀ : w 0 = 0 := by linarith
-  have hw₁ : w 1 = 0 := by linarith
-  have hw₂ : w 2 = 0 := by linarith
-  intro i
-  fin_cases i <;> assumption
+  -- AB→ × AC→ = (-5, 3a - 1, 2 - a) の x 成分が 0 でない
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, A, B, C] at this
+  norm_num at this
 
 /-- 平面 H 上の点 P は，実数 s, u を用いて CP→ = s CA→ + u CB→ と表せる（逆も成り立つ）。 -/
 theorem mem_H_iff (a : ℝ) (P : Space) :
@@ -182,24 +175,14 @@ theorem normal_perp (a : ℝ) :
 -5(x - 1) + (3a - 1)y + (2 - a)z = 0 と一致する。 -/
 theorem H_eq (a : ℝ) :
     (H a : Set Space) = {P | -5 * (P.1 - 1) + (3 * a - 1) * P.2.1 + (2 - a) * P.2.2 = 0} := by
-  ext ⟨x, y, z⟩
-  simp only [SetLike.mem_coe, mem_H_iff, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨s, u, h⟩
-    simp only [A, B, C, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
-      Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    obtain ⟨h₁, h₂⟩ := normal_perp a
-    linear_combination s * h₁ + u * h₂
-  · intro h
-    -- y, z の成分から s, u を定めると，x の成分は平面の方程式から合う
-    refine ⟨(3 * z - 4 * y) / 5, (3 * y - z) / 5, ?_⟩
-    simp only [A, B, C, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
-      Prod.mk.injEq]
-    refine ⟨?_, ?_, ?_⟩
-    · linear_combination -h / 5
-    · ring
-    · ring
+  obtain ⟨h₁, h₂⟩ := normal_perp a
+  -- A，B，C は -5x + (3a - 1)y + (2 - a)z + 5 = 0 を満たす（CA→，CB→ が法線ベクトルに垂直）
+  rw [H, NyushiMath.affineSpan_eq_setOf (a := -5) (b := 3 * a - 1) (c := 2 - a) (d := 5)
+    (Or.inl (by norm_num)) (affineIndependent_ABC a) (by simp only [A]; linear_combination h₁)
+    (by simp only [B]; linear_combination h₂) (by simp only [C]; ring)]
+  ext P
+  simp only [Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
 
 /-- 直線 DE 上の点 P は，実数 t を用いて OP→ = OE→ + t ED→ と表せる（逆も成り立つ）。 -/
 theorem mem_lineDE_iff (P : Space) : P ∈ line[ℝ, D, E] ↔ ∃ t : ℝ, P = E + t • (D - E) := by

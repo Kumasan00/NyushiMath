@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Vector
 import NyushiMath.Lib.VolumeRatio
 
 /-!
@@ -326,13 +327,8 @@ theorem infDist_B {t : ℝ} (ht : 0 ≤ t) :
   -- BH→ は PC→, PD→ に垂直。
   have hperp : B t - !₂[1 / 9, -1 / 9 - c / 5, 1 + 2 * c / 5] ∈
       (affineSpan ℝ {(!₂[1 / 9, -1 / 9, 1] : Space), C t, D t}).directionᗮ := by
-    rw [direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ
-      (show (!₂[1 / 9, -1 / 9, 1] : Space) ∈ _ from Set.mem_insert _ _), Submodule.mem_orthogonal]
-    intro u hu
-    rw [← Submodule.mem_orthogonal_singleton_iff_inner_left]
-    refine Submodule.span_le.2 ?_ hu
-    rintro _ ⟨x, rfl | rfl | rfl, rfl⟩ <;>
-      rw [SetLike.mem_coe, Submodule.mem_orthogonal_singleton_iff_inner_left] <;>
+    rw [NyushiMath.mem_orthogonal_direction_affineSpan_iff]
+    constructor <;>
       simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, B, C, D,
         hcdef] <;> ring
   -- BH² = c²(1 + 16/25 + 4/25) = (9/5)c²，PB² = 2c²。

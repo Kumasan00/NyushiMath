@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 複素数平面
@@ -23,9 +24,11 @@ import NyushiMath.Lib.Triangle
 - 極形式：複素数 z は z = |z|(cos θ + i sin θ)（α ≤ θ < α + 2π）と表せ，r > 0 と偏角の範囲
   α ≤ θ < α + 2π を決めると r(cos θ + i sin θ) の r と θ はただ一通り。|r(cos θ + i sin θ)| = r。
 - ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)。
+- 円周上の点の個数：|z| = 1 で条件 P を満たす z の個数は，α ≤ θ < α + 2π で
+  P(cos θ + i sin θ) を満たす θ の個数に等しい。
 
 Mathlib の偏角 `Complex.arg` は -π < arg z ≤ π の範囲にとったもので，ほかの範囲での一意性は
-`Complex.exp_eq_exp_iff_exists_int` から整数倍のずれが 0 であることを示して導く。ド・モアブルの定理は
+実部・虚部をとって偏角の一意性 `NyushiMath.eq_of_cos_eq_of_sin_eq_Ico` から導く。ド・モアブルの定理は
 `Complex.cos_add_sin_mul_I_pow`（r = 1 の形）にある。極形式は `(r : ℂ) * (cos θ + sin θ * I)`
 （`Real.cos`・`Real.sin` を複素数とみたもの）の形で書く。
 -/
@@ -154,27 +157,13 @@ theorem polar_unique {α r r' θ θ' : ℝ} (hr : 0 < r) (hr' : 0 < r') (hθ₀ 
     rwa [norm_polar hr.le, norm_polar hr'.le] at this
   subst hrr
   refine ⟨rfl, ?_⟩
+  -- 実部・虚部から cos θ = cos θ'，sin θ = sin θ'
   have h' := mul_left_cancel₀ (ofReal_ne_zero.2 hr.ne') h
-  rw [ofReal_cos, ofReal_sin, ofReal_cos, ofReal_sin, ← exp_mul_I, ← exp_mul_I,
-    exp_eq_exp_iff_exists_int] at h'
-  obtain ⟨n, hn⟩ := h'
-  have hn' : θ = θ' + n * (2 * Real.pi) := by
-    have := congrArg im hn
-    simpa using this
-  have hπ := Real.pi_pos
-  have h1 : (n : ℝ) < 1 := by
-    by_contra hc
-    push Not at hc
-    nlinarith
-  have h2 : (-1 : ℝ) < n := by
-    by_contra hc
-    push Not at hc
-    nlinarith
-  have : n = 0 := by
-    have h1' : n < 1 := by exact_mod_cast h1
-    have h2' : -1 < n := by exact_mod_cast h2
-    omega
-  simpa [this] using hn'
+  have hc := congrArg re h'
+  have hs := congrArg im h'
+  simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+    add_zero, add_im, mul_im, zero_add] at hc hs
+  exact eq_of_cos_eq_of_sin_eq_Ico ⟨hθ₀, hθ⟩ ⟨hθ₀', hθ'⟩ hc hs
 
 /-- 極形式の一意性：r, r' > 0，0 ≤ θ, θ' < 2π で r(cos θ + i sin θ) = r'(cos θ' + i sin θ') なら
 r = r'，θ = θ'。`polar_unique` で α = 0 の場合。 -/
@@ -199,6 +188,28 @@ theorem exists_eq_polar (z : ℂ) (α : ℝ) :
 theorem exists_eq_polar_zero (z : ℂ) :
     ∃ θ, 0 ≤ θ ∧ θ < 2 * Real.pi ∧ z = (‖z‖ : ℂ) * (Real.cos θ + Real.sin θ * I) := by
   simpa using exists_eq_polar z 0
+
+/-- 円周上の点の個数：|z| = 1 で条件 P を満たす z の個数は，α ≤ θ < α + 2π で
+P(cos θ + i sin θ) を満たす θ の個数に等しい（偏角を [α, α + 2π) にとると z と θ が一対一に
+対応する）。 -/
+theorem encard_norm_eq_one_eq_encard_Ico (P : ℂ → Prop) (α : ℝ) :
+    {z : ℂ | ‖z‖ = 1 ∧ P z}.encard =
+      {θ : ℝ | θ ∈ Set.Ico α (α + 2 * Real.pi) ∧
+        P (Real.cos θ + Real.sin θ * I)}.encard := by
+  have hinj : Set.InjOn (fun θ : ℝ ↦ (Real.cos θ + Real.sin θ * I : ℂ))
+      (Set.Ico α (α + 2 * Real.pi)) := by
+    intro a ha b hb h
+    exact (polar_unique one_pos one_pos ha.1 ha.2 hb.1 hb.2 (by simpa using h)).2
+  rw [← (hinj.mono (Set.sep_subset _ _)).encard_image]
+  congr 1
+  ext z
+  constructor
+  · rintro ⟨hz, hP⟩
+    obtain ⟨θ, h₁, h₂, hθ⟩ := exists_eq_polar z α
+    rw [hz, ofReal_one, one_mul] at hθ
+    exact ⟨θ, ⟨⟨h₁, h₂⟩, hθ ▸ hP⟩, hθ.symm⟩
+  · rintro ⟨θ, ⟨-, hP⟩, rfl⟩
+    exact ⟨by simp, hP⟩
 
 end Polar
 

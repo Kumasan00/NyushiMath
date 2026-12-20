@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 京都大学 2025年度入試 理系 第5問
@@ -88,7 +89,7 @@ theorem le_of_cos {c x : ℝ} (hc₁ : √2 / 2 < c) (hc₂ : c ≤ 1) (hx : x =
   nlinarith [sqrt_nonneg 2]
 
 /-- 逆に，(x + √2)² - y² = 1，x < -√2 ならば，-π/4 < θ < π/4 で
-cos θ = x/(√2x + 1)，sin θ = y/(√2x + 1) となる θ（θ = arcsin (y/(√2x + 1))）がある。 -/
+cos θ = x/(√2x + 1)，sin θ = y/(√2x + 1) となる θ がある。 -/
 theorem exists_theta {x y : ℝ} (hh : (x + √2) ^ 2 - y ^ 2 = 1) (hx : x < -√2) :
     ∃ θ, -(π / 4) < θ ∧ θ < π / 4 ∧
       cos θ = x / (√2 * x + 1) ∧ sin θ = y / (√2 * x + 1) := by
@@ -102,23 +103,20 @@ theorem exists_theta {x y : ℝ} (hh : (x + √2) ^ 2 - y ^ 2 = 1) (hx : x < -�
     rw [lt_div_iff_of_neg hneg, he]
     linarith [sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num)]
   have hc2 : 1 / 2 < c ^ 2 := by nlinarith [sqrt_nonneg 2]
-  have hs₁ : -1 ≤ s := by nlinarith
-  have hs₂ : s ≤ 1 := by nlinarith
-  have hcos : cos (arcsin s) = c := by
-    rw [cos_arcsin, show 1 - s ^ 2 = c ^ 2 by linarith, sqrt_sq (by linarith [sqrt_nonneg 2])]
-  refine ⟨arcsin s, ?_, ?_, hcos, sin_arcsin hs₁ hs₂⟩
-  · by_contra h
-    push Not at h
-    have h₁ := neg_pi_div_two_le_arcsin s
-    have := cos_le_cos_of_nonneg_of_le_pi (by linarith [pi_pos]) (by linarith [pi_pos])
-      (neg_le_neg h)
-    rw [cos_neg, neg_neg, hcos, cos_pi_div_four] at this
+  -- 単位円周上の点 (c, s)（c > 0）の偏角 θ を -π/4 ≤ θ ≤ π/4 にとる（s² = 1 - c² < sin²(π/4)）。
+  have hs4 : s ^ 2 ≤ sin (π / 4) ^ 2 := by
+    rw [sin_pi_div_four, show (√2 / 2) ^ 2 = 1 / 2 by rw [div_pow, hs]; norm_num]
     linarith
-  · by_contra h
-    push Not at h
-    have h₁ := arcsin_le_pi_div_two s
-    have := cos_le_cos_of_nonneg_of_le_pi (by linarith [pi_pos]) (by linarith [pi_pos]) h
-    rw [hcos, cos_pi_div_four] at this
+  obtain ⟨hs₁, hs₂⟩ := abs_le_of_sq_le_sq' hs4 (sin_nonneg_of_nonneg_of_le_pi (by positivity)
+    (by linarith [pi_pos]))
+  obtain ⟨θ, hθ, hcθ, hsθ⟩ := NyushiMath.exists_cos_sin_mem_Icc_of_cos_nonneg (x := c) (y := s)
+    (α := -(π / 4)) (β := π / 4) (by linarith) (by linarith [sqrt_nonneg 2])
+    (by linarith [pi_pos]) (by linarith [pi_pos]) (by linarith [pi_pos]) (by rwa [sin_neg]) hs₂
+  -- cos θ = c > √2/2 = cos(±π/4) なので θ ≠ ±π/4。
+  refine ⟨θ, hθ.1.lt_of_ne ?_, hθ.2.lt_of_ne ?_, hcθ.symm, hsθ.symm⟩ <;> rintro rfl
+  · rw [cos_neg, cos_pi_div_four] at hcθ
+    linarith
+  · rw [cos_pi_div_four] at hcθ
     linarith
 
 /-- θ が -π/4 < θ < π/4 を動くときの Q の軌跡は，双曲線 (x + √2)² - y² = 1 の

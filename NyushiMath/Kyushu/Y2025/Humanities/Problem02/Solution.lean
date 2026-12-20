@@ -231,15 +231,8 @@ theorem mem_C_zero_iff (P : Plane) : P ∈ C 0 ↔ ∃ θ, P = !₂[cos θ, sin 
   rw [C, mem_sphere]
   constructor
   · intro hP
-    have h := hsq P
-    rw [hP, one_pow] at h
-    obtain ⟨θ, hx, hy⟩ := NyushiMath.exists_polar (t := 1) (by rw [← h, one_pow])
-    refine ⟨θ, ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, hx, one_mul, Matrix.cons_val_zero]
-    · simp only [Fin.mk_one, Fin.isValue, hy, one_mul, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one]
+    obtain ⟨θ, -, h⟩ := NyushiMath.exists_eq_cos_sin_fin_two hP 0
+    exact ⟨θ, h⟩
   · rintro ⟨θ, rfl⟩
     refine (pow_left_inj₀ dist_nonneg zero_le_one two_ne_zero).1 ?_
     rw [hsq]

@@ -19,6 +19,8 @@ public import Mathlib
   cos θ = |u · v|/(|u||v|)。θ は方向ベクトルのとり方（0 でない定数倍）によらない。
   なす角は，u, v のなす角（0 以上 π 以下）を π/2 を超えるとき π から引いたもの
   `min (InnerProductGeometry.angle u v) (π - InnerProductGeometry.angle u v)` で書く。
+- 4つの角が直角の四角形は平行四辺形：四角形 ABCD の4つの角がすべて直角なら BC→ = AD→
+  （長方形・正方形の4頂点の関係。内積空間で示すので，複素数平面にもそのまま使える）。
 -/
 
 @[expose] public section
@@ -145,5 +147,54 @@ theorem lineAngle_eq_pi_div_four_iff {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) :
   constructor <;> intro h <;> linarith
 
 end LineAngle
+
+section Rectangle
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 4つの角が直角の四角形は平行四辺形（内積の形）：四角形 ABCD で AD→ · AB→ = BA→ · BC→ =
+CB→ · CD→ = DC→ · DA→ = 0 ならば BC→ = AD→（長方形の4頂点の関係）。AB→ = u，AD→ = v，AC→ = w と
+おくと，3つの角の条件から u · v = 0，u · w = |u|²，v · w = |v|² で，残りの角の条件から
+|w - u - v|² = |w|² - |u|² - |v|² = 0。 -/
+theorem sub_eq_sub_of_inner_eq_zero {A B C D : E} (hA : ⟪D - A, B - A⟫ = 0)
+    (hB : ⟪A - B, C - B⟫ = 0) (hC : ⟪B - C, D - C⟫ = 0) (hD : ⟪C - D, A - D⟫ = 0) :
+    C - B = D - A := by
+  set u := B - A
+  set v := D - A
+  set w := C - A
+  have e₁ : A - B = -u := by simp [u]
+  have e₂ : C - B = w - u := by simp [u, w]
+  have e₃ : B - C = u - w := by simp [u, w]
+  have e₄ : D - C = v - w := by simp [v, w]
+  have e₅ : C - D = w - v := by simp [v, w]
+  have e₆ : A - D = -v := by simp [v]
+  rw [e₁, e₂] at hB
+  rw [e₃, e₄] at hC
+  rw [e₅, e₆] at hD
+  simp only [inner_neg_left, inner_neg_right, inner_sub_left, inner_sub_right] at hB hC hD
+  have h : ‖w - u - v‖ ^ 2 = 0 := by
+    rw [← real_inner_self_eq_norm_sq]
+    simp only [inner_sub_left, inner_sub_right]
+    rw [real_inner_comm u v, real_inner_comm u w, real_inner_comm v w] at *
+    linear_combination hA + hB + hC + hD
+  have h0 : w - u - v = 0 := by
+    rwa [sq_eq_zero_iff, norm_eq_zero] at h
+  rw [e₂, ← sub_eq_zero, ← h0]
+
+/-- 4つの角が直角の四角形は平行四辺形：四角形 ABCD で ∠DAB = ∠ABC = ∠BCD = ∠CDA = π/2 ならば
+BC→ = AD→（長方形の4頂点の関係）。`sub_eq_sub_of_inner_eq_zero` を角の形にしたもの
+（辺の長さが 0 でも成り立つ）。 -/
+theorem sub_eq_sub_of_angle_eq_pi_div_two {A B C D : E} (hA : ∠ D A B = π / 2)
+    (hB : ∠ A B C = π / 2) (hC : ∠ B C D = π / 2) (hD : ∠ C D A = π / 2) :
+    C - B = D - A :=
+  sub_eq_sub_of_inner_eq_zero
+    ((InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hA)
+    ((InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hB)
+    ((InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hC)
+    ((InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hD)
+
+end Rectangle
 
 end NyushiMath

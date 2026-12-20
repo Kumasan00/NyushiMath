@@ -71,18 +71,6 @@ noncomputable def ℓ (A : Fin 5 → Plane) (O : Plane) (θ : ℝ) : ℝ :=
 theorem dist_sq_coord (p q : Plane) : dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
-/-- 余弦定理：PQ = QR = 1 のとき，ベクトル PQ と QR の内積は -cos∠PQR。 -/
-theorem dot_eq_neg_cos {P Q R : Plane} (h₁ : dist P Q = 1) (h₂ : dist Q R = 1) :
-    (Q 0 - P 0) * (R 0 - Q 0) + (Q 1 - P 1) * (R 1 - Q 1) = -cos (∠ P Q R) := by
-  have h := law_cos P Q R
-  rw [h₁, dist_comm R Q, h₂] at h
-  have hPR := dist_sq_coord P R
-  have hPQ := dist_sq_coord P Q
-  have hQR := dist_sq_coord Q R
-  rw [h₁] at hPQ
-  rw [h₂] at hQR
-  linear_combination (-hPR + hPQ + hQR + h) / 2
-
 /-- cos(3π/5) = -(√5 - 1)/4（cos 108° の値）。 -/
 theorem cos_three_pi_div_five : cos (3 * π / 5) = -(√5 - 1) / 4 := by
   have h5 := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
@@ -97,126 +85,13 @@ theorem cross_mul_cross_pos {P Q X Y : Plane} (hPQ : dist P Q = 1)
       ((Q 0 - P 0) * (Y 1 - P 1) - (Q 1 - P 1) * (Y 0 - P 0)) :=
   NyushiMath.cross_mul_cross_pos_of_sSameSide (dist_ne_zero.1 (by rw [hPQ]; norm_num)) h
 
-/-- 単位ベクトル (x, y)，(x', y') の内積が c ならば，外積の2乗は 1 - c²。 -/
-theorem cross_sq_eq {x y x' y' c : ℝ} (hu : x ^ 2 + y ^ 2 = 1) (hu' : x' ^ 2 + y' ^ 2 = 1)
-    (hc : x * x' + y * y' = c) : (x * y' - y * x') ^ 2 = 1 - c ^ 2 := by
-  linear_combination (x' ^ 2 + y' ^ 2) * hu + hu' - (c + x * x' + y * y') * hc
-
-/-- 単位ベクトル (x, y) と (x', y') の内積が c，外積が s ならば，(x', y') は (x, y) を
-回転行列 ((c, -s), (s, c)) で移したもの。 -/
-theorem edge_rotate {x y x' y' c s : ℝ} (hu : x ^ 2 + y ^ 2 = 1) (hc : x * x' + y * y' = c)
-    (hs : x * y' - y * x' = s) : x' = c * x - s * y ∧ y' = s * x + c * y := by
-  constructor
-  · linear_combination (-x') * hu + x * hc - y * hs
-  · linear_combination (-y') * hu + y * hc + x * hs
-
-/-- s² = t² = 1 - c² で st > 0 ならば t = s。 -/
-theorem cross_eq_of_mul_pos {s t c : ℝ} (hs : s ^ 2 = 1 - c ^ 2) (ht : t ^ 2 = 1 - c ^ 2)
-    (h : 0 < s * t) : t = s := by
-  have : (t - s) * (t + s) = 0 := by linear_combination ht - hs
-  rcases mul_eq_zero.1 this with h' | h'
-  · linarith
-  · nlinarith
-
-/-- 辺ベクトル (x_k, y_k)（k = 0, …, 4）が単位ベクトルで和が 0，隣り合う辺ベクトルの内積が
-すべて c，隣り合う辺ベクトルの外積が同符号，さらに頂点 A₂，A₃ が直線 A₀A₁ に関して同じ側にある
-ならば，c = (√5 - 1)/4（外角 72° の余弦）。 -/
-theorem cos_ext_eq {x0 y0 x1 y1 x2 y2 x3 y3 x4 y4 c : ℝ}
-    (hu0 : x0 ^ 2 + y0 ^ 2 = 1) (hu1 : x1 ^ 2 + y1 ^ 2 = 1) (hu2 : x2 ^ 2 + y2 ^ 2 = 1)
-    (hu3 : x3 ^ 2 + y3 ^ 2 = 1) (hu4 : x4 ^ 2 + y4 ^ 2 = 1)
-    (hx : x0 + x1 + x2 + x3 + x4 = 0) (hy : y0 + y1 + y2 + y3 + y4 = 0)
-    (hc1 : x0 * x1 + y0 * y1 = c) (hc2 : x1 * x2 + y1 * y2 = c) (hc3 : x2 * x3 + y2 * y3 = c)
-    (hc4 : x3 * x4 + y3 * y4 = c)
-    (hs1 : 0 < (x0 * y1 - y0 * x1) * (x1 * y2 - y1 * x2))
-    (hs2 : 0 < (x1 * y2 - y1 * x2) * (x2 * y3 - y2 * x3))
-    (hs3 : 0 < (x2 * y3 - y2 * x3) * (x3 * y4 - y3 * x4))
-    (hconv : 0 < (x0 * y1 - y0 * x1) * ((x0 * y1 - y0 * x1) + (x0 * y2 - y0 * x2))) :
-    c = (√5 - 1) / 4 := by
-  obtain ⟨s, hs0⟩ : ∃ s, x0 * y1 - y0 * x1 = s := ⟨_, rfl⟩
-  have hl : s ^ 2 = 1 - c ^ 2 := hs0 ▸ cross_sq_eq hu0 hu1 hc1
-  rw [hs0] at hs1 hconv
-  have hs1' := cross_eq_of_mul_pos hl (cross_sq_eq hu1 hu2 hc2) hs1
-  rw [hs1'] at hs2
-  have hs2' := cross_eq_of_mul_pos hl (cross_sq_eq hu2 hu3 hc3) hs2
-  rw [hs2'] at hs3
-  have hs3' := cross_eq_of_mul_pos hl (cross_sq_eq hu3 hu4 hc4) hs3
-  have hspos : 0 < s ^ 2 := by rw [hs1'] at hs1; nlinarith
-  have h02 : x0 * y2 - y0 * x2 = 2 * c * s := by
-    obtain ⟨rfl, rfl⟩ := edge_rotate hu1 hc2 hs1'
-    linear_combination s * hc1 + c * hs0
-  rw [h02] at hconv
-  have hpos : 0 < 1 + 2 * c := by
-    have : 0 < s ^ 2 * (1 + 2 * c) := by linear_combination hconv
-    exact pos_of_mul_pos_right this hspos.le
-  obtain ⟨rfl, rfl⟩ := edge_rotate hu3 hc4 hs3'
-  obtain ⟨rfl, rfl⟩ := edge_rotate hu2 hc3 hs2'
-  obtain ⟨rfl, rfl⟩ := edge_rotate hu1 hc2 hs1'
-  obtain ⟨rfl, rfl⟩ := edge_rotate hu0 hc1 hs0
-  have hRe : 1 + c + (c ^ 2 - s ^ 2) + (c ^ 3 - 3 * c * s ^ 2) + (c ^ 4 - 6 * c ^ 2 * s ^ 2 + s ^ 4)
-      = 0 := by
-    linear_combination x0 * hx + y0 * hy - (1 + c + (c ^ 2 - s ^ 2) + (c ^ 3 - 3 * c * s ^ 2) +
-      (c ^ 4 - 6 * c ^ 2 * s ^ 2 + s ^ 4)) * hu0
-  have hIm : s + 2 * c * s + (3 * c ^ 2 * s - s ^ 3) + (4 * c ^ 3 * s - 4 * c * s ^ 3) = 0 := by
-    linear_combination x0 * hy - y0 * hx - (s + 2 * c * s + (3 * c ^ 2 * s - s ^ 3) +
-      (4 * c ^ 3 * s - 4 * c * s ^ 3)) * hu0
-  have hq : 2 * c * s * (4 * c ^ 2 + 2 * c - 1) = 0 := by
-    linear_combination hIm + (1 + 4 * c) * s * hl
-  have hs : s ≠ 0 := by rintro rfl; simp at hspos
-  have hc : c ≠ 0 := by
-    rintro rfl
-    have : (1 : ℝ) = 0 := by linear_combination hRe - (s ^ 2) * hl
-    simp at this
-  have hq' : 4 * c ^ 2 + 2 * c - 1 = 0 := by
-    simpa [hs, hc] using hq
-  have h5 := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
-  have h51 : 1 < √5 := by
-    rw [show (1 : ℝ) = √1 by simp]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hfac : (c - (√5 - 1) / 4) * (c + (1 + √5) / 4) = 0 := by
-    linear_combination hq' / 4 - h5 / 16
-  rcases mul_eq_zero.1 hfac with h | h
-  · linarith
-  · linarith
-
-/-- 正五角形の内角は 3π/5（108°）。受験では証明なしに使われる事実で，ここでは座標で示す：
-内角がすべて等しいことから隣り合う辺ベクトルの内積がすべて等しく，へこみがないことから辺ベクトルは
-一定の角だけ同じ向きに回っていく。5回回ってもとに戻ることと，星形五角形にならないことから，
-内角が決まる。 -/
+/-- 正五角形の内角は 3π/5（108°）：正 N 角形の内角 (N - 2)π/N で N = 5 の場合。 -/
 theorem interior_angle {A : Fin 5 → Plane} (hA : IsRegularPentagon A) (i : Fin 5) :
     ∠ (A (i - 1)) (A i) (A (i + 1)) = 3 * π / 5 := by
   obtain ⟨hconv, hside, hang⟩ := hA
-  have hu (k : Fin 5) : (A (k + 1) 0 - A k 0) ^ 2 + (A (k + 1) 1 - A k 1) ^ 2 = 1 := by
-    have h := dist_sq_coord (A (k + 1)) (A k)
-    rw [dist_comm, hside k] at h
-    linarith
-  have hc (k : Fin 5) : (A k 0 - A (k - 1) 0) * (A (k + 1) 0 - A k 0) +
-      (A k 1 - A (k - 1) 1) * (A (k + 1) 1 - A k 1) = -cos (∠ (A 4) (A 0) (A 1)) := by
-    rw [dot_eq_neg_cos (by simpa using hside (k - 1)) (hside k), hang k 0]
-    rfl
-  have hs1 : 0 < ((A 2 0 - A 1 0) * (A 3 1 - A 1 1) - (A 2 1 - A 1 1) * (A 3 0 - A 1 0)) *
-      ((A 2 0 - A 1 0) * (A 0 1 - A 1 1) - (A 2 1 - A 1 1) * (A 0 0 - A 1 0)) :=
-    cross_mul_cross_pos (hside 1) (hconv 1 3 0 (by decide) (by decide) (by decide) (by decide))
-  have hs2 : 0 < ((A 3 0 - A 2 0) * (A 4 1 - A 2 1) - (A 3 1 - A 2 1) * (A 4 0 - A 2 0)) *
-      ((A 3 0 - A 2 0) * (A 1 1 - A 2 1) - (A 3 1 - A 2 1) * (A 1 0 - A 2 0)) :=
-    cross_mul_cross_pos (hside 2) (hconv 2 4 1 (by decide) (by decide) (by decide) (by decide))
-  have hs3 : 0 < ((A 4 0 - A 3 0) * (A 0 1 - A 3 1) - (A 4 1 - A 3 1) * (A 0 0 - A 3 0)) *
-      ((A 4 0 - A 3 0) * (A 2 1 - A 3 1) - (A 4 1 - A 3 1) * (A 2 0 - A 3 0)) :=
-    cross_mul_cross_pos (hside 3) (hconv 3 0 2 (by decide) (by decide) (by decide) (by decide))
-  have hs0 : 0 < ((A 1 0 - A 0 0) * (A 2 1 - A 0 1) - (A 1 1 - A 0 1) * (A 2 0 - A 0 0)) *
-      ((A 1 0 - A 0 0) * (A 3 1 - A 0 1) - (A 1 1 - A 0 1) * (A 3 0 - A 0 0)) :=
-    cross_mul_cross_pos (hside 0) (hconv 0 2 3 (by decide) (by decide) (by decide) (by decide))
-  have hcos := cos_ext_eq (x0 := A 1 0 - A 0 0) (y0 := A 1 1 - A 0 1)
-    (x1 := A 2 0 - A 1 0) (y1 := A 2 1 - A 1 1) (x2 := A 3 0 - A 2 0) (y2 := A 3 1 - A 2 1)
-    (x3 := A 4 0 - A 3 0) (y3 := A 4 1 - A 3 1) (x4 := A 0 0 - A 4 0) (y4 := A 0 1 - A 4 1)
-    (hu 0) (hu 1) (hu 2) (hu 3) (hu 4) (by ring) (by ring) (hc 1) (hc 2) (hc 3) (hc 4)
-    (hs1.trans_eq (by ring)) (hs2.trans_eq (by ring)) (hs3.trans_eq (by ring))
-    (hs0.trans_eq (by ring))
-  rw [hang i 0]
-  change ∠ (A 4) (A 0) (A 1) = 3 * π / 5
-  refine injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
-    ⟨by positivity, by linarith [pi_pos]⟩ ?_
-  rw [cos_three_pi_div_five]
-  linarith
+  rw [NyushiMath.angle_regularPolygon (by norm_num) hconv (fun i j ↦ by rw [hside i, hside j])
+    hang i]
+  norm_num
 
 /-- 二等辺三角形の底角：BA = BC のとき，∠BAC = (π - ∠ABC)/2。 -/
 theorem base_angle {A B C : Plane} (h : dist B A = dist B C) (hAB : A ≠ B) :
@@ -372,12 +247,6 @@ theorem rotate_image {ι : Type*} (O : Plane) (θ : ℝ) (α : ι → ℝ) (r : 
 
 /-! ### 正五角形を半平面の共通部分で表す -/
 
-/-- cos(2π/5) = (√5 - 1)/4（cos 72° の値）。 -/
-theorem cos_two_pi_div_five : cos (2 * π / 5) = (√5 - 1) / 4 := by
-  have h5 := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
-  rw [show 2 * π / 5 = 2 * (π / 5) by ring, cos_two_mul, cos_pi_div_five]
-  linear_combination h5 / 8
-
 /-- 正五角形の辺ベクトルは単位ベクトル。 -/
 theorem edge_unit {A : Fin 5 → Plane} (hA : IsRegularPentagon A) (k : Fin 5) :
     (A (k + 1) 0 - A k 0) ^ 2 + (A (k + 1) 1 - A k 1) ^ 2 = 1 := by
@@ -393,34 +262,23 @@ theorem edge_rotate_all {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
           cos (2 * π / 5) * (A (k + 1) 0 - A k 0) - s * (A (k + 1) 1 - A k 1) ∧
         A (k + 1 + 1) 1 - A (k + 1) 1 =
           s * (A (k + 1) 0 - A k 0) + cos (2 * π / 5) * (A (k + 1) 1 - A k 1) := by
-  have hu := edge_unit hA
-  have hc (k : Fin 5) : (A (k + 1) 0 - A k 0) * (A (k + 1 + 1) 0 - A (k + 1) 0) +
-      (A (k + 1) 1 - A k 1) * (A (k + 1 + 1) 1 - A (k + 1) 1) = cos (2 * π / 5) := by
-    have h' := interior_angle hA (k + 1)
-    rw [add_sub_cancel_right] at h'
-    rw [dot_eq_neg_cos (hA.2.1 k) (hA.2.1 (k + 1)), h', cos_three_pi_div_five,
-      cos_two_pi_div_five]
-    ring
-  set S : Fin 5 → ℝ := fun k ↦ (A (k + 1) 0 - A k 0) * (A (k + 1 + 1) 1 - A (k + 1) 1) -
-    (A (k + 1) 1 - A k 1) * (A (k + 1 + 1) 0 - A (k + 1) 0) with hSdef
-  have hS2 (k : Fin 5) : S k ^ 2 = 1 - cos (2 * π / 5) ^ 2 := cross_sq_eq (hu k) (hu (k + 1)) (hc k)
-  have n1 : ∀ k : Fin 5, k + 1 + 1 + 1 ≠ k + 1 := by decide
-  have n2 : ∀ k : Fin 5, k + 1 + 1 + 1 ≠ k + 1 + 1 := by decide
-  have n3 : ∀ k : Fin 5, k ≠ k + 1 := by decide
-  have n4 : ∀ k : Fin 5, k ≠ k + 1 + 1 := by decide
-  have hpos (k : Fin 5) : 0 < S k * S (k + 1) := by
-    have h := cross_mul_cross_pos (hA.2.1 (k + 1))
-      (hA.1 (k + 1) (k + 1 + 1 + 1) k (n1 k) (n2 k) (n3 k) (n4 k))
-    exact h.trans_eq (by simp only [hSdef]; ring)
-  have hstep (k : Fin 5) : S (k + 1) = S k := cross_eq_of_mul_pos (hS2 k) (hS2 (k + 1)) (hpos k)
-  have hall (k : Fin 5) : S k = S 0 := by
-    fin_cases k
-    · rfl
-    · exact hstep 0
-    · exact (hstep 1).trans (hstep 0)
-    · exact (hstep 2).trans ((hstep 1).trans (hstep 0))
-    · exact (hstep 3).trans ((hstep 2).trans ((hstep 1).trans (hstep 0)))
-  refine ⟨S 0, by rw [hS2, sin_sq], fun k ↦ edge_rotate (hu k) (hc k) (hall k)⟩
+  -- 頂点は中心のまわりの角 ±2π/5 の回転 z で移り合う（正 N 角形で N = 5 の場合）
+  obtain ⟨z, c, hz1, hzre, -, -, hrot⟩ := NyushiMath.exists_rotation_regularPolygon (by norm_num)
+    hA.1 (fun i j ↦ by rw [hA.2.1 i, hA.2.1 j]) hA.2.2
+  simp only [Nat.cast_ofNat] at hzre
+  refine ⟨z.im, ?_, fun k ↦ ?_⟩
+  · have h := Complex.sq_norm z
+    rw [hz1, Complex.normSq_apply] at h
+    rw [sin_sq, ← hzre]
+    linear_combination -h
+  · have r1 := congrArg Complex.re (hrot (k + 1))
+    have i1 := congrArg Complex.im (hrot (k + 1))
+    have r0 := congrArg Complex.re (hrot k)
+    have i0 := congrArg Complex.im (hrot k)
+    simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im] at r1 i1 r0 i0
+    constructor
+    · linear_combination r1 - r0 + (A (k + 1) 0 - A k 0) * hzre
+    · linear_combination i1 - i0 + (A (k + 1) 1 - A k 1) * hzre
 
 /-- 外接円の中心 O は各辺の垂直二等分線上にある：(O - A_k)·(A_{k+1} - A_k) = 1/2。 -/
 theorem circumcenter_dot {A : Fin 5 → Plane} (hA : IsRegularPentagon A) {O : Plane}
@@ -819,48 +677,11 @@ theorem perimeter_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * π / 5)) :
 
 /-! ### 周で囲まれた部分 -/
 
-/-- 正五角形には外接円の中心がある：辺 A_kA_{k+1} の中点から内側へ垂直に
-(1 + cos(2π/5))/(2s) だけ進んだ点は k によらず，5頂点から等距離にある。 -/
+/-- 正五角形には外接円の中心がある：正 N 角形の外接円の中心の存在で N = 5 の場合。 -/
 theorem exists_circumcenter {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
-    ∃ O, IsCircumcenter A O := by
-  obtain ⟨s, hs2, hs⟩ := edge_rotate_all hA
-  have hsin : 0 < sin (2 * π / 5) :=
-    sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [pi_pos])
-  have hs0 : s ≠ 0 := by rintro rfl; nlinarith
-  have hsc : s ^ 2 = 1 - cos (2 * π / 5) ^ 2 := by rw [hs2, sin_sq]
-  obtain ⟨t, htdef⟩ : ∃ t, t = (1 + cos (2 * π / 5)) / (2 * s) := ⟨_, rfl⟩
-  have ht1 : t * s = (1 + cos (2 * π / 5)) / 2 := by rw [htdef]; field_simp
-  have ht2 : t * (1 - cos (2 * π / 5)) = s / 2 := by
-    rw [htdef]; field_simp; linear_combination -hsc
-  set F0 : Fin 5 → ℝ := fun k ↦ A k 0 + (A (k + 1) 0 - A k 0) / 2 - t * (A (k + 1) 1 - A k 1)
-    with hF0
-  set F1 : Fin 5 → ℝ := fun k ↦ A k 1 + (A (k + 1) 1 - A k 1) / 2 + t * (A (k + 1) 0 - A k 0)
-    with hF1
-  have hstep (k : Fin 5) : F0 (k + 1) = F0 k ∧ F1 (k + 1) = F1 k := by
-    obtain ⟨h0, h1⟩ := hs k
-    simp only [hF0, hF1]
-    constructor
-    · linear_combination (1 / 2) * h0 - t * h1 - (A (k + 1) 0 - A k 0) * ht1 +
-        (A (k + 1) 1 - A k 1) * ht2
-    · linear_combination (1 / 2) * h1 + t * h0 - (A (k + 1) 0 - A k 0) * ht2 -
-        (A (k + 1) 1 - A k 1) * ht1
-  have hall (k : Fin 5) : F0 k = F0 0 ∧ F1 k = F1 0 := by
-    fin_cases k
-    · exact ⟨rfl, rfl⟩
-    · exact hstep 0
-    · exact ⟨(hstep 1).1.trans (hstep 0).1, (hstep 1).2.trans (hstep 0).2⟩
-    · exact ⟨(hstep 2).1.trans ((hstep 1).1.trans (hstep 0).1),
-        (hstep 2).2.trans ((hstep 1).2.trans (hstep 0).2)⟩
-    · exact ⟨(hstep 3).1.trans ((hstep 2).1.trans ((hstep 1).1.trans (hstep 0).1)),
-        (hstep 3).2.trans ((hstep 2).2.trans ((hstep 1).2.trans (hstep 0).2))⟩
-  have hd (k : Fin 5) : dist (A k) !₂[F0 0, F1 0] ^ 2 = 1 / 4 + t ^ 2 := by
-    have c0 : (!₂[F0 0, F1 0] : Plane) 0 = F0 k := by rw [(hall k).1]; simp
-    have c1 : (!₂[F0 0, F1 0] : Plane) 1 = F1 k := by rw [(hall k).2]; simp
-    rw [dist_sq_coord, c0, c1]
-    simp only [hF0, hF1]
-    linear_combination (1 / 4 + t ^ 2) * edge_unit hA k
-  exact ⟨_, fun i ↦
-    (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 ((hd i).trans (hd 0).symm)⟩
+    ∃ O, IsCircumcenter A O :=
+  NyushiMath.exists_center_regularPolygon (by norm_num) hA.1
+    (fun i j ↦ by rw [hA.2.1 i, hA.2.1 j]) hA.2.2
 
 /-- 辺 A_kA_{k+1} 上の点 x は，辺 k の直線上にある：s × (辺ベクトルと A_k x の外積) = 0。 -/
 theorem inside_eq_zero_of_mem_segment (A : Fin 5 → Plane) (s : ℝ) (k : Fin 5) {x : Plane}

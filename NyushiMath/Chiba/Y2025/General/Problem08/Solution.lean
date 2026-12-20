@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第8問
@@ -138,45 +140,26 @@ theorem inner_of_angle {a b c : ℂ} (h : ∠ a b c = π / 2) :
   simp only [mul_re, conj_re, conj_im] at this
   linarith
 
-/-- 正方形 PQRS は，ある σ = ±1 で r = q + σi(q - p)，s = p + σi(q - p) と表せる（QR→，PS→ は
-PQ→ を同じ向きに 90° 回転したもの）。 -/
+/-- 正方形 PQRS は，ある σ = ±1 で r = q + σi(q - p)，s = p + σi(q - p) と表せる（QR→ は
+PQ→ を 90° 回転したもので，4つの角が直角なので PS→ = QR→）。 -/
 theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
     ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ r = q + σ * I * (q - p) ∧ s = p + σ * I * (q - p) := by
-  obtain ⟨hpq, h1, h2, h3, hP, hQ, hR, _⟩ := hsq
-  simp only [Complex.dist_eq] at h1 h2 h3
-  have hu : (q.re - p.re) ^ 2 + (q.im - p.im) ^ 2 ≠ 0 := by
-    intro h
-    have h' : q - p = 0 := by
-      apply Complex.ext <;> simp <;> nlinarith [sq_nonneg (q.re - p.re), sq_nonneg (q.im - p.im)]
-    exact hpq (sub_eq_zero.1 h').symm
+  obtain ⟨-, h1, -, -, hP, hQ, hR, hS⟩ := hsq
+  simp only [Complex.dist_eq] at h1
+  -- QR→ は PQ→ を ±90° 回転したもの
   have hr : r - q = I * (q - p) ∨ r - q = -(I * (q - p)) := by
     refine eq_I_mul_of_perp ?_ ?_
     · rw [norm_sub_rev r q, ← h1, norm_sub_rev]
     · have := inner_of_angle hQ
       simp only [sub_re, sub_im] at this ⊢
       linarith
-  have hs : s - p = I * (q - p) ∨ s - p = -(I * (q - p)) := by
-    refine eq_I_mul_of_perp ?_ ?_
-    · rw [← h3, ← h2, ← h1, norm_sub_rev]
-    · have := inner_of_angle hP
-      simp only [sub_re, sub_im] at this ⊢
-      linarith
-  have hR' := inner_of_angle hR
-  rcases hr with hr | hr <;> rcases hs with hs | hs
-  · exact ⟨1, Or.inl rfl, by push_cast; linear_combination hr, by push_cast; linear_combination hs⟩
-  · exfalso
-    rw [show q - r = -(I * (q - p)) by linear_combination -hr,
-      show s - r = -(q - p) - 2 * (I * (q - p)) by linear_combination hs - hr] at hR'
-    simp at hR'
-    apply hu
-    linear_combination hR' / 2
-  · exfalso
-    rw [show q - r = I * (q - p) by linear_combination -hr,
-      show s - r = -(q - p) + 2 * (I * (q - p)) by linear_combination hs - hr] at hR'
-    simp at hR'
-    apply hu
-    linear_combination hR' / 2
-  · exact ⟨-1, Or.inr rfl, by push_cast; linear_combination hr, by push_cast; linear_combination hs⟩
+  -- 4つの角が直角なので PS→ = QR→
+  have hw : r - q = s - p := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hP hQ hR hS
+  rcases hr with hr | hr
+  · exact ⟨1, Or.inl rfl, by push_cast; linear_combination hr,
+      by push_cast; linear_combination hr - hw⟩
+  · exact ⟨-1, Or.inr rfl, by push_cast; linear_combination hr,
+      by push_cast; linear_combination hr - hw⟩
 
 /-- 正方形 PQRS（r = q + σi(q - p)，s = p + σi(q - p)）の中心は t = p + (1 + σi)(q - p)/2
 （対角線 PR，QS の中点）。 -/
@@ -205,30 +188,19 @@ theorem center_eq {p q t : ℂ} {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) (hpq : p �
 /-- 偏角 x < y < x + 2π について e^{iy} = -i e^{ix} ならば y = x + 3π/2。 -/
 theorem eq_add_three_pi_div_two {x y : ℝ} (h₁ : x < y) (h₂ : y < x + 2 * π)
     (h : exp (y * I) = -I * exp (x * I)) : y = x + 3 * π / 2 := by
-  have h' : exp (y * I) = exp ((x - π / 2 : ℝ) * I) := by
-    rw [h, ofReal_sub, sub_mul, Complex.exp_sub, ofReal_div, ofReal_ofNat, exp_pi_div_two_mul_I,
-      div_eq_mul_inv, inv_I]
+  -- -i e^{ix} = e^{i(x + 3π/2)} の実部・虚部をとる
+  have h' : exp (y * I) = exp ((x + 3 * π / 2 : ℝ) * I) := by
+    rw [h, ofReal_add, add_mul, Complex.exp_add]
+    have e : ((3 * π / 2 : ℝ) : ℂ) * I = π / 2 * I + π * I := by push_cast; ring
+    rw [e, Complex.exp_add, exp_pi_div_two_mul_I, exp_pi_mul_I]
     ring
-  obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 h'
-  have him := congrArg Complex.im hn
-  simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero, ofReal_sub,
-    ofReal_div, ofReal_ofNat, add_im, sub_re, div_ofNat_re, sub_im, div_ofNat_im, zero_div,
-    sub_self, intCast_re, mul_re, re_ofNat, im_ofNat, sub_zero, zero_mul, intCast_im] at him
-  have hn1 : (0 : ℝ) < n := by
-    by_contra hc
-    push Not at hc
-    nlinarith [pi_pos]
-  have hn2 : (n : ℝ) < 2 := by
-    by_contra hc
-    push Not at hc
-    nlinarith [pi_pos]
-  have : n = 1 := by
-    have : (0 : ℤ) < n := by exact_mod_cast hn1
-    have : n < (2 : ℤ) := by exact_mod_cast hn2
-    omega
-  subst this
-  push_cast at him
-  linarith
+  rw [exp_mul_I, exp_mul_I, ← ofReal_cos, ← ofReal_sin, ← ofReal_cos, ← ofReal_sin] at h'
+  have hc := congrArg re h'
+  have hs := congrArg im h'
+  simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+    add_zero, add_im, mul_im, zero_add] at hc hs
+  exact NyushiMath.eq_of_cos_eq_of_sin_eq
+    (abs_sub_lt_iff.2 ⟨by linarith [pi_pos], by linarith [pi_pos]⟩) hc hs
 
 /-- z₂ = -iz₁（z₁ ≠ 0）で，z₁，z₂ の偏角を x，y とすると e^{iy} = -i e^{ix}。 -/
 theorem exp_eq_of_eq_neg_I_mul {z₁ z₂ : ℂ} {x y : ℝ} (hz : z₁ ≠ 0) (h : z₂ = -I * z₁)

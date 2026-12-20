@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東北大学 2026年度入試 後期 理系 第3問
@@ -55,28 +56,6 @@ theorem sin_eq_neg_cos {a b : ℝ} (h : sin a + cos b = 0) (hL : 0 < cos a - sin
   · linarith
   · exact h₂
 
-/-- 0 ≤ a < 2π，0 ≤ c < 2π で cos，sin の値がともに等しければ a = c。 -/
-theorem eq_of_cos_eq_of_sin_eq {a c : ℝ} (ha : a ∈ Set.Ico 0 (2 * π))
-    (hc : c ∈ Set.Ico 0 (2 * π)) (hcos : cos a = cos c) (hsin : sin a = sin c) : a = c := by
-  obtain ⟨k, hk⟩ := Real.Angle.angle_eq_iff_two_pi_dvd_sub.1 (Real.Angle.cos_sin_inj hcos hsin)
-  obtain ⟨ha₀, ha₁⟩ := ha
-  obtain ⟨hc₀, hc₁⟩ := hc
-  have h₁ : (k : ℝ) < 1 := by
-    by_contra h
-    push Not at h
-    nlinarith [pi_pos]
-  have h₂ : (-1 : ℝ) < k := by
-    by_contra h
-    push Not at h
-    nlinarith [pi_pos]
-  have : k = 0 := by
-    have : k < 1 := by exact_mod_cast h₁
-    have : -1 < k := by exact_mod_cast h₂
-    omega
-  subst this
-  simp at hk
-  linarith
-
 /-- cos(3π/2) = 0，sin(3π/2) = -1。 -/
 theorem cos_sin_three_pi_div_two : cos (3 * π / 2) = 0 ∧ sin (3 * π / 2) = -1 := by
   have : 3 * π / 2 = π / 2 + π := by ring
@@ -107,7 +86,7 @@ theorem eq_zero_of_cos_eq_one {a : ℝ} (ha : a ∈ Set.Ico 0 (2 * π)) (h : cos
   have hs : sin a = 0 := by
     have : sin a ^ 2 = 0 := by linear_combination sin_sq_add_cos_sq a - (cos a + 1) * h
     exact pow_eq_zero_iff (two_ne_zero) |>.1 this
-  exact eq_of_cos_eq_of_sin_eq ha ⟨le_rfl, by positivity⟩ (by rw [h, cos_zero])
+  exact NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha ⟨le_rfl, by positivity⟩ (by rw [h, cos_zero])
     (by rw [hs, sin_zero])
 
 /-- 0 ≤ a < 2π で cos a = 1/2 ならば，a = π/3（sin a = √3/2）または a = 5π/3（sin a = -√3/2）。 -/
@@ -117,10 +96,12 @@ theorem eq_of_cos_eq_half {a : ℝ} (ha : a ∈ Set.Ico 0 (2 * π)) (h : cos a =
     rw [div_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
     linear_combination sin_sq_add_cos_sq a - (cos a + 1 / 2) * h
   rcases sq_eq_sq_iff_eq_or_eq_neg.1 hs with hs | hs
-  · exact Or.inl ⟨eq_of_cos_eq_of_sin_eq ha ⟨by positivity, by linarith [pi_pos]⟩
-      (by rw [h, cos_pi_div_three]) (by rw [hs, sin_pi_div_three]), hs⟩
-  · exact Or.inr ⟨eq_of_cos_eq_of_sin_eq ha ⟨by positivity, by linarith [pi_pos]⟩
-      (by rw [h, cos_sin_five_pi_div_three.1]) (by rw [hs, cos_sin_five_pi_div_three.2]), hs⟩
+  · exact Or.inl ⟨NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha
+      ⟨by positivity, by linarith [pi_pos]⟩ (by rw [h, cos_pi_div_three])
+      (by rw [hs, sin_pi_div_three]), hs⟩
+  · exact Or.inr ⟨NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha
+      ⟨by positivity, by linarith [pi_pos]⟩ (by rw [h, cos_sin_five_pi_div_three.1])
+      (by rw [hs, cos_sin_five_pi_div_three.2]), hs⟩
 
 /-- 条件：0 ≤ a < 2π，0 ≤ b < 2π で，x → 0 のとき (sin(a + x) + cos(b + x))/x が正の整数に
 収束する。 -/
@@ -158,17 +139,18 @@ theorem solve {a b : ℝ} :
     interval_cases n
     · have hca : cos a = 1 / 2 := by push_cast at hL; linarith
       rcases eq_of_cos_eq_half ha hca with ⟨rfl, hsa⟩ | ⟨rfl, hsa⟩
-      · refine Or.inr (Or.inl ⟨rfl, eq_of_cos_eq_of_sin_eq hb
+      · refine Or.inr (Or.inl ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
           ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩)
         · rw [hcb, hsa, cos_sin_seven_pi_div_six.1]
         · rw [hsb, hca, cos_sin_seven_pi_div_six.2]
-      · refine Or.inr (Or.inr ⟨rfl, eq_of_cos_eq_of_sin_eq hb
+      · refine Or.inr (Or.inr ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
           ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩)
         · rw [hcb, hsa, cos_sin_eleven_pi_div_six.1, neg_neg]
         · rw [hsb, hca, cos_sin_eleven_pi_div_six.2]
     · have hca : cos a = 1 := by push_cast at hL; linarith
       obtain rfl := eq_zero_of_cos_eq_one ha hca
-      refine Or.inl ⟨rfl, eq_of_cos_eq_of_sin_eq hb ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩
+      refine Or.inl ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
+        ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩
       · rw [hcb, sin_zero, cos_sin_three_pi_div_two.1, neg_zero]
       · rw [hsb, hca, cos_sin_three_pi_div_two.2]
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)

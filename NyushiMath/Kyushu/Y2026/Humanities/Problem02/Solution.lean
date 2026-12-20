@@ -47,28 +47,11 @@ def IsH (P H : Space) : Prop := H ∈ perpLine P ∧ H ∈ α
 
 /-! ### (1) -/
 
-/-- α の方向（α に平行なベクトル全体）は AB→，AC→ で張られる。 -/
-theorem direction_α : α.direction = Submodule.span ℝ {B -ᵥ A, C -ᵥ A} := by
-  rw [α, direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ (Set.mem_insert A _)]
-  simp [Set.image_insert_eq, Submodule.span_insert_zero]
-
-/-- ベクトル v が α に垂直であることは，v が AB→，AC→ の両方に垂直であることと同値。 -/
-theorem mem_orthogonal_direction_iff_inner (v : Space) :
-    v ∈ α.directionᗮ ↔ inner ℝ (B -ᵥ A) v = 0 ∧ inner ℝ (C -ᵥ A) v = 0 := by
-  rw [direction_α, Submodule.mem_orthogonal]
-  constructor
-  · intro h
-    exact ⟨h _ (Submodule.subset_span (by simp)), h _ (Submodule.subset_span (by simp))⟩
-  · rintro ⟨h₁, h₂⟩ u hu
-    obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.1 hu
-    rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, h₁, h₂]
-    ring
-
 /-- α の法線ベクトルは n→ = (1, -2, -1)：v が α に垂直であることは，v が (1, -2, -1) の実数倍で
 あることと同値。 -/
 theorem mem_orthogonal_direction_iff (v : Space) :
     v ∈ α.directionᗮ ↔ ∃ k : ℝ, v = k • !₂[1, -2, -1] := by
-  rw [mem_orthogonal_direction_iff_inner]
+  rw [α, NyushiMath.mem_orthogonal_direction_affineSpan_iff]
   have hAB : inner ℝ (B -ᵥ A) v = v 0 + v 1 - v 2 := by
     simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
     ring
@@ -165,7 +148,7 @@ AB→，AC→ の両方に垂直であることから 1 + 3s + 3t = 0，5 + 3s +
 theorem vsub_A_of_isH {H : Space} (hH : IsH !₂[1, -2, -1] H) :
     H -ᵥ A = (1 / 6 : ℝ) • (B -ᵥ A) + (-1 / 2 : ℝ) • (C -ᵥ A) := by
   obtain ⟨s, t, hst⟩ := (mem_α_iff H).1 hH.2
-  have hPH := (mem_orthogonal_direction_iff_inner _).1 (AffineSubspace.mem_mk'.1 hH.1)
+  have hPH := NyushiMath.mem_orthogonal_direction_affineSpan_iff.1 (AffineSubspace.mem_mk'.1 hH.1)
   rw [← vsub_add_vsub_cancel H A (!₂[1, -2, -1] : Space), add_comm, hst, ← add_assoc,
     inner_AB_PH, inner_AC_PH] at hPH
   obtain rfl : t = -1 / 2 := by linarith [hPH.1, hPH.2]
@@ -196,36 +179,14 @@ theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
 
 /-! ### (3) -/
 
-/-- A，B，C は一直線上にない：AB→ = (1, 1, -1)，AC→ = (3, 1, 1) は平行でない。 -/
+/-- A，B，C は一直線上にない：AB→ = (1, 1, -1)，AC→ = (3, 1, 1) の外積は 0 でない。 -/
 theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
-  rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (Set.mem_insert A _)]
-  rintro ⟨v, hv⟩
-  obtain ⟨r, hr⟩ := hv B (by simp)
-  obtain ⟨q, hq⟩ := hv C (by simp)
-  have hr0 : r * v 0 = 1 := by
-    have := congrArg (· 0) hr
-    simp [A, B] at this
-    linarith
-  have hr1 : r * v 1 = 1 := by
-    have := congrArg (· 1) hr
-    simp [A, B] at this
-    linarith
-  have hq0 : q * v 0 = 3 := by
-    have := congrArg (· 0) hq
-    simp [A, C] at this
-    linarith
-  have hq1 : q * v 1 = 1 := by
-    have := congrArg (· 1) hq
-    simp [A, C] at this
-    linarith
-  -- r v→ = AB→ = (1, 1, -1)，q v→ = AC→ = (3, 1, 1) の x，y 成分から q = 3r かつ q = r
-  have e₀ : q * (r * v 0) = r * (q * v 0) := by ring
-  have e₁ : q * (r * v 1) = r * (q * v 1) := by ring
-  rw [hr0, hq0] at e₀
-  rw [hr1, hq1] at e₁
-  have hr : r = 0 := by linarith
-  rw [hr, zero_mul] at hr0
-  exact zero_ne_one hr0
+  -- AB→ × AC→ = (2, -4, -2) ≠ 0
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, A, B, C] at this
+  norm_num at this
 
 /-- △ABC の面積は (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) = (1/2)√(3·11 - 3²) = √6。 -/
 theorem area_ABC :
@@ -288,18 +249,11 @@ namespace Alt.PlaneEquation
 
 /-- 平面 α の方程式は x - 2y - z + 2 = 0。 -/
 theorem mem_α_iff_eq (X : Space) : X ∈ α ↔ X 0 - 2 * X 1 - X 2 + 2 = 0 := by
-  rw [mem_α_iff]
-  constructor
-  · rintro ⟨s, t, h⟩
-    have h0 := congrArg (· 0) h
-    have h1 := congrArg (· 1) h
-    have h2 := congrArg (· 2) h
-    simp [A, B, C] at h0 h1 h2
-    linarith
-  · intro h
-    refine ⟨(X 1 - X 2) / 2, (X 1 + X 2 - 2) / 2, ?_⟩
-    ext i
-    fin_cases i <;> simp [A, B, C] <;> linarith
+  -- A，B，C は x - 2y - z + 2 = 0 を満たす
+  rw [α, ← SetLike.mem_coe, NyushiMath.affineSpan_eq_setOf_fin_three (a := 1) (b := -2) (c := -1)
+    (d := 2) (Or.inl one_ne_zero) affineIndependent_ABC (by norm_num [A])
+    (by norm_num [B]) (by norm_num [C]), Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
 
 /-- P(1, -2, -1) から α に下ろした垂線は直線 OP：垂線上の点は，実数 m を用いて m(1, -2, -1) と
 表される点である。 -/

@@ -209,25 +209,23 @@ theorem part3 (X Y : ℝ) :
 
 namespace Alt.Normal
 
+/-- A，B，C は一直線上にない：AB→ = (-1, √2, -1)，AC→ = (0, 2√2, -4) の外積の y 成分は -4。 -/
+theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three, B_sub_A, C_sub_A]
+  intro h
+  have := congrFun h 1
+  simp [cross_apply] at this
+
 /-- α の方程式：AB→，AC→ に垂直な法線ベクトル n = (1, √2, 1) をとると，α は
-x + √2 y + z - 8 = 0（A(3, 0, 5) を通る）。 -/
+x + √2 y + z - 8 = 0（A，B，C はこの平面上にある）。 -/
 theorem coe_α : (α : Set Space) = {X | 1 * X 0 + √2 * X 1 + 1 * X 2 + (-8) = 0} := by
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  ext X
-  simp only [SetLike.mem_coe, Set.mem_ofPred_eq, mem_α_iff, A_add_smul]
-  constructor
-  · rintro ⟨s, t, rfl⟩
-    simp
-    linear_combination (s + 2 * t) * h2
-  · intro hX
-    refine ⟨3 - X 0, (√2 * X 1 - 2 * (3 - X 0)) / 4, ?_⟩
-    ext i
-    fin_cases i
-    · simp
-    · simp
-      linear_combination (-X 1 / 2) * h2
-    · simp
-      linear_combination hX
+  refine NyushiMath.affineSpan_eq_setOf_fin_three (Or.inl one_ne_zero) affineIndependent_ABC
+    ?_ ?_ ?_
+  · norm_num [A]
+  · norm_num [B]
+  · simp [C]
+    linear_combination 2 * h2
 
 /-- 中心 P と α の距離：|3 + √2·0 + 3 - 8|/√(1² + (√2)² + 1²) = 2/2 = 1 で，これが半径 r。 -/
 theorem radius_eq {S : Sphere Space} {D : Space} (hS : IsS S D) : S.radius = 1 := by

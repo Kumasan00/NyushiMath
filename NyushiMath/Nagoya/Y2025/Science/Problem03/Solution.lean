@@ -79,19 +79,9 @@ theorem preimage_sweptC {r α : ℝ} (hr : 0 ≤ r) :
 a < φ ≤ a + 2π を用いて p = (t cos φ, t sin φ) と書ける。 -/
 theorem exists_polar_Ioc (p : ℝ × ℝ) (a : ℝ) :
     ∃ t ≥ 0, ∃ φ ∈ Ioc a (a + 2 * π), p = (t * cos φ, t * sin φ) := by
-  obtain ⟨φ₀, hx, hy⟩ :=
-    NyushiMath.exists_polar (Real.sq_sqrt (by positivity : 0 ≤ p.1 ^ 2 + p.2 ^ 2)).symm
-  refine ⟨√(p.1 ^ 2 + p.2 ^ 2), Real.sqrt_nonneg _, toIocMod Real.two_pi_pos a φ₀,
-    toIocMod_mem_Ioc _ _ _, ?_⟩
-  have h := self_sub_toIocMod Real.two_pi_pos a φ₀
-  rw [zsmul_eq_mul] at h
-  have e : φ₀ = toIocMod Real.two_pi_pos a φ₀ + (toIocDiv Real.two_pi_pos a φ₀ : ℝ) * (2 * π) := by
-    linarith
-  rw [e, cos_add_int_mul_two_pi] at hx
-  rw [e, sin_add_int_mul_two_pi] at hy
-  ext
-  · exact hx
-  · exact hy
+  obtain ⟨φ, hφ, hx, hy⟩ :=
+    NyushiMath.exists_polar_Ioc (Real.sq_sqrt (by positivity : 0 ≤ p.1 ^ 2 + p.2 ^ 2)).symm a
+  exact ⟨√(p.1 ^ 2 + p.2 ^ 2), Real.sqrt_nonneg _, φ, hφ, Prod.ext hx hy⟩
 
 /-- 領域の分解（⊇）（座標で表した通過領域，`preimage_sweptC`）：扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上 α 以下），
 C の下半分，回転後の C の外側半分（原点から (cos α, sin α) へ向かう直線の左側）は，いずれも

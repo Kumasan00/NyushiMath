@@ -27,6 +27,9 @@ import NyushiMath.Lib.Trigonometric
   座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないこと
   （多面体の凸包の形も）を示す。
 - バウムクーヘン積分 V = 2π∫_a^b x(f(x) - g(x)) dx。
+- y 軸に平行な直線 x = c のまわりの回転体：所属条件（軸からの距離で表す），2曲線 x = u(y), x = v(y) の
+  間の図形を回した立体，体積 π∫_a^b (f(y)² - g(y)²) dy とバウムクーヘン積分（y 軸のまわりの場合を
+  x 軸方向に平行移動する）。
 - 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
 - 平面で切り分けた立体の体積は，分けた部分の体積の和（共通部分が座標空間の平面 ax + by + cz = d，
   3点を通る平面に含まれるとき）。一般形は `NyushiMath/Lib/Area.lean` にある。
@@ -497,6 +500,97 @@ theorem volume_shell {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), ENNReal.toReal_ofReal (by positivity),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   ring
+
+/-! ### y 軸に平行な直線 x = c のまわりの回転体 -/
+
+/-- 座標空間で立体を x 軸方向に平行移動しても体積は変わらない（直線 x = c（z = 0）のまわりの
+回転体を y 軸のまわりの回転体に帰着するのに使う）。 -/
+theorem volume_preimage_sub_fst (c : ℝ) (S : Set (ℝ × ℝ × ℝ)) :
+    volume ((fun q : ℝ × ℝ × ℝ ↦ (q.1 - c, q.2)) ⁻¹' S) = volume S := by
+  have h : (fun q : ℝ × ℝ × ℝ ↦ (q.1 - c, q.2)) = fun q ↦ ((-c, 0) : ℝ × ℝ × ℝ) + q := by
+    funext q
+    ext <;> simp [sub_eq_neg_add]
+  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
+    Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
+  rw [h, measure_preimage_add]
+
+/-- 直線 x = c のまわりの回転体の点：座標平面を座標空間の平面 z = 0 とみなし，図形 D を直線 x = c
+（z = 0）のまわりに1回転してできる立体（D の点 (x, y) を角 θ だけ回した点
+(c + (x - c) cos θ, y, (x - c) sin θ) 全体）の点 (x, y, z) は，D 上のある点 (c + t, y) について
+(x - c)² + z² = t² となる点（軸からの距離が |t|）。 -/
+theorem mem_solid_of_revolution_x_eq_iff (c : ℝ) (D : Set (ℝ × ℝ)) (q : ℝ × ℝ × ℝ) :
+    q ∈ {q : ℝ × ℝ × ℝ | ∃ p ∈ D, ∃ θ : ℝ,
+        q = (c + (p.1 - c) * cos θ, p.2, (p.1 - c) * sin θ)} ↔
+      ∃ t, (c + t, q.2.1) ∈ D ∧ (q.1 - c) ^ 2 + q.2.2 ^ 2 = t ^ 2 := by
+  constructor
+  · rintro ⟨p, hp, θ, rfl⟩
+    refine ⟨p.1 - c, by simpa using hp, ?_⟩
+    linear_combination (p.1 - c) ^ 2 * sin_sq_add_cos_sq θ
+  · rintro ⟨t, ht, hs⟩
+    obtain ⟨θ, h₁, h₂⟩ := exists_polar hs
+    exact ⟨(c + t, q.2.1), ht, θ, by ext <;> simp [h₂, ← h₁]⟩
+
+/-- y 軸のまわりの回転体の点：図形 D を y 軸のまわりに1回転してできる立体（D の点 (x, y) を角 θ だけ
+回した点 (x cos θ, y, x sin θ) 全体）の点 (x, y, z) は，D 上のある点 (t, y) について x² + z² = t² と
+なる点。`mem_solid_of_revolution_x_eq_iff` で c = 0 の場合。 -/
+theorem mem_solid_of_revolution_y_iff (D : Set (ℝ × ℝ)) (q : ℝ × ℝ × ℝ) :
+    q ∈ {q : ℝ × ℝ × ℝ | ∃ p ∈ D, ∃ θ : ℝ, q = (p.1 * cos θ, p.2, p.1 * sin θ)} ↔
+      ∃ t, (t, q.2.1) ∈ D ∧ q.1 ^ 2 + q.2.2 ^ 2 = t ^ 2 := by
+  have h := mem_solid_of_revolution_x_eq_iff 0 D q
+  simp only [zero_add, sub_zero] at h
+  exact h
+
+/-- 2曲線の間の図形を直線 x = c のまわりに回した立体：a ≤ y ≤ b で u(y) ≤ v(y) のとき，
+a ≤ y ≤ b で2曲線 x = u(y), x = v(y) の間にある図形を直線 x = c（z = 0）のまわりに1回転してできる
+立体は，a ≤ y ≤ b で軸からの距離が max(0, u(y) - c, c - v(y)) 以上 max(v(y) - c, c - u(y)) 以下の
+点全体（軸をまたがない断面では中空，またぐ断面では中身が詰まる）。x 軸のまわりの
+`solid_of_revolution_Icc_eq` と同じ形。 -/
+theorem solid_of_revolution_x_eq_Icc_eq {u v : ℝ → ℝ} {a b : ℝ} (c : ℝ)
+    (huv : ∀ y ∈ Icc a b, u y ≤ v y) :
+    {q : ℝ × ℝ × ℝ | ∃ p ∈ {p : ℝ × ℝ | p.2 ∈ Icc a b ∧ p.1 ∈ Icc (u p.2) (v p.2)},
+        ∃ θ : ℝ, q = (c + (p.1 - c) * cos θ, p.2, (p.1 - c) * sin θ)} =
+      {q | q.2.1 ∈ Icc a b ∧
+        max 0 (max (u q.2.1 - c) (c - v q.2.1)) ^ 2 ≤ (q.1 - c) ^ 2 + q.2.2 ^ 2 ∧
+        (q.1 - c) ^ 2 + q.2.2 ^ 2 ≤ max (v q.2.1 - c) (c - u q.2.1) ^ 2} := by
+  ext q
+  rw [mem_solid_of_revolution_x_eq_iff]
+  simp only [mem_ofPred_eq]
+  -- 軸からの符号つき距離 t = x - c の範囲は u(y) - c ≤ t ≤ v(y) - c
+  have key (y : ℝ) (hy : y ∈ Icc a b) :
+      (∃ t ∈ Icc (u y - c) (v y - c), (q.1 - c) ^ 2 + q.2.2 ^ 2 = t ^ 2) ↔
+        max 0 (max (u y - c) (c - v y)) ^ 2 ≤ (q.1 - c) ^ 2 + q.2.2 ^ 2 ∧
+          (q.1 - c) ^ 2 + q.2.2 ^ 2 ≤ max (v y - c) (c - u y) ^ 2 := by
+    have := exists_mem_Icc_sq_eq_iff (by linarith [huv y hy] : u y - c ≤ v y - c)
+      (by positivity : 0 ≤ (q.1 - c) ^ 2 + q.2.2 ^ 2)
+    rwa [neg_sub, neg_sub] at this
+  constructor
+  · rintro ⟨t, ⟨hy, ht⟩, hs⟩
+    exact ⟨hy, (key _ hy).1 ⟨t, ⟨by linarith [ht.1], by linarith [ht.2]⟩, hs⟩⟩
+  · rintro ⟨hy, h⟩
+    obtain ⟨t, ht, hs⟩ := (key _ hy).2 h
+    exact ⟨t, ⟨hy, by linarith [ht.1], by linarith [ht.2]⟩, hs⟩
+
+/-- 直線 x = c のまわりの回転体の体積：a ≤ b で，a ≤ y ≤ b において 0 ≤ g(y) ≤ f(y) のとき，
+a ≤ y ≤ b で直線 x = c（z = 0）からの距離が g(y) 以上 f(y) 以下の点全体の体積は
+π∫_a^b (f(y)² - g(y)²) dy（`volume_solid_of_revolution_y` を x 軸方向に平行移動したもの）。 -/
+theorem volume_solid_of_revolution_x_eq {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
+    {a b : ℝ} (c : ℝ) (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y)
+    (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
+    (volume {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc a b ∧
+        g q.2.1 ^ 2 ≤ (q.1 - c) ^ 2 + q.2.2 ^ 2 ∧ (q.1 - c) ^ 2 + q.2.2 ^ 2 ≤ f q.2.1 ^ 2}).toReal =
+      π * ∫ y in a..b, (f y ^ 2 - g y ^ 2) :=
+  (congrArg ENNReal.toReal (volume_preimage_sub_fst c _)).trans
+    (volume_solid_of_revolution_y hf hg hab hg₀ hgf)
+
+/-- 直線 x = c のまわりのバウムクーヘン積分：0 ≤ a ≤ b で，a ≤ r ≤ b において g(r) ≤ f(r) のとき，
+直線 x = c（z = 0）からの距離 r = √((x - c)² + z²) が a ≤ r ≤ b で，g(r) ≤ y ≤ f(r) である
+点 (x, y, z) 全体の体積は 2π∫_a^b r(f(r) - g(r)) dr（`volume_shell` を x 軸方向に平行移動したもの）。 -/
+theorem volume_shell_x_eq {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ}
+    (c : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
+    (volume {q : ℝ × ℝ × ℝ | √((q.1 - c) ^ 2 + q.2.2 ^ 2) ∈ Icc a b ∧
+        q.2.1 ∈ Icc (g √((q.1 - c) ^ 2 + q.2.2 ^ 2)) (f √((q.1 - c) ^ 2 + q.2.2 ^ 2))}).toReal =
+      2 * π * ∫ x in a..b, x * (f x - g x) :=
+  (congrArg ENNReal.toReal (volume_preimage_sub_fst c _)).trans (volume_shell hf hg ha hab hgf)
 
 /-- 斜めの軸のまわりの回転体の体積：点 O を通り単位ベクトル u の向きの直線を軸 l とし，
 点 q から l へ下ろした垂線の足を H = O + t u（t = ⟪u, q - O⟫ は l 上の座標 OH）とする。

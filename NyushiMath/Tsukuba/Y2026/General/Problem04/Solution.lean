@@ -261,14 +261,6 @@ theorem gMinimizers_eq : gMinimizers = {z | z ∈ C ∧ g z = 0} := by
   · rintro ⟨hz, h⟩
     exact ⟨hz, h ▸ isLeast_g⟩
 
-/-- C 上の点 z は，0 ≤ α < 2π を満たす α を用いて z = cos α + i sin α と表される。 -/
-theorem exists_mem_Ico_eq {z : ℂ} (h : z ∈ C) :
-    ∃ α ∈ Set.Ico 0 (2 * π), z = Real.cos α + I * Real.sin α := by
-  obtain ⟨α, h₀, h₁, hz⟩ := NyushiMath.exists_eq_polar_zero z
-  have h1 : ‖z‖ = 1 := h
-  refine ⟨α, ⟨h₀, h₁⟩, ?_⟩
-  rw [hz, h1, ofReal_one, one_mul, mul_comm I]
-
 /-- 0 ≤ α < 2π のとき，cos 5α = -1/2 となるのは，整数 k = 0, 1, 2, 3, 4 を用いて
 5α = 2kπ + 2π/3 または 5α = 2kπ + 4π/3 と書けるとき。 -/
 theorem cos_five_mul_eq_iff {α : ℝ} (hα : α ∈ Set.Ico 0 (2 * π)) :
@@ -344,29 +336,16 @@ theorem encard_angles :
   rw [hS, Set.encard_union_eq hdisj, (hinj _).encard_image, (hinj _).encard_image, h5]
   rfl
 
-/-- 0 ≤ α < 2π の範囲で，α と z = cos α + i sin α は一対一に対応する。 -/
-theorem injOn_cos_add_I_mul_sin :
-    Set.InjOn (fun α : ℝ ↦ (Real.cos α : ℂ) + I * Real.sin α) (Set.Ico 0 (2 * π)) := by
-  intro a ha b hb h
-  refine (NyushiMath.polar_unique_zero one_pos one_pos ha.1 ha.2 hb.1 hb.2 ?_).2
-  simpa [mul_comm I] using h
-
 /-- (3) z が C 上を動くとき，|1 + 1/z⁵ + 1/z¹⁰| を最小にする z の個数は 10。 -/
 theorem part3 : gMinimizers.encard = 10 := by
-  have hS : gMinimizers = (fun α : ℝ ↦ (Real.cos α : ℂ) + I * Real.sin α) ''
+  -- z = cos α + i sin α（0 ≤ α < 2π）と z は一対一に対応するので，α の個数を数える。
+  have hS : {α : ℝ | α ∈ Set.Ico 0 (0 + 2 * π) ∧ g (Real.cos α + Real.sin α * I) = 0} =
       {α : ℝ | α ∈ Set.Ico 0 (2 * π) ∧ Real.cos (5 * α) = -1 / 2} := by
-    rw [gMinimizers_eq]
-    ext z
-    constructor
-    · rintro ⟨hz, h⟩
-      obtain ⟨α, hα, rfl⟩ := exists_mem_Ico_eq hz
-      rw [g_eq_abs rfl, abs_eq_zero] at h
-      exact ⟨α, ⟨hα, by linarith⟩, rfl⟩
-    · rintro ⟨α, ⟨-, h⟩, rfl⟩
-      refine ⟨mem_C_of_eq rfl, ?_⟩
-      rw [g_eq_abs rfl, h]
-      norm_num
-  rw [hS, (injOn_cos_add_I_mul_sin.mono (Set.sep_subset _ _)).encard_image, encard_angles]
+    ext α
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, zero_add, g_eq_abs (by ring), abs_eq_zero]
+    exact and_congr_right fun _ ↦ ⟨fun h ↦ by linarith, fun h ↦ by rw [h]; norm_num⟩
+  rw [gMinimizers_eq, show {z | z ∈ C ∧ g z = 0} = {z : ℂ | ‖z‖ = 1 ∧ g z = 0} from rfl,
+    NyushiMath.encard_norm_eq_one_eq_encard_Ico _ 0, hS, encard_angles]
 
 namespace Alt.ReIm
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 北海道大学 2025年度入試 後期 理系 第2問
@@ -223,14 +224,10 @@ theorem cond_iff (a b : ℝ) : Cond a b ↔ ∃ θ ∈ D, a = sin θ ∧ b = cos
     have h := dist_P_Q_sq a b
     rw [hd] at h
     have ha1 : a ≤ 1 := by nlinarith
-    refine ⟨arcsin a, ⟨?_, arcsin_le_pi_div_two a⟩, (sin_arcsin (by linarith) ha1).symm, ?_⟩
-    · calc π / 6 = arcsin (sin (π / 6)) :=
-            (arcsin_sin (by linarith [pi_pos]) (by linarith [pi_pos])).symm
-        _ = arcsin (1 / 2) := by rw [sin_pi_div_six]
-        _ ≤ arcsin a := arcsin_le_arcsin ha
-    · rw [cos_arcsin, ← sqrt_sq hb]
-      congr 1
-      linarith
+    obtain ⟨θ, hθ, hbθ, haθ⟩ := NyushiMath.exists_cos_sin_mem_Icc_of_cos_nonneg (x := b) (y := a)
+      (α := π / 6) (β := π / 2) (by linarith) hb (by linarith [pi_pos]) (by linarith [pi_pos])
+      le_rfl (by rwa [sin_pi_div_six]) (by rwa [sin_pi_div_two])
+    exact ⟨θ, hθ, haθ, hbθ⟩
   · rintro ⟨θ, hθ, rfl, rfl⟩
     refine ⟨?_, cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩, ?_⟩
     · rw [← sin_pi_div_six]

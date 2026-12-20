@@ -5,6 +5,7 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 
 /-!
@@ -148,20 +149,8 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
   set n : EuclideanSpace ℝ (Fin 3) :=
     WithLp.toLp 2 (crossProduct (WithLp.ofLp (B -ᵥ A)) (WithLp.ofLp (C -ᵥ A)))
   -- A, B, C が一直線上にないので AB→, AC→ は1次独立で，n ≠ 0。
-  have hn0 : n ≠ 0 := by
-    have hli : LinearIndependent ℝ ![B -ᵥ A, C -ᵥ A] := by
-      have := (affineIndependent_iff_linearIndependent_vsub ℝ ![A, B, C] 0).1 h
-      convert this.comp (fun j : Fin 2 ↦ (⟨j.succ, Fin.succ_ne_zero j⟩ : {x : Fin 3 // x ≠ 0}))
-        (fun i j hij ↦ Fin.succ_injective _ (congrArg Subtype.val hij)) using 1
-      ext j : 1
-      fin_cases j <;> rfl
-    have hli' : LinearIndependent ℝ ![WithLp.ofLp (B -ᵥ A), WithLp.ofLp (C -ᵥ A)] := by
-      convert hli.map' (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap (LinearEquiv.ker _)
-        using 1
-      ext j : 1
-      fin_cases j <;> rfl
-    intro h0
-    exact crossProduct_ne_zero_iff_linearIndependent.2 hli' (congrArg WithLp.ofLp h0)
+  have hn0 : n ≠ 0 := fun h0 ↦
+    (affineIndependent_iff_cross_ne_zero_fin_three.1 h) (congrArg WithLp.ofLp h0)
   have hinner (x y : EuclideanSpace ℝ (Fin 3)) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
     simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
   have hn₀ : n 0 = (B 1 - A 1) * (C 2 - A 2) - (B 2 - A 2) * (C 1 - A 1) := by
@@ -194,40 +183,12 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
       ← real_inner_self_eq_norm_sq, hinner, hinner, hinner, hinner, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
-  -- 平面 ABC は n · X - n · A = 0：平面 n · (X - A) = 0 に含まれ，どちらも2次元。
+  -- 平面 ABC は n · (X - A) = 0，すなわち n · X - n · A = 0。
   have hplane : (affineSpan ℝ {A, B, C} : Set (EuclideanSpace ℝ (Fin 3))) =
       {X | ⟪n, X⟫ + -⟪n, A⟫ = 0} := by
-    set T := AffineSubspace.mk' A (LinearMap.ker (innerₛₗ ℝ n))
-    have hle : affineSpan ℝ {A, B, C} ≤ T := by
-      rw [affineSpan_le]
-      rintro X (rfl | rfl | rfl) <;>
-        simp only [SetLike.mem_coe, T, AffineSubspace.mem_mk', LinearMap.mem_ker,
-          innerₛₗ_apply_apply, vsub_self, inner_zero_right, hnB, hnC]
-    have hfin₁ : Module.finrank ℝ (affineSpan ℝ {A, B, C}).direction = 2 := by
-      rw [direction_affineSpan]
-      have hr : Set.range ![A, B, C] = {A, B, C} := by
-        rw [Matrix.range_cons, Matrix.range_cons_cons_empty, Set.singleton_union]
-      have := h.finrank_vectorSpan (n := 2) (by simp)
-      rwa [hr] at this
-    have hfin₂ : Module.finrank ℝ T.direction = 2 := by
-      rw [AffineSubspace.direction_mk']
-      have hsurj : Function.Surjective (innerₛₗ ℝ n) := fun r ↦
-        ⟨(r / ‖n‖ ^ 2) • n, by
-          rw [innerₛₗ_apply_apply, real_inner_smul_right, real_inner_self_eq_norm_sq,
-            div_mul_cancel₀ _ (by positivity)]⟩
-      have := LinearMap.finrank_range_add_finrank_ker (innerₛₗ ℝ n)
-      rw [LinearMap.range_eq_top.2 hsurj, finrank_top, Module.finrank_self,
-        finrank_euclideanSpace_fin] at this
-      omega
-    have heq : affineSpan ℝ {A, B, C} = T :=
-      AffineSubspace.eq_of_direction_eq_of_nonempty_of_le
-        (Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le hle)
-          (hfin₁.trans hfin₂.symm))
-        ⟨A, subset_affineSpan ℝ _ (by simp)⟩ hle
-    rw [heq]
+    rw [affineSpan_eq_setOf_inner finrank_euclideanSpace_fin hn0 h hnB hnC]
     ext X
-    simp only [SetLike.mem_coe, T, AffineSubspace.mem_mk', LinearMap.mem_ker, innerₛₗ_apply_apply,
-      vsub_eq_sub, inner_sub_right, Set.mem_ofPred_eq, ← sub_eq_add_neg]
+    simp only [Set.mem_ofPred_eq, vsub_eq_sub, inner_sub_right, ← sub_eq_add_neg]
   have hh : ⟪n, D⟫ + -⟪n, A⟫ = ⟪n, D -ᵥ A⟫ := by
     rw [vsub_eq_sub, inner_sub_right, sub_eq_add_neg]
   rw [hplane, NyushiMath.infDist_hyperplane hn0, hh, hdet, ← hlag,

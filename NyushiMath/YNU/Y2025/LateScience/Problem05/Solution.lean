@@ -6,6 +6,7 @@ import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -920,22 +921,19 @@ theorem mem_sector_of {α β x y : ℝ} (hαβ : α ≤ β) (h1 : x ^ 2 + y ^ 2 
     have hx : x = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
     have hy : y = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
     exact ⟨0, ⟨le_rfl, zero_le_one⟩, α, ⟨le_rfl, hαβ⟩, by simp [hx, hy]⟩
-  -- ρ > 0 のとき，偏角 α からの角 ψ = arccos(u/ρ)（0 ≤ ψ ≤ π/2）をとると，偏角 α + ψ。
+  -- ρ > 0 のとき，単位円周上の点 (u/ρ, v/ρ)（u, v ≥ 0）の偏角 ψ を 0 ≤ ψ ≤ π/2 にとると，
+  -- (x, y) の偏角は α + ψ。
   have huρ : u ≤ ρ := by nlinarith [sq_nonneg v]
-  have hcosψ : cos (arccos (u / ρ)) = u / ρ :=
-    cos_arccos (by rw [le_div_iff₀ hpos]; nlinarith) (by rw [div_le_one hpos]; exact huρ)
-  have hsinψ : sin (arccos (u / ρ)) = v / ρ := by
-    rw [sin_arccos, show 1 - (u / ρ) ^ 2 = (v / ρ) ^ 2 by field_simp; nlinarith,
-      Real.sqrt_sq (div_nonneg hcα hρ0)]
-  set ψ := arccos (u / ρ) with hψ
-  have hψ0 : 0 ≤ ψ := arccos_nonneg _
-  have hψ1 : ψ ≤ π / 2 := arccos_le_pi_div_two.2 (div_nonneg hdα hρ0)
+  obtain ⟨ψ, ⟨hψ0, hψ1⟩, hcosψ, hsinψ⟩ := NyushiMath.exists_cos_sin_mem_Icc (x := u / ρ)
+    (y := v / ρ) (α := 0) (β := π / 2) (by field_simp; linarith) (div_nonneg hcα hρ0) le_rfl
+    (by positivity) (by linarith) (by rw [cos_pi_div_two]; exact div_nonneg hdα hρ0)
+    (by rw [cos_zero, div_le_one hpos]; exact huρ)
   have hx : x = ρ * cos (α + ψ) := by
-    rw [cos_add, hcosψ, hsinψ, show ρ * (cos α * (u / ρ) - sin α * (v / ρ)) =
+    rw [cos_add, ← hcosψ, ← hsinψ, show ρ * (cos α * (u / ρ) - sin α * (v / ρ)) =
       cos α * u - sin α * v by field_simp, hu, hv]
     linear_combination (-x) * hα
   have hy : y = ρ * sin (α + ψ) := by
-    rw [sin_add, hcosψ, hsinψ, show ρ * (sin α * (u / ρ) + cos α * (v / ρ)) =
+    rw [sin_add, ← hcosψ, ← hsinψ, show ρ * (sin α * (u / ρ) + cos α * (v / ρ)) =
       sin α * u + cos α * v by field_simp, hu, hv]
     linear_combination (-y) * hα
   refine ⟨ρ, ⟨hρ0, hρ1⟩, α + ψ, ⟨by linarith, le_of_not_gt fun hlt ↦ ?_⟩, by rw [← hx, ← hy]⟩

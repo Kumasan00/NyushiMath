@@ -333,11 +333,9 @@ namespace Alt.Trigonometric
 
 /-- S 上の点 P は P(cos θ, sin θ) と表せる。 -/
 theorem exists_eq_cos_sin {P : Plane} (hP : P ∈ S) : ∃ θ, P = !₂[cos θ, sin θ] := by
-  rw [mem_S_iff] at hP
-  obtain ⟨θ, hx, hy⟩ := NyushiMath.exists_polar (t := 1) (by rw [hP, one_pow])
-  refine ⟨θ, ?_⟩
-  rw [eq_iff_coord, hx, hy, one_mul, one_mul]
-  exact ⟨rfl, rfl⟩
+  rw [S, Metric.mem_sphere] at hP
+  obtain ⟨θ, -, h⟩ := NyushiMath.exists_eq_cos_sin_fin_two hP 0
+  exact ⟨θ, h⟩
 
 /-- 弦の長さ：2点 (cos a, sin a)，(cos b, sin b) の距離は 2|sin((a - b)/2)|。 -/
 theorem dist_cos_sin (a b : ℝ) :

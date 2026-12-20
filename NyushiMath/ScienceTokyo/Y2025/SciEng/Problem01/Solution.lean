@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.InverseFunction
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第1問
@@ -68,55 +69,40 @@ theorem part1 (F : ℝ → ℝ) :
   exact NyushiMath.hasDerivAt_iff_exists_eq_add isOpen_Ioi isPreconnected_Ioi
     fun x hx ↦ hasDerivAt_antideriv hx
 
-/-- x ≥ 0 で狭義単調増加な関数 φ の逆関数 g は x ≥ 0 で狭義単調増加。 -/
-theorem strictMonoOn_of_isInverse {g φ : ℝ → ℝ} (hφ : StrictMonoOn φ (Set.Ici 0))
-    (hg : IsInverse g φ) : StrictMonoOn g (Set.Ici 0) := by
-  intro x hx y hy hxy
-  by_contra h
-  push Not at h
-  have := hφ.monotoneOn (hg.1 hy) (hg.1 hx) h
-  rw [hg.2.2 hx, hg.2.2 hy] at this
-  linarith
+/-- x ≥ 0 で狭義単調増加，φ(0) = 0 の関数 φ は x ≥ 0 の値を y ≥ 0 に移す。 -/
+theorem image_Ici_subset {φ : ℝ → ℝ} (hφ : StrictMonoOn φ (Set.Ici 0)) (hφ0 : φ 0 = 0) :
+    φ '' Set.Ici 0 ⊆ Set.Ici 0 := by
+  rintro _ ⟨x, hx, rfl⟩
+  change 0 ≤ φ x
+  rw [← hφ0]
+  exact hφ.monotoneOn Set.self_mem_Ici hx hx
 
-/-- x ≥ 0 で狭義単調増加，φ(0) = 0 の関数 φ の逆関数 g は x ≥ 0 で連続。 -/
-theorem continuousOn_of_isInverse {g φ : ℝ → ℝ} (hφ : StrictMonoOn φ (Set.Ici 0))
-    (hφ0 : φ 0 = 0) (hg : IsInverse g φ) : ContinuousOn g (Set.Ici 0) := by
-  have hmono := strictMonoOn_of_isInverse hφ hg
-  have himage : g '' Set.Ici 0 = Set.Ici 0 := by
-    refine Set.Subset.antisymm hg.1.image_subset fun y (hy : 0 ≤ y) ↦ ⟨φ y, ?_, hg.2.1 hy⟩
-    rw [← hφ0]
-    exact hφ.monotoneOn Set.self_mem_Ici hy hy
-  have hg0 : g 0 = 0 := by
-    have := hg.2.1 (Set.self_mem_Ici (a := (0 : ℝ)))
-    rwa [hφ0] at this
-  intro x (hx : 0 ≤ x)
-  rcases hx.eq_or_lt with rfl | hx
-  · refine hmono.continuousWithinAt_right_of_image_mem_nhdsWithin self_mem_nhdsWithin ?_
-    rw [himage, hg0]
-    exact self_mem_nhdsWithin
-  · refine (hmono.continuousAt_of_image_mem_nhds (Ici_mem_nhds hx) ?_).continuousWithinAt
-    rw [himage]
-    refine Ici_mem_nhds ?_
-    rw [← hg0]
-    exact hmono Set.self_mem_Ici hx.le hx
+/-- x ≥ 0 で狭義単調増加，φ(0) = 0 の関数 φ の逆関数 g について，φ の値域は y ≥ 0（φ(x) ≥ φ(0) = 0
+で，y ≥ 0 なら y = φ(g(y))）。 -/
+theorem image_eq_Ici_of_isInverse {g φ : ℝ → ℝ} (hφ : StrictMonoOn φ (Set.Ici 0))
+    (hφ0 : φ 0 = 0) (hg : IsInverse g φ) : φ '' Set.Ici 0 = Set.Ici 0 :=
+  (image_Ici_subset hφ hφ0).antisymm fun y hy ↦ ⟨g y, hg.1 hy, hg.2.2 hy⟩
+
+/-- x ≥ 0 で連続かつ狭義単調増加，φ(0) = 0 の関数 φ の逆関数 g は x ≥ 0 で連続（逆関数の連続性）。 -/
+theorem continuousOn_of_isInverse {g φ : ℝ → ℝ} (hc : ContinuousOn φ (Set.Ici 0))
+    (hφ : StrictMonoOn φ (Set.Ici 0)) (hφ0 : φ 0 = 0) (hg : IsInverse g φ) :
+    ContinuousOn g (Set.Ici 0) := by
+  rw [← image_eq_Ici_of_isInverse hφ hφ0 hg]
+  exact NyushiMath.continuousOn_inverse Set.ordConnected_Ici hc (.inl hφ) hg.2.1
 
 /-- x ≥ 0 で連続かつ狭義単調増加で φ(0) = 0 であり，どんな y ≥ 0 に対しても φ(x) ≥ y となる x ≥ 0
-がある関数 φ には，逆関数 g が存在する（中間値の定理より φ は x ≥ 0 を y ≥ 0 の上に写す）。 -/
+がある関数 φ には，逆関数 g が存在する（中間値の定理より φ の値域は y ≥ 0）。 -/
 theorem exists_isInverse {φ : ℝ → ℝ} (hc : ContinuousOn φ (Set.Ici 0))
     (hφ : StrictMonoOn φ (Set.Ici 0)) (hφ0 : φ 0 = 0)
     (hunb : ∀ y, 0 ≤ y → ∃ x, 0 ≤ x ∧ y ≤ φ x) : ∃ g, IsInverse g φ := by
-  have hmaps : Set.MapsTo φ (Set.Ici 0) (Set.Ici 0) := fun x (hx : 0 ≤ x) ↦ by
-    change 0 ≤ φ x
-    rw [← hφ0]
-    exact hφ.monotoneOn Set.self_mem_Ici hx hx
-  have hsurj : Set.SurjOn φ (Set.Ici 0) (Set.Ici 0) := by
-    intro y (hy : 0 ≤ y)
+  have himage : φ '' Set.Ici 0 = Set.Ici 0 := by
+    refine (image_Ici_subset hφ hφ0).antisymm fun y (hy : 0 ≤ y) ↦ ?_
     obtain ⟨x, hx, hyx⟩ := hunb y hy
     obtain ⟨z, hz, hzy⟩ := intermediate_value_Icc hx (hc.mono Set.Icc_subset_Ici_self)
       ⟨by rw [hφ0]; exact hy, hyx⟩
     exact ⟨z, hz.1, hzy⟩
-  have hbij : Set.BijOn φ (Set.Ici 0) (Set.Ici 0) := ⟨hmaps, hφ.injOn, hsurj⟩
-  exact ⟨Function.invFunOn φ (Set.Ici 0), hsurj.mapsTo_invFunOn, hbij.invOn_invFunOn⟩
+  have h := NyushiMath.exists_inverse hφ.injOn
+  rwa [himage] at h
 
 /-- f は x ≥ 0 で狭義単調増加。 -/
 theorem strictMonoOn_f : StrictMonoOn f (Set.Ici 0) := by
@@ -142,10 +128,14 @@ theorem f_one : f 1 = Real.log 2 := by norm_num [f]
 /-- f(2) = 2 log 3。 -/
 theorem f_two : f 2 = 2 * Real.log 3 := by norm_num [f]
 
+/-- f は x ≥ 0 で連続。 -/
+theorem continuousOn_f_Ici : ContinuousOn f (Set.Ici 0) :=
+  continuousOn_f.mono fun x (hx : 0 ≤ x) ↦ show -1 < x by linarith
+
 /-- y = f(x) (x ≥ 0) の逆関数 g が存在する（x ≥ 2 で log(1 + x) ≥ log 3 > 1 より f(x) ≥ x）。 -/
 theorem exists_isInverse_f : ∃ g, IsInverse g f := by
-  refine exists_isInverse (continuousOn_f.mono fun x (hx : 0 ≤ x) ↦ show -1 < x by linarith)
-    strictMonoOn_f f_zero fun y hy ↦ ⟨y + 2, by linarith, ?_⟩
+  refine exists_isInverse continuousOn_f_Ici strictMonoOn_f f_zero
+    fun y hy ↦ ⟨y + 2, by linarith, ?_⟩
   have h1 : 1 ≤ Real.log (1 + (y + 2)) := by
     rw [Real.le_log_iff_exp_le (by linarith)]
     linarith [Real.exp_one_lt_d9]
@@ -181,7 +171,7 @@ theorem integral_g_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
   · rw [Set.uIcc_of_le (by norm_num)]
     refine ContinuousOn.add (ContinuousOn.log (by fun_prop) fun t ht ↦ ?_)
       (ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht ↦ ?_) <;> linarith [ht.1]
-  · refine (continuousOn_of_isInverse strictMonoOn_f f_zero hg).mono ?_
+  · refine (continuousOn_of_isInverse continuousOn_f_Ici strictMonoOn_f f_zero hg).mono ?_
     rintro _ ⟨t, ht, rfl⟩
     rw [Set.uIcc_of_le (by norm_num)] at ht
     exact f_nonneg (by linarith [ht.1])
@@ -268,25 +258,26 @@ theorem le_P {x : ℝ} (hx : 0 ≤ x) : x ≤ P x := by
     fun t ht ↦ Real.one_le_sqrt.2 (by linarith [f_nonneg ht.1])
   simpa [P] using this
 
+/-- P は x ≥ 0 で連続。 -/
+theorem continuousOn_P : ContinuousOn P (Set.Ici 0) :=
+  fun u (hu : 0 ≤ u) ↦ (hasDerivAt_P (by linarith)).continuousAt.continuousWithinAt
+
 /-- y = P(x) (x ≥ 0) の逆関数 Q が存在する。 -/
 theorem exists_isInverse_P : ∃ Q, IsInverse Q P :=
-  exists_isInverse
-    (fun u (hu : 0 ≤ u) ↦ (hasDerivAt_P (by linarith)).continuousAt.continuousWithinAt)
-    strictMonoOn_P P_zero fun y hy ↦ ⟨y, hy, le_P hy⟩
+  exists_isInverse continuousOn_P strictMonoOn_P P_zero fun y hy ↦ ⟨y, hy, le_P hy⟩
 
 /-- Q は x ≥ 0 で連続。 -/
 theorem continuousOn_Q {Q : ℝ → ℝ} (hQ : IsInverse Q P) : ContinuousOn Q (Set.Ici 0) :=
-  continuousOn_of_isInverse strictMonoOn_P P_zero hQ
+  continuousOn_of_isInverse continuousOn_P strictMonoOn_P P_zero hQ
 
 /-- 逆関数の微分：v > 0 のとき Q'(v) = 1/P'(Q(v)) = 1/√(1 + f(Q(v)))。 -/
 theorem hasDerivAt_Q {Q : ℝ → ℝ} (hQ : IsInverse Q P) {v : ℝ} (hv : 0 < v) :
     HasDerivAt Q (√(1 + f (Q v)))⁻¹ v := by
   have hQv : 0 ≤ Q v := hQ.1 (show (0 : ℝ) ≤ v from hv.le)
-  refine HasDerivAt.of_local_left_inverse
-    ((continuousOn_Q hQ).continuousAt (Ici_mem_nhds hv)) (hasDerivAt_P (by linarith))
-    (Real.sqrt_pos.2 (by linarith [f_nonneg hQv])).ne' ?_
-  filter_upwards [Ici_mem_nhds hv] with y hy
-  exact hQ.2.2 hy
+  refine NyushiMath.hasDerivAt_inverse Set.ordConnected_Ici continuousOn_P (.inl strictMonoOn_P)
+    hQ.2.1 ?_ (hasDerivAt_P (by linarith)) (Real.sqrt_pos.2 (by linarith [f_nonneg hQv])).ne'
+  rw [image_eq_Ici_of_isInverse strictMonoOn_P P_zero hQ]
+  exact Ici_mem_nhds hv
 
 /-- v > 0 のとき 1/Q'(v) = √(1 + f(Q(v)))。 -/
 theorem one_div_derivWithin_Q {Q : ℝ → ℝ} (hQ : IsInverse Q P) {v : ℝ} (hv : 0 < v) :
@@ -356,8 +347,8 @@ theorem measurable_f : Measurable f := by
 
 /-- g の x ≥ 0 の部分を x < 0 に g(0) で延長した関数は連続。 -/
 theorem continuous_g_max {g : ℝ → ℝ} (hg : IsInverse g f) : Continuous fun x ↦ g (max x 0) :=
-  (continuousOn_of_isInverse strictMonoOn_f f_zero hg).comp_continuous (by fun_prop)
-    fun x ↦ le_max_right x 0
+  (continuousOn_of_isInverse continuousOn_f_Ici strictMonoOn_f f_zero hg).comp_continuous
+    (by fun_prop) fun x ↦ le_max_right x 0
 
 /-- 曲線 y = g(x) の下の部分（f(1) ≤ x ≤ f(2)，0 ≤ y ≤ g(x)）は，g を x < 0 に g(0) で延長しても
 変わらない。 -/

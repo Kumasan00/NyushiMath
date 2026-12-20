@@ -565,15 +565,13 @@ theorem S_le_of_lt (a b θ : ℝ) (ha : 0 < a) (hb : √2 * a < b) (h₀ : 0 ≤
 φ ∈ [0, π/3] がある。 -/
 theorem exists_angle (K L R : ℝ) (hK : 0 ≤ K) (hR : 0 < R) (hR2 : R ^ 2 = K ^ 2 + L ^ 2)
     (hLR : 1 / 2 ≤ L / R) : ∃ φ, 0 ≤ φ ∧ φ ≤ π / 3 ∧ sin φ = K / R ∧ cos φ = L / R := by
-  have hLR1 : L / R ≤ 1 := by
-    rw [div_le_one hR]
-    nlinarith [sq_nonneg K]
-  refine ⟨arccos (L / R), arccos_nonneg _, ?_, ?_, cos_arccos (by linarith) hLR1⟩
-  · calc arccos (L / R) ≤ arccos (1 / 2) := arccos_le_arccos hLR
-      _ = π / 3 := by
-        rw [← cos_pi_div_three, arccos_cos (by positivity) (by linarith [pi_pos])]
-  · rw [sin_arccos, show 1 - (L / R) ^ 2 = (K / R) ^ 2 by field_simp; linarith,
-      Real.sqrt_sq (by positivity)]
+  have h : (L / R) ^ 2 + (K / R) ^ 2 = 1 := by
+    field_simp
+    linarith
+  obtain ⟨φ, hφ, hc, hs⟩ := NyushiMath.exists_cos_sin_mem_Icc (β := π / 3) h (by positivity) le_rfl
+    (by positivity) (by linarith [pi_pos]) (by rwa [cos_pi_div_three])
+    (by rw [cos_zero, div_le_one hR]; nlinarith [sq_nonneg K])
+  exact ⟨φ, hφ.1, hφ.2, hs.symm, hc.symm⟩
 
 /-- b ≤ √2 a なら，S(θ) = ab/2 + √(a⁴ - a²b² + b⁴)/2 となる θ ∈ [0, π/6] が存在する。 -/
 theorem exists_S_eq_sqrt (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (hb : b ≤ √2 * a) :

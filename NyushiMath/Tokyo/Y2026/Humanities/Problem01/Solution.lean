@@ -2,8 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Integral
-import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東京大学 2026年度入試 文科 第1問
@@ -42,32 +40,11 @@ def region (k α β : ℝ) : Set (ℝ × ℝ) :=
 /-- 図形の面積 S。 -/
 noncomputable def area (k α β : ℝ) : ℝ := (volume (region k α β)).toReal
 
-/-- 1/6公式より ∫_α^β k(x - α)(β - x) dx = k(β - α)³/6。 -/
-theorem integral_parabola (k α β : ℝ) :
-    ∫ x in α..β, parabola k α β x = k * (β - α) ^ 3 / 6 := by
-  have : parabola k α β = fun x ↦ -k * ((x - α) * (x - β)) := by
-    funext x
-    unfold parabola
-    ring
-  rw [this, intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
-  ring
-
-/-- k > 0，α < β のとき，図形は α ≤ x ≤ β で 0 ≤ y ≤ k(x - α)(β - x) の部分。 -/
-theorem region_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) :
-    region k α β = {p | p.1 ∈ Set.Icc α β ∧ p.2 ∈ Set.Icc 0 (parabola k α β p.1)} := by
-  have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  -- C と x 軸の差は k(x - α)(β - x)
-  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic continuous_const hc
-    (fun _ ↦ or_comm) hk hab fun x ↦ by unfold parabola; ring
-
-/-- k > 0，α < β のとき，面積は k(β - α)³/6。 -/
-theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) : area k α β = k * (β - α) ^ 3 / 6 := by
-  have hc : Continuous (parabola k α β) := by unfold parabola; fun_prop
-  rw [area, region_eq hk hab, NyushiMath.area_between measurable_const hc.measurable hab.le
-    continuous_const.integrableOn_Icc hc.integrableOn_Icc (fun x hx ↦
-      mul_nonneg (mul_nonneg hk.le (sub_nonneg.2 hx.1)) (sub_nonneg.2 hx.2)),
-    ← integral_parabola]
-  simp
+/-- k > 0，α < β のとき，面積は k(β - α)³/6（1/6公式。C と x 軸の差は k(x - α)(β - x)）。 -/
+theorem area_eq {k α β : ℝ} (hk : 0 < k) (hab : α < β) : area k α β = k * (β - α) ^ 3 / 6 :=
+  NyushiMath.area_closure_enclosed_sub_mul_sub (u := fun _ ↦ 0) (v := parabola k α β)
+    continuous_const (by unfold parabola; fun_prop) (fun _ ↦ or_comm) hk hab
+    fun x ↦ by unfold parabola; ring
 
 /-- 頂点が (-3, 1) ならば，2根の和は -6 で，x = -3 での値は 1。 -/
 theorem sum_eq_and_top_of_vertex {k α β a : ℝ} (hk : 0 < k)

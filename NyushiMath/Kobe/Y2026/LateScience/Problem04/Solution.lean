@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Trigonometric
@@ -63,44 +64,21 @@ theorem f_pi_sub (x : ℝ) : f (π - x) = f x := by
 /-- C₁ は (0, 0)，(π/2, 1) を結ぶ線分と (π/2, 1)，(π, 0) を結ぶ線分の和。 -/
 theorem C₁_eq : C₁ = segment ℝ (0, 0) (π / 2, 1) ∪ segment ℝ (π / 2, 1) (π, 0) := by
   have hπ := pi_pos
+  -- 2本の線分は，直線 y = (2/π)x の 0 ≤ x ≤ π/2 の部分と，直線 y = -(2/π)x + 2 の
+  -- π/2 ≤ x ≤ π の部分。
+  rw [NyushiMath.segment_eq_of_snd_eq (m := 2 / π) (k := 0) (by simp) (by field_simp; ring),
+    NyushiMath.segment_eq_of_snd_eq (m := -(2 / π)) (k := 2) (by field_simp; ring)
+      (by field_simp; ring), uIcc_of_le (by positivity), uIcc_of_le (by linarith)]
   ext ⟨x, y⟩
-  simp only [C₁, mem_ofPred_eq, mem_union, segment_eq_image', mem_image, mem_Icc, Prod.ext_iff,
-    Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub, Prod.snd_sub,
-    smul_eq_mul]
+  simp only [C₁, mem_ofPred_eq, mem_union, mem_Icc, add_zero]
   constructor
   · rintro ⟨⟨hx₀, hxπ⟩, rfl⟩
     rcases le_total x (π / 2) with h | h
-    · -- 0 ≤ x ≤ π/2：t = 2x/π
-      refine Or.inl ⟨2 / π * x, ⟨by positivity, ?_⟩, ?_, ?_⟩
-      · rw [div_mul_eq_mul_div, div_le_one hπ]
-        linarith
-      · field_simp
-        ring
-      · rw [f_of_le h]
-        ring
-    · -- π/2 ≤ x ≤ π：t = 2x/π - 1
-      refine Or.inr ⟨2 / π * x - 1, ⟨?_, ?_⟩, ?_, ?_⟩
-      · rw [sub_nonneg, div_mul_eq_mul_div, le_div_iff₀ hπ]
-        linarith
-      · rw [sub_le_iff_le_add, div_mul_eq_mul_div, div_le_iff₀ hπ]
-        linarith
-      · field_simp
-        ring
-      · rw [f_of_ge h]
-        ring
-  · rintro (⟨t, ⟨ht₀, ht₁⟩, hx, hy⟩ | ⟨t, ⟨ht₀, ht₁⟩, hx, hy⟩)
-    · have hx' : x = t * (π / 2) := by linarith
-      subst hx'
-      refine ⟨⟨by positivity, by nlinarith⟩, ?_⟩
-      rw [f_of_le (by nlinarith)]
-      field_simp
-      linarith
-    · have hx' : x = π / 2 + t * (π / 2) := by linarith
-      subst hx'
-      refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
-      rw [f_of_ge (by nlinarith)]
-      field_simp
-      linarith
+    · exact Or.inl ⟨⟨hx₀, h⟩, f_of_le h⟩
+    · exact Or.inr ⟨⟨h, hxπ⟩, f_of_ge h⟩
+  · rintro (⟨⟨hx₀, hx⟩, rfl⟩ | ⟨⟨hx, hxπ⟩, rfl⟩)
+    · exact ⟨⟨hx₀, by linarith⟩, (f_of_le hx).symm⟩
+    · exact ⟨⟨by linarith, hxπ⟩, (f_of_ge hx).symm⟩
 
 /-- sin x は 0 ≤ x ≤ π/2 で増加する。 -/
 theorem strictMonoOn_sin_left : StrictMonoOn sin (Icc 0 (π / 2)) :=
@@ -203,103 +181,20 @@ theorem mem_C₁_union_C₂ {q : ℝ × ℝ} :
   simp only [C₁, C₂, mem_union, mem_ofPred_eq]
   tauto
 
-/-- a < x < b（0 ≤ a < b ≤ π，x = a，b で C₁ と C₂ が交わり，その間で C₂ が上）で C₁ と C₂ に
-挟まれた部分の点を含む，C₁ ∪ C₂ の補集合の連結成分は，その挟まれた部分。 -/
-theorem connectedComponentIn_eq {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ π)
-    (hfa : f a = sin a) (hfb : f b = sin b) (hlt : ∀ x ∈ Ioo a b, f x < sin x)
-    {p : ℝ × ℝ} (hp : p ∈ regionBetween f sin (Ioo a b)) :
-    connectedComponentIn (C₁ ∪ C₂)ᶜ p = regionBetween f sin (Ioo a b) := by
-  refine NyushiMath.connectedComponentIn_eq_regionBetween continuous_f continuous_sin hlt
-    ?_ ?_ hp
-  · rintro ⟨x, y⟩ ⟨-, h₁, h₂⟩ hq
-    rcases (mem_C₁_union_C₂.1 hq).2 with h | h
-    · exact h₁.ne' h
-    · exact h₂.ne h
-  · rintro ⟨x, y⟩ hx hy hq
-    dsimp only at hx hy
-    have hx' : x ∈ Icc 0 π := ⟨ha.trans hx.1, hx.2.trans hb⟩
-    have hyf : y ≠ f x := fun h ↦ hq (mem_C₁_union_C₂.2 ⟨hx', Or.inl h⟩)
-    have hys : y ≠ sin x := fun h ↦ hq (mem_C₁_union_C₂.2 ⟨hx', Or.inr h⟩)
-    refine ⟨⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩,
-      lt_of_le_of_ne hy.1 (Ne.symm hyf), lt_of_le_of_ne hy.2 hys⟩
-    · rintro rfl
-      exact hyf (le_antisymm (hfa ▸ hy.2) hy.1)
-    · rintro rfl
-      exact hyf (le_antisymm (hfb ▸ hy.2) hy.1)
-
-/-- C₁ と C₂ で囲まれた部分（境界を除く）は，0 < x < π/2 と π/2 < x < π のそれぞれで C₁ と C₂ に
-挟まれた2つの部分。 -/
-theorem enclosed_eq :
-    {p | p ∉ C₁ ∪ C₂ ∧ Bornology.IsBounded (connectedComponentIn (C₁ ∪ C₂)ᶜ p)} =
-      regionBetween f sin (Ioo 0 (π / 2)) ∪ regionBetween f sin (Ioo (π / 2) π) := by
-  have hπ := pi_pos
-  have h₀ := f_eq_sin_of_mem (Or.inl rfl)
-  have h₁ := f_eq_sin_of_mem (Or.inr (Or.inl rfl))
-  have h₂ := f_eq_sin_of_mem (Or.inr (Or.inr rfl))
-  have hl : ∀ x ∈ Ioo 0 (π / 2), f x < sin x := fun x hx ↦ f_lt_sin (Or.inl hx)
-  have hr : ∀ x ∈ Ioo (π / 2) π, f x < sin x := fun x hx ↦ f_lt_sin (Or.inr hx)
-  ext ⟨x, y⟩
-  constructor
-  · rintro ⟨hq, hb⟩
-    -- 0 ≤ x ≤ π の外なら上へ，C₂ より上なら上へ，C₁ より下なら下へ遠くへ行ける
-    by_cases hx : x ∈ Icc 0 π
-    swap
-    · refine absurd hb (NyushiMath.not_isBounded_connectedComponentIn_of_above
-        fun q hq' hqx ↦ absurd ?_ hx)
-      have := (mem_C₁_union_C₂.1 hq').1
-      rw [hqx] at this
-      exact this
-    have hyf : y ≠ f x := fun h ↦ hq (mem_C₁_union_C₂.2 ⟨hx, Or.inl h⟩)
-    have hys : y ≠ sin x := fun h ↦ hq (mem_C₁_union_C₂.2 ⟨hx, Or.inr h⟩)
-    have hfs := f_le_sin hx
-    rcases lt_or_ge (sin x) y with hy | hy
-    · refine absurd hb (NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_)
-      dsimp only at hqx ⊢
-      rcases (mem_C₁_union_C₂.1 hq').2 with h | h <;> rw [h, hqx] <;> linarith
-    rcases lt_or_ge y (f x) with hy' | hy'
-    · refine absurd hb (NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_)
-      dsimp only at hqx ⊢
-      rcases (mem_C₁_union_C₂.1 hq').2 with h | h <;> rw [h, hqx] <;> linarith
-    -- f(x) < y < sin x だから，x は 0，π/2，π のどれでもない
-    have hfy := lt_of_le_of_ne hy' (Ne.symm hyf)
-    have hys' := lt_of_le_of_ne hy hys
-    have hne : ∀ c, f c = sin c → x ≠ c := fun c hc h ↦ by
-      subst h
-      linarith
-    rcases lt_trichotomy x (π / 2) with h | h | h
-    · exact Or.inl ⟨⟨lt_of_le_of_ne hx.1 (hne 0 h₀).symm, h⟩, hfy, hys'⟩
-    · exact absurd h (hne _ h₁)
-    · exact Or.inr ⟨⟨h, lt_of_le_of_ne hx.2 (hne π h₂)⟩, hfy, hys'⟩
-  · rintro (hp | hp)
-    · refine ⟨fun hq ↦ ?_, ?_⟩
-      · rw [← connectedComponentIn_eq le_rfl (by linarith) h₀ h₁ hl hp] at hp
-        exact connectedComponentIn_subset _ _ hp hq
-      · rw [connectedComponentIn_eq le_rfl (by linarith) h₀ h₁ hl hp]
-        exact NyushiMath.isBounded_regionBetween continuous_f continuous_sin _ _
-    · refine ⟨fun hq ↦ ?_, ?_⟩
-      · rw [← connectedComponentIn_eq (by linarith) le_rfl h₁ h₂ hr hp] at hp
-        exact connectedComponentIn_subset _ _ hp hq
-      · rw [connectedComponentIn_eq (by linarith) le_rfl h₁ h₂ hr hp]
-        exact NyushiMath.isBounded_regionBetween continuous_f continuous_sin _ _
-
-/-- C₁ と C₂ で囲まれた部分（境界を含む）は 0 ≤ x ≤ π，f(x) ≤ y ≤ sin x の表す図形。 -/
+/-- C₁ と C₂ で囲まれた部分（境界を含む）は 0 ≤ x ≤ π，f(x) ≤ y ≤ sin x の表す図形。0 < x < π で
+C₁ と C₂ が共有点をもつのは x = π/2 だけで，その両側で C₂ が C₁ より上にある。 -/
 theorem region_eq : region = {p | p.1 ∈ Icc 0 π ∧ p.2 ∈ Icc (f p.1) (sin p.1)} := by
-  have hπ := pi_pos
-  rw [region, enclosed_eq, closure_union,
-    NyushiMath.closure_regionBetween continuous_f continuous_sin (by linarith)
-      fun x hx ↦ f_lt_sin (Or.inl hx),
-    NyushiMath.closure_regionBetween continuous_f continuous_sin (by linarith)
-      fun x hx ↦ f_lt_sin (Or.inr hx)]
-  ext ⟨x, y⟩
-  simp only [mem_union, mem_ofPred_eq, mem_Icc]
-  constructor
-  · rintro (⟨⟨h₁, h₂⟩, hy⟩ | ⟨⟨h₁, h₂⟩, hy⟩)
-    · exact ⟨⟨h₁, by linarith⟩, hy⟩
-    · exact ⟨⟨by linarith, h₂⟩, hy⟩
-  · rintro ⟨⟨h₁, h₂⟩, hy⟩
-    rcases le_total x (π / 2) with h | h
-    · exact Or.inl ⟨⟨h₁, h⟩, hy⟩
-    · exact Or.inr ⟨⟨h, h₂⟩, hy⟩
+  have hfin : {x | x ∈ Ioo 0 π ∧ f x = sin x}.Finite :=
+    (finite_singleton (π / 2)).subset fun x ⟨hx, he⟩ ↦ by
+      by_contra hne
+      rcases lt_or_gt_of_ne (mem_singleton_iff.not.1 hne) with h | h
+      · exact (f_lt_sin (Or.inl ⟨hx.1, h⟩)).ne he
+      · exact (f_lt_sin (Or.inr ⟨h, hx.2⟩)).ne he
+  rw [region, NyushiMath.closure_enclosed_arcs_uIcc continuous_f.continuousOn
+    continuous_sin.continuousOn (fun _ ↦ mem_C₁_union_C₂) pi_pos (f_eq_sin_of_mem (Or.inl rfl))
+    (f_eq_sin_of_mem (Or.inr (Or.inr rfl))) hfin]
+  ext p
+  exact and_congr_right fun hx ↦ by rw [uIcc_of_le (f_le_sin hx)]
 
 /-- 面積は対称性から 0 ≤ x ≤ π/2 の部分の2倍：∫_0^π (sin x - f(x)) dx = 2∫_0^{π/2} (sin x - (2/π)x) dx。 -/
 theorem integral_eq_two_mul :

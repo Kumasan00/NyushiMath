@@ -11,8 +11,14 @@ public import Mathlib
 - x₁ + x₂ + ⋯ + xₖ = n を満たす正の整数の組の個数は ₙ₋₁Cₖ₋₁。
 - 同じものを含む順列：各 a を k a 個ずつ（合計 n 個）1 列に並べる仕方は n! / ∏ (k a)! 通り。
   2 種類なら ₙCᵣ 通り。
-- n + 1 回の試行の結果のうち条件を満たすものの個数は，最後（または最初）の 1 回の結果ごとに，
-  残りの n 回の結果で条件を満たすものの個数を足したもの（確率の漸化式を立てるときに使う）。
+- 試行の列の積の法則：n 回の独立な試行で各回の結果がそれぞれの条件を満たす確率（各回の確率の積の和）
+  は，各回の条件を満たす確率の積（個数なら，各回の条件を満たす結果の数の積）。
+- 反復試行：n 回の独立な試行で事象 A がちょうど k 回起こる確率は ₙCₖ pᵏ (1 - p)ⁿ⁻ᵏ（p は 1 回で
+  A が起こる確率）。重み付きの和の形と，個数の形 ₙCₖ aᵏ bⁿ⁻ᵏ（a，b は A が起こる結果，起こらない
+  結果の数）も置く。
+- n + 1 回の試行の結果のうち条件を満たすものの確率（各回の確率の積の和）・個数は，最後（または最初）の
+  1 回の結果ごとに，残りの n 回の結果で条件を満たすものの確率・個数を足したもの（確率の漸化式を
+  立てるときに使う）。
 - 重複組合せを整数の組 `ℤ × ℤ`・`ℤ × ℤ × ℤ` の点集合で数えた形：x + y + z = n の正の整数解は
   ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。
 - 独立な試行の積の法則：標本空間 Ω₁ × Ω₂ で，Ω₁ だけで決まる事象と Ω₂ だけで決まる事象がともに
@@ -24,7 +30,9 @@ public import Mathlib
 `MvPolynomial.coeff_sum_X_pow_of_fintype` はあるが，並べ方の個数としての形はない。
 試行の列の数え上げについて，Mathlib には列と (最後の結果, 最初の n 回の結果) の対応
 `Fin.snocEquiv`・`Fin.consEquiv` と，条件が最初の n 回（残りの n 回）だけによる場合の
-`Finset.card_snocEquiv_filter_piFinset` などはあるが，一般の条件での和の形はない。
+`Finset.card_snocEquiv_filter_piFinset` などはあるが，一般の条件での和（重み付きの和を含む）の形はない。
+反復試行について，Mathlib には二項分布 `ProbabilityTheory.binomial`（回数の分布として定義した測度）と，
+和の積の展開 `Finset.prod_univ_sum` はあるが，結果の列の確率・個数の形はない。
 独立な試行について，Mathlib には直積の個数 `Finset.card_product`・`Finset.filter_product` はあるが，
 確率（個数の比）の形と，列の1回の結果についての形はない。
 -/
@@ -130,25 +138,172 @@ theorem card_eq_choose (n r m : ℕ) (h : r + m = n) :
   simp only [mem_filter, mem_univ, true_and, Fin.forall_fin_two, Matrix.cons_val_zero,
     Matrix.cons_val_one]
 
+/-- 試行の列の積の法則（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，各回 i の結果が
+条件 P i を満たすものについての，各回の結果の重み w（確率など）の積の和は，各回 i の条件を満たす結果の
+重みの和の積。 -/
+theorem sum_prod_forall {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
+    (P : Fin n → α → Prop) [∀ i, DecidablePred (P i)] (w : α → K) :
+    ∑ ω : Fin n → α with ∀ i, P i (ω i), ∏ i, w (ω i) = ∏ i, ∑ a with P i a, w a := by
+  rw [prod_univ_sum]
+  congr 1
+  ext ω
+  simp [Fintype.mem_piFinset]
+
+/-- 試行の列の積の法則（個数）：n 回の試行の結果の列 ω : Fin n → α のうち，各回 i の
+結果が条件 P i を満たすものの個数は，各回 i の条件を満たす結果の個数の積。
+`sum_prod_forall` で w = 1 の場合。 -/
+theorem card_forall {α : Type*} [Fintype α] {n : ℕ} (P : Fin n → α → Prop)
+    [∀ i, DecidablePred (P i)] :
+    #{ω : Fin n → α | ∀ i, P i (ω i)} = ∏ i, #{a | P i a} := by
+  simpa using sum_prod_forall P fun _ ↦ (1 : ℕ)
+
+/-- 反復試行で事象の起こる回を決めた列（重み付き，結果を R に制限）：n 回の試行の結果の列
+ω : Fin n → α のうち，どの回の結果も R を満たし，事象 P が起こる回の集合がちょうど S であるものに
+ついての，各回の結果の重み w の積の和は，(R かつ P である結果の重みの和)^|S| ×
+(R かつ P でない結果の重みの和)^(n - |S|)。 -/
+theorem sum_prod_forall_and_filter_eq {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
+    (R P : α → Prop) [DecidablePred R] [DecidablePred P] (w : α → K) (S : Finset (Fin n)) :
+    ∑ ω : Fin n → α with (∀ i, R (ω i)) ∧ ({i | P (ω i)} : Finset (Fin n)) = S, ∏ i, w (ω i) =
+      (∑ a with R a ∧ P a, w a) ^ #S * (∑ a with R a ∧ ¬P a, w a) ^ (n - #S) := by
+  -- S の回は R かつ P である結果，それ以外の回は R かつ P でない結果をとる列
+  have h : ({ω | (∀ i, R (ω i)) ∧ ({i | P (ω i)} : Finset (Fin n)) = S} : Finset (Fin n → α)) =
+      ({ω | ∀ i, R (ω i) ∧ (P (ω i) ↔ i ∈ S)} : Finset (Fin n → α)) := by
+    ext ω
+    simp only [mem_filter, mem_univ, true_and, Finset.ext_iff, forall_and]
+  rw [h, sum_prod_forall (fun i a ↦ R a ∧ (P a ↔ i ∈ S))]
+  have h' (i : Fin n) : ∑ a with R a ∧ (P a ↔ i ∈ S), w a =
+      if i ∈ S then ∑ a with R a ∧ P a, w a else ∑ a with R a ∧ ¬P a, w a := by
+    by_cases hi : i ∈ S <;> simp [hi]
+  rw [prod_congr rfl fun i _ ↦ h' i, prod_ite, prod_const, prod_const, filter_mem_eq_inter,
+    univ_inter, filter_not, filter_mem_eq_inter, univ_inter,
+    card_sdiff_of_subset (subset_univ S), card_univ, Fintype.card_fin]
+
+/-- 反復試行（重み付き，結果を R に制限）：n 回の試行の結果の列 ω : Fin n → α のうち，どの回の結果も
+R を満たし，事象 P がちょうど k 回起こるものについての，各回の結果の重み w の積の和は
+ₙCₖ (R かつ P である結果の重みの和)ᵏ (R かつ P でない結果の重みの和)ⁿ⁻ᵏ（P が起こる k 回の
+選び方が ₙCₖ 通り）。 -/
+theorem sum_prod_forall_and_card_eq {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
+    (R P : α → Prop) [DecidablePred R] [DecidablePred P] (w : α → K) (k : ℕ) :
+    ∑ ω : Fin n → α with (∀ i, R (ω i)) ∧ #{i | P (ω i)} = k, ∏ i, w (ω i) =
+      n.choose k * (∑ a with R a ∧ P a, w a) ^ k * (∑ a with R a ∧ ¬P a, w a) ^ (n - k) := by
+  -- P が起こる回の集合 S（k 個）で分ける
+  rw [← sum_fiberwise_of_maps_to (g := fun ω : Fin n → α ↦ ({i | P (ω i)} : Finset (Fin n)))
+    (t := powersetCard k univ)
+    (fun ω hω ↦ mem_powersetCard.2 ⟨subset_univ _, (mem_filter.1 hω).2.2⟩)]
+  have h (S : Finset (Fin n)) (hS : S ∈ powersetCard k univ) :
+      ∑ ω ∈ ({ω : Fin n → α | (∀ i, R (ω i)) ∧ #{i | P (ω i)} = k} : Finset _) with
+        ({i | P (ω i)} : Finset (Fin n)) = S, ∏ i, w (ω i) =
+        (∑ a with R a ∧ P a, w a) ^ k * (∑ a with R a ∧ ¬P a, w a) ^ (n - k) := by
+    have hk := (mem_powersetCard.1 hS).2
+    rw [filter_filter, ← hk, ← sum_prod_forall_and_filter_eq R P w S]
+    congr 1
+    ext ω
+    simp only [mem_filter, mem_univ, true_and]
+    constructor
+    · exact fun h ↦ ⟨h.1.1, h.2⟩
+    · rintro ⟨h, rfl⟩
+      exact ⟨⟨h, rfl⟩, rfl⟩
+  rw [sum_congr rfl h, sum_const, card_powersetCard, card_univ, Fintype.card_fin, nsmul_eq_mul,
+    mul_assoc]
+
+/-- 反復試行で事象の起こる回を決めた列（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，
+事象 P が起こる回の集合がちょうど S であるものについての，各回の結果の重み w の積の和は
+(P である結果の重みの和)^|S| (P でない結果の重みの和)^(n - |S|)。
+`sum_prod_forall_and_filter_eq` で R が常に成り立つ場合。 -/
+theorem sum_prod_filter_eq_finset {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
+    (P : α → Prop) [DecidablePred P] (w : α → K) (S : Finset (Fin n)) :
+    ∑ ω : Fin n → α with ({i | P (ω i)} : Finset (Fin n)) = S, ∏ i, w (ω i) =
+      (∑ a with P a, w a) ^ #S * (∑ a with ¬P a, w a) ^ (n - #S) := by
+  simpa using sum_prod_forall_and_filter_eq (fun _ ↦ True) P w S
+
+/-- 反復試行（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P がちょうど k 回起こる
+ものについての，各回の結果の重み w の積の和は ₙCₖ (P である結果の重みの和)ᵏ
+(P でない結果の重みの和)ⁿ⁻ᵏ。`sum_prod_forall_and_card_eq` で R が常に成り立つ場合。 -/
+theorem sum_prod_card_filter_eq {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
+    (P : α → Prop) [DecidablePred P] (w : α → K) (k : ℕ) :
+    ∑ ω : Fin n → α with #{i | P (ω i)} = k, ∏ i, w (ω i) =
+      n.choose k * (∑ a with P a, w a) ^ k * (∑ a with ¬P a, w a) ^ (n - k) := by
+  simpa using sum_prod_forall_and_card_eq (fun _ ↦ True) P w k
+
+/-- 反復試行で事象の起こる回を決めた列の数：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P が
+起こる回の集合がちょうど S であるものの個数は (P である結果の数)^|S| (P でない結果の数)^(n - |S|)。
+`sum_prod_filter_eq_finset` で w = 1 の場合。 -/
+theorem card_filter_eq_finset {α : Type*} [Fintype α] {n : ℕ} (P : α → Prop) [DecidablePred P]
+    (S : Finset (Fin n)) :
+    #{ω : Fin n → α | ({i | P (ω i)} : Finset (Fin n)) = S} =
+      #{a | P a} ^ #S * #{a | ¬P a} ^ (n - #S) := by
+  simpa using sum_prod_filter_eq_finset P (fun _ ↦ (1 : ℕ)) S
+
+/-- 反復試行の数え上げ：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P がちょうど k 回起こる
+ものの個数は ₙCₖ (P である結果の数)ᵏ (P でない結果の数)ⁿ⁻ᵏ。
+`sum_prod_card_filter_eq` で w = 1 の場合。 -/
+theorem card_card_filter_eq {α : Type*} [Fintype α] {n : ℕ} (P : α → Prop) [DecidablePred P]
+    (k : ℕ) :
+    #{ω : Fin n → α | #{i | P (ω i)} = k} =
+      n.choose k * #{a | P a} ^ k * #{a | ¬P a} ^ (n - k) := by
+  simpa using sum_prod_card_filter_eq P (fun _ ↦ (1 : ℕ)) k
+
+/-- 反復試行の数え上げ（結果を R に制限）：n 回の試行の結果の列 ω : Fin n → α のうち，どの回の結果も
+R を満たし，事象 P がちょうど k 回起こるものの個数は
+ₙCₖ (R かつ P である結果の数)ᵏ (R かつ P でない結果の数)ⁿ⁻ᵏ。
+`sum_prod_forall_and_card_eq` で w = 1 の場合。 -/
+theorem card_forall_and_card_filter_eq {α : Type*} [Fintype α] {n : ℕ} (R P : α → Prop)
+    [DecidablePred R] [DecidablePred P] (k : ℕ) :
+    #{ω : Fin n → α | (∀ i, R (ω i)) ∧ #{i | P (ω i)} = k} =
+      n.choose k * #{a | R a ∧ P a} ^ k * #{a | R a ∧ ¬P a} ^ (n - k) := by
+  simpa using sum_prod_forall_and_card_eq R P (fun _ ↦ (1 : ℕ)) k
+
+/-- 反復試行の確率：1 回ごとに確率 p で起こる事象が，n 回の独立な試行でちょうど k 回起こる確率は
+ₙCₖ pᵏ (1 - p)ⁿ⁻ᵏ。各回に事象が起こるかどうかを ω i（起これば true）で表し，結果の列 ω の確率を
+各回の確率の積で表す。`sum_prod_card_filter_eq` で α = `Bool`，P が「true である」の場合。 -/
+theorem sum_prod_ite_card_eq {K : Type*} [CommRing K] {n : ℕ} (p : K) (k : ℕ) :
+    ∑ ω : Fin n → Bool with #{i | ω i} = k, ∏ i, (if ω i then p else 1 - p) =
+      n.choose k * p ^ k * (1 - p) ^ (n - k) := by
+  have h := sum_prod_card_filter_eq (n := n) (fun b : Bool ↦ b = true)
+    (fun b ↦ if b then p else 1 - p) k
+  simpa [sum_filter, Fintype.sum_bool] using h
+
+/-- 最後の 1 回の結果で場合分けする（重み付き）：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
+Q を満たすものについての，各回の結果の重み w（確率など）の積の和は，最後の 1 回の結果 d ごとの，
+w d と，最初の n 回の結果 τ で τ のあとに d を続けた列が Q を満たすものについての重みの積の和との
+積の和。 -/
+theorem sum_filter_prod_snoc {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ} (w : α → K)
+    (Q : (Fin (n + 1) → α) → Prop) [DecidablePred Q] :
+    ∑ ω with Q ω, ∏ i, w (ω i) =
+      ∑ d, w d * ∑ τ : Fin n → α with Q (Fin.snoc τ d), ∏ i, w (τ i) := by
+  simp only [sum_filter, mul_sum]
+  rw [← (Fin.snocEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
+  refine sum_congr rfl fun d _ ↦ sum_congr rfl fun τ _ ↦ ?_
+  simp [Fin.prod_univ_castSucc, mul_ite, mul_comm]
+
+/-- 最初の 1 回の結果で場合分けする（重み付き）：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
+Q を満たすものについての，各回の結果の重み w（確率など）の積の和は，最初の 1 回の結果 d ごとの，
+w d と，残りの n 回の結果 τ で d のあとに τ を続けた列が Q を満たすものについての重みの積の和との
+積の和。 -/
+theorem sum_filter_prod_cons {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ} (w : α → K)
+    (Q : (Fin (n + 1) → α) → Prop) [DecidablePred Q] :
+    ∑ ω with Q ω, ∏ i, w (ω i) =
+      ∑ d, w d * ∑ τ : Fin n → α with Q (Fin.cons d τ), ∏ i, w (τ i) := by
+  simp only [sum_filter, mul_sum]
+  rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
+  refine sum_congr rfl fun d _ ↦ sum_congr rfl fun τ _ ↦ ?_
+  simp [Fin.prod_univ_succ, mul_ite]
+
 /-- 最後の 1 回の結果で場合分けして数える：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
 Q を満たすものの個数は，最後の 1 回の結果 d ごとの，最初の n 回の結果 τ で τ のあとに d を続けた列が
-Q を満たすものの個数の和。 -/
+Q を満たすものの個数の和。`sum_filter_prod_snoc` で w = 1 の場合。 -/
 theorem card_filter_snoc {α : Type*} [Fintype α] {n : ℕ} (Q : (Fin (n + 1) → α) → Prop)
     [DecidablePred Q] :
     #{ω : Fin (n + 1) → α | Q ω} = ∑ d : α, #{τ : Fin n → α | Q (Fin.snoc τ d)} := by
-  simp only [card_filter]
-  rw [← (Fin.snocEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
-  rfl
+  simpa using sum_filter_prod_snoc (fun _ ↦ (1 : ℕ)) Q
 
 /-- 最初の 1 回の結果で場合分けして数える：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
 Q を満たすものの個数は，最初の 1 回の結果 d ごとの，残りの n 回の結果 τ で d のあとに τ を続けた列が
-Q を満たすものの個数の和。 -/
+Q を満たすものの個数の和。`sum_filter_prod_cons` で w = 1 の場合。 -/
 theorem card_filter_cons {α : Type*} [Fintype α] {n : ℕ} (Q : (Fin (n + 1) → α) → Prop)
     [DecidablePred Q] :
     #{ω : Fin (n + 1) → α | Q ω} = ∑ d : α, #{τ : Fin n → α | Q (Fin.cons d τ)} := by
-  simp only [card_filter]
-  rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
-  rfl
+  simpa using sum_filter_prod_cons (fun _ ↦ (1 : ℕ)) Q
 
 /-- 重複組合せ（3変数の正の整数解）：n ≥ 1 のとき，x + y + z = n を満たす正の整数の組 (x, y, z) の
 個数は ₙ₋₁C₂。`ncard_sum_eq_of_pos` で k = 3 の場合を整数の組の点集合に移したもの。 -/

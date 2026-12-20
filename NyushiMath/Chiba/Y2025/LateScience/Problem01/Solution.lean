@@ -2,8 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Integral
-import NyushiMath.Lib.RegionBetween
 
 /-!
 # 千葉大学 2025年度入試 後期 理系 第1問
@@ -115,58 +113,14 @@ theorem f_sub_tangent (x : ℝ) : f x - (x / 4 + 1 / 16) = (x + 1 / 2) ^ 3 * (x 
   unfold f
   ring
 
-/-- -1/2 < x < 1/2 では C は接線より下にある。 -/
-theorem f_lt_tangent {x : ℝ} (hx : x ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2)) : f x < x / 4 + 1 / 16 := by
-  have h := f_sub_tangent x
-  have : (x + 1 / 2) ^ 3 * (x - 1 / 2) < 0 :=
-    mul_neg_of_pos_of_neg (pow_pos (by linarith [hx.1]) 3) (by linarith [hx.2])
-  linarith
-
-/-- 図形は -1/2 ≤ x ≤ 1/2 で f(x) ≤ y ≤ x/4 + 1/16 の部分。 -/
-theorem region_eq :
-    region = {p | p.1 ∈ Set.Icc (-1 / 2) (1 / 2) ∧ p.2 ∈ Set.Icc (f p.1) (p.1 / 4 + 1 / 16)} := by
-  have hf : Continuous f := by unfold f; fun_prop
-  rw [region, tangent_eq]
-  refine NyushiMath.closure_enclosed_graph_union_graph hf (by fun_prop) (fun _ ↦ Iff.rfl)
-    (by norm_num) (fun x hx ↦ f_lt_tangent hx) (by norm_num [f]) (by norm_num [f])
-    fun x hx h ↦ ?_
-  -- x < -1/2 または x > 1/2 では f(x) - (x/4 + 1/16) = (x + 1/2)³(x - 1/2) > 0
-  have hg := f_sub_tangent x
-  rw [h, sub_self] at hg
-  rcases not_and_or.1 hx with hx | hx <;> push Not at hx
-  · have : (x + 1 / 2) ^ 3 * (x - 1 / 2) = (-1 / 2 - x) ^ 3 * (1 / 2 - x) := by ring
-    have := mul_pos (pow_pos (by linarith : (0 : ℝ) < -1 / 2 - x) 3)
-      (by linarith : (0 : ℝ) < 1 / 2 - x)
-    linarith
-  · have := mul_pos (pow_pos (by linarith : (0 : ℝ) < x + 1 / 2) 3)
-      (by linarith : (0 : ℝ) < x - 1 / 2)
-    linarith
-
-/-- ∫_{-1/2}^{1/2} {(x/4 + 1/16) - f(x)} dx = ∫_{-1/2}^{1/2} (x + 1/2)³(1/2 - x) dx = 3!1!/5! = 1/20
-（ベータ積分の公式）。 -/
-theorem integral_tangent_sub_f :
-    ∫ x in (-1 / 2 : ℝ)..(1 / 2), (x / 4 + 1 / 16 - f x) = 1 / 20 := by
-  have h : (fun x : ℝ ↦ x / 4 + 1 / 16 - f x) =
-      fun x ↦ (x - (-1 / 2)) ^ 3 * (1 / 2 - x) ^ 1 := by
-    funext x
-    unfold f
-    ring
-  rw [h, NyushiMath.integral_sub_pow_mul_sub_pow]
-  norm_num [Nat.factorial]
-
 /-- (2) 点 (a, f(a)) における接線と C で囲まれた図形の面積は 1/20。 -/
 theorem part2 : (volume region).toReal = 1 / 20 := by
-  have hf : Continuous f := by unfold f; fun_prop
-  have hl : Continuous fun x : ℝ ↦ x / 4 + 1 / 16 := by fun_prop
-  rw [region_eq, NyushiMath.area_between hf.measurable hl.measurable (by norm_num)
-    hf.integrableOn_Icc hl.integrableOn_Icc (fun x hx ↦ ?_), integral_tangent_sub_f]
-  rcases eq_or_lt_of_le hx.1 with h | h
-  · subst h
-    norm_num [f]
-  rcases eq_or_lt_of_le hx.2 with h' | h'
-  · subst h'
-    norm_num [f]
-  exact (f_lt_tangent ⟨h, h'⟩).le
+  -- 接線と C の差は (x + 1/2)³(1/2 - x) なので，ベータ積分の公式より 3!1!/5! · 1⁵ = 1/20
+  rw [region, tangent_eq, NyushiMath.area_closure_enclosed_sub_pow_mul_sub_pow (u := f)
+    (v := fun x ↦ x / 4 + 1 / 16) (by unfold f; fun_prop) (by fun_prop) (fun _ ↦ Iff.rfl)
+    (k := 1) (a := -1 / 2) (b := 1 / 2) (m := 3) (n := 1) three_ne_zero one_ne_zero one_pos
+    (by norm_num) fun x ↦ by linear_combination -f_sub_tangent x]
+  norm_num [Nat.factorial]
 
 namespace Alt.Factorization
 

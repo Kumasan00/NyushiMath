@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
-import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -163,23 +162,9 @@ theorem eq_of_isPQR {a : ℝ} (ha : 2 < a) {P Q R : ℝ × ℝ} (h : IsPQR a P Q
 点。 -/
 theorem mem_segment_iff {s t : ℝ} (hst : s < t) (Y : ℝ × ℝ) :
     Y ∈ segment ℝ (s, g s) (t, g t) ↔ Y.1 ∈ Set.Icc s t ∧ Y.2 = g Y.1 := by
-  rw [segment_eq_image]
-  constructor
-  · rintro ⟨θ, ⟨h₀, h₁⟩, rfl⟩
-    simp only [Prod.smul_mk, smul_eq_mul, Prod.fst_add, Prod.snd_add, g]
-    exact ⟨⟨by nlinarith, by nlinarith⟩, by ring⟩
-  · rintro ⟨⟨h₁, h₂⟩, h⟩
-    have hd : 0 < t - s := by linarith
-    refine ⟨(Y.1 - s) / (t - s), ⟨div_nonneg (by linarith) hd.le, ?_⟩, ?_⟩
-    · rw [div_le_one hd]
-      linarith
-    · ext
-      · simp only [Prod.smul_mk, smul_eq_mul, Prod.fst_add]
-        field_simp
-        ring
-      · simp only [Prod.smul_mk, smul_eq_mul, Prod.snd_add, h, g]
-        field_simp
-        ring
+  have h := NyushiMath.segment_graph_line_of_le (-2) 0 hst.le
+  simp only [add_zero] at h
+  simp only [g, h, Set.mem_ofPred_eq]
 
 /-- C と，x 座標が s ≤ x ≤ t の範囲にある図形 T の和集合について，x 座標が s ≤ x ≤ t の外にある
 点（C 上にも T 上にもない）からは，縦に C を横切らずに遠くへ行けるから，その点を含む連結成分は
@@ -276,20 +261,6 @@ theorem enclosed_QR {a : ℝ} (ha : 2 < a) :
   · intro p hp hx
     exact not_isBounded_of_notMem_Icc (fun q hq ↦ ((mem_segment_iff hst q).1 hq).1) hp hx
 
-/-- S₁ = ∫_{-a+2}^0 (f(x) - g(x)) dx = ∫_{-a+2}^0 -x(x + a - 2) dx = (a - 2)³/6（1/6公式）。 -/
-theorem integral_S₁ {a : ℝ} (ha : 2 < a) :
-    ∫ x in (2 - a)..0, (f a x - g x) = (a - 2) ^ 3 / 6 := by
-  have h : Set.EqOn (fun x ↦ f a x - g x) (fun x ↦ -((x - (2 - a)) * (x - 0)))
-      (Set.uIcc (2 - a) 0) := by
-    intro x hx
-    rw [Set.uIcc_of_le (by linarith)] at hx
-    change f a x - g x = _
-    rw [f_of_mem_Icc (show x ∈ Set.Icc (-a) 0 from ⟨by linarith [hx.1], hx.2⟩), g]
-    ring
-  rw [intervalIntegral.integral_congr h, intervalIntegral.integral_neg,
-    NyushiMath.integral_sub_mul_sub]
-  ring
-
 /-- 台形 Q₀QRR₀ の面積：∫_{-a-2}^{-a+2} g(x) dx = 8a。 -/
 theorem integral_g (a : ℝ) : ∫ x in (-a - 2)..(2 - a), g x = 8 * a := by
   simp only [g]
@@ -336,12 +307,13 @@ theorem part2 {a : ℝ} (ha : 2 < a) {P Q R : ℝ × ℝ} (h : IsPQR a P Q R) :
     area a P Q = (a - 2) ^ 3 / 6 ∧ area a Q R = 4 * a := by
   obtain ⟨rfl, rfl, rfl⟩ := eq_of_isPQR ha h
   constructor
-  · rw [area, enclosed_PQ ha, NyushiMath.area_between continuous_g.measurable
-      (continuous_f a).measurable (by linarith) continuous_g.integrableOn_Icc
-      (continuous_f a).integrableOn_Icc, integral_S₁ ha]
-    intro x hx
-    rw [f_of_mem_Icc ⟨by linarith [hx.1], hx.2⟩, g]
-    nlinarith [hx.1, hx.2]
+  · -- -a + 2 ≤ x ≤ 0 で f(x) - g(x) = -x(x + a - 2) = (x - (2 - a))(0 - x) なので，
+    -- 1/6公式より S₁ = (a - 2)³/6
+    rw [area, enclosed_PQ ha, NyushiMath.area_between_sub_mul_sub (k := 1) zero_le_one
+      (by linarith) continuous_g.continuousOn (continuous_f a).continuousOn fun x hx ↦ by
+        rw [f_of_mem_Icc ⟨by linarith [hx.1], hx.2⟩, g]
+        ring]
+    ring
   · rw [area, enclosed_QR ha, NyushiMath.area_between (continuous_f a).measurable
       continuous_g.measurable (by linarith) (continuous_f a).integrableOn_Icc
       continuous_g.integrableOn_Icc, integral_S₂ ha]

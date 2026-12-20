@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
-import NyushiMath.Lib.Vieta
+import NyushiMath.Lib.Quadratic
 
 /-!
 # 東京大学 2025年度入試 理科 第6問
@@ -326,56 +326,13 @@ theorem sum_prod_iff (s t x y : ℝ) :
       ring
     · linarith
 
-/-- s + t = p，st = q を満たす相異なる実数 s, t は，2次方程式 u² - pu + q = 0 の相異なる
-2つの実数解にほかならない（解と係数の関係）。 -/
-theorem sum_prod_iff_roots (p q : ℝ) :
-    (∃ s t : ℝ, s ≠ t ∧ s + t = p ∧ s * t = q) ↔
-      ∃ s t : ℝ, s ≠ t ∧ s ^ 2 - p * s + q = 0 ∧ t ^ 2 - p * t + q = 0 := by
-  constructor
-  · rintro ⟨s, t, hst, rfl, rfl⟩
-    exact ⟨s, t, hst, by ring, by ring⟩
-  · rintro ⟨s, t, hst, hs, ht⟩
-    obtain ⟨h1, h2⟩ := NyushiMath.vieta_quadratic (a := (1 : ℝ)) (b := -p) (c := q) one_ne_zero
-      hst (by linear_combination hs) (by linear_combination ht)
-    exact ⟨s, t, hst, by simpa using h1, by simpa using h2⟩
-
-/-- 2次方程式 u² - pu + q = 0 が相異なる2つの実数解をもつ ⇔ 判別式が正。 -/
-theorem exists_two_roots_iff (p q : ℝ) :
-    (∃ s t : ℝ, s ≠ t ∧ s ^ 2 - p * s + q = 0 ∧ t ^ 2 - p * t + q = 0) ↔
-      0 < discrim 1 (-p) q := by
-  constructor
-  · rintro ⟨s, t, hst, hs, ht⟩
-    have hDs := discrim_eq_sq_of_quadratic_eq_zero (a := (1 : ℝ)) (b := -p) (c := q) (x := s)
-      (by linear_combination hs)
-    have hDt := discrim_eq_sq_of_quadratic_eq_zero (a := (1 : ℝ)) (b := -p) (c := q) (x := t)
-      (by linear_combination ht)
-    rcases (sq_nonneg (2 * 1 * s + -p)).lt_or_eq with h | h
-    · rwa [hDs]
-    · -- 判別式が 0 なら s = t = p/2 となり矛盾。
-      exfalso
-      apply hst
-      have h0 : (2 * 1 * t + -p) ^ 2 = 0 := by rw [← hDt, hDs, ← h]
-      have h0' : (2 * 1 * s + -p) = 0 := pow_eq_zero_iff (n := 2) two_ne_zero |>.1 h.symm
-      have h1' : (2 * 1 * t + -p) = 0 := pow_eq_zero_iff (n := 2) two_ne_zero |>.1 h0
-      linarith
-  · intro hD
-    set r := Real.sqrt (discrim 1 (-p) q)
-    have hr : discrim 1 (-p) q = r * r := (Real.mul_self_sqrt hD.le).symm
-    have hr0 : 0 < r := Real.sqrt_pos.2 hD
-    have hroot := quadratic_eq_zero_iff (a := (1 : ℝ)) (b := -p) (c := q) one_ne_zero hr
-    refine ⟨(- -p + r) / (2 * 1), (- -p - r) / (2 * 1), ?_, ?_, ?_⟩
-    · intro h
-      field_simp at h
-      linarith
-    · linear_combination (hroot _).2 (Or.inl rfl)
-    · linear_combination (hroot _).2 (Or.inr rfl)
-
 /-- (2) 別解（判別式）：範囲は放物線 x = 2 - y²/8 の左側（境界を含まない）。 -/
 theorem part2 : region = {w | w.re < 2 - w.im ^ 2 / 8} := by
   ext w
   rw [mem_region_iff, Set.mem_ofPred_eq]
   simp_rw [sum_prod_iff]
-  rw [sum_prod_iff_roots, exists_two_roots_iff, discrim]
+  -- s, t は u² - (y/2)u + (x/2 + y²/8 - 1) = 0 の相異なる2解で，その条件は判別式が正。
+  rw [NyushiMath.exists_ne_add_eq_mul_eq_iff]
   constructor <;> intro h <;> linarith
 
 end Alt.Discriminant

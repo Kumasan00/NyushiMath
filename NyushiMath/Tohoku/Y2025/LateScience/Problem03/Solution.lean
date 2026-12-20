@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Graph
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第3問
@@ -26,24 +27,26 @@ def E : Set (ℝ × ℝ) :=
 /-- 線分 OP 上の点は (t, t)（0 ≤ t ≤ 1）と表せる。 -/
 theorem mem_segment_OP {X : ℝ × ℝ} :
     X ∈ segment ℝ (0, 0) (1, 1) ↔ ∃ t ∈ Set.Icc (0 : ℝ) 1, X = (t, t) := by
-  rw [segment_eq_image]
+  -- 線分 OP は直線 y = x の 0 ≤ x ≤ 1 の部分。
+  rw [NyushiMath.segment_eq_of_snd_eq (m := 1) (k := 0) (by norm_num) (by norm_num),
+    Set.mem_ofPred_eq, Set.uIcc_of_le zero_le_one]
   constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨X.1, h1, Prod.ext rfl (by linarith)⟩
   · rintro ⟨t, ht, rfl⟩
-    exact ⟨t, ht, by ext <;> simp⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨t, ht, by ext <;> simp⟩
+    exact ⟨ht, by ring⟩
 
 /-- 線分 AB 上の点は (x, x + 1)（-1 ≤ x ≤ 0）と表せる。 -/
 theorem mem_segment_AB {X : ℝ × ℝ} :
     X ∈ segment ℝ (-1, 0) (0, 1) ↔ ∃ x ∈ Set.Icc (-1 : ℝ) 0, X = (x, x + 1) := by
-  rw [segment_eq_image]
+  -- 線分 AB は直線 y = x + 1 の -1 ≤ x ≤ 0 の部分。
+  rw [NyushiMath.segment_eq_of_snd_eq (m := 1) (k := 1) (by norm_num) (by norm_num),
+    Set.mem_ofPred_eq, Set.uIcc_of_le (by norm_num)]
   constructor
-  · rintro ⟨t, ⟨h₀, h₁⟩, rfl⟩
-    refine ⟨t - 1, ⟨by linarith, by linarith⟩, ?_⟩
-    ext <;> simp
-  · rintro ⟨x, ⟨h₀, h₁⟩, rfl⟩
-    refine ⟨x + 1, ⟨by linarith, by linarith⟩, ?_⟩
-    ext <;> simp
+  · rintro ⟨h1, h2⟩
+    exact ⟨X.1, h1, Prod.ext rfl (by linarith)⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨hx, by ring⟩
 
 /-- 放物線が線分 OP と共有点をもつのは，b = (t - a)² - t となる 0 ≤ t ≤ 1 があるときである。 -/
 theorem meets_OP_iff (a b : ℝ) :

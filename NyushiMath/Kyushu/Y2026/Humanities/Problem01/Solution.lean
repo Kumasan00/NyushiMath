@@ -190,152 +190,38 @@ theorem continuous_abs_sq_sub_one : Continuous fun x : ℝ ↦ |x ^ 2 - 1| := by
 theorem enclosed_eq :
     enclosed = {p | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (p.1 + 1) |p.1 ^ 2 - 1|} ∪
       {p | p.1 ∈ Set.Icc 0 2 ∧ p.2 ∈ Set.Icc |p.1 ^ 2 - 1| (p.1 + 1)} := by
-  have hc₁ : Continuous fun x : ℝ ↦ x + 1 := by fun_prop
-  have hc₂ := continuous_abs_sq_sub_one
-  -- 左の部分 R₁ は C ∪ l の補集合の連結成分
-  have hR₁S : regionBetween (fun x ↦ x + 1) (fun x ↦ |x ^ 2 - 1|) (Set.Ioo (-1) 0) ⊆
-      (C ∪ l)ᶜ := by
-    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change b = |a ^ 2 - 1| at h
-      exact absurd h h₂.ne
-    · rw [mem_l] at h
-      exact absurd h h₁.ne'
-  have hK₁ : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc (-1) 0 →
-      q.2 ∈ Set.Icc ((fun x ↦ x + 1) q.1) ((fun x ↦ |x ^ 2 - 1|) q.1) → q ∈ (C ∪ l)ᶜ →
-      q ∈ regionBetween (fun x ↦ x + 1) (fun x ↦ |x ^ 2 - 1|) (Set.Ioo (-1) 0) := by
-    rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-    have hc : b ≠ |a ^ 2 - 1| := fun h ↦ hq (Or.inl h)
-    have hl : b ≠ a + 1 := fun h ↦ hq (Or.inr ((mem_l _).2 h))
-    have hb₁' : a + 1 < b := lt_of_le_of_ne hb₁ (Ne.symm hl)
-    have hb₂' : b < |a ^ 2 - 1| := lt_of_le_of_ne hb₂ hc
-    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-    · rintro h
-      change -1 = a at h
-      subst h
-      norm_num at hb₁' hb₂'
-      linarith
-    · rintro rfl
-      norm_num at hb₁' hb₂'
-      linarith
-  -- 右の部分 R₂ は C ∪ l の補集合の連結成分
-  have hR₂S : regionBetween (fun x ↦ |x ^ 2 - 1|) (fun x ↦ x + 1) (Set.Ioo 0 2) ⊆
-      (C ∪ l)ᶜ := by
-    rintro ⟨a, b⟩ ⟨_, h₁, h₂⟩ (h | h)
-    · change b = |a ^ 2 - 1| at h
-      exact absurd h h₁.ne'
-    · rw [mem_l] at h
-      exact absurd h h₂.ne
-  have hK₂ : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc 0 2 →
-      q.2 ∈ Set.Icc ((fun x ↦ |x ^ 2 - 1|) q.1) ((fun x ↦ x + 1) q.1) → q ∈ (C ∪ l)ᶜ →
-      q ∈ regionBetween (fun x ↦ |x ^ 2 - 1|) (fun x ↦ x + 1) (Set.Ioo 0 2) := by
-    rintro ⟨a, b⟩ ⟨ha₁, ha₂⟩ ⟨hb₁, hb₂⟩ hq
-    have hc : b ≠ |a ^ 2 - 1| := fun h ↦ hq (Or.inl h)
-    have hl : b ≠ a + 1 := fun h ↦ hq (Or.inr ((mem_l _).2 h))
-    have hb₁' : |a ^ 2 - 1| < b := lt_of_le_of_ne hb₁ (Ne.symm hc)
-    have hb₂' : b < a + 1 := lt_of_le_of_ne hb₂ hl
-    refine ⟨⟨lt_of_le_of_ne ha₁ ?_, lt_of_le_of_ne ha₂ ?_⟩, hb₁', hb₂'⟩
-    · rintro h
-      change 0 = a at h
-      subst h
-      norm_num at hb₁' hb₂'
-      linarith
-    · rintro rfl
-      norm_num at hb₁' hb₂'
-      linarith
-  rw [enclosed, ← NyushiMath.closure_regionBetween hc₁ hc₂ (by norm_num)
-      fun x hx ↦ lt_abs_of_mem_Ioo hx,
-    ← NyushiMath.closure_regionBetween hc₂ hc₁ (by norm_num) fun x hx ↦ abs_lt_of_mem_Ioo hx,
-    ← closure_union]
-  congr 1
-  ext p
+  -- -1 < x < 2 で C と l が交わるのは x = 0 だけ
+  have hfin : {x | x ∈ Set.Ioo (-1 : ℝ) 2 ∧ x + 1 = |x ^ 2 - 1|}.Finite :=
+    (Set.finite_singleton (0 : ℝ)).subset fun x ⟨hx, he⟩ ↦ by
+      rcases lt_trichotomy x 0 with h | h | h
+      · exact absurd he (lt_abs_of_mem_Ioo ⟨hx.1, h⟩).ne
+      · exact h
+      · exact absurd he.symm (abs_lt_of_mem_Ioo ⟨h, hx.2⟩).ne
+  -- x < -1，x > 2 では (x² - 1) - (x + 1) = (x + 1)(x - 2) > 0 だから C と l は交わらない
+  have hne : ∀ x, x ∉ Set.Icc (-1 : ℝ) 2 → x + 1 ≠ |x ^ 2 - 1| := by
+    intro x hx he
+    rcases not_and_or.1 hx with h | h <;> push Not at h
+    · rw [abs_eq_of_one_le_sq (by nlinarith)] at he
+      nlinarith
+    · rw [abs_eq_of_one_le_sq (by nlinarith)] at he
+      nlinarith
+  rw [enclosed, NyushiMath.closure_enclosed_graph_union_graph_uIcc (u := fun x ↦ x + 1)
+    (v := fun x ↦ |x ^ 2 - 1|) (by fun_prop) continuous_abs_sq_sub_one
+    (fun q ↦ by rw [Set.mem_union, mem_l]; exact Or.comm) (by norm_num) (by norm_num)
+    (by norm_num) hfin hne]
+  -- x = 0 で区間を分けると，-1 ≤ x ≤ 0 では C が上，0 ≤ x ≤ 2 では l が上
+  ext ⟨x, y⟩
   constructor
-  · rintro ⟨hpS, hb⟩
-    by_contra hR
-    obtain ⟨x, y⟩ := p
-    have hR₁ : (x, y) ∉ regionBetween (fun x ↦ x + 1) (fun x ↦ |x ^ 2 - 1|) (Set.Ioo (-1) 0) :=
-      fun h ↦ hR (Or.inl h)
-    have hR₂ : (x, y) ∉ regionBetween (fun x ↦ |x ^ 2 - 1|) (fun x ↦ x + 1) (Set.Ioo 0 2) :=
-      fun h ↦ hR (Or.inr h)
-    simp only [regionBetween, Set.mem_ofPred_eq, Set.mem_Ioo] at hR₁ hR₂
-    have hc : y ≠ |x ^ 2 - 1| := fun h ↦ hpS (Or.inl h)
-    have hl : y ≠ x + 1 := fun h ↦ hpS (Or.inr ((mem_l _).2 h))
-    refine absurd hb ?_
-    rcases lt_or_gt_of_ne hc with hc | hc <;> rcases lt_or_gt_of_ne hl with hl | hl
-    · -- C と l より下：下向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
-      rcases hq with (hq : q.2 = _) | hq
-      · simp only [hq, hqx]
-        linarith
-      · rw [mem_l, hqx] at hq
-        linarith
-    · -- x + 1 < y < |x² - 1|：-1 < x < 0 でないから x < -1 または x > 2
-      have hx : x ≤ -1 ∨ 0 ≤ x := by
-        by_contra hx
-        push Not at hx
-        exact hR₁ ⟨hx, hl, hc⟩
-      rcases hx with hx | hx
-      · -- x < -1：左向きの水平な半直線
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_left ?_
-        rintro ⟨c, d⟩ hq rfl
-        refine not_le.1 fun hcx ↦ ?_
-        dsimp only at hcx
-        rcases hq with hq | hq
-        · change _ = |c ^ 2 - 1| at hq
-          rw [abs_eq_of_one_le_sq (by nlinarith)] at hq
-          rw [abs_eq_of_one_le_sq (by nlinarith)] at hc
-          nlinarith
-        · rw [mem_l] at hq
-          change _ = c + 1 at hq
-          linarith
-      · -- x > 2：傾き 1 の向きの半直線
-        have hx2 : 2 < x := by
-          by_contra hx2
-          push Not at hx2
-          linarith [abs_le_of_mem_Icc ⟨hx, hx2⟩]
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1)) (by simp)
-          (fun t ht hq ↦ ?_)
-        simp only [mul_one] at hq
-        rcases hq with hq | hq
-        · change y + t = |(x + t) ^ 2 - 1| at hq
-          rw [abs_eq_of_one_le_sq (by nlinarith)] at hq
-          rw [abs_eq_of_one_le_sq (by nlinarith)] at hc
-          nlinarith
-        · rw [mem_l] at hq
-          change y + t = x + t + 1 at hq
-          linarith
-    · -- |x² - 1| < y < x + 1：0 < x < 2 になり R₂ に入る
-      refine absurd ⟨?_, hc, hl⟩ hR₂
-      have hx1 : -1 < x := by
-        by_contra hx1
-        push Not at hx1
-        linarith [abs_nonneg (x ^ 2 - 1)]
-      constructor
-      · by_contra hx0
-        push Not at hx0
-        rcases eq_or_lt_of_le hx0 with rfl | hx0
-        · norm_num at hc hl
-          linarith
-        · linarith [lt_abs_of_mem_Ioo ⟨hx1, hx0⟩]
-      · by_contra hx2
-        push Not at hx2
-        rw [abs_eq_of_one_le_sq (by nlinarith)] at hc
-        nlinarith
-    · -- C と l より上：上向きの半直線
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
-      rcases hq with (hq : q.2 = _) | hq
-      · simp only [hq, hqx]
-        linarith
-      · rw [mem_l, hqx] at hq
-        linarith
-  · rintro (hp | hp)
-    · refine ⟨hR₁S hp, ?_⟩
-      rw [NyushiMath.connectedComponentIn_eq_regionBetween hc₁ hc₂
-        (fun x hx ↦ lt_abs_of_mem_Ioo hx) hR₁S hK₁ hp]
-      exact NyushiMath.isBounded_regionBetween hc₁ hc₂ _ _
-    · refine ⟨hR₂S hp, ?_⟩
-      rw [NyushiMath.connectedComponentIn_eq_regionBetween hc₂ hc₁
-        (fun x hx ↦ abs_lt_of_mem_Ioo hx) hR₂S hK₂ hp]
-      exact NyushiMath.isBounded_regionBetween hc₂ hc₁ _ _
+  · rintro ⟨hx, hy⟩
+    dsimp only at hx hy
+    rcases le_total x 0 with h | h
+    · rw [Set.uIcc_of_le (le_abs_of_mem_Icc ⟨hx.1, h⟩)] at hy
+      exact Or.inl ⟨⟨hx.1, h⟩, hy⟩
+    · rw [Set.uIcc_of_ge (abs_le_of_mem_Icc ⟨h, hx.2⟩)] at hy
+      exact Or.inr ⟨⟨h, hx.2⟩, hy⟩
+  · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩)
+    · exact ⟨⟨hx.1, by linarith [hx.2]⟩, Set.Icc_subset_uIcc hy⟩
+    · exact ⟨⟨by linarith [hx.1], hx.2⟩, Set.Icc_subset_uIcc' hy⟩
 
 /-- 面積 S₁ = ∫_{-1}^{0} {(1 - x²) - (x + 1)} dx = 1/6。 -/
 theorem integral_S₁ : ∫ x in (-1 : ℝ)..0, (|x ^ 2 - 1| - (x + 1)) = 1 / 6 := by

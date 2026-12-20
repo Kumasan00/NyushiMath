@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Triangle
 
 /-!
 # 格子点から選ぶ三角形（東京大学 2026年度入試 理科・文科 第2問）
@@ -32,55 +33,16 @@ noncomputable def p (n : ℕ) : ℚ :=
 /-- 外積 (b - a) × (c - a)。これが 0 であることが a, b, c が同一直線上にある条件。 -/
 def cross (a b c : ℤ × ℤ) : ℤ := (b.1 - a.1) * (c.2 - a.2) - (c.1 - a.1) * (b.2 - a.2)
 
-/-- どの3点をとっても外積が 0 である平面の点集合は同一直線上にある。 -/
-theorem collinear_of_cross {S : Set (ℝ × ℝ)} (h : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,
-    (b.1 - a.1) * (c.2 - a.2) = (c.1 - a.1) * (b.2 - a.2)) : Collinear ℝ S := by
-  rcases S.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · exact collinear_empty ℝ _
-  rw [collinear_iff_of_mem ha]
-  by_cases hS : ∃ b ∈ S, b ≠ a
-  · obtain ⟨b, hb, hab⟩ := hS
-    -- c - a は b - a の実数倍
-    refine ⟨b - a, fun c hc ↦ ?_⟩
-    have e := h a ha b hb c hc
-    by_cases h₁ : b.1 - a.1 = 0
-    · have h₂ : b.2 - a.2 ≠ 0 := fun h₂ ↦ hab (Prod.ext (by linarith) (by linarith))
-      have : c.1 - a.1 = 0 := by
-        rw [h₁, zero_mul] at e
-        exact (mul_eq_zero.1 e.symm).resolve_right h₂
-      refine ⟨(c.2 - a.2) / (b.2 - a.2), Prod.ext ?_ ?_⟩ <;> simp only [vadd_eq_add,
-        Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Prod.fst_sub,
-        Prod.snd_sub]
-      · rw [h₁]; linarith
-      · field_simp; ring
-    · refine ⟨(c.1 - a.1) / (b.1 - a.1), Prod.ext ?_ ?_⟩ <;> simp only [vadd_eq_add,
-        Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Prod.fst_sub,
-        Prod.snd_sub]
-      · field_simp; ring
-      · field_simp; linarith
-  · push Not at hS
-    exact ⟨0, fun c hc ↦ ⟨0, by simp [hS c hc]⟩⟩
-
-/-- 平面の点集合が同一直線上にあることは，どの3点をとっても外積が 0 であることと同値。 -/
-theorem collinear_iff_cross (S : Set (ℝ × ℝ)) :
-    Collinear ℝ S ↔ ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,
-      (b.1 - a.1) * (c.2 - a.2) = (c.1 - a.1) * (b.2 - a.2) := by
-  refine ⟨fun h a ha b hb c hc ↦ ?_, collinear_of_cross⟩
-  obtain ⟨p₀, v, hv⟩ := (collinear_iff_exists_forall_eq_smul_vadd S).1 h
-  obtain ⟨r, rfl⟩ := hv a ha
-  obtain ⟨s, rfl⟩ := hv b hb
-  obtain ⟨t, rfl⟩ := hv c hc
-  simp only [vadd_eq_add, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  ring
-
 /-- 3点集合が三角形にならないことは，その3点が同一直線上にあることと同値。 -/
 theorem not_isTriangle_iff (s : Finset (ℤ × ℤ)) (hs : s.card = 3) :
     ¬ IsTriangle s ↔ ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, cross a b c = 0 := by
-  simp only [IsTriangle, hs, true_and, not_not, collinear_iff_cross]
+  -- 平面の点集合が同一直線上にあることは，どの3点をとっても外積が 0 であることと同値。
+  simp only [IsTriangle, hs, true_and, not_not, NyushiMath.collinear_iff_forall_cross_eq_zero]
   simp only [Set.forall_mem_image, mem_coe, Prod.map_fst, Prod.map_snd]
   refine forall₂_congr fun a _ ↦ forall₂_congr fun b _ ↦ forall₂_congr fun c _ ↦ ?_
-  rw [cross, sub_eq_zero]
-  exact_mod_cast Iff.rfl
+  rw [cross, ← Int.cast_inj (α := ℝ)]
+  push_cast
+  constructor <;> intro h <;> linarith
 
 /-! ### 同一直線上にある3点の組の分類 -/
 

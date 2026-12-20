@@ -114,12 +114,8 @@ theorem card_two : #{d : Fin 6 | face d % 4 = 2} = 2 := by
 
 /-- すべての X_k が奇数である目の出方は 3ⁿ 通り。 -/
 theorem card_all_odd (n : ℕ) : #{ω : Fin n → Fin 6 | ∀ k, Odd (X ω k)} = 3 ^ n := by
-  have h : ({ω : Fin n → Fin 6 | ∀ k, Odd (X ω k)} : Finset _) =
-      Fintype.piFinset fun _ ↦ ({d : Fin 6 | Odd (face d % 4)} : Finset (Fin 6)) := by
-    ext ω
-    rw [mem_filter, Fintype.mem_piFinset]
-    simp [X]
-  rw [h, Fintype.card_piFinset_const, card_odd]
+  refine (NyushiMath.card_forall fun _ d ↦ Odd (face d % 4)).trans ?_
+  rw [prod_const, card_odd, card_univ, Fintype.card_fin]
 
 /-- X_k = 2 で，残りの n 個がすべて奇数である目の出方は 2 · 3ⁿ 通り。 -/
 theorem card_two_and_odd {n : ℕ} (k : Fin (n + 1)) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 硬貨とさいころによる数直線上の点の移動（東北大学 2025年度入試 理系・文系 第1問）
@@ -78,44 +79,12 @@ theorem pos_eq {n : ℕ} (ω : Fin n → Outcome) :
   rw [pos, sum_congr rfl fun i _ ↦ h i, sum_sub_distrib, ← mul_sum, sum_boole]
   simp
 
-/-- -2 進む回がちょうど s である結果の列の確率は (1/4)^|s| (3/4)^(n - |s|)。 -/
-theorem sum_back_eq {n : ℕ} (s : Finset (Fin n)) :
-    ∑ ω : Fin n → Outcome with ({i | step (ω i) = -2} : Finset (Fin n)) = s,
-        ∏ i, weight (ω i) = (1 / 4) ^ #s * (3 / 4) ^ (n - #s) := by
-  have : ({ω : Fin n → Outcome | ({i | step (ω i) = -2} : Finset (Fin n)) = s} : Finset _) =
-      Fintype.piFinset fun i ↦ ({o | step o = -2 ↔ i ∈ s} : Finset Outcome) := by
-    ext ω
-    simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, Finset.ext_iff]
-  rw [this, ← prod_univ_sum]
-  have h (i : Fin n) :
-      ∑ o with step o = -2 ↔ i ∈ s, weight o = if i ∈ s then 1 / 4 else 3 / 4 := by
-    by_cases hi : i ∈ s <;> simp [hi, sum_weight_back, sum_weight_forward]
-  rw [prod_congr rfl fun i _ ↦ h i, prod_ite, prod_const, prod_const, filter_mem_eq_inter,
-    univ_inter, filter_not, filter_mem_eq_inter, univ_inter,
-    card_sdiff_of_subset (subset_univ s), card_univ, Fintype.card_fin]
-
 /-- -2 進む回数がちょうど k 回である確率は nCk (1/4)^k (3/4)^(n - k)。 -/
 theorem sum_card_back_eq (n k : ℕ) :
     ∑ ω : Fin n → Outcome with #{i | step (ω i) = -2} = k, ∏ i, weight (ω i) =
       n.choose k * (1 / 4) ^ k * (3 / 4) ^ (n - k) := by
-  rw [← sum_fiberwise_of_maps_to (g := fun ω : Fin n → Outcome ↦
-    ({i | step (ω i) = -2} : Finset (Fin n))) (t := powersetCard k univ)
-    (fun ω hω ↦ mem_powersetCard.2 ⟨subset_univ _, (mem_filter.1 hω).2⟩)]
-  have h (s : Finset (Fin n)) (hs : s ∈ powersetCard k univ) :
-      ∑ ω ∈ ({ω : Fin n → Outcome | #{i | step (ω i) = -2} = k} : Finset _) with
-        ({i | step (ω i) = -2} : Finset (Fin n)) = s, ∏ i, weight (ω i) =
-        (1 / 4) ^ k * (3 / 4) ^ (n - k) := by
-    have hk := (mem_powersetCard.1 hs).2
-    rw [filter_filter, ← hk, ← sum_back_eq s]
-    congr 1
-    ext ω
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · exact fun h ↦ h.2
-    · rintro rfl
-      exact ⟨rfl, rfl⟩
-  rw [sum_congr rfl h, sum_const, card_powersetCard, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring
+  rw [NyushiMath.sum_prod_card_filter_eq (fun o ↦ step o = -2) weight, sum_weight_back,
+    sum_weight_forward]
 
 /-- n 回後に点 P が原点にあるのは，-2 進んだ回数 k が 3k = n を満たすとき。 -/
 theorem pos_eq_zero_iff {n : ℕ} (ω : Fin n → Outcome) :

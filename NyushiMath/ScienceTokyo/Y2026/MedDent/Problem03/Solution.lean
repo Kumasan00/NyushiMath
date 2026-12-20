@@ -452,27 +452,32 @@ noncomputable def triangle (r c θ : ℝ) : Set (ℝ × ℝ) :=
 /-- 領域 (∗) の x 軸より下の部分。 -/
 def lower (r c : ℝ) : Set (ℝ × ℝ) := {p | p ∈ region r c ∧ p.2 ≤ 0}
 
-/-- 扇形の面積は (1/2)r²·2θ = r²θ。 -/
-theorem volume_sector {r c θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) :
-    volume (sector r c θ) = ENNReal.ofReal (r ^ 2 * θ) := by
-  have h := NyushiMath.volume_sector (r := r) (α := -(π / 2) - θ) (β := -(π / 2) + θ) hr.le
-    (by linarith [hθ.1]) (by linarith [hθ.2, pi_pos])
-  rw [show r ^ 2 * (-(π / 2) + θ - (-(π / 2) - θ)) / 2 = r ^ 2 * θ by ring] at h
-  rw [← h, ← measure_preimage_add volume ((0 : ℝ), c) (sector r c θ)]
-  congr 1
+/-- 扇形は，中心 (0, c) から見た偏角が -π/2 - θ 以上 -π/2 + θ 以下の点全体（真下の向きから測った角 ψ
+を偏角 ψ - π/2 に直す）。 -/
+theorem sector_eq_polar (r c θ : ℝ) :
+    sector r c θ = {p : ℝ × ℝ | ∃ ρ ∈ Icc 0 r, ∃ φ ∈ Icc (-(π / 2) - θ) (-(π / 2) + θ),
+      p = (((0 : ℝ), c).1 + ρ * cos φ, ((0 : ℝ), c).2 + ρ * sin φ)} := by
   ext ⟨x, y⟩
-  simp only [sector, mem_preimage, mem_ofPred_eq, Prod.mk_add_mk, zero_add, Prod.mk.injEq]
+  simp only [sector, mem_ofPred_eq, zero_add, Prod.mk.injEq]
   constructor
   · rintro ⟨ρ, hρ, ψ, hψ, hx, hy⟩
     refine ⟨ρ, hρ, ψ - π / 2, ⟨by linarith [hψ.1], by linarith [hψ.2]⟩, ?_, ?_⟩
     · rw [cos_sub_pi_div_two, hx]
-    · rw [sin_sub_pi_div_two]
-      linarith
+    · rw [sin_sub_pi_div_two, hy]
+      ring
   · rintro ⟨ρ, hρ, φ, hφ, hx, hy⟩
     refine ⟨ρ, hρ, φ + π / 2, ⟨by linarith [hφ.1], by linarith [hφ.2]⟩, ?_, ?_⟩
     · rw [sin_add_pi_div_two, hx]
     · rw [cos_add_pi_div_two, hy]
       ring
+
+/-- 扇形の面積は (1/2)r²·2θ = r²θ。 -/
+theorem volume_sector {r c θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) :
+    volume (sector r c θ) = ENNReal.ofReal (r ^ 2 * θ) := by
+  rw [sector_eq_polar, NyushiMath.volume_sector_center (0, c) hr.le (by linarith [hθ.1])
+    (by linarith [hθ.2, pi_pos])]
+  congr 1
+  ring
 
 /-- 三角形の面積は (1/2)·2r sin θ·r cos θ = (1/2)r² sin 2θ。 -/
 theorem volume_triangle {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) :
@@ -486,39 +491,30 @@ theorem volume_triangle {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) 
   ring
 
 /-- 円板 x² + (y - c)² ≤ r² の点のうち，中心 (0, c) から見て真下の向きとのなす角が θ 以下
-（|x| cos θ ≤ (c - y) sin θ）の点は扇形に含まれる。 -/
-theorem mem_sector {r c θ x y : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) (hy : y ≤ c)
+（|x| cos θ ≤ (c - y) sin θ）の点は扇形に含まれる。扇形は円板と2つの半平面の共通部分
+（中心から偏角 -π/2 - θ の向きにのびる半直線の左側，偏角 -π/2 + θ の向きにのびる半直線の右側）。 -/
+theorem mem_sector {r c θ x y : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) (_hy : y ≤ c)
     (hdist : x ^ 2 + (y - c) ^ 2 ≤ r ^ 2) (hangle : |x| * cos θ ≤ (c - y) * sin θ) :
     (x, y) ∈ sector r c θ := by
-  set z : ℂ := ⟨c - y, x⟩
-  have hre : ‖z‖ * cos z.arg = c - y := Complex.norm_mul_cos_arg z
-  have him : ‖z‖ * sin z.arg = x := Complex.norm_mul_sin_arg z
-  have harg := abs_le.1 (Complex.abs_arg_le_pi_div_two_iff.2 (show 0 ≤ z.re from sub_nonneg.2 hy))
   have hcos : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
-  refine ⟨‖z‖, ⟨norm_nonneg z, ?_⟩, z.arg, ?_, by rw [hre, him]; simp⟩
-  · refine (pow_le_pow_iff_left₀ (norm_nonneg z) hr.le two_ne_zero).1 (le_trans (le_of_eq ?_) hdist)
-    linear_combination (-‖z‖ ^ 2) * sin_sq_add_cos_sq z.arg + (‖z‖ * sin z.arg + x) * him +
-      (‖z‖ * cos z.arg + (c - y)) * hre
-  · rcases (norm_nonneg z).eq_or_lt with h | h
-    · rw [norm_eq_zero.1 h.symm, Complex.arg_zero]
-      exact ⟨by linarith [hθ.1], hθ.1.le⟩
-    · have h₁ := mul_le_mul_of_nonneg_right (le_abs_self x) hcos
-      have h₂ := mul_le_mul_of_nonneg_right (neg_abs_le x) hcos
-      constructor
-      · by_contra! hlt
-        have hs : 0 < sin (-θ - z.arg) :=
-          sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [hθ.1])
-        have : ‖z‖ * sin (-θ - z.arg) = -(x * cos θ) - (c - y) * sin θ := by
-          rw [← hre, ← him, sin_sub, sin_neg, cos_neg]
-          ring
-        linarith [mul_pos h hs]
-      · by_contra! hlt
-        have hs : 0 < sin (z.arg - θ) :=
-          sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [hθ.1])
-        have : ‖z‖ * sin (z.arg - θ) = x * cos θ - (c - y) * sin θ := by
-          rw [← hre, ← him, sin_sub]
-          ring
-        linarith [mul_pos h hs]
+  have h₁ := mul_le_mul_of_nonneg_right (le_abs_self x) hcos
+  have h₂ := mul_le_mul_of_nonneg_right (neg_abs_le x) hcos
+  have e₁ : cos (-(π / 2) - θ) = -sin θ := by
+    rw [cos_sub, cos_neg, sin_neg, cos_pi_div_two, sin_pi_div_two]
+    ring
+  have e₂ : sin (-(π / 2) - θ) = -cos θ := by
+    rw [sin_sub, cos_neg, sin_neg, cos_pi_div_two, sin_pi_div_two]
+    ring
+  have e₃ : cos (-(π / 2) + θ) = sin θ := by
+    rw [cos_add, cos_neg, sin_neg, cos_pi_div_two, sin_pi_div_two]
+    ring
+  have e₄ : sin (-(π / 2) + θ) = -cos θ := by
+    rw [sin_add, cos_neg, sin_neg, cos_pi_div_two, sin_pi_div_two]
+    ring
+  rw [sector_eq_polar, NyushiMath.sector_eq_disk_inter_halfPlanes (0, c) hr.le
+    (by linarith [hθ.1]) (by linarith [hθ.2])]
+  simp only [mem_ofPred_eq, sub_zero, e₁, e₂, e₃, e₄]
+  refine ⟨hdist, ?_, ?_⟩ <;> linarith
 
 /-- 扇形は，領域 (∗) の x 軸より下の部分と三角形を合わせたもの。 -/
 theorem sector_eq {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) :

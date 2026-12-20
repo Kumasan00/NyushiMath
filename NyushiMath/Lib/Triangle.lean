@@ -25,6 +25,10 @@ import NyushiMath.Lib.Distance
   書き直して示す（3点が一直線上にある場合も含める）。
 - 平行四辺形の面積公式 S = |x₁y₂ - x₂y₁|，S = √(|AB→|²|AD→|² - (AB→·AD→)²) と，
   長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
+- 3点が一直線上にある条件：座標平面の3点 A, B, C が一直線上にある ⟺ AB→ × AC→ = 0
+  （(a, b) × (c, d) = ad - bc）。三角形をなす（アフィン独立）⟺ AB→ × AC→ ≠ 0。A = O の形，`ℝ × ℝ` の形，
+  点集合 S のどの3点も外積が 0 の形。Mathlib にあるのは `Fin 3 → F` の外積と1次独立の関係
+  （`crossProduct_ne_zero_iff_linearIndependent`）で，平面の座標で書いた形はない。
 - 三角形の面積と内接円の半径 S = ½ r(a + b + c)（r = 2S/(a + b + c)）。内接円は「3辺のそれぞれに，
   その辺上の点で接する円」（辺を含む直線との共有点がただ1つで，それが辺上にある）として書く。
 - 三角形の成立条件：3辺の長さが x, y, z の三角形が存在する ⟺ x < y + z，y < z + x，z < x + y。
@@ -357,6 +361,142 @@ theorem area_rectangle (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D
     dist_eq_norm, ← mul_pow, zero_pow two_ne_zero, sub_zero,
     Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
 
+/-! ### 3点が一直線上にある条件 -/
+
+/-- 3点が一直線上にある条件（外積 = 0）：座標平面の3点 A, B, C が一直線上にある ⟺
+AB→ × AC→ = 0。ここで (a, b) × (c, d) = ad - bc。 -/
+theorem collinear_iff_cross_eq_zero_fin_two {A B C : EuclideanSpace ℝ (Fin 2)} :
+    Collinear ℝ {A, B, C} ↔ (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) = 0 := by
+  constructor
+  -- 一直線上にあれば，AB→ = r v，AC→ = s v と表せる。
+  · intro h
+    obtain ⟨v, hv⟩ := (collinear_iff_of_mem (p₀ := A) (by simp)).1 h
+    obtain ⟨r, hr⟩ := hv B (by simp)
+    obtain ⟨s, hs⟩ := hv C (by simp)
+    rw [hr, hs]
+    simp only [vadd_eq_add, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, add_sub_cancel_right]
+    ring
+  · intro h0
+    by_cases hAB : A = B
+    · rw [hAB, Set.insert_eq_of_mem (Set.mem_insert _ _)]
+      exact collinear_pair ℝ B C
+    -- A ≠ B のとき，AC→ は AB→ の実数倍
+    have hp : (B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2 ≠ 0 := by
+      intro hp
+      refine hAB (PiLp.ext fun i ↦ ?_)
+      fin_cases i
+      · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
+      · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
+    rw [collinear_iff_of_mem (p₀ := A) (by simp)]
+    refine ⟨B - A, ?_⟩
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    rintro p (rfl | rfl | rfl)
+    · exact ⟨0, by simp⟩
+    · exact ⟨1, by simp⟩
+    · refine ⟨((B 0 - A 0) * (p 0 - A 0) + (B 1 - A 1) * (p 1 - A 1)) /
+        ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2), PiLp.ext fun i ↦ ?_⟩
+      fin_cases i
+      · simp
+        field_simp
+        linear_combination -(B 1 - A 1) * h0
+      · simp
+        field_simp
+        linear_combination (B 0 - A 0) * h0
+
+/-- 3点が三角形をなす条件（外積 ≠ 0）：座標平面の3点 A, B, C が一直線上にない（アフィン独立）⟺
+AB→ × AC→ ≠ 0。ここで (a, b) × (c, d) = ad - bc。`collinear_iff_cross_eq_zero_fin_two` の否定。 -/
+theorem affineIndependent_iff_cross_ne_zero_fin_two {A B C : EuclideanSpace ℝ (Fin 2)} :
+    AffineIndependent ℝ ![A, B, C] ↔
+      (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) ≠ 0 := by
+  rw [affineIndependent_iff_not_collinear_set, collinear_iff_cross_eq_zero_fin_two]
+
+/-- 三角形の3頂点 A, B, C（アフィン独立）について，AB→ × AC→ ≠ 0。
+ここで (a, b) × (c, d) = ad - bc。`affineIndependent_iff_cross_ne_zero_fin_two` の ⇒。 -/
+theorem cross_ne_zero_of_affineIndependent {A B C : EuclideanSpace ℝ (Fin 2)}
+    (hABC : AffineIndependent ℝ ![A, B, C]) :
+    (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) ≠ 0 :=
+  affineIndependent_iff_cross_ne_zero_fin_two.1 hABC
+
+/-- 原点と2点が一直線上にある条件：原点 O と2点 B, C が一直線上にある ⟺ OB→ × OC→ = 0。
+ここで (a, b) × (c, d) = ad - bc。`collinear_iff_cross_eq_zero_fin_two` で A = O の場合。 -/
+theorem collinear_origin_iff_cross_eq_zero_fin_two {B C : EuclideanSpace ℝ (Fin 2)} :
+    Collinear ℝ {0, B, C} ↔ B 0 * C 1 - B 1 * C 0 = 0 := by
+  simp [collinear_iff_cross_eq_zero_fin_two]
+
+/-- 原点と2点が三角形をなす条件：原点 O と2点 B, C が一直線上にない（アフィン独立）⟺
+OB→ × OC→ ≠ 0。ここで (a, b) × (c, d) = ad - bc。`affineIndependent_iff_cross_ne_zero_fin_two` で
+A = O の場合。 -/
+theorem affineIndependent_origin_iff_cross_ne_zero_fin_two {B C : EuclideanSpace ℝ (Fin 2)} :
+    AffineIndependent ℝ ![0, B, C] ↔ B 0 * C 1 - B 1 * C 0 ≠ 0 := by
+  simp [affineIndependent_iff_cross_ne_zero_fin_two]
+
+/-- 点集合が直線 AB 上にあれば一直線上にある（`ℝ × ℝ`）：A ∈ S，B ≠ A で，S のどの点 C も
+AB→ × AC→ = 0 を満たすなら，S は一直線上にある。ここで (a, b) × (c, d) = ad - bc。
+`collinear_iff_cross_eq_zero`・`collinear_iff_forall_cross_eq_zero` の ⇐ で使う。 -/
+theorem collinear_of_forall_cross_eq_zero {S : Set (ℝ × ℝ)} {A B : ℝ × ℝ} (hA : A ∈ S)
+    (hAB : A ≠ B) (h : ∀ C ∈ S, (B.1 - A.1) * (C.2 - A.2) - (B.2 - A.2) * (C.1 - A.1) = 0) :
+    Collinear ℝ S := by
+  have hp : (B.1 - A.1) ^ 2 + (B.2 - A.2) ^ 2 ≠ 0 := by
+    intro hp
+    exact hAB (Prod.ext (by nlinarith [sq_nonneg (B.1 - A.1), sq_nonneg (B.2 - A.2)])
+      (by nlinarith [sq_nonneg (B.1 - A.1), sq_nonneg (B.2 - A.2)]))
+  -- AC→ は AB→ の実数倍（AB→・AC→/|AB→|² 倍）。
+  rw [collinear_iff_of_mem hA]
+  refine ⟨B - A, fun C hC ↦ ⟨((B.1 - A.1) * (C.1 - A.1) + (B.2 - A.2) * (C.2 - A.2)) /
+    ((B.1 - A.1) ^ 2 + (B.2 - A.2) ^ 2), Prod.ext ?_ ?_⟩⟩
+  · simp only [vadd_eq_add, Prod.fst_add, Prod.smul_fst, Prod.fst_sub, smul_eq_mul]
+    field_simp
+    linear_combination -(B.2 - A.2) * h C hC
+  · simp only [vadd_eq_add, Prod.snd_add, Prod.smul_snd, Prod.snd_sub, smul_eq_mul]
+    field_simp
+    linear_combination (B.1 - A.1) * h C hC
+
+/-- 3点が一直線上にある条件（外積 = 0，`ℝ × ℝ`）：座標平面の3点 A, B, C が一直線上にある ⟺
+AB→ × AC→ = 0。ここで (a, b) × (c, d) = ad - bc。`collinear_iff_cross_eq_zero_fin_two` を `ℝ × ℝ` の点で
+書いたもの。 -/
+theorem collinear_iff_cross_eq_zero {A B C : ℝ × ℝ} :
+    Collinear ℝ {A, B, C} ↔ (B.1 - A.1) * (C.2 - A.2) - (B.2 - A.2) * (C.1 - A.1) = 0 := by
+  constructor
+  -- 一直線上にあれば，AB→ = r v，AC→ = s v と表せる。
+  · intro h
+    obtain ⟨v, hv⟩ := (collinear_iff_of_mem (p₀ := A) (by simp)).1 h
+    obtain ⟨r, hr⟩ := hv B (by simp)
+    obtain ⟨s, hs⟩ := hv C (by simp)
+    rw [hr, hs]
+    simp only [vadd_eq_add, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+      add_sub_cancel_right]
+    ring
+  · intro h0
+    by_cases hAB : A = B
+    · rw [hAB, Set.insert_eq_of_mem (Set.mem_insert _ _)]
+      exact collinear_pair ℝ B C
+    refine collinear_of_forall_cross_eq_zero (by simp) hAB ?_
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    rintro C (rfl | rfl | rfl)
+    · ring
+    · ring
+    · exact h0
+
+/-- 点集合が一直線上にある条件（`ℝ × ℝ`）：座標平面の点集合 S が一直線上にある ⟺ S のどの3点
+A, B, C も AB→ × AC→ = 0 を満たす。ここで (a, b) × (c, d) = ad - bc。 -/
+theorem collinear_iff_forall_cross_eq_zero {S : Set (ℝ × ℝ)} :
+    Collinear ℝ S ↔ ∀ A ∈ S, ∀ B ∈ S, ∀ C ∈ S,
+      (B.1 - A.1) * (C.2 - A.2) - (B.2 - A.2) * (C.1 - A.1) = 0 := by
+  constructor
+  -- 一直線上にあれば，S の3点も一直線上にある。
+  · intro h A hA B hB C hC
+    refine collinear_iff_cross_eq_zero.1 (h.subset ?_)
+    simp [Set.insert_subset_iff, hA, hB, hC]
+  -- S の2点 A ≠ B があれば，S は直線 AB 上にある。なければ S は1点以下。
+  · intro h
+    by_cases hS : ∃ A ∈ S, ∃ B ∈ S, A ≠ B
+    · obtain ⟨A, hA, B, hB, hAB⟩ := hS
+      exact collinear_of_forall_cross_eq_zero hA hAB (h A hA B hB)
+    · push Not at hS
+      rcases S.eq_empty_or_nonempty with rfl | ⟨A, hA⟩
+      · exact collinear_empty ℝ _
+      · exact (collinear_singleton ℝ A).subset fun B hB ↦ (hS A hA B hB).symm
+
 /-! ### 三角形の面積と内接円の半径 -/
 
 open EuclideanGeometry RealInnerProductSpace in
@@ -437,40 +577,6 @@ theorem cross_mul_cross_nonneg {u₀ u₁ v₀ v₁ w₀ w₁ : ℝ} (hΔ : u₀
     · exact absurd h hΔ2.ne'
   rw [this, zero_mul] at hYm
   linarith
-
-open EuclideanGeometry in
-/-- 三角形の3頂点 A, B, C（アフィン独立）について，AB→ × AC→ ≠ 0。
-ここで (a, b) × (c, d) = ad - bc。 -/
-theorem cross_ne_zero_of_affineIndependent {A B C : EuclideanSpace ℝ (Fin 2)}
-    (hABC : AffineIndependent ℝ ![A, B, C]) :
-    (B 0 - A 0) * (C 1 - A 1) - (B 1 - A 1) * (C 0 - A 0) ≠ 0 := by
-  intro h0
-  refine affineIndependent_iff_not_collinear_set.1 hABC ?_
-  by_cases hAB : A = B
-  · rw [hAB, Set.insert_eq_of_mem (Set.mem_insert _ _)]
-    exact collinear_pair ℝ B C
-  -- A ≠ B のとき，AC→ は AB→ の実数倍
-  have hp : (B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2 ≠ 0 := by
-    intro hp
-    refine hAB (PiLp.ext fun i ↦ ?_)
-    fin_cases i
-    · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
-    · simp; nlinarith [sq_nonneg (B 0 - A 0), sq_nonneg (B 1 - A 1)]
-  rw [collinear_iff_of_mem (p₀ := A) (by simp)]
-  refine ⟨B - A, ?_⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  rintro p (rfl | rfl | rfl)
-  · exact ⟨0, by simp⟩
-  · exact ⟨1, by simp⟩
-  · refine ⟨((B 0 - A 0) * (p 0 - A 0) + (B 1 - A 1) * (p 1 - A 1)) /
-      ((B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2), PiLp.ext fun i ↦ ?_⟩
-    fin_cases i
-    · simp
-      field_simp
-      linear_combination -(B 1 - A 1) * h0
-    · simp
-      field_simp
-      linear_combination (B 0 - A 0) * h0
 
 open EuclideanGeometry in
 /-- 三角形の面積と内接円の半径（S = ½ r(a + b + c)）：三角形 ABC の3辺のそれぞれに，その辺上の点で

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 硬貨で並べる白玉と黒玉（九州大学 2026年度入試 理系 第3問・文系 第4問）
@@ -68,26 +69,23 @@ theorem length_le_length_balls (l : List Bool) : l.length ≤ (balls l).length :
 theorem prob_succ (r : ℝ) (m : ℕ) (E : List Ball → Prop) [DecidablePred E] :
     prob r (m + 1) E = (1 - r) * prob r m (fun bs ↦ E (.black :: bs)) +
       r * prob r m (fun bs ↦ E (.white :: .white :: bs)) := by
-  simp only [prob, Finset.sum_filter, Finset.mul_sum]
-  rw [← (Fin.consEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool,
+  simp only [prob, weight]
+  rw [NyushiMath.sum_filter_prod_cons fun b : Bool ↦ if b then r else 1 - r, Fintype.sum_bool,
     add_comm]
-  congr 1 <;> refine Finset.sum_congr rfl fun ω _ ↦ ?_ <;>
-    simp only [Fin.consEquiv, Equiv.coe_fn_mk, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ,
-      balls, List.flatMap_cons, place, weight, Fin.prod_univ_succ, List.cons_append,
-      List.nil_append] <;> split_ifs <;> simp_all
+  simp only [List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, balls, List.flatMap_cons, place,
+    List.cons_append, List.nil_append, ↓reduceIte, Bool.false_eq_true]
+  rfl
 
 /-- 最後の1回が影響しない事象の確率：m 回投げた後に何が出ても E の成否が変わらなければ，
 m + 1 回投げて E を満たす確率は m 回投げて E を満たす確率に等しい。 -/
 theorem prob_succ_eq (r : ℝ) (m : ℕ) (E : List Ball → Prop) [DecidablePred E]
     (hE : ∀ l : List Bool, l.length = m → ∀ b, (E (balls (l ++ [b])) ↔ E (balls l))) :
     prob r (m + 1) E = prob r m E := by
-  simp only [prob, Finset.sum_filter]
-  rw [← (Fin.snocEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool,
-    ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ω _ ↦ ?_
-  simp only [Fin.snocEquiv, Equiv.coe_fn_mk, List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last,
-    weight, Fin.prod_univ_castSucc, List.concat_eq_append, hE _ List.length_ofFn]
-  split_ifs <;> first | ring1 | simp_all
+  simp only [prob, weight]
+  rw [NyushiMath.sum_filter_prod_snoc fun b : Bool ↦ if b then r else 1 - r, Fintype.sum_bool]
+  simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append,
+    hE _ List.length_ofFn, ↓reduceIte, Bool.false_eq_true]
+  ring
 
 /-- 同じ事象の確率は等しい。 -/
 theorem prob_congr (r : ℝ) (m : ℕ) (E F : List Ball → Prop) [DecidablePred E] [DecidablePred F]

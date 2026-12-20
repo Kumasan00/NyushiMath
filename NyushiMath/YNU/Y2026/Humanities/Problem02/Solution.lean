@@ -185,27 +185,12 @@ theorem mem_segment_AB_iff (p : ℝ × ℝ) :
       p.1 ∈ Set.Icc (1 - √3 / 2) (√3 / 2) ∧ p.2 = (√3 + 1) / 8 * p.1 + (9 - √3) / 16 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have h1 : 1 < √3 := one_lt_sqrt_three_lt_two.1
-  rw [segment_eq_image]
-  constructor
-  · rintro ⟨θ, hθ, rfl⟩
-    simp only [A, B, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, Set.mem_Icc]
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · nlinarith [hθ.1]
-    · nlinarith [hθ.2]
-    · linear_combination (1 / 16 - θ / 8) * h3
-  · rintro ⟨hx, hy⟩
-    -- θ = (x - (1 - √3/2))/(√3 - 1)
-    have hd : 0 < √3 - 1 := by linarith
-    refine ⟨(p.1 - (1 - √3 / 2)) / (√3 - 1),
-      ⟨div_nonneg (by linarith [hx.1]) hd.le, (div_le_one hd).2 (by linarith [hx.2])⟩, ?_⟩
-    refine Prod.ext ?_ ?_
-    · simp only [A, B, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
-      field_simp
-      ring
-    · simp only [A, B, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
-      rw [hy]
-      field_simp
-      linear_combination (128 - 256 * p.1) * h3
+  -- A，B はともに直線 y = (√3 + 1)x/8 + (9 - √3)/16 上にある
+  rw [NyushiMath.segment_eq_of_snd_eq (m := (√3 + 1) / 8) (k := (9 - √3) / 16)
+    (by simp only [A]; linear_combination (1 / 16) * h3)
+    (by simp only [B]; linear_combination (-1 / 16) * h3),
+    Set.mem_ofPred_eq, Set.uIcc_of_le (by simp only [A, B]; linarith)]
+  rfl
 
 /-- 弧 BO は 0 ≤ x ≤ √3/2 で y = x² の部分。 -/
 theorem mem_arcBO_iff (p : ℝ × ℝ) : p ∈ arcBO ↔ p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 = p.1 ^ 2 := by
@@ -355,27 +340,16 @@ theorem part3 : (volume region).toReal = π / 12 + (3 * √3 - 5) / 8 := by
 
 namespace Alt.Sector
 
-open Pointwise in
 /-- (3) の別解で使う：O'(1, 0) を中心とする半径 1，中心角 π/6 の扇形 O'OA（O' からの距離が 1 以下で，
 O' から見た偏角が 5π/6 以上 π 以下の点全体）の面積は π · 1² · (π/6)/(2π) = π/12。 -/
 theorem volume_sector :
     (volume {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
       p = (1 + ρ * cos θ, ρ * sin θ)}).toReal = π / 12 := by
-  -- O' を原点に移す平行移動で，原点を中心とする扇形に帰着する
-  have h : {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
-      p = (1 + ρ * cos θ, ρ * sin θ)} = ((1 : ℝ), (0 : ℝ)) +ᵥ
-        {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
-          p = (ρ * cos θ, ρ * sin θ)} := by
-    ext p
-    simp only [Set.mem_vadd_set, Set.mem_ofPred_eq, vadd_eq_add]
-    constructor
-    · rintro ⟨ρ, hρ, θ, hθ, rfl⟩
-      exact ⟨_, ⟨ρ, hρ, θ, hθ, rfl⟩, by simp⟩
-    · rintro ⟨_, ⟨ρ, hρ, θ, hθ, rfl⟩, rfl⟩
-      exact ⟨ρ, hρ, θ, hθ, by simp⟩
   have hpi := pi_pos
-  rw [h, measure_vadd, NyushiMath.volume_sector zero_le_one (by linarith) (by linarith),
-    ENNReal.toReal_ofReal (by nlinarith)]
+  have h := NyushiMath.volume_sector_center (1, 0) zero_le_one (α := 5 * π / 6) (β := π)
+    (by linarith) (by linarith)
+  simp only [zero_add] at h
+  rw [h, ENNReal.toReal_ofReal (by nlinarith)]
   ring
 
 /-- (3) の別解で使う：△ABO' の面積は (5√3 - 4)/16。O'A→ = (-√3/2, 1/2)，O'B→ = (√3/2 - 1, 3/4)

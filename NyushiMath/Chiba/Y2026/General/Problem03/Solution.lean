@@ -2,9 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Integral
 import NyushiMath.Lib.MeanInequality
-import NyushiMath.Lib.RegionBetween
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第3問
@@ -92,48 +90,20 @@ theorem part2 {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) {C : Set (ℝ × ℝ)}
     · exact ⟨(eq_parabola_iff ha₁ _).2 (Or.inl rfl), rfl⟩
     · exact ⟨(eq_parabola_iff ha₁ _).2 (Or.inr rfl), rfl⟩
 
-/-- a² ≤ x ≤ 1 では，放物線 C は直線 y = x より下（直線上を含む）にある。 -/
-theorem parabola_le {a x : ℝ} (ha₁ : a < 1) (hx : x ∈ Set.Icc (a ^ 2) 1) :
-    (x - a) ^ 2 / (1 - a) ^ 2 ≤ x := by
-  have hk : 0 < (1 - a) ^ 2 := pow_pos (by linarith) 2
-  rw [← sub_nonneg, sub_parabola_eq ha₁]
-  refine div_nonneg ?_ hk.le
-  nlinarith [mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
-
-/-- 図形は a² ≤ x ≤ 1 で (x - a)²/(1 - a)² ≤ y ≤ x の部分。 -/
-theorem region_eq {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) :
-    region {p | p.2 = (p.1 - a) ^ 2 / (1 - a) ^ 2} =
-      {p | p.1 ∈ Set.Icc (a ^ 2) 1 ∧ p.2 ∈ Set.Icc ((p.1 - a) ^ 2 / (1 - a) ^ 2) p.1} := by
-  have ha : a ^ 2 < 1 := by nlinarith
-  -- 直線と C の差は (x - a²)(1 - x)/(1 - a)²
-  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic
-    (u := fun x ↦ (x - a) ^ 2 / (1 - a) ^ 2) (v := fun x ↦ x) (by fun_prop) continuous_id'
-    (fun _ ↦ Iff.rfl) (by positivity : 0 < 1 / (1 - a) ^ 2) ha fun x ↦ by
-      rw [sub_parabola_eq ha₁]
-      ring
-
-/-- 1/6公式より ∫_{a²}^1 {x - (x - a)²/(1 - a)²} dx = (1 - a²)³/(6(1 - a)²) = (1 - a)(1 + a)³/6。 -/
-theorem integral_sub_parabola {a : ℝ} (ha₁ : a < 1) :
-    ∫ x in a ^ 2..1, (x - (x - a) ^ 2 / (1 - a) ^ 2) = (1 - a) * (1 + a) ^ 3 / 6 := by
-  have hne : 1 - a ≠ 0 := by linarith
-  have : (fun x ↦ x - (x - a) ^ 2 / (1 - a) ^ 2) =
-      fun x ↦ -1 / (1 - a) ^ 2 * ((x - a ^ 2) * (x - 1)) := by
-    funext x
-    rw [sub_parabola_eq ha₁]
-    ring
-  rw [this, intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
-  field_simp
-  ring
-
 /-- (3) 放物線 C と直線 y = x で囲まれた図形の面積は S = (1 - a)(1 + a)³/6。 -/
 theorem part3 {a : ℝ} (ha₀ : 0 ≤ a) (ha₁ : a < 1) {C : Set (ℝ × ℝ)} (hC : IsC a C) :
     area C = (1 - a) * (1 + a) ^ 3 / 6 := by
-  have hc : Continuous fun x : ℝ ↦ (x - a) ^ 2 / (1 - a) ^ 2 := by fun_prop
-  rw [(part1 ha₀ ha₁ C).1 hC, area, region_eq ha₀ ha₁,
-    NyushiMath.area_between (f := fun x ↦ (x - a) ^ 2 / (1 - a) ^ 2) (g := fun x ↦ x)
-      hc.measurable measurable_id' (by nlinarith) hc.integrableOn_Icc
-      continuous_id'.integrableOn_Icc (fun x hx ↦ parabola_le ha₁ hx)]
-  exact integral_sub_parabola ha₁
+  have hne : 1 - a ≠ 0 := by linarith
+  have ha : a ^ 2 < 1 := by nlinarith
+  -- 直線と C の差は (x - a²)(1 - x)/(1 - a)² なので，1/6公式より (1 - a²)³/(6(1 - a)²)
+  rw [(part1 ha₀ ha₁ C).1 hC, area, region,
+    NyushiMath.area_closure_enclosed_sub_mul_sub (u := fun x ↦ (x - a) ^ 2 / (1 - a) ^ 2)
+      (v := fun x ↦ x) (by fun_prop) continuous_id' (fun _ ↦ Iff.rfl)
+      (by positivity : 0 < 1 / (1 - a) ^ 2) ha fun x ↦ by
+        rw [sub_parabola_eq ha₁]
+        ring]
+  field_simp
+  ring
 
 /-- S(a) = (1 - a)(1 + a)³/6 の導関数は S'(a) = (1 + a)²(1 - 2a)/3。 -/
 theorem hasDerivAt_S (a : ℝ) :

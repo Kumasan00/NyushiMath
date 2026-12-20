@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 千葉大学 2025年度入試 後期 理系 第6問
@@ -57,11 +58,8 @@ theorem card_odd_face (x : Bool) : #{e : Fin 6 | decide (Odd (face e)) = x} = 3 
 /-- n 回の目の偶奇の並び（奇数なら true）が β となる目の列は 3ⁿ 通り。 -/
 theorem card_pattern {n : ℕ} (β : Fin n → Bool) :
     #{d : Fin n → Fin 6 | (fun k ↦ decide (Odd (face (d k)))) = β} = 3 ^ n := by
-  have : ({d : Fin n → Fin 6 | (fun k ↦ decide (Odd (face (d k)))) = β} : Finset _) =
-      Fintype.piFinset (fun k ↦ ({e : Fin 6 | decide (Odd (face e)) = β k} : Finset _)) := by
-    ext d
-    simp [funext_iff]
-  rw [this, Fintype.card_piFinset]
+  simp only [funext_iff]
+  rw [NyushiMath.card_forall fun k e ↦ decide (Odd (face e)) = β k]
   simp [card_odd_face]
 
 /-- b_{k+1} は，k + 1 回目に出た目が奇数なら 1，偶数なら 0。 -/
@@ -345,24 +343,18 @@ namespace Alt.Recurrence
 
 /-! A の起きる回数が奇数である確率 Qₙ を，二項展開の代わりに漸化式で求める。 -/
 
-/-- 1 回目の結果が x，残りの n 回の結果が a となる確率は，それぞれの確率の積。 -/
-theorem weight_cons (p : ℝ) {n : ℕ} (x : Bool) (a : Fin n → Bool) :
-    weight p (Fin.cons x a : Fin (n + 1) → Bool) = (if x then p else 1 - p) * weight p a := by
-  rw [weight, Fin.prod_univ_succ]
-  simp [weight]
-
 /-- 漸化式：Qₙ₊₁ = (1 - p)Qₙ + p(1 - Qₙ)（1 回目に A が起きなければ残りの n 回で奇数回，
 起きれば残りの n 回で偶数回）。 -/
 theorem sum_odd_weight_succ (p : ℝ) (n : ℕ) :
     ∑ a : Fin (n + 1) → Bool, (if Odd #{k | a k} then weight p a else 0) =
       (1 - p) * ∑ a : Fin n → Bool, (if Odd #{k | a k} then weight p a else 0) +
         p * (1 - ∑ a : Fin n → Bool, (if Odd #{k | a k} then weight p a else 0)) := by
-  rw [← sum_even_weight, ← (Fin.consEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type,
-    Fintype.sum_bool, mul_sum, mul_sum, add_comm]
-  simp only [card_filter]
-  simp only [Fin.consEquiv_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
-    weight_cons, ↓reduceIte, Bool.false_eq_true, zero_add, add_comm 1, Nat.odd_add_one,
-    Nat.not_odd_iff_even, mul_ite, mul_zero]
+  rw [← sum_even_weight]
+  simp only [← sum_filter, weight]
+  rw [NyushiMath.sum_filter_prod_cons fun x : Bool ↦ if x then p else 1 - p, Fintype.sum_bool,
+    add_comm]
+  simp only [card_filter, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, ↓reduceIte,
+    Bool.false_eq_true, zero_add, add_comm 1, Nat.odd_add_one, Nat.not_odd_iff_even]
 
 /-- 漸化式を解いて，A の起きる回数が奇数である確率は Qₙ = {1 - (1 - 2p)ⁿ}/2。 -/
 theorem sum_odd_weight (p : ℝ) (n : ℕ) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 九州大学 2025年度入試 後期 理系 第3問
@@ -35,67 +36,14 @@ theorem num_notMem_Icc_iff (b : Fin 10) : num b ∉ Icc 1 6 ↔ 6 ≤ (b : ℕ) 
 theorem num_eq_seven_iff (b : Fin 10) : num b = 7 ↔ b = 6 := by
   simp only [num, Fin.ext_iff]; simp
 
-/-- 7 番が出る回の集合を S（n 個）と決めると，条件を満たす取り出し方は，S の回では 7 番，
-それ以外の回では 8，9，10 番のどれかを取り出すもの全体。 -/
-theorem fiber_eq {k n : ℕ} (S : Finset (Fin k)) (hS : #S = n) :
-    {ω ∈ ({ω : Fin k → Fin 10 | (∀ i, num (ω i) ∉ Icc 1 6) ∧ #{i | num (ω i) = 7} = n} : Finset _) |
-      ({i | ω i = 6} : Finset (Fin k)) = S} =
-      Fintype.piFinset (fun i ↦ if i ∈ S then ({6} : Finset (Fin 10)) else {7, 8, 9}) := by
-  ext ω
-  simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, num_notMem_Icc_iff,
-    num_eq_seven_iff]
-  constructor
-  · rintro ⟨⟨h6, -⟩, rfl⟩ i
-    by_cases hi : ω i = 6
-    · simp [hi]
-    · have h6i := h6 i
-      have hne : (ω i : ℕ) ≠ 6 := fun h ↦ hi (Fin.ext h)
-      have hi' : i ∉ ({x | ω x = 6} : Finset (Fin k)) := by simp [hi]
-      have := (ω i).isLt
-      simp only [hi', ↓reduceIte]
-      simp only [mem_insert, mem_singleton, Fin.ext_iff]
-      change (ω i : ℕ) = 7 ∨ (ω i : ℕ) = 8 ∨ (ω i : ℕ) = 9
-      omega
-  · intro h
-    have hS' : ({i | ω i = 6} : Finset (Fin k)) = S := by
-      ext i
-      have := h i
-      by_cases hi : i ∈ S
-      · simp only [hi, ite_true, mem_singleton] at this; simp [hi, this]
-      · simp only [hi, ite_false, mem_insert, mem_singleton] at this
-        simp only [mem_filter, mem_univ, true_and, hi, iff_false]
-        rcases this with h | h | h <;> rw [h] <;> decide
-    refine ⟨⟨fun i ↦ ?_, by rw [hS', hS]⟩, hS'⟩
-    have := h i
-    split_ifs at this with hi
-    · rw [mem_singleton.1 this]; decide
-    · simp only [mem_insert, mem_singleton] at this
-      rcases this with h | h | h <;> rw [h] <;> decide
-
-/-- S の回では 7 番の 1 通り，残りの k - |S| 回では 8，9，10 番の 3 通りなので，
-取り出し方は 3^(k - |S|) 通り。 -/
-theorem card_piFinset_eq {k : ℕ} (S : Finset (Fin k)) :
-    #(Fintype.piFinset (fun i ↦ if i ∈ S then ({6} : Finset (Fin 10)) else {7, 8, 9})) =
-      3 ^ (k - #S) := by
-  rw [Fintype.card_piFinset]
-  have : ∀ i : Fin k, #(if i ∈ S then ({6} : Finset (Fin 10)) else {7, 8, 9}) =
-      if i ∈ Sᶜ then 3 else 1 := by
-    intro i; by_cases hi : i ∈ S <;> simp [hi]
-  simp only [this, prod_ite_mem, univ_inter, prod_const, card_compl, Fintype.card_fin]
-
 /-- 7 番が出る n 回の選び方が ₖCₙ 通り，残りの k - n 回はそれぞれ 3 通りなので，
 条件を満たす取り出し方は ₖCₙ 3ᵏ⁻ⁿ 通り。 -/
 theorem card_eq (k n : ℕ) :
     #{ω : Fin k → Fin 10 | (∀ i, num (ω i) ∉ Icc 1 6) ∧ #{i | num (ω i) = 7} = n} =
       k.choose n * 3 ^ (k - n) := by
-  rw [card_eq_sum_card_fiberwise (f := fun ω ↦ ({i | ω i = 6} : Finset (Fin k)))
-    (t := powersetCard n univ)]
-  · rw [sum_congr rfl (fun S hS ↦ by
-      rw [fiber_eq S (mem_powersetCard.1 hS).2, card_piFinset_eq, (mem_powersetCard.1 hS).2])]
-    simp
-  · intro ω hω
-    simp only [coe_filter, Set.mem_ofPred_eq, num_eq_seven_iff] at hω
-    simp [mem_powersetCard, hω.2]
+  rw [NyushiMath.card_forall_and_card_filter_eq (fun b ↦ num b ∉ Icc 1 6) (fun b ↦ num b = 7),
+    show #{b : Fin 10 | num b ∉ Icc 1 6 ∧ num b = 7} = 1 by decide,
+    show #{b : Fin 10 | num b ∉ Icc 1 6 ∧ ¬num b = 7} = 3 by decide, one_pow, mul_one]
 
 /-- (2)(3) の前提：k が正の整数のとき，k > n の範囲で P_n が最大となる n は存在する。 -/
 theorem maxIndices_nonempty {k : ℕ} (hk : 0 < k) : (maxIndices k).Nonempty := by

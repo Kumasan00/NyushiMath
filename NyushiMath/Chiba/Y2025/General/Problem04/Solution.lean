@@ -107,7 +107,10 @@ theorem three_lt_add (x : ℝ) (hx : 3 < x) : 3 < 2 / 3 * x + 9 / x ^ 2 := by
     field_simp at h
     nlinarith [mul_pos (by linarith : (0 : ℝ) < x - 3) (by positivity : 0 < x ^ 2 + 3 * x + 9)]
   have h := (NyushiMath.prod_lt_sum_div_card_pow_iff (s := univ) (x := ![x / 3, x / 3, 9 / x ^ 2])
-    univ_nonempty (fun i _ ↦ by fin_cases i <;> simp <;> positivity)).2
+    univ_nonempty (fun i _ ↦ by
+      fin_cases i <;>
+        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val,
+          Matrix.cons_val_zero, Matrix.cons_val_one] <;> positivity)).2
     ⟨0, mem_univ _, 2, mem_univ _, by simpa using hne⟩
   simp only [Fin.prod_univ_three, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, card_univ, Fintype.card_fin] at h

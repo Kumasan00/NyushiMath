@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.ParametricCurve
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 面積
@@ -10,6 +12,9 @@ import NyushiMath.Lib.ParametricCurve
 
 - 2曲線で挟まれた図形（境界を含む縦線集合）の面積は「上 - 下」の定積分。y で積分する
   「右 - 左」の形も置く。
+- 面積の1/6公式：差が k(x - a)(b - x) の2曲線で挟まれた a ≤ x ≤ b の部分の面積は k(b - a)³/6。
+  一般にはベータ積分の公式の面積版（差が k(x - a)^m (b - x)^n）。縦線集合の形と，2つのグラフで
+  囲まれた部分の形を置く。
 - 曲線 y = g(x) の面積は 0，直線の面積は 0（図形を曲線・直線で分けて面積を足すとき，境界の
   重なりを無視するのに使う）。直線は一般に超平面の測度は 0 の形で示し，平面の体積が 0 であることは
   `NyushiMath/Lib/Volume.lean` に置く。
@@ -20,7 +25,9 @@ import NyushiMath.Lib.ParametricCurve
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
   中心 (a, b) の円板 (x - a)² + (y - b)² ≤ r²（境界を含まないものも）の面積 πr²。
-- 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)。
+- 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)（中心が原点の場合と一般の点 c の場合）。
+  中心角が π 以下の扇形は，円板と2つの半平面の共通部分。半円（円板と，中心を通る直線の片側の
+  共通部分）の面積 πr²/2。
 - 空間内の平面図形の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，その平面に直交座標を
   とって測った面積。
 
@@ -179,6 +186,103 @@ theorem area_between_y {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable 
   rw [hswap, ← area_between hf hg hcd hfi hgi hfg, Measure.volume_eq_prod,
     (Measure.measurePreserving_swap).measure_preimage
       (measurableSet_region_between_cc hf hg measurableSet_Icc).nullMeasurableSet]
+
+/-- ベータ積分の公式の面積版：a ≤ b，k ≥ 0，u，v が a ≤ x ≤ b で連続で，a ≤ x ≤ b において
+v(x) - u(x) = k(x - a)^m (b - x)^n のとき，2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で
+囲まれた図形（a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分）の面積は
+k · m! n!/(m + n + 1)! · (b - a)^(m + n + 1)。 -/
+theorem area_between_sub_pow_mul_sub_pow {u v : ℝ → ℝ} {k a b : ℝ} {m n : ℕ} (hk : 0 ≤ k)
+    (hab : a ≤ b) (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b))
+    (h : ∀ x ∈ Icc a b, v x - u x = k * (x - a) ^ m * (b - x) ^ n) :
+    (volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)}).toReal =
+      k * (m.factorial * n.factorial / (m + n + 1).factorial * (b - a) ^ (m + n + 1)) := by
+  have hg0 : 0 ≤ᵐ[volume.restrict (Icc a b)] fun x ↦ k * ((x - a) ^ m * (b - x) ^ n) :=
+    ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦
+      mul_nonneg hk
+        (mul_nonneg (pow_nonneg (sub_nonneg.2 hx.1) m) (pow_nonneg (sub_nonneg.2 hx.2) n))
+  -- 直線 x = x₀ での切り口は u(x₀) ≤ y ≤ v(x₀) で，長さは v(x₀) - u(x₀) = k(x₀ - a)^m (b - x₀)^n。
+  have hvol : volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)} =
+      ∫⁻ x in Icc a b, ENNReal.ofReal (k * ((x - a) ^ m * (b - x) ^ n)) := by
+    rw [Measure.volume_eq_prod,
+      Measure.prod_apply (NyushiMath.isClosed_between hu hv).measurableSet,
+      ← lintegral_indicator measurableSet_Icc]
+    congr 1
+    funext x
+    by_cases hx : x ∈ Icc a b
+    · have : Prod.mk x ⁻¹' {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)} =
+          Icc (u x) (v x) := by
+        ext y
+        simp only [mem_preimage, mem_ofPred_eq, hx, true_and]
+      rw [this, Real.volume_Icc, indicator_of_mem hx, h x hx, mul_assoc]
+    · have : Prod.mk x ⁻¹' {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)} = ∅ := by
+        ext y
+        simp only [mem_preimage, mem_ofPred_eq, hx, false_and, mem_empty_iff_false]
+      rw [this, measure_empty, indicator_of_notMem hx]
+  rw [hvol, ← ofReal_integral_eq_lintegral_ofReal (by fun_prop : Continuous fun x : ℝ ↦
+      k * ((x - a) ^ m * (b - x) ^ n)).integrableOn_Icc hg0,
+    ENNReal.toReal_ofReal (integral_nonneg_of_ae hg0), integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le hab, intervalIntegral.integral_const_mul,
+    NyushiMath.integral_sub_pow_mul_sub_pow]
+
+/-- 面積の1/6公式：a ≤ b，k ≥ 0，u，v が a ≤ x ≤ b で連続で，a ≤ x ≤ b において
+v(x) - u(x) = k(x - a)(b - x) のとき，2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で囲まれた図形
+（a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分）の面積は k(b - a)³/6。
+`area_between_sub_pow_mul_sub_pow` で m = n = 1 の場合。 -/
+theorem area_between_sub_mul_sub {u v : ℝ → ℝ} {k a b : ℝ} (hk : 0 ≤ k) (hab : a ≤ b)
+    (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b))
+    (h : ∀ x ∈ Icc a b, v x - u x = k * (x - a) * (b - x)) :
+    (volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)}).toReal =
+      k * (b - a) ^ 3 / 6 := by
+  rw [area_between_sub_pow_mul_sub_pow (m := 1) (n := 1) hk hab hu hv fun x hx ↦ by
+    rw [h x hx, pow_one, pow_one]]
+  simp [Nat.factorial]
+  ring
+
+/-- ベータ積分の公式の面積版（2つのグラフで囲まれた部分）：u，v が連続で，
+v(x) - u(x) = k(x - a)^m (b - x)^n（k > 0，a < b，m，n ≥ 1）のとき，2つのグラフ y = u(x)，
+y = v(x) の和集合 S で囲まれた部分（境界を含む）の面積は k · m! n!/(m + n + 1)! · (b - a)^(m + n + 1)
+（3次関数のグラフと接線で囲まれた部分の 1/12公式など）。囲まれた部分は a ≤ x ≤ b，
+u(x) ≤ y ≤ v(x) の部分（`closure_enclosed_graph_union_graph`）で，その面積は
+`area_between_sub_pow_mul_sub_pow`。 -/
+theorem area_closure_enclosed_sub_pow_mul_sub_pow {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (hS : ∀ q, q ∈ S ↔ q.2 = u q.1 ∨ q.2 = v q.1)
+    {k a b : ℝ} {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hk : 0 < k) (hab : a < b)
+    (h : ∀ x, v x - u x = k * (x - a) ^ m * (b - x) ^ n) :
+    (volume (closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)})).toReal =
+      k * (m.factorial * n.factorial / (m + n + 1).factorial * (b - a) ^ (m + n + 1)) := by
+  -- a < x < b では v(x) - u(x) > 0
+  have huv (x : ℝ) (hx : x ∈ Ioo a b) : u x < v x := by
+    have := mul_pos (mul_pos hk (pow_pos (sub_pos.2 hx.1) m)) (pow_pos (sub_pos.2 hx.2) n)
+    linarith [h x]
+  -- x = a，b では v(x) - u(x) = 0
+  have ha : u a = v a := by
+    linarith [h a, show k * (a - a) ^ m * (b - a) ^ n = 0 by simp [zero_pow hm]]
+  have hb : u b = v b := by
+    linarith [h b, show k * (b - a) ^ m * (b - b) ^ n = 0 by simp [zero_pow hn]]
+  -- x < a，x > b では v(x) - u(x) ≠ 0
+  have hne (x : ℝ) (hx : x ∉ Icc a b) : u x ≠ v x := by
+    have hxa : x - a ≠ 0 := sub_ne_zero.2 fun h ↦ hx (by rw [h]; exact ⟨le_rfl, hab.le⟩)
+    have hbx : b - x ≠ 0 := sub_ne_zero.2 fun h ↦ hx (by rw [← h]; exact ⟨hab.le, le_rfl⟩)
+    intro he
+    have := h x
+    rw [he, sub_self] at this
+    exact mul_ne_zero (mul_ne_zero hk.ne' (pow_ne_zero m hxa)) (pow_ne_zero n hbx) this.symm
+  rw [NyushiMath.closure_enclosed_graph_union_graph hu hv hS hab huv ha hb hne]
+  exact area_between_sub_pow_mul_sub_pow hk.le hab.le hu.continuousOn hv.continuousOn fun x _ ↦ h x
+
+/-- 面積の1/6公式（2つのグラフで囲まれた部分）：u，v が連続で，v(x) - u(x) = k(x - a)(b - x)
+（k > 0，a < b）のとき，2つのグラフ y = u(x)，y = v(x) の和集合 S で囲まれた部分（境界を含む）の
+面積は k(b - a)³/6（放物線と直線，2つの放物線で囲まれた部分など）。
+`area_closure_enclosed_sub_pow_mul_sub_pow` で m = n = 1 の場合。 -/
+theorem area_closure_enclosed_sub_mul_sub {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (hS : ∀ q, q ∈ S ↔ q.2 = u q.1 ∨ q.2 = v q.1)
+    {k a b : ℝ} (hk : 0 < k) (hab : a < b) (h : ∀ x, v x - u x = k * (x - a) * (b - x)) :
+    (volume (closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)})).toReal =
+      k * (b - a) ^ 3 / 6 := by
+  rw [area_closure_enclosed_sub_pow_mul_sub_pow hu hv hS one_ne_zero one_ne_zero hk hab
+    fun x ↦ by rw [h x, pow_one, pow_one]]
+  simp [Nat.factorial]
+  ring
 
 /-- 媒介変数表示の曲線の下の面積：a ≤ b，x(t) は [a, b] で連続で a < t < b で x'(t) > 0，
 y(t) は [a, b] で連続かつ 0 以上のとき，曲線 (x(t), y(t))（a ≤ t ≤ b）と x 軸で挟まれた図形
@@ -381,12 +485,21 @@ theorem volume_annularSector_neg_pi {r₁ r₂ φ : ℝ} (h₀ : 0 ≤ r₁) (h�
   congr 1
   ring
 
-/-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，原点からの距離が r₁ 以上 r₂ 以下で
-偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。 -/
-theorem volume_annularSector {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂) (hαβ : α ≤ β)
-    (hβ : β ≤ α + 2 * π) :
-    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} =
+/-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，点 c からの距離が r₁ 以上 r₂ 以下で
+c から見た偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。 -/
+theorem volume_annularSector_center (c : ℝ × ℝ) {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂)
+    (hαβ : α ≤ β) (hβ : β ≤ α + 2 * π) :
+    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
+      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} =
       ENNReal.ofReal ((r₂ ^ 2 - r₁ ^ 2) * (β - α) / 2) := by
+  -- c を原点に移す平行移動で，原点を中心とする扇形環にうつる。
+  have htr : {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
+      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} = (fun p ↦ p + -c) ⁻¹'
+      {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} := by
+    ext p
+    simp only [mem_ofPred_eq, mem_preimage, Prod.ext_iff, ← sub_eq_add_neg, Prod.fst_sub,
+      Prod.snd_sub, sub_eq_iff_eq_add']
+  rw [htr, measure_preimage_add_right]
   -- 原点のまわりの角 t = α + π の回転 L で，偏角 -π ～ -π + (β - α) の扇形環にうつる。
   set t := α + π
   set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
@@ -415,6 +528,15 @@ theorem volume_annularSector {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ :
   rw [himage, Measure.addHaar_image_linearMap, hdet, abs_one, ENNReal.ofReal_one, one_mul,
     volume_annularSector_neg_pi h₀ h₁ (by linarith) (by linarith)]
 
+/-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，原点からの距離が r₁ 以上 r₂ 以下で
+偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。
+`volume_annularSector_center` で c が原点の場合。 -/
+theorem volume_annularSector {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂) (hαβ : α ≤ β)
+    (hβ : β ≤ α + 2 * π) :
+    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} =
+      ENNReal.ofReal ((r₂ ^ 2 - r₁ ^ 2) * (β - α) / 2) := by
+  simpa using volume_annularSector_center 0 h₀ h₁ hαβ hβ
+
 /-- 扇形の面積：0 ≤ r，α ≤ β ≤ α + 2π のとき，原点を中心とする半径 r，中心角 β - α の扇形
 （原点からの距離が r 以下で偏角が α 以上 β 以下の点全体）の面積は ½r²(β - α)。
 扇形環の面積で r₁ = 0 の場合。 -/
@@ -422,6 +544,141 @@ theorem volume_sector {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α ≤ β) (hβ : 
     volume {p : ℝ × ℝ | ∃ ρ ∈ Icc 0 r, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} =
       ENNReal.ofReal (r ^ 2 * (β - α) / 2) := by
   rw [volume_annularSector le_rfl hr hαβ hβ]
+  congr 1
+  ring
+
+/-- 扇形の面積：0 ≤ r，α ≤ β ≤ α + 2π のとき，点 c を中心とする半径 r，中心角 β - α の扇形
+（c からの距離が r 以下で c から見た偏角が α 以上 β 以下の点全体）の面積は ½r²(β - α)。
+`volume_annularSector_center` で r₁ = 0 の場合。 -/
+theorem volume_sector_center (c : ℝ × ℝ) {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α ≤ β)
+    (hβ : β ≤ α + 2 * π) :
+    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc 0 r, ∃ θ ∈ Icc α β, p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} =
+      ENNReal.ofReal (r ^ 2 * (β - α) / 2) := by
+  rw [volume_annularSector_center c le_rfl hr hαβ hβ]
+  congr 1
+  ring
+
+/-- 扇形は円板と2つの半平面の共通部分：0 ≤ r，α < β ≤ α + π のとき，点 c を中心とする半径 r，
+中心角 β - α の扇形（c からの距離が r 以下で c から見た偏角が α 以上 β 以下の点全体）は，
+円板 (x - c₁)² + (y - c₂)² ≤ r² のうち，c から偏角 α の向きにのびる半直線の左側（境界を含む）
+かつ偏角 β の向きにのびる半直線の右側（境界を含む）にある部分。 -/
+theorem sector_eq_disk_inter_halfPlanes (c : ℝ × ℝ) {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α < β)
+    (hβ : β ≤ α + π) :
+    {p : ℝ × ℝ | ∃ ρ ∈ Icc 0 r, ∃ θ ∈ Icc α β, p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} =
+      {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+        0 ≤ (p.2 - c.2) * cos α - (p.1 - c.1) * sin α ∧
+        0 ≤ (p.1 - c.1) * sin β - (p.2 - c.2) * cos β} := by
+  ext p
+  -- c からの変位 (x, y) = (p.1 - c.1, p.2 - c.2) で考える。
+  obtain ⟨x, hx⟩ : ∃ x, p.1 = c.1 + x := ⟨p.1 - c.1, by ring⟩
+  obtain ⟨y, hy⟩ : ∃ y, p.2 = c.2 + y := ⟨p.2 - c.2, by ring⟩
+  have hp (ρ θ : ℝ) : p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ) ↔
+      x = ρ * cos θ ∧ y = ρ * sin θ := by
+    rw [Prod.ext_iff, hx, hy, add_right_inj, add_right_inj]
+  simp only [mem_ofPred_eq, mem_Icc, hp, hx, hy, add_sub_cancel_left]
+  constructor
+  · rintro ⟨ρ, ⟨hρ0, hρr⟩, θ, ⟨hθ1, hθ2⟩, rfl, rfl⟩
+    refine ⟨?_, ?_, ?_⟩
+    · have : (ρ * cos θ) ^ 2 + (ρ * sin θ) ^ 2 = ρ ^ 2 := by
+        linear_combination ρ ^ 2 * cos_sq_add_sin_sq θ
+      rw [this]
+      exact pow_le_pow_left₀ hρ0 hρr 2
+    · -- (ρ sin θ) cos α - (ρ cos θ) sin α = ρ sin(θ - α) ≥ 0（0 ≤ θ - α ≤ π）
+      have : ρ * sin θ * cos α - ρ * cos θ * sin α = ρ * sin (θ - α) := by
+        rw [sin_sub]; ring
+      rw [this]
+      exact mul_nonneg hρ0 (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
+    · -- (ρ cos θ) sin β - (ρ sin θ) cos β = ρ sin(β - θ) ≥ 0（0 ≤ β - θ ≤ π）
+      have : ρ * cos θ * sin β - ρ * sin θ * cos β = ρ * sin (β - θ) := by
+        rw [sin_sub]; ring
+      rw [this]
+      exact mul_nonneg hρ0 (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
+  · rintro ⟨h1, h2, h3⟩
+    -- c からの距離 ρ = √(x² + y²)。
+    obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = √(x ^ 2 + y ^ 2) := ⟨_, rfl⟩
+    have hρ2 : ρ ^ 2 = x ^ 2 + y ^ 2 := by rw [hρ]; exact sq_sqrt (by positivity)
+    have hρ0 : 0 ≤ ρ := by rw [hρ]; exact sqrt_nonneg _
+    have hρr : ρ ≤ r := by rw [hρ]; exact (sqrt_le_left hr).2 h1
+    rcases hρ0.eq_or_lt with h0 | h0
+    · -- ρ = 0 なら p = c で，偏角は α にとればよい。
+      have hx0 : x = 0 := by nlinarith
+      have hy0 : y = 0 := by nlinarith
+      exact ⟨0, ⟨le_rfl, hr⟩, α, ⟨le_rfl, hαβ.le⟩, by simp [hx0], by simp [hy0]⟩
+    -- 偏角 α の向きから測った偏角 φ = arccos c'（0 ≤ φ ≤ π）をとる。
+    obtain ⟨c', hc'⟩ : ∃ c', c' = (x * cos α + y * sin α) / ρ := ⟨_, rfl⟩
+    obtain ⟨s', hs'⟩ : ∃ s', s' = (y * cos α - x * sin α) / ρ := ⟨_, rfl⟩
+    have hρc : ρ * c' = x * cos α + y * sin α := by rw [hc']; exact mul_div_cancel₀ _ h0.ne'
+    have hρs : ρ * s' = y * cos α - x * sin α := by rw [hs']; exact mul_div_cancel₀ _ h0.ne'
+    have hs0 : 0 ≤ s' := by rw [hs']; exact div_nonneg h2 hρ0
+    have hcs : c' ^ 2 + s' ^ 2 = 1 := by
+      have : ρ ^ 2 * (c' ^ 2 + s' ^ 2) = ρ ^ 2 * 1 := by
+        linear_combination (ρ * c' + x * cos α + y * sin α) * hρc +
+          (ρ * s' + y * cos α - x * sin α) * hρs + (x ^ 2 + y ^ 2) * sin_sq_add_cos_sq α - hρ2
+      exact mul_left_cancel₀ (by positivity) this
+    have hcosφ : cos (arccos c') = c' := cos_arccos (by nlinarith) (by nlinarith)
+    have hsinφ : sin (arccos c') = s' := by
+      rw [sin_arccos, show 1 - c' ^ 2 = s' ^ 2 by linarith, sqrt_sq hs0]
+    have hxe : x = ρ * cos (α + arccos c') := by
+      rw [cos_add, hcosφ, hsinφ]
+      linear_combination (-cos α) * hρc + sin α * hρs - x * sin_sq_add_cos_sq α
+    have hye : y = ρ * sin (α + arccos c') := by
+      rw [sin_add, hcosφ, hsinφ]
+      linear_combination (-sin α) * hρc - cos α * hρs - y * sin_sq_add_cos_sq α
+    refine ⟨ρ, ⟨hρ0, hρr⟩, α + arccos c', ⟨by linarith [arccos_nonneg c'], ?_⟩, hxe, hye⟩
+    -- β < α + φ なら x sin β - y cos β = ρ sin(β - (α + φ)) < 0 となり矛盾。
+    by_contra hlt
+    push Not at hlt
+    have hneg : sin (β - (α + arccos c')) < 0 :=
+      sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith [arccos_le_pi c'])
+    have h3' : x * sin β - y * cos β = ρ * sin (β - (α + arccos c')) := by
+      rw [sin_sub]
+      linear_combination sin β * hxe - cos β * hye
+    rw [h3'] at h3
+    exact absurd h3 (not_le.2 (mul_neg_of_pos_of_neg h0 hneg))
+
+/-- 扇形の面積（円板と2つの半平面の共通部分の形）：0 ≤ r，α < β ≤ α + π のとき，
+円板 (x - c₁)² + (y - c₂)² ≤ r² のうち，c から偏角 α の向きにのびる半直線の左側（境界を含む）
+かつ偏角 β の向きにのびる半直線の右側（境界を含む）にある部分の面積は ½r²(β - α)。
+`sector_eq_disk_inter_halfPlanes` で `volume_sector_center` の扇形に言い換える。 -/
+theorem volume_disk_inter_halfPlanes (c : ℝ × ℝ) {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α < β)
+    (hβ : β ≤ α + π) :
+    volume {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+      0 ≤ (p.2 - c.2) * cos α - (p.1 - c.1) * sin α ∧
+      0 ≤ (p.1 - c.1) * sin β - (p.2 - c.2) * cos β} = ENNReal.ofReal (r ^ 2 * (β - α) / 2) := by
+  rw [← sector_eq_disk_inter_halfPlanes c hr hαβ hβ,
+    volume_sector_center c hr hαβ.le (by linarith [pi_pos])]
+
+/-- 半円の面積：0 ≤ r，(a, b) ≠ (0, 0) のとき，中心 c，半径 r の円板 (x - c₁)² + (y - c₂)² ≤ r² の
+うち，c を通る直線 a(x - c₁) + b(y - c₂) = 0 の片側 a(x - c₁) + b(y - c₂) ≤ 0（境界を含む）にある
+部分の面積は πr²/2。`volume_disk_inter_halfPlanes` で α を (-b, a) の偏角，β = α + π とした場合。 -/
+theorem volume_halfDisk (c : ℝ × ℝ) {r a b : ℝ} (hr : 0 ≤ r) (h : a ≠ 0 ∨ b ≠ 0) :
+    volume {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+      a * (p.1 - c.1) + b * (p.2 - c.2) ≤ 0} = ENNReal.ofReal (π * r ^ 2 / 2) := by
+  -- 偏角 α を (-b, a) の偏角にとると，半平面は偏角 α から α + π までの部分。
+  set z : ℂ := ⟨-b, a⟩
+  have hz : z ≠ 0 := fun hz ↦ by
+    have h₁ : -b = 0 := congrArg Complex.re hz
+    have h₂ : a = 0 := congrArg Complex.im hz
+    rcases h with h | h
+    · exact h h₂
+    · exact h (neg_eq_zero.1 h₁)
+  have hn : 0 < ‖z‖ := norm_pos_iff.2 hz
+  have hcos : cos z.arg = -b / ‖z‖ := Complex.cos_arg hz
+  have hsin : sin z.arg = a / ‖z‖ := Complex.sin_arg z
+  have key (x y : ℝ) : 0 ≤ y * cos z.arg - x * sin z.arg ↔ a * x + b * y ≤ 0 := by
+    rw [hcos, hsin, show y * (-b / ‖z‖) - x * (a / ‖z‖) = -(a * x + b * y) / ‖z‖ by ring,
+      le_div_iff₀ hn, zero_mul, neg_nonneg]
+  have key' (x y : ℝ) : 0 ≤ x * sin (z.arg + π) - y * cos (z.arg + π) ↔ a * x + b * y ≤ 0 := by
+    rw [sin_add_pi, cos_add_pi, show x * -sin z.arg - y * -cos z.arg =
+      y * cos z.arg - x * sin z.arg by ring, key]
+  have hset : {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+      a * (p.1 - c.1) + b * (p.2 - c.2) ≤ 0} =
+      {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+        0 ≤ (p.2 - c.2) * cos z.arg - (p.1 - c.1) * sin z.arg ∧
+        0 ≤ (p.1 - c.1) * sin (z.arg + π) - (p.2 - c.2) * cos (z.arg + π)} := by
+    ext p
+    simp only [mem_ofPred_eq, key, key', and_self]
+  rw [hset, volume_disk_inter_halfPlanes c hr (by linarith [pi_pos]) le_rfl]
   congr 1
   ring
 

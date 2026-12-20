@@ -120,18 +120,6 @@ theorem isLocalMin_log_nine : IsLocalMin f (log 9) :=
   isLocalMin_of_anti_mono log_three_lt_log_nine (lt_add_one (log 9)) strictAntiOn_Ioc.antitoneOn
     (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
-/-- x = 0 は極小でない：左側の区間 x ≤ 0 で増加する。 -/
-theorem not_isLocalMin_zero : ¬IsLocalMin f 0 := by
-  refine NyushiMath.not_isLocalMin_of_left ?_
-  filter_upwards [self_mem_nhdsWithin] with y hy
-  exact strictMonoOn_Iic (Set.mem_Iic.mpr (le_of_lt hy)) le_rfl hy
-
-/-- x = log 9 は極大でない：右側の区間 x ≥ log 9 で増加する。 -/
-theorem not_isLocalMax_log_nine : ¬IsLocalMax f (log 9) := by
-  refine NyushiMath.not_isLocalMax_of_right ?_
-  filter_upwards [self_mem_nhdsWithin] with y hy
-  exact strictMonoOn_Ici le_rfl (Set.mem_Ici.mpr (le_of_lt hy)) hy
-
 /-- 極大となるのは x = 0 だけ（増減表より）。 -/
 theorem localMax_set : {x | x ≠ log 3 ∧ IsLocalMax f x} = {0} := by
   ext x
@@ -145,10 +133,9 @@ theorem localMax_set : {x | x ≠ log 3 ∧ IsLocalMax f x} = {0} := by
     rcases lt_or_gt_of_ne hx3 with h3 | h3
     · exact NyushiMath.not_isLocalMax_of_strictAntiOn (b := (x + log 3) / 2) ⟨h, by linarith⟩
         (strictAntiOn_Ico.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩) hm
-    rcases lt_trichotomy x (log 9) with h9 | rfl | h9
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := (log 3 + x) / 2) ⟨by linarith, h9⟩
+    rcases lt_or_ge x (log 9) with h9 | h9
+    · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := (log 3 + x) / 2) ⟨by linarith, h9.le⟩
         (strictAntiOn_Ioc.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2⟩) hm
-    · exact not_isLocalMax_log_nine hm
     · exact NyushiMath.not_isLocalMax_of_strictMonoOn (b := x + 1) ⟨h9, by linarith⟩
         (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
   · rintro rfl
@@ -161,12 +148,11 @@ theorem localMin_set : {x | x ≠ log 3 ∧ IsLocalMin f x} = {log 9} := by
   constructor
   · rintro ⟨hx3, hm⟩
     by_contra hne
-    rcases lt_trichotomy x 0 with h | rfl | h
+    rcases le_or_gt x 0 with h | h
     · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
         (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-    · exact not_isLocalMin_zero hm
     rcases lt_or_gt_of_ne hx3 with h3 | h3
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := (x + log 3) / 2) ⟨h, by linarith⟩
+    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := (x + log 3) / 2) ⟨h.le, by linarith⟩
         (strictAntiOn_Ico.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩) hm
     rcases lt_or_gt_of_ne hne with h9 | h9
     · exact NyushiMath.not_isLocalMin_of_strictAntiOn (a := (log 3 + x) / 2) ⟨by linarith, h9⟩

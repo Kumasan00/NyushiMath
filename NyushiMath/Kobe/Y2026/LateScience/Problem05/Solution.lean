@@ -198,9 +198,7 @@ theorem not_isLocalMax_θ₂ {a : ℝ} (ha : 0 ≤ a) :
     · rw [← cos_two_pi_sub]
       refine lt_of_lt_of_eq ?_ hcos
       exact cos_lt_cos_of_nonneg_of_le_pi hθ₀.le (by linarith [hx.1]) (by linarith [hx.2])
-  refine NyushiMath.not_isLocalMax_of_left ?_
-  filter_upwards [Ioo_mem_nhdsLT (show π + π / 2 < 2 * π - arccos p by linarith)] with y hy
-  exact hanti ⟨hy.1.le, hy.2.le⟩ ⟨by linarith, le_rfl⟩ hy.2
+  exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨by linarith, le_rfl⟩ hanti
 
 /-- a ≦ 2 のとき，φ₁ = arccos((-a - √(a² + 32))/8) で f は極大でない（π/2 ≦ x ≦ φ₁ で f は
 減少）。 -/
@@ -220,9 +218,7 @@ theorem not_isLocalMax_φ₁ {a : ℝ} (ha : 0 ≤ a) (ha2 : a ≤ 2) :
     · refine lt_of_eq_of_lt hcos.symm ?_
       exact cos_lt_cos_of_nonneg_of_le_pi (by linarith [hx.1, pi_pos]) (arccos_le_pi q) hx.2
     · linarith [cos_neg_of_pi_div_two_lt_of_lt hx.1 (by linarith [hx.2, arccos_le_pi q, pi_pos])]
-  refine NyushiMath.not_isLocalMax_of_left ?_
-  filter_upwards [Ioo_mem_nhdsLT hφ₀] with y hy
-  exact hanti ⟨hy.1.le, hy.2.le⟩ ⟨hφ₀.le, le_rfl⟩ hy.2
+  exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hφ₀, le_rfl⟩ hanti
 
 /-- 0 < x < 2π で f が x で極大なら，cos x は g(t) = 0 の解。 -/
 theorem quad_cos_eq_zero_of_mem {a x : ℝ} (hx : x ∈ localMaxPoints a) :

@@ -238,12 +238,12 @@ theorem part3 {θ a b c d : ℝ} {x y : ℕ → ℝ} (hθ : θ ∈ Set.Ioo 0 π)
   obtain ⟨ha, hb, hc', hd⟩ := Problem02.part2 hθ hs hc
   subst ha hb hc' hd
   intro n hn
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   -- 等比数列 wₙ = w₁ (2(cos θ + i sin θ))ⁿ⁻¹，w₁ = 1
-  have hw := NyushiMath.eq_mul_pow_of_succ
-    (a := fun m ↦ (y (m + 1) : ℂ) - x (m + 1) * I) (r := 2 * (cos θ + sin θ * I))
-    (fun m ↦ w_succ (Nat.le_add_left 1 m) hs) m
-  simp only [zero_add, hs.1, hs.2.1, ofReal_one, ofReal_zero, zero_mul, sub_zero, one_mul] at hw
+  have hw := NyushiMath.eq_mul_pow_of_succ_of_one_le
+    (a := fun m ↦ (y m : ℂ) - x m * I) (r := 2 * (cos θ + sin θ * I)) (fun m hm ↦ w_succ hm hs) hn
+  simp only [hs.1, hs.2.1, ofReal_one, ofReal_zero, zero_mul, sub_zero, one_mul] at hw
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Nat.add_sub_cancel] at hw
   -- ド・モアブルの定理
   rw [← ofReal_ofNat, NyushiMath.polar_pow] at hw
   simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]

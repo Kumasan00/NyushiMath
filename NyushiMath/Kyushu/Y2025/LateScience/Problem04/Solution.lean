@@ -150,16 +150,12 @@ theorem part1 :
       xC_strictAntiOn.antitoneOn xC_strictMonoOn.monotoneOn
   · intro θ hθ
     rcases le_or_gt θ (π / 2) with h | h
-    · refine NyushiMath.not_isLocalMax_of_left ?_
-      filter_upwards [Ioo_mem_nhdsLT hθ.1] with y hy
-      exact xC_strictAntiOn ⟨hy.1.le, by linarith [hy.2]⟩ ⟨hθ.1.le, h⟩ hy.2
-    · refine NyushiMath.not_isLocalMax_of_right ?_
-      filter_upwards [Ioo_mem_nhdsGT hθ.2] with y hy
-      exact xC_strictMonoOn ⟨h.le, hθ.2.le⟩ ⟨by linarith [hy.1], hy.2.le⟩ hy.1
+    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hθ.1, h⟩ xC_strictAntiOn
+    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h.le, hθ.2⟩ xC_strictMonoOn
   · -- y は θ の前後で増加し続ける
     intro θ hθ
-    exact ⟨NyushiMath.not_isLocalMin_of_strictMonoOn hθ yC_strictMonoOn,
-      NyushiMath.not_isLocalMax_of_strictMonoOn hθ yC_strictMonoOn⟩
+    exact ⟨NyushiMath.not_isLocalMin_of_strictMonoOn (Ioo_subset_Ioc_self hθ) yC_strictMonoOn,
+      NyushiMath.not_isLocalMax_of_strictMonoOn (Ioo_subset_Ico_self hθ) yC_strictMonoOn⟩
   · ext Q
     simp only [mem_ofPred_eq, mem_singleton_iff]
     constructor

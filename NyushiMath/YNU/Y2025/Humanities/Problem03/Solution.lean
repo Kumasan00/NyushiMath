@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Area
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.Triangle
@@ -266,12 +265,8 @@ theorem part3 : rRange = {r | r < -3 / 2 ∨ -3 / 2 < r} := by
 
 /-- 三角形の面積公式：△OPQ の面積は T = ½|p f(q) - q f(p)|。 -/
 theorem T_eq (p q : ℝ) : T p q = |p * f q - q * f p| / 2 := by
-  have h := NyushiMath.volume_convexHull_triangle_toLp_fin_two 0 (p, f p) (q, f q)
-  have h0 : (!₂[(0 : ℝ × ℝ).1, (0 : ℝ × ℝ).2] : Plane) = 0 := by
-    ext i
-    fin_cases i <;> simp
-  rw [h0] at h
-  rw [T, pt, pt, ← h, NyushiMath.area_triangle_origin]
+  rw [T, NyushiMath.area_triangle_origin_fin_two]
+  simp [pt]
 
 /-- (4) T² = (1/8)(2r² - 2r + 1)(2r + 3)²。 -/
 theorem part4 {p q r s : ℝ} (h : Setting p q r s) :
@@ -370,17 +365,13 @@ theorem part5 : {r ∈ rRange | IsLocalMaxOn g rRange r} = {-1 / (2 * √2)} := 
     by_contra hne
     rcases lt_trichotomy r (-3 / 2) with h | h | h
     · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := r - 1) (b := -3 / 2)
-        ⟨by linarith, h⟩ (strictAntiOn_g_Iic.mono Icc_subset_Iic_self) hmax
+        ⟨by linarith, h.le⟩ (strictAntiOn_g_Iic.mono Icc_subset_Iic_self) hmax
     · exact hr h
     rcases lt_trichotomy r (-(√2 / 4)) with h' | h' | h'
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h, h'⟩ strictMonoOn_g_Icc₁ hmax
+    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h.le, h'⟩ strictMonoOn_g_Icc₁ hmax
     · exact hne h'
-    rcases lt_trichotomy r (√2 / 4) with h'' | rfl | h''
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h', h''⟩ strictAntiOn_g_Icc₂ hmax
-    · -- r = √2/4 では右側で g は増加する（極小）。
-      refine NyushiMath.not_isLocalMax_of_right ?_ hmax
-      filter_upwards [self_mem_nhdsWithin] with y hy
-      exact strictMonoOn_g_Ici (mem_Ici.2 le_rfl) (mem_Ici.2 (le_of_lt hy)) hy
+    rcases lt_or_ge r (√2 / 4) with h'' | h''
+    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h', h''.le⟩ strictAntiOn_g_Icc₂ hmax
     · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := √2 / 4) (b := r + 1)
         ⟨h'', by linarith⟩ (strictMonoOn_g_Ici.mono Icc_subset_Ici_self) hmax
   · -- 増減表より r = -√2/4 で極大。

@@ -104,7 +104,7 @@ theorem part1 {x y : ℕ → ℝ} (h : Seq x y) (k : ℝ) :
 /-- 公比 r の等比数列の一般項：c_{m+1} = r^m c₁。 -/
 theorem geometric_term {c : ℕ → ℝ} {r : ℝ} (hc : ∀ n ≥ 1, c (n + 1) = r * c n) (m : ℕ) :
     c (m + 1) = r ^ m * c 1 := by
-  rw [NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ c (m + 1)) (fun n ↦ hc (n + 1) (by omega)) m,
+  rw [NyushiMath.eq_mul_pow_of_succ_of_one_le hc (Nat.le_add_left 1 m), Nat.add_sub_cancel,
     mul_comm]
 
 /-- aₙ - bₙ = 2·4^{n-1}，aₙ + 2bₙ = -7^{n-1}（n = m + 1）。 -/

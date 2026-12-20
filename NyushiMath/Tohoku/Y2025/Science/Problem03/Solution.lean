@@ -46,9 +46,7 @@ theorem not_isLocalMax_of_deriv_pos_right {F : ℝ → ℝ} {x₀ : ℝ} (hF : D
   have hmono : StrictMonoOn F (Icc x₀ u) :=
     strictMonoOn_of_deriv_pos (convex_Icc _ _) hF.continuous.continuousOn
       (by rw [interior_Icc]; exact fun x hx ↦ hsub hx)
-  refine NyushiMath.not_isLocalMax_of_right ?_
-  filter_upwards [Ioo_mem_nhdsGT hu] with x hx
-  exact hmono ⟨le_rfl, hu.le⟩ ⟨hx.1.le, hx.2.le⟩ hx.1
+  exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨le_rfl, hu⟩ hmono
 
 /-- x₀ の左側で導関数が負ならば，F は x₀ で極大値をとらない。 -/
 theorem not_isLocalMax_of_deriv_neg_left {F : ℝ → ℝ} {x₀ : ℝ} (hF : Differentiable ℝ F)
@@ -57,9 +55,7 @@ theorem not_isLocalMax_of_deriv_neg_left {F : ℝ → ℝ} {x₀ : ℝ} (hF : Di
   have hanti : StrictAntiOn F (Icc l x₀) :=
     strictAntiOn_of_deriv_neg (convex_Icc _ _) hF.continuous.continuousOn
       (by rw [interior_Icc]; exact fun x hx ↦ hsub hx)
-  refine NyushiMath.not_isLocalMax_of_left ?_
-  filter_upwards [Ioo_mem_nhdsLT hl] with x hx
-  exact hanti ⟨hx.1.le, hx.2.le⟩ ⟨hl.le, le_rfl⟩ hx.2
+  exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hl, le_rfl⟩ hanti
 
 /-- x₀ の右側の近くでは x ≠ r。 -/
 theorem eventually_ne_nhdsGT (x₀ r : ℝ) : ∀ᶠ x in 𝓝[>] x₀, x ≠ r := by

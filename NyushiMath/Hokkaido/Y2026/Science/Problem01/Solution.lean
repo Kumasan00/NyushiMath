@@ -100,11 +100,10 @@ theorem b_sub_third {a : ℕ → ℝ} (ha : Seq a) :
 theorem b_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, 1 / (a n + 2) = 1 / 3 + (-1 / 2) ^ n := by
   intro n hn
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have h := NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ 1 / (a (m + 1) + 2) - 1 / 3)
-    (fun m ↦ b_sub_third ha (m + 1) (by omega)) m
-  simp only [zero_add, b_one ha] at h
-  rw [pow_succ]
+  have h := NyushiMath.eq_mul_pow_of_succ_of_one_le (a := fun m ↦ 1 / (a m + 2) - 1 / 3)
+    (b_sub_third ha) hn
+  simp only [b_one ha] at h
+  rw [← pow_sub_one_mul (by omega : n ≠ 0)]
   linear_combination h
 
 /-- (3) 一般項は aₙ = (2ⁿ - 6(-1)ⁿ)/(2ⁿ + 3(-1)ⁿ)。 -/

@@ -148,16 +148,16 @@ theorem isLocalMax_f_iff_of_nonneg {x : ℝ} (hx : 0 ≤ x) : IsLocalMax f x ↔
       rw [show f 0 = 0 by simp [f]]
       exact f_pos_of_mem (Or.inl hy)
     rcases lt_trichotomy x (1 / Real.sqrt 3) with hxa | hxa | hxa
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx0, hxa⟩ strictMonoOn_f_Icc_zero hmax
+    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx0.le, hxa⟩ strictMonoOn_f_Icc_zero hmax
     · exact hne hxa
     rcases lt_trichotomy x 1 with hx1 | rfl | hx1
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxa, hx1⟩ strictAntiOn_f_Icc_one hmax
+    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxa, hx1.le⟩ strictAntiOn_f_Icc_one hmax
     · refine NyushiMath.not_isLocalMax_of_right ?_ hmax
       filter_upwards [Ioo_mem_nhdsGT one_lt_two] with y hy
       rw [show f 1 = 0 by simp [f]]
       exact f_pos_of_mem (Or.inr hy.1)
     · exact NyushiMath.not_isLocalMax_of_strictMonoOn
-        (show x ∈ Set.Ioo 1 (x + 1) from ⟨hx1, by linarith⟩)
+        (show x ∈ Set.Ico 1 (x + 1) from ⟨hx1.le, by linarith⟩)
         (strictMonoOn_f_Ici_one.mono Set.Icc_subset_Ici_self) hmax
   · rintro rfl
     exact isLocalMax_of_mono_anti ha ha1
@@ -172,16 +172,13 @@ theorem isLocalMin_f_iff_of_nonneg {x : ℝ} (hx : 0 ≤ x) : IsLocalMin f x ↔
     by_contra hne
     simp only [not_or] at hne
     have hx0 : 0 < x := lt_of_le_of_ne hx (Ne.symm hne.1)
-    rcases lt_trichotomy x (1 / Real.sqrt 3) with hxa | rfl | hxa
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx0, hxa⟩ strictMonoOn_f_Icc_zero hmin
-    · refine NyushiMath.not_isLocalMin_of_right ?_ hmin
-      filter_upwards [Ioo_mem_nhdsGT ha1] with y hy
-      exact strictAntiOn_f_Icc_one ⟨le_rfl, ha1.le⟩ (Set.Ioo_subset_Icc_self hy) hy.1
+    rcases lt_or_ge x (1 / Real.sqrt 3) with hxa | hxa
+    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx0, hxa.le⟩ strictMonoOn_f_Icc_zero hmin
     rcases lt_trichotomy x 1 with hx1 | hx1 | hx1
     · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxa, hx1⟩ strictAntiOn_f_Icc_one hmin
     · exact hne.2 hx1
     · exact NyushiMath.not_isLocalMin_of_strictMonoOn
-        (show x ∈ Set.Ioo 1 (x + 1) from ⟨hx1, by linarith⟩)
+        (show x ∈ Set.Ioc 1 (x + 1) from ⟨hx1, by linarith⟩)
         (strictMonoOn_f_Ici_one.mono Set.Icc_subset_Ici_self) hmin
   · rintro (rfl | rfl) <;> exact isLocalMin_f_of_eq_zero (by simp [f])
 

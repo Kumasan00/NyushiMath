@@ -198,9 +198,8 @@ theorem isMaxPoint_iff (n : ℕ) (x : ℝ) :
   · rintro ⟨hmax, hx⟩
     rcases eq_of_deriv_f_eq_zero n hx hmax.deriv_eq_zero with rfl | rfl
     · rfl
-    · refine absurd hmax (NyushiMath.not_isLocalMax_of_left ?_)
-      filter_upwards [Ioo_mem_nhdsLT h2] with y hy
-      exact strictAntiOn_f_mid n ⟨hy.1.le, hy.2.le⟩ ⟨h2.le, le_rfl⟩ hy.2
+    · exact absurd hmax
+        (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h2, le_rfl⟩ (strictAntiOn_f_mid n))
   · rintro rfl
     exact ⟨isLocalMax_f n, h1, h2.trans h3⟩
 
@@ -211,9 +210,8 @@ theorem isMinPoint_iff (n : ℕ) (x : ℝ) :
   constructor
   · rintro ⟨hmin, hx⟩
     rcases eq_of_deriv_f_eq_zero n hx hmin.deriv_eq_zero with rfl | rfl
-    · refine absurd hmin (NyushiMath.not_isLocalMin_of_left ?_)
-      filter_upwards [Ioo_mem_nhdsLT h1] with y hy
-      exact strictMonoOn_f_left n ⟨hy.1.le, hy.2.le⟩ ⟨h1.le, le_rfl⟩ hy.2
+    · exact absurd hmin
+        (NyushiMath.not_isLocalMin_of_strictMonoOn ⟨h1, le_rfl⟩ (strictMonoOn_f_left n))
     · rfl
   · rintro rfl
     exact ⟨isLocalMin_f n, h1.trans h2, h3⟩

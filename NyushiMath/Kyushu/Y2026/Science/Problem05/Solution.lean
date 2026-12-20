@@ -137,11 +137,9 @@ theorem part1 :
   · ext x
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     intro hx
-    rcases lt_trichotomy x (-1 / 2) with h | rfl | h
+    rcases lt_or_ge x (-1 / 2) with h | h
     · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := x - 1) (b := -1 / 2)
-        ⟨by linarith, h⟩ (strictAntiOn_f.mono Icc_subset_Iic_self) hx
-    · exact NyushiMath.not_isLocalMax_of_right
-        (eventually_nhdsWithin_of_forall fun y hy ↦ hmin y (ne_of_gt hy)) hx
+        ⟨by linarith, h.le⟩ (strictAntiOn_f.mono Icc_subset_Iic_self) hx
     · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := -1 / 2) (b := x + 1)
         ⟨h, by linarith⟩ (strictMonoOn_f.mono Icc_subset_Ici_self) hx
   · -- 極小値の計算（部分積分）

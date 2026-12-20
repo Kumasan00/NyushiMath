@@ -154,9 +154,8 @@ theorem not_isLocalMax_zero {a : ℝ} (ha : 0 ≤ a) : ¬IsLocalMax (f a) 0 :=
 
 /-- a > 0 のとき，f は x = -a/3 で極小でない（-a/3 < x < 0 で f(x) < f(-a/3)）。 -/
 theorem not_isLocalMin_neg_div_three {a : ℝ} (ha : 0 < a) : ¬IsLocalMin (f a) (-a / 3) :=
-  NyushiMath.not_isLocalMin_of_right (by
-    filter_upwards [Ioo_mem_nhdsGT (by linarith : -a / 3 < 0)] with y hy
-    exact strictAntiOn_Icc_neg_div_three_zero a ⟨le_rfl, by linarith⟩ ⟨hy.1.le, hy.2.le⟩ hy.1)
+  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by linarith⟩
+    (strictAntiOn_Icc_neg_div_three_zero a)
 
 /-- (2) a = 3（(1) の答えを代入）のとき，f が極大値をとるのは x = -1 のときだけで極大値は 0，
 極小値をとるのは x = 0 のときだけで極小値は -1。 -/

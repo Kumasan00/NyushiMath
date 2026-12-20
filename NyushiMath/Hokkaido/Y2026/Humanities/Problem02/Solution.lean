@@ -77,12 +77,10 @@ theorem b_sub_third {a : ℕ → ℝ} (ha : Seq a) :
 theorem b_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, 1 / (a n + 2) = 1 / 3 + 1 / 3 * (-1 / 2) ^ n := by
   intro n hn
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  -- 添字を 1 ずらした数列 b_{m+1} - 1/3 に等比数列の一般項の公式を使う
-  have h := NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ 1 / (a (m + 1) + 2) - 1 / 3)
-    (fun m ↦ b_sub_third ha (m + 1) (by omega)) m
-  simp only [zero_add, b_one ha] at h
-  rw [pow_succ]
+  have h := NyushiMath.eq_mul_pow_of_succ_of_one_le (a := fun m ↦ 1 / (a m + 2) - 1 / 3)
+    (b_sub_third ha) hn
+  simp only [b_one ha] at h
+  rw [← pow_sub_one_mul (by omega : n ≠ 0)]
   linear_combination h
 
 /-- (2) 一般項は aₙ = (2ⁿ - 2(-1)ⁿ)/(2ⁿ + (-1)ⁿ)。 -/
@@ -169,10 +167,8 @@ theorem c_succ {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
 theorem c_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, (a n - 1) / (a n + 2) = -(-1 / 2) ^ n := by
   intro n hn
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  -- 添字を 1 ずらした数列 c_{m+1} に等比数列の一般項の公式を使う
-  rw [NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ (a (m + 1) - 1) / (a (m + 1) + 2))
-    (fun m ↦ c_succ ha (n := m + 1) (by omega)) m, zero_add, ha.2.1, pow_succ]
+  rw [NyushiMath.eq_mul_pow_of_succ_of_one_le (a := fun m ↦ (a m - 1) / (a m + 2))
+    (fun m hm ↦ c_succ ha hm) hn, ha.2.1, ← pow_sub_one_mul (by omega : n ≠ 0)]
   norm_num
   ring
 

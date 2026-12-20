@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Hokkaido.Y2026.Common.ReciprocalSequence.Solution
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 北海道大学 2026年度入試 文系 第2問
@@ -76,13 +77,13 @@ theorem b_sub_third {a : ℕ → ℝ} (ha : Seq a) :
 theorem b_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, 1 / (a n + 2) = 1 / 3 + 1 / 3 * (-1 / 2) ^ n := by
   intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => rw [b_one ha]; norm_num
-  | succ k hk ih =>
-    have := b_sub_third ha k hk
-    rw [ih] at this
-    rw [pow_succ]
-    linear_combination this
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  -- 添字を 1 ずらした数列 b_{m+1} - 1/3 に等比数列の一般項の公式を使う
+  have h := NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ 1 / (a (m + 1) + 2) - 1 / 3)
+    (fun m ↦ b_sub_third ha (m + 1) (by omega)) m
+  simp only [zero_add, b_one ha] at h
+  rw [pow_succ]
+  linear_combination h
 
 /-- (2) 一般項は aₙ = (2ⁿ - 2(-1)ⁿ)/(2ⁿ + (-1)ⁿ)。 -/
 theorem part2 {a : ℕ → ℝ} (ha : Seq a) :
@@ -168,11 +169,12 @@ theorem c_succ {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
 theorem c_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, (a n - 1) / (a n + 2) = -(-1 / 2) ^ n := by
   intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => rw [ha.2.1]; norm_num
-  | succ k hk ih =>
-    rw [c_succ ha hk, ih, pow_succ]
-    ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  -- 添字を 1 ずらした数列 c_{m+1} に等比数列の一般項の公式を使う
+  rw [NyushiMath.eq_mul_pow_of_succ (a := fun m ↦ (a (m + 1) - 1) / (a (m + 1) + 2))
+    (fun m ↦ c_succ ha (n := m + 1) (by omega)) m, zero_add, ha.2.1, pow_succ]
+  norm_num
+  ring
 
 /-- (2) 別解（不動点との差の比）：一般項は aₙ = (2ⁿ - 2(-1)ⁿ)/(2ⁿ + (-1)ⁿ)。 -/
 theorem part2 {a : ℕ → ℝ} (ha : Seq a) :

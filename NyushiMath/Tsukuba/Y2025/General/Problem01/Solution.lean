@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第1問
@@ -35,9 +36,8 @@ def CondA (a r : ℝ) : Prop :=
 
 /-- 等比数列の一般項：a_{n+1} = a rⁿ。 -/
 theorem IsGeom.eq {a r : ℝ} {s : ℕ → ℝ} (hs : IsGeom a r s) (n : ℕ) : s (n + 1) = a * r ^ n := by
-  induction n with
-  | zero => simpa using hs.1
-  | succ n ih => rw [hs.2 (n + 1) (by omega), ih]; ring
+  rw [← hs.1]
+  exact NyushiMath.eq_mul_pow_of_succ (a := fun n ↦ s (n + 1)) (fun n ↦ hs.2 (n + 1) (by omega)) n
 
 /-- x が π/2 + kπ の形でなければ cos x ≠ 0。 -/
 theorem cos_ne_zero_of_forall_ne {x : ℝ} (h : ∀ k : ℤ, x ≠ π / 2 + k * π) : cos x ≠ 0 := by

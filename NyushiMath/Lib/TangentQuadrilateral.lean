@@ -242,14 +242,6 @@ theorem closure_enclosed_kite {c α : ℝ} (hc₁ : -1 < c) (hc₂ : c < 1) (hα
     · nlinarith [mul_le_mul_of_nonneg_left h4 hθ, mul_pos hθ0 (by linarith : (0 : ℝ) < 3 - c)]
   simpa using map_mem_closure hφ h0 hmaps
 
-/-- 異なる 2 つの接点について OQ₁→·OQ₂→ < 1。 -/
-theorem inner_lt_one_of_norm_eq_one (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1) (hne : Q₁ ≠ Q₂) :
-    ⟪Q₁, Q₂⟫ < 1 := by
-  have h := norm_sub_sq_real Q₁ Q₂
-  have hpos : 0 < ‖Q₁ - Q₂‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
-  rw [hQ₁, hQ₂] at h
-  nlinarith
-
 /-- 2 つの接点について OQ₁→·OQ₂→ > -1（OQ₁→ + OQ₂→ と OP→ の内積は 2 で，OQ₁→ + OQ₂→ ≠ 0）。 -/
 theorem neg_one_lt_inner_of_inner_eq_one (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1)
     (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) : -1 < ⟪Q₁, Q₂⟫ := by
@@ -278,7 +270,7 @@ theorem exists_coord_closure_enclosed_tangents_radii (hQ₁ : ‖Q₁‖ = 1)
         0 ≤ x.1 ∧ 0 ≤ x.2 ∧
         x.1 + ⟪Q₁, Q₂⟫ * x.2 ≤ 1 ∧ ⟪Q₁, Q₂⟫ * x.1 + x.2 ≤ 1 := by
   -- c = OQ₁→·OQ₂→ は -1 < c < 1
-  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hne
+  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hne
   have hc₁ : -1 < ⟪Q₁, Q₂⟫ := neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
   obtain ⟨e, he⟩ := exists_coord_of_inner_sq_lt_one hQ₁ hQ₂ (by nlinarith)
   -- OP→ = α(OQ₁→ + OQ₂→)
@@ -311,7 +303,7 @@ theorem closure_enclosed_tangents_radii (hQ₁ : ‖Q₁‖ = 1)
         Bornology.IsBounded
           (connectedComponentIn ((ℓ₁ : Set _) ∪ ℓ₂ ∪ segment ℝ 0 Q₁ ∪ segment ℝ 0 Q₂)ᶜ X)} =
       convexHull ℝ {0, Q₁, P} ∪ convexHull ℝ {0, P, Q₂} := by
-  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hne
+  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hne
   have hc₁ : -1 < ⟪Q₁, Q₂⟫ := neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
   obtain ⟨e, α, he, hα, hP, hreg⟩ :=
     exists_coord_closure_enclosed_tangents_radii hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂

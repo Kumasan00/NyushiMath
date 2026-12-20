@@ -140,19 +140,16 @@ theorem isMaxOn_F_iff {n : ℕ} {c x : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) (hx : 
       (isLeast_Icc hcm)
   have hanti : StrictAntiOn (F n c) (Icc m 1) := strictAntiOn_right hc1
   have hm0 : 0 ≤ m := hc0.trans hcm
-  rw [isMaxOn_iff]
   constructor
   · intro h
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact absurd (h m ⟨hm0, hm1⟩)
+    · exact absurd (h ⟨hm0, hm1⟩)
         (not_le.2 (hmono ⟨hx.1, hlt.le⟩ ⟨hm0, le_rfl⟩ hlt))
-    · exact absurd (h m ⟨hm0, hm1⟩)
+    · exact absurd (h ⟨hm0, hm1⟩)
         (not_le.2 (hanti ⟨le_rfl, hm1⟩ ⟨hgt.le, hx.2⟩ hgt))
-  · rintro rfl y hy
-    rcases le_total y m with hym | hmy
-    · exact hmono.monotoneOn ⟨hy.1, hym⟩ ⟨hm0, le_rfl⟩ hym
-    · exact hanti.antitoneOn ⟨le_rfl, hm1⟩ ⟨hmy, hy.2⟩ hmy
+  · rintro rfl
+    exact isMaxOn_Icc_of_mono_anti hmono.monotoneOn hanti.antitoneOn
 
 /-- 0 ≤ kₙ < 1 ならば k_{n+1} = ((n + 2)kₙ + 1)/(n + 3)。 -/
 theorem k_succ {k : ℕ → ℝ} (hk : IsSeq k) {n : ℕ} (hn : 1 ≤ n) (h0 : 0 ≤ k n) (h1 : k n < 1) :

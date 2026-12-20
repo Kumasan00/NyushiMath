@@ -258,34 +258,10 @@ theorem I_eq {a : ℝ} (ha : 0 < a) :
     intervalIntegral.integral_comp_mul_left (fun x ↦ (x + a) * f x / (x ^ 2 + a ^ 2)) ha.ne']
   simp [I, ha.ne']
 
-/-- ∫_0^1 t/(t² + 1) dt = (1/2) log 2。 -/
-theorem integral_div_sq_add_one :
-    ∫ t in (0 : ℝ)..1, t / (t ^ 2 + 1) = 1 / 2 * log 2 := by
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t ↦ 1 / 2 * log (t ^ 2 + 1))]
-  · norm_num
-  · intro t _
-    have : t ^ 2 + 1 ≠ 0 := by positivity
-    convert (((hasDerivAt_pow 2 t).add_const 1).log this).const_mul (1 / 2) using 1
-    field_simp
-    ring
-  · apply Continuous.intervalIntegrable
-    fun_prop (disch := intro; positivity)
-
-/-- ∫_0^1 1/(t² + 1) dt = arctan 1 = π/4。 -/
-theorem integral_one_div_sq_add_one :
-    ∫ t in (0 : ℝ)..1, 1 / (t ^ 2 + 1) = π / 4 := by
-  simp_rw [add_comm _ (1 : ℝ)]
-  rw [integral_one_div_one_add_sq, arctan_one, arctan_zero, sub_zero]
-
-/-- ∫_0^1 (t + 1)/(t² + 1) dt = π/4 + (1/2) log 2。 -/
+/-- ∫_0^1 (t + 1)/(t² + 1) dt = π/4 + (1/2) log 2（`integral_add_div_sq_add_sq` で a = 1 の場合）。 -/
 theorem integral_add_div_sq_add_one :
     ∫ t in (0 : ℝ)..1, (t + 1) / (t ^ 2 + 1) = π / 4 + 1 / 2 * log 2 := by
-  simp_rw [add_div]
-  rw [intervalIntegral.integral_add, integral_div_sq_add_one, integral_one_div_sq_add_one]
-  · ring
-  all_goals
-    apply Continuous.intervalIntegrable
-    fun_prop (disch := intro; positivity)
+  simpa using integral_add_div_sq_add_sq one_pos
 
 /-- 0 ≤ t ≤ 1，0 < a ≤ π/2 のとき 0 ≤ at ≤ π/2 なので，(1) より 1 - at ≤ f(at) ≤ 1。 -/
 theorem bound_f_mul {a t : ℝ} (ha₀ : 0 < a) (ha₁ : a ≤ π / 2) (ht : t ∈ Set.Icc (0 : ℝ) 1) :

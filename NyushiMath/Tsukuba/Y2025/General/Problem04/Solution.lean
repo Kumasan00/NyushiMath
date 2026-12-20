@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第4問
@@ -69,16 +70,8 @@ theorem norm_eq_of_mem_C {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} (hz : 
 /-- C 上の点 z は，0 ≤ θ < 2π を満たす偏角 θ をもつ。 -/
 theorem exists_isArg {a : ℝ} (_ha : 0 < a) (_ha1 : a ≠ 1) {z : ℂ} (_hz : z ∈ C a) :
     ∃ θ, IsArg z θ := by
-  have h1 := neg_pi_lt_arg z
-  have h2 := arg_le_pi z
-  have hpi := Real.pi_pos
-  by_cases h : 0 ≤ arg z
-  · exact ⟨arg z, ⟨h, by linarith⟩, (norm_mul_exp_arg_mul_I z).symm⟩
-  · refine ⟨arg z + 2 * π, ⟨by linarith, by linarith⟩, ?_⟩
-    have : Complex.exp (((arg z + 2 * π : ℝ) : ℂ) * I) = Complex.exp (arg z * I) := by
-      push_cast
-      rw [add_mul, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
-    rw [this, norm_mul_exp_arg_mul_I]
+  obtain ⟨θ, h0, h2π, hz⟩ := NyushiMath.exists_eq_polar_zero z
+  exact ⟨θ, ⟨h0, h2π⟩, by rw [Complex.exp_mul_I, ← ofReal_cos, ← ofReal_sin]; exact hz⟩
 
 /-- C 上の点 z の偏角を θ とすると，z = a(cos θ + i sin θ)。 -/
 theorem eq_of_isArg {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z ∈ C a)
@@ -195,10 +188,9 @@ theorem part2 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : 
 /-- 中線定理：|z - i|² + |z + i|² = 2|z|² + 2。 -/
 theorem sq_norm_sub_I_add_sq_norm_add_I (z : ℂ) :
     ‖z - I‖ ^ 2 + ‖z + I‖ ^ 2 = 2 * ‖z‖ ^ 2 + 2 := by
-  rw [Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, normSq_apply, normSq_apply,
-    normSq_apply]
-  simp
-  ring
+  have := parallelogram_law_with_norm ℝ z I
+  rw [Complex.norm_I] at this
+  linear_combination this
 
 /-- (3) 別解（因数分解）：|w - 2i| + |w + 2i| は C 上の点 z の位置によらない定数である。 -/
 theorem part3 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) :

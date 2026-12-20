@@ -411,40 +411,27 @@ theorem area_trapezoid :
 = 4/3（1/6公式）。 -/
 theorem area_cap :
     (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 ∈ Set.Ioc (p.1 ^ 2 + 2) 3}).toReal = 4 / 3 := by
-  have hm : MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧
-      p.2 ∈ Set.Ioc ((fun x : ℝ ↦ x ^ 2 + 2) p.1) ((fun _ : ℝ ↦ (3 : ℝ)) p.1)} :=
-    measurableSet_region_between_oc (f := fun x : ℝ ↦ x ^ 2 + 2) (g := fun _ : ℝ ↦ (3 : ℝ))
-      (by fun_prop) measurable_const measurableSet_Icc
-  -- x を固定した切り口は区間 (x² + 2, 3]。
-  have hslice (x : ℝ) : volume (Prod.mk x ⁻¹' {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧
-      p.2 ∈ Set.Ioc ((fun x : ℝ ↦ x ^ 2 + 2) p.1) ((fun _ : ℝ ↦ (3 : ℝ)) p.1)}) =
-      (Set.Icc (-1) 1).indicator (fun x ↦ ENNReal.ofReal (3 - (x ^ 2 + 2))) x := by
-    by_cases hx : x ∈ Set.Icc (-1 : ℝ) 1
-    · rw [Set.indicator_of_mem hx, ← Real.volume_Ioc]
-      congr 1
-      ext y
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
-    · rw [Set.indicator_of_notMem hx]
-      convert measure_empty (μ := volume)
-      ext y
-      exact ⟨fun h ↦ hx h.1, fun h ↦ h.elim⟩
-  have hnn : 0 ≤ᵐ[volume.restrict (Set.Icc (-1 : ℝ) 1)] fun x ↦ 3 - (x ^ 2 + 2) :=
-    ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ by
-      change (0 : ℝ) ≤ 3 - (x ^ 2 + 2)
-      nlinarith [hx.1, hx.2]
-  have hint : ∫ x in (-1 : ℝ)..1, (3 - (x ^ 2 + 2)) = 4 / 3 := by
-    have h : (fun x : ℝ ↦ 3 - (x ^ 2 + 2)) = fun x ↦ -((x - (-1)) * (x - 1)) := by
-      funext x
-      ring
-    rw [h, intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
-    norm_num
-  change (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧
-    p.2 ∈ Set.Ioc ((fun x : ℝ ↦ x ^ 2 + 2) p.1) ((fun _ : ℝ ↦ (3 : ℝ)) p.1)}).toReal = 4 / 3
-  rw [Measure.volume_eq_prod, Measure.prod_apply hm, funext hslice,
-    lintegral_indicator measurableSet_Icc,
-    ← ofReal_integral_eq_lintegral_ofReal (Continuous.integrableOn_Icc (by fun_prop)) hnn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le (by norm_num), hint]
+  -- 境界 y = x² + 2 を加えても面積は変わらない。
+  have hset : {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 ∈ Set.Ioc (p.1 ^ 2 + 2) 3} =
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 ∈ Set.Icc (p.1 ^ 2 + 2) 3} \
+        {p | p.1 ∈ Set.Icc (-1) 1 ∧ p.2 = p.1 ^ 2 + 2} := by
+    ext p
+    simp only [Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_Ioc, Set.mem_Icc]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨⟨h1, h2.le, h3⟩, fun h ↦ h2.ne' h.2⟩
+    · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+      exact ⟨h1, lt_of_le_of_ne h2 fun h ↦ h4 ⟨h1, h.symm⟩, h3⟩
+  rw [hset, measure_sdiff_null (NyushiMath.volume_graph_on (g := fun x ↦ x ^ 2 + 2)
+      (by fun_prop) measurableSet_Icc),
+    NyushiMath.area_between (f := fun x ↦ x ^ 2 + 2) (g := fun _ ↦ 3) (by fun_prop)
+      measurable_const (by norm_num) (Continuous.integrableOn_Icc (by fun_prop))
+      (Continuous.integrableOn_Icc (by fun_prop)) fun x hx ↦ by nlinarith [hx.1, hx.2]]
+  have h : (fun x : ℝ ↦ 3 - (x ^ 2 + 2)) = fun x ↦ -((x - (-1)) * (x - 1)) := by
+    funext x
+    ring
+  rw [h, intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
+  norm_num
 
 /-- 線分 PQ が通過してできる図形の面積は，(台形 P₁P₂Q₂Q₁) - (C と線分 Q₁Q₂ で囲まれる部分)。 -/
 theorem area_swept_eq : (volume swept).toReal =
@@ -534,21 +521,18 @@ namespace Alt.Cavalieri
 theorem area_swept_eq_slice : (volume swept).toReal =
     (volume {q : ℝ × ℝ | q.2 ∈ Set.Icc 1 5 ∧
       q.1 ∈ Set.Icc (-1 + √(q.2 - 1)) (2 * (q.2 + 1) / 5)}).toReal := by
-  -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
-  let e : ℝ × ℝ ≃ᵐ Plane :=
-    MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
-  have he : MeasurePreserving e :=
-    (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
   have hS : MeasurableSet {q : ℝ × ℝ | q.2 ∈ Set.Icc 1 5 ∧
       q.1 ∈ Set.Icc (-1 + √(q.2 - 1)) (2 * (q.2 + 1) / 5)} :=
     (measurableSet_region_between_cc (f := fun t : ℝ ↦ -1 + √(t - 1))
       (g := fun t : ℝ ↦ 2 * (t + 1) / 5) (by fun_prop) (by fun_prop) measurableSet_Icc).preimage
       measurable_swap
-  have hpre : e ⁻¹' swept = (fun p : ℝ × ℝ ↦ (p.1, p.2 + 2 * p.1)) ⁻¹' {q : ℝ × ℝ |
+  have hpre : (fun p : ℝ × ℝ ↦ !₂[p.1, p.2]) ⁻¹' swept =
+      (fun p : ℝ × ℝ ↦ (p.1, p.2 + 2 * p.1)) ⁻¹' {q : ℝ × ℝ |
       q.2 ∈ Set.Icc 1 5 ∧ q.1 ∈ Set.Icc (-1 + √(q.2 - 1)) (2 * (q.2 + 1) / 5)} := by
     ext p
-    exact mem_swept_param (e p)
-  rw [← he.measure_preimage_equiv, hpre,
+    exact mem_swept_param !₂[p.1, p.2]
+  -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
+  rw [← NyushiMath.volume_preimage_toLp_fin_two, hpre,
     Alt.Shear.measurePreserving_shear.measure_preimage hS.nullMeasurableSet]
 
 /-- 切り口の長さの積分：∫_1^5 {2(t + 1)/5 - (-1 + √(t - 1))} dt

@@ -165,26 +165,10 @@ theorem orthogonalProjection_eq_circumcenter {A B P Z : Space}
     (hP : dist P Z = r) :
     (orthogonalProjection (α A B P) Z : Space) =
       (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space).circumcenter := by
-  set t : Affine.Triangle ℝ Space := ⟨![A, B, P], hind⟩
-  set H : Space := (orthogonalProjection (α A B P) Z : Space)
-  have key : ∀ X ∈ ({A, B, P} : Set Space), dist X Z = r → dist X H ^ 2 = r ^ 2 - dist Z H ^ 2 :=
-    fun X hX hXZ ↦ by
-      have hXα : X ∈ α A B P := subset_affineSpan ℝ _ hX
-      have := dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq Z hXα
-      rw [hXZ] at this
-      simp only [sq]
-      linarith
-  refine t.eq_circumcenter_of_dist_eq (r := dist A H) ?_ ?_
-  · rw [range_points]
-    exact (orthogonalProjection (α A B P) Z).property
-  · have hA' := key A (by simp) hA
-    have hB' := key B (by simp) hB
-    have hP' := key P (by simp) hP
-    intro i
-    fin_cases i
-    · rfl
-    · exact (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 (hB'.trans hA'.symm)
-    · exact (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).1 (hP'.trans hA'.symm)
+  rw [← Affine.Simplex.orthogonalProjection_eq_circumcenter_of_dist_eq
+    (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space) (p := Z) (r := r)
+    (fun i ↦ by fin_cases i <;> assumption)]
+  exact orthogonalProjection_congr (by rw [α, range_points]) rfl
 
 /-- 方べきの定理の逆：OP→ = a OA→，OQ→ = b OB→，a|OA→|² = b|OB→|²（OA→・OP→ = OB→・OQ→）で，
 Q が平面 α 上にあれば，4 点 A，B，P，Q は同一円周上にある。 -/
@@ -219,26 +203,16 @@ theorem mem_sphere_of_concyclic {A B P X K : Space} {R : ℝ}
     (hP : dist P K = R) (hXα : X ∈ α A B P) (hc : Concyclic ({A, B, P, X} : Set Space)) :
     ‖X - K‖ ^ 2 = R ^ 2 := by
   obtain ⟨⟨K₁, r₁, h₁⟩, -⟩ := hc
-  set c := (⟨![A, B, P], hind⟩ : Affine.Triangle ℝ Space).circumcenter
   have hAα : A ∈ α A B P := subset_affineSpan ℝ _ (by simp)
-  -- 三平方の定理：α 上の点 Y と点 Z について，Z から α に下ろした垂線の足が c ならば
-  -- YZ² = Yc² + Zc²。
-  have pyth : ∀ Y ∈ α A B P, ∀ Z : Space, (orthogonalProjection (α A B P) Z : Space) = c →
-      dist Y Z ^ 2 = dist Y c ^ 2 + dist Z c ^ 2 := fun Y hY Z hZ ↦ by
-    have := dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq Z hY
-    rw [hZ] at this
-    simpa only [sq] using this
+  -- K₁，K から α に下ろした垂線の足はともに三角形 ABP の外心
   have hK := orthogonalProjection_eq_circumcenter hind hA hB hP
   have hK₁ := orthogonalProjection_eq_circumcenter hind (h₁ A (by simp)) (h₁ B (by simp))
     (h₁ P (by simp))
-  have e₁ := pyth X hXα K₁ hK₁
-  have e₂ := pyth A hAα K₁ hK₁
-  have e₃ := pyth X hXα K hK
-  have e₄ := pyth A hAα K hK
-  rw [h₁ X (by simp)] at e₁
-  rw [h₁ A (by simp)] at e₂
-  rw [← dist_eq_norm, e₃, ← hA, e₄]
-  linarith
+  -- XK₁ = AK₁ なので外心 c について Xc = Ac（三平方の定理），よって XK = AK
+  have hXA := (dist_eq_iff_dist_orthogonalProjection_eq K₁ hXα hAα).1
+    ((h₁ X (by simp)).trans (h₁ A (by simp)).symm)
+  rw [hK₁, ← hK] at hXA
+  rw [← dist_eq_norm, (dist_eq_iff_dist_orthogonalProjection_eq K hXα hAα).2 hXA, hA]
 
 /-- (2) 点 Q は点 C または点 D に等しい。 -/
 theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q = D := by

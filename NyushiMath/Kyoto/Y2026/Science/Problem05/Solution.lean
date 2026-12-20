@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Volume
 
 /-!
@@ -169,15 +170,9 @@ theorem volume_of_le {a : ℝ} (ha₀ : 0 < a) (ha₁ : a ≤ π / 2) :
   set f : ℝ → ℝ := fun x ↦
     π * (max (sin (x + a)) (-sin (x - a)) ^ 2 - max 0 (max (sin (x - a)) (-sin (x + a))) ^ 2)
   have hf : Continuous f := by fun_prop
-  have heven : ∫ x in -(π / 2)..0, f x = ∫ x in (0 : ℝ)..π / 2, f x := by
-    have := intervalIntegral.integral_comp_neg (a := 0) (b := π / 2) f
-    rw [neg_zero] at this
-    rw [← this]
-    refine intervalIntegral.integral_congr fun x _ ↦ ?_
-    exact crossSection_neg a x
   rw [volume_solid_eq_integral ha₀ ha₂,
-    ← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hf.intervalIntegrable _ _)
-      (hf.intervalIntegrable _ _), heven, integral_half ha₀ ha₁]
+    NyushiMath.integral_of_even (f := f) (crossSection_neg a) (hf.intervalIntegrable _ _),
+    integral_half ha₀ ha₁]
   ring
 
 /-- sin(x + (π - a)) = -sin(x - a)，sin(x - (π - a)) = -sin(x + a) より D_{π-a} は D_a を

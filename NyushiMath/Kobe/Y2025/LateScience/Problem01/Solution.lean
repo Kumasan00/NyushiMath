@@ -17,38 +17,18 @@ open Real Set
 /-- f(x) = sin(x + θ) cos x + 1（θ を固定した x の関数）。 -/
 noncomputable def f (θ x : ℝ) : ℝ := sin (x + θ) * cos x + 1
 
-/-- 加法定理の2式 sin(5π/24 ± π/24) = sin(π/4)，sin(π/6) を足し合わせて，
-2 sin(5π/24) cos(π/24) = 1/√2 + 1/2。 -/
-theorem two_sin_mul_cos : 2 * sin (5 / 24 * π) * cos (1 / 24 * π) = 1 / √2 + 1 / 2 := by
-  have h₁ : sin (5 / 24 * π) * cos (1 / 24 * π) + cos (5 / 24 * π) * sin (1 / 24 * π) =
-      1 / √2 := by
-    rw [← sin_add, show 5 / 24 * π + 1 / 24 * π = π / 4 by ring, sin_pi_div_four]
-    field_simp
-    rw [Real.sq_sqrt (by norm_num)]
-  have h₂ : sin (5 / 24 * π) * cos (1 / 24 * π) - cos (5 / 24 * π) * sin (1 / 24 * π) =
-      1 / 2 := by
-    rw [← sin_sub, show 5 / 24 * π - 1 / 24 * π = π / 6 by ring, sin_pi_div_six]
+/-- 積和の公式 2 sin(x + θ) cos x = sin θ + sin(2x + θ) により，
+f(x) = (1/2) sin(2x + θ) + (1/2) sin θ + 1。 -/
+theorem f_eq (θ x : ℝ) : f θ x = 1 / 2 * sin (2 * x + θ) + 1 / 2 * sin θ + 1 := by
+  have h := two_mul_sin_mul_cos (x + θ) x
+  rw [show x + θ - x = θ by ring, show x + θ + x = 2 * x + θ by ring] at h
+  rw [f]
   linarith
 
 /-- (1) θ = π/6 のとき，x = π/24 での f(x) の値は (5 + √2)/4。 -/
 theorem part1 : f (π / 6) (π / 24) = (5 + √2) / 4 := by
-  have h := two_sin_mul_cos
-  have h2 : 1 / √2 = √2 / 2 := by
-    field_simp
-    rw [Real.sq_sqrt (by norm_num)]
-  rw [f, show π / 24 + π / 6 = 5 / 24 * π by ring, show π / 24 = 1 / 24 * π by ring]
-  linarith
-
-/-- 加法定理の2式を足し合わせて，f(x) = (1/2) sin(2x + θ) + (1/2) sin θ + 1。 -/
-theorem f_eq (θ x : ℝ) : f θ x = 1 / 2 * sin (2 * x + θ) + 1 / 2 * sin θ + 1 := by
-  have h₁ : sin (x + θ) * cos x + sin x * cos (x + θ) = sin (2 * x + θ) := by
-    rw [mul_comm (sin x), ← sin_add]
-    ring_nf
-  have h₂ : sin (x + θ) * cos x - sin x * cos (x + θ) = sin θ := by
-    rw [mul_comm (sin x), ← sin_sub]
-    ring_nf
-  rw [f]
-  linarith
+  rw [f_eq, show 2 * (π / 24) + π / 6 = π / 4 by ring, sin_pi_div_four, sin_pi_div_six]
+  ring
 
 /-- θ ≤ 2x + θ ≤ π + θ，θ ≤ π/2 より，f(x) は x = π/4 - θ/2 (≥ 0) で最大値
 (1/2) sin θ + 3/2 をとる。 -/

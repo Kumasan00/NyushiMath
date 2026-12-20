@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vieta
 
 /-!
 # 放物線の接線と接点の垂直二等分線（東北大学 2026年度入試 理系・文系 第1問）
@@ -110,11 +111,8 @@ theorem part1 (u : ℝ) (_hu : 0 < u) :
 theorem add_eq_and_mul_eq {u t₁ t₂ : ℝ} (hne : t₁ ≠ t₂)
     (h₁ : t₁ ^ 2 - 2 * u * t₁ + (u - 1) = 0) (h₂ : t₂ ^ 2 - 2 * u * t₂ + (u - 1) = 0) :
     t₁ + t₂ = 2 * u ∧ t₁ * t₂ = u - 1 := by
-  have hsum : t₁ + t₂ = 2 * u := by
-    have : (t₁ - t₂) * (t₁ + t₂ - 2 * u) = 0 := by linear_combination h₁ - h₂
-    have := (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hne)
-    linarith
-  exact ⟨hsum, by linear_combination -h₁ + t₁ * hsum⟩
+  simpa using NyushiMath.vieta_quadratic (a := 1) (b := -2 * u) (c := u - 1) one_ne_zero hne
+    (by linear_combination h₁) (by linear_combination h₂)
 
 /-- 線分 P₁P₂ の中点は (u, 2u² - u + 1)。 -/
 theorem midpoint_eq {u t₁ t₂ : ℝ} (hsum : t₁ + t₂ = 2 * u) (hmul : t₁ * t₂ = u - 1) :

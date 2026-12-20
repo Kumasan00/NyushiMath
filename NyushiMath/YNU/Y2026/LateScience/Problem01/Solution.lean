@@ -111,18 +111,14 @@ theorem f_log_nine : f (log 9) = log 9 + 5 / 3 := by
   ring
 
 /-- x = 0 で極大：左の区間 x ≤ 0 で増加，右の区間 0 ≤ x < log 3 で減少。 -/
-theorem isLocalMax_zero : IsLocalMax f 0 := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 0) log_three_pos] with y hy
-  rcases le_total y 0 with h | h
-  · exact strictMonoOn_Iic.monotoneOn h le_rfl h
-  · exact strictAntiOn_Ico.antitoneOn ⟨le_rfl, log_three_pos⟩ ⟨h, hy.2⟩ h
+theorem isLocalMax_zero : IsLocalMax f 0 :=
+  isLocalMax_of_mono_anti (by norm_num : (-1 : ℝ) < 0) log_three_pos
+    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self) strictAntiOn_Ico.antitoneOn
 
 /-- x = log 9 で極小：左の区間 log 3 < x ≤ log 9 で減少，右の区間 x ≥ log 9 で増加。 -/
-theorem isLocalMin_log_nine : IsLocalMin f (log 9) := by
-  filter_upwards [Ioo_mem_nhds log_three_lt_log_nine (lt_add_one (log 9))] with y hy
-  rcases le_total y (log 9) with h | h
-  · exact strictAntiOn_Ioc.antitoneOn ⟨hy.1, h⟩ ⟨log_three_lt_log_nine, le_rfl⟩ h
-  · exact strictMonoOn_Ici.monotoneOn le_rfl h h
+theorem isLocalMin_log_nine : IsLocalMin f (log 9) :=
+  isLocalMin_of_anti_mono log_three_lt_log_nine (lt_add_one (log 9)) strictAntiOn_Ioc.antitoneOn
+    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
 /-- x = 0 は極小でない：左側の区間 x ≤ 0 で増加する。 -/
 theorem not_isLocalMin_zero : ¬IsLocalMin f 0 := by

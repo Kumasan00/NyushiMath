@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.LocalExtremum
 
 /-!
 # 東北大学 2025年度入試 理系 第3問
@@ -41,26 +42,24 @@ theorem deriv_f (a x : ℝ) : deriv (f a) x = 2 * x * (2 * x ^ 2 + 2 * a * x + a
 /-- x₀ の右側で導関数が正ならば，F は x₀ で極大値をとらない。 -/
 theorem not_isLocalMax_of_deriv_pos_right {F : ℝ → ℝ} {x₀ : ℝ} (hF : Differentiable ℝ F)
     (h : ∀ᶠ x in 𝓝[>] x₀, 0 < deriv F x) : ¬IsLocalMax F x₀ := by
-  intro hmax
   obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 h
   have hmono : StrictMonoOn F (Icc x₀ u) :=
     strictMonoOn_of_deriv_pos (convex_Icc _ _) hF.continuous.continuousOn
       (by rw [interior_Icc]; exact fun x hx ↦ hsub hx)
-  obtain ⟨x, hx, hxI⟩ :=
-    ((hmax.filter_mono nhdsWithin_le_nhds).and (Ioo_mem_nhdsGT hu)).exists
-  exact (hmono ⟨le_rfl, le_of_lt hu⟩ ⟨hxI.1.le, hxI.2.le⟩ hxI.1).not_ge hx
+  refine NyushiMath.not_isLocalMax_of_right ?_
+  filter_upwards [Ioo_mem_nhdsGT hu] with x hx
+  exact hmono ⟨le_rfl, hu.le⟩ ⟨hx.1.le, hx.2.le⟩ hx.1
 
 /-- x₀ の左側で導関数が負ならば，F は x₀ で極大値をとらない。 -/
 theorem not_isLocalMax_of_deriv_neg_left {F : ℝ → ℝ} {x₀ : ℝ} (hF : Differentiable ℝ F)
     (h : ∀ᶠ x in 𝓝[<] x₀, deriv F x < 0) : ¬IsLocalMax F x₀ := by
-  intro hmax
   obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 h
   have hanti : StrictAntiOn F (Icc l x₀) :=
     strictAntiOn_of_deriv_neg (convex_Icc _ _) hF.continuous.continuousOn
       (by rw [interior_Icc]; exact fun x hx ↦ hsub hx)
-  obtain ⟨x, hx, hxI⟩ :=
-    ((hmax.filter_mono nhdsWithin_le_nhds).and (Ioo_mem_nhdsLT hl)).exists
-  exact (hanti ⟨hxI.1.le, hxI.2.le⟩ ⟨le_of_lt hl, le_rfl⟩ hxI.2).not_ge hx
+  refine NyushiMath.not_isLocalMax_of_left ?_
+  filter_upwards [Ioo_mem_nhdsLT hl] with x hx
+  exact hanti ⟨hx.1.le, hx.2.le⟩ ⟨hl.le, le_rfl⟩ hx.2
 
 /-- x₀ の右側の近くでは x ≠ r。 -/
 theorem eventually_ne_nhdsGT (x₀ r : ℝ) : ∀ᶠ x in 𝓝[>] x₀, x ≠ r := by

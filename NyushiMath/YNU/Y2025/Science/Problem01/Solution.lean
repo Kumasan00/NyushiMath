@@ -193,23 +193,16 @@ theorem f_eleven_pi_div_six : f (11 * π / 6) = √3 / 3 := by
   ring
 
 /-- x = 7π/6 で極小：左の区間 [0, 7π/6] で減少，右の区間 [7π/6, 11π/6] で増加。 -/
-theorem isLocalMin_f : IsLocalMin f (7 * π / 6) := by
-  have hs : Set.Ioo 0 (11 * π / 6) ∈ 𝓝 (7 * π / 6) :=
-    Ioo_mem_nhds (by linarith [pi_pos]) (by linarith [pi_pos])
-  filter_upwards [hs] with y hy
-  rcases le_total y (7 * π / 6) with h | h
-  · exact strictAntiOn_f_Icc_left.antitoneOn ⟨hy.1.le, h⟩
-      ⟨by linarith [pi_pos], le_rfl⟩ h
-  · exact strictMonoOn_f_Icc.monotoneOn ⟨le_rfl, by linarith [pi_pos]⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMin_f : IsLocalMin f (7 * π / 6) :=
+  isLocalMin_of_anti_mono (a := 0) (c := 11 * π / 6) (by linarith [pi_pos])
+    (by linarith [pi_pos]) (strictAntiOn_f_Icc_left.antitoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictMonoOn_f_Icc.monotoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- x = 11π/6 で極大：左の区間 [7π/6, 11π/6] で増加，右の区間 [11π/6, 2π] で減少。 -/
-theorem isLocalMax_f : IsLocalMax f (11 * π / 6) := by
-  have hs : Set.Ioo (7 * π / 6) (2 * π) ∈ 𝓝 (11 * π / 6) :=
-    Ioo_mem_nhds (by linarith [pi_pos]) (by linarith [pi_pos])
-  filter_upwards [hs] with y hy
-  rcases le_total y (11 * π / 6) with h | h
-  · exact strictMonoOn_f_Icc.monotoneOn ⟨hy.1.le, h⟩ ⟨by linarith [pi_pos], le_rfl⟩ h
-  · exact strictAntiOn_f_Icc_right.antitoneOn ⟨le_rfl, by linarith [pi_pos]⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_f : IsLocalMax f (11 * π / 6) :=
+  isLocalMax_of_mono_anti (a := 7 * π / 6) (c := 2 * π) (by linarith [pi_pos])
+    (by linarith [pi_pos]) (strictMonoOn_f_Icc.monotoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictAntiOn_f_Icc_right.antitoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- x = 7π/6 は極大でない：右側の区間 [7π/6, 11π/6] で増加する。 -/
 theorem not_isLocalMax_seven_pi_div_six : ¬IsLocalMax f (7 * π / 6) := by

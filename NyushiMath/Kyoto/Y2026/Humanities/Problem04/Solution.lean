@@ -18,13 +18,9 @@ noncomputable def a (n : ℕ) : ℤ := ∑ k ∈ Finset.Icc 1 n, ⌊Real.logb 3 
 /-- 3ʲ ≤ k < 3ʲ⁺¹ ならば [log₃ k] = j。 -/
 theorem floor_logb_eq {j k : ℕ} (h₁ : 3 ^ j ≤ k) (h₂ : k < 3 ^ (j + 1)) :
     ⌊Real.logb 3 k⌋ = j := by
-  have hk : (0 : ℝ) < k := by exact_mod_cast (pow_pos (by norm_num : 0 < 3) j).trans_le h₁
-  rw [Int.floor_eq_iff, Int.cast_natCast]
-  constructor
-  · rw [Real.le_logb_iff_rpow_le (by norm_num) hk, Real.rpow_natCast]
-    exact_mod_cast h₁
-  · rw [Real.logb_lt_iff_lt_rpow (by norm_num) hk, ← Nat.cast_add_one, Real.rpow_natCast]
-    exact_mod_cast h₂
+  have h := Real.floor_logb_natCast (b := 3) (r := k) k.cast_nonneg
+  rw [Nat.cast_ofNat] at h
+  rw [h, Int.log_natCast, Nat.log_eq_of_pow_le_of_lt_pow h₁ h₂]
 
 /-- aₙ は k = 1, …, n の和を半開区間 [1, n + 1) で書いたもの。 -/
 theorem a_eq_sum_Ico (n : ℕ) : a n = ∑ k ∈ Finset.Ico 1 (n + 1), ⌊Real.logb 3 k⌋ := by

@@ -126,14 +126,12 @@ theorem inner_basis (b : OrthonormalBasis (Fin 3) ℝ Space) (i j : Fin 3) :
 /-- 正規直交基底 b₀, b₁, b₂ による成分表示：x = ⟪b₀, x⟫b₀ + ⟪b₁, x⟫b₁ + ⟪b₂, x⟫b₂。 -/
 theorem eq_sum_basis (b : OrthonormalBasis (Fin 3) ℝ Space) (x : Space) :
     x = ⟪b 0, x⟫ • b 0 + ⟪b 1, x⟫ • b 1 + ⟪b 2, x⟫ • b 2 := by
-  conv_lhs => rw [← b.sum_repr x]
-  simp [Fin.sum_univ_three, OrthonormalBasis.repr_apply_apply]
+  simpa [Fin.sum_univ_three] using (b.sum_repr' x).symm
 
 /-- 正規直交基底 b₀, b₁, b₂ の成分による大きさ：‖x‖² = ⟪b₀, x⟫² + ⟪b₁, x⟫² + ⟪b₂, x⟫²。 -/
 theorem norm_sq_eq_basis (b : OrthonormalBasis (Fin 3) ℝ Space) (x : Space) :
     ‖x‖ ^ 2 = ⟪b 0, x⟫ ^ 2 + ⟪b 1, x⟫ ^ 2 + ⟪b 2, x⟫ ^ 2 := by
-  rw [← b.repr.norm_map, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-  simp [OrthonormalBasis.repr_apply_apply, sq_abs]
+  rw [← b.sum_sq_inner_right x, Fin.sum_univ_three]
 
 /-- 座標の設定：O を原点とし，C から O へ向かう向きを x 軸（b₀），AB の向きを y 軸（b₁），O から
 O' へ向かう向きを z 軸（b₂）とする正規直交基底がとれる。このとき C = (-√2/2, 0, 0)，
@@ -611,32 +609,16 @@ theorem integral_t_sqrt :
   rw [Real.zero_rpow (by norm_num)]
   ring
 
-/-- ∫_{-√2/2}^1 √(1 - t²) dt = 3π/8 + 1/4：0 から 1 までは四分円 π/4，-√2/2 から 0 までは対称性より
-0 から √2/2 までと同じで，中心角 π/4 の扇形と直角三角形の面積の和 π/8 + 1/4。 -/
+/-- ∫_{-√2/2}^1 √(1 - t²) dt = 3π/8 + 1/4：-√2/2 = cos(3π/4) なので，中心角 3π/4 の扇形の面積
+3π/8 と直角三角形の面積 1/4 の和。 -/
 theorem integral_sqrt :
     ∫ t in -(√2 / 2)..1, √(1 - t ^ 2) = 3 * π / 8 + 1 / 4 := by
-  have hc : Continuous fun t : ℝ ↦ √(1 - t ^ 2) := by fun_prop
-  -- 0 から 1 までは四分円
-  have hq : ∫ t in (0 : ℝ)..1, √(1 - t ^ 2) = π / 4 := by
-    simpa using NyushiMath.integral_sqrt_sq_sub_sq_zero (r := 1) zero_le_one
-  -- -√2/2 から √2/2 までは中心角 π/2 の扇形と2つの直角三角形
-  have hs : ∫ t in -(√2 / 2)..√2 / 2, √(1 - t ^ 2) = π / 4 + 1 / 2 := by
-    have := NyushiMath.integral_sqrt_sq_sub_sq (r := 1) (θ := π / 4) zero_le_one
-      ⟨by positivity, by linarith [Real.pi_pos]⟩
-    simp only [one_mul, one_pow, Real.sin_pi_div_four, Real.cos_pi_div_four] at this
-    rw [this]
-    have : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
-    linear_combination this / 4
-  -- 対称性より -√2/2 から 0 までは 0 から √2/2 までと同じ
-  have he := NyushiMath.integral_of_even (f := fun t ↦ √(1 - t ^ 2)) (fun t ↦ by simp)
-    (hc.intervalIntegrable 0 (√2 / 2))
-  have hn : ∫ t in -(√2 / 2)..0, √(1 - t ^ 2) = ∫ t in (0 : ℝ)..√2 / 2, √(1 - t ^ 2) := by
-    have := intervalIntegral.integral_comp_neg (a := 0) (b := √2 / 2) (fun t ↦ √(1 - t ^ 2))
-    simp only [neg_sq, neg_zero] at this
-    exact this.symm
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hc.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _), hq, hn]
-  linarith
+  have h := NyushiMath.integral_sqrt_one_sub_sq_cos (φ := 3 * π / 4)
+    ⟨by positivity, by linarith [Real.pi_pos]⟩
+  rw [show 3 * π / 4 = π - π / 4 by ring, Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_pi_div_four,
+    Real.sin_pi_div_four, intervalIntegral.integral_const_mul] at h
+  have : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
+  linear_combination h / 2 + this / 8
 
 /-- 断面積の積分：∫_{-√2/2}^1 2√(1 - t²)(t + √2/2)/(1 + √2/2) dt = (√2 - 1)(3π/4 + 5/6)。 -/
 theorem integral_area :

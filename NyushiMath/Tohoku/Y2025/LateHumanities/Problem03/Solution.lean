@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -71,12 +72,9 @@ theorem angle_AOB : ∠ A 0 B = 2 * π / 3 := by
   have hr : (A 0 - (0 : Plane) 0) * (B 0 - (0 : Plane) 0) +
       (A 1 - (0 : Plane) 1) * (B 1 - (0 : Plane) 1) = -1 / 2 := by
     simp [A, B]
-  rw [hA, hB, mul_one, mul_one, hr] at h
-  have hc : cos (∠ A 0 B) = cos (2 * π / 3) := by
-    rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three, h]
-    norm_num
+  rw [hA, hB, mul_one, mul_one, hr, ← NyushiMath.cos_two_pi_div_three] at h
   exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
-    ⟨by positivity, by linarith [pi_pos]⟩ hc
+    ⟨by positivity, by linarith [pi_pos]⟩ h
 
 /-- 円周角の定理：P が S 上の A，B と異なる点のとき，∠APB = π/3 または 2π/3。 -/
 theorem angle_APB {P : Plane} (hP : P ∈ S) (hPA : P ≠ A) (hPB : P ≠ B) :
@@ -104,7 +102,7 @@ theorem sin_angle_APB {P : Plane} (hP : P ∈ S) (hPA : P ≠ A) (hPB : P ≠ B)
     sin (∠ A P B) = √3 / 2 := by
   rcases angle_APB hP hPA hPB with h | h <;> rw [h]
   · exact sin_pi_div_three
-  · rw [show 2 * π / 3 = π - π / 3 by ring, sin_pi_sub, sin_pi_div_three]
+  · exact NyushiMath.sin_two_pi_div_three
 
 /-- P が S 上の A，B と異なる点のとき，△PAB の面積 T は T = (1/2) AP · BP sin∠APB = (√3/4) l。 -/
 theorem area_PAB {P : Plane} (hP : P ∈ S) (hPA : P ≠ A) (hPB : P ≠ B) :
@@ -114,9 +112,8 @@ theorem area_PAB {P : Plane} (hP : P ∈ S) (hPA : P ≠ A) (hPB : P ≠ B) :
 
 /-- AB = √3。 -/
 theorem dist_A_B : dist A B = √3 := by
-  rw [← sqrt_sq dist_nonneg, dist_sq_eq]
+  rw [A, B, NyushiMath.vec_dist_fin_two]
   congr 1
-  simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
 
 /-- △PAB の面積 T は，底辺 AB と，P と直線 AB：√3x - y + 1 = 0 の距離 d を高さとして
@@ -158,11 +155,8 @@ theorem height_le_dist_M (P : Plane) :
 
 /-- OM = 1/2。 -/
 theorem dist_O_M : dist (0 : Plane) !₂[-√3 / 4, 1 / 4] = 1 / 2 := by
-  rw [← sqrt_sq dist_nonneg, dist_sq_eq, show (1 / 2 : ℝ) = √((1 / 2) ^ 2) by
-    rw [sqrt_sq (by norm_num)]]
-  congr 1
-  simp only [PiLp.zero_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
+  rw [show (0 : Plane) = !₂[0, 0] by ext i; fin_cases i <;> rfl, NyushiMath.vec_dist_fin_two,
+    Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
 
 /-- S 上の点 P に対し PM ≤ PO + OM = 1 + 1/2 = 3/2。 -/
@@ -216,10 +210,8 @@ theorem eq_of_l_eq_three {P : Plane} (hP : P ∈ S) (hl : l P = 3) :
 theorem dist_A_C_and_dist_B_C :
     dist A !₂[√3 / 2, -1 / 2] = √3 ∧ dist B !₂[√3 / 2, -1 / 2] = √3 := by
   have h3 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-  constructor <;> rw [← sqrt_sq dist_nonneg, dist_sq_eq] <;> congr 1 <;>
-    simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one] <;>
-    nlinarith
+  rw [A, B, NyushiMath.vec_dist_fin_two, NyushiMath.vec_dist_fin_two]
+  constructor <;> congr 1 <;> nlinarith
 
 /-- 点 C(√3/2, -1/2) は S 上にあり，そこで l = AC · BC = √3 · √3 = 3。 -/
 theorem C_mem_and_l_eq : (!₂[√3 / 2, -1 / 2] : Plane) ∈ S ∧ l !₂[√3 / 2, -1 / 2] = 3 := by
@@ -340,9 +332,8 @@ theorem exists_eq_cos_sin {P : Plane} (hP : P ∈ S) : ∃ θ, P = !₂[cos θ, 
 /-- 弦の長さ：2点 (cos a, sin a)，(cos b, sin b) の距離は 2|sin((a - b)/2)|。 -/
 theorem dist_cos_sin (a b : ℝ) :
     dist (!₂[cos a, sin a] : Plane) !₂[cos b, sin b] = 2 * |sin ((a - b) / 2)| := by
-  rw [← sqrt_sq dist_nonneg, dist_sq_eq, ← sqrt_sq (by positivity : 0 ≤ 2 * |sin ((a - b) / 2)|)]
+  rw [NyushiMath.vec_dist_fin_two, ← sqrt_sq (by positivity : 0 ≤ 2 * |sin ((a - b) / 2)|)]
   congr 1
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   have h1 := cos_sub a b
   have h2 := cos_two_mul ((a - b) / 2)
   rw [show 2 * ((a - b) / 2) = a - b by ring] at h2

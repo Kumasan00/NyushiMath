@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 京都大学 2025年度入試 理系 第3問
@@ -28,8 +29,7 @@ noncomputable def l (t : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 /-- 内積を成分で書くと，点 (x, y) が l_t 上にある条件は (x - t)·1 + (y - g(t))·f'(t) = 0。 -/
 theorem mem_l_iff_coord (t x y : ℝ) :
     !₂[x, y] ∈ l t ↔ (x - t) * 1 + (y - g t) * deriv f t = 0 := by
-  rw [l, Set.mem_ofPred_eq, EuclideanSpace.inner_eq_star_dotProduct]
-  simp [dotProduct, Fin.sum_univ_two, mul_comm]
+  rw [l, Set.mem_ofPred_eq, NyushiMath.vec_sub_fin_two, NyushiMath.vec_inner_fin_two]
 
 /-- t > 0 のとき f'(t) = 2t log t + t。 -/
 theorem deriv_f {t : ℝ} (ht : 0 < t) : deriv f t = 2 * t * Real.log t + t := by

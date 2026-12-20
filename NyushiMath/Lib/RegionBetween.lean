@@ -1031,14 +1031,10 @@ theorem connectedComponentIn_subset_of_three_lines {a₁ b₁ c₁ a₂ b₂ c�
 /-- 直線 ax + by = c の片側（境界を含む）{(ax + by - c)d ≥ 0} は凸。 -/
 theorem convex_halfPlane (a b c d : ℝ) :
     Convex ℝ {X : ℝ × ℝ | 0 ≤ (a * X.1 + b * X.2 - c) * d} := by
-  intro X hX Y hY s t hs ht hst
-  simp only [Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-    smul_eq_mul] at hX hY ⊢
-  have e : (a * (s * X.1 + t * Y.1) + b * (s * X.2 + t * Y.2) - c) * d =
-      s * ((a * X.1 + b * X.2 - c) * d) + t * ((a * Y.1 + b * Y.2 - c) * d) := by
-    linear_combination (c * d) * hst
-  rw [e]
-  positivity
+  have h : IsLinearMap ℝ fun X : ℝ × ℝ ↦ (a * X.1 + b * X.2) * d :=
+    ⟨fun X Y ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring,
+      fun s X ↦ by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring⟩
+  simpa [sub_mul] using convex_halfSpace_ge h (c * d)
 
 /-- 直線 ax + by = c（(a, b) ≠ (0, 0)）の片側 {(ax + by - c)d ≥ 0}（d ≠ 0）の内部の点は，
 直線上にない。 -/

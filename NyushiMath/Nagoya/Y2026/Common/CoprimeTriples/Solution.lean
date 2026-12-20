@@ -21,6 +21,16 @@ open scoped Nat
 def Cond (a b c : ℤ) : Prop :=
   1 ≤ a ∧ 1 ≤ b ∧ 1 ≤ c ∧ Int.gcd a b = 1 ∧ Int.gcd a c = 1 ∧ Int.gcd b c = 1
 
+/-- 条件 (∗) は a と b を入れ替えても成り立つ。 -/
+theorem cond_swap₁₂ {a b c : ℤ} (h : Cond a b c) : Cond b a c := by
+  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
+  exact ⟨hb, ha, hc, Int.gcd_comm a b ▸ hab, hbc, hac⟩
+
+/-- 条件 (∗) は b と c を入れ替えても成り立つ。 -/
+theorem cond_swap₂₃ {a b c : ℤ} (h : Cond a b c) : Cond a c b := by
+  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
+  exact ⟨ha, hc, hb, hac, hab, Int.gcd_comm b c ▸ hbc⟩
+
 /-- x ∣ a，y ∣ b，z ∣ c かつ xyz = abc ≠ 0 ならば x = a，y = b，z = c。 -/
 theorem eq_of_dvd_of_mul_eq {x y z a b c : ℕ} (hx : x ∣ a) (hy : y ∣ b) (hz : z ∣ c)
     (h : x * y * z = a * b * c) (h0 : a * b * c ≠ 0) : x = a ∧ y = b ∧ z = c := by

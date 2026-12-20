@@ -228,35 +228,35 @@ theorem part1 : a 2 = 4 ∧ a 3 = 12 ∧ a 4 = 52 ∧ a 5 = 204 := by
   refine ⟨a_two, a_three, h4, ?_⟩
   rw [a_add_two 3 (by norm_num), a_three, h4]
 
+/-- (*) を b_k = a_{k+2} の漸化式 b_{k+2} = 3b_{k+1} + 4b_k として書いたもの。 -/
+theorem rec_rat (k : ℕ) :
+    (a (k + 2 + 2) : ℚ) = 3 * a (k + 1 + 2) + 4 * a (k + 2) := by
+  have : a (k + 4) = 4 * a (k + 2) + 3 * a (k + 3) := a_add_two (k + 2) (by omega)
+  push_cast [this]
+  ring
+
 /-- ① n ≥ 2 のとき a_{n+1} + a_n = 4ⁿ：(*) より a_{n+2} + a_{n+1} = 4(a_{n+1} + a_n) なので
 {a_{n+1} + a_n} は公比 4 の等比数列で，a_3 + a_2 = 16。 -/
 theorem a_succ_add_a (n : ℕ) (hn : 2 ≤ n) : (a (n + 1) : ℚ) + a n = 4 ^ n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have h := NyushiMath.eq_mul_pow_of_succ (a := fun k ↦ (a (k + 3) : ℚ) + a (k + 2)) (r := 4)
-    (fun k ↦ by
-      have : (a (k + 4) : ℚ) = 4 * a (k + 2) + 3 * a (k + 3) := by
-        exact_mod_cast a_add_two (k + 2) (by omega)
-      change (a (k + 4) : ℚ) + a (k + 3) = 4 * ((a (k + 3) : ℚ) + a (k + 2))
-      linear_combination this) k
-  change (a (k + 3) : ℚ) + a (k + 2) = (a 3 + a 2) * 4 ^ k at h
-  rw [h, a_two, a_three, pow_add]
-  norm_num
-  ring
+  have h := NyushiMath.succ_sub_mul_eq_of_add_two_eq (a := fun k ↦ (a (k + 2) : ℚ))
+    (α := -1) (β := 4) (by norm_num) (by norm_num) rec_rat k
+  simp only [zero_add] at h
+  rw [a_two, a_three] at h
+  rw [show k + 2 + 1 = k + 1 + 2 by ring, pow_add]
+  linear_combination h
 
 /-- ② n ≥ 2 のとき a_{n+1} - 4a_n = -4·(-1)ⁿ：(*) より a_{n+2} - 4a_{n+1} = -(a_{n+1} - 4a_n) なので
 {a_{n+1} - 4a_n} は公比 -1 の等比数列で，a_3 - 4a_2 = -4。 -/
 theorem a_succ_sub_four_mul_a (n : ℕ) (hn : 2 ≤ n) :
     (a (n + 1) : ℚ) - 4 * a n = -4 * (-1) ^ n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have h := NyushiMath.eq_mul_pow_of_succ (a := fun k ↦ (a (k + 3) : ℚ) - 4 * a (k + 2)) (r := -1)
-    (fun k ↦ by
-      have : (a (k + 4) : ℚ) = 4 * a (k + 2) + 3 * a (k + 3) := by
-        exact_mod_cast a_add_two (k + 2) (by omega)
-      change (a (k + 4) : ℚ) - 4 * a (k + 3) = -1 * ((a (k + 3) : ℚ) - 4 * a (k + 2))
-      linear_combination this) k
-  change (a (k + 3) : ℚ) - 4 * a (k + 2) = (a 3 - 4 * a 2) * (-1) ^ k at h
-  rw [h, a_two, a_three, pow_add]
-  norm_num
+  have h := NyushiMath.succ_sub_mul_eq_of_add_two_eq (a := fun k ↦ (a (k + 2) : ℚ))
+    (α := 4) (β := -1) (by norm_num) (by norm_num) rec_rat k
+  simp only [zero_add] at h
+  rw [a_two, a_three] at h
+  rw [show k + 2 + 1 = k + 1 + 2 by ring, pow_add]
+  linear_combination h
 
 /-- (2) n ≥ 2 のとき a_n = (4ⁿ + 4·(-1)ⁿ)/5。 -/
 theorem part2 (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (4 ^ n + 4 * (-1) ^ n) / 5 := by

@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.MeanInequality
+import NyushiMath.Lib.Quadratic
+import NyushiMath.Lib.Vieta
 
 /-!
 # 北海道大学 2025年度入試 後期 理系 第3問
@@ -60,15 +62,6 @@ theorem eq_pi_div_six {θ : ℝ} (h : θ ∈ Set.Ioo 0 (π / 2)) (ht : tan θ = 
   injOn_tan (mem_Ioo_neg_of_mem h) (mem_Ioo_neg_of_mem ⟨by positivity, by linarith [pi_pos]⟩)
     (ht.trans tan_pi_div_six.symm)
 
-/-- 解と係数の関係：a ≠ b がともに X² + mX + 27 = 0 の解なら ab = 27。 -/
-theorem mul_eq_of_ne {m a b : ℝ} (hne : a ≠ b) (ha : a ^ 2 + m * a + 27 = 0)
-    (hb : b ^ 2 + m * b + 27 = 0) : a * b = 27 := by
-  -- 2式の差は (a - b)(a + b + m) = 0
-  have hm : a + b + m = 0 := by
-    have : (a - b) * (a + b + m) = 0 := by linear_combination ha - hb
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hne)
-  linear_combination a * hm - ha
-
 /-- tan α ≠ 3 tan β のとき，tan³α と (3 tan β)³ は X² + mX + 27 = 0 の異なる2解なので，
 tan α tan β = 1。 -/
 theorem tan_mul_tan_eq_one {m α β : ℝ} (h : Setting m α β) (hne : tan α ≠ 3 * tan β) :
@@ -78,7 +71,10 @@ theorem tan_mul_tan_eq_one {m α β : ℝ} (h : Setting m α β) (hne : tan α �
   have hv0 : 0 < 3 * tan β := mul_pos three_pos (tan_pos_of_mem hβ)
   have hne3 : tan α ^ 3 ≠ (3 * tan β) ^ 3 := fun h ↦
     hne ((pow_left_inj₀ hu0.le hv0.le (by norm_num)).1 h)
-  have h27 := mul_eq_of_ne hne3 (m := m) (by linear_combination hu) (by linear_combination hv)
+  -- 解と係数の関係
+  have h27 : tan α ^ 3 * (3 * tan β) ^ 3 = 27 := by
+    simpa only [div_one] using (NyushiMath.vieta_quadratic (b := m) (c := 27) one_ne_zero hne3
+      (by linear_combination hu) (by linear_combination hv)).2
   -- (tan α・3 tan β)³ = 27 = 3³ より tan α・3 tan β = 3
   have h3 : tan α * (3 * tan β) = 3 :=
     (pow_left_inj₀ (mul_pos hu0 hv0).le (by norm_num : (0 : ℝ) ≤ 3) (by norm_num : 3 ≠ 0)).1
@@ -232,13 +228,6 @@ theorem part3 (S : ℝ) :
 
 namespace Alt.Discriminant
 
-/-- X = u³ が X² + mX + 27 = 0 の実数解なので，判別式 m² - 108 ≥ 0。 -/
-theorem discrim_nonneg {m X : ℝ} (h : X ^ 2 + m * X + 27 = 0) : 0 ≤ m ^ 2 - 108 := by
-  -- m² - 108 = (2X + m)²
-  have : m ^ 2 - 108 = (2 * X + m) ^ 2 := by linear_combination (-4) * h
-  rw [this]
-  positivity
-
 /-- u > 0 が x⁶ + mx³ + 27 = 0 の解なら m < 0（mu³ = -(u⁶ + 27) < 0）。 -/
 theorem neg_of_root {m u : ℝ} (hu : 0 < u) (h : u ^ 6 + m * u ^ 3 + 27 = 0) : m < 0 := by
   have hu3 : 0 < u ^ 3 := pow_pos hu 3
@@ -267,8 +256,10 @@ theorem part1 (m α β : ℝ) (h : Setting m α β) :
   have hu0 := tan_pos_of_mem hα
   have hv0 : 0 < 3 * tan β := mul_pos three_pos (tan_pos_of_mem hβ)
   have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
-  have hd := discrim_nonneg (X := tan α ^ 3) (m := m) (by linear_combination hu)
-  refine ⟨le_of_sq_le hd (neg_of_root hu0 hu), fun hm ↦ ⟨?_, ?_⟩, fun ⟨hα', _⟩ ↦ ?_⟩
+  -- X = tan³α が X² + mX + 27 = 0 の実数解なので，判別式 m² - 108 ≥ 0
+  have hd := (NyushiMath.exists_quadratic_eq_zero_iff (b := m) (c := 27) one_ne_zero).1
+    ⟨tan α ^ 3, by linear_combination hu⟩
+  refine ⟨le_of_sq_le (by linarith) (neg_of_root hu0 hu), fun hm ↦ ⟨?_, ?_⟩, fun ⟨hα', _⟩ ↦ ?_⟩
   · subst hm
     exact eq_pi_div_three hα (eq_sqrt_three_of_root hu0 hu)
   · subst hm
@@ -287,12 +278,6 @@ theorem part1 (m α β : ℝ) (h : Setting m α β) :
 end Alt.Discriminant
 
 namespace Alt.CaseSplit
-
-/-- 解と係数の関係：a ≠ b がともに X² + mX + 27 = 0 の解なら a + b = -m。 -/
-theorem add_eq_of_ne {m a b : ℝ} (hne : a ≠ b) (ha : a ^ 2 + m * a + 27 = 0)
-    (hb : b ^ 2 + m * b + 27 = 0) : a + b = -m := by
-  have : (a - b) * (a + b + m) = 0 := by linear_combination ha - hb
-  linarith [(mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hne)]
 
 /-- 相加平均・相乗平均の関係：a，b > 0，ab = 27，a ≠ b なら a + b > 2√27 = 6√3。 -/
 theorem six_sqrt_three_lt_add {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a * b = 27)
@@ -329,10 +314,10 @@ theorem part1 (m α β : ℝ) (h : Setting m α β) :
   · -- (ii) tan α ≠ 3 tan β のとき，tan³α と 27 tan³β は X² + mX + 27 = 0 の異なる2解
     have hne3 : tan α ^ 3 ≠ (3 * tan β) ^ 3 := fun h ↦
       heq ((pow_left_inj₀ hu0.le hv0.le (by norm_num)).1 h)
-    have ha : (tan α ^ 3) ^ 2 + m * tan α ^ 3 + 27 = 0 := by linear_combination hu
-    have hb : ((3 * tan β) ^ 3) ^ 2 + m * (3 * tan β) ^ 3 + 27 = 0 := by linear_combination hv
-    have hsum := add_eq_of_ne hne3 ha hb
-    have hprod := mul_eq_of_ne hne3 ha hb
+    -- 解と係数の関係
+    obtain ⟨hsum, hprod⟩ := NyushiMath.vieta_quadratic (b := m) (c := 27) one_ne_zero hne3
+      (by linear_combination hu) (by linear_combination hv)
+    rw [div_one] at hsum hprod
     -- 相加平均・相乗平均の関係の等号は成り立たないので m < -6√3
     have hlt := six_sqrt_three_lt_add (pow_pos hu0 3) (pow_pos hv0 3) hprod hne3
     refine ⟨by linarith, fun hm ↦ absurd hm (by linarith), fun ⟨hα', hβ'⟩ ↦ absurd ?_ heq⟩

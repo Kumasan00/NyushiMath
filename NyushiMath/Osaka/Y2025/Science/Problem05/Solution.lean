@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 大阪大学 2025年度入試 理系 第5問
@@ -137,12 +138,9 @@ theorem p_even_add_two (k : ℕ) : p (2 * k + 2) = p (2 * k) / 4 + 1 / 4 := by
 
 /-- (1) 正の整数 k に対し，p_{2k} - q_{2k} = (1/4)^k。 -/
 theorem part1 (k : ℕ) (_hk : 0 < k) : p (2 * k) - q (2 * k) = (1 / 4) ^ k := by
-  clear _hk
-  induction k with
-  | zero => simp [p, q, prob_zero]
-  | succ k ih =>
-    rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_sub_q_add_two, ih, pow_succ]
-    ring
+  rw [NyushiMath.eq_mul_pow_of_succ (a := fun k ↦ p (2 * k) - q (2 * k)) (r := 1 / 4) (fun k ↦ by
+    rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_sub_q_add_two]; ring) k]
+  simp [p, q, prob_zero]
 
 /-- (2) 正の整数 n に対し，p_n は n が奇数なら 0，偶数なら 1/3 + (2/3)(1/2)^n。 -/
 theorem part2 (n : ℕ) (_hn : 0 < n) :
@@ -150,13 +148,11 @@ theorem part2 (n : ℕ) (_hn : 0 < n) :
   refine ⟨fun ⟨k, hk⟩ ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
   · rw [hk]
     exact (prob_odd k).1
-  · rw [hk, ← two_mul, pow_mul]
-    clear hk _hn
-    induction k with
-    | zero => simp [p, prob_zero]; norm_num
-    | succ k ih =>
-      rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_even_add_two, ih, pow_succ]
-      ring
+  · rw [hk, ← two_mul, pow_mul, NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ p (2 * k))
+      (p := 1 / 4) (q := 1 / 4) (by norm_num) (fun k ↦ by
+        rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_even_add_two]; ring) k]
+    norm_num [p, prob_zero]
+    ring
 
 namespace Alt.Permutation
 
@@ -252,11 +248,10 @@ theorem char_add_two (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0) (n : ℕ) :
 /-- 指標の成分：p_{2k} + ω q_{2k} + ω² r_{2k} = (1/4)^k。 -/
 theorem char_even (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0) (k : ℕ) :
     (p (2 * k) : ℂ) + ω * q (2 * k) + ω ^ 2 * prob (2 * k) ['C', 'A', 'B'] = (1 / 4) ^ k := by
-  induction k with
-  | zero => simp [p, q, prob_zero]
-  | succ k ih =>
-    rw [show 2 * (k + 1) = 2 * k + 2 by ring, char_add_two ω hω, ih, pow_succ]
-    ring
+  rw [NyushiMath.eq_mul_pow_of_succ (a := fun k ↦
+      (p (2 * k) : ℂ) + ω * q (2 * k) + ω ^ 2 * prob (2 * k) ['C', 'A', 'B']) (r := 1 / 4)
+    (fun k ↦ by rw [show 2 * (k + 1) = 2 * k + 2 by ring, char_add_two ω hω]; ring) k]
+  simp [p, q, prob_zero]
 
 /-- 2つの非自明な指標（ω と，もう一方の根 -1 - ω）の成分を比べると，q_{2k} = r_{2k}，
 p_{2k} - q_{2k} = (1/4)^k。 -/
@@ -312,11 +307,11 @@ theorem p_add_q_add_two (k : ℕ) :
 
 /-- p_{2k} + q_{2k} = (1/3)(1/4)^k + 2/3（p_{2k} + q_{2k} - 2/3 は公比 1/4 の等比数列）。 -/
 theorem p_add_q_even (k : ℕ) : p (2 * k) + q (2 * k) = 1 / 3 * (1 / 4) ^ k + 2 / 3 := by
-  induction k with
-  | zero => simp [p, q, prob_zero]; norm_num
-  | succ k ih =>
-    rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_add_q_add_two, ih, pow_succ]
-    ring
+  rw [NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ p (2 * k) + q (2 * k)) (p := 1 / 4)
+    (q := 1 / 2) (by norm_num) (fun k ↦ by
+      rw [show 2 * (k + 1) = 2 * k + 2 by ring, p_add_q_add_two]; ring) k]
+  simp [p, q, prob_zero]
+  norm_num
 
 /-- (2) 別解（和と差の漸化式）：正の整数 n に対し，p_n は n が奇数なら 0，
 偶数なら 1/3 + (2/3)(1/2)^n。 -/

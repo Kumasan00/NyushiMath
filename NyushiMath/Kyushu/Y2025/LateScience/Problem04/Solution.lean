@@ -146,11 +146,8 @@ theorem part1 :
   refine ⟨fun θ ↦ ⟨hasDerivAt_xC θ, hasDerivAt_yC θ⟩, xC_strictAntiOn, xC_strictMonoOn, ?_,
     xC_pi_div_two, ?_, yC_strictMonoOn, ?_, P_zero, P_pi, ?_, ?_, ?_⟩
   · -- θ = π/2 の前後で x は減少から増加に変わる
-    filter_upwards [Ioo_mem_nhds (by linarith : (0 : ℝ) < π / 2) (by linarith : π / 2 < π)]
-      with y hy
-    rcases le_total y (π / 2) with h | h
-    · exact xC_strictAntiOn.antitoneOn ⟨hy.1.le, h⟩ ⟨by linarith, le_rfl⟩ h
-    · exact xC_strictMonoOn.monotoneOn ⟨le_rfl, by linarith⟩ ⟨h, hy.2.le⟩ h
+    exact isLocalMin_of_anti_mono' (Icc_mem_nhdsLE (by linarith)) (Icc_mem_nhdsGE (by linarith))
+      xC_strictAntiOn.antitoneOn xC_strictMonoOn.monotoneOn
   · intro θ hθ
     rcases le_or_gt θ (π / 2) with h | h
     · refine NyushiMath.not_isLocalMax_of_left ?_

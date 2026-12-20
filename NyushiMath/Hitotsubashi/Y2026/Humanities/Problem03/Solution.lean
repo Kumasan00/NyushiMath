@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Vieta
 
 /-!
 # 一橋大学 2026年度入試 文系 第3問
@@ -46,16 +47,12 @@ theorem deriv_eq_zero {f : ℝ[X]} (hdeg : f.natDegree = 3) (hc : f.coeff 3 = 1)
     · ring
   exact h.hasDerivAt_eq_zero hd
 
-/-- f'(α) = f'(β) = 0（α ≠ β）より f'(x) = 3(x - α)(x - β)，すなわち a = -3(α + β)/2，b = 3αβ。 -/
+/-- f'(α) = f'(β) = 0（α ≠ β）より，解と係数の関係から α + β = -2a/3，αβ = b/3，
+すなわち a = -3(α + β)/2，b = 3αβ。 -/
 theorem coeff_eq {a b α β : ℝ} (hne : α ≠ β) (hα : 3 * α ^ 2 + 2 * a * α + b = 0)
     (hβ : 3 * β ^ 2 + 2 * a * β + b = 0) : a = -3 * (α + β) / 2 ∧ b = 3 * α * β := by
-  have h : (β - α) * (3 * (α + β) + 2 * a) = 0 := by linear_combination hβ - hα
-  have ha := (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hne.symm)
-  constructor
-  · linarith
-  · have : a = -3 * (α + β) / 2 := by linarith
-    subst this
-    linear_combination hα
+  obtain ⟨hs, hp⟩ := NyushiMath.vieta_quadratic three_ne_zero hne hα hβ
+  constructor <;> linarith
 
 /-- 条件を満たすとき，傾き k は -(β - α)²/2 に等しい。 -/
 theorem slope_eq {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) :
@@ -189,8 +186,9 @@ theorem slope_eq_sum {f : ℝ[X]} (hdeg : f.natDegree = 3) (hc : f.coeff 3 = 1) 
 theorem vieta {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) :
     α + β = -2 * f.coeff 2 / 3 ∧ α * β = f.coeff 1 / 3 := by
   obtain ⟨hdeg, hc, hα, hβ, -, hα₂, hβ₁, -⟩ := h
-  obtain ⟨ha, hb⟩ := coeff_eq (by linarith) (deriv_eq_zero hdeg hc hα) (deriv_eq_zero hdeg hc hβ)
-  constructor <;> linarith
+  obtain ⟨hs, hp⟩ := NyushiMath.vieta_quadratic three_ne_zero (by linarith)
+    (deriv_eq_zero hdeg hc hα) (deriv_eq_zero hdeg hc hβ)
+  exact ⟨by rw [hs]; ring, hp⟩
 
 /-- 条件を満たすとき，傾き k は k = -2a²/9 + 2b/3（a, b は f の x², x の係数）。 -/
 theorem slope_eq_coeff {f : ℝ[X]} {α β : ℝ} (h : Cond f α β) :

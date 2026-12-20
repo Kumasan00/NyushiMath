@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Quadratic
+import NyushiMath.Lib.Sphere
 
 /-!
 # 東京大学 2025年度入試 理科 第6問
@@ -387,9 +388,8 @@ theorem circle_eq_sphere (x : ℝ) (hx : x ≤ 2) :
     {P : EuclideanSpace ℝ (Fin 2) | P 0 ^ 2 + P 1 ^ 2 = 2 - x} =
       Metric.sphere 0 (Real.sqrt (2 - x)) := by
   ext P
-  rw [Set.mem_ofPred_eq, mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq, Fin.sum_univ_two,
-    Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs,
-    Real.sqrt_inj (by positivity) (by linarith)]
+  rw [Set.mem_ofPred_eq, NyushiMath.mem_sphere_zero_iff_fin_two (Real.sqrt_nonneg _),
+    Real.sq_sqrt (by linarith)]
 
 /-- 円と直線が相異なる2点を共有する ⇔ 中心（原点）と直線 2s + 2t - y = 0 の距離が半径より小さい。 -/
 theorem one_lt_encard_iff_dist_lt (x y : ℝ) :

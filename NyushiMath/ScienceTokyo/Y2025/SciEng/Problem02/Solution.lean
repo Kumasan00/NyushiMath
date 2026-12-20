@@ -1,8 +1,10 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.VolumeRatio
 
@@ -132,10 +134,7 @@ theorem cond_iff_eq (P Q : Space) :
 
 /-- PQ = √((8/9)² + (8/9)² + (4/9)²) = 4/3。 -/
 theorem dist_P_Q : dist (!₂[1 / 9, -1 / 9, 1] : Space) !₂[1, 7 / 9, 13 / 9] = 4 / 3 := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three]
-  simp only [Real.dist_eq, sq_abs]
-  rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
-  simp
+  rw [NyushiMath.vec_dist_fin_three, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
   norm_num
 
 /-- (1) P(1/9, -1/9, 1)，Q(1, 7/9, 13/9) で，PQ = 4/3。 -/
@@ -216,25 +215,11 @@ open RealInnerProductSpace
 theorem area_PCD {P Q C D : Space} (hQ : Q ∈ line[ℝ, C, D]) (hPQ : ⟪P - Q, D - C⟫ = 0) :
     1 / 2 * √(‖C -ᵥ P‖ ^ 2 * ‖D -ᵥ P‖ ^ 2 - ⟪C -ᵥ P, D -ᵥ P⟫ ^ 2) =
       1 / 2 * (dist C D * dist P Q) := by
-  obtain ⟨r, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hQ
-  rw [dist_comm C D, dist_eq_norm, dist_eq_norm]
-  set q : Space := AffineMap.lineMap C D r with hq
-  -- QC→ = -r CD→，QD→ = (1 - r) CD→。
-  have hC : C -ᵥ P = -(P - q) - r • (D - C) := by
-    rw [hq, AffineMap.lineMap_apply, vsub_eq_sub, vsub_eq_sub, vadd_eq_add]; module
-  have hD : D -ᵥ P = -(P - q) + (1 - r) • (D - C) := by
-    rw [hq, AffineMap.lineMap_apply, vsub_eq_sub, vsub_eq_sub, vadd_eq_add]; module
-  have hPQ' : ⟪D - C, P - q⟫ = 0 := by rw [real_inner_comm]; exact hPQ
-  have key : ‖C -ᵥ P‖ ^ 2 * ‖D -ᵥ P‖ ^ 2 - ⟪C -ᵥ P, D -ᵥ P⟫ ^ 2 =
-      (‖D - C‖ * ‖P - q‖) ^ 2 := by
-    rw [hC, hD, mul_pow]
-    generalize P - q = p at hPQ hPQ' ⊢
-    generalize D - C = u at hPQ hPQ' ⊢
-    simp only [← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right, inner_sub_left,
-      inner_sub_right, inner_neg_left, inner_neg_right, real_inner_smul_left,
-      real_inner_smul_right, hPQ, hPQ']
-    ring
-  rw [key, Real.sqrt_sq (by positivity)]
+  have h₁ := NyushiMath.area_triangle_inner_hausdorff P C D
+  have h₂ := NyushiMath.area_triangle_infDist_hausdorff P C D
+  rw [NyushiMath.infDist_line_eq_dist hQ hPQ] at h₂
+  simp only [vsub_eq_sub]
+  linarith
 
 /-- CD→ = (2 + cos t)(0, 1, -2)。 -/
 theorem D_sub_C (t : ℝ) : D t - C t = (2 + Real.cos t) • (!₂[0, 1, -2] : Space) := by
@@ -247,19 +232,15 @@ theorem two_add_cos_pos (t : ℝ) : 0 < 2 + Real.cos t := by linarith [Real.neg_
 /-- AB = √2(2 + sin t)。 -/
 theorem dist_A_B (t : ℝ) : dist (A t) (B t) = √2 * (2 + Real.sin t) := by
   have h : 0 ≤ 2 + Real.sin t := by linarith [Real.neg_one_le_sin t]
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three, ← Real.sqrt_sq h, ← Real.sqrt_mul (by norm_num)]
-  simp only [Real.dist_eq, sq_abs]
+  rw [A, B, NyushiMath.vec_dist_fin_three, ← Real.sqrt_sq h, ← Real.sqrt_mul (by norm_num)]
   congr 1
-  simp [A, B]
   ring
 
 /-- CD = √5(2 + cos t)。 -/
 theorem dist_C_D (t : ℝ) : dist (C t) (D t) = √5 * (2 + Real.cos t) := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three, ← Real.sqrt_sq (two_add_cos_pos t).le,
+  rw [C, D, NyushiMath.vec_dist_fin_three, ← Real.sqrt_sq (two_add_cos_pos t).le,
     ← Real.sqrt_mul (by norm_num)]
-  simp only [Real.dist_eq, sq_abs]
   congr 1
-  simp [C, D]
   ring
 
 /-- t ≥ 0 のとき，B の x 座標 2 + t + sin t は P の x 座標 1/9 より大きい
@@ -270,11 +251,9 @@ theorem B_pos {t : ℝ} (ht : 0 ≤ t) : 0 < 2 + t + Real.sin t - 1 / 9 := by
 /-- t ≥ 0 のとき，PB = √2(2 + t + sin t - 1/9)。 -/
 theorem dist_P_B {t : ℝ} (ht : 0 ≤ t) :
     dist (!₂[1 / 9, -1 / 9, 1] : Space) (B t) = √2 * (2 + t + Real.sin t - 1 / 9) := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three, ← Real.sqrt_sq (B_pos ht).le,
+  rw [B, NyushiMath.vec_dist_fin_three, ← Real.sqrt_sq (B_pos ht).le,
     ← Real.sqrt_mul (by norm_num)]
-  simp only [Real.dist_eq, sq_abs]
   congr 1
-  simp [B]
   ring
 
 /-- Q は直線 CD（= m）上にある。 -/

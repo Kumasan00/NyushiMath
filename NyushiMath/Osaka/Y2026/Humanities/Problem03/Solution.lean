@@ -89,9 +89,8 @@ theorem isLeast_of_one_lt {a : ℝ} (ha1 : 1 < a) :
   have h0 : 0 ≤ 1 / a := by positivity
   refine ⟨⟨1 / a, ⟨h0, h1⟩, rfl⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
-  rcases le_total x (1 / a) with h | h
-  · exact antitoneOn_f ha ⟨hx.1, h⟩ ⟨h0, le_rfl⟩ h
-  · exact monotoneOn_f ha (le_refl (1 / a)) h h
+  exact isMinOn_Icc_of_anti_mono (antitoneOn_f ha)
+    ((monotoneOn_f ha).mono Icc_subset_Ici_self) hx
 
 /-- a > 0 のとき，f(x) の 0 ≤ x ≤ 1 における最小値が存在する。 -/
 theorem exists_isLeast {a : ℝ} (ha : 0 < a) : ∃ m, IsLeast (f a '' Icc 0 1) m := by

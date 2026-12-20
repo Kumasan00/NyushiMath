@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ConvexHull
 
 /-!
 # 東京大学 2025年度入試 文科 第2問
@@ -132,27 +133,13 @@ theorem mem_segment_BC {P : Plane} :
 /-- 三角形 ABC の点は (x, y)（x, y ≥ 0, x + y ≤ 1）。 -/
 theorem exists_of_mem_convexHull {P : Plane} (hP : P ∈ convexHull ℝ {A, B, C}) :
     ∃ x y, 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 1 ∧ pt A B C x y = P := by
-  rw [convexHull_insert (by simp), convexHull_pair, mem_convexJoin] at hP
-  obtain ⟨a, ha, b, hb, hP⟩ := hP
-  rw [mem_singleton_iff] at ha
-  subst ha
-  obtain ⟨μ, hμ, rfl⟩ := (mem_segment_BC (A := a)).1 hb
-  rw [segment_eq_image', mem_image] at hP
-  obtain ⟨t, ht, rfl⟩ := hP
-  refine ⟨t * (1 - μ), t * μ, mul_nonneg ht.1 (by linarith [hμ.2]), mul_nonneg ht.1 hμ.1,
-    by nlinarith [ht.2], ?_⟩
-  simp only [pt]
-  module
+  obtain ⟨x, y, hx, hy, hxy, rfl⟩ := NyushiMath.mem_convexHull_triangle_iff.1 hP
+  exact ⟨x, y, hx, hy, hxy, rfl⟩
 
 /-- 0 ≤ 2β ≤ 1 のとき，点 (β, β) は三角形 ABC に含まれる。 -/
 theorem pt_diag_mem_convexHull {β : ℝ} (h₀ : 0 ≤ β) (h₁ : 2 * β ≤ 1) :
-    pt A B C β β ∈ convexHull ℝ {A, B, C} := by
-  rw [convexHull_insert (by simp), convexHull_pair, mem_convexJoin]
-  refine ⟨A, rfl, pt A B C (1 - 1 / 2) (1 / 2), mem_segment_BC.2 ⟨1 / 2, by norm_num, rfl⟩, ?_⟩
-  rw [segment_eq_image', mem_image]
-  refine ⟨2 * β, ⟨by linarith, h₁⟩, ?_⟩
-  simp only [pt]
-  module
+    pt A B C β β ∈ convexHull ℝ {A, B, C} :=
+  NyushiMath.mem_convexHull_triangle_iff.2 ⟨β, β, h₀, h₀, by linarith, rfl⟩
 
 /-! ### 三角関数 -/
 

@@ -26,16 +26,6 @@ theorem part1 :
       {(1, 1, 120), (1, 3, 40), (1, 5, 24), (1, 8, 15), (3, 5, 8)} :=
   Common.CoprimeTriples.part1
 
-/-- 条件 (∗) は a と b を入れ替えても変わらない。 -/
-theorem cond_swap12 {a b c : ℤ} (h : Cond a b c) : Cond b a c := by
-  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
-  exact ⟨hb, ha, hc, by rw [Int.gcd_comm]; exact hab, hbc, hac⟩
-
-/-- 条件 (∗) は b と c を入れ替えても変わらない。 -/
-theorem cond_swap23 {a b c : ℤ} (h : Cond a b c) : Cond a c b := by
-  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
-  exact ⟨ha, hc, hb, hac, hab, by rw [Int.gcd_comm]; exact hbc⟩
-
 /-- (1) より，条件 (∗) かつ abc = 120，a ≤ b ≤ c をみたす組は5組に限る。 -/
 theorem eq_of_sorted {a b c : ℤ} (h : Cond a b c) (hp : a * b * c = 120) (hab : a ≤ b)
     (hbc : b ≤ c) :
@@ -69,23 +59,23 @@ theorem set_eq :
     · rcases eq_of_sorted h hp hab hbc with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap23 h) (by linear_combination hp) hac hbc with
+    · rcases eq_of_sorted (cond_swap₂₃ h) (by linear_combination hp) hac hbc with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap12 (cond_swap23 h)) (by linear_combination hp) hac hab with
+    · rcases eq_of_sorted (cond_swap₁₂ (cond_swap₂₃ h)) (by linear_combination hp) hac hab with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap12 h) (by linear_combination hp) hab hac with
+    · rcases eq_of_sorted (cond_swap₁₂ h) (by linear_combination hp) hab hac with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap23 (cond_swap12 h)) (by linear_combination hp) hbc hac with
+    · rcases eq_of_sorted (cond_swap₂₃ (cond_swap₁₂ h)) (by linear_combination hp) hbc hac with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap12 (cond_swap23 (cond_swap12 h)))
+    · rcases eq_of_sorted (cond_swap₁₂ (cond_swap₂₃ (cond_swap₁₂ h)))
           (by linear_combination hp) hbc hab with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide
-    · rcases eq_of_sorted (cond_swap12 (cond_swap23 (cond_swap12 h)))
+    · rcases eq_of_sorted (cond_swap₁₂ (cond_swap₂₃ (cond_swap₁₂ h)))
           (by linear_combination hp) hbc hab with
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         decide

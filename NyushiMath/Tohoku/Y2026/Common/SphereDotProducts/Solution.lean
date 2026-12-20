@@ -485,53 +485,26 @@ theorem vertex_mem_S (i : Fin 3) : ![A, B, C] i ∈ S := by
   rw [mem_S_iff_coord]
   fin_cases i <;> simp [A, B, C]
 
-/-- 平面 ABC 上の点 X について，OX² = QX² + OQ²（Q は O から平面 ABC に下ろした垂線の足。
-三平方の定理）。 -/
-theorem dist_sq_eq_add {X : Space} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) :
-    dist X 0 ^ 2 =
-      dist X (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) 0) ^ 2 +
-        dist (0 : Space)
-          (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) 0) ^ 2 := by
-  simp only [sq]
-  exact EuclideanGeometry.dist_sq_eq_dist_orthogonalProjection_sq_add_dist_orthogonalProjection_sq
-    _ hX
-
 /-- 球面 S と平面 ABC の交わりの円の中心 Q（O から平面 ABC に下ろした垂線の足）は，
 A，B，C から等距離にあるので △ABC の外心で，G に一致する。 -/
 theorem orthogonalProjection_eq_center :
     (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C])) (0 : Space) :
       Space) = !₂[1 / 3, 1 / 3, 1 / 3] := by
   set T : Affine.Simplex ℝ Space 2 := ⟨![A, B, C], affineIndependent_ABC⟩
-  set Q := (EuclideanGeometry.orthogonalProjection (affineSpan ℝ (Set.range ![A, B, C]))
-    (0 : Space) : Space)
-  have hQ : Q = T.circumcenter := by
-    refine T.eq_circumcenter_of_dist_eq (EuclideanGeometry.orthogonalProjection_mem _)
-      (r := √(1 - dist (0 : Space) Q ^ 2)) fun i => ?_
-    have h := dist_sq_eq_add (mem_affineSpan ℝ (Set.mem_range_self i))
-    have hS := vertex_mem_S i
-    rw [S, Metric.mem_sphere] at hS
-    rw [hS] at h
-    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by nlinarith) dist_nonneg]
-    change _ = dist (![A, B, C] i) Q ^ 2
-    linarith
+  -- O は A，B，C から等距離（距離 1）にあるので，垂線の足 Q は △ABC の外心
+  have hQ := T.orthogonalProjection_eq_circumcenter_of_dist_eq (p := 0) (r := 1) vertex_mem_S
   have hG : (!₂[1 / 3, 1 / 3, 1 / 3] : Space) = T.circumcenter :=
     T.eq_circumcenter_of_dist_eq center_mem_affineSpan dist_vertex_center
-  rw [hQ, hG]
+  exact hQ.trans hG.symm
 
 /-- 平面 ABC 上の点 X について，X が球面 S 上にあることは GX = √(2/3) と同値
-（OX² = GX² + OG² で，X = A とすると OG² = OA² - GA² = 1/3）。 -/
+（G は O から平面 ABC に下ろした垂線の足なので，OX = OA ⇔ GX = GA）。 -/
 theorem mem_S_iff_dist {X : Space} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) :
     X ∈ S ↔ dist X !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3) := by
-  have h := dist_sq_eq_add hX
-  have hA := dist_sq_eq_add (mem_affineSpan ℝ (Set.mem_range_self 0))
-  have hAS := vertex_mem_S 0
-  rw [S, Metric.mem_sphere] at hAS
-  rw [orthogonalProjection_eq_center] at h hA
-  rw [hAS, dist_vertex_center] at hA
-  rw [Real.sq_sqrt (by norm_num)] at hA
-  rw [S, Metric.mem_sphere, ← sq_eq_sq₀ dist_nonneg (Real.sqrt_nonneg _),
-    Real.sq_sqrt (by norm_num), ← sq_eq_sq₀ dist_nonneg zero_le_one]
-  constructor <;> intro h1 <;> linarith
+  have hA : dist (![A, B, C] 0) 0 = 1 := vertex_mem_S 0
+  rw [S, Metric.mem_sphere, ← dist_vertex_center 0, ← orthogonalProjection_eq_center,
+    ← EuclideanGeometry.dist_eq_iff_dist_orthogonalProjection_eq _ hX
+      (mem_affineSpan ℝ (Set.mem_range_self 0)), hA]
 
 /-- (2) 別解（△ABC の外接円）：球面 S 上の点 P で w = 1 を満たすもの全体は，ある平面上の，
 中心 (1/3, 1/3, 1/3)，半径 √(2/3) の円である。 -/

@@ -172,13 +172,6 @@ theorem g_pos {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU 
   rw [hgx t ⟨h₀, h₁⟩, yU]
   nlinarith
 
-/-- 0 ≤ u ≤ 1 なら g(u) ≥ 0：u = x(t) となる t をとると g(u) = 3t(1 - t) ≥ 0。 -/
-theorem g_nonneg {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) (u : ℝ)
-    (hu : u ∈ Icc (0 : ℝ) 1) : 0 ≤ g u := by
-  obtain ⟨t, ht, rfl⟩ := surjOn_xU u hu
-  rw [hgx t ht, yU]
-  nlinarith [mul_nonneg ht.1 (sub_nonneg.2 ht.2)]
-
 /-- 囲まれた部分は 0 ≤ u ≤ 1, 0 ≤ v ≤ g(u) と表せる。 -/
 theorem enclosed_eq {g : ℝ → ℝ} (hg : Continuous g)
     (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
@@ -188,34 +181,32 @@ theorem enclosed_eq {g : ℝ → ℝ} (hg : Continuous g)
     (fun q ↦ by rw [mem_boundary hgx, or_comm]) zero_lt_one (g_pos hgx) (g_zero hgx).symm
     (g_one hgx).symm
 
-/-- 置換積分：∫₀¹ g(u) du = ∫₀¹ y(t) x'(t) dt = 3/5。 -/
-theorem integral_g {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
-    ∫ u in (0 : ℝ)..1, g u = 3 / 5 := by
-  have hsub := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg (g := g) (a := 0) (b := 1)
-    continuous_xU.continuousOn (fun t _ ↦ hasDerivAt_xU t) (fun t ht ↦ by
-      simp only [zero_le_one, min_eq_left, max_eq_right, mem_Ioo] at ht
-      nlinarith [ht.1, ht.2])
-  have h0 : xU 0 = 0 := by norm_num [xU]
-  have h1 : xU 1 = 1 := by norm_num [xU]
-  rw [h0, h1] at hsub
-  rw [← hsub]
-  have hcongr : EqOn (fun t ↦ (g ∘ xU) t * (6 * t - 6 * t ^ 2))
-      (fun t ↦ 18 * t ^ 2 - 36 * t ^ 3 + 18 * t ^ 4) (uIcc 0 1) := by
-    intro t ht
-    rw [uIcc_of_le zero_le_one] at ht
-    simp only [Function.comp_apply, hgx t ht, yU]
-    ring
-  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_add,
-    intervalIntegral.integral_sub]
-  · norm_num [intervalIntegral.integral_const_mul, integral_pow]
-  all_goals apply Continuous.intervalIntegrable; fun_prop
+/-- 囲まれた部分は，0 ≤ t ≤ 1 の各 t について点 (x(t), v)（0 ≤ v ≤ y(t)）の全体。 -/
+theorem enclosed_eq_param : enclosed =
+    {p : ℝ × ℝ | ∃ t ∈ Icc (0 : ℝ) 1, p.1 = xU t ∧ 0 ≤ p.2 ∧ p.2 ≤ yU t} := by
+  obtain ⟨g, hg, hgx⟩ := exists_graph
+  rw [enclosed_eq hg hgx]
+  ext ⟨u, v⟩
+  simp only [mem_ofPred_eq, mem_Icc]
+  constructor
+  · rintro ⟨hu, hv⟩
+    obtain ⟨t, ht, rfl⟩ := surjOn_xU u hu
+    exact ⟨t, ht, rfl, hv.1, hgx t ht ▸ hv.2⟩
+  · rintro ⟨t, ht, rfl, hv⟩
+    exact ⟨xU_mem t ht, hv.1, (hgx t ht).symm ▸ hv.2⟩
 
 /-- (2) 囲まれた部分の面積は 3/5。 -/
 theorem part2 : (MeasureTheory.volume enclosed).toReal = 3 / 5 := by
-  obtain ⟨g, hg, hgx⟩ := exists_graph
-  rw [enclosed_eq hg hgx, NyushiMath.area_between measurable_const hg.measurable zero_le_one
-    continuous_const.integrableOn_Icc hg.integrableOn_Icc (g_nonneg hgx)]
-  simp only [sub_zero, integral_g hgx]
+  -- 面積 = ∫₀¹ y(t) x'(t) dt = ∫₀¹ (3t - 3t²)(6t - 6t²) dt
+  rw [enclosed_eq_param, NyushiMath.area_param zero_le_one continuous_xU.continuousOn
+    (fun t _ ↦ hasDerivAt_xU t) (fun t ht ↦ by nlinarith [ht.1, ht.2])
+    continuous_yU.continuousOn (fun t ht ↦ by unfold yU; nlinarith [ht.1, ht.2])]
+  have h (t : ℝ) : yU t * (6 * t - 6 * t ^ 2) = 18 * t ^ 2 - 36 * t ^ 3 + 18 * t ^ 4 := by
+    unfold yU; ring
+  simp only [h]
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_sub]
+  · norm_num [intervalIntegral.integral_const_mul, integral_pow]
+  all_goals apply Continuous.intervalIntegrable; fun_prop
 
 /-! ### (3) 曲線の長さ -/
 

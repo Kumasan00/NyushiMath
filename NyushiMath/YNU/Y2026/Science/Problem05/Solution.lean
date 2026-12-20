@@ -124,18 +124,16 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici (-1 / 3)) :=
       (sq_add_one_pos x)
 
 /-- x = -3 で極大：左の区間 x ≤ -3 で増加，右の区間 [-3, -1/3] で減少。 -/
-theorem isLocalMax_neg_three : IsLocalMax f (-3) := by
-  filter_upwards [Iio_mem_nhds (by norm_num : (-3 : ℝ) < -1 / 3)] with y hy
-  rcases le_total y (-3) with h | h
-  · exact strictMonoOn_Iic.monotoneOn h (Set.mem_Iic.2 le_rfl) h
-  · exact strictAntiOn_Icc.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨h, (Set.mem_Iio.1 hy).le⟩ h
+theorem isLocalMax_neg_three : IsLocalMax f (-3) :=
+  isLocalMax_of_mono_anti (a := -4) (by norm_num) (by norm_num : (-3 : ℝ) < -1 / 3)
+    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- x = -1/3 で極小：左の区間 [-3, -1/3] で減少，右の区間 x ≥ -1/3 で増加。 -/
-theorem isLocalMin_neg_one_third : IsLocalMin f (-1 / 3) := by
-  filter_upwards [Ioi_mem_nhds (by norm_num : (-3 : ℝ) < -1 / 3)] with y hy
-  rcases le_total y (-1 / 3) with h | h
-  · exact strictAntiOn_Icc.antitoneOn ⟨(Set.mem_Ioi.1 hy).le, h⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 le_rfl) h h
+theorem isLocalMin_neg_one_third : IsLocalMin f (-1 / 3) :=
+  isLocalMin_of_anti_mono (by norm_num : (-3 : ℝ) < -1 / 3) (c := 0) (by norm_num)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
 /-- x = -3 は極小でない：左側の x ≤ -3 で増加する。 -/
 theorem not_isLocalMin_neg_three : ¬IsLocalMin f (-3) := by

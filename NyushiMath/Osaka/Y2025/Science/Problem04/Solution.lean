@@ -32,12 +32,10 @@ theorem intervalIntegrable_div_sq {h : ℝ → ℝ} (hh : Continuous h) {a b : �
 
 /-- t > 0 のとき ∫_t^{2t} 1/x² dx = 1/(2t)。 -/
 theorem integral_one_div_sq {t : ℝ} (ht : 0 < t) : ∫ x in t..2 * t, 1 / x ^ 2 = 1 / (2 * t) := by
-  have hd : ∀ x ∈ Set.uIcc t (2 * t), HasDerivAt (fun x ↦ -x⁻¹) (1 / x ^ 2) x := by
-    intro x hx
-    convert (hasDerivAt_inv (pos_of_mem_uIcc ht (by linarith) hx).ne').neg using 1
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-    (intervalIntegrable_div_sq continuous_const ht (by linarith))]
+  have h := integral_zpow (a := t) (b := 2 * t) (n := -2)
+    (Or.inr ⟨by norm_num, fun h ↦ (pos_of_mem_uIcc ht (by linarith) h).ne' rfl⟩)
+  simp only [zpow_neg, zpow_ofNat, show (-2 : ℤ) + 1 = -1 by norm_num] at h
+  rw [show (fun x : ℝ ↦ 1 / x ^ 2) = fun x ↦ (x ^ 2)⁻¹ by simp [one_div], h]
   field_simp
   ring
 
@@ -129,15 +127,12 @@ theorem f_eq (x : ℝ) : f x = -(1 / 2) * cos (2 * x) + 1 / 2 * cos x := by
   rw [f, h1, h2, cos_add, cos_sub]
   ring
 
-/-- 置換 u = 2x により ∫_1^t (cos 2x)/x dx = ∫_2^{2t} (cos u)/u du。 -/
-theorem integral_cos_two_mul_div (t : ℝ) :
+/-- t > 0 のとき，置換 u = 2x により ∫_1^t (cos 2x)/x dx = ∫_2^{2t} (cos u)/u du。 -/
+theorem integral_cos_two_mul_div {t : ℝ} (ht : 0 < t) :
     ∫ x in (1 : ℝ)..t, cos (2 * x) / x = ∫ x in (2 : ℝ)..2 * t, cos x / x := by
-  have e : (fun x ↦ cos (2 * x) / x) = fun x ↦ 2 * (cos (2 * x) / (2 * x)) := by
-    funext x
-    rcases eq_or_ne x 0 with rfl | hx
-    · simp
-    · field_simp
-  rw [e, intervalIntegral.integral_const_mul,
+  rw [intervalIntegral.integral_congr (g := fun x ↦ 2 * (cos (2 * x) / (2 * x))) fun x hx ↦ by
+      have := (pos_of_mem_uIcc one_pos ht hx).ne'
+      field_simp, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_mul_left (fun x ↦ cos x / x) two_ne_zero]
   simp
 
@@ -157,7 +152,7 @@ theorem integral_f_div_eq {t : ℝ} (ht : 1 ≤ t) :
   rw [e, intervalIntegral.integral_add
     ((intervalIntegrable_div (by fun_prop) one_pos ht0).const_mul _)
     ((hi 1 t one_pos ht0).const_mul _), intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, integral_cos_two_mul_div]
+    intervalIntegral.integral_const_mul, integral_cos_two_mul_div ht0]
   have h1 := intervalIntegral.integral_add_adjacent_intervals (hi 1 2 one_pos two_pos)
     (hi 2 (2 * t) two_pos h2t)
   have h2 := intervalIntegral.integral_add_adjacent_intervals (hi 1 t one_pos ht0)

@@ -53,12 +53,8 @@ theorem mem_C_of_eq {z : ℂ} {θ : ℝ} (hz : z = Real.cos θ + I * Real.sin θ
 open ComplexConjugate in
 /-- z が C 上にあるとき，|z|² = z z̄ = 1 より 1/z = z̄。 -/
 theorem one_div_eq_conj {z : ℂ} (h : z ∈ C) : 1 / z = conj z := by
-  have h1 : ‖z‖ = 1 := h
-  have hz : z ≠ 0 := by rintro rfl; simp at h1
-  have : z * conj z = 1 := by
-    rw [mul_conj, normSq_eq_norm_sq, h1]; simp
-  field_simp
-  exact this.symm
+  rw [one_div]
+  exact inv_eq_conj h
 
 open ComplexConjugate in
 /-- (1) の式①：C 上の点 z₁，z₂，z₃ に対し，|1/z₁ + 1/z₂ + 1/z₃|² = (1/z₁ + 1/z₂ + 1/z₃)(z₁ + z₂ + z₃)

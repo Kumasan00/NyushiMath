@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
@@ -371,71 +372,35 @@ theorem regionS_union_regionT {a : ℝ} (ha : a ≠ 0) :
       · exact Or.inl ⟨hx, h, h₂⟩
       · exact Or.inr ⟨hx, h₁, h⟩
   rw [hstrip]
-  apply Subset.antisymm
-  · -- (x, y) = (1 - β - γ)O + βQ + γP，γ = x/a，β = (γ f(a) - y)/(a² + 1) と凸結合で書ける。
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-    dsimp only at hx h₁ h₂
-    have ha2 : 0 < a ^ 2 + 1 := by positivity
-    set γ := x / a with hγ
-    have hxγ : x = γ * a := by rw [hγ]; field_simp
-    have hγ0 : 0 ≤ γ := by
-      rcases mem_uIcc.1 hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
-      · exact div_nonneg h0 (h0.trans h1)
-      · exact div_nonneg_of_nonpos h1 (h0.trans h1)
-    have h₂' : y ≤ γ * f a := by
-      have e : γ * f a = (a - 1 / a) * x := by rw [hxγ, ← line_at_a ha]; ring
-      linarith
-    have h₁' : 2 * a ^ 2 * γ - a ^ 2 - 1 ≤ y := by
-      have e : 2 * a * (x - a) + f a = 2 * a ^ 2 * γ - a ^ 2 - 1 := by rw [hxγ]; unfold f; ring
-      linarith
-    set β := (γ * f a - y) / (a ^ 2 + 1) with hβ
-    have hβ0 : 0 ≤ β := div_nonneg (by linarith) ha2.le
-    have hαβγ : 0 ≤ 1 - β - γ := by
-      have e : 1 - β - γ = ((a ^ 2 + 1) * (1 - γ) - γ * f a + y) / (a ^ 2 + 1) := by
-        rw [hβ]; field_simp; ring
-      rw [e]
-      apply div_nonneg _ ha2.le
-      unfold f
-      linarith
-    have := (convex_convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)}).sum_mem
-      (t := Finset.univ) (w := ![1 - β - γ, β, γ]) (z := ![0, (0, -(a ^ 2 + 1)), (a, f a)])
-      (fun i _ ↦ by fin_cases i <;> simp [hαβγ, hβ0, hγ0])
-      (by simp [Fin.sum_univ_three]; ring)
-      (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
-    convert this using 1
-    simp only [Fin.sum_univ_three, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, smul_zero, zero_add,
-      Prod.smul_mk, smul_eq_mul, mul_zero, Prod.mk_add_mk]
-    rw [hβ, hxγ]
-    ext
-    · simp
-    · simp only
-      field_simp
+  ext ⟨x, y⟩
+  rw [NyushiMath.mem_convexHull_triangle_zero_iff]
+  have ha2 : 0 < a ^ 2 + 1 := by positivity
+  have hl : (a - 1 / a) * a = a ^ 2 - 1 := by field_simp
+  simp only [mem_ofPred_eq, mem_Icc, Prod.ext_iff, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
+    mul_zero, zero_add, f]
+  constructor
+  · -- (x, y) = β Q + γ P，γ = x/a，β = (γ f(a) - y)/(a² + 1)。
+    rintro ⟨hx, h₁, h₂⟩
+    obtain ⟨γ, hγ0, hγ1, rfl⟩ : ∃ γ, 0 ≤ γ ∧ γ ≤ 1 ∧ x = γ * a := by
+      refine ⟨x / a, ?_, ?_, by field_simp⟩
+      · rcases mem_uIcc.1 hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
+        · exact div_nonneg h0 (h0.trans h1)
+        · exact div_nonneg_of_nonpos h1 (h0.trans h1)
+      · rcases mem_uIcc.1 hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
+        · exact div_le_one_of_le₀ h1 (h0.trans h1)
+        · exact (div_le_one_of_neg (lt_of_le_of_ne (h0.trans h1) ha)).2 h0
+    refine ⟨(γ * (a ^ 2 - 1) - y) / (a ^ 2 + 1), γ, ?_, hγ0, ?_, by ring, ?_⟩
+    · apply div_nonneg _ ha2.le
+      nlinarith
+    · rw [div_add' _ _ _ ha2.ne', div_le_one ha2]
+      nlinarith
+    · field_simp
       ring
-  · -- 右辺は3頂点を含む凸集合。
-    refine convexHull_min ?_ fun p ⟨hp, hp₁, hp₂⟩ q ⟨hq, hq₁, hq₂⟩ s t hs ht hst ↦ ?_
-    · rintro X (rfl | rfl | rfl)
-      · refine ⟨left_mem_uIcc, ?_, ?_⟩
-        · simp only [Prod.fst_zero, Prod.snd_zero, f]
-          nlinarith [sq_nonneg a]
-        · simp
-      · simp only [mem_ofPred_eq, left_mem_uIcc, mem_Icc, true_and]
-        unfold f
-        constructor <;> nlinarith [sq_nonneg a]
-      · simp only [mem_ofPred_eq, right_mem_uIcc, mem_Icc, true_and, line_at_a ha]
-        constructor <;> linarith
-    · refine ⟨convex_uIcc 0 a hp hq hs ht hst, ?_, ?_⟩
-      · simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-        have e : 2 * a * (s * p.1 + t * q.1 - a) + f a =
-            s * (2 * a * (p.1 - a) + f a) + t * (2 * a * (q.1 - a) + f a) := by
-          linear_combination (2 * a ^ 2 - f a) * hst
-        rw [e]
-        nlinarith [mul_le_mul_of_nonneg_left hp₁ hs, mul_le_mul_of_nonneg_left hq₁ ht]
-      · simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-        have e : (a - 1 / a) * (s * p.1 + t * q.1) =
-            s * ((a - 1 / a) * p.1) + t * ((a - 1 / a) * q.1) := by ring
-        rw [e]
-        nlinarith [mul_le_mul_of_nonneg_left hp₂ hs, mul_le_mul_of_nonneg_left hq₂ ht]
+  · rintro ⟨β, γ, hβ, hγ, hβγ, rfl, rfl⟩
+    refine ⟨?_, by nlinarith, by nlinarith⟩
+    rcases le_total 0 a with h | h
+    · exact mem_uIcc.2 (Or.inl ⟨by positivity, by nlinarith⟩)
+    · exact mem_uIcc.2 (Or.inr ⟨by nlinarith, by nlinarith⟩)
 
 /-- S の図形と T の図形の共通部分は放物線 C の弧なので，面積は 0。 -/
 theorem volume_regionS_inter_regionT {a : ℝ} (ha : a ≠ 0) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -225,20 +226,13 @@ theorem image_eq (φ : Plane ≃ᵃⁱ[ℝ] Plane) (O A B : Plane) :
 
 /-- 原点を中心とする半径 1 の円周上の点は P(cos θ, sin θ) と表せる。 -/
 theorem mem_C_zero_iff (P : Plane) : P ∈ C 0 ↔ ∃ θ, P = !₂[cos θ, sin θ] := by
-  have hsq (Q : Plane) : dist Q 0 ^ 2 = Q 0 ^ 2 + Q 1 ^ 2 := by
-    simp only [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, PiLp.zero_apply, Real.dist_eq,
-      sub_zero, sq_abs]
-  rw [C, mem_sphere]
   constructor
   · intro hP
     obtain ⟨θ, -, h⟩ := NyushiMath.exists_eq_cos_sin_fin_two hP 0
     exact ⟨θ, h⟩
   · rintro ⟨θ, rfl⟩
-    refine (pow_left_inj₀ dist_nonneg zero_le_one two_ne_zero).1 ?_
-    rw [hsq]
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      one_pow]
-    exact cos_sq_add_sin_sq θ
+    rw [C, NyushiMath.mem_sphere_zero_iff_fin_two zero_le_one]
+    simp
 
 /-- A(-√3/2, -1/2)，B(√3/2, -1/2)，P(cos θ, sin θ) のとき，AP² + BP² = 2 sin θ + 4。 -/
 theorem f_eq (θ : ℝ) :

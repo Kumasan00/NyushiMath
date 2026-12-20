@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 横浜国立大学 2026年度入試 後期 文系 第4問
@@ -151,16 +152,11 @@ theorem h_le (x : ℝ) : (1 + x) * (1 - x) ^ 3 ≤ 27 / 16 ∧
   · linear_combination (pow_eq_zero_iff (n := 2) (by norm_num)).1 key
   · nlinarith [sq_nonneg (x - 3 / 2)]
 
-/-- cos(2π/3) = -1/2，sin(2π/3) = √3/2。 -/
-theorem cos_sin_two_pi_div_three : cos (2 * π / 3) = -1 / 2 ∧ sin (2 * π / 3) = √3 / 2 := by
-  rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, sin_pi_sub, cos_pi_div_three,
-    sin_pi_div_three]
-  norm_num
-
 /-- (2) 0 ≤ t ≤ π で，g(t) は t = 2π/3 のとき最大値 3√3 をとる。 -/
 theorem part2 :
     IsGreatest (g '' Set.Icc 0 π) (3 * √3) ∧ {t ∈ Set.Icc 0 π | g t = 3 * √3} = {2 * π / 3} := by
-  obtain ⟨hc, hs⟩ := cos_sin_two_pi_div_three
+  have hc := NyushiMath.cos_two_pi_div_three
+  have hs := NyushiMath.sin_two_pi_div_three
   have hmem : 2 * π / 3 ∈ Set.Icc 0 π := ⟨by positivity, by linarith [pi_pos]⟩
   have hval : g (2 * π / 3) = 3 * √3 := by
     rw [g_eq_mul, hc, hs]
@@ -214,7 +210,7 @@ theorem strictMonoOn_g : StrictMonoOn g (Set.Icc 0 (2 * π / 3)) := by
     rw [← cos_zero]
     exact strictAntiOn_cos ⟨le_rfl, pi_pos.le⟩ ⟨ht.1.le, by linarith [ht.2]⟩ ht.1
   have h₂ : -1 / 2 < cos t := by
-    rw [← cos_sin_two_pi_div_three.1]
+    rw [← NyushiMath.cos_two_pi_div_three]
     exact strictAntiOn_cos ⟨ht.1.le, by linarith [ht.2]⟩ ⟨by positivity, hpi.le⟩ ht.2
   have : 0 < 1 - cos t := by linarith
   have : 0 < 2 * cos t + 1 := by linarith
@@ -228,7 +224,7 @@ theorem strictAntiOn_g : StrictAntiOn g (Set.Icc (2 * π / 3) π) := by
   rw [interior_Icc] at ht
   rw [(hasDerivAt_g t).deriv]
   have h₂ : cos t < -1 / 2 := by
-    rw [← cos_sin_two_pi_div_three.1]
+    rw [← NyushiMath.cos_two_pi_div_three]
     exact strictAntiOn_cos ⟨by positivity, by linarith [pi_pos]⟩ ⟨by linarith [ht.1, pi_pos],
       ht.2.le⟩ ht.1
   have : 0 < 4 * (1 - cos t) := by linarith
@@ -237,7 +233,8 @@ theorem strictAntiOn_g : StrictAntiOn g (Set.Icc (2 * π / 3) π) := by
 /-- (2) 別解（g(t) の増減）：0 ≤ t ≤ π で，g(t) は t = 2π/3 のとき最大値 3√3 をとる。 -/
 theorem part2 :
     IsGreatest (g '' Set.Icc 0 π) (3 * √3) ∧ {t ∈ Set.Icc 0 π | g t = 3 * √3} = {2 * π / 3} := by
-  obtain ⟨hc, hs⟩ := cos_sin_two_pi_div_three
+  have hc := NyushiMath.cos_two_pi_div_three
+  have hs := NyushiMath.sin_two_pi_div_three
   have hmem : 2 * π / 3 ∈ Set.Icc 0 π := ⟨by positivity, by linarith [pi_pos]⟩
   have hval : g (2 * π / 3) = 3 * √3 := by
     rw [g_eq_mul, hc, hs]

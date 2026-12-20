@@ -70,20 +70,16 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici (4 / 3)) := by
   exact mul_pos (by linarith) (by linarith)
 
 /-- f は x = 0 で極大（x ≤ 0 で増加，0 ≤ x ≤ 4/3 で減少）。 -/
-theorem isLocalMax_zero : IsLocalMax f 0 := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 4 / 3)]
-    with y hy
-  rcases le_total y 0 with h | h
-  · exact strictMonoOn_Iic.monotoneOn h (Set.mem_Iic.2 le_rfl) h
-  · exact strictAntiOn_Icc.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_zero : IsLocalMax f 0 :=
+  isLocalMax_of_mono_anti (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 4 / 3)
+    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- f は x = 4/3 で極小（0 ≤ x ≤ 4/3 で減少，x ≥ 4/3 で増加）。 -/
-theorem isLocalMin_four_thirds : IsLocalMin f (4 / 3) := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (0 : ℝ) < 4 / 3) (by norm_num : (4 / 3 : ℝ) < 2)]
-    with y hy
-  rcases le_total y (4 / 3) with h | h
-  · exact strictAntiOn_Icc.antitoneOn ⟨hy.1.le, h⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 le_rfl) h h
+theorem isLocalMin_four_thirds : IsLocalMin f (4 / 3) :=
+  isLocalMin_of_anti_mono (by norm_num : (0 : ℝ) < 4 / 3) (by norm_num : (4 / 3 : ℝ) < 2)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
 /-- f は x = 4/3 で極大でない（x > 4/3 で f(x) > f(4/3)）。 -/
 theorem not_isLocalMax_four_thirds : ¬IsLocalMax f (4 / 3) :=

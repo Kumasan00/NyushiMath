@@ -122,10 +122,8 @@ namespace Alt.HalfAngle
 
 /-- 半角の公式：1 - cos x = 2 sin²(x/2)。 -/
 theorem one_sub_cos_eq (x : ℝ) : 1 - cos x = 2 * sin (x / 2) ^ 2 := by
-  have h := cos_two_mul (x / 2)
-  rw [show 2 * (x / 2) = x by ring] at h
-  rw [h]
-  nlinarith [sin_sq_add_cos_sq (x / 2)]
+  rw [sin_sq_eq_half_sub, mul_div_cancel₀ x two_ne_zero]
+  ring
 
 /-- sin は 0 ≤ y ≤ π で上に凸なので，0 ≤ y ≤ π/4 では原点と (π/4, √2/2) を結ぶ弦より上にあり，
 (2√2/π) y ≤ sin y。 -/
@@ -153,21 +151,13 @@ theorem le_one_sub_cos {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) : 4 / π ^ 2 * 
         ring
     _ ≤ 2 * sin (x / 2) ^ 2 := by gcongr
 
-/-- 0 ≤ x のとき，0 ≤ sin(x/2) ≤ x/2 から 1 - cos x = 2 sin²(x/2) ≤ x²/2（0 ≤ x ≤ π/2 で使う）。 -/
-theorem one_sub_cos_le {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) : 1 - cos x ≤ 1 / 2 * x ^ 2 := by
-  have hpi := pi_pos
-  have h₁ : 0 ≤ sin (x / 2) :=
-    sin_nonneg_of_nonneg_of_le_pi (by linarith [hx.1]) (by linarith [hx.2])
-  have h₂ : sin (x / 2) ≤ x / 2 := sin_le (by linarith [hx.1])
-  rw [one_sub_cos_eq]
-  nlinarith [mul_le_mul h₂ h₂ h₁ (by linarith [hx.1])]
-
 /-- 別解（半角の公式と正弦の凹性）：条件を満たす組 (a, b) について，a の最大値は 4/π²，
 b の最小値は 1/2。 -/
 theorem main :
     IsGreatest {a | ∃ b, Holds a b} (4 / π ^ 2) ∧ IsLeast {b | ∃ a, Holds a b} (1 / 2) := by
   have hpi : (0 : ℝ) < π / 2 := by linarith [pi_pos]
-  have hholds : Holds (4 / π ^ 2) (1 / 2) := fun x hx ↦ ⟨le_one_sub_cos hx, one_sub_cos_le hx⟩
+  have hholds : Holds (4 / π ^ 2) (1 / 2) := fun x hx ↦
+    ⟨le_one_sub_cos hx, by linarith [one_sub_sq_div_two_le_cos (x := x)]⟩
   refine ⟨⟨⟨1 / 2, hholds⟩, ?_⟩, ⟨⟨4 / π ^ 2, hholds⟩, ?_⟩⟩
   · -- x = π/2 とすると a(π/2)² ≤ 1
     rintro a ⟨b, h⟩

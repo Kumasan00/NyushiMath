@@ -180,19 +180,13 @@ theorem le_max {s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ 0) : 2 * t ^ 3 - 6 * s ^ 2
   have : 4 * s ^ 3 - (2 * t ^ 3 - 6 * s ^ 2 * t) = -2 * (t + s) ^ 2 * (t - 2 * s) := by ring
   nlinarith [sq_nonneg (t + s), mul_nonneg (sq_nonneg (t + s)) (by linarith : 0 ≤ 2 * s - t)]
 
-/-- a ≥ 0 のとき a^(3/2) = a√a。 -/
-theorem rpow_three_halves {a : ℝ} (ha : 0 ≤ a) : a ^ ((3 : ℝ) / 2) = a * √a := by
-  rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add' ha (by norm_num), Real.rpow_one,
-    Real.sqrt_eq_rpow]
-
 /-- X > 1/2 のとき，s = √((2X - 1)/6) とおくと，極大値 f(-s) + Y = 4s³ は (√6/9)(2X - 1)^(3/2)。 -/
 theorem max_eq {X : ℝ} (hX : 1 / 2 < X) :
     4 * √((2 * X - 1) / 6) ^ 3 = √6 / 9 * (2 * X - 1) ^ ((3 : ℝ) / 2) := by
   have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have h6p : 0 < √6 := by positivity
-  have ha := Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 2 * X - 1)
-  rw [rpow_three_halves (by linarith), Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 6), div_pow]
-  rw [show (2 * X - 1) * √(2 * X - 1) = √(2 * X - 1) ^ 3 by rw [pow_succ, ha],
+  rw [Real.rpow_div_two_eq_sqrt _ (by linarith), Real.rpow_ofNat,
+    Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 6), div_pow,
     show √6 ^ 3 = 6 * √6 by rw [pow_succ, h6]]
   field_simp
   linear_combination (-6 * √(2 * X - 1) ^ 3) * h6
@@ -224,10 +218,10 @@ theorem lt_sqrt {x : ℝ} (hx : 1 / 2 < x) (hx1 : x ≤ 1) :
   have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have ha : √(2 * x - 1) ^ 2 = 2 * x - 1 := Real.sq_sqrt (by linarith)
   have hx' : √x ^ 2 = x := Real.sq_sqrt (by linarith)
-  rw [rpow_three_halves (by linarith)]
+  rw [Real.rpow_div_two_eq_sqrt _ (by linarith), Real.rpow_ofNat]
   refine lt_of_pow_lt_pow_left₀ 2 (Real.sqrt_nonneg x) ?_
-  have h : (√6 / 9 * ((2 * x - 1) * √(2 * x - 1))) ^ 2 = 2 * (2 * x - 1) ^ 3 / 27 := by
-    rw [mul_pow, div_pow, h6, mul_pow, ha]
+  have h : (√6 / 9 * √(2 * x - 1) ^ 3) ^ 2 = 2 * (2 * x - 1) ^ 3 / 27 := by
+    rw [mul_pow, div_pow, h6, ← pow_mul, show 3 * 2 = 2 * 3 by rfl, pow_mul, ha]
     ring
   rw [h, hx']
   -- x - 2(2x - 1)³/27 = (2 - x)(4x + 1)²/27

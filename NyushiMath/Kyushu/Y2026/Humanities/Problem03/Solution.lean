@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Irrational
 
 /-!
 # 九州大学 2026年度入試 文系 第3問
@@ -121,14 +120,12 @@ theorem add_pow_of_odd {n : ℕ} (hn : Odd n) {a b : ℝ} (h₁ : (√2 + 1) ^ n
   rw [sqrt_two_sub_one_pow, hn.neg_one_pow, h₁, h₂]
   ring
 
-/-- b ≥ 1 のとき 2b√2 は整数でない（整数 m に等しければ -m + 2b√2 = 0 で，√2 が無理数（(1)）
-だから 2b = 0 となり矛盾）。 -/
+/-- b ≥ 1 のとき 2b√2 は整数でない（√2 が無理数（(1)）だから，0 でない自然数 2b との積 2b√2 も
+無理数）。 -/
 theorem two_mul_mul_sqrt_two_ne_int {b : ℕ} (hb : 1 ≤ b) (m : ℤ) : 2 * (b : ℝ) * √2 ≠ m := by
-  intro h
-  have h0 := (NyushiMath.eq_zero_of_add_mul_irrational part1 (p := -m) (q := 2 * b)
-    (by push_cast; linarith)).2
-  have : (1 : ℚ) ≤ b := by exact_mod_cast hb
-  linarith
+  have := part1.natCast_mul (m := 2 * b) (by omega)
+  push_cast at this
+  exact this.ne_int m
 
 /-- (2) 自然数 n について，(√2 + 1)ⁿ + (√2 - 1)ⁿ が整数となるための必要十分条件は n が偶数である
 こと。 -/
@@ -285,16 +282,12 @@ theorem part2 (n : ℕ) (hn : 1 ≤ n) :
     by_contra hne
     obtain ⟨k, rfl⟩ := Nat.not_even_iff_odd.1 hne
     obtain ⟨A, B, hA, -⟩ := exists_odd_even k
-    have hA0 : (A : ℝ) ≠ 0 := by
-      intro h0
+    have hA0 : A ≠ 0 := by
+      rintro rfl
       have := add_pow_pos (2 * k + 1)
-      rw [hA, h0, zero_mul] at this
+      rw [hA, Int.cast_zero, zero_mul] at this
       exact lt_irrefl 0 this
-    apply Problem03.part1
-    refine ⟨(m : ℚ) / A, ?_⟩
-    push_cast
-    rw [← hm, hA]
-    field_simp
+    exact (Problem03.part1.intCast_mul hA0).ne_int m (hA.symm.trans hm)
   · rintro ⟨k, rfl⟩
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     obtain ⟨A, B, -, hB⟩ := exists_odd_even j

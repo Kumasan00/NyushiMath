@@ -103,10 +103,8 @@ theorem isGreatest_f {n : ℕ} (hn : 1 ≤ n) :
   rw [← f_self]
   refine ⟨⟨n, hn0, rfl⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
-  rw [Set.mem_Ioi] at hx
-  rcases le_total x n with h | h
-  · exact (strictMonoOn_Icc hn).monotoneOn ⟨hx.le, h⟩ ⟨hn0.le, le_rfl⟩ h
-  · exact (strictAntiOn_Ici hn).antitoneOn (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 h) h
+  exact isMaxOn_Ici_of_mono_anti (strictMonoOn_Icc hn).monotoneOn
+    (strictAntiOn_Ici hn).antitoneOn (Set.mem_Ici.2 (le_of_lt hx))
 
 /-- x² - 2nx + n(n - 1) = (x - (n - √n))(x - (n + √n))。 -/
 theorem quad_eq (n : ℕ) (x : ℝ) :

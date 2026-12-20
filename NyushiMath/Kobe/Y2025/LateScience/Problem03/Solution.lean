@@ -408,24 +408,8 @@ namespace Alt.Vector
 /-- AB→，AC→ は1次独立なので，平面上の任意の点 O について AO→ = xAB→ + yAC→ と書ける。 -/
 theorem exists_vsub_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
     (h : IsTriangle θ A B C) (O : Plane) : ∃ x y : ℝ, O - A = x • (B - A) + y • (C - A) := by
-  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
-  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
-  -- 1 - cos² 2θ = sin² 2θ > 0
-  have hc : 0 < 1 - cos (2 * θ) ^ 2 := by
-    rw [cos_two_mul]
-    nlinarith [sin_sq_add_cos_sq θ, mul_pos (mul_pos hs hs) (mul_pos hk hk)]
-  have hi : LinearIndependent ℝ ![B -ᵥ A, C -ᵥ A] := by
-    rw [LinearIndependent.pair_iff]
-    intro a b hab
-    rw [vsub_eq_sub, vsub_eq_sub] at hab
-    have h₁ := congrArg (fun w ↦ ⟪B - A, w⟫) hab
-    have h₂ := congrArg (fun w ↦ ⟪C - A, w⟫) hab
-    simp only [inner_left_smul_add_smul hu huv, inner_right_smul_add_smul hv huv,
-      inner_zero_right] at h₁ h₂
-    have hb : b * (1 - cos (2 * θ) ^ 2) = 0 := by linear_combination h₂ - cos (2 * θ) * h₁
-    have hb0 := (mul_eq_zero.1 hb).resolve_right hc.ne'
-    subst hb0
-    exact ⟨by linarith, rfl⟩
+  have hi := NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1
+    (affineIndependent_of_isTriangle hθ h)
   obtain ⟨x, y, hxy⟩ := NyushiMath.exists_eq_add_of_coplanar
     (coplanar_of_finrank_eq_two {A, B, C, O} finrank_euclideanSpace_fin) hi
   exact ⟨x, y, hxy⟩

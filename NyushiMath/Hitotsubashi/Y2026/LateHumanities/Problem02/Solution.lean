@@ -25,17 +25,9 @@ theorem nonpos_of_cond {a : ℝ} (ha : -1 ≤ a) (h : Cond a) : a ≤ 0 := by
 /-- t = √(a + 1)（a ≥ -1）とおくと，前件 x² - 2x - a ≤ 0 の解は 1 - t ≤ x ≤ 1 + t。 -/
 theorem antecedent_iff {a x : ℝ} (ha : -1 ≤ a) :
     x ^ 2 - 2 * x - a ≤ 0 ↔ 1 - √(a + 1) ≤ x ∧ x ≤ 1 + √(a + 1) := by
-  have h0 : 0 ≤ a + 1 := by linarith
-  have hsq := Real.sq_sqrt h0
-  have hnn := Real.sqrt_nonneg (a + 1)
-  have key : x ^ 2 - 2 * x - a = (x - 1) ^ 2 - √(a + 1) ^ 2 := by rw [hsq]; ring
-  rw [key, sub_nonpos]
-  constructor
-  · intro h
-    obtain ⟨h1, h2⟩ := abs_le_of_sq_le_sq' h hnn
-    constructor <;> linarith
-  · rintro ⟨h1, h2⟩
-    exact sq_le_sq' (by linarith) (by linarith)
+  rw [show x ^ 2 - 2 * x - a ≤ 0 ↔ (x - 1) ^ 2 ≤ a + 1 by constructor <;> intro h <;> linarith,
+    Real.sq_le (by linarith)]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- -1 ≤ a ≤ 0 のとき，t = √(a + 1) は t ≤ 1 を満たす（t² = a + 1 ≤ 1）。 -/
 theorem sqrt_le_one {a : ℝ} (ha : -1 ≤ a) (ha0 : a ≤ 0) : √(a + 1) ≤ 1 := by

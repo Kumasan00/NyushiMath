@@ -93,9 +93,7 @@ theorem part1 : IsGreatest (f '' Ici 0) (exp (-1 / 4)) := by
   refine ⟨⟨1, by norm_num, f_one⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
   rw [← f_one]
-  rcases le_total x 1 with h | h
-  · exact monotoneOn_f ⟨hx, h⟩ ⟨zero_le_one, le_rfl⟩ h
-  · exact antitoneOn_f (mem_Ici.2 le_rfl) h h
+  exact isMaxOn_Ici_of_mono_anti monotoneOn_f antitoneOn_f hx
 
 /-! ### (2) a の評価 -/
 

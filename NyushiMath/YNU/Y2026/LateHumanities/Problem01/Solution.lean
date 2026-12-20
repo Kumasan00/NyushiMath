@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
+import NyushiMath.Lib.Vieta
 
 /-!
 # 横浜国立大学 2026年度入試 後期 文系 第1問
@@ -193,21 +195,6 @@ theorem mem_Ioo_of_isRoots {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : 
     eq_of_insert_eq (by linarith [ha.2, hb.1]) (by linarith [hb.2, hc.1]) hαβ hβγ hS
   exact ⟨ha, hb, hc⟩
 
-/-- 解と係数の関係：8x³ - 6x - 4/3 = 0 の異なる3つの解 α，β，γ について α + β + γ = 0。 -/
-theorem add_add_eq_zero {α β γ : ℝ} (hαβ : α ≠ β) (hβγ : β ≠ γ) (hαγ : α ≠ γ)
-    (hα : 8 * α ^ 3 - 6 * α - 4 / 3 = 0) (hβ : 8 * β ^ 3 - 6 * β - 4 / 3 = 0)
-    (hγ : 8 * γ ^ 3 - 6 * γ - 4 / 3 = 0) : α + β + γ = 0 := by
-  -- f(α) - f(β) = (α - β)(8(α² + αβ + β²) - 6)
-  have h₁ : 8 * (α ^ 2 + α * β + β ^ 2) - 6 = 0 := by
-    have : (α - β) * (8 * (α ^ 2 + α * β + β ^ 2) - 6) = 0 := by linear_combination hα - hβ
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hαβ)
-  have h₂ : 8 * (β ^ 2 + β * γ + γ ^ 2) - 6 = 0 := by
-    have : (β - γ) * (8 * (β ^ 2 + β * γ + γ ^ 2) - 6) = 0 := by linear_combination hβ - hγ
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hβγ)
-  -- 差をとると (α - γ)(α + β + γ) = 0
-  have : (α - γ) * (α + β + γ) = 0 := by linear_combination (h₁ - h₂) / 8
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hαγ)
-
 /-- α，β，γ は f(x) = 0 の解である。 -/
 theorem eq_zero_of_isRoots {f : ℝ → ℝ} {α β γ : ℝ} (h : IsRoots f α β γ) :
     f α = 0 ∧ f β = 0 ∧ f γ = 0 := by
@@ -222,7 +209,11 @@ theorem part3 {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : IsRoots f α 
     α + β + γ = 0 := by
   obtain ⟨hα, hβ, hγ⟩ := eq_zero_of_isRoots h
   obtain rfl := (part1 f).1 hf
-  exact add_add_eq_zero h.1.ne h.2.1.ne (h.1.trans h.2.1).ne hα hβ hγ
+  -- 解と係数の関係より α + β + γ = -0/8 = 0
+  have := (NyushiMath.vieta_cubic (a := (8 : ℝ)) (b := 0) (c := -6) (d := -4 / 3) (by norm_num)
+    h.1.ne h.2.1.ne (h.1.trans h.2.1).ne' (by linear_combination hα) (by linear_combination hβ)
+    (by linear_combination hγ)).1
+  simpa using this
 
 /-- f(0) = -4/3 < 0 より β < 0。 -/
 theorem beta_neg {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : IsRoots f α β γ) : β < 0 := by
@@ -347,16 +338,12 @@ theorem cos_bounds :
   obtain ⟨⟨hφ0, hφ1⟩, -⟩ := arccos_two_thirds
   set φ := arccos (2 / 3)
   have hπ := pi_pos
-  -- cos(2π/3) = -1/2
-  have h23 : cos (2 * π / 3) = -1 / 2 := by
-    rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three]
-    norm_num
   have mem : ∀ θ, 0 ≤ θ → θ ≤ π → θ ∈ Icc 0 π := fun θ h₁ h₂ ↦ ⟨h₁, h₂⟩
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← h23]
+  · rw [← NyushiMath.cos_two_pi_div_three]
     exact strictAntiOn_cos (mem _ (by linarith) (by linarith)) (mem _ (by linarith) (by linarith))
       (by linarith)
-  · rw [← h23]
+  · rw [← NyushiMath.cos_two_pi_div_three]
     exact strictAntiOn_cos (mem _ (by linarith) (by linarith)) (mem _ (by linarith) (by linarith))
       (by linarith)
   · rw [← cos_pi_div_two]

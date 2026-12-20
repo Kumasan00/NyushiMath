@@ -175,19 +175,19 @@ theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < √2) :
     · rintro ⟨hx, hmax⟩
       rcases lt_trichotomy x √(2 - a ^ 2) with hxc | hxc | hxc
       · exact absurd hmax
-          (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1, hxc⟩ (strictMonoOn_f ha₀ ha₁))
+          (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1.le, hxc⟩ (strictMonoOn_f ha₀ ha₁))
       · exact hxc
       · exact absurd hmax
-          (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2⟩ (strictAntiOn_f ha₀ ha₁))
+          (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2.le⟩ (strictAntiOn_f ha₀ ha₁))
     · rintro rfl
       exact ⟨⟨hc, hc2⟩, isLocalMax_f_c ha₀ ha₁⟩
   · ext x
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
     intro hx hmin
     rcases lt_trichotomy x √(2 - a ^ 2) with hxc | rfl | hxc
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx.1, hxc⟩ (strictMonoOn_f ha₀ ha₁) hmin
+    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx.1, hxc.le⟩ (strictMonoOn_f ha₀ ha₁) hmin
     · exact not_isLocalMin_f_c ha₀ ha₁ hmin
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc, hx.2⟩ (strictAntiOn_f ha₀ ha₁) hmin
+    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc.le, hx.2⟩ (strictAntiOn_f ha₀ ha₁) hmin
 
 /-- √2 a < k < 2 なら，f(x) = k となる x が 0 < x < √(2 - a²) にある（中間値の定理）。 -/
 theorem exists_of_lt {a k : ℝ} (ha₀ : 0 < a) (ha₁ : a < √2) (hk : k ∈ Set.Ioo (√2 * a) 2) :
@@ -429,21 +429,18 @@ theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < √2) :
     constructor
     · rintro ⟨hx, hmax⟩
       rcases lt_trichotomy x √(2 - a ^ 2) with hxc | hxc | hxc
-      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1, hxc⟩ hm)
+      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1.le, hxc⟩ hm)
       · exact hxc
-      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2⟩ ha)
+      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2.le⟩ ha)
     · rintro rfl
       exact ⟨⟨hc, hc2⟩, isLocalMax_of_mono_anti hc hc2
         (hm.monotoneOn.mono Set.Ioc_subset_Icc_self) (ha.antitoneOn.mono Set.Ico_subset_Icc_self)⟩
   · ext x
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
     intro hx hmin
-    rcases lt_trichotomy x √(2 - a ^ 2) with hxc | rfl | hxc
+    rcases le_or_gt x √(2 - a ^ 2) with hxc | hxc
     · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx.1, hxc⟩ hm hmin
-    · refine NyushiMath.not_isLocalMin_of_left ?_ hmin
-      filter_upwards [Ioo_mem_nhdsLT hc] with y hy
-      exact hm ⟨hy.1.le, hy.2.le⟩ ⟨hc.le, le_rfl⟩ hy.2
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc, hx.2⟩ ha hmin
+    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc.le, hx.2⟩ ha hmin
 
 end Alt.Trigonometric
 

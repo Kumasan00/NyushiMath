@@ -154,12 +154,10 @@ theorem b_succ (n : ℕ) (hn : 1 ≤ n) : b (n + 1) = -1 / 125 * b n + 42 / 125 
 
 /-- (3) 数列 {b_n} の一般項は b_n = 1/3 + (2/3)(-1/125)ⁿ。 -/
 theorem part3 (n : ℕ) (hn : 1 ≤ n) : b n = 1 / 3 + 2 / 3 * (-1 / 125) ^ n := by
-  -- b_{m+1} - 1/3 = (-1/125)ᵐ (b_1 - 1/3)
-  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun m ↦ b (m + 1)) (p := -1 / 125)
-    (q := 42 / 125) (by norm_num) (fun m ↦ b_succ (m + 1) (by omega)) (n - 1)
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  simp only [Nat.add_sub_cancel, zero_add, b_one] at h
-  rw [h, pow_succ]
+  -- b_n - 1/3 = (-1/125)ⁿ⁻¹ (b_1 - 1/3)
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le (p := -1 / 125) (q := 42 / 125)
+    (by norm_num) b_succ hn
+  rw [h, b_one, ← pow_sub_one_mul (by omega : n ≠ 0)]
   norm_num
   ring
 

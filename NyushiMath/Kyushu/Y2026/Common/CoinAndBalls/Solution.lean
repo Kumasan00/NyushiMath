@@ -242,13 +242,12 @@ theorem p_succ (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n
 /-- (4) 別解（隣接2項間漸化式）：p_n = (1 - r)³{1 - (-r)ⁿ}/(1 + r)。 -/
 theorem part4 (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
     p r n = (1 - r) ^ 3 * (1 - (-r) ^ n) / (1 + r) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have : 1 + r ≠ 0 := by positivity
   -- c = (1 - r)³/(1 + r)（c = -rc + (1 - r)³ の解）を引くと，公比 -r の等比数列
-  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ p r (k + 1)) (p := -r)
-    (q := (1 - r) ^ 3) (by linarith) (fun k ↦ p_succ r hr₀ hr₁ (k + 1) (by omega)) k
-  simp only [zero_add, (part1 r hr₀ hr₁).1, sub_neg_eq_add] at h
-  rw [h]
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le (a := p r) (p := -r) (q := (1 - r) ^ 3)
+    (by linarith) (p_succ r hr₀ hr₁) hn
+  simp only [(part1 r hr₀ hr₁).1, sub_neg_eq_add] at h
+  rw [h, ← pow_sub_one_mul (by omega : n ≠ 0)]
   field_simp
   ring
 

@@ -94,9 +94,7 @@ theorem not_isLocalMax_two : ¬IsLocalMax f 2 :=
 
 /-- f は x = -3 で極小でない（-3 < x < 2 で f(x) < f(-3)）。 -/
 theorem not_isLocalMin_neg_three : ¬IsLocalMin f (-3) :=
-  NyushiMath.not_isLocalMin_of_right (by
-    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (-3 : ℝ) < 2)] with y hy
-    exact strictAntiOn_Icc ⟨le_rfl, by norm_num⟩ ⟨hy.1.le, hy.2.le⟩ hy.1)
+  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by norm_num⟩ strictAntiOn_Icc
 
 /-- (1) f が極大値をとるのは x = -3 のときだけで極大値は 82，極小値をとるのは x = 2 のときだけで
 極小値は -43。 -/

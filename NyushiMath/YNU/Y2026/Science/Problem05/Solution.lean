@@ -135,18 +135,6 @@ theorem isLocalMin_neg_one_third : IsLocalMin f (-1 / 3) :=
     (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
     (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
-/-- x = -3 は極小でない：左側の x ≤ -3 で増加する。 -/
-theorem not_isLocalMin_neg_three : ¬IsLocalMin f (-3) := by
-  refine NyushiMath.not_isLocalMin_of_left ?_
-  filter_upwards [self_mem_nhdsWithin] with y hy
-  exact strictMonoOn_Iic (Set.mem_Iic.2 (Set.mem_Iio.1 hy).le) (Set.mem_Iic.2 le_rfl) hy
-
-/-- x = -1/3 は極大でない：右側の x ≥ -1/3 で増加する。 -/
-theorem not_isLocalMax_neg_one_third : ¬IsLocalMax f (-1 / 3) := by
-  refine NyushiMath.not_isLocalMax_of_right ?_
-  filter_upwards [self_mem_nhdsWithin] with y hy
-  exact strictMonoOn_Ici (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 (Set.mem_Ioi.1 hy).le) hy
-
 /-- 極大となるのは x = -3 だけ（増減表より）。 -/
 theorem localMax_set : {x | IsLocalMax f x} = {-3} := by
   ext x
@@ -156,9 +144,8 @@ theorem localMax_set : {x | IsLocalMax f x} = {-3} := by
   rcases lt_or_gt_of_ne hne with h | h
   · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
       (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-  rcases lt_trichotomy x (-1 / 3) with h' | rfl | h'
-  · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, h'⟩ strictAntiOn_Icc hm
-  · exact not_isLocalMax_neg_one_third hm
+  rcases lt_or_ge x (-1 / 3) with h' | h'
+  · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, h'.le⟩ strictAntiOn_Icc hm
   · exact NyushiMath.not_isLocalMax_of_strictMonoOn (b := x + 1) ⟨h', by linarith⟩
       (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
 
@@ -168,12 +155,11 @@ theorem localMin_set : {x | IsLocalMin f x} = {-1 / 3} := by
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   refine ⟨fun hm ↦ ?_, fun h ↦ h ▸ isLocalMin_neg_one_third⟩
   by_contra hne
-  rcases lt_trichotomy x (-3) with h | rfl | h
+  rcases le_or_gt x (-3) with h | h
   · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
       (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-  · exact not_isLocalMin_neg_three hm
   rcases lt_or_gt_of_ne hne with h' | h'
-  · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h, h'⟩ strictAntiOn_Icc hm
+  · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h.le, h'⟩ strictAntiOn_Icc hm
   · exact NyushiMath.not_isLocalMin_of_strictMonoOn (b := x + 1) ⟨h', by linarith⟩
       (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
 

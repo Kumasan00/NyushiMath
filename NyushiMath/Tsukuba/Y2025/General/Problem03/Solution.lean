@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -443,12 +442,8 @@ theorem isFoot_iff (D H : Plane) : IsFoot D H ↔ H = !₂[D 0, 0] := by
 （∠PHD が直角）。 -/
 theorem area_eq (P D : Plane) (hP : P 1 = 0) :
     area P D !₂[D 0, 0] = |P 0 - D 0| * |D 1| / 2 := by
-  have e (X : Plane) : (!₂[X 0, X 1] : Plane) = X := by
-    ext i
-    fin_cases i <;> rfl
-  have h := NyushiMath.volume_convexHull_triangle_toLp_fin_two (P 0, P 1) (D 0, D 1) (D 0, 0)
-  simp only [e] at h
-  rw [area, ← h, NyushiMath.area_triangle, hP]
+  rw [area, NyushiMath.area_triangle_fin_two, hP]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   rw [show (D 0 - P 0) * (0 - 0) - (D 0 - P 0) * (D 1 - 0) = (P 0 - D 0) * D 1 by ring, abs_mul]
 
 /-- 面積比の条件：x_D = 2a²/(2a² + a - 2) のとき，BH : AH = 5 : 4 ⇔ a² - a - 1 = 0。 -/

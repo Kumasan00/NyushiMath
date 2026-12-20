@@ -204,18 +204,6 @@ theorem isLocalMax_f : IsLocalMax f (11 * π / 6) :=
     (by linarith [pi_pos]) (strictMonoOn_f_Icc.monotoneOn.mono Set.Ioc_subset_Icc_self)
     (strictAntiOn_f_Icc_right.antitoneOn.mono Set.Ico_subset_Icc_self)
 
-/-- x = 7π/6 は極大でない：右側の区間 [7π/6, 11π/6] で増加する。 -/
-theorem not_isLocalMax_seven_pi_div_six : ¬IsLocalMax f (7 * π / 6) := by
-  refine NyushiMath.not_isLocalMax_of_right ?_
-  filter_upwards [Ioo_mem_nhdsGT (by linarith [pi_pos] : 7 * π / 6 < 11 * π / 6)] with y hy
-  exact strictMonoOn_f_Icc ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hy.1.le, hy.2.le⟩ hy.1
-
-/-- x = 11π/6 は極小でない：右側の区間 [11π/6, 2π] で減少する。 -/
-theorem not_isLocalMin_eleven_pi_div_six : ¬IsLocalMin f (11 * π / 6) := by
-  refine NyushiMath.not_isLocalMin_of_right ?_
-  filter_upwards [Ioo_mem_nhdsGT (by linarith [pi_pos] : 11 * π / 6 < 2 * π)] with y hy
-  exact strictAntiOn_f_Icc_right ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hy.1.le, hy.2.le⟩ hy.1
-
 /-- 極小となるのは x = 7π/6 だけ（増減表より）。 -/
 theorem localMin_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMin f x} = {7 * π / 6} := by
   ext x
@@ -224,11 +212,10 @@ theorem localMin_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMin f x} = {7 * π / 6
   · rintro ⟨⟨h₀, h₁⟩, hm⟩
     by_contra hne
     rcases lt_or_gt_of_ne hne with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h₀, h⟩ strictAntiOn_f_Icc_left hm
-    rcases lt_trichotomy x (11 * π / 6) with h' | rfl | h'
+    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h₀.le, h⟩ strictAntiOn_f_Icc_left hm
+    rcases le_or_gt x (11 * π / 6) with h' | h'
     · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨h, h'⟩ strictMonoOn_f_Icc hm
-    · exact not_isLocalMin_eleven_pi_div_six hm
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h', h₁⟩ strictAntiOn_f_Icc_right hm
+    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h'.le, h₁⟩ strictAntiOn_f_Icc_right hm
   · rintro rfl
     exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, isLocalMin_f⟩
 
@@ -239,12 +226,11 @@ theorem localMax_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMax f x} = {11 * π / 
   constructor
   · rintro ⟨⟨h₀, h₁⟩, hm⟩
     by_contra hne
-    rcases lt_trichotomy x (7 * π / 6) with h | rfl | h
+    rcases le_or_gt x (7 * π / 6) with h | h
     · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h₀, h⟩ strictAntiOn_f_Icc_left hm
-    · exact not_isLocalMax_seven_pi_div_six hm
     rcases lt_or_gt_of_ne hne with h' | h'
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h, h'⟩ strictMonoOn_f_Icc hm
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h', h₁⟩ strictAntiOn_f_Icc_right hm
+    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h.le, h'⟩ strictMonoOn_f_Icc hm
+    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h', h₁.le⟩ strictAntiOn_f_Icc_right hm
   · rintro rfl
     exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, isLocalMax_f⟩
 

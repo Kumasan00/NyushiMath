@@ -88,9 +88,7 @@ theorem not_isLocalMax_four_thirds : ¬IsLocalMax f (4 / 3) :=
 
 /-- f は x = 0 で極小でない（0 < x < 4/3 で f(x) < f(0)）。 -/
 theorem not_isLocalMin_zero : ¬IsLocalMin f 0 :=
-  NyushiMath.not_isLocalMin_of_right (by
-    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 4 / 3)] with y hy
-    exact strictAntiOn_Icc ⟨le_rfl, by norm_num⟩ ⟨hy.1.le, hy.2.le⟩ hy.1)
+  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by norm_num⟩ strictAntiOn_Icc
 
 /-- f が極大となるのは x = 0 のときだけ。 -/
 theorem setOf_isLocalMax : {x | IsLocalMax f x} = {0} := by

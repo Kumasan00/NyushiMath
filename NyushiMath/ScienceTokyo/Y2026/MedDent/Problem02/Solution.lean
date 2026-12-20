@@ -729,14 +729,13 @@ theorem count_three_succ (n : ℕ) : count (n + 1) 3 = 3 * count n 3 + 2 * q n :
 
 /-- (2) 別解（漸化式）：q_n = 12(2^n - 2)。 -/
 theorem part2 (n : ℕ) (hn : 2 ≤ n) : (q n : ℤ) = 12 * (2 ^ n - 2) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   -- q_1 = 0，q_{n+1} = 2q_n + 24 を解く。
-  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun m ↦ (q (m + 1) : ℚ)) (p := 2) (q := 24)
-    (by norm_num) (fun m ↦ by exact_mod_cast q_succ m.succ_pos) m
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le (a := fun m ↦ (q m : ℚ)) (p := 2) (q := 24)
+    (by norm_num) (fun m hm ↦ by exact_mod_cast q_succ hm) (by omega : 1 ≤ n)
   have h1 : q 1 = 0 := count_one_left (k := 2) (by norm_num)
-  simp only [zero_add, h1] at h
-  have h' : (q (m + 1) : ℚ) = 12 * (2 ^ (m + 1) - 2) := by
-    rw [h]
+  simp only [h1] at h
+  have h' : (q n : ℚ) = 12 * (2 ^ n - 2) := by
+    rw [h, ← pow_sub_one_mul (by omega : n ≠ 0)]
     ring
   exact_mod_cast h'
 
@@ -745,22 +744,21 @@ s_n = r_n + 2q_n は s_{n+1} = 3s_n + 48 を満たす。 -/
 theorem count_three_eq (n : ℕ) (hn : 2 ≤ n) :
     (count n 3 : ℤ) = 8 * 3 ^ n - 24 * 2 ^ n + 24 := by
   have hq := part2 n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have h := NyushiMath.eq_of_succ_eq_mul_add
-    (a := fun m ↦ (count (m + 1) 3 + 2 * q (m + 1) : ℚ)) (p := 3) (q := 48) (by norm_num)
-    (fun m ↦ by
-      have h₁ : (q (m + 1 + 1) : ℚ) = 2 * q (m + 1) + 24 := by exact_mod_cast q_succ m.succ_pos
-      have h₂ : (count (m + 1 + 1) 3 : ℚ) = 3 * count (m + 1) 3 + 2 * q (m + 1) := by
-        exact_mod_cast count_three_succ (m + 1)
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le
+    (a := fun m ↦ (count m 3 + 2 * q m : ℚ)) (p := 3) (q := 48) (by norm_num)
+    (fun m hm ↦ by
+      have h₁ : (q (m + 1) : ℚ) = 2 * q m + 24 := by exact_mod_cast q_succ hm
+      have h₂ : (count (m + 1) 3 : ℚ) = 3 * count m 3 + 2 * q m := by
+        exact_mod_cast count_three_succ m
       rw [h₁, h₂]
-      ring) m
+      ring) (by omega : 1 ≤ n)
   have h1 : q 1 = 0 := count_one_left (k := 2) (by norm_num)
   have h1' : count 1 3 = 0 := count_one_left (by norm_num)
-  simp only [zero_add, h1, h1'] at h
-  have h' : (count (m + 1) 3 + 2 * q (m + 1) : ℚ) = 8 * 3 ^ (m + 1) - 24 := by
-    rw [h]
+  simp only [h1, h1'] at h
+  have h' : (count n 3 + 2 * q n : ℚ) = 8 * 3 ^ n - 24 := by
+    rw [h, ← pow_sub_one_mul (by omega : n ≠ 0)]
     ring
-  have h'' : (count (m + 1) 3 + 2 * q (m + 1) : ℤ) = 8 * 3 ^ (m + 1) - 24 := by exact_mod_cast h'
+  have h'' : (count n 3 + 2 * q n : ℤ) = 8 * 3 ^ n - 24 := by exact_mod_cast h'
   linear_combination h'' - 2 * hq
 
 /-- (3) 別解（漸化式）：p_n = 8・3^n - 12・2^n + 6。 -/

@@ -15,7 +15,8 @@ import NyushiMath.Lib.Vieta
   重解 α ≠ 0 なら aₙ = (c₁ + c₂ n) αⁿ（c₁, c₂ は a₀, a₁ から決まる）。
   Mathlib の `LinearRecurrence` は解空間の一般論で，この形の一般項はない。
 
-添字は 0 から始める。1 から始まる数列は `fun n ↦ a (n + 1)` に，
+添字は 0 から始める。等比数列と2項間漸化式には，受験でふつうの a₁ から始まる形
+（aₙ = a₁ rⁿ⁻¹ など。`_of_one_le`）も置く。3項間漸化式で 1 から始まる数列は `fun n ↦ a (n + 1)` に，
 1つおきの漸化式は `fun k ↦ a (2 * k)` などに適用する。
 -/
 
@@ -44,6 +45,24 @@ theorem eq_of_succ_eq_mul_add {a : ℕ → K} {p q : K} (hp : p ≠ 1)
     field_simp
     ring) n
   linear_combination hb
+
+/-- 等比数列の一般項（1始まり）：n ≧ 1 で aₙ₊₁ = r aₙ なら，n ≧ 1 で aₙ = a₁ rⁿ⁻¹。
+`eq_mul_pow_of_succ` を a₁ から始まる数列 {aₘ₊₁} に使ったもの。 -/
+theorem eq_mul_pow_of_succ_of_one_le {a : ℕ → K} {r : K} (h : ∀ n ≥ 1, a (n + 1) = r * a n)
+    {n : ℕ} (hn : 1 ≤ n) : a n = a 1 * r ^ (n - 1) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Nat.add_sub_cancel]
+  exact eq_mul_pow_of_succ (a := fun m ↦ a (m + 1)) (fun m ↦ h (m + 1) (by omega)) m
+
+/-- 2項間漸化式の一般項（1始まり）：n ≧ 1 で aₙ₊₁ = p aₙ + q，p ≠ 1 のとき，α = q/(1 - p) とおくと
+n ≧ 1 で aₙ = (a₁ - α) pⁿ⁻¹ + α。`eq_of_succ_eq_mul_add` を a₁ から始まる数列 {aₘ₊₁} に
+使ったもの。 -/
+theorem eq_of_succ_eq_mul_add_of_one_le {a : ℕ → K} {p q : K} (hp : p ≠ 1)
+    (h : ∀ n ≥ 1, a (n + 1) = p * a n + q) {n : ℕ} (hn : 1 ≤ n) :
+    a n = (a 1 - q / (1 - p)) * p ^ (n - 1) + q / (1 - p) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Nat.add_sub_cancel]
+  exact eq_of_succ_eq_mul_add (a := fun m ↦ a (m + 1)) hp (fun m ↦ h (m + 1) (by omega)) m
 
 /-- 3項間漸化式の変形：aₙ₊₂ = p aₙ₊₁ + q aₙ で，α + β = p，αβ = -q（α, β は特性方程式
 x² = p x + q の2解。重解でもよい）のとき，{aₙ₊₁ - α aₙ} は公比 β の等比数列で

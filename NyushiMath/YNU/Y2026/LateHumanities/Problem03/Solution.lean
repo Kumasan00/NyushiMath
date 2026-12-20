@@ -96,13 +96,12 @@ theorem prob_two_dvd_one : prob 3 1 (fun ω ↦ 2 ∣ M ω) = 1 / 3 := by
 /-- (2) M(3, n) が 2 で割り切れる確率は (1/2){1 + (-1/3)ⁿ}。 -/
 theorem part2 (n : ℕ) (hn : 0 < n) :
     prob 3 n (fun ω ↦ 2 ∣ M ω) = 1 / 2 * (1 + (-1 / 3) ^ n) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   -- pₙ₊₁ = -(1/3)pₙ + 2/3 より pₙ₊₁ - 1/2 = -(1/3)(pₙ - 1/2)
-  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ prob 3 (k + 1) (fun ω ↦ 2 ∣ M ω))
-    (p := -1 / 3) (q := 2 / 3) (by norm_num) (fun k ↦ by
-      simp only [prob_two_dvd_succ (k + 1)]
-      ring) k
-  rw [h, show prob 3 (0 + 1) (fun ω ↦ 2 ∣ M ω) = 1 / 3 from prob_two_dvd_one]
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le (a := fun k ↦ prob 3 k (fun ω ↦ 2 ∣ M ω))
+    (p := -1 / 3) (q := 2 / 3) (by norm_num) (fun k _ ↦ by
+      simp only [prob_two_dvd_succ k]
+      ring) hn
+  rw [h, prob_two_dvd_one, ← pow_sub_one_mul (by omega : n ≠ 0)]
   ring
 
 /-- 1 から m までのうち c に足して m で割り切れるものはちょうど 1 個（m - (c を m で割った余り)）。 -/

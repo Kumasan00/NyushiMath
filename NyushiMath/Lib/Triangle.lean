@@ -12,6 +12,7 @@ import NyushiMath.Lib.Distance
 
 - 三角形の面積公式 S = ½|x₁y₂ - x₂y₁|。原点 O と 2点 (x₁, y₁), (x₂, y₂) の形で示し，
   一般の3点 A, B, C は平行移動で AB→ = (x₁, y₁), AC→ = (x₂, y₂) の場合に帰着する。
+  `ℝ × ℝ` で示し，座標平面 `EuclideanSpace ℝ (Fin 2)` の形（`_fin_two`）はそれを移して導く。
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
 - 三角形の面積公式 S = ½ AB · AC sin A，S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，
   正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))，
@@ -103,6 +104,25 @@ theorem area_triangle (A B C : ℝ × ℝ) :
     simp [Set.vadd_set_insert]
   rw [h, measure_vadd, area_triangle_origin]
   simp
+
+/-- 三角形の面積公式（座標平面 `EuclideanSpace ℝ (Fin 2)`）：3点 A, B, C を頂点とする三角形の面積は，
+AB→ = (x₁, y₁), AC→ = (x₂, y₂) として ½|x₁y₂ - x₂y₁|。`area_triangle` を
+`volume_convexHull_triangle_toLp_fin_two` で座標平面に移したもの。 -/
+theorem area_triangle_fin_two (A B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {A, B, C})).toReal =
+      |(B 0 - A 0) * (C 1 - A 1) - (C 0 - A 0) * (B 1 - A 1)| / 2 := by
+  have e (X : EuclideanSpace ℝ (Fin 2)) : !₂[X 0, X 1] = X := by
+    ext i
+    fin_cases i <;> rfl
+  have h := volume_convexHull_triangle_toLp_fin_two (A 0, A 1) (B 0, B 1) (C 0, C 1)
+  simp only [e] at h
+  rw [← h, area_triangle]
+
+/-- 三角形の面積公式（座標平面 `EuclideanSpace ℝ (Fin 2)`）：原点 O と 2点 B(x₁, y₁), C(x₂, y₂) を
+頂点とする三角形の面積は ½|x₁y₂ - x₂y₁|。`area_triangle_fin_two` で A = O の場合。 -/
+theorem area_triangle_origin_fin_two (B C : EuclideanSpace ℝ (Fin 2)) :
+    (volume (convexHull ℝ {0, B, C})).toReal = |B 0 * C 1 - C 0 * B 1| / 2 := by
+  simp [area_triangle_fin_two]
 
 section Hausdorff
 

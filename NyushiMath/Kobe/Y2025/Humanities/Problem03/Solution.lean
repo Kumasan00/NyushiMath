@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
-import NyushiMath.Lib.Area
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -229,12 +228,9 @@ namespace Alt.Coordinate
 cos ((b + 6)/6)π sin (a/6)π| = ½|sin ((a - b)/6)π|。 -/
 theorem area_OAB (a b : ℕ) :
     (volume (convexHull ℝ {O, A a, B b})).toReal = |sin (((a : ℝ) - b) / 6 * π)| / 2 := by
-  have h := NyushiMath.volume_convexHull_triangle_toLp_fin_two (0, 0)
-    (cos ((a : ℝ) / 6 * π), sin ((a : ℝ) / 6 * π))
-    (cos (((b : ℝ) + 6) / 6 * π), sin (((b : ℝ) + 6) / 6 * π))
-  dsimp only at h
-  rw [O, A, B, ← h, NyushiMath.area_triangle]
-  simp only [sub_zero]
+  rw [NyushiMath.area_triangle_fin_two]
+  simp only [O, A, B, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, sub_zero]
   -- x₁y₂ - x₂y₁ = sin ((b + 6)/6)π - (a/6)π) = -sin ((a - b)/6)π。
   rw [show cos ((a : ℝ) / 6 * π) * sin (((b : ℝ) + 6) / 6 * π) -
       cos (((b : ℝ) + 6) / 6 * π) * sin ((a : ℝ) / 6 * π) =

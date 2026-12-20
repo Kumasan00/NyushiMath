@@ -207,15 +207,7 @@ theorem volume_line_eq_zero (a : ℝ) :
 /-- C の面積は πr²（座標で表した C：(x - 1)² + y² ≤ r²）。 -/
 theorem volume_disk {r : ℝ} (hr : 0 ≤ r) :
     volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2} = ENNReal.ofReal (π * r ^ 2) := by
-  have e : {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2} = (fun p : ℝ × ℝ ↦ p + (-1, 0)) ⁻¹'
-      {w : ℝ × ℝ | (0 : ℝ) ^ 2 ≤ w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ r ^ 2} := by
-    ext p
-    simp only [mem_ofPred_eq, mem_preimage, Prod.fst_add, Prod.snd_add, add_zero,
-      ← sub_eq_add_neg]
-    exact ⟨fun h ↦ ⟨by nlinarith [sq_nonneg (p.1 - 1), sq_nonneg p.2], h⟩, fun h ↦ h.2⟩
-  rw [e, measure_preimage_add_right, NyushiMath.volume_annulus le_rfl hr]
-  congr 1
-  ring
+  simpa using NyushiMath.volume_closedDisk 1 0 hr
 
 /-- C の下半分 (y ≤ 0) と上半分 (y ≥ 0) の面積の和は C の面積 πr²（共通部分は直線 y = 0 上）。 -/
 theorem volume_C_lower_add_upper {r : ℝ} (hr : 0 ≤ r) :

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.LocalExtremum
 
 /-!
@@ -272,16 +273,8 @@ theorem part1 :
 
 /-- 点 (x, y) が C と ℓ の共有点であるのは，y = g(x) かつ f(x) = g(x) のとき。よって共有点の個数は
 方程式 f(x) = g(x) の実数解の個数に等しい。 -/
-theorem encard_inter_eq (k : ℝ) : (C ∩ ℓ k).encard = {x | f x = g k x}.encard := by
-  have : C ∩ ℓ k = (fun x ↦ (x, g k x)) '' {x | f x = g k x} := by
-    ext ⟨x, y⟩
-    simp only [C, ℓ, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq]
-    constructor
-    · rintro ⟨h₁, h₂⟩
-      exact ⟨x, h₁ ▸ h₂, rfl, h₂.symm⟩
-    · rintro ⟨x', h, rfl, rfl⟩
-      exact ⟨h.symm, rfl⟩
-  rw [this, Function.Injective.encard_image (fun a b h ↦ congrArg Prod.fst h)]
+theorem encard_inter_eq (k : ℝ) : (C ∩ ℓ k).encard = {x | f x = g k x}.encard :=
+  NyushiMath.encard_graph_inter_graph f (g k)
 
 /-- x³ - x = (x + 1)(x² - x) と因数分解し，x + 1 の符号で場合分けすると，f(x) = g(x) は
 x = -1，または x > -1 かつ |x² - x| = k，または x < -1 かつ x² - x = -k と同値。 -/

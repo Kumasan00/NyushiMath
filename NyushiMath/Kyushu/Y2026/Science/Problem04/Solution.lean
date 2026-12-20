@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Irrational
 
 /-!
 # 九州大学 2026年度入試 理系 第4問
@@ -109,36 +110,28 @@ theorem eq_or_eq_neg_of_sq_mul_conj_eq {a b c : ℚ}
     (h : 2 * ((a : ℝ) ^ 2 - (c : ℝ) ^ 2) * √6 =
       (b : ℝ) ^ 2 - 5 * (a : ℝ) ^ 2 - 5 * (c : ℝ) ^ 2 - 2 * a * c) :
     a = c ∨ a = -c := by
-  have hac : a ^ 2 - c ^ 2 = 0 := by
-    by_contra hne
-    have hne' : (a : ℝ) ^ 2 - (c : ℝ) ^ 2 ≠ 0 := by exact_mod_cast hne
-    exact irrational_sqrt_six
-      ⟨(b ^ 2 - 5 * a ^ 2 - 5 * c ^ 2 - 2 * a * c) / (2 * (a ^ 2 - c ^ 2)), by
-        push_cast
-        rw [← h]
-        field_simp⟩
-  exact sq_eq_sq_iff_eq_or_eq_neg.1 (sub_eq_zero.1 hac)
+  have hac := (NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_six
+    (p := b ^ 2 - 5 * a ^ 2 - 5 * c ^ 2 - 2 * a * c) (q := -(2 * (a ^ 2 - c ^ 2)))
+    (by push_cast; linear_combination -h)).2
+  exact sq_eq_sq_iff_eq_or_eq_neg.1 (by linarith)
 
 /-- (3) √2 + √3 を解にもち，係数がすべて有理数の 2 次方程式 ax² + bx + c = 0（a ≠ 0）は存在しない。 -/
 theorem part3 :
     ¬∃ a b c : ℚ, a ≠ 0 ∧ (a : ℝ) * (√2 + √3) ^ 2 + b * (√2 + √3) + c = 0 := by
   rintro ⟨a, b, c, ha, h⟩
-  have ha' : (a : ℝ) ≠ 0 := by exact_mod_cast ha
   have h1 := mul_conj_eq h
   rcases eq_or_eq_neg_of_sq_mul_conj_eq (sq_mul_conj_eq h1) with hac | hac
-  · -- a = c のとき 2a√3 = -b より √3 = -b/(2a) が有理数になる。
+  · -- a = c のとき b + 2a√3 = 0 で，√3 は無理数だから 2a = 0 となり a ≠ 0 に反する。
     subst hac
-    exact irrational_sqrt_three ⟨-b / (2 * a), by
-      push_cast
-      field_simp
-      linear_combination -h1⟩
-  · -- a = -c のとき 2a√2 = -b より √2 = -b/(2a) が有理数になる。
+    have := (NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_three (p := b) (q := 2 * a)
+      (by push_cast; linear_combination h1)).2
+    exact ha (by linarith)
+  · -- a = -c のとき b + 2a√2 = 0 で，√2 は無理数だから 2a = 0 となり a ≠ 0 に反する。
     obtain rfl : c = -a := by rw [hac, neg_neg]
     push_cast at h1
-    exact irrational_sqrt_two ⟨-b / (2 * a), by
-      push_cast
-      field_simp
-      linear_combination -h1⟩
+    have := (NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_two (p := b) (q := 2 * a)
+      (by push_cast; linear_combination h1)).2
+    exact ha (by linarith)
 
 namespace Alt
 
@@ -248,17 +241,10 @@ theorem remainder_eq_zero {B C : ℚ} (h : (√2 + √3) ^ 2 + (B : ℝ) * (√2
     B * (B ^ 2 - 2 * C - 10) = 0 ∧ C ^ 2 - B ^ 2 * C + 10 * C + 1 = 0 := by
   have hr := quartic_eq_mul_add B C (√2 + √3)
   rw [part2.1, h, zero_mul, zero_add] at hr
-  have hu : B * (B ^ 2 - 2 * C - 10) = 0 := by
-    by_contra hu
-    have hu' : (B : ℝ) * ((B : ℝ) ^ 2 - 2 * C - 10) ≠ 0 := by exact_mod_cast hu
-    exact part1.2 ⟨(C ^ 2 - B ^ 2 * C + 10 * C + 1) / (B * (B ^ 2 - 2 * C - 10)), by
-      push_cast
-      rw [div_eq_iff hu']
-      linear_combination -hr⟩
-  refine ⟨hu, ?_⟩
-  have hu' : (B : ℝ) * ((B : ℝ) ^ 2 - 2 * C - 10) = 0 := by exact_mod_cast hu
-  rw [hu', neg_zero, zero_mul, zero_add] at hr
-  exact_mod_cast hr.symm
+  obtain ⟨hv, hu⟩ := NyushiMath.eq_zero_of_add_mul_irrational part1.2
+    (p := C ^ 2 - B ^ 2 * C + 10 * C + 1) (q := -(B * (B ^ 2 - 2 * C - 10)))
+    (by push_cast; linear_combination -hr)
+  exact ⟨neg_eq_zero.1 hu, hv⟩
 
 /-- x² + Bx + C = 0 のもう 1 つの解 β = -B - (√2 + √3) は，x⁴ - 10x² + 1 = 0 の解である。 -/
 theorem other_root {B C : ℚ} (h : (√2 + √3) ^ 2 + (B : ℝ) * (√2 + √3) + C = 0) :
@@ -316,19 +302,6 @@ theorem sq_mul_eq {a b u : ℝ} (h : b * (√2 + √3) = -u - 2 * a * √6) :
   linear_combination (b * (√2 + √3) - u - 2 * a * √6) * h -
     b ^ 2 * sq_sqrt_two_add_sqrt_three + 4 * a ^ 2 * sq_sqrt_six
 
-/-- p，q が有理数で p + q√6 = 0 ならば p = q = 0（√6 が無理数であることから）。 -/
-theorem eq_zero_of_add_mul_sqrt_six {p q : ℚ} (h : (p : ℝ) + q * √6 = 0) : p = 0 ∧ q = 0 := by
-  have hq : q = 0 := by
-    by_contra hq
-    have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq
-    exact irrational_sqrt_six ⟨-p / q, by
-      push_cast
-      field_simp
-      linear_combination -h⟩
-  subst hq
-  refine ⟨?_, rfl⟩
-  exact_mod_cast (by simpa using h : (p : ℝ) = 0)
-
 /-- 2b² = 4au，5b² = u² + 24a² ならば (u - 4a)(u - 6a) = 0 より b² = 8a² または b² = 12a²。 -/
 theorem sq_eq_or_sq_eq {a b u : ℚ} (h1 : 2 * b ^ 2 - 4 * a * u = 0)
     (h2 : 5 * b ^ 2 - u ^ 2 - 24 * a ^ 2 = 0) : b ^ 2 = 8 * a ^ 2 ∨ b ^ 2 = 12 * a ^ 2 := by
@@ -345,7 +318,7 @@ theorem part3 :
     ¬∃ a b c : ℚ, a ≠ 0 ∧ (a : ℝ) * (√2 + √3) ^ 2 + b * (√2 + √3) + c = 0 := by
   rintro ⟨a, b, c, ha, h⟩
   have h1 := sq_mul_eq (mul_eq_of_root h)
-  obtain ⟨hp, hq⟩ := eq_zero_of_add_mul_sqrt_six
+  obtain ⟨hp, hq⟩ := NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_six
     (p := 5 * b ^ 2 - (5 * a + c) ^ 2 - 24 * a ^ 2) (q := 2 * b ^ 2 - 4 * a * (5 * a + c))
     (by push_cast; exact h1)
   -- (b/a)² = 8 または (b/a)² = 12 となる有理数 b/a があることになる。

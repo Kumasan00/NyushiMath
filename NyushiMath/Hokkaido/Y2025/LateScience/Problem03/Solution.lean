@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.MeanInequality
 
 /-!
 # 北海道大学 2025年度入試 後期 理系 第3問
@@ -27,21 +28,15 @@ theorem mem_Ioo_neg_of_mem {θ : ℝ} (h : θ ∈ Set.Ioo 0 (π / 2)) :
 theorem six_sqrt_three_le {u : ℝ} (hu : 0 < u) :
     6 * √3 ≤ u ^ 3 + 27 / u ^ 3 ∧ (u ^ 3 + 27 / u ^ 3 = 6 * √3 → u = √3) := by
   have hu3 : 0 < u ^ 3 := pow_pos hu 3
-  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
-  -- u³ + 27/u³ - 6√3 = (u³ - 3√3)²/u³
-  have key : u ^ 3 + 27 / u ^ 3 - 6 * √3 = (u ^ 3 - 3 * √3) ^ 2 / u ^ 3 := by
-    field_simp
-    linear_combination (-9) * h3
-  refine ⟨?_, fun h ↦ ?_⟩
-  · have := div_nonneg (sq_nonneg (u ^ 3 - 3 * √3)) hu3.le
-    linarith
-  · have h0 : (u ^ 3 - 3 * √3) ^ 2 / u ^ 3 = 0 := by rw [← key]; linarith
-    have hsq : u ^ 3 - 3 * √3 = 0 := by
-      rcases div_eq_zero_iff.1 h0 with h | h
-      · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h
-      · exact absurd h hu3.ne'
-    have hs : √3 ^ 3 = 3 * √3 := by rw [pow_succ, h3]
-    exact (pow_left_inj₀ hu.le (sqrt_nonneg 3) (by norm_num : 3 ≠ 0)).1 (by linarith)
+  -- 2√27 = 6√3，√27 = 3√3 = (√3)³
+  have h27 : √27 = 3 * √3 := by
+    rw [show (27 : ℝ) = 3 ^ 2 * 3 by norm_num, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  have hs : √3 ^ 3 = 3 * √3 := by rw [pow_succ, sq_sqrt (by norm_num)]
+  refine ⟨by linarith [NyushiMath.two_mul_sqrt_le_add_div (c := 27) (by norm_num) hu3],
+    fun h ↦ ?_⟩
+  have h' := (NyushiMath.add_div_eq_two_mul_sqrt_iff (c := 27) (by norm_num) hu3).1 (by linarith)
+  exact (pow_left_inj₀ hu.le (sqrt_nonneg 3) (by norm_num : 3 ≠ 0)).1 (by linarith)
 
 /-- u > 0 が x⁶ + mx³ + 27 = 0 の解なら m = -(u³ + 27/u³)。 -/
 theorem eq_neg_add_of_root {m u : ℝ} (hu : 0 < u) (h : u ^ 6 + m * u ^ 3 + 27 = 0) :

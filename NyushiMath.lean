@@ -234,6 +234,7 @@ public import NyushiMath.Kyushu.Y2026.Science.Problem04.Solution
 public import NyushiMath.Kyushu.Y2026.Science.Problem05.Solution
 public import NyushiMath.Lib.Angle
 public import NyushiMath.Lib.AngleBisector
+public import NyushiMath.Lib.Antiderivative
 public import NyushiMath.Lib.ArcLength
 public import NyushiMath.Lib.Area
 public import NyushiMath.Lib.Circle
@@ -244,12 +245,15 @@ public import NyushiMath.Lib.Convexity
 public import NyushiMath.Lib.Coordinate
 public import NyushiMath.Lib.Digits
 public import NyushiMath.Lib.Distance
+public import NyushiMath.Lib.Graph
 public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.InscribedAngle
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
+public import NyushiMath.Lib.Irrational
 public import NyushiMath.Lib.Limit
 public import NyushiMath.Lib.LocalExtremum
+public import NyushiMath.Lib.MeanInequality
 public import NyushiMath.Lib.Order
 public import NyushiMath.Lib.ParametricCurve
 public import NyushiMath.Lib.Polygon

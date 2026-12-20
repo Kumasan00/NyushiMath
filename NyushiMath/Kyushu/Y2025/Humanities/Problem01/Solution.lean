@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Graph
 
 /-!
 # 九州大学 2025年度入試 文系 第1問
@@ -56,20 +57,6 @@ theorem tangent_g (b : ℝ) : tangent g b = {X | X.2 = 2 * b * X.1 + -b ^ 2} := 
   simp only [tangent, deriv_g, g, Set.mem_ofPred_eq]
   constructor <;> intro h <;> rw [h] <;> ring
 
-/-- 2直線 y = m₁x + c₁，y = m₂x + c₂ が一致するのは，傾きと y 切片がともに等しいときに限る。 -/
-theorem line_eq_iff {m₁ c₁ m₂ c₂ : ℝ} :
-    {X : ℝ × ℝ | X.2 = m₁ * X.1 + c₁} = {X | X.2 = m₂ * X.1 + c₂} ↔ m₁ = m₂ ∧ c₁ = c₂ := by
-  constructor
-  · intro h
-    have h₀ : ((0 : ℝ), c₁) ∈ {X : ℝ × ℝ | X.2 = m₂ * X.1 + c₂} := by
-      rw [← h]; simp
-    have h₁ : ((1 : ℝ), m₁ + c₁) ∈ {X : ℝ × ℝ | X.2 = m₂ * X.1 + c₂} := by
-      rw [← h]; simp
-    simp only [Set.mem_ofPred_eq] at h₀ h₁
-    constructor <;> linarith
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
 /-- 接点の x 座標 a が満たす方程式 9a⁴ + 4a³ - 6a² - 4a - 3 = 0 の実数解は a = ±1。 -/
 theorem eq_one_or_eq_neg_one {a : ℝ} (h : 9 * a ^ 4 + 4 * a ^ 3 - 6 * a ^ 2 - 4 * a - 3 = 0) :
     a = 1 ∨ a = -1 := by
@@ -91,7 +78,7 @@ theorem main (l : Set (ℝ × ℝ)) :
   rw [hzero, hfour]
   constructor
   · rintro ⟨⟨a, rfl⟩, b, hb⟩
-    rw [tangent_f, tangent_g, line_eq_iff] at hb
+    rw [tangent_f, tangent_g, NyushiMath.line_eq_line_iff] at hb
     obtain ⟨h₁, h₂⟩ := hb
     -- 傾きの式から 2b = 3a² + 2a - 1，y 切片の式に代入して a の4次方程式を得る
     have hq : 9 * a ^ 4 + 4 * a ^ 3 - 6 * a ^ 2 - 4 * a - 3 = 0 := by
@@ -116,7 +103,7 @@ namespace Alt.Discriminant
 x² - mx - n = 0 が重解をもつとき，つまり判別式 m² + 4n = 0 のときに限る。 -/
 theorem exists_tangent_g_iff (m n : ℝ) :
     (∃ b, {X : ℝ × ℝ | X.2 = m * X.1 + n} = tangent g b) ↔ m ^ 2 + 4 * n = 0 := by
-  simp only [tangent_g, line_eq_iff]
+  simp only [tangent_g, NyushiMath.line_eq_line_iff]
   constructor
   · rintro ⟨b, h₁, h₂⟩
     rw [h₁, h₂]

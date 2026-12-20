@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Irrational
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第7問
@@ -81,20 +82,6 @@ theorem norm_sq_cubic (c₀ c₁ c₂ c₃ : ℝ) :
   rw [h, Complex.sq_norm, normSq_add_mul_I]
   linear_combination (((c₁ - c₃) ^ 2 + (c₁ + c₃) ^ 2) / 4) * hs
 
-/-- √2 は無理数だから，整数 A, B について A + B√2 = 0 ならば A = B = 0。 -/
-theorem eq_zero_of_add_mul_sqrt_two_eq_zero {A B : ℤ} (h : (A : ℝ) + B * √2 = 0) :
-    A = 0 ∧ B = 0 := by
-  have hB : B = 0 := by
-    by_contra hB
-    have hB' : (B : ℝ) ≠ 0 := Int.cast_ne_zero.2 hB
-    refine irrational_sqrt_two ⟨(-A / B : ℚ), ?_⟩
-    push_cast
-    rw [div_eq_iff hB']
-    linarith
-  subst hB
-  refine ⟨?_, rfl⟩
-  simpa using h
-
 /-- 整数 c₀, …, c₃ について |c₀ + c₁z + c₂z² + c₃z³| = 1 ならば，√2 が無理数であることから
 c₀² + c₁² + c₂² + c₃² = 1 かつ c₀(c₁ - c₃) + c₂(c₁ + c₃) = 0。 -/
 theorem sum_sq_eq_one_of_norm_eq_one {c₀ c₁ c₂ c₃ : ℤ}
@@ -103,10 +90,11 @@ theorem sum_sq_eq_one_of_norm_eq_one {c₀ c₁ c₂ c₃ : ℤ}
   have h2 := norm_sq_cubic c₀ c₁ c₂ c₃
   push_cast at h2
   rw [h, one_pow] at h2
-  obtain ⟨hA, hB⟩ := eq_zero_of_add_mul_sqrt_two_eq_zero
-    (A := c₀ ^ 2 + c₁ ^ 2 + c₂ ^ 2 + c₃ ^ 2 - 1) (B := c₀ * (c₁ - c₃) + c₂ * (c₁ + c₃))
+  obtain ⟨hA, hB⟩ := NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_two
+    (p := c₀ ^ 2 + c₁ ^ 2 + c₂ ^ 2 + c₃ ^ 2 - 1) (q := c₀ * (c₁ - c₃) + c₂ * (c₁ + c₃))
     (by push_cast; linarith)
-  exact ⟨by linarith, hB⟩
+  exact ⟨by exact_mod_cast (by linarith : (c₀ : ℚ) ^ 2 + c₁ ^ 2 + c₂ ^ 2 + c₃ ^ 2 = 1),
+    by exact_mod_cast hB⟩
 
 /-- (2) |a₀ + a₁z| = 1 となる整数の組 (a₀, a₁) は (1, 0)，(-1, 0)，(0, 1)，(0, -1)。 -/
 theorem part2 :
@@ -329,10 +317,11 @@ theorem eq_of_norm_eq_one {p q r s : ℤ}
     rw [h, one_pow]
   rw [Complex.sq_norm, normSq_add_mul_I] at h2
   have hs : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  obtain ⟨hA, hB⟩ := eq_zero_of_add_mul_sqrt_two_eq_zero
-    (A := 2 * p ^ 2 + 2 * r ^ 2 + q ^ 2 + s ^ 2 - 2) (B := 2 * (p * q + r * s))
+  obtain ⟨hA, hB⟩ := NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_two
+    (p := 2 * p ^ 2 + 2 * r ^ 2 + q ^ 2 + s ^ 2 - 2) (q := 2 * (p * q + r * s))
     (by push_cast; linear_combination 2 * h2 - (((q : ℝ) ^ 2 + s ^ 2) / 2) * hs)
-  exact ⟨by linarith, by linarith⟩
+  exact ⟨by exact_mod_cast (by linarith : 2 * (p : ℚ) ^ 2 + 2 * r ^ 2 + q ^ 2 + s ^ 2 = 2),
+    by exact_mod_cast (by linarith : (p : ℚ) * q + r * s = 0)⟩
 
 /-- 整数 p, q, r, s が p² + r² + (q² + s²)/2 = 1 を満たせば，(p² + r², q² + s²) = (1, 0)，(0, 2) で，
 (p, r, q, s) = (±1, 0, 0, 0)，(0, ±1, 0, 0)，(0, 0, ±1, ±1)（複号任意）。 -/

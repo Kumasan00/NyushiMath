@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -92,20 +93,11 @@ theorem tangent_f₁_of_neg {a : ℝ} (ha : a < 0) :
   simp only [tangent, Set.mem_ofPred_eq, hd, f₁, abs_of_neg ha]
   constructor <;> intro h <;> linear_combination h
 
-/-- 2直線 y = mx + k，y = m'x + k' が一致するならば，傾きと切片がそれぞれ等しい。 -/
-theorem line_eq {m k m' k' : ℝ}
-    (h : {X : ℝ × ℝ | X.2 = m * X.1 + k} = {X | X.2 = m' * X.1 + k'}) : m = m' ∧ k = k' := by
-  have h₀ : ((0 : ℝ), k) ∈ {X : ℝ × ℝ | X.2 = m * X.1 + k} := by simp
-  have h₁ : ((1 : ℝ), m + k) ∈ {X : ℝ × ℝ | X.2 = m * X.1 + k} := by simp
-  rw [h] at h₀ h₁
-  simp only [Set.mem_ofPred_eq] at h₀ h₁
-  constructor <;> linarith
-
 /-- C₁ の x > 0 の部分の接線は C₂ に接しない（一致すると接点が b = -1/6 となり不適）。 -/
 theorem not_tangent_of_pos {b t : ℝ} (hb : 0 < b) : tangent f₁ b ≠ tangent f₂ t := by
   intro h
   rw [tangent_f₁_of_pos hb, tangent_f₂] at h
-  obtain ⟨h₁, h₂⟩ := line_eq h
+  obtain ⟨h₁, h₂⟩ := NyushiMath.line_eq_line_iff.1 h
   have ht : t = 4 / 3 := by
     have : b = t - 3 / 2 := by linarith
     subst this
@@ -116,7 +108,7 @@ theorem not_tangent_of_pos {b t : ℝ} (hb : 0 < b) : tangent f₁ b ≠ tangent
 theorem eq_of_tangent_of_neg {a t : ℝ} (ha : a < 0) (h : tangent f₁ a = tangent f₂ t) :
     a = -3 / 2 ∧ t = 2 := by
   rw [tangent_f₁_of_neg ha, tangent_f₂] at h
-  obtain ⟨h₁, h₂⟩ := line_eq h
+  obtain ⟨h₁, h₂⟩ := NyushiMath.line_eq_line_iff.1 h
   have ht : t = 2 := by
     have : a = t - 7 / 2 := by linarith
     subst this
@@ -345,7 +337,7 @@ theorem line_eq_tangent_iff (p q m k t : ℝ) :
   rw [tangent_eq_line, hd]
   constructor
   · intro h
-    obtain ⟨hm, hk⟩ := line_eq h
+    obtain ⟨hm, hk⟩ := NyushiMath.line_eq_line_iff.1 h
     intro x
     rw [hm, hk]
     ring

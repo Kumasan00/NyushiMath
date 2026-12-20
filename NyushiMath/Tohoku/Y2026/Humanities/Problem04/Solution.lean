@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -199,16 +200,8 @@ theorem part1 :
 
 /-- x = t における接線が直線 y = c に一致するのは，傾き f'(t) が 0 で f(t) = c のとき。 -/
 theorem tangent_eq_iff (t c : ℝ) : tangent t = {X | X.2 = c} ↔ deriv f t = 0 ∧ f t = c := by
-  constructor
-  · intro h
-    have h₁ : (t, c) ∈ tangent t := by rw [h]; rfl
-    have h₂ : (t + 1, c) ∈ tangent t := by rw [h]; rfl
-    simp only [tangent, Set.mem_ofPred_eq, sub_self, mul_zero, zero_add, add_sub_cancel_left,
-      mul_one] at h₁ h₂
-    constructor <;> linarith
-  · rintro ⟨hd, hf⟩
-    ext X
-    simp only [tangent, Set.mem_ofPred_eq, hd, zero_mul, zero_add, hf]
+  rw [show {X : ℝ × ℝ | X.2 = c} = {X | X.2 = 0 * (X.1 - t) + c} by simp]
+  exact NyushiMath.line_eq_line_iff_point_slope
 
 /-- f'(t) = 4t(t - √2/2)(t + √2/2) = 0 となるのは t = 0, ±√2/2。 -/
 theorem deriv_eq_zero_iff (t : ℝ) :

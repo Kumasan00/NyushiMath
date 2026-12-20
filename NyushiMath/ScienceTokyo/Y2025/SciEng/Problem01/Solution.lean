@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 
@@ -64,19 +65,8 @@ theorem part1 (F : ℝ → ℝ) :
     (∀ x, -1 < x → HasDerivAt F (x * Real.log (1 + x)) x) ↔
       ∃ C, ∀ x, -1 < x →
         F x = (x ^ 2 - 1) / 2 * Real.log (1 + x) - (x ^ 2 - 2 * x) / 4 + C := by
-  constructor
-  · intro hF
-    obtain ⟨C, hC⟩ := isOpen_Ioi.exists_is_const_of_deriv_eq_zero isPreconnected_Ioi
-      (f := fun x ↦ F x - ((x ^ 2 - 1) / 2 * Real.log (1 + x) - (x ^ 2 - 2 * x) / 4))
-      (fun x hx ↦ ((hF x hx).sub (hasDerivAt_antideriv hx)).differentiableAt.differentiableWithinAt)
-      (fun x hx ↦ ((hF x hx).sub (hasDerivAt_antideriv hx)).deriv.trans (sub_self _))
-    refine ⟨C, fun x hx ↦ ?_⟩
-    have := hC x hx
-    linarith
-  · rintro ⟨C, hC⟩ x hx
-    refine ((hasDerivAt_antideriv hx).add_const C).congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds hx] with y hy
-    exact hC y hy
+  exact NyushiMath.hasDerivAt_iff_exists_eq_add isOpen_Ioi isPreconnected_Ioi
+    fun x hx ↦ hasDerivAt_antideriv hx
 
 /-- x ≥ 0 で狭義単調増加な関数 φ の逆関数 g は x ≥ 0 で狭義単調増加。 -/
 theorem strictMonoOn_of_isInverse {g φ : ℝ → ℝ} (hφ : StrictMonoOn φ (Set.Ici 0))

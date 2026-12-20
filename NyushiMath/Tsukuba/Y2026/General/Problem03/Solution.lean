@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
@@ -113,22 +114,14 @@ theorem f_eq_g_iff {a : ℝ} (ha : 2 < a) (x : ℝ) :
 /-- C と ℓ の共有点は (0, 0)，(-a + 2, 2a - 4)，(-a - 2, 2a + 4) の3点。 -/
 theorem C_inter_ℓ {a : ℝ} (ha : 2 < a) :
     C a ∩ ℓ = {(0, 0), (2 - a, 2 * a - 4), (-a - 2, 2 * a + 4)} := by
-  ext ⟨x, y⟩
-  simp only [C, ℓ, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_insert_iff,
-    Set.mem_singleton_iff, Prod.mk.injEq]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    rcases (f_eq_g_iff ha x).1 (h₁ ▸ h₂) with rfl | rfl | rfl
-    · exact Or.inl ⟨rfl, by rw [h₂, g]; ring⟩
-    · exact Or.inr (Or.inl ⟨rfl, by rw [h₂, g]; ring⟩)
-    · exact Or.inr (Or.inr ⟨rfl, by rw [h₂, g]; ring⟩)
-  · intro h
-    have hx : x = 0 ∨ x = 2 - a ∨ x = -a - 2 := by
-      rcases h with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
-      exacts [Or.inl h, Or.inr (Or.inl h), Or.inr (Or.inr h)]
-    have hy : y = g x := by
-      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rw [g] <;> ring
-    exact ⟨hy.trans ((f_eq_g_iff ha x).2 hx).symm, hy⟩
+  -- 共有点は，方程式 f(x) = g(x) の解 x = 0, 2 - a, -a - 2 に対する点 (x, g(x))
+  have hs : {x | g x = f a x} = {0, 2 - a, -a - 2} := by
+    ext x
+    simpa [eq_comm] using f_eq_g_iff ha x
+  rw [Set.inter_comm, C, ℓ, NyushiMath.graph_inter_graph, hs]
+  simp only [Set.image_insert_eq, Set.image_singleton, g]
+  rw [show -2 * (0 : ℝ) = 0 by ring, show -2 * (2 - a) = 2 * a - 4 by ring,
+    show -2 * (-a - 2) = 2 * a + 4 by ring]
 
 /-- (1) a > 2 のとき，C と ℓ は相異なる3つの共有点を持つ。 -/
 theorem part1 {a : ℝ} (ha : 2 < a) : (C a ∩ ℓ).encard = 3 := by

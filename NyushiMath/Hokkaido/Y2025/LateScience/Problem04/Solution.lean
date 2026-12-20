@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
@@ -36,19 +37,8 @@ theorem hasDerivAt_antideriv {t : ℝ} (ht : t ∈ Set.Ioo (-1 : ℝ) 1) :
 theorem part1 (F : ℝ → ℝ) :
     (∀ t ∈ Set.Ioo (-1) 1, HasDerivAt F (t * √(1 - t ^ 2)) t) ↔
       ∃ K, ∀ t ∈ Set.Ioo (-1) 1, F t = -(1 / 3) * (1 - t ^ 2) ^ ((3 : ℝ) / 2) + K := by
-  constructor
-  · intro hF
-    obtain ⟨K, hK⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
-      (f := fun t ↦ F t - -(1 / 3) * (1 - t ^ 2) ^ ((3 : ℝ) / 2))
-      (fun t ht ↦ ((hF t ht).sub (hasDerivAt_antideriv ht)).differentiableAt.differentiableWithinAt)
-      (fun t ht ↦ ((hF t ht).sub (hasDerivAt_antideriv ht)).deriv.trans (sub_self _))
-    refine ⟨K, fun t ht ↦ ?_⟩
-    have := hK t ht
-    linarith
-  · rintro ⟨K, hK⟩ t ht
-    refine ((hasDerivAt_antideriv ht).add_const K).congr_of_eventuallyEq ?_
-    filter_upwards [isOpen_Ioo.mem_nhds ht] with y hy
-    exact hK y hy
+  exact NyushiMath.hasDerivAt_iff_exists_eq_add isOpen_Ioo isPreconnected_Ioo
+    fun t ht ↦ hasDerivAt_antideriv ht
 
 /-- 空間。 -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)

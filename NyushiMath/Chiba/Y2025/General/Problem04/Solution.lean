@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.MeanInequality
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第4問
@@ -96,34 +97,26 @@ namespace Alt.AMGM
 
 open Finset
 
-/-- x > 3 ならば，相加平均と相乗平均の関係より (2/3)x + 9/x² = x/3 + x/3 + 9/x² > 3·∛(x/3 · x/3 · 9/x²) = 3
-（等号は x/3 = 9/x²，すなわち x = 3 のときに限る）。 -/
+/-- x > 3 ならば，相加平均と相乗平均の関係より (2/3)x + 9/x² = x/3 + x/3 + 9/x² > 3·∛(x/3 · x/3 · 9/x²)
+= 3（等号は x/3 = 9/x²，すなわち x = 3 のときに限る）。 -/
 theorem three_lt_add (x : ℝ) (hx : 3 < x) : 3 < 2 / 3 * x + 9 / x ^ 2 := by
   have hx0 : 0 < x := by linarith
-  set z : Fin 3 → ℝ := ![x / 3, x / 3, 9 / x ^ 2] with hz
-  have hz0 : ∀ i ∈ (univ : Finset (Fin 3)), 0 ≤ z i := by
-    intro i _
-    fin_cases i <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val, z] <;>
-      positivity
   -- x > 3 なので x/3 ≠ 9/x²
-  have hne : z 0 ≠ z 2 := by
-    simp only [z, Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+  have hne : x / 3 ≠ 9 / x ^ 2 := by
     intro h
     field_simp at h
     nlinarith [mul_pos (by linarith : (0 : ℝ) < x - 3) (by positivity : 0 < x ^ 2 + 3 * x + 9)]
-  have h := (Real.geom_mean_lt_arith_mean_weighted_iff_of_pos univ (fun _ ↦ (1 / 3 : ℝ)) z
-    (fun _ _ ↦ by norm_num) (by simp) hz0).2 ⟨0, mem_univ _, 2, mem_univ _, hne⟩
-  rw [Real.finsetProd_rpow univ z hz0] at h
-  -- x/3 · x/3 · 9/x² = 1
-  have hp : ∏ i, z i = 1 := by
-    simp [z, Fin.prod_univ_three]
-    field_simp
-    ring
-  rw [hp, Real.one_rpow, ← mul_sum, Fin.sum_univ_three] at h
-  simp only [z, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.tail_cons, Matrix.head_cons] at h
+  have h := (NyushiMath.prod_lt_sum_div_card_pow_iff (s := univ) (x := ![x / 3, x / 3, 9 / x ^ 2])
+    univ_nonempty (fun i _ ↦ by fin_cases i <;> simp <;> positivity)).2
+    ⟨0, mem_univ _, 2, mem_univ _, by simpa using hne⟩
+  simp only [Fin.prod_univ_three, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, card_univ, Fintype.card_fin] at h
+  -- x/3 · x/3 · 9/x² = 1 だから，相加平均 (x/3 + x/3 + 9/x²)/3 は 1 より大きい
+  rw [show x / 3 * (x / 3) * (9 / x ^ 2) = 1 by field_simp; ring] at h
+  have h1 : 1 < (x / 3 + x / 3 + 9 / x ^ 2) / 3 := by
+    by_contra hc
+    push Not at hc
+    linarith [pow_le_one₀ (n := 3) (by positivity) hc]
   linarith
 
 /-- (1) 別解（相加平均と相乗平均の関係）：すべての自然数 n に対して aₙ > 3。 -/

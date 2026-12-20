@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 
 /-!
 # 東北大学 2026年度入試 後期 文系 第4問
@@ -75,17 +76,8 @@ theorem part1 :
     (∀ a b, IsEqOfℓ a b ↔ a = 8 ∧ b = -15) ∧ (∀ p, IsP p ↔ p = 5 / 2) ∧
       ∀ q, IsQ q ↔ q = 3 / 4 := by
   refine ⟨fun a b ↦ ?_, fun p ↦ ?_, fun q ↦ ?_⟩
-  · rw [IsEqOfℓ, ℓ_eq]
-    constructor
-    · intro h
-      have h0 := (Set.ext_iff.1 h (0, b)).1 (by simp)
-      have h1 := (Set.ext_iff.1 h (1, a + b)).1 (by simp)
-      simp only [mem_ofPred_eq] at h0 h1
-      constructor <;> linarith
-    · rintro ⟨rfl, rfl⟩
-      ext X
-      simp only [mem_ofPred_eq]
-      constructor <;> intro h <;> linarith
+  · rw [IsEqOfℓ, ℓ_eq, show {X : ℝ × ℝ | X.2 = 8 * X.1 - 15} = {X | X.2 = 8 * X.1 + -15} by
+      simp only [sub_eq_add_neg], NyushiMath.line_eq_line_iff]
   · simp only [IsP, ℓ_eq, C, mem_inter_iff, mem_ofPred_eq, ne_eq, Prod.mk.injEq]
     constructor
     · rintro ⟨⟨h, -⟩, hp⟩
@@ -127,17 +119,12 @@ theorem f_eq_g_iff (x : ℝ) : f x = g x ↔ x = 1 := by
 
 /-- (2) 曲線 C と曲線 C' の共有点は点 (1, -16) のみ。 -/
 theorem part2 : C ∩ C' = {(1, -16)} := by
-  ext ⟨x, y⟩
-  simp only [C, C', mem_inter_iff, mem_ofPred_eq, mem_singleton_iff, Prod.mk.injEq]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    have hx : x = 1 := (f_eq_g_iff x).1 (h₁.symm.trans h₂)
-    subst hx
-    refine ⟨rfl, ?_⟩
-    rw [h₂]
-    norm_num [g]
-  · rintro ⟨rfl, rfl⟩
-    norm_num [f, g]
+  -- 共有点は，方程式 f(x) = g(x) の解 x = 1 に対する点 (1, f(1))
+  have hs : {x | f x = g x} = {1} := by
+    ext x
+    simpa using f_eq_g_iff x
+  rw [C, C', NyushiMath.graph_inter_graph, hs, image_singleton]
+  norm_num [f]
 
 /-- 連立不等式 x ≥ 0，y ≤ ax + b，y ≥ f(x)，y ≤ g(x) の表す領域。 -/
 def region (a b : ℝ) : Set (ℝ × ℝ) :=

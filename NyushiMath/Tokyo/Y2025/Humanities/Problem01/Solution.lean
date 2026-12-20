@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.MeanInequality
 
 /-!
 # 東京大学 2025年度入試 文科 第1問
@@ -117,21 +118,15 @@ theorem part2 :
 
 namespace Alt.AMGM
 
-/-- 相加平均と相乗平均の関係：x, y ≥ 0 のとき 2√(xy) ≤ x + y。 -/
-theorem two_mul_sqrt_mul_le_add {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    2 * Real.sqrt (x * y) ≤ x + y := by
-  rw [Real.sqrt_mul hx]
-  nlinarith [two_mul_le_add_sq (Real.sqrt x) (Real.sqrt y), Real.sq_sqrt hx, Real.sq_sqrt hy]
-
-/-- a > 0 のとき，相加平均と相乗平均の関係から，Q の x 座標 -a - 1/(2a) は -√2 以下。 -/
+/-- a > 0 のとき，相加平均と相乗平均の関係 a + (1/2)/a ≥ 2√(1/2) = √2 から，Q の x 座標
+-a - 1/(2a) は -√2 以下。 -/
 theorem le_neg_sqrt_two {a : ℝ} (ha : 0 < a) : -a - 1 / (2 * a) ≤ -Real.sqrt 2 := by
-  have h := two_mul_sqrt_mul_le_add ha.le (by positivity : (0 : ℝ) ≤ 1 / (2 * a))
-  have hm : a * (1 / (2 * a)) = 1 / 2 := by field_simp
-  have h4 : Real.sqrt (4 * (1 / 2)) = 2 * Real.sqrt (1 / 2) := by
-    rw [Real.sqrt_mul (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]
-  rw [show (4 : ℝ) * (1 / 2) = 2 by norm_num] at h4
-  rw [hm] at h
+  have h := NyushiMath.two_mul_sqrt_le_add_div (c := 1 / 2) (by norm_num) ha
+  have h4 : 2 * Real.sqrt (1 / 2) = Real.sqrt 2 := by
+    rw [show (2 : ℝ) * Real.sqrt (1 / 2) = Real.sqrt (2 ^ 2 * (1 / 2)) by
+      rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]]
+    norm_num
+  rw [div_div] at h
   linarith
 
 /-- B > 0 のとき，B + 1/(2B) = (√B - 1/√(2B))² + √2（平方完成）。 -/

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Irrational
 
 /-!
 # 九州大学 2026年度入試 文系 第3問
@@ -120,18 +121,14 @@ theorem add_pow_of_odd {n : ℕ} (hn : Odd n) {a b : ℝ} (h₁ : (√2 + 1) ^ n
   rw [sqrt_two_sub_one_pow, hn.neg_one_pow, h₁, h₂]
   ring
 
-/-- b ≥ 1 のとき 2b√2 は整数でない（整数 m に等しければ √2 = m / (2b) が有理数になり (1) に
-反する）。 -/
+/-- b ≥ 1 のとき 2b√2 は整数でない（整数 m に等しければ -m + 2b√2 = 0 で，√2 が無理数（(1)）
+だから 2b = 0 となり矛盾）。 -/
 theorem two_mul_mul_sqrt_two_ne_int {b : ℕ} (hb : 1 ≤ b) (m : ℤ) : 2 * (b : ℝ) * √2 ≠ m := by
   intro h
-  have hb' : (2 * b : ℝ) ≠ 0 := by
-    have : (1 : ℝ) ≤ b := by exact_mod_cast hb
-    positivity
-  apply part1
-  refine ⟨(m : ℚ) / (2 * b), ?_⟩
-  push_cast
-  rw [← h]
-  field_simp
+  have h0 := (NyushiMath.eq_zero_of_add_mul_irrational part1 (p := -m) (q := 2 * b)
+    (by push_cast; linarith)).2
+  have : (1 : ℚ) ≤ b := by exact_mod_cast hb
+  linarith
 
 /-- (2) 自然数 n について，(√2 + 1)ⁿ + (√2 - 1)ⁿ が整数となるための必要十分条件は n が偶数である
 こと。 -/

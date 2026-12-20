@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
@@ -275,26 +276,12 @@ end Alt.Factorization
 
 namespace Alt.AMGM
 
-/-- 3 数の相加平均と相乗平均の関係：x，y，z ≥ 0 のとき xyz ≤ ((x + y + z)/3)³。 -/
-theorem amgm3 {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
-    x * y * z ≤ ((x + y + z) / 3) ^ 3 := by
-  have h := Real.geom_mean_le_arith_mean3_weighted (w₁ := 1 / 3) (w₂ := 1 / 3) (w₃ := 1 / 3)
-    (by norm_num) (by norm_num) (by norm_num) hx hy hz (by norm_num)
-  have hc (a : ℝ) (ha : 0 ≤ a) : (a ^ (1 / 3 : ℝ)) ^ 3 = a := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul ha]
-    norm_num
-  have hg : 0 ≤ x ^ (1 / 3 : ℝ) * y ^ (1 / 3 : ℝ) * z ^ (1 / 3 : ℝ) := by positivity
-  calc x * y * z = (x ^ (1 / 3 : ℝ) * y ^ (1 / 3 : ℝ) * z ^ (1 / 3 : ℝ)) ^ 3 := by
-        rw [mul_pow, mul_pow, hc x hx, hc y hy, hc z hz]
-    _ ≤ (1 / 3 * x + 1 / 3 * y + 1 / 3 * z) ^ 3 := pow_le_pow_left₀ hg h 3
-    _ = ((x + y + z) / 3) ^ 3 := by ring
-
 /-- h = (h - 3)/2 + (h - 3)/2 + 3 に相加平均と相乗平均の関係を使うと，
 (h/3)³ ≥ ((h - 3)/2)² · 3，すなわち h³ ≥ 81(h - 3)²/4 で，V ≥ 27/4。 -/
 theorem le_V {h : ℝ} (hh : 3 < h) : 27 / 4 ≤ h ^ 3 / (3 * (h - 3) ^ 2) := by
   have h3 : 0 < h - 3 := sub_pos.2 hh
-  have hm := amgm3 (x := (h - 3) / 2) (y := (h - 3) / 2) (z := 3) (by positivity)
-    (by positivity) (by norm_num)
+  have hm := NyushiMath.mul_mul_le_add_add_div_three_pow (x := (h - 3) / 2) (y := (h - 3) / 2)
+    (z := 3) (by positivity) (by positivity) (by norm_num)
   rw [le_div_iff₀ (by positivity)]
   have : (h - 3) / 2 + (h - 3) / 2 + 3 = h := by ring
   rw [this] at hm

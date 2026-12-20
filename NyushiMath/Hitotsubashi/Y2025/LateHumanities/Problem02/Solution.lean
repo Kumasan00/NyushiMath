@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.MeanInequality
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第2問
@@ -147,24 +148,6 @@ theorem m_eq_of_neg {k : ℝ} (hk : k < 0) : m k = 1 / 2 + 1 / (-3 * k + -1 / k)
   rw [m_eq, hsum, one_div_div]
   ring
 
-/-- 相加平均と相乗平均の関係：u，v ≥ 0 なら u + v ≥ 2√(uv)（(√u - √v)² ≥ 0 による）。 -/
-theorem two_sqrt_mul_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) : 2 * √(u * v) ≤ u + v := by
-  have h := two_mul_le_add_sq (√u) (√v)
-  rw [Real.sq_sqrt hu, Real.sq_sqrt hv] at h
-  rw [Real.sqrt_mul hu]
-  linarith
-
-/-- 相加平均と相乗平均の関係の等号：u，v ≥ 0 で u + v = 2√(uv) なら u = v
-（(√u - √v)² = 0 より √u = √v）。 -/
-theorem eq_of_add_eq_two_sqrt_mul {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
-    (h : u + v = 2 * √(u * v)) : u = v := by
-  have hu' := Real.sq_sqrt hu
-  have hv' := Real.sq_sqrt hv
-  rw [Real.sqrt_mul hu] at h
-  have h0 : (√u - √v) ^ 2 = 0 := by linear_combination hu' + hv' + h
-  have h1 : √u = √v := by linarith [pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h0]
-  rw [← hu', ← hv', h1]
-
 /-- k < 0 なら -3k ≥ 0，-1/k ≥ 0 で (-3k)(-1/k) = 3。 -/
 theorem mul_eq_three {k : ℝ} (hk : k < 0) :
     0 ≤ -3 * k ∧ 0 ≤ -1 / k ∧ -3 * k * (-1 / k) = 3 := by
@@ -175,7 +158,7 @@ theorem mul_eq_three {k : ℝ} (hk : k < 0) :
 /-- k < 0 なら (-3k) + (-1/k) ≥ 2√((-3k)(-1/k)) = 2√3。 -/
 theorem two_sqrt_three_le {k : ℝ} (hk : k < 0) : 2 * √3 ≤ -3 * k + -1 / k := by
   obtain ⟨hu, hv, h3⟩ := mul_eq_three hk
-  have := two_sqrt_mul_le hu hv
+  have := two_mul_le_add_of_sq_le_mul hu hv (Real.sq_sqrt (mul_nonneg hu hv)).le
   rwa [h3] at this
 
 /-- 1/2 + 1/(2√3) = (3 + √3)/6。 -/
@@ -218,7 +201,7 @@ theorem eq_of_m_eq {k : ℝ} (h : m k = (3 + √3) / 6) : k = -√3 / 3 := by
       rw [hmul]
       rw [div_eq_div_iff hpos.ne' (by positivity)] at h1
       linarith
-    have h4 := eq_of_add_eq_two_sqrt_mul hu hv h2
+    have h4 := (NyushiMath.add_eq_two_mul_sqrt_mul_iff hu hv).1 h2
     have hk0 : k ≠ 0 := hk.ne
     have h5 : 3 * k ^ 2 = 1 := by
       field_simp at h4

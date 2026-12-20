@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.YNU.Y2026.Common.OctahedronVectors.Solution
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Vector
 
 /-!
@@ -265,36 +266,40 @@ theorem norm_ES_sub_norm_ER {O A B C D E : Space} (h : IsRegularOctahedron O A B
   rw [norm_ES h hp.2 hS, norm_ER h hp.2 hR]
   ring
 
-/-- 相加平均・相乗平均の関係（等号の条件つき）：x > 0 のとき
-3x/2 + 1/(3x) = √2 + (3x - √2)²/(6x)。 -/
-theorem am_gm {x : ℝ} (hx : 0 < x) :
-    3 * x / 2 + 1 / (3 * x) = √2 + (3 * x - √2) ^ 2 / (6 * x) := by
-  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  field_simp
-  linear_combination (-6 : ℝ) * h2
+/-- 2√((3/2)·(1/3)) = √2。 -/
+theorem two_mul_sqrt_eq : 2 * √(3 / 2 * (1 / 3)) = √2 := by
+  rw [show (3 / 2 * (1 / 3) : ℝ) = 2 / 2 ^ 2 by norm_num, Real.sqrt_div' _ (by norm_num),
+    Real.sqrt_sq (by norm_num)]
+  ring
 
-/-- 1 - p = x とおくと 1/(3(1 - p)) - 3p/2 = 3x/2 + 1/(3x) - 3/2 ≧ √2 - 3/2。 -/
+/-- √((1/3)/(3/2)) = √2/3。 -/
+theorem sqrt_div_eq : √(1 / 3 / (3 / 2)) = √2 / 3 := by
+  rw [show (1 / 3 / (3 / 2) : ℝ) = 2 / 3 ^ 2 by norm_num, Real.sqrt_div' _ (by norm_num),
+    Real.sqrt_sq (by norm_num)]
+
+/-- p < 1 のとき，1 - p = x とおくと 1/(3(1 - p)) - 3p/2 = (3/2)x + (1/3)/x - 3/2。 -/
+theorem value_eq {p : ℝ} (_hp : p < 1) :
+    1 / (3 * (1 - p)) - 3 * p / 2 = 3 / 2 * (1 - p) + 1 / 3 / (1 - p) - 3 / 2 := by
+  rw [div_div]
+  ring
+
+/-- 相加平均・相乗平均の関係より，1/(3(1 - p)) - 3p/2 = (3/2)x + (1/3)/x - 3/2
+≧ 2√((3/2)·(1/3)) - 3/2 = √2 - 3/2。 -/
 theorem le_value {p : ℝ} (hp : p < 1) : √2 - 3 / 2 ≤ 1 / (3 * (1 - p)) - 3 * p / 2 := by
-  have hx : 0 < 1 - p := by linarith
-  have := am_gm hx
-  have : 0 ≤ (3 * (1 - p) - √2) ^ 2 / (6 * (1 - p)) := by positivity
+  have := NyushiMath.two_mul_sqrt_mul_le_mul_add_div (a := 3 / 2) (b := 1 / 3) (by norm_num)
+    (by norm_num) (sub_pos.2 hp)
+  rw [two_mul_sqrt_eq] at this
+  rw [value_eq hp]
   linarith
 
-/-- 等号は 3x/2 = 1/(3x)，すなわち x = √2/3（p = 1 - √2/3）のときに成り立つ。 -/
+/-- 等号は (3/2)x = (1/3)/x，すなわち x = √2/3（p = 1 - √2/3）のときに成り立つ。 -/
 theorem value_eq_iff {p : ℝ} (hp : p < 1) :
     1 / (3 * (1 - p)) - 3 * p / 2 = √2 - 3 / 2 ↔ p = 1 - √2 / 3 := by
-  have hx : 0 < 1 - p := by linarith
-  have hx6 : 6 * (1 - p) ≠ 0 := by positivity
-  have := am_gm hx
-  rw [show 1 / (3 * (1 - p)) - 3 * p / 2 = 3 * (1 - p) / 2 + 1 / (3 * (1 - p)) - 3 / 2 by ring,
-    this]
-  constructor
-  · intro heq
-    have h0 : (3 * (1 - p) - √2) ^ 2 / (6 * (1 - p)) = 0 := by linarith
-    rw [div_eq_zero_iff, or_iff_left hx6, pow_eq_zero_iff two_ne_zero] at h0
-    linarith
-  · rintro rfl
-    ring_nf
+  rw [value_eq hp, sub_left_inj]
+  conv_lhs => rw [← two_mul_sqrt_eq]
+  rw [NyushiMath.mul_add_div_eq_two_mul_sqrt_mul_iff (by norm_num) (by norm_num) (sub_pos.2 hp),
+    sqrt_div_eq]
+  constructor <;> intro h <;> linarith
 
 /-- (5) 0 < p < 2/3 のとき |ES→| - |ER→| = 1/(3(1 - p)) - 3p/2 で，その最小値は √2 - 3/2，
 そのときの p の値は 1 - √2/3。 -/

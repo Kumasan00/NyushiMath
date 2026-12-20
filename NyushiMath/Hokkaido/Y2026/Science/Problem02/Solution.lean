@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 
 /-!
 # 北海道大学 2026年度入試 理系 第2問
@@ -71,35 +72,10 @@ theorem f_div_cube {x : ℝ} (hx : x ≠ 0) :
   field_simp
   ring
 
-/-- x → 0 のとき (1 - cos x)/x² → 1/2（1 - cos x = 2sin²(x/2) による）。 -/
-theorem tendsto_one_sub_cos_div_sq :
-    Tendsto (fun x ↦ (1 - cos x) / x ^ 2) (𝓝[≠] 0) (𝓝 (1 / 2)) := by
-  have hhalf : Tendsto (fun x : ℝ ↦ x / 2) (𝓝[≠] 0) (𝓝[≠] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have : Tendsto (fun x : ℝ ↦ x / 2) (𝓝 0) (𝓝 (0 / 2)) :=
-        (continuous_id.div_const 2).tendsto 0
-      rw [zero_div] at this
-      exact this.mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with x hx
-      exact div_ne_zero hx two_ne_zero
-  have h := (tendsto_sin_div_nhdsNE_zero.comp hhalf).pow 2 |>.const_mul (1 / 2)
-  rw [one_pow, mul_one] at h
-  refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with x hx
-  have hx : x ≠ 0 := hx
-  have hc : cos x = 1 - 2 * sin (x / 2) ^ 2 := by
-    have h2 : cos (2 * (x / 2)) = cos (x / 2) ^ 2 - sin (x / 2) ^ 2 := cos_two_mul' _
-    rw [show 2 * (x / 2) = x by ring, cos_sq'] at h2
-    linarith
-  simp only [Function.comp_apply]
-  rw [hc]
-  field_simp
-  ring
-
 /-- (3) x → 0 のとき f(x)/x³ → 13/48。 -/
 theorem part3 : Tendsto (fun x ↦ f x / x ^ 3) (𝓝[≠] 0) (𝓝 (13 / 48)) := by
   have h := ((tendsto_sin_div_nhdsNE_zero.const_mul (1 / 2)).mul
-    tendsto_one_sub_cos_div_sq).add_const (1 / 48)
+    NyushiMath.tendsto_one_sub_cos_div_sq).add_const (1 / 48)
   rw [show (1 / 2 * 1 * (1 / 2) + 1 / 48 : ℝ) = 13 / 48 by norm_num] at h
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x hx

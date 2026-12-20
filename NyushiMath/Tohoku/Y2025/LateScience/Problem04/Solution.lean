@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Convexity
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -94,19 +95,8 @@ theorem f_exp_one (x : ℝ) : f (exp 1) x = x ^ 2 * exp (1 - x) := by
 とき。 -/
 theorem tangent_eq_line_iff (h : ℝ → ℝ) (t : ℝ) :
     tangent h t = line ↔ deriv h t = 1 ∧ h t = t := by
-  constructor
-  · intro he
-    have h0 : ((0 : ℝ), (0 : ℝ)) ∈ tangent h t := he ▸ (rfl : (0 : ℝ) = 0)
-    have h1 : ((1 : ℝ), (1 : ℝ)) ∈ tangent h t := he ▸ (rfl : (1 : ℝ) = 1)
-    simp only [tangent, Set.mem_ofPred_eq] at h0 h1
-    have hd : deriv h t = 1 := by linarith
-    refine ⟨hd, ?_⟩
-    rw [hd] at h0
-    linarith
-  · rintro ⟨hd, hv⟩
-    ext X
-    simp only [tangent, line, Set.mem_ofPred_eq, hd, hv]
-    ring_nf
+  rw [show line = {X : ℝ × ℝ | X.2 = 1 * (X.1 - t) + t} by ext X; simp [line]]
+  exact NyushiMath.line_eq_line_iff_point_slope
 
 /-- f(t) = t かつ f'(t) = 1 ならば t = 1，k = e。 -/
 theorem eq_one_and_eq_exp_one {k t : ℝ}

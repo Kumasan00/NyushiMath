@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -65,17 +66,8 @@ theorem deriv_g (n : ℕ) (a t : ℝ) : deriv (g n a) t = a * (n * t ^ (n - 1)) 
 /-- 2曲線が x = t に共有点をもつとき，そこでの接線が一致するのは微分係数が等しいとき。 -/
 theorem tangent_eq_iff {h k : ℝ → ℝ} {t : ℝ} (hhk : h t = k t) :
     tangent h t = tangent k t ↔ deriv h t = deriv k t := by
-  constructor
-  · intro heq
-    have hmem : ((t + 1, deriv h t * (t + 1 - t) + h t) : ℝ × ℝ) ∈ tangent k t := by
-      rw [← heq]
-      rfl
-    change deriv h t * (t + 1 - t) + h t = deriv k t * (t + 1 - t) + k t at hmem
-    rw [hhk] at hmem
-    linarith
-  · intro hd
-    unfold tangent
-    rw [hd, hhk]
+  unfold tangent
+  rw [NyushiMath.line_eq_line_iff_point_slope, and_iff_left hhk]
 
 /-- 条件は f(t) = g(t)，f'(t) = g'(t)，すなわち n log t = a tⁿ，n/t = a n tⁿ⁻¹（t > 0）。 -/
 theorem commonTangent_iff (n : ℕ) (a t : ℝ) :

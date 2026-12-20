@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Irrational
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第1問
@@ -11,14 +12,6 @@ public import Mathlib
 @[expose] public section
 
 namespace NyushiMath.ScienceTokyo.Y2026.SciEng.Problem01
-
-/-- t が無理数で，有理数 u, v が u + vt = 0 をみたせば u = v = 0（v ≠ 0 なら t = -u/v が有理数）。 -/
-theorem eq_zero_of_add_mul_eq_zero {t : ℝ} (ht : Irrational t) {u v : ℚ}
-    (h : (u : ℝ) + v * t = 0) : u = 0 ∧ v = 0 := by
-  by_cases hv : v = 0
-  · subst hv
-    exact ⟨by exact_mod_cast (by simpa using h : (u : ℝ) = 0), rfl⟩
-  · exact absurd h ((ht.ratCast_mul hv).ratCast_add u).ne_zero
 
 /-- (1) (x - a)² = b²n より，x² - 2ax + a² - b²n = 0。 -/
 theorem part1_root (x : ℝ) (a b : ℚ) (n : ℕ) (h : x = a + b * Real.sqrt n) :
@@ -32,10 +25,9 @@ theorem part1_root (x : ℝ) (a b : ℚ) (n : ℕ) (h : x = a + b * Real.sqrt n)
 (p - p')x + (q - q') = 0 から p = p'，q = q'。 -/
 theorem part1_unique {x : ℝ} (hx : Irrational x) {p q p' q' : ℚ}
     (h : x ^ 2 + p * x + q = 0) (h' : x ^ 2 + p' * x + q' = 0) : p = p' ∧ q = q' := by
-  have := eq_zero_of_add_mul_eq_zero hx (u := q - q') (v := p - p') (by
-    push_cast
+  have := NyushiMath.eq_of_add_mul_irrational hx (p := q) (q := p) (p' := q') (q' := p') (by
     linear_combination h - h')
-  exact ⟨sub_eq_zero.1 this.2, sub_eq_zero.1 this.1⟩
+  exact ⟨this.2, this.1⟩
 
 /-- (1) 無理数 x = a + b√n について，x² + px + q = 0 をみたす有理数 p, q は
 p = -2a, q = a² - b²n のただ一組である。 -/
@@ -78,8 +70,8 @@ theorem b_ne_zero {x : ℝ} {a b : ℚ} {n : ℕ} (hx : Irrational x)
 theorem eq_zero_of_cbrt {n : ℕ} {c : ℝ} (hc : c ^ 3 = n) (hirr : Irrational c) {A B C : ℚ}
     (h : A * c ^ 2 + B * c + C = 0) : A = 0 ∧ B = 0 ∧ C = 0 := by
   -- c·(Ac² + Bc + C) - B·(Ac² + Bc + C) = 0 から (A²n - BC) - (B² - AC)c = 0
-  obtain ⟨h₁, h₂⟩ := eq_zero_of_add_mul_eq_zero hirr (u := A ^ 2 * n - B * C)
-    (v := -(B ^ 2 - A * C)) (by
+  obtain ⟨h₁, h₂⟩ := NyushiMath.eq_zero_of_add_mul_irrational hirr (p := A ^ 2 * n - B * C)
+    (q := -(B ^ 2 - A * C)) (by
       push_cast
       linear_combination ((A : ℝ) * c - B) * h - (A : ℝ) ^ 2 * hc)
   rw [neg_eq_zero, sub_eq_zero] at h₂
@@ -280,8 +272,8 @@ theorem exists_eq_mul_of_root {x : ℝ} (hx : Irrational x) {c d p q r : ℚ}
     (h₂ : x ^ 2 + c * x + d = 0) (h₃ : x ^ 3 + p * x ^ 2 + q * x + r = 0) :
     ∃ s : ℚ, ∀ y : ℝ, y ^ 3 + p * y ^ 2 + q * y + r = (y ^ 2 + c * y + d) * (y + s) := by
   -- 商は X + (p - c)，余りは (q - d - (p - c)c)X + (r - (p - c)d)
-  obtain ⟨hu, ht⟩ := eq_zero_of_add_mul_eq_zero hx (u := r - (p - c) * d)
-    (v := q - d - (p - c) * c) (by
+  obtain ⟨hu, ht⟩ := NyushiMath.eq_zero_of_add_mul_irrational hx (p := r - (p - c) * d)
+    (q := q - d - (p - c) * c) (by
       push_cast
       linear_combination h₃ - (x + (p - c)) * h₂)
   have hu' : (r : ℝ) - (p - c) * d = 0 := by exact_mod_cast hu
@@ -337,8 +329,8 @@ theorem part2 (x : ℝ) (a b : ℚ) (n : ℕ) (hx : Irrational x) (_hn : 0 < n)
     have hp := coeff_two_eq hx h h₀ h₀'
     subst hp
     -- p が一致するので，2式の差は x の1次式になり，(1) と同様に q, r も一致する
-    obtain ⟨hr, hq⟩ := eq_zero_of_add_mul_eq_zero hx (u := r - (-a ^ 3 - b ^ 3 * n))
-      (v := q - 3 * a ^ 2) (by
+    obtain ⟨hr, hq⟩ := NyushiMath.eq_zero_of_add_mul_irrational hx (p := r - (-a ^ 3 - b ^ 3 * n))
+      (q := q - 3 * a ^ 2) (by
         push_cast at h₀ h₀' ⊢
         linear_combination h₀ - h₀')
     exact ⟨rfl, sub_eq_zero.1 hq, sub_eq_zero.1 hr⟩

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
@@ -121,19 +122,12 @@ theorem deriv_g (t : ℝ) : deriv g t = 2 * t := by
 /-- ℓ が C₂ の x = t における接線に一致するのは，傾きについて √3 = 2t，y 切片について k = -t² の
 とき。 -/
 theorem ℓ_eq_tangent_iff (k t : ℝ) : ℓ k = tangent t ↔ √3 = 2 * t ∧ k = -t ^ 2 := by
-  simp only [tangent, deriv_g, g]
-  constructor
-  · intro h
-    -- 2点 (0, k)，(1, √3 + k) が接線上にある
-    have h₀ : ((0 : ℝ), k) ∈ ℓ k := by simp [ℓ]
-    have h₁ : ((1 : ℝ), √3 + k) ∈ ℓ k := by simp [ℓ]
-    rw [h] at h₀ h₁
-    simp only [Set.mem_ofPred_eq] at h₀ h₁
-    constructor <;> nlinarith
-  · rintro ⟨hs, hk⟩
+  -- 接線は y = 2tx - t²
+  rw [show tangent t = {X : ℝ × ℝ | X.2 = 2 * t * X.1 + -t ^ 2} by
     ext X
-    simp only [ℓ, Set.mem_ofPred_eq, hs, hk]
-    constructor <;> intro h <;> linear_combination h
+    simp only [tangent, deriv_g, g, Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linear_combination h]
+  exact NyushiMath.line_eq_line_iff
 
 /-- (2) ℓ が C₂ に接するのは k = -3/4 のときで，接点は B(√3/2, 3/4)。 -/
 theorem part2 :
@@ -407,12 +401,8 @@ theorem volume_D :
   obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
   have hsq : Continuous fun x : ℝ ↦ x ^ 2 := by fun_prop
   -- 放物線の下の部分はコンパクト
-  have hK : IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 ∈ Set.Icc 0 (p.1 ^ 2)} := by
-    refine Metric.isCompact_of_isClosed_isBounded ?_
-      (NyushiMath.isBounded_between continuous_const hsq 0 (√3 / 2))
-    exact (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le continuous_const continuous_snd).inter
-        (isClosed_le continuous_snd (hsq.comp continuous_fst)))
+  have hK : IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 ∈ Set.Icc 0 (p.1 ^ 2)} :=
+    NyushiMath.isCompact_between continuousOn_const hsq.continuousOn
   -- 三角形は x ≥ √3/2 の側にある
   have hT : convexHull ℝ {B, (√3 / 2, 0), ((1 : ℝ), (0 : ℝ))} ⊆ {p : ℝ × ℝ | √3 / 2 ≤ p.1} := by
     refine convexHull_min ?_ ?_

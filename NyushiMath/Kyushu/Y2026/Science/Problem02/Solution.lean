@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
@@ -350,38 +351,6 @@ theorem part2 (P₁ P₂ : ℂ) (h₁ : IsW ((1 + √3) / 2) P₁) (h₂ : IsW (
 
 namespace Alt.Cone
 
-/-- 0 ≤ r のとき，円板 y² + z² < r² の面積は πr²。 -/
-theorem volume_disk {r : ℝ} (hr : 0 ≤ r) :
-    volume {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < r ^ 2} = ENNReal.ofReal (Real.pi * r ^ 2) := by
-  rw [← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
-  have hset : Complex.measurableEquivRealProd ⁻¹' {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < r ^ 2} =
-      Metric.ball 0 r := by
-    ext z
-    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply]
-      ring
-    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq,
-      Metric.mem_ball, dist_zero_right, hz]
-    exact sq_lt_sq₀ (norm_nonneg z) hr
-  rw [hset, Complex.volume_ball, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
-    NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
-
-/-- 0 ≤ r のとき，円板 y² + z² ≤ r²（境界を含む）の面積は πr²。 -/
-theorem volume_closedDisk {r : ℝ} (hr : 0 ≤ r) :
-    volume {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ r ^ 2} = ENNReal.ofReal (Real.pi * r ^ 2) := by
-  rw [← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
-  have hset : Complex.measurableEquivRealProd ⁻¹' {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ r ^ 2} =
-      Metric.closedBall 0 r := by
-    ext z
-    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply]
-      ring
-    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq,
-      Metric.mem_closedBall, dist_zero_right, hz]
-    exact sq_le_sq₀ (norm_nonneg z) hr
-  rw [hset, Complex.volume_closedBall, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
-    NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
-
 /-- 立体は，C，虚軸，2直線 y = ±1 で囲まれた部分を回転させた立体（-1 ≤ y ≤ 1，r² ≤ 2 + y²）から，
 2つの直角三角形 OHP₁，OH'P₂ を回転させた円錐（側面を除く。-1 ≤ y ≤ 1，r² < 3y²）を除いたもの。 -/
 theorem solid_eq_diff : solid ⟨√3, 1⟩ ⟨√3, -1⟩ =
@@ -424,10 +393,10 @@ theorem volume_outer :
     rw [uIcc_of_le (by norm_num)] at hy
     have h2 : 0 ≤ 2 + y ^ 2 := by positivity
     have hslice : {w : ℝ × ℝ | (y, w) ∈ S} =
-        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ √(2 + y ^ 2) ^ 2} := by
+        {w : ℝ × ℝ | (w.1 - 0) ^ 2 + (w.2 - 0) ^ 2 ≤ √(2 + y ^ 2) ^ 2} := by
       ext w
-      simp only [hS, mem_ofPred_eq, hy, true_and, Real.sq_sqrt h2]
-    rw [hslice, volume_closedDisk (Real.sqrt_nonneg _), Real.sq_sqrt h2,
+      simp only [hS, mem_ofPred_eq, hy, true_and, Real.sq_sqrt h2, sub_zero]
+    rw [hslice, NyushiMath.volume_closedDisk 0 0 (Real.sqrt_nonneg _), Real.sq_sqrt h2,
       ENNReal.toReal_ofReal (by positivity)]
   rw [hint, intervalIntegral.integral_const_mul, intervalIntegral.integral_add
     intervalIntegrable_const ((continuous_pow 2).intervalIntegrable _ _), integral_pow,
@@ -459,10 +428,11 @@ theorem volume_cones :
     refine intervalIntegral.integral_congr fun y hy ↦ ?_
     rw [uIcc_of_le (by norm_num)] at hy
     have hslice : {w : ℝ × ℝ | (y, w) ∈ S} =
-        {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < (√3 * |y|) ^ 2} := by
+        {w : ℝ × ℝ | (w.1 - 0) ^ 2 + (w.2 - 0) ^ 2 < (√3 * |y|) ^ 2} := by
       ext w
-      simp only [hS, mem_ofPred_eq, hy, true_and, sq_u]
-    rw [hslice, volume_disk (by positivity), sq_u, ENNReal.toReal_ofReal (by positivity)]
+      simp only [hS, mem_ofPred_eq, hy, true_and, sq_u, sub_zero]
+    rw [hslice, NyushiMath.volume_openDisk 0 0 (by positivity), sq_u,
+      ENNReal.toReal_ofReal (by positivity)]
   rw [hint, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_pow]
   norm_num
   ring

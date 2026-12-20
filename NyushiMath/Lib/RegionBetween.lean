@@ -10,7 +10,7 @@ public import Mathlib
 それが連続な2曲線 y = u(x)，y = v(x) で挟まれた a < x < b の部分（Mathlib の `regionBetween`）に
 一致することを示すための定理。
 
-- 2曲線で挟まれた部分は連結かつ有界。
+- 2曲線で挟まれた部分は連結かつ有界。境界を含めた縦線集合は有界閉集合（コンパクト）。
 - S 上にない点の集合 F に含まれ，F の中を通って外へ出られない連結な開集合は，F の連結成分
   （囲まれた部分を，それをなす不等式などで書いた集合と見なしてよいこと）。
 - S と交わらず，境界のうち S 上にない点を含まない2曲線で挟まれた部分は，Sᶜ の連結成分。
@@ -63,20 +63,49 @@ theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv
   rw [this]
   exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
 
-/-- 連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界。 -/
-theorem isBounded_between {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
+/-- a ≤ x ≤ b で連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界。 -/
+theorem isBounded_between_of_continuousOn {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b)) :
     Bornology.IsBounded
       {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hu.continuousOn
-  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn
-    hv.continuousOn
+  obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn hu
+  obtain ⟨C₂, hC₂⟩ := (isCompact_Icc (a := a) (b := b)).exists_bound_of_continuousOn hv
   refine ((Metric.isBounded_Icc a b).prod (Metric.isBounded_Icc (-C₁) C₂)).subset ?_
   rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
   have e₁ := hC₁ x hx
   have e₂ := hC₂ x hx
   rw [Real.norm_eq_abs, abs_le] at e₁ e₂
   exact Set.mk_mem_prod hx ⟨by linarith, by linarith⟩
+
+/-- 連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界。
+`isBounded_between_of_continuousOn` で u，v が実数全体で連続な場合。 -/
+theorem isBounded_between {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
+    Bornology.IsBounded
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} :=
+  isBounded_between_of_continuousOn hu.continuousOn hv.continuousOn
+
+/-- a ≤ x ≤ b で連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は閉集合。 -/
+theorem isClosed_between {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
+    (hv : ContinuousOn v (Set.Icc a b)) :
+    IsClosed {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  have hs : IsClosed (Prod.fst ⁻¹' Set.Icc a b : Set (ℝ × ℝ)) :=
+    isClosed_Icc.preimage continuous_fst
+  have hf : ContinuousOn (fun p : ℝ × ℝ ↦ (p.2 - u p.1, v p.1 - p.2))
+      (Prod.fst ⁻¹' Set.Icc a b) :=
+    (continuous_snd.continuousOn.sub (hu.comp continuous_fst.continuousOn fun _ hp ↦ hp)).prodMk
+      ((hv.comp continuous_fst.continuousOn fun _ hp ↦ hp).sub continuous_snd.continuousOn)
+  convert hf.preimage_isClosed_of_isClosed hs (isClosed_Ici.prod isClosed_Ici :
+    IsClosed (Set.Ici (0 : ℝ) ×ˢ Set.Ici (0 : ℝ))) using 1
+  ext p
+  simp [sub_nonneg]
+
+/-- a ≤ x ≤ b で連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界閉集合
+（コンパクト）。 -/
+theorem isCompact_between {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
+    (hv : ContinuousOn v (Set.Icc a b)) :
+    IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} :=
+  Metric.isCompact_of_isClosed_isBounded (isClosed_between hu hv)
+    (isBounded_between_of_continuousOn hu hv)
 
 /-- 連続な2曲線で挟まれた a < x < b の部分（境界を含まない）は有界。`isBounded_between` の部分集合。 -/
 theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
@@ -115,11 +144,8 @@ theorem connectedComponentIn_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ 
     (isOpen_Ioo.preimage continuous_fst).inter
       ((isOpen_lt (hu.comp continuous_fst) continuous_snd).inter
         (isOpen_lt continuous_snd (hv.comp continuous_fst)))
-  have hKc : IsClosed {q : ℝ × ℝ | q.1 ∈ Set.Icc a b ∧ q.2 ∈ Set.Icc (u q.1) (v q.1)} :=
-    (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst)))
-  exact connectedComponentIn_eq_of_isOpen hRo hKc
+  exact connectedComponentIn_eq_of_isOpen hRo
+    (isClosed_between hu.continuousOn hv.continuousOn)
     (fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, hq.2.1.le, hq.2.2.le⟩) hRS
     (fun q ⟨hqS, hqK⟩ ↦ hKS q hqK.1 hqK.2 hqS) (isPreconnected_regionBetween hu hv huv) hp
 
@@ -281,11 +307,9 @@ theorem closure_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Cont
     closure (regionBetween u v (Set.Ioo a b)) =
       {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
   apply Set.Subset.antisymm
-  · refine closure_minimal
-      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩) ?_
-    exact (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst)))
+  · exact closure_minimal
+      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩)
+      (isClosed_between hu.continuousOn hv.continuousOn)
   · rintro ⟨x, y⟩ ⟨hx, hy⟩
     -- y = (1 - t)u(x) + tv(x)（0 ≤ t ≤ 1）と表し，(x, t) を a < x < b，0 < t < 1 の点で近づける
     dsimp only at hx hy

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 
 /-!
 # 神戸大学 2025年度入試 後期 理系 第5問
@@ -65,28 +66,11 @@ theorem strictAntiOn_one_sub_cos_div_sq :
   exact div_neg_of_neg_of_pos (mul_sin_add_two_mul_cos_sub_two_neg ⟨hx.1, hx.2.le⟩)
     (pow_pos hx.1 3)
 
-/-- x → +0 のとき (1 - cos x)/x² = (sin x / x)² · 1/(1 + cos x) → 1/2。 -/
-theorem tendsto_one_sub_cos_div_sq :
-    Filter.Tendsto (fun x ↦ (1 - cos x) / x ^ 2) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / 2)) := by
-  have hsin : Filter.Tendsto (fun x : ℝ ↦ sin x / x) (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
-    tendsto_sin_div_nhdsNE_zero.mono_left (nhdsWithin_mono _ fun x hx ↦ ne_of_gt hx)
-  have hcos : Filter.Tendsto (fun x : ℝ ↦ 1 / (1 + cos x)) (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (1 / (1 + cos 0))) := by
-    have h1 : Filter.Tendsto (fun x : ℝ ↦ 1 + cos x) (nhdsWithin 0 (Set.Ioi 0))
-        (nhds (1 + cos 0)) :=
-      ((continuous_const.add continuous_cos).tendsto 0).mono_left nhdsWithin_le_nhds
-    exact tendsto_const_nhds.div h1 (by norm_num)
-  have hlim := (hsin.pow 2).mul hcos
-  rw [cos_zero] at hlim
-  norm_num at hlim
-  refine hlim.congr' ?_
-  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < π / 2 by linarith [pi_pos])] with x hx
-  have hx0 : x ≠ 0 := hx.1.ne'
-  have hc : 1 + cos x ≠ 0 := by
-    have := cos_pos_of_mem_Ioo (x := x) ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩
-    linarith
-  field_simp
-  nlinarith [sin_sq_add_cos_sq x]
+/-- x → +0 のとき (1 - cos x)/x² → 1/2（x → 0 の極限 `NyushiMath.tendsto_one_sub_cos_div_sq` を
+x > 0 に制限したもの）。 -/
+theorem tendsto_one_sub_cos_div_sq_nhdsGT :
+    Filter.Tendsto (fun x ↦ (1 - cos x) / x ^ 2) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / 2)) :=
+  NyushiMath.tendsto_one_sub_cos_div_sq.mono_left (nhdsWithin_mono _ fun _ hx ↦ ne_of_gt hx)
 
 /-- 0 < x ≤ π/2 のとき 4/π² ≤ (1 - cos x)/x² < 1/2。 -/
 theorem one_sub_cos_div_sq_mem {x : ℝ} (hx : x ∈ Set.Ioc 0 (π / 2)) :
@@ -102,7 +86,7 @@ theorem one_sub_cos_div_sq_mem {x : ℝ} (hx : x ∈ Set.Ioc 0 (π / 2)) :
   · -- f(x) < f(x/2) ≤ lim_{t→+0} f(t) = 1/2
     have hx2 : x / 2 ∈ Set.Ioc 0 (π / 2) := ⟨by linarith [hx.1], by linarith [hx.1, hx.2]⟩
     have hlt := strictAntiOn_one_sub_cos_div_sq hx2 hx (by linarith [hx.1])
-    refine hlt.trans_le (ge_of_tendsto tendsto_one_sub_cos_div_sq ?_)
+    refine hlt.trans_le (ge_of_tendsto tendsto_one_sub_cos_div_sq_nhdsGT ?_)
     filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < x / 2 by linarith [hx.1])] with t ht
     exact strictAntiOn_one_sub_cos_div_sq.antitoneOn ⟨ht.1, by linarith [ht.2, hx2.2]⟩ hx2
       ht.2.le
@@ -129,7 +113,7 @@ theorem main :
     nlinarith
   · -- 0 < x ≤ π/2 で f(x) ≤ b だから，x → +0 として 1/2 ≤ b
     rintro b ⟨a, h⟩
-    refine le_of_tendsto tendsto_one_sub_cos_div_sq ?_
+    refine le_of_tendsto tendsto_one_sub_cos_div_sq_nhdsGT ?_
     filter_upwards [Ioo_mem_nhdsGT hpi] with x hx
     have hx2 : 0 < x ^ 2 := pow_pos hx.1 2
     exact (div_le_iff₀ hx2).2 (h x ⟨hx.1.le, hx.2.le⟩).2
@@ -193,7 +177,7 @@ theorem main :
     nlinarith
   · -- 0 < x ≤ π/2 で (1 - cos x)/x² ≤ b だから，x → +0 として 1/2 ≤ b
     rintro b ⟨a, h⟩
-    refine le_of_tendsto tendsto_one_sub_cos_div_sq ?_
+    refine le_of_tendsto tendsto_one_sub_cos_div_sq_nhdsGT ?_
     filter_upwards [Ioo_mem_nhdsGT hpi] with x hx
     exact (div_le_iff₀ (pow_pos hx.1 2)).2 (h x ⟨hx.1.le, hx.2.le⟩).2
 

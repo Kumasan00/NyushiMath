@@ -19,6 +19,7 @@ import NyushiMath.Lib.ParametricCurve
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
+  中心 (a, b) の円板 (x - a)² + (y - b)² ≤ r²（境界を含まないものも）の面積 πr²。
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)。
 - 空間内の平面図形の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，その平面に直交座標を
   とって測った面積。
@@ -252,6 +253,41 @@ theorem volume_annulus {r₁ r₂ : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r�
     ← ENNReal.ofReal_sub _ (by positivity)]
   congr 1
   ring
+
+/-- 円の面積：r ≥ 0 のとき，中心 (a, b)，半径 r の円板 (x - a)² + (y - b)² ≤ r² の面積は πr²。
+平行移動して `volume_annulus` で r₁ = 0 の場合にする。 -/
+theorem volume_closedDisk (a b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    volume {p : ℝ × ℝ | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 ≤ r ^ 2} = ENNReal.ofReal (π * r ^ 2) := by
+  have e : {p : ℝ × ℝ | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 ≤ r ^ 2} = (fun p : ℝ × ℝ ↦ p + (-a, -b)) ⁻¹'
+      {w : ℝ × ℝ | (0 : ℝ) ^ 2 ≤ w.1 ^ 2 + w.2 ^ 2 ∧ w.1 ^ 2 + w.2 ^ 2 ≤ r ^ 2} := by
+    ext p
+    simp only [mem_ofPred_eq, mem_preimage, Prod.fst_add, Prod.snd_add, ← sub_eq_add_neg]
+    exact ⟨fun h ↦ ⟨by rw [zero_pow two_ne_zero]; positivity, h⟩, fun h ↦ h.2⟩
+  rw [e, measure_preimage_add_right, volume_annulus le_rfl hr]
+  congr 1
+  ring
+
+/-- 円の面積（境界を含まない）：r ≥ 0 のとき，中心 (a, b)，半径 r の開円板
+(x - a)² + (y - b)² < r² の面積は πr²。 -/
+theorem volume_openDisk (a b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    volume {p : ℝ × ℝ | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 < r ^ 2} = ENNReal.ofReal (π * r ^ 2) := by
+  have e : {p : ℝ × ℝ | (p.1 - a) ^ 2 + (p.2 - b) ^ 2 < r ^ 2} = (fun p : ℝ × ℝ ↦ p + (-a, -b)) ⁻¹'
+      {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < r ^ 2} := by
+    ext p
+    simp only [mem_ofPred_eq, mem_preimage, Prod.fst_add, Prod.snd_add, ← sub_eq_add_neg]
+  rw [e, measure_preimage_add_right,
+    ← Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv]
+  have hset : Complex.measurableEquivRealProd ⁻¹' {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 < r ^ 2} =
+      Metric.ball 0 r := by
+    ext z
+    have hz : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      ring
+    simp only [mem_preimage, Complex.measurableEquivRealProd_apply, mem_ofPred_eq,
+      Metric.mem_ball, dist_zero_right, hz]
+    exact sq_lt_sq₀ (norm_nonneg z) hr
+  rw [hset, Complex.volume_ball, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
+    NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
 
 /-- `volume_annularSector` で使う特別な場合：0 ≤ r₁ ≤ r₂，0 ≤ φ ≤ 2π のとき，原点からの距離が
 r₁ 以上 r₂ 以下で偏角が -π 以上 -π + φ 以下の点全体の面積は ½(r₂² - r₁²)φ。

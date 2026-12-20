@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Volume
@@ -160,22 +161,6 @@ theorem part1 (ℓ : Set (ℝ × ℝ)) :
     · rw [(hasDerivAt_yC _).deriv]
       exact (deriv_yC_pos hπ4).ne'
 
-/-- 原始関数：F' = f のとき，I' = f であることと I = F + C（C は定数）であることは同値。 -/
-theorem hasDerivAt_iff_eq_add_const {I F f : ℝ → ℝ} (hF : ∀ t, HasDerivAt F (f t) t) :
-    (∀ t, HasDerivAt I (f t) t) ↔ ∃ C, ∀ t, I t = F t + C := by
-  constructor
-  · intro hI
-    -- (I - F)' = 0 だから I - F は定数
-    have hd : ∀ t, HasDerivAt (fun t ↦ I t - F t) 0 t := fun t ↦ by
-      simpa using (hI t).fun_sub (hF t)
-    refine ⟨I 0 - F 0, fun t ↦ ?_⟩
-    have := is_const_of_deriv_eq_zero (fun t ↦ (hd t).differentiableAt)
-      (fun t ↦ (hd t).deriv) t 0
-    linarith
-  · rintro ⟨C, hC⟩ t
-    rw [show I = fun t ↦ F t + C from funext hC]
-    exact (hF t).add_const C
-
 /-- α² + β² ≠ 0 のとき，(e^{αt}(α cos βt + β sin βt)/(α² + β²))' = e^{αt} cos βt。 -/
 theorem hasDerivAt_I {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (t : ℝ) :
     HasDerivAt (fun t ↦ exp (α * t) * (α * cos (β * t) + β * sin (β * t)) / (α ^ 2 + β ^ 2))
@@ -210,8 +195,8 @@ theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
       ∃ C, ∀ t, J t =
         exp (α * t) * (α * sin (β * t) - β * cos (β * t)) / (α ^ 2 + β ^ 2) + C) := by
   have h : α ^ 2 + β ^ 2 ≠ 0 := (add_pos (pow_pos hα 2) (pow_pos hβ 2)).ne'
-  exact ⟨hasDerivAt_iff_eq_add_const (hasDerivAt_I h),
-    hasDerivAt_iff_eq_add_const (hasDerivAt_J h)⟩
+  exact ⟨NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_I h),
+    NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_J h)⟩
 
 /-- x(0) = 1。 -/
 theorem xC_zero : xC 0 = 1 := by simp [xC]
@@ -576,7 +561,8 @@ theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
   have hd (t : ℝ) := hasDerivAt_cexp_div hz t
   have hre (t : ℝ) := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hd t)
   have him (t : ℝ) := Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hd t)
-  refine ⟨hasDerivAt_iff_eq_add_const fun t ↦ ?_, hasDerivAt_iff_eq_add_const fun t ↦ ?_⟩
+  refine ⟨NyushiMath.hasDerivAt_iff_exists_eq_add_univ fun t ↦ ?_,
+    NyushiMath.hasDerivAt_iff_exists_eq_add_univ fun t ↦ ?_⟩
   · convert hre t using 1
     · funext s
       exact (cexp_div_re_im h s).1.symm
@@ -616,14 +602,15 @@ theorem exists_antideriv {f : ℝ → ℝ} (hf : Continuous f) : ∃ F : ℝ →
 theorem byParts_I {α β : ℝ} {I J : ℝ → ℝ} (hI : ∀ t, HasDerivAt I (exp (α * t) * cos (β * t)) t)
     (hJ : ∀ t, HasDerivAt J (exp (α * t) * sin (β * t)) t) :
     ∃ C₁, ∀ t, α * I t - β * J t = exp (α * t) * cos (β * t) + C₁ :=
-  (hasDerivAt_iff_eq_add_const (hasDerivAt_exp_mul_cos α β)).1 fun t ↦
+  (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_exp_mul_cos α β)).1 fun t ↦
     ((hI t).const_mul α).fun_sub ((hJ t).const_mul β)
 
 /-- I' = e^{αt} cos βt，J' = e^{αt} sin βt のとき，J を部分積分して βI + αJ = e^{αt} sin βt + C₂。 -/
 theorem byParts_J {α β : ℝ} {I J : ℝ → ℝ} (hI : ∀ t, HasDerivAt I (exp (α * t) * cos (β * t)) t)
     (hJ : ∀ t, HasDerivAt J (exp (α * t) * sin (β * t)) t) :
     ∃ C₂, ∀ t, β * I t + α * J t = exp (α * t) * sin (β * t) + C₂ := by
-  refine (hasDerivAt_iff_eq_add_const (hasDerivAt_exp_mul_sin α β)).1 fun t ↦ ?_
+  refine (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_exp_mul_sin α β)).1
+    fun t ↦ ?_
   convert ((hI t).const_mul β).fun_add ((hJ t).const_mul α) using 1
   ring
 
@@ -661,8 +648,10 @@ theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
   -- もう一方の不定積分を1つとっておく
   obtain ⟨J₀, hJ₀⟩ := exists_antideriv (f := fun t ↦ exp (α * t) * sin (β * t)) (by fun_prop)
   obtain ⟨I₀, hI₀⟩ := exists_antideriv (f := fun t ↦ exp (α * t) * cos (β * t)) (by fun_prop)
-  refine ⟨⟨fun hI ↦ (solve h hI hJ₀).1, (hasDerivAt_iff_eq_add_const (hasDerivAt_I h)).2⟩,
-    ⟨fun hJ ↦ (solve h hI₀ hJ).2, (hasDerivAt_iff_eq_add_const (hasDerivAt_J h)).2⟩⟩
+  refine ⟨⟨fun hI ↦ (solve h hI hJ₀).1,
+      (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_I h)).2⟩,
+    ⟨fun hJ ↦ (solve h hI₀ hJ).2,
+      (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_J h)).2⟩⟩
 
 end Alt.ByParts
 

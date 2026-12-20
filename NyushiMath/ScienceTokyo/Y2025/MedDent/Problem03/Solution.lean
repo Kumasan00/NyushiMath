@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 
 /-!
 # 東京科学大学 2025年度入試 医学科 第3問
@@ -47,16 +48,8 @@ def IsEquilateral (A B C : Plane) : Prop :=
 
 /-- 直線 y = mx + c が O を通る傾き k の直線 y = kx と一致するのは，k = m かつ c = 0 のとき。 -/
 theorem lineO_eq_iff (k m c : ℝ) : lineO k = {X : Plane | X 1 = m * X 0 + c} ↔ k = m ∧ c = 0 := by
-  constructor
-  · intro h
-    have h₀ : !₂[(0 : ℝ), 0] ∈ lineO k := by simp [lineO]
-    have h₁ : !₂[(1 : ℝ), k] ∈ lineO k := by simp [lineO]
-    rw [h] at h₀ h₁
-    simp at h₀ h₁
-    constructor <;> linarith
-  · rintro ⟨rfl, rfl⟩
-    ext X
-    simp [lineO]
+  rw [show lineO k = {X : Plane | X 1 = k * X 0 + 0} by simp [lineO],
+    NyushiMath.line_eq_line_iff_fin_two, eq_comm (a := (0 : ℝ))]
 
 /-- 曲線 y = f(x) の x = t における接線は y = f'(t) x + (f(t) - f'(t) t)。 -/
 theorem tangent_eq (f : ℝ → ℝ) (t : ℝ) :

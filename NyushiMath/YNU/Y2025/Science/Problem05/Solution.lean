@@ -273,15 +273,6 @@ theorem part2 :
 theorem continuous_curve : Continuous fun x : ℝ ↦ √6 / 9 * (2 * x - 1) ^ ((3 : ℝ) / 2) :=
   continuous_const.mul ((Real.continuous_rpow_const (by norm_num)).comp (by fun_prop))
 
-/-- 連続な2曲線 y = u(x)，y = v(x) で挟まれた a ≤ x ≤ b の部分はコンパクト。 -/
-theorem isCompact_between {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v) (a b : ℝ) :
-    IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} :=
-  Metric.isCompact_of_isClosed_isBounded
-    ((isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_le (hu.comp continuous_fst) continuous_snd).inter
-        (isClosed_le continuous_snd (hv.comp continuous_fst))))
-    (NyushiMath.isBounded_between hu hv a b)
-
 /-- ∫_0^1 √x dx = [(2/3)x^(3/2)]_0^1 = 2/3。 -/
 theorem integral_sqrt : ∫ x in (0 : ℝ)..1, √x = 2 / 3 := by
   simp_rw [Real.sqrt_eq_rpow]
@@ -316,8 +307,10 @@ theorem part3 : (volume (D ∩ E)).toReal = 2 / 3 + √6 / 45 := by
     simp only [Set.mem_ofPred_eq, one_mul, zero_mul, add_zero]
     linarith
   rw [hsplit, NyushiMath.volume_union_of_inter_subset_line
-      (isCompact_between (u := fun x ↦ -√x) continuous_sqrt.neg continuous_const 0 (1 / 2))
-      (isCompact_between (u := fun x ↦ -√x) continuous_sqrt.neg continuous_curve (1 / 2) 1)
+      (NyushiMath.isCompact_between (u := fun x ↦ -√x) (a := 0) (b := 1 / 2)
+        continuous_sqrt.neg.continuousOn continuous_const.continuousOn)
+      (NyushiMath.isCompact_between (u := fun x ↦ -√x) (a := 1 / 2) (b := 1)
+        continuous_sqrt.neg.continuousOn continuous_curve.continuousOn)
       (Or.inl one_ne_zero) (1 / 2) hinter]
   -- 面積は ∫_0^{1/2} {0 - (-√x)} dx + ∫_{1/2}^1 {(√6/9)(2x - 1)^(3/2) - (-√x)} dx
   rw [NyushiMath.area_between (f := fun x ↦ -√x) continuous_sqrt.neg.measurable measurable_const

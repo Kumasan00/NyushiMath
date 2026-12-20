@@ -763,14 +763,7 @@ theorem parts_eq {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
 /-- 円 C₁ の面積は 36π。 -/
 theorem volume_disk :
     volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} = ENNReal.ofReal (36 * π) := by
-  have : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} =
-      (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' Metric.closedBall !₂[6, 6] 6 := by
-    ext p
-    rw [Set.mem_preimage, NyushiMath.mem_closedBall_iff_fin_two (by norm_num)]
-    norm_num
-  rw [this, NyushiMath.volume_preimage_toLp_fin_two, EuclideanSpace.volume_closedBall_fin_two,
-    ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
-  norm_num
+  rw [show (36 : ℝ) = 6 ^ 2 by norm_num, NyushiMath.volume_closedDisk 6 6 (by norm_num), mul_comm]
 
 /-- 円 C₁ の部分の面積は有限。 -/
 theorem volume_ne_top {s : Set (ℝ × ℝ)}

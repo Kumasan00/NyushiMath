@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -191,38 +192,21 @@ namespace Alt.AMGM
 theorem mul_le_and_eq_iff {b : ℝ} (hb : b ∈ Set.Ico (0 : ℝ) 1) :
     (3 - 3 * b) * (1 + b) ^ 3 ≤ (3 / 2) ^ 4 ∧
       ((3 - 3 * b) * (1 + b) ^ 3 = (3 / 2) ^ 4 ↔ b = 1 / 2) := by
-  have h₁ : 0 ≤ 3 - 3 * b := by linarith [hb.2]
-  have h₂ : 0 ≤ 1 + b := by linarith [hb.1]
   let z : Fin 4 → ℝ := ![3 - 3 * b, 1 + b, 1 + b, 1 + b]
-  let w : Fin 4 → ℝ := fun _ ↦ 1 / 4
-  have hw : ∀ i ∈ Finset.univ, 0 < w i := fun _ _ ↦ by norm_num [w]
-  have hw' : ∑ i, w i = 1 := by norm_num [w]
   have hz : ∀ i ∈ Finset.univ, 0 ≤ z i := fun i _ ↦ by
     fin_cases i <;> simp [z] <;> linarith [hb.1, hb.2]
-  -- 相加平均は 3/2
-  have hA : ∑ i, w i * z i = 3 / 2 := by
-    simp only [Fin.sum_univ_four, w, z, Matrix.cons_val]
+  -- 積は (3 - 3b)(1 + b)³，相加平均は 3/2
+  have hP : ∏ i, z i = (3 - 3 * b) * (1 + b) ^ 3 := by
+    simp only [Fin.prod_univ_four, z, Matrix.cons_val]
     ring
-  -- 相乗平均の4乗は (3 - 3b)(1 + b)³
-  have key (x : ℝ) (hx : 0 ≤ x) : (x ^ (1 / 4 : ℝ)) ^ 4 = x := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hx]
-    norm_num
-  have hG : (∏ i, z i ^ w i) ^ 4 = (3 - 3 * b) * (1 + b) ^ 3 := by
-    simp only [Fin.prod_univ_four, w, z, Matrix.cons_val]
-    rw [mul_pow, mul_pow, mul_pow, key _ h₁, key _ h₂]
+  have hA : (∑ i, z i) / (Finset.univ : Finset (Fin 4)).card = 3 / 2 := by
+    simp only [Fin.sum_univ_four, z, Matrix.cons_val, Finset.card_univ, Fintype.card_fin]
     ring
-  have hG₀ : 0 ≤ ∏ i, z i ^ w i :=
-    Finset.prod_nonneg fun i hi ↦ Real.rpow_nonneg (hz i hi) _
-  have hle := Real.geom_mean_le_arith_mean_weighted Finset.univ w z (fun i hi ↦ (hw i hi).le)
-    hw' hz
-  have heq := Real.geom_mean_eq_arith_mean_weighted_iff_of_pos Finset.univ w z hw hw' hz
-  rw [hA] at hle heq
-  rw [← hG]
-  refine ⟨pow_le_pow_left₀ hG₀ hle 4, ?_⟩
-  rw [pow_left_inj₀ hG₀ (by norm_num) (by norm_num), heq]
-  constructor
-  · intro h
-    have := h 0 (Finset.mem_univ _) 1 (Finset.mem_univ _)
+  have hle := NyushiMath.prod_le_sum_div_card_pow Finset.univ_nonempty hz
+  have heq := NyushiMath.prod_eq_sum_div_card_pow_iff Finset.univ_nonempty hz
+  rw [hP, hA, Finset.card_univ, Fintype.card_fin] at hle heq
+  refine ⟨hle, heq.trans ⟨fun h ↦ ?_, ?_⟩⟩
+  · have := h 0 (Finset.mem_univ _) 1 (Finset.mem_univ _)
     simp only [z, Matrix.cons_val] at this
     linarith
   · rintro rfl i _ j _

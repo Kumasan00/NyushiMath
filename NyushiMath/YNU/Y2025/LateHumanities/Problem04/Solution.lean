@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -395,8 +396,10 @@ theorem inv_add_inv_eq (s : ℝ) {z : ℝ} (hz : z = 16 * s ^ 2 - 16 * s + 17) :
 
 /-- 相加平均と相乗平均の関係：z > 0 のとき z + 208/z ≥ 2√208 = 8√13。 -/
 theorem le_add_div {z : ℝ} (hz : 0 < z) : 8 * √13 ≤ z + 208 / z := by
-  rw [add_div' _ _ _ hz.ne', le_div_iff₀ hz]
-  nlinarith [sq_nonneg (z - 4 * √13), sq_sqrt (show (0 : ℝ) ≤ 13 by norm_num)]
+  have h208 : √208 = 4 * √13 := by
+    rw [show (208 : ℝ) = 4 ^ 2 * 13 by norm_num, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  linarith [NyushiMath.two_mul_sqrt_le_add_div (c := 208) (by norm_num) hz]
 
 /-- 相加平均と相乗平均の関係で等号が成り立つ（z = 4√13 となる）P がある：DP→ = s₀ AB→，
 s₀ = (2 + √(4√13 - 13))/4 とすると AP² = 9 + (2 + √(4√13 - 13))²，BP² = 9 + (2 - √(4√13 - 13))²

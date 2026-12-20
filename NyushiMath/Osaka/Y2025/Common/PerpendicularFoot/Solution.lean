@@ -246,13 +246,27 @@ theorem part3 (t : ℝ) :
 
 namespace Alt.Cosine
 
-/-- AC ⊥ OB なので ∠ACO = 90°。 -/
-theorem angle_ACO {O A B C : Plane} (h : IsC O A B C) (_hAC : A ≠ C) : ∠ A C O = π / 2 := by
+/-- AC ⊥ OB で A ≠ C，O ≠ C（OC = 1）なので ∠ACO = 90°。 -/
+theorem angle_ACO {O A B C : Plane} (h : IsC O A B C) (hAC : A ≠ C) : ∠ A C O = π / 2 := by
   obtain ⟨s, hs⟩ := exists_smul_of_mem_line h.1
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    vsub_eq_sub, vsub_eq_sub, show O - C = -s • (B - O) by rw [neg_smul, ← hs]; abel,
-    real_inner_smul_right, show A - C = -(C - A) by abel, inner_neg_left, h.2.1]
-  ring
+  have hOC : O ≠ C := fun e ↦ by
+    have hd := h.2.2
+    rw [e, dist_self] at hd
+    exact zero_ne_one hd
+  have hinner : inner ℝ (A - C) (O - C) = 0 := by
+    rw [show O - C = -s • (B - O) by rw [neg_smul, ← hs]; abel, real_inner_smul_right,
+      show A - C = -(C - A) by abel, inner_neg_left, h.2.1]
+    ring
+  have hcos := InnerProductGeometry.cos_angle_mul_norm_mul_norm (A - C) (O - C)
+  rw [hinner] at hcos
+  have hne : ‖A - C‖ * ‖O - C‖ ≠ 0 :=
+    mul_ne_zero (norm_ne_zero_iff.2 (sub_ne_zero.2 hAC)) (norm_ne_zero_iff.2 (sub_ne_zero.2 hOC))
+  have hcos0 : Real.cos (InnerProductGeometry.angle (A - C) (O - C)) = 0 :=
+    (mul_eq_zero.1 hcos).resolve_right hne
+  rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
+    ← Real.arccos_cos (InnerProductGeometry.angle_nonneg _ _)
+      (InnerProductGeometry.angle_le_pi _ _),
+    hcos0, Real.arccos_zero]
 
 /-- 直角三角形 OCA で cos∠AOC = OC/OA = 1/3。 -/
 theorem cos_angle_AOC {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :

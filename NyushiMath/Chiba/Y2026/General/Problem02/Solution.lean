@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 
 /-!
@@ -350,30 +351,15 @@ theorem exists_isUnitSquare : ∃ A B C D : Plane, IsUnitSquare A B C D := by
 B = (1, 0)，D = (0, 1)，C = (1, 1)。 -/
 theorem exists_basis_of_isUnitSquare {A B C D : Plane} (hsq : IsUnitSquare A B C D) :
     ∃ b : OrthonormalBasis (Fin 2) ℝ Plane, b 0 = B - A ∧ b 1 = D - A ∧ C - A = b 0 + b 1 := by
-  obtain ⟨hAB, -, -, hDA, hA, hB, -, hD⟩ := hsq
+  obtain ⟨hAB, -, -, hDA, hA, hB, hC, hD⟩ := hsq
   obtain ⟨b, hb0, hb1⟩ := exists_basis_of_angle hAB (by rwa [dist_comm] : dist A D = 1)
   rw [EuclideanGeometry.angle_comm, hA, cos_pi_div_two, sin_pi_div_two, zero_smul, zero_add,
     one_smul] at hb1
   refine ⟨b, hb0, hb1.symm, ?_⟩
-  -- ∠ABC = ∠CDA = π/2 より，AC→ の AB，AD の向きの成分はどちらも 1。
-  have h1 : ⟪A - B, C - B⟫ = 0 := by
-    rw [InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    exact hB
-  have h2 : ⟪C - D, A - D⟫ = 0 := by
-    rw [InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    exact hD
-  have hsum := b.sum_repr (C - A)
-  simp only [Fin.sum_univ_two, OrthonormalBasis.repr_apply_apply] at hsum
-  have hx : ⟪b 0, C - A⟫ = 1 := by
-    rw [show A - B = -b 0 by rw [hb0]; abel, show C - B = (C - A) - b 0 by rw [hb0]; abel,
-      inner_neg_left, inner_sub_right, real_inner_self_eq_norm_sq, b.norm_eq_one] at h1
-    linarith
-  have hy : ⟪b 1, C - A⟫ = 1 := by
-    rw [show A - D = -b 1 by rw [← hb1]; abel, show C - D = (C - A) - b 1 by rw [← hb1]; abel,
-      inner_neg_right, inner_sub_left, real_inner_self_eq_norm_sq, b.norm_eq_one,
-      real_inner_comm] at h2
-    linarith
-  rw [← hsum, hx, hy, one_smul, one_smul]
+  -- 4つの角が直角なので BC→ = AD→，よって AC→ = AB→ + AD→
+  have hw := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hA hB hC hD
+  rw [hb0, ← hb1, ← hw]
+  abel
 
 /-- 証明用：座標平面で，4点 (0, 0)，(1, 0)，(1, 1)，(0, 1) を頂点とする正方形の周上の点を中心とする
 半径 r の円（内部を含む）が通過する部分。 -/

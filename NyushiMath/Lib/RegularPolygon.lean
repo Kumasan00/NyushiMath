@@ -11,14 +11,17 @@ public import Mathlib
   円に内接する正 N 角形 V₀V₁…V_{N-1}（V₀ = P）が存在し，その1辺の長さは 2r sin(π/N)。
 - 正 N 角形の中心角：中心 O，半径 r の円に内接する正 N 角形で，∠Vᵢ₋₁OVᵢ = 2π/N。
   1辺の長さは 2r sin(π/N)（上の存在と逆向き）。
+- 正 N 角形には外接円の中心がある：へこみがなく，辺の長さと内角の大きさがすべて等しい N 角形には，
+  すべての頂点から等距離にある点（中心）があり，頂点は中心のまわりの角 2π/N の回転で次の頂点に
+  移る。内角は (N - 2)π/N。
 - 直線に関して同じ側にある2点では外積が同符号：座標平面の直線 AB に関して X，Y が同じ側にあれば
   (B - A) × (X - A) と (B - A) × (Y - A) の積は正，反対側にあれば負（へこみのない多角形の条件を
   座標の符号に直すのに使う）。
 
 正 N 角形は，へこみのない N 角形（各辺を通る直線に関して，残りの頂点がすべて同じ側にある）で，
 辺の長さがすべて等しく，内角の大きさがすべて等しいものとして書く。添字は mod N で考える。
-平面は，存在は2次元の実内積空間 E（`EuclideanSpace ℝ (Fin 2)`，ℂ など），中心角と外積は座標を使うので
-`EuclideanSpace ℝ (Fin 2)`。
+平面は，存在は2次元の実内積空間 E（`EuclideanSpace ℝ (Fin 2)`，ℂ など），中心角・中心・内角と外積は
+座標を使うので `EuclideanSpace ℝ (Fin 2)`。Mathlib に正多角形の定理はない。
 -/
 
 @[expose] public section
@@ -598,5 +601,291 @@ theorem dist_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
     cos_two_mul, cos_sq'] at hlaw
   refine (sq_eq_sq₀ dist_nonneg (by positivity)).1 ?_
   linear_combination hlaw
+
+open ComplexConjugate Fin.CommRing in
+/-- 正 N 角形は中心のまわりの回転で移り合う：へこみがなく（各辺を通る直線に関して，残りの頂点が
+すべて同じ側にある），辺の長さと内角の大きさがすべて等しい N 角形 V₀V₁…V_{N-1}（N ≥ 3）の頂点を
+複素数 wᵢ（Vᵢ の座標 (x, y) を x + yi とみたもの）で表すと，|z| = 1，z の実部が cos(2π/N)，虚部が
+0 でない z（角 ±2π/N の回転）と c ≠ w₀ があって wᵢ₊₁ - c = z(wᵢ - c)。正 N 角形の条件は
+`exists_regularPolygon` の結論と同じ形で書く。
+
+内角が等しいので隣り合う辺ベクトルの内積は一定，へこみがないので外積は同符号で，|辺|² が一定なので
+外積も一定。よって辺ベクトルは一定の回転 z で次の辺ベクトルに移り，c は w₁ - c = z(w₀ - c) となる点
+（回転の中心）。z の実部は中心角 ∠V₀OV₁ = 2π/N（`angle_center_regularPolygon`）の余弦。 -/
+theorem exists_rotation_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
+    {V : Fin N → EuclideanSpace ℝ (Fin 2)}
+    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
+    (hside : ∀ i j, dist (V i) (V (i + 1)) = dist (V j) (V (j + 1)))
+    (hangle : ∀ i j, ∠ (V (i - 1)) (V i) (V (i + 1)) = ∠ (V (j - 1)) (V j) (V (j + 1))) :
+    ∃ z c : ℂ, ‖z‖ = 1 ∧ z.re = cos (2 * π / N) ∧ z.im ≠ 0 ∧ (⟨V 0 0, V 0 1⟩ : ℂ) ≠ c ∧
+      ∀ i, (⟨V (i + 1) 0, V (i + 1) 1⟩ : ℂ) - c = z * (⟨V i 0, V i 1⟩ - c) := by
+  have hne : ∀ a b : ℕ, a < N → b < N → a ≠ b → (a : Fin N) ≠ b := fun a b ha hb hab h ↦ hab (by
+    have := congrArg Fin.val h
+    rwa [Fin.val_natCast, Fin.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this)
+  have h1 : (1 : Fin N) ≠ 0 := by simpa using hne 1 0 (by omega) (by omega) (by omega)
+  have h2 : (2 : Fin N) ≠ 0 := by simpa using hne 2 0 (by omega) (by omega) (by omega)
+  have hdist : ∀ X Y : EuclideanSpace ℝ (Fin 2), dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 :=
+    fun X Y ↦ by
+      rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  have hinner : ∀ x y : EuclideanSpace ℝ (Fin 2), ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := fun x y ↦ by
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    ring
+  -- 辺の長さ s は 0 でない
+  set s := dist (V 0) (V (0 + 1)) with hs
+  have hsj : ∀ j, dist (V j) (V (j + 1)) = s := fun j ↦ hside j 0
+  have hV01 : ∀ a, V a ≠ V (a + 1) := fun a h ↦ by
+    have h21 : (2 : Fin N) ≠ 0 + 1 := by
+      rw [zero_add]; simpa using hne 2 1 (by omega) (by omega) (by omega)
+    have hs := hconv 0 2 2 h2 h21 h2 h21
+    have h12 : dist (V 1) (V 2) = 0 := by
+      rw [show (2 : Fin N) = 1 + 1 by norm_num, hside 1 a, h, dist_self]
+    rw [dist_eq_zero] at h12
+    apply hs.left_notMem
+    rw [← h12, zero_add]
+    exact right_mem_affineSpan_pair ℝ _ _
+  have hs0 : s ≠ 0 := by rw [← hsj 0]; exact dist_ne_zero.2 (hV01 0)
+  -- 頂点を複素数 wⱼ で表し，辺 eⱼ = wⱼ₊₁ - wⱼ，qⱼ = conj(eⱼ₋₁) eⱼ とおく
+  set w : Fin N → ℂ := fun j ↦ ⟨V j 0, V j 1⟩ with hw
+  set e : Fin N → ℂ := fun j ↦ w (j + 1) - w j with he
+  set q : Fin N → ℂ := fun j ↦ conj (e (j - 1)) * e j with hq
+  have hes : ∀ j, Complex.normSq (e j) = s ^ 2 := fun j ↦ by
+    rw [← hsj j, dist_comm, hdist]
+    simp [e, w, Complex.normSq_apply]
+    ring
+  -- qⱼ の実部は -s² cos(内角)：内角が等しいので一定
+  have hre : ∀ j, (q j).re = -(s ^ 2 * cos (∠ (V (j - 1)) (V j) (V (j + 1)))) := fun j ↦ by
+    have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (V (j - 1) -ᵥ V j)
+      (V (j + 1) -ᵥ V j)
+    have hd1 : dist (V (j - 1)) (V j) = s := by
+      have := hsj (j - 1)
+      rwa [sub_add_cancel] at this
+    rw [← dist_eq_norm_vsub, ← dist_eq_norm_vsub, dist_comm (V (j + 1)), hd1, hsj, vsub_eq_sub,
+      vsub_eq_sub, hinner] at h
+    rw [EuclideanGeometry.angle]
+    simp only [q, e, w, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.sub_re,
+      Complex.sub_im, sub_add_cancel, PiLp.sub_apply] at h ⊢
+    linear_combination h
+  have hreq : ∀ j, (q j).re = (q 0).re := fun j ↦ by rw [hre, hre, hangle j 0]
+  have hnq : ∀ j, (q j).re ^ 2 + (q j).im ^ 2 = s ^ 4 := fun j ↦ by
+    have : Complex.normSq (q j) = s ^ 2 * s ^ 2 := by
+      simp only [q, Complex.normSq_mul, Complex.normSq_conj, hes]
+    rw [Complex.normSq_apply] at this
+    linear_combination this
+  -- へこみがないので，qⱼ の虚部（隣り合う辺の外積）は同符号
+  have hpos : ∀ j, 0 < (q j).im * (q (j + 1)).im := fun j ↦ by
+    have hj1 : j - 1 ≠ j := fun h ↦ h1 (by linear_combination -h)
+    have hj2 : j - 1 ≠ j + 1 := fun h ↦ h2 (by linear_combination -h)
+    have hj3 : j + 2 ≠ j := fun h ↦ h2 (by linear_combination h)
+    have hj4 : j + 2 ≠ j + 1 := fun h ↦ h1 (by linear_combination h)
+    have h := cross_mul_cross_pos_of_sSameSide (hV01 j) (hconv j (j - 1) (j + 2) hj1 hj2 hj3 hj4)
+    rw [show j + 2 = j + 1 + 1 by ring] at h
+    refine h.trans_eq ?_
+    simp only [q, e, w, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.sub_re,
+      Complex.sub_im, sub_add_cancel, add_sub_cancel_right]
+    ring
+  -- 実部が一定で |qⱼ| = s² なので，虚部も一定
+  have hstep : ∀ j, q (j + 1) = q j := fun j ↦ by
+    have a := hnq (j + 1)
+    have b := hnq j
+    rw [hreq] at a b
+    have hp := hpos j
+    have him : (q (j + 1)).im = (q j).im := by
+      have : ((q (j + 1)).im - (q j).im) * ((q (j + 1)).im + (q j).im) = 0 := by
+        linear_combination a - b
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · nlinarith
+    exact Complex.ext ((hreq (j + 1)).trans (hreq j).symm) him
+  have hconst : ∀ n : ℕ, q n = q 0 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, hstep, ih]
+  have hq0 : ∀ j, q j = q 0 := fun j ↦ by rw [← Fin.cast_val_eq_self j, hconst]
+  -- 辺は z = q₀/s² 倍（回転）で次の辺に移る
+  have hs2 : ((s ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast pow_ne_zero 2 hs0
+  set z : ℂ := q 0 / ((s ^ 2 : ℝ) : ℂ) with hz
+  have hrot : ∀ j, e j = z * e (j - 1) := fun j ↦ by
+    have h := Complex.mul_conj (e (j - 1))
+    rw [hes] at h
+    rw [hz, ← hq0 j]
+    field_simp
+    simp only [q]
+    linear_combination (-(e j)) * h
+  have hnz : ‖q 0‖ = s ^ 2 := by
+    have : ‖q 0‖ ^ 2 = (s ^ 2) ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      linear_combination hnq 0
+    exact (pow_left_inj₀ (norm_nonneg _) (by positivity) two_ne_zero).1 this
+  have hz1 : ‖z‖ = 1 := by
+    rw [hz, norm_div, hnz, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+      div_self (pow_ne_zero 2 hs0)]
+  have hzim : z.im ≠ 0 := by
+    rw [hz, Complex.div_ofReal_im]
+    have := hpos 0
+    exact div_ne_zero (fun h ↦ by rw [h, zero_mul] at this; exact lt_irrefl 0 this)
+      (pow_ne_zero 2 hs0)
+  -- 中心 c：w₁ - c = z(w₀ - c) となる点
+  have hz1' : 1 - z ≠ 0 := fun h ↦ hzim (by rw [← sub_eq_zero.1 h, Complex.one_im])
+  set c : ℂ := (w 1 - z * w 0) / (1 - z) with hc
+  have hcenter : ∀ n : ℕ, w ((n : Fin N) + 1) - c = z * (w n - c) := by
+    intro n
+    induction n with
+    | zero =>
+      simp only [Nat.cast_zero, zero_add, hc]
+      field_simp
+      ring
+    | succ n ih =>
+      rw [Nat.cast_succ]
+      have h := hrot ((n : Fin N) + 1)
+      simp only [e, add_sub_cancel_right] at h
+      linear_combination h + ih
+  have hrot' : ∀ i, w (i + 1) - c = z * (w i - c) := fun i ↦ by
+    rw [← Fin.cast_val_eq_self i]
+    exact hcenter i
+  -- w₀ = c なら w₁ - c = z(w₀ - c) = 0 で V₀ = V₁
+  have hc0 : w 0 ≠ c := fun h0 ↦ hV01 0 (by
+    have h := hcenter 0
+    rw [Nat.cast_zero, zero_add, sub_eq_zero.2 h0, mul_zero, sub_eq_zero, ← h0] at h
+    have e0 := congrArg Complex.re h
+    have e1 := congrArg Complex.im h
+    rw [zero_add]
+    ext k
+    fin_cases k
+    · exact e0.symm
+    · exact e1.symm)
+  -- 回転角は 2π/N：頂点は中心 O（座標 c）から等距離 r = |w₀ - c| > 0 にあり，
+  -- 中心角 ∠V₀OV₁ = 2π/N（`angle_center_regularPolygon`）の余弦が z の実部
+  set O : EuclideanSpace ℝ (Fin 2) := !₂[c.re, c.im] with hO
+  have hcO : c = ⟨O 0, O 1⟩ := by simp [O]
+  have hinnerC : ∀ A B C : EuclideanSpace ℝ (Fin 2),
+      ⟪A -ᵥ B, C -ᵥ B⟫ = (conj ((⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩) * (⟨C 0, C 1⟩ - ⟨B 0, B 1⟩)).re :=
+    fun A B C ↦ by
+      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+      ring
+  have hnorm : ∀ A B : EuclideanSpace ℝ (Fin 2), ‖A -ᵥ B‖ = ‖(⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩‖ :=
+    fun A B ↦ by
+      refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+      rw [← dist_eq_norm_vsub, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
+        Real.dist_eq, sq_abs, sq_abs, Complex.sq_norm, Complex.normSq_apply]
+      simp
+      ring
+  have hreC : ∀ x : ℂ, (conj x * (z * x)).re = z.re * ‖x‖ ^ 2 := fun x ↦ by
+    simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.sq_norm,
+      Complex.normSq_apply]
+    ring
+  have hn : ∀ n : ℕ, ‖w n - c‖ = ‖w 0 - c‖ := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, hrot', norm_mul, hz1, one_mul, ih]
+  have hr : 0 < ‖w 0 - c‖ := norm_pos_iff.2 (sub_ne_zero.2 hc0)
+  have hdO : ∀ j, dist (V j) O = ‖w 0 - c‖ := fun j ↦ by
+    rw [dist_eq_norm_vsub, hnorm, ← hcO, ← Fin.cast_val_eq_self j, hn]
+  have hzre : z.re = cos (2 * π / N) := by
+    have hu1 : w 1 - c = z * (w (1 - 1) - c) := by
+      have := hrot' (1 - 1)
+      rwa [sub_add_cancel] at this
+    have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (V (1 - 1) -ᵥ O) (V 1 -ᵥ O)
+    rw [← EuclideanGeometry.angle, angle_center_regularPolygon hN hr hdO hconv hside 1,
+      ← dist_eq_norm_vsub, ← dist_eq_norm_vsub, hdO, hdO, hinnerC, ← hcO] at h
+    change cos (2 * π / N) * (_ * _) = (conj (w (1 - 1) - c) * (w 1 - c)).re at h
+    rw [hu1, hreC, ← Fin.cast_val_eq_self (1 - 1), hn] at h
+    exact (mul_right_cancel₀ (pow_ne_zero 2 hr.ne') (by linear_combination h)).symm
+  exact ⟨z, c, hz1, hzre, hzim, hc0, hrot'⟩
+
+open ComplexConjugate Fin.CommRing in
+/-- 正 N 角形には外接円の中心がある：へこみがなく，辺の長さと内角の大きさがすべて等しい
+N 角形 V₀V₁…V_{N-1}（N ≥ 3）には，すべての頂点から等距離にある点 O がある
+（`exists_rotation_regularPolygon` の回転の中心）。 -/
+theorem exists_center_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
+    {V : Fin N → EuclideanSpace ℝ (Fin 2)}
+    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
+    (hside : ∀ i j, dist (V i) (V (i + 1)) = dist (V j) (V (j + 1)))
+    (hangle : ∀ i j, ∠ (V (i - 1)) (V i) (V (i + 1)) = ∠ (V (j - 1)) (V j) (V (j + 1))) :
+    ∃ O : EuclideanSpace ℝ (Fin 2), ∀ i, dist (V i) O = dist (V 0) O := by
+  obtain ⟨z, c, hz1, -, -, -, hrot⟩ := exists_rotation_regularPolygon hN hconv hside hangle
+  set w : Fin N → ℂ := fun j ↦ ⟨V j 0, V j 1⟩ with hw
+  have hd : ∀ j, dist (V j) !₂[c.re, c.im] = ‖w j - c‖ := fun j ↦ by
+    refine (pow_left_inj₀ dist_nonneg (norm_nonneg _) two_ne_zero).1 ?_
+    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs,
+      Complex.sq_norm, Complex.normSq_apply]
+    simp [w]
+    ring
+  have hn : ∀ n : ℕ, ‖w n - c‖ = ‖w 0 - c‖ := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, hrot, norm_mul, hz1, one_mul, ih]
+  refine ⟨!₂[c.re, c.im], fun i ↦ ?_⟩
+  rw [hd, hd, ← Fin.cast_val_eq_self i, hn]
+
+open ComplexConjugate Fin.CommRing in
+/-- 正 N 角形の内角：へこみがなく，辺の長さと内角の大きさがすべて等しい N 角形
+V₀V₁…V_{N-1}（N ≥ 3）の内角 ∠Vᵢ₋₁VᵢVᵢ₊₁ は (N - 2)π/N。辺ベクトルは回転 z
+（`exists_rotation_regularPolygon`，z の実部は cos(2π/N)）で次の辺ベクトルに移るので，内角の余弦は
+-cos(2π/N) = cos(π - 2π/N)。 -/
+theorem angle_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
+    {V : Fin N → EuclideanSpace ℝ (Fin 2)}
+    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
+    (hside : ∀ i j, dist (V i) (V (i + 1)) = dist (V j) (V (j + 1)))
+    (hangle : ∀ i j, ∠ (V (i - 1)) (V i) (V (i + 1)) = ∠ (V (j - 1)) (V j) (V (j + 1)))
+    (i : Fin N) : ∠ (V (i - 1)) (V i) (V (i + 1)) = ((N : ℝ) - 2) * π / N := by
+  obtain ⟨z, c, hz1, hzre, hzim, hc0, hrot⟩ :=
+    exists_rotation_regularPolygon hN hconv hside hangle
+  set w : Fin N → ℂ := fun j ↦ ⟨V j 0, V j 1⟩ with hw
+  -- 内積・距離を複素数で表す
+  have hinner : ∀ A B C : EuclideanSpace ℝ (Fin 2),
+      ⟪A -ᵥ B, C -ᵥ B⟫ = (conj ((⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩) * (⟨C 0, C 1⟩ - ⟨B 0, B 1⟩)).re :=
+    fun A B C ↦ by
+      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+      ring
+  have hnorm : ∀ A B : EuclideanSpace ℝ (Fin 2), ‖A -ᵥ B‖ = ‖(⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩‖ :=
+    fun A B ↦ by
+      refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+      rw [← dist_eq_norm_vsub, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
+        Real.dist_eq, sq_abs, sq_abs, Complex.sq_norm, Complex.normSq_apply]
+      simp
+      ring
+  have hre : ∀ x : ℂ, (conj x * (z * x)).re = z.re * ‖x‖ ^ 2 := fun x ↦ by
+    simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.sq_norm,
+      Complex.normSq_apply]
+    ring
+  -- uⱼ = wⱼ - c は uⱼ = z uⱼ₋₁，|uⱼ| = r > 0
+  have hu : ∀ j, w j - c = z * (w (j - 1) - c) := fun j ↦ by
+    have := hrot (j - 1)
+    rwa [sub_add_cancel] at this
+  have hn : ∀ n : ℕ, ‖w n - c‖ = ‖w 0 - c‖ := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, hrot, norm_mul, hz1, one_mul, ih]
+  have hr : 0 < ‖w 0 - c‖ := norm_pos_iff.2 (sub_ne_zero.2 hc0)
+  -- 内角の余弦は -z の実部（辺 Vᵢ₋₁Vᵢ を z 倍すると辺 VᵢVᵢ₊₁）
+  have ha : w i - w (i - 1) ≠ 0 := by
+    rw [show w i - w (i - 1) = (z - 1) * (w (i - 1) - c) by linear_combination hu i]
+    refine mul_ne_zero (fun h ↦ hzim ?_) fun h ↦ hr.ne' ?_
+    · rw [sub_eq_zero.1 h, Complex.one_im]
+    · rw [← hn ((i - 1 : Fin N) : ℕ), Fin.cast_val_eq_self, h, norm_zero]
+  have hb : w (i + 1) - w i = z * (w i - w (i - 1)) := by linear_combination hrot i - hu i
+  have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (V (i - 1) -ᵥ V i) (V (i + 1) -ᵥ V i)
+  rw [← EuclideanGeometry.angle, hnorm, hnorm, hinner] at h
+  change cos (∠ (V (i - 1)) (V i) (V (i + 1))) * (‖w (i - 1) - w i‖ * ‖w (i + 1) - w i‖) =
+    (conj (w (i - 1) - w i) * (w (i + 1) - w i)).re at h
+  rw [hb, norm_mul, hz1, one_mul, ← neg_sub (w i), norm_neg, map_neg, neg_mul, Complex.neg_re,
+    hre] at h
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
+  have hcos : cos (∠ (V (i - 1)) (V i) (V (i + 1))) = cos (((N : ℝ) - 2) * π / N) := by
+    have : cos (∠ (V (i - 1)) (V i) (V (i + 1))) = -z.re :=
+      mul_right_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.2 ha)) (by linear_combination h)
+    rw [this, hzre, show ((N : ℝ) - 2) * π / N = π - 2 * π / N by field_simp, cos_pi_sub]
+  refine injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩ ⟨?_, ?_⟩ hcos
+  · exact div_nonneg (mul_nonneg (by linarith) pi_pos.le) hN0.le
+  · rw [div_le_iff₀ hN0]
+    nlinarith [pi_pos]
 
 end NyushiMath

@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 神戸大学 2025年度入試 理系 第3問
@@ -36,29 +37,18 @@ theorem neg_mem_C {x y : ℝ} (h : (x, y) ∈ C) : (-x, y) ∈ C := by
   rw [sin_two_pi_sub, cos_two_pi_sub, abs_neg, ← he.1, ← he.2]
 
 /-- C の点は，c = cos θ とおくと x² + c² = 1，y = |x| + c を満たす点 (x, y) 全体：
-x = sin θ のとき |sin θ| = |x| で，逆に x² + c² = 1 なら sin θ = x，cos θ = c となる θ が
-0 ≤ θ ≤ 2π にとれる（x ≥ 0 なら θ = arccos c，x < 0 なら θ = 2π - arccos c）。 -/
+x = sin θ のとき |sin θ| = |x| で，逆に x² + c² = 1 なら cos θ = c，sin θ = x となる θ が
+0 ≤ θ < 2π にとれる（範囲つきの極形式）。 -/
 theorem mem_C_iff_exists {x y : ℝ} : (x, y) ∈ C ↔ ∃ c, x ^ 2 + c ^ 2 = 1 ∧ y = |x| + c := by
   constructor
   · rintro ⟨θ, -, he⟩
     simp only [Prod.mk.injEq] at he
     exact ⟨cos θ, by rw [← he.1, sin_sq_add_cos_sq], by rw [← he.1, ← he.2, add_comm]⟩
   · rintro ⟨c, hc, rfl⟩
-    have hc₁ : -1 ≤ c := by nlinarith
-    have hc₂ : c ≤ 1 := by nlinarith
-    -- sin (arccos c) = √(1 - c²) = √(x²) = |x|
-    have hs : sin (arccos c) = |x| := by
-      rw [sin_arccos, show 1 - c ^ 2 = x ^ 2 by linarith, sqrt_sq_eq_abs]
-    have hπ := arccos_le_pi c
-    have h0 := arccos_nonneg c
-    rcases le_or_gt 0 x with hx | hx
-    · refine ⟨arccos c, ⟨h0, by linarith [pi_pos]⟩, ?_⟩
-      dsimp only
-      rw [cos_arccos hc₁ hc₂, hs, abs_abs, abs_of_nonneg hx, add_comm]
-    · refine ⟨2 * π - arccos c, ⟨by linarith, by linarith⟩, ?_⟩
-      dsimp only
-      rw [sin_two_pi_sub, cos_two_pi_sub, cos_arccos hc₁ hc₂, hs, abs_neg, abs_abs,
-        abs_of_neg hx, neg_neg, add_comm]
+    obtain ⟨θ, hθ, hcθ, hxθ⟩ :=
+      NyushiMath.exists_cos_sin_Ico (show c ^ 2 + x ^ 2 = 1 by linarith) 0
+    refine ⟨θ, ⟨hθ.1, by linarith [hθ.2]⟩, ?_⟩
+    rw [hcθ, hxθ, add_comm]
 
 /-- C は -1 ≤ x ≤ 1 における2曲線 y = |x| + √(1 - x²)，y = |x| - √(1 - x²) からなる：
 x² + c² = 1 のとき c = ±√(1 - x²)。 -/

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.InverseFunction
 
 /-!
 # 神戸大学 2026年度入試 後期 理系 第2問
@@ -69,41 +70,22 @@ theorem image_f : f '' Icc 0 1 = Icc (f 0) (f 1) :=
   continuousOn_f.image_Icc_of_monotoneOn zero_le_one strictMonoOn_f.monotoneOn
 
 /-- 0 ≤ x ≤ 1 における y = f(x) の逆関数 g が存在する。 -/
-theorem exists_isInverse : ∃ g, IsInverse g := by
-  refine ⟨Function.invFunOn f (Icc 0 1), ?_, ?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact Function.invFunOn_mem ⟨x, hx, rfl⟩
-  · exact strictMonoOn_f.injOn.leftInvOn_invFunOn
-  · exact (surjOn_image f _).rightInvOn_invFunOn
+theorem exists_isInverse : ∃ g, IsInverse g :=
+  NyushiMath.exists_inverse strictMonoOn_f.injOn
 
-/-- g は f(0) ≤ y ≤ f(1) で単調増加で，その像は [0, 1]。 -/
-theorem strictMonoOn_g {g : ℝ → ℝ} (hg : IsInverse g) :
-    StrictMonoOn g (Icc (f 0) (f 1)) ∧ g '' Icc (f 0) (f 1) = Icc 0 1 := by
-  rw [← image_f]
-  refine ⟨?_, hg.2.1.image_image⟩
-  rintro _ ⟨x₁, hx₁, rfl⟩ _ ⟨x₂, hx₂, rfl⟩ h
-  rw [hg.2.1 hx₁, hg.2.1 hx₂]
-  exact (strictMonoOn_f.lt_iff_lt hx₁ hx₂).1 h
-
-/-- g は f(0) ≤ y ≤ f(1) で連続（単調増加で，像が区間 [0, 1] だから）。 -/
-theorem continuousOn_g {g : ℝ → ℝ} (hg : IsInverse g) : ContinuousOn g (Icc (f 0) (f 1)) := by
-  obtain ⟨hmono, himage⟩ := strictMonoOn_g hg
-  have : OrdConnected (g '' Icc (f 0) (f 1)) := himage ▸ ordConnected_Icc
-  rw [continuousOn_iff_continuous_domRestrict]
-  exact continuous_subtypeVal.comp (hmono.orderIso g _).continuous
+/-- g は f(0) ≤ y ≤ f(1) で連続（逆関数の連続性）。 -/
+theorem continuousOn_g {g : ℝ → ℝ} (hg : IsInverse g) : ContinuousOn g (Icc (f 0) (f 1)) :=
+  NyushiMath.continuousOn_inverse_Icc zero_le_one continuousOn_f strictMonoOn_f hg.2.1
 
 /-- 逆関数の微分：f(0) < y < f(1) のとき g'(y) = 1/f'(g(y))。 -/
 theorem hasDerivAt_g {g : ℝ → ℝ} (hg : IsInverse g) {y : ℝ} (hy : y ∈ Ioo (f 0) (f 1)) :
     HasDerivAt g (1 / cos (g y) ^ 2 - g y)⁻¹ y := by
-  have hT : Icc (f 0) (f 1) ∈ 𝓝 y := Icc_mem_nhds hy.1 hy.2
   have hgy : g y ∈ Icc 0 1 := hg.1 (image_f ▸ Ioo_subset_Icc_self hy)
   have hc := (cos_pos_of_mem_Icc hgy).ne'
   have hpos := part1 _ hgy
   rw [(hasDerivAt_f hc).deriv] at hpos
-  refine HasDerivAt.of_local_left_inverse ((continuousOn_g hg).continuousAt hT)
-    (hasDerivAt_f hc) hpos.ne' ?_
-  filter_upwards [hT] with z hz
-  exact hg.2.2 (image_f ▸ hz)
+  exact NyushiMath.hasDerivAt_inverse_Icc zero_le_one continuousOn_f strictMonoOn_f hg.2.1 hy
+    (hasDerivAt_f hc) hpos.ne'
 
 /-- f''(x) = 2 sin x / cos³x - 1。 -/
 theorem hasDerivAt_deriv_f {x : ℝ} (hx : cos x ≠ 0) :

@@ -37,11 +37,6 @@ noncomputable def plane : AffineSubspace ℝ Space := affineSpan ℝ {A, B, C}
 
 /-! ### (1) -/
 
-/-- 平面の方向（平面に平行なベクトル全体）は AB→，AC→ で張られる。 -/
-theorem direction_plane : plane.direction = Submodule.span ℝ {B - A, C - A} := by
-  rw [plane, direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ (Set.mem_insert A _)]
-  simp [Set.image_insert_eq, Submodule.span_insert_zero]
-
 /-- 点 H が平面上にあることは，実数 s，t を用いて AH→ = s AB→ + t AC→ と表せることと同値。 -/
 theorem mem_plane_iff (H : Space) :
     H ∈ plane ↔ ∃ s t : ℝ, H - A = s • (B - A) + t • (C - A) := by
@@ -72,8 +67,8 @@ theorem part1 (s t : ℝ) (H : Space) (_hH : H ∈ plane)
 theorem perp_iff (H : Space) :
     line[ℝ, O, H].direction ⟂ plane.direction ↔
       inner ℝ (H - O) (B - A) = 0 ∧ inner ℝ (H - O) (C - A) = 0 := by
-  rw [direction_affineSpan, vectorSpan_pair_rev, direction_plane, Submodule.isOrtho_span]
-  simp
+  rw [plane]
+  exact NyushiMath.isOrtho_line_affineSpan_iff
 
 /-- (1) の H(-t, 1 - t, 2s - 2t) について，OH→ · AB→ = 2(2s - 2t) = 4s - 4t。 -/
 theorem inner_AB (s t : ℝ) :
@@ -115,31 +110,13 @@ theorem part2 (H : Space) :
 
 /-! ### (3) -/
 
-/-- A，B，C は一直線上にない：AB→ = (0, 0, 2)，AC→ = (-1, -1, -2) は平行でない。 -/
+/-- A，B，C は一直線上にない：AB→ = (0, 0, 2)，AC→ = (-1, -1, -2) の外積は 0 でない。 -/
 theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
-  rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (Set.mem_insert A _)]
-  rintro ⟨v, hv⟩
-  obtain ⟨r, hr⟩ := hv B (by simp)
-  obtain ⟨q, hq⟩ := hv C (by simp)
-  have hr0 : r * v 0 = 0 := by
-    have := congrArg (· 0) hr
-    simp only [Fin.isValue, B, Matrix.cons_val_zero, A, vadd_eq_add, PiLp.add_apply,
-      PiLp.smul_apply, smul_eq_mul, add_zero, zero_eq_mul] at this
-    rcases this with h | h <;> simp [h]
-  have hr2 : r * v 2 = 2 := by
-    have := congrArg (· 2) hr
-    simp [A, B] at this
-    linarith
-  have hq0 : q * v 0 = -1 := by
-    have := congrArg (· 0) hq
-    simp [A, C] at this
-    linarith
-  -- r v→ = AB→ の x 成分は 0，q v→ = AC→ の x 成分は -1 なので r = 0 となり，z 成分 2 に矛盾
-  have e₀ : q * (r * v 0) = r * (q * v 0) := by ring
-  rw [hr0, hq0] at e₀
-  have hr : r = 0 := by linarith
-  rw [hr, zero_mul] at hr2
-  norm_num at hr2
+  -- AB→ × AC→ = (2, -2, 0) ≠ 0
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, A, B, C] at this
 
 /-- △ABC の面積は (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) = (1/2)√(4·6 - (-4)²) = √2。 -/
 theorem area_ABC :
@@ -194,31 +171,13 @@ theorem part3 : (volume (convexHull ℝ ({O, A, B, C} : Set Space))).toReal = 1 
 
 namespace Alt.BaseOAB
 
-/-- O，A，B は一直線上にない：OA→ = (0, 1, 0)，OB→ = (0, 1, 2) は平行でない。 -/
+/-- O，A，B は一直線上にない：OA→ = (0, 1, 0)，OB→ = (0, 1, 2) の外積は 0 でない。 -/
 theorem affineIndependent_OAB : AffineIndependent ℝ ![O, A, B] := by
-  rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (Set.mem_insert O _)]
-  rintro ⟨v, hv⟩
-  obtain ⟨r, hr⟩ := hv A (by simp)
-  obtain ⟨q, hq⟩ := hv B (by simp)
-  have hr1 : r * v 1 = 1 := by
-    have := congrArg (· 1) hr
-    simp [O, A] at this
-    linarith
-  have hr2 : r * v 2 = 0 := by
-    have := congrArg (· 2) hr
-    simp only [Fin.isValue, A, Matrix.cons_val, O, vadd_eq_add, PiLp.add_apply, PiLp.smul_apply,
-      smul_eq_mul, add_zero, zero_eq_mul] at this
-    rcases this with h | h <;> simp [h]
-  have hq2 : q * v 2 = 2 := by
-    have := congrArg (· 2) hq
-    simp [O, B] at this
-    linarith
-  -- r v→ = OA→ の z 成分は 0，q v→ = OB→ の z 成分は 2 なので r = 0 となり，y 成分 1 に矛盾
-  have e₂ : q * (r * v 2) = r * (q * v 2) := by ring
-  rw [hr2, hq2] at e₂
-  have hr : r = 0 := by linarith
-  rw [hr, zero_mul] at hr1
-  norm_num at hr1
+  -- OA→ × OB→ = (2, 0, 0) ≠ 0
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, O, A, B] at this
 
 /-- △OAB の面積は (1/2)√(|OA→|²|OB→|² - (OA→ · OB→)²) = (1/2)√(1·5 - 1²) = 1
 （OA = 1，AB = 2，OA ⟂ AB の直角三角形）。 -/
@@ -236,12 +195,6 @@ theorem area_OAB :
   rw [hA, hB, hAB, show (1 * 5 - 1 ^ 2 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num
 
-/-- 平面 OAB の方向は OA→，OB→ で張られる。 -/
-theorem direction_OAB :
-    (affineSpan ℝ {O, A, B}).direction = Submodule.span ℝ {A - O, B - O} := by
-  rw [direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ (Set.mem_insert O _)]
-  simp [Set.image_insert_eq, Submodule.span_insert_zero]
-
 /-- C と平面 OAB（平面 x = 0）の距離は，C から下ろした垂線の足 (0, 0, -2) までの距離：
 (0, 0, -2) は平面 OAB 上にあり（OA→ - OB→ の終点），C から (0, 0, -2) へのベクトル (1, 0, 0) は
 OA→，OB→ に垂直。 -/
@@ -249,15 +202,14 @@ theorem infDist_C_eq_dist :
     Metric.infDist C (affineSpan ℝ {O, A, B}) = dist C !₂[0, 0, -2] := by
   have hO : O ∈ affineSpan ℝ {O, A, B} := mem_affineSpan ℝ (Set.mem_insert O _)
   refine NyushiMath.infDist_affineSubspace_eq_dist ?_ ?_
-  · rw [← AffineSubspace.vsub_right_mem_direction_iff_mem hO, direction_OAB,
-      Submodule.mem_span_pair]
+  · rw [← AffineSubspace.vsub_right_mem_direction_iff_mem hO,
+      NyushiMath.direction_affineSpan_triple, Submodule.mem_span_pair]
     refine ⟨1, -1, ?_⟩
     ext i
     fin_cases i <;> simp [O, A, B]
-  · rw [direction_OAB, Submodule.mem_orthogonal]
-    intro u hu
-    obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hu
-    simp [O, A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · rw [NyushiMath.mem_orthogonal_direction_affineSpan_iff]
+    constructor <;>
+      simp [O, A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
 
 /-- C(-1, 0, -2) と (0, 0, -2) の距離は 1。 -/
 theorem dist_C : dist C !₂[0, 0, -2] = 1 := by

@@ -873,9 +873,6 @@ end HexForm
 
 /-! ### 正六角形の形 -/
 
-/-- 証明用：平面のベクトル x，y の外積 x₀y₁ - x₁y₀。 -/
-def cross (x y : Plane) : ℝ := x 0 * y 1 - x 1 * y 0
-
 /-- 内積の成分表示。 -/
 theorem inner_eq_coord (x y : Plane) : inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
@@ -886,196 +883,89 @@ theorem norm_sq_eq_coord (x : Plane) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_coord]
   ring
 
-/-- a² = b²，ab > 0 ならば a = b。 -/
-theorem eq_of_sq_eq_of_mul_pos {a b : ℝ} (h₁ : a ^ 2 = b ^ 2) (h₂ : 0 < a * b) : a = b := by
-  rcases sq_eq_sq_iff_eq_or_eq_neg.1 h₁ with h | h
-  · exact h
-  · subst h
-    nlinarith [sq_nonneg b]
-
 /-- 正六角形の形：中心 O と，長さ 1 でなす角が 60° の 2 つのベクトル P，Q を用いて，頂点は
 H₀ = O - Q，H₁ = O + P - Q，H₂ = O + P，H₃ = O + Q，H₄ = O + Q - P，H₅ = O - P と表される
 （正六角形は中心のまわりの 6 個の正三角形に分かれる）。 -/
 theorem exists_hexForm {H : Fin 6 → Plane} (hH : IsRegularHexagon H) :
     ∃ O P Q, HexForm H O P Q := by
   obtain ⟨hconv, hside, hang⟩ := hH
+  have hside' : ∀ i j, dist (H i) (H (i + 1)) = dist (H j) (H (j + 1)) := fun i j ↦ by
+    rw [hside i, hside j]
   -- 辺のベクトル vᵢ = Hᵢ₊₁ - Hᵢ（長さ 1）
   set v : Fin 6 → Plane := fun i ↦ H (i + 1) - H i with hv
   have hv1 : ∀ i, ‖v i‖ = 1 := fun i ↦ by rw [hv, ← dist_eq_norm', hside]
   have hN : ∀ i, v i 0 ^ 2 + v i 1 ^ 2 = 1 := fun i ↦ by rw [← norm_sq_eq_coord, hv1, one_pow]
-  have hprev : ∀ i, H (i - 1) - H i = -v (i - 1) := fun i ↦ by simp [hv]
-  -- 内角が等しいので，隣り合う辺のベクトルの内積 g は一定
-  have hcos : ∀ i, Real.cos (∠ (H (i - 1)) (H i) (H (i + 1))) = -inner ℝ (v (i - 1)) (v i) := by
-    intro i
-    rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-      hprev, norm_neg, hv1, show H (i + 1) - H i = v i from rfl, hv1, inner_neg_left]
-    ring
-  set g := inner ℝ (v 0) (v 1) with hg
-  have hinner : ∀ i, inner ℝ (v (i - 1)) (v i) = g := by
-    intro i
-    have := congrArg Real.cos (hang i 1)
-    rw [hcos, hcos] at this
-    simpa using this
-  -- へこみがないので，隣り合う辺のベクトルの外積 κᵢ はすべて同符号
-  set κ : Fin 6 → ℝ := fun i ↦ cross (v (i - 1)) (v i) with hκ
-  have hκpos : ∀ i, 0 < κ i * κ (i + 1) := by
-    intro i
-    have hne : H i ≠ H (i + 1) := by
-      intro he
-      have := hv1 i
-      simp only [hv] at this
-      rw [he, sub_self, norm_zero] at this
-      exact zero_ne_one this
-    have hs := hconv i (i - 1) (i + 2) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-      (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    have := NyushiMath.cross_mul_cross_pos_of_sSameSide hne hs
-    have e₀ : H (i - 1) = H i - v (i - 1) := by simp [hv]
-    have e₁ : H (i + 1) = H i + v i := by simp [hv]
-    have e₂ : H (i + 2) = H i + (v i + v (i + 1)) := by
-      have : i + 1 + 1 = i + 2 := by fin_cases i <;> rfl
-      simp only [hv, this]
-      abel
-    rw [e₀, e₁, e₂] at this
-    convert this using 1
-    simp only [hκ, cross, PiLp.add_apply, PiLp.sub_apply, add_sub_cancel_left, sub_sub_cancel_left,
-      add_sub_cancel_right]
-    ring
-  -- κᵢ² + g² = 1 で同符号なので，κᵢ はすべて等しい
-  have hsq : ∀ i, κ i ^ 2 = 1 - g ^ 2 := by
-    intro i
-    rw [← hinner i, inner_eq_coord]
-    simp only [hκ, cross]
-    linear_combination (v i 0 ^ 2 + v i 1 ^ 2) * hN (i - 1) + hN i
-  have hstep : ∀ i, κ (i + 1) = κ i := fun i ↦
-    (eq_of_sq_eq_of_mul_pos (by rw [hsq, hsq]) (hκpos i)).symm
-  set k := κ 0 with hk
-  have hconst : ∀ i, κ i = k := by
-    intro i
-    fin_cases i
-    · rfl
-    · exact (hstep 0).trans rfl
-    · exact (hstep 1).trans (hstep 0)
-    · exact (hstep 2).trans ((hstep 1).trans (hstep 0))
-    · exact (hstep 3).trans ((hstep 2).trans ((hstep 1).trans (hstep 0)))
-    · exact (hstep 4).trans ((hstep 3).trans ((hstep 2).trans ((hstep 1).trans (hstep 0))))
-  have hk0 : k ≠ 0 := by
-    intro h0
-    have := hκpos 0
-    rw [hconst, hconst, h0, mul_zero] at this
-    exact lt_irrefl 0 this
-  -- 複素数で表すと，vᵢ = z vᵢ₋₁（z = g + κ i）
+  -- 正多角形の頂点は中心のまわりの角 ±2π/6 の回転 z で移り合うので，辺のベクトルも z 倍で移る
+  obtain ⟨z, c, hz1, hzre, -, -, hrotH⟩ :=
+    NyushiMath.exists_rotation_regularPolygon (by norm_num) hconv hside' hang
+  rw [show (2 * π / (6 : ℕ) : ℝ) = π / 3 by push_cast; ring, Real.cos_pi_div_three] at hzre
   set w : Fin 6 → ℂ := fun i ↦ ⟨v i 0, v i 1⟩ with hw
-  set z : ℂ := ⟨g, k⟩ with hz
-  have hrot : ∀ i, w i = z * w (i - 1) := by
-    intro i
-    have hI := hinner i
-    have hC := hconst i
-    rw [inner_eq_coord] at hI
-    simp only [hκ, cross] at hC
-    apply Complex.ext <;> simp only [hw, hz, Complex.mul_re, Complex.mul_im]
-    · linear_combination (-(v i 0)) * hN (i - 1) + v (i - 1) 0 * hI - v (i - 1) 1 * hC
-    · linear_combination (-(v i 1)) * hN (i - 1) + v (i - 1) 1 * hI + v (i - 1) 0 * hC
+  have hwH : ∀ i, w i = (⟨H (i + 1) 0, H (i + 1) 1⟩ : ℂ) - ⟨H i 0, H i 1⟩ := fun i ↦ by
+    apply Complex.ext <;> simp [hw, hv]
+  have hrot : ∀ i, w i = z * w (i - 1) := fun i ↦ by
+    have h1 := hrotH i
+    have h0 := hrotH (i - 1)
+    rw [sub_add_cancel] at h0
+    rw [hwH, hwH, sub_add_cancel]
+    linear_combination h1 - h0
   have hw1 : w 1 = z * w 0 := hrot 1
   have hw2 : w 2 = z * w 1 := hrot 2
   have hw3 : w 3 = z * w 2 := hrot 3
   have hw4 : w 4 = z * w 3 := hrot 4
-  have hw5 : w 5 = z * w 4 := hrot 5
-  -- 辺のベクトルの和は 0
-  have hsumv : v 0 + v 1 + v 2 + v 3 + v 4 + v 5 = 0 := by
-    simp only [hv]
-    simp
-  have hsum : w 0 + w 1 + w 2 + w 3 + w 4 + w 5 = 0 := by
-    have e₀ := congrArg (· 0) hsumv
-    have e₁ := congrArg (· 1) hsumv
-    simp only [PiLp.add_apply, PiLp.zero_apply] at e₀ e₁
-    apply Complex.ext <;> simp [hw, e₀, e₁]
-  have hw0 : w 0 ≠ 0 := by
-    intro h0
-    have h₀ := congrArg Complex.re h0
-    have h₁ := congrArg Complex.im h0
-    simp only [hw, Complex.zero_re, Complex.zero_im] at h₀ h₁
-    have := hN 0
-    rw [h₀, h₁] at this
-    norm_num at this
-  have hpoly : w 0 * ((1 + z + z ^ 2) * (1 + z ^ 3)) = 0 := by
-    rw [hw5, hw4, hw3, hw2, hw1] at hsum
-    linear_combination hsum
-  rcases mul_eq_zero.1 ((mul_eq_zero.1 hpoly).resolve_left hw0) with hA | hB
-  · -- 1 + z + z² = 0 なら H₃ = H₀ となり，へこみがないことに反する
-    exfalso
-    have h3 : w 0 + w 1 + w 2 = 0 := by
-      rw [hw2, hw1]
-      linear_combination w 0 * hA
-    have e₀ := congrArg Complex.re h3
-    have e₁ := congrArg Complex.im h3
-    simp only [hw, Complex.add_re, Complex.add_im, Complex.zero_re, Complex.zero_im] at e₀ e₁
-    have hH3 : H 3 = H 0 := by
-      have : v 0 + v 1 + v 2 = 0 := by
-        ext j
-        fin_cases j
-        · simpa using e₀
-        · simpa using e₁
-      simp only [hv] at this
-      have : H 3 - H 0 = 0 := by
-        rw [← this]
-        simp
-      exact sub_eq_zero.1 this
-    have hs := hconv 0 3 3 (by decide) (by decide) (by decide) (by decide)
-    exact hs.2.1 (hH3 ▸ left_mem_affineSpan_pair ℝ _ _)
-  · -- 1 + z³ = 0，z ≠ -1 より z² - z + 1 = 0 なので，g = 1/2
-    have hz1 : z + 1 ≠ 0 := by
-      intro h0
-      have := congrArg Complex.im h0
-      simp only [hz, Complex.add_im, Complex.one_im, add_zero, Complex.zero_im] at this
-      exact hk0 this
-    have hq : z ^ 2 - z + 1 = 0 := by
-      have : (z + 1) * (z ^ 2 - z + 1) = 0 := by linear_combination hB
-      exact (mul_eq_zero.1 this).resolve_left hz1
-    have hre := congrArg Complex.re hq
-    have him := congrArg Complex.im hq
-    simp only [hz, pow_two, Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.one_re,
-      Complex.zero_re, Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.one_im, add_zero,
-      Complex.zero_im] at hre him
-    have hg2 : g = 1 / 2 := by
-      have : k * (2 * g - 1) = 0 := by linear_combination him
-      have := (mul_eq_zero.1 this).resolve_left hk0
-      linarith
-    -- v₂ = v₁ - v₀，v₃ = -v₀，v₄ = -v₁
-    have hw2' : w 2 = w 1 - w 0 := by
-      rw [hw2, hw1]
-      linear_combination w 0 * hq
-    have hw3' : w 3 = -w 0 := by
-      rw [hw3, hw2', hw1]
-      linear_combination w 0 * hq
-    have hw4' : w 4 = -w 1 := by
-      rw [hw4, hw3', hw1]
-      ring
-    have hv2 : v 2 = v 1 - v 0 := by
-      have e₀ := congrArg Complex.re hw2'
-      have e₁ := congrArg Complex.im hw2'
-      simp only [hw, Complex.sub_re, Complex.sub_im] at e₀ e₁
-      ext j
-      fin_cases j <;> simp [e₀, e₁]
-    have hv3 : v 3 = -v 0 := by
-      have e₀ := congrArg Complex.re hw3'
-      have e₁ := congrArg Complex.im hw3'
-      simp only [hw, Complex.neg_re, Complex.neg_im] at e₀ e₁
-      ext j
-      fin_cases j <;> simp [e₀, e₁]
-    have hv4 : v 4 = -v 1 := by
-      have e₀ := congrArg Complex.re hw4'
-      have e₁ := congrArg Complex.im hw4'
-      simp only [hw, Complex.neg_re, Complex.neg_im] at e₀ e₁
-      ext j
-      fin_cases j <;> simp [e₀, e₁]
-    have hH1 : H 1 = H 0 + v 0 := by simp [hv]
-    have hH2 : H 2 = H 1 + v 1 := by simp [hv]
-    have hH3 : H 3 = H 2 + v 2 := by simp [hv]
-    have hH4 : H 4 = H 3 + v 3 := by simp [hv]
-    have hH5 : H 5 = H 4 + v 4 := by simp [hv]
-    refine ⟨H 0 + v 1, v 0, v 1, hv1 0, hv1 1, by rw [← hg, hg2], ?_⟩
-    intro i
-    fin_cases i <;> norm_num [coefP, coefQ, hH1, hH2, hH3, hH4, hH5, hv2, hv3, hv4] <;> module
+  -- z の実部は cos(π/3) = 1/2，|z| = 1 なので z² - z + 1 = 0
+  have hq : z ^ 2 - z + 1 = 0 := by
+    have hn : z.re ^ 2 + z.im ^ 2 = 1 := by
+      have := Complex.sq_norm z
+      rw [hz1, Complex.normSq_apply] at this
+      linear_combination -this
+    apply Complex.ext <;> simp only [pow_two, Complex.add_re, Complex.sub_re, Complex.mul_re,
+      Complex.one_re, Complex.zero_re, Complex.add_im, Complex.sub_im, Complex.mul_im,
+      Complex.one_im, Complex.zero_im, hzre]
+    · linear_combination -hn + (z.re + 1 / 2) * hzre
+    · ring
+  -- v₂ = v₁ - v₀，v₃ = -v₀，v₄ = -v₁
+  have hw2' : w 2 = w 1 - w 0 := by
+    rw [hw2, hw1]
+    linear_combination w 0 * hq
+  have hw3' : w 3 = -w 0 := by
+    rw [hw3, hw2', hw1]
+    linear_combination w 0 * hq
+  have hw4' : w 4 = -w 1 := by
+    rw [hw4, hw3', hw1]
+    ring
+  have hv2 : v 2 = v 1 - v 0 := by
+    have e₀ := congrArg Complex.re hw2'
+    have e₁ := congrArg Complex.im hw2'
+    simp only [hw, Complex.sub_re, Complex.sub_im] at e₀ e₁
+    ext j
+    fin_cases j <;> simp [e₀, e₁]
+  have hv3 : v 3 = -v 0 := by
+    have e₀ := congrArg Complex.re hw3'
+    have e₁ := congrArg Complex.im hw3'
+    simp only [hw, Complex.neg_re, Complex.neg_im] at e₀ e₁
+    ext j
+    fin_cases j <;> simp [e₀, e₁]
+  have hv4 : v 4 = -v 1 := by
+    have e₀ := congrArg Complex.re hw4'
+    have e₁ := congrArg Complex.im hw4'
+    simp only [hw, Complex.neg_re, Complex.neg_im] at e₀ e₁
+    ext j
+    fin_cases j <;> simp [e₀, e₁]
+  have hH1 : H 1 = H 0 + v 0 := by simp [hv]
+  have hH2 : H 2 = H 1 + v 1 := by simp [hv]
+  have hH3 : H 3 = H 2 + v 2 := by simp [hv]
+  have hH4 : H 4 = H 3 + v 3 := by simp [hv]
+  have hH5 : H 5 = H 4 + v 4 := by simp [hv]
+  -- v₀ と v₁ の内積は Re z |v₀|² = 1/2
+  have hg : inner ℝ (v 0) (v 1) = 1 / 2 := by
+    have h1 := congrArg Complex.re hw1
+    have h2 := congrArg Complex.im hw1
+    simp only [hw, Complex.mul_re, Complex.mul_im] at h1 h2
+    rw [inner_eq_coord, h1, h2]
+    linear_combination z.re * hN 0 + hzre
+  refine ⟨H 0 + v 1, v 0, v 1, hv1 0, hv1 1, hg, ?_⟩
+  intro i
+  fin_cases i <;> norm_num [coefP, coefQ, hH1, hH2, hH3, hH4, hH5, hv2, hv3, hv4] <;> module
 
 /-- (1) n(T) = 20。 -/
 theorem part1 (H : Fin 6 → Plane) (hH : IsRegularHexagon H) : (T H).encard = 20 := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.InverseFunction
 
 /-!
 # 定積分
@@ -230,13 +231,9 @@ theorem integral_inverse_of_strictMonoOn {f g : ℝ → ℝ} {a b : ℝ} (hab : 
     obtain ⟨x, hx, rfl⟩ := intermediate_value_Icc hts (hf.mono (Icc_subset_Icc ht.1 hs.2)) hy
     rw [hg x ⟨ht.1.trans hx.1, hx.2.trans hs.2⟩]
     exact hx
-  -- g は f(a) ≤ y ≤ f(b) で単調増加
-  have hgmono : MonotoneOn g (Icc (f a) (f b)) := by
-    intro y₁ hy₁ y₂ hy₂ hy
-    obtain ⟨x₁, hx₁, rfl⟩ := intermediate_value_Icc hab hf hy₁
-    obtain ⟨x₂, hx₂, rfl⟩ := intermediate_value_Icc hab hf hy₂
-    rw [hg x₁ hx₁, hg x₂ hx₂]
-    exact (hmono.le_iff_le hx₁ hx₂).1 hy
+  -- g は f(a) ≤ y ≤ f(b) で単調増加（逆関数の単調性）
+  have hgmono : MonotoneOn g (Icc (f a) (f b)) :=
+    (strictMonoOn_inverse_Icc hab hf hmono hg).1.monotoneOn
   have hfint {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) :
       IntervalIntegrable f volume t s :=
     (hf.mono (uIcc_subset_Icc ht hs)).intervalIntegrable

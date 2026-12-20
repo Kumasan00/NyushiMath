@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -123,50 +122,14 @@ max(0, t - arcsin y) ≤ r ≤ max(t, arcsin y - t) である点 (x, y, z) 全�
 theorem solid_eq {t : ℝ} (ht : 0 ≤ t) : solid t = {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc 0 1 ∧
     max 0 (t - arcsin q.2.1) ^ 2 ≤ (q.1 - t) ^ 2 + q.2.2 ^ 2 ∧
     (q.1 - t) ^ 2 + q.2.2 ^ 2 ≤ max t (arcsin q.2.1 - t) ^ 2} := by
-  ext ⟨x, y, z⟩
-  simp only [solid, mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨x₀, y₀⟩, hp, θ, he⟩
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
-    obtain ⟨hy, hx₀, hx₁⟩ := mem_D_iff.1 hp
-    have hsq : (t + (x₀ - t) * cos θ - t) ^ 2 + ((x₀ - t) * sin θ) ^ 2 = (x₀ - t) ^ 2 := by
-      linear_combination (x₀ - t) ^ 2 * sin_sq_add_cos_sq θ
-    refine ⟨hy, ?_, ?_⟩
-    · rw [hsq, ← sq_abs (x₀ - t)]
-      exact pow_le_pow_left₀ (le_max_left _ _)
-        (max_le (abs_nonneg _) (by linarith [neg_abs_le (x₀ - t)])) 2
-    · rw [hsq]
-      exact sq_le_sq' (by linarith [le_max_left t (arcsin y - t)])
-        (by linarith [le_max_right t (arcsin y - t)])
-  · rintro ⟨hy, h₁, h₂⟩
-    -- ρ = √((x - t)² + z²) とおき，(x - t, z) = (ρ cos θ, ρ sin θ) と表す
-    set ρ := √((x - t) ^ 2 + z ^ 2) with hρ
-    have hρ2 : (x - t) ^ 2 + z ^ 2 = ρ ^ 2 := (Real.sq_sqrt (by positivity)).symm
-    have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
-    obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
-    rw [hρ2] at h₁ h₂
-    have h₁' : t - arcsin y ≤ ρ := (le_max_right _ _).trans (le_of_sq_le_sq h₁ hρ0)
-    have h₂' : ρ ≤ max t (arcsin y - t) :=
-      le_of_sq_le_sq h₂ (ht.trans (le_max_left _ _))
-    rcases le_or_gt ρ t with h | h
-    · -- ρ ≤ t のときは，軸の左側の点 (t - ρ, y) を回転させる
-      refine ⟨(t - ρ, y), mem_D_iff.2 ⟨hy, by linarith, by linarith⟩, θ + π, ?_⟩
-      rw [cos_add_pi, sin_add_pi, hθ₂]
-      refine Prod.ext ?_ (Prod.ext rfl ?_)
-      · dsimp only
-        linarith
-      · dsimp only
-        ring
-    · -- ρ > t のときは，軸の右側の点 (t + ρ, y) を回転させる
-      have h₃ : ρ ≤ arcsin y - t := (le_max_iff.1 h₂').resolve_left (not_le.2 h)
-      refine ⟨(t + ρ, y), mem_D_iff.2 ⟨hy, by linarith, by linarith⟩, θ, ?_⟩
-      rw [hθ₂]
-      refine Prod.ext ?_ (Prod.ext rfl ?_)
-      · dsimp only
-        linarith
-      · dsimp only
-        ring
+  have hD : D = {p : ℝ × ℝ | p.2 ∈ Icc 0 1 ∧ p.1 ∈ Icc 0 (arcsin p.2)} := by
+    ext ⟨x, y⟩
+    exact mem_D_iff
+  rw [solid, hD, NyushiMath.solid_of_revolution_x_eq_Icc_eq t fun y hy ↦ arcsin_nonneg.2 hy.1]
+  ext q
+  simp only [mem_ofPred_eq, zero_sub, sub_zero]
+  -- 内半径 max(0, -t, t - arcsin y) = max(0, t - arcsin y)（-t ≤ 0），外半径は max の順を入れ替える
+  rw [← max_assoc, max_eq_left (neg_nonpos.2 ht), max_comm (arcsin q.2.1 - t)]
 
 /-- 0 ≤ t のとき，高さ y での断面（外半径 max(t, arcsin y - t)，内半径 max(0, t - arcsin y) の
 円環）の面積を積分して，V = π∫_0^1 (max(t, arcsin y - t)² - max(0, t - arcsin y)²) dy。 -/
@@ -176,17 +139,9 @@ theorem V_eq_integral {t : ℝ} (ht : 0 ≤ t) : V t = π * ∫ y in (0 : ℝ)..
     continuous_const.max (continuous_arcsin.sub continuous_const)
   have hg : Continuous fun y : ℝ ↦ max 0 (t - arcsin y) :=
     continuous_const.max (continuous_const.sub continuous_arcsin)
-  have hpre : solid t = (fun q : ℝ × ℝ × ℝ ↦ ((-t, 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹'
-      {q | q.2.1 ∈ Icc 0 1 ∧ max 0 (t - arcsin q.2.1) ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧
-        q.1 ^ 2 + q.2.2 ^ 2 ≤ max t (arcsin q.2.1 - t) ^ 2} := by
-    rw [solid_eq ht]
-    ext ⟨x, y, z⟩
-    simp [sub_eq_neg_add]
-  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
-    Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
-      (ν := (volume : Measure (ℝ × ℝ)))
-  rw [V, hpre, measure_preimage_add]
-  exact NyushiMath.volume_solid_of_revolution_y hf hg zero_le_one (fun y _ ↦ le_max_left _ _)
+  rw [V, solid_eq ht]
+  exact NyushiMath.volume_solid_of_revolution_x_eq hf hg t zero_le_one
+    (fun y _ ↦ le_max_left _ _)
     (fun y hy ↦ max_le (ht.trans (le_max_left _ _))
       ((le_max_left _ _).trans' (by linarith [arcsin_nonneg.2 hy.1])))
 
@@ -475,107 +430,83 @@ theorem mem_solid_iff {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) (x y z : ℝ) :
       (√((x - t) ^ 2 + z ^ 2) ∈ Icc t (π / 2 - t) ∧
         y ∈ Icc (sin (t + √((x - t) ^ 2 + z ^ 2))) 1) := by
   obtain ⟨ht₀, ht₁⟩ := ht
-  simp only [solid, mem_ofPred_eq, D_eq]
+  -- 立体の点は，D の点 (t + s, y) を回したもの（軸からの距離 r = |s|）
+  rw [solid, NyushiMath.mem_solid_of_revolution_x_eq_iff, D_eq]
+  simp only [mem_ofPred_eq, mem_Icc]
   constructor
-  · rintro ⟨⟨x₀, y₀⟩, ⟨⟨hx₀, hx₁⟩, hy₀, hy₁⟩, θ, he⟩
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
-    dsimp only at hx₀ hx₁ hy₀ hy₁
-    have hsq : (t + (x₀ - t) * cos θ - t) ^ 2 + ((x₀ - t) * sin θ) ^ 2 = (x₀ - t) ^ 2 := by
-      linear_combination (x₀ - t) ^ 2 * sin_sq_add_cos_sq θ
-    rw [hsq, sqrt_sq_eq_abs]
-    rcases le_total x₀ t with h | h
-    · -- 軸の左側の点：r = t - x₀
-      rw [abs_of_nonpos (by linarith)]
-      refine Or.inl ⟨⟨by linarith, by linarith⟩, ?_, hy₁⟩
-      rw [show t - -(x₀ - t) = x₀ by ring]
-      exact hy₀
-    · -- 軸の右側の点：r = x₀ - t
-      rw [abs_of_nonneg (by linarith)]
-      rcases le_total (x₀ - t) t with h' | h'
+  · rintro ⟨s, ⟨⟨hs₀, hs₁⟩, hy₀, hy₁⟩, hr⟩
+    rw [hr, sqrt_sq_eq_abs]
+    rcases le_total s 0 with h | h
+    · -- 軸の左側の点：r = -s
+      rw [abs_of_nonpos h, sub_neg_eq_add]
+      exact Or.inl ⟨⟨by linarith, by linarith⟩, hy₀, hy₁⟩
+    · -- 軸の右側の点：r = s
+      rw [abs_of_nonneg h]
+      rcases le_total s t with h' | h'
       · -- r ≤ t のときは，左側の縦線 x = t - r のほうが長い
-        refine Or.inl ⟨⟨by linarith, h'⟩, ?_, hy₁⟩
-        exact (sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos]) hx₁
+        refine Or.inl ⟨⟨h, h'⟩, ?_, hy₁⟩
+        exact (sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos]) hs₁
           (by linarith)).trans hy₀
-      · refine Or.inr ⟨⟨h', by linarith⟩, ?_, hy₁⟩
-        rw [show t + (x₀ - t) = x₀ by ring]
-        exact hy₀
-  · -- ρ = √((x - t)² + z²) とおき，(x - t, z) = (ρ cos θ, ρ sin θ) と表す
-    set ρ := √((x - t) ^ 2 + z ^ 2) with hρ
-    have hρ2 : (x - t) ^ 2 + z ^ 2 = ρ ^ 2 := (Real.sq_sqrt (by positivity)).symm
-    obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
+      · exact Or.inr ⟨⟨h', by linarith⟩, hy₀, hy₁⟩
+  · have hr : (x - t) ^ 2 + z ^ 2 = √((x - t) ^ 2 + z ^ 2) ^ 2 := (sq_sqrt (by positivity)).symm
     rintro (⟨⟨h₀, h₁⟩, hy₀, hy₁⟩ | ⟨⟨h₀, h₁⟩, hy₀, hy₁⟩)
-    · refine ⟨(t - ρ, y), ⟨⟨by linarith, by linarith⟩, hy₀, hy₁⟩, θ + π, ?_⟩
-      rw [cos_add_pi, sin_add_pi, hθ₂]
-      refine Prod.ext ?_ (Prod.ext rfl ?_)
-      · dsimp only
-        linarith
-      · dsimp only
-        ring
-    · refine ⟨(t + ρ, y), ⟨⟨by linarith, by linarith⟩, hy₀, hy₁⟩, θ, ?_⟩
-      rw [hθ₂]
-      refine Prod.ext ?_ (Prod.ext rfl ?_)
-      · dsimp only
-        linarith
-      · dsimp only
-        ring
+    · refine ⟨-√((x - t) ^ 2 + z ^ 2), ⟨⟨by linarith, by linarith⟩, ?_, hy₁⟩, by rw [neg_sq, ← hr]⟩
+      rwa [← sub_eq_add_neg]
+    · exact ⟨√((x - t) ^ 2 + z ^ 2), ⟨⟨by linarith, by linarith⟩, hy₀, hy₁⟩, hr⟩
 
-/-- y 軸からの距離が b 以下で -1 ≤ y ≤ 1 の部分（円柱）は有界。 -/
-theorem isBounded_cylinder (b : ℝ) : Bornology.IsBounded
-    {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ≤ b ∧ q.2.1 ∈ Icc (-1) 1} := by
-  refine ((Metric.isBounded_Icc (-b) b).prod
+/-- 直線 x = t（z = 0）からの距離が b 以下で -1 ≤ y ≤ 1 の部分（円柱）は有界。 -/
+theorem isBounded_cylinder (t b : ℝ) : Bornology.IsBounded
+    {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ≤ b ∧ q.2.1 ∈ Icc (-1) 1} := by
+  refine ((Metric.isBounded_Icc (t - b) (t + b)).prod
     ((Metric.isBounded_Icc (-1 : ℝ) 1).prod (Metric.isBounded_Icc (-b) b))).subset ?_
   rintro ⟨x, y, z⟩ ⟨hr, hy⟩
-  have hx : |x| ≤ b := (abs_le_sqrt (by nlinarith [sq_nonneg z])).trans hr
-  have hz : |z| ≤ b := (abs_le_sqrt (by nlinarith [sq_nonneg x])).trans hr
-  exact ⟨abs_le.1 hx, hy, abs_le.1 hz⟩
+  have hx : |x - t| ≤ b := (abs_le_sqrt (by nlinarith [sq_nonneg z])).trans hr
+  have hz : |z| ≤ b := (abs_le_sqrt (by nlinarith [sq_nonneg (x - t)])).trans hr
+  obtain ⟨hx₁, hx₂⟩ := abs_le.1 hx
+  exact ⟨⟨by linarith, by linarith⟩, hy, abs_le.1 hz⟩
 
-/-- 0 ≤ t ≤ π/2 のとき，立体を軸からの距離 r が 0 ≤ r ≤ t の部分と t ≤ r ≤ π/2 - t の部分に分ける
-（軸を y 軸に平行移動して表す）。2つの部分の重なりは円筒面 r = t 上にあって体積 0 だから，
-V は2つの部分の体積の和。 -/
+/-- 0 ≤ t ≤ π/2 のとき，立体を軸からの距離 r が 0 ≤ r ≤ t の部分と t ≤ r ≤ π/2 - t の部分に分ける。
+2つの部分の重なりは円筒面 r = t 上にあって体積 0 だから，V は2つの部分の体積の和。 -/
 theorem V_eq_add {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) :
-    V t = (volume {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc 0 t ∧
-        q.2.1 ∈ Icc (sin (t - √(q.1 ^ 2 + q.2.2 ^ 2))) 1}).toReal +
-      (volume {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
-        q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1}).toReal := by
-  set A : Set (ℝ × ℝ × ℝ) := {q | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc 0 t ∧
-    q.2.1 ∈ Icc (sin (t - √(q.1 ^ 2 + q.2.2 ^ 2))) 1} with hA
-  set B : Set (ℝ × ℝ × ℝ) := {q | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
-    q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1} with hB
-  have hpre : solid t = (fun q : ℝ × ℝ × ℝ ↦ ((-t, 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹' (A ∪ B) := by
+    V t = (volume {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc 0 t ∧
+        q.2.1 ∈ Icc (sin (t - √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1}).toReal +
+      (volume {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
+        q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1}).toReal := by
+  set A : Set (ℝ × ℝ × ℝ) := {q | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc 0 t ∧
+    q.2.1 ∈ Icc (sin (t - √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} with hA
+  set B : Set (ℝ × ℝ × ℝ) := {q | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
+    q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} with hB
+  have hsolid : solid t = A ∪ B := by
     ext ⟨x, y, z⟩
     rw [mem_solid_iff ht]
-    simp [hA, hB, sub_eq_neg_add]
+    rfl
   have hfinA : volume A ≠ ⊤ :=
-    ((isBounded_cylinder t).subset fun q (hq : q ∈ A) ↦
+    ((isBounded_cylinder t t).subset fun q (hq : q ∈ A) ↦
       ⟨hq.1.2, (neg_one_le_sin _).trans hq.2.1, hq.2.2⟩).measure_lt_top.ne
   have hfinB : volume B ≠ ⊤ :=
-    ((isBounded_cylinder (π / 2 - t)).subset fun q (hq : q ∈ B) ↦
+    ((isBounded_cylinder t (π / 2 - t)).subset fun q (hq : q ∈ B) ↦
       ⟨hq.1.2, (neg_one_le_sin _).trans hq.2.1, hq.2.2⟩).measure_lt_top.ne
-  have hr : Continuous fun q : ℝ × ℝ × ℝ ↦ √(q.1 ^ 2 + q.2.2 ^ 2) := by fun_prop
+  have hr : Continuous fun q : ℝ × ℝ × ℝ ↦ √((q.1 - t) ^ 2 + q.2.2 ^ 2) := by fun_prop
   have hBc : IsClosed B :=
     (isClosed_Icc.preimage hr).inter
       ((isClosed_le (continuous_sin.comp (continuous_const.add hr)) continuous_snd.fst).inter
         (isClosed_le continuous_snd.fst continuous_const))
   -- 重なりは円筒面 r = t 上にあり，体積 0
   have hAB : volume (A ∩ B) = 0 := by
-    have hsub : A ∩ B ⊆ {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
-        q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1} :=
+    have hsub : A ∩ B ⊆ {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
+        q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} :=
       fun q ⟨(hqA : q ∈ A), (hqB : q ∈ B)⟩ ↦ ⟨⟨hqB.1.1, hqA.1.2⟩, hqB.2⟩
-    have h0 := NyushiMath.volume_shell (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
-      continuous_const (by fun_prop) ht.1 le_rfl (fun r _ ↦ sin_le_one _)
+    have h0 := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
+      continuous_const (by fun_prop) t ht.1 le_rfl (fun r _ ↦ sin_le_one _)
     rw [intervalIntegral.integral_same, mul_zero] at h0
-    have hfin : volume {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
-        q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1} ≠ ⊤ :=
-      ((isBounded_cylinder t).subset fun q hq ↦
+    have hfin : volume {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
+        q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} ≠ ⊤ :=
+      ((isBounded_cylinder t t).subset fun q hq ↦
         ⟨hq.1.2, (neg_one_le_sin _).trans hq.2.1, hq.2.2⟩ :
-        Bornology.IsBounded {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
-          q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1}).measure_lt_top.ne
+        Bornology.IsBounded {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
+          q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1}).measure_lt_top.ne
     exact measure_mono_null hsub (((ENNReal.toReal_eq_zero_iff _).1 h0).resolve_right hfin)
-  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
-    Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
-      (ν := (volume : Measure (ℝ × ℝ)))
-  rw [V, hpre, measure_preimage_add, measure_union₀ hBc.measurableSet.nullMeasurableSet hAB,
+  rw [V, hsolid, measure_union₀ hBc.measurableSet.nullMeasurableSet hAB,
     ENNReal.toReal_add hfinA hfinB]
 
 /-- ∫_0^t x(1 - sin(t - x)) dx = [x²/2 - x cos(t - x) - sin(t - x)]_0^t = t²/2 - t + sin t。 -/
@@ -617,19 +548,19 @@ theorem part1 (t : ℝ) (ht : t ∈ Icc 0 (π / 2)) :
         t ^ 2 / 2 - t + sin t + π ^ 2 / 8 - π * t / 2 - 1 - t * cos (2 * t) + sin (2 * t)
       else t ^ 2 / 2 - t + sin t) := by
   -- 0 ≤ r ≤ t の部分：高さ 1 - sin(t - r) の円筒を集めて 2π∫_0^t r(1 - sin(t - r)) dr
-  have hA := NyushiMath.volume_shell (f := fun _ ↦ 1) (g := fun r ↦ sin (t - r))
-    continuous_const (by fun_prop) le_rfl ht.1 (fun r _ ↦ sin_le_one _)
+  have hA := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t - r))
+    continuous_const (by fun_prop) t le_rfl ht.1 (fun r _ ↦ sin_le_one _)
   rw [V_eq_add ht, hA, integral_left]
   split_ifs with h
   · -- t ≤ r ≤ π/2 - t の部分：高さ 1 - sin(t + r) の円筒を集めて 2π∫_t^{π/2 - t} r(1 - sin(t + r)) dr
-    have hB := NyushiMath.volume_shell (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
-      continuous_const (by fun_prop) ht.1 (by linarith : t ≤ π / 2 - t)
+    have hB := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
+      continuous_const (by fun_prop) t ht.1 (by linarith : t ≤ π / 2 - t)
       (fun r _ ↦ sin_le_one _)
     rw [hB, integral_right]
     ring
   · -- t > π/4 のときは，t ≤ r ≤ π/2 - t の部分はない
-    have hB : {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
-        q.2.1 ∈ Icc (sin (t + √(q.1 ^ 2 + q.2.2 ^ 2))) 1} = ∅ := by
+    have hB : {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t (π / 2 - t) ∧
+        q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} = ∅ := by
       refine eq_empty_of_forall_notMem fun q hq ↦ ?_
       have := hq.1.1.trans hq.1.2
       linarith

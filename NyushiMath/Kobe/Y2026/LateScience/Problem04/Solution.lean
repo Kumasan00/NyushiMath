@@ -5,7 +5,6 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -233,7 +232,7 @@ theorem part2 : (volume region).toReal = 2 - π / 2 := by
 
 /-! ### (3) 回転体の体積 -/
 
-/-- C₁，C₂ を x 方向に -π/2 だけ平行移動すると，0 ≤ x ≤ π/2 で y = 1 - (2/π)x，y = cos x になる：
+/-- 軸 x = π/2 の右側で軸からの距離を x とすると，C₁，C₂ は 0 ≤ x ≤ π/2 で y = 1 - (2/π)x，y = cos x：
 f(π/2 + x) = 1 - (2/π)x（0 ≤ x）。 -/
 theorem f_pi_div_two_add {x : ℝ} (hx : 0 ≤ x) : f (π / 2 + x) = 1 - 2 / π * x := by
   have hπ := pi_pos
@@ -241,45 +240,35 @@ theorem f_pi_div_two_add {x : ℝ} (hx : 0 ≤ x) : f (π / 2 + x) = 1 - 2 / π 
   field_simp
   ring
 
-/-- 平行移動した立体：立体を x 方向に -π/2 だけ平行移動したものは，y 軸からの距離
-r = √(x² + z²) が 0 ≤ r ≤ π/2 で，1 - (2/π)r ≤ y ≤ cos r である点 (x, y, z) 全体
-（0 ≤ x ≤ π/2 で y = 1 - (2/π)x と y = cos x に挟まれた部分を y 軸の周りに1回転した立体）。 -/
-theorem solid_eq : solid = (fun q ↦ ((-(π / 2), 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹'
-    {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc 0 (π / 2) ∧
-      q.2.1 ∈ Icc (1 - 2 / π * √(q.1 ^ 2 + q.2.2 ^ 2)) (cos √(q.1 ^ 2 + q.2.2 ^ 2))} := by
+/-- 立体は，直線 x = π/2（z = 0）からの距離 r = √((x - π/2)² + z²) が 0 ≤ r ≤ π/2 で，
+1 - (2/π)r ≤ y ≤ cos r である点 (x, y, z) 全体（囲まれた部分の軸の右側 π/2 ≤ x ≤ π，つまり
+x = π/2 + r で 1 - (2/π)r ≤ y ≤ cos r の部分を回転させたもの。左側はそれと軸について対称）。 -/
+theorem solid_eq : solid = {q : ℝ × ℝ × ℝ | √((q.1 - π / 2) ^ 2 + q.2.2 ^ 2) ∈ Icc 0 (π / 2) ∧
+    q.2.1 ∈ Icc (1 - 2 / π * √((q.1 - π / 2) ^ 2 + q.2.2 ^ 2))
+      (cos √((q.1 - π / 2) ^ 2 + q.2.2 ^ 2))} := by
   have hπ := pi_pos
   ext ⟨X, Y, Z⟩
-  simp only [solid, region_eq, mem_preimage, mem_ofPred_eq, Prod.mk_add_mk, mem_Icc, zero_add]
+  -- 立体の点は，囲まれた部分の点 (π/2 + t, y) を回したもの（軸からの距離 r = |t|）
+  rw [solid, NyushiMath.mem_solid_of_revolution_x_eq_iff, region_eq]
+  simp only [mem_ofPred_eq]
   constructor
-  · rintro ⟨⟨x, y⟩, ⟨⟨hx₀, hxπ⟩, hy₁, hy₂⟩, θ, h⟩
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    -- 軸からの距離は |x - π/2|
-    have hr : √((-(π / 2) + (π / 2 + (x - π / 2) * cos θ)) ^ 2 + ((x - π / 2) * sin θ) ^ 2) =
-        |x - π / 2| := by
-      rw [← sqrt_sq_eq_abs]
-      congr 1
-      linear_combination (x - π / 2) ^ 2 * sin_sq_add_cos_sq θ
-    rw [hr]
-    have hf : f x = 1 - 2 / π * |x - π / 2| := by rw [f, abs_sub_comm]
-    have hs : cos |x - π / 2| = sin x := by rw [cos_abs, cos_sub_pi_div_two]
+  · rintro ⟨t, ⟨⟨hx₀, hxπ⟩, hy₁, hy₂⟩, hr⟩
+    rw [hr, sqrt_sq_eq_abs]
+    have hf : f (π / 2 + t) = 1 - 2 / π * |t| := by
+      rw [f, sub_add_cancel_left, abs_neg]
+    have hs : sin (π / 2 + t) = cos |t| := by rw [cos_abs, add_comm, sin_add_pi_div_two]
     refine ⟨⟨abs_nonneg _, abs_le.2 ⟨by linarith, by linarith⟩⟩, ?_, ?_⟩
     · rw [← hf]
       exact hy₁
-    · rw [hs]
+    · rw [← hs]
       exact hy₂
   · rintro ⟨⟨hr₀, hr₁⟩, hy₁, hy₂⟩
-    set r := √((-(π / 2) + X) ^ 2 + Z ^ 2) with hr
-    -- 点 (X - π/2, Z) を極形式で (r cos θ, r sin θ) と表す
-    obtain ⟨θ, hX, hZ⟩ := NyushiMath.exists_polar (x := -(π / 2) + X) (y := Z) (t := r)
-      (by rw [hr, sq_sqrt (by positivity)])
-    refine ⟨(π / 2 + r, Y), ⟨⟨by linarith, by linarith⟩, ?_, ?_⟩, θ, ?_⟩
+    refine ⟨√((X - π / 2) ^ 2 + Z ^ 2), ⟨⟨by linarith, by linarith⟩, ?_, ?_⟩,
+      (sq_sqrt (by positivity)).symm⟩
     · rw [f_pi_div_two_add hr₀]
       exact hy₁
     · rw [add_comm, sin_add_pi_div_two]
       exact hy₂
-    · simp only [add_sub_cancel_left, Prod.mk.injEq]
-      exact ⟨by linarith, trivial, hZ⟩
 
 /-- 部分積分：∫_0^{π/2} x cos x dx = [x sin x + cos x]_0^{π/2} = π/2 - 1。 -/
 theorem integral_mul_cos : ∫ x in 0..π / 2, x * cos x = π / 2 - 1 := by
@@ -297,8 +286,8 @@ theorem one_sub_le_cos {x : ℝ} (hx : x ∈ Icc 0 (π / 2)) : 1 - 2 / π * x �
   have h := f_le_sin (x := π / 2 + x) ⟨by linarith [hx.1, pi_pos], by linarith [hx.2]⟩
   rwa [f_pi_div_two_add hx.1, add_comm, sin_add_pi_div_two] at h
 
-/-- 立体の高さ y での断面（y 軸を軸とする円環）：平行移動した立体の点 (X, Y, Z) について，
-y 軸からの距離 r = √(X² + Z²) が 0 ≤ r ≤ π/2 で 1 - (2/π)r ≤ Y ≤ cos r であることは，0 ≤ Y ≤ 1 で
+/-- 立体の高さ y での断面（直線 x = π/2 を軸とする円環）：X = x - π/2 とおくと，立体の点 (x, Y, Z) について，
+軸からの距離 r = √(X² + Z²) が 0 ≤ r ≤ π/2 で 1 - (2/π)r ≤ Y ≤ cos r であることは，0 ≤ Y ≤ 1 で
 ((1 - Y)π/2)² ≤ X² + Z² ≤ (arccos Y)² であること（y = 1 - (2/π)x と y = cos x を x について解く）。 -/
 theorem mem_iff_washer {X Y Z : ℝ} :
     (√(X ^ 2 + Z ^ 2) ∈ Icc 0 (π / 2) ∧
@@ -351,17 +340,14 @@ theorem volume_solid_eq :
       π * (∫ y in (0 : ℝ)..1, arccos y ^ 2) - π * ∫ y in (0 : ℝ)..1, ((1 - y) * (π / 2)) ^ 2 := by
   have hf : Continuous fun y : ℝ ↦ arccos y := continuous_arccos
   have hg : Continuous fun y : ℝ ↦ (1 - y) * (π / 2) := by fun_prop
-  have hpre : solid = (fun q : ℝ × ℝ × ℝ ↦ ((-(π / 2), 0, 0) : ℝ × ℝ × ℝ) + q) ⁻¹'
-      {q | q.2.1 ∈ Icc 0 1 ∧ ((1 - q.2.1) * (π / 2)) ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧
-        q.1 ^ 2 + q.2.2 ^ 2 ≤ arccos q.2.1 ^ 2} := by
+  have hwasher : solid = {q | q.2.1 ∈ Icc 0 1 ∧
+      ((1 - q.2.1) * (π / 2)) ^ 2 ≤ (q.1 - π / 2) ^ 2 + q.2.2 ^ 2 ∧
+        (q.1 - π / 2) ^ 2 + q.2.2 ^ 2 ≤ arccos q.2.1 ^ 2} := by
     rw [solid_eq]
-    congr 1
     ext ⟨X, Y, Z⟩
     exact mem_iff_washer
-  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
-    Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
-  rw [hpre, measure_preimage_add,
-    NyushiMath.volume_solid_of_revolution_y hf hg zero_le_one
+  rw [hwasher,
+    NyushiMath.volume_solid_of_revolution_x_eq hf hg (π / 2) zero_le_one
       (fun y hy ↦ mul_nonneg (by linarith [hy.2]) (by linarith [pi_pos]))
       (fun y hy ↦ ?_),
     intervalIntegral.integral_sub
@@ -440,11 +426,9 @@ theorem integral_shell :
 /-- (3) 別解（バウムクーヘン積分）：C₁ と C₂ で囲まれた部分を直線 x = π/2 の周りに1回転してできる
 立体の体積は π² - 2π - π³/12。 -/
 theorem part3 : (volume solid).toReal = π ^ 2 - 2 * π - π ^ 3 / 12 := by
-  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddLeftInvariant :=
-    Measure.prod.instIsAddLeftInvariant (μ := (volume : Measure ℝ))
-  rw [solid_eq, measure_preimage_add, ← integral_shell]
-  exact NyushiMath.volume_shell (f := cos) (g := fun x ↦ 1 - 2 / π * x) continuous_cos
-    (by fun_prop) le_rfl (by linarith [pi_pos]) fun x hx ↦ one_sub_le_cos hx
+  rw [solid_eq, ← integral_shell]
+  exact NyushiMath.volume_shell_x_eq (f := cos) (g := fun x ↦ 1 - 2 / π * x) continuous_cos
+    (by fun_prop) (π / 2) le_rfl (by linarith [pi_pos]) fun x hx ↦ one_sub_le_cos hx
 
 end Alt.Shell
 

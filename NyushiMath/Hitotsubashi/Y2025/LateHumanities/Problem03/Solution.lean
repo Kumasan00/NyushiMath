@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.AngleBisector
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第3問
@@ -35,14 +36,6 @@ def DotRatio (O A B M N : Plane) : Prop :=
 def Setting (O A B M N : Plane) : Prop :=
   IsTriangle O A B ∧ M ∈ segment ℝ A B ∧ N ∈ segment ℝ A B ∧ Trisect O A B M N ∧
     DotRatio O A B M N
-
-/-- O, A, B は三角形の3頂点なので，OA→, OB→ は1次独立。 -/
-theorem linearIndependent_of_isTriangle {O A B : Plane} (h : IsTriangle O A B) :
-    LinearIndependent ℝ ![A - O, B - O] := by
-  rw [IsTriangle, affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 3)] at h
-  convert h.comp _ (finSuccAboveEquiv (0 : Fin 3)).injective using 1
-  ext i : 1
-  fin_cases i <;> rfl
 
 /-- 辺 AB 上の点 P は，実数 s を用いて OP→ = OA→ + s(OB→ - OA→) と表せる。 -/
 theorem exists_eq_add_smul {O A B P : Plane} (h : P ∈ segment ℝ A B) :
@@ -270,7 +263,8 @@ theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
   have hmid := part1 h
   obtain ⟨s, hM, hN, hs⟩ := exists_midpoint h
   obtain ⟨hT, -, -, ⟨h₁, h₂, -⟩, k, hk, ha, hm, hn⟩ := h
-  have hli := linearIndependent_of_isTriangle hT
+  have hli : LinearIndependent ℝ ![A - O, B - O] :=
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1 hT
   simp only [EuclideanGeometry.angle, vsub_eq_sub] at h₁ h₂
   set a := A - O
   set b := B - O
@@ -306,7 +300,8 @@ theorem exists_param {O A B M N : Plane} (h : Setting O A B M N) :
     ∃ s : ℝ, M = A + s • (B - A) ∧ N = A + (2 * s) • (B - A) ∧ 0 < s ∧ 2 * s < 1 := by
   have hmid := part1 h
   obtain ⟨hT, hM, hN, ⟨-, -, h₃⟩, k, hk, ha, hm, -⟩ := h
-  have hli := linearIndependent_of_isTriangle hT
+  have hli : LinearIndependent ℝ ![A - O, B - O] :=
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1 hT
   have hB0 : B ≠ O := by simpa [sub_eq_zero] using hli.ne_zero 1
   have hAB : B - A ≠ 0 := by
     intro h0
@@ -338,7 +333,8 @@ theorem exists_param {O A B M N : Plane} (h : Setting O A B M N) :
 theorem inner_eq_zero {O A B M N : Plane} {s : ℝ} (hT : IsTriangle O A B)
     (hM : M = A + s • (B - A)) (hN : N = A + (2 * s) • (B - A)) (hs : s ≠ 0)
     (h₁ : ∠ A O M = ∠ M O N) : inner ℝ (M - O) (B - A) = 0 := by
-  have hli := linearIndependent_of_isTriangle hT
+  have hli : LinearIndependent ℝ ![A - O, B - O] :=
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1 hT
   have hN' : N - O = (A - O) + (2 * s) • ((B - O) - (A - O)) := by rw [hN]; module
   have hli' : LinearIndependent ℝ ![A - O, N - O] := by
     rw [hN']
@@ -354,7 +350,8 @@ theorem inner_eq_zero {O A B M N : Plane} {s : ℝ} (hT : IsTriangle O A B)
 O, M, B は一直線上にない。 -/
 theorem not_collinear {O A B M : Plane} {s : ℝ} (hT : IsTriangle O A B)
     (hM : M = A + s • (B - A)) (hs : s < 1) : ¬Collinear ℝ {O, M, B} := by
-  have hli := linearIndependent_of_isTriangle hT
+  have hli : LinearIndependent ℝ ![A - O, B - O] :=
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1 hT
   rw [collinear_iff_of_mem (p₀ := O) (by simp)]
   rintro ⟨v, hv⟩
   obtain ⟨r₁, e₁⟩ := hv M (by simp)
@@ -388,7 +385,8 @@ theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
     N - O = (3 / 7 : ℝ) • (A - O) + (4 / 7 : ℝ) • (B - O) := by
   obtain ⟨s, hM, hN, hs0, hs1⟩ := exists_param h
   obtain ⟨hT, -, hNs, ⟨h₁, h₂, -⟩, k, hk, -, hm, hn⟩ := h
-  have hli := linearIndependent_of_isTriangle hT
+  have hli : LinearIndependent ℝ ![A - O, B - O] :=
+    NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub.1 hT
   have hB0 : B ≠ O := by simpa [sub_eq_zero] using hli.ne_zero 1
   have hAB : B - A ≠ 0 := by
     intro h0

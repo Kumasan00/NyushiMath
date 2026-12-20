@@ -57,30 +57,20 @@ noncomputable def crossSection : Set Space := (α : Set Space) ∩ K
 /-- 切り口を底面とし，O を頂点とする錐体：O と切り口の点を結ぶ線分全体の和集合。 -/
 noncomputable def cone : Set Space := ⋃ P ∈ crossSection, segment ℝ O P
 
-/-- 平面 α の方程式は 4x + 3y + 4z = 30。 -/
+/-- D，E，F は一直線上にない：DE→ = (0, 4, -3)，DF→ = (3, 4, -6) の外積 (-12, -9, -12) は 0 でない。 -/
+theorem affineIndependent_DEF : AffineIndependent ℝ ![D, E, F] := by
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, D, E, F] at this
+  norm_num at this
+
+/-- 平面 α の方程式は 4x + 3y + 4z = 30（D，E，F はこの平面上にある）。 -/
 theorem mem_α {P : Space} : P ∈ α ↔ 4 * P.1 + 3 * P.2.1 + 4 * P.2.2 = 30 := by
-  constructor
-  · intro hP
-    -- α の点を 4x + 3y + 4z に写すと，D, E, F の値 30 の張る点 {30} に入る。
-    let φ : Space →ᵃ[ℝ] ℝ :=
-      ((4 : ℝ) • LinearMap.fst ℝ ℝ (ℝ × ℝ) +
-        (3 : ℝ) • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ)) +
-        (4 : ℝ) • (LinearMap.snd ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))).toAffineMap
-    have hφ (Q : Space) : φ Q = 4 * Q.1 + 3 * Q.2.1 + 4 * Q.2.2 := by simp [φ]
-    have h : φ P ∈ α.map φ := AffineSubspace.mem_map.2 ⟨P, hP, rfl⟩
-    have himg : φ '' {D, E, F} = {30} := by
-      simp only [image_insert_eq, image_singleton, hφ]
-      norm_num [D, E, F]
-    rw [α, AffineSubspace.map_span, himg, AffineSubspace.mem_affineSpan_singleton, hφ] at h
-    exact h
-  · intro h
-    -- P = aD + bE + cF（a + b + c = 1）と書ける。
-    refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O)
-      (a := 1 - P.1 / 3 - ((P.2.1 - 2) / 4 - P.1 / 3)) (b := (P.2.1 - 2) / 4 - P.1 / 3)
-      (c := P.1 / 3) (by ring) ?_
-    simp only [O, D, E, F, vsub_eq_sub, Prod.ext_iff, Prod.fst_sub, Prod.snd_sub, Prod.fst_add,
-      Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, sub_zero]
-    refine ⟨?_, ?_, ?_⟩ <;> linarith
+  rw [α, ← SetLike.mem_coe, NyushiMath.affineSpan_eq_setOf (a := 4) (b := 3) (c := 4) (d := -30)
+    (Or.inl four_ne_zero) affineIndependent_DEF (by norm_num [D]) (by norm_num [E])
+    (by norm_num [F]), mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
 
 /-- K は 0 ≤ x ≤ 6，0 ≤ y ≤ 6，0 ≤ z ≤ 6 の部分。 -/
 theorem mem_K {P : Space} :

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Vector
 
 /-!
 # 東北大学 2025年度入試 理系 第5問
@@ -186,10 +187,10 @@ theorem part2 (p q : ℝ) (R : Space) :
 
 /-- 平面 α の方程式は 3x + 4y + 5z = 5/2。 -/
 theorem mem_α_iff (X : Space) : X ∈ α ↔ 3 * X 0 + 4 * X 1 + 5 * X 2 = 5 / 2 := by
-  rw [α, AffineSubspace.mem_mk', Submodule.mem_orthogonal_singleton_iff_inner_right]
-  simp only [one_div, vsub_eq_sub, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
-    PiLp.sub_apply, Pi.star_apply, star_trivial, Fin.sum_univ_three, Fin.isValue,
-    Matrix.cons_val_zero, sub_zero, Matrix.cons_val_one, Matrix.cons_val]
+  -- 3(x - 0) + 4(y - 0) + 5(z - 1/2) = 0
+  rw [α, NyushiMath.mem_mk'_orthogonal_singleton_iff_fin_three]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
+    Matrix.head_cons]
   constructor <;> intro h <;> linarith
 
 /-- (2) の点が平面 α 上にあるとき，(p + 6/5)² + (q + 8/5)² = 7。 -/

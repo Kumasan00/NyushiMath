@@ -53,16 +53,10 @@ theorem e_add_two_pi_mul (x : ℝ) (k : ℤ) : e (x + 2 * k * π) = e x := by
 
 /-- e(x) = e(y) となるのは x と y の差が 2π の整数倍のときに限る。 -/
 theorem e_eq_e_iff (x y : ℝ) : e x = e y ↔ ∃ k : ℤ, x = y + 2 * k * π := by
-  constructor
-  · intro h
-    rw [e_eq_exp, e_eq_exp, Complex.exp_eq_exp_iff_exists_int] at h
-    obtain ⟨k, hk⟩ := h
-    refine ⟨k, ?_⟩
-    have := congrArg Complex.im hk
-    simp at this
-    linarith
-  · rintro ⟨k, rfl⟩
-    exact e_add_two_pi_mul y k
+  rw [← NyushiMath.cos_eq_cos_and_sin_eq_sin_iff, e, e, Complex.ext_iff]
+  simp only [add_re, ofReal_re, mul_re, I_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self,
+    add_zero, add_im, mul_im, one_mul, zero_add]
+  exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁.symm, h₂.symm⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁.symm, h₂.symm⟩⟩
 
 /-- e(0) = 1。 -/
 theorem e_zero : e 0 = 1 := by simp [e]

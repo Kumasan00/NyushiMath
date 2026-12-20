@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 大阪大学 2025年度入試 理系 第3問
@@ -109,15 +110,17 @@ theorem exists_theta {α x y : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (h
     exact sqrt_lt_sqrt (by norm_num) (by norm_num)
   have hx1 : -(√6 / 3) ≤ x := by nlinarith
   have hx2 : x ≤ √6 / 3 := by nlinarith
-  refine ⟨arccos x, ⟨?_, ?_⟩, (cos_arccos (by linarith) (by linarith)).symm, ?_⟩
-  · calc α = arccos (√6 / 3) := by rw [← hcα, arccos_cos hα0.le (by linarith [pi_pos])]
-      _ ≤ arccos x := arccos_le_arccos hx2
-  · calc arccos x ≤ arccos (-(√6 / 3)) := arccos_le_arccos hx1
-      _ = π - α := by
-        rw [← hcα, ← cos_pi_sub, arccos_cos (by linarith [pi_pos]) (by linarith)]
-  · rw [sin_arccos, ← sqrt_mul (by norm_num), show 3 * (1 - x ^ 2) = (y + 1) ^ 2 by linarith,
-      sqrt_sq (by linarith)]
-    ring
+  -- 単位円周上の点 (x, (y + 1)/√3) の偏角を α ≤ θ ≤ π - α にとる（cos(π - α) = -√6/3）。
+  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  have h3pos : 0 < √3 := by positivity
+  obtain ⟨θ, hθ, hx, hs⟩ := NyushiMath.exists_cos_sin_mem_Icc (x := x) (y := (y + 1) / √3)
+    (β := π - α) (by rw [div_pow, h3]; linarith) (by positivity) hα0.le (by linarith)
+    (by linarith [hα0])
+    (by rwa [cos_pi_sub, hcα]) (by rwa [hcα])
+  refine ⟨θ, hθ, hx, ?_⟩
+  rw [← hs]
+  field_simp
+  ring
 
 /-- √3 sin θ (cos θ + 1) の導関数は √3 (2cos θ - 1)(cos θ + 1)。 -/
 theorem hasDerivAt_g (θ : ℝ) :

@@ -250,6 +250,7 @@ public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.InscribedAngle
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue
+public import NyushiMath.Lib.InverseFunction
 public import NyushiMath.Lib.Irrational
 public import NyushiMath.Lib.Limit
 public import NyushiMath.Lib.LocalExtremum

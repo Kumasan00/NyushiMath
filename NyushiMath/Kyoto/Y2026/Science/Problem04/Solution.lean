@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 
 /-!
 # 京都大学 2026年度入試 理系 第4問
@@ -110,25 +111,16 @@ theorem mem_construction :
 /-- 正方形 PQRS は，u = Q - P，v = S - P とおくと，|u| = |v| = 1，u ⊥ v，R = Q + S - P。 -/
 theorem square_vertex {P Q R S : Plane} (h : IsUnitSquare P Q R S) :
     ‖Q - P‖ = 1 ∧ ‖S - P‖ = 1 ∧ inner ℝ (Q - P) (S - P) = 0 ∧ R = Q + S - P := by
-  obtain ⟨hPQ, -, hRS, hSP, hP, hQ, -, -⟩ := h
+  obtain ⟨hPQ, -, -, hSP, hP, hQ, hR, hS⟩ := h
   have hu : ‖Q - P‖ = 1 := by rw [← dist_eq_norm, dist_comm, hPQ]
   have hv : ‖S - P‖ = 1 := by rw [← dist_eq_norm, hSP]
   have huv : inner ℝ (Q - P) (S - P) = 0 := by
     rw [real_inner_comm]
     exact (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hP
-  have huw : inner ℝ (P - Q) (R - Q) = 0 :=
-    (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hQ
-  have hw : inner ℝ (Q - P) (R - Q - (S - P)) = 0 := by
-    rw [inner_sub_right, huv, show Q - P = -(P - Q) by abel, inner_neg_left, huw]
-    simp
-  have key : ‖R - S‖ ^ 2 = ‖Q - P‖ ^ 2 + ‖R - Q - (S - P)‖ ^ 2 := by
-    rw [show R - S = (Q - P) + (R - Q - (S - P)) by abel, norm_add_sq_real, hw]
-    ring
-  rw [← dist_eq_norm, hRS, hu] at key
-  have h0 : ‖R - Q - (S - P)‖ = 0 := by nlinarith [norm_nonneg (R - Q - (S - P))]
+  -- 4つの角が直角なので QR→ = PS→
+  have hw := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hP hQ hR hS
   refine ⟨hu, hv, huv, ?_⟩
-  have := norm_eq_zero.1 h0
-  rw [← sub_eq_zero, ← this]
+  rw [← sub_add_cancel R Q, hw]
   abel
 
 /-- 正三角形の内部または辺上の点 X は，辺 BC に関して A と同じ側（辺上を含む）にある：

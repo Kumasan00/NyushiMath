@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Vector
 
 /-!
 # 一橋大学 2025年度入試 文系 第4問
@@ -154,8 +155,8 @@ theorem isCircleInD_center :
     intro h0
     simpa using congrArg (fun v : Space ↦ v 0) h0
   · rintro P ⟨hP, hd⟩
-    rw [AffineSubspace.mem_mk', Submodule.mem_orthogonal_singleton_iff_inner_right] at hP
-    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three] at hP
+    rw [NyushiMath.mem_mk'_orthogonal_singleton_iff_fin_three] at hP
+    simp at hP
     rw [dist_eq_norm, norm_eq_iff] at hd
     simp at hd
     apply mem_D_of

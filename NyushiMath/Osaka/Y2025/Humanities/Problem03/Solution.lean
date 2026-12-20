@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
@@ -60,32 +61,6 @@ theorem deriv_f (t : ℝ) : deriv f t = 2 * t := by
     simpa using (hasDerivAt_pow 2 t).sub_const 1
   exact this.deriv
 
-/-- 点 P の x 座標を a とすると，線分 OP 上で x 座標が x（0 と a の間）の点は直線 OP:
-y = (a - 1/a)x 上の点 (x, (a - 1/a)x)。 -/
-theorem exists_mem_segment_iff {a x : ℝ} (ha : a ≠ 0) (hx : x ∈ uIcc 0 a) (q : ℝ → Prop) :
-    (∃ Y ∈ segment ℝ (0 : ℝ × ℝ) (a, f a), Y.1 = x ∧ q Y.2) ↔ q ((a - 1 / a) * x) := by
-  rw [segment_eq_image]
-  constructor
-  · rintro ⟨_, ⟨θ, -, rfl⟩, h1, h2⟩
-    simp only [smul_zero, zero_add, Prod.smul_mk, smul_eq_mul] at h1 h2
-    convert h2 using 1
-    subst h1
-    unfold f
-    field_simp
-  · intro h
-    refine ⟨_, ⟨x / a, ?_, rfl⟩, ?_, ?_⟩
-    · rcases mem_uIcc.1 hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
-      · have ha' : 0 < a := lt_of_le_of_ne (h0.trans h1) (Ne.symm ha)
-        exact ⟨div_nonneg h0 ha'.le, (div_le_one ha').2 h1⟩
-      · have ha' : a < 0 := lt_of_le_of_ne (h0.trans h1) ha
-        exact ⟨div_nonneg_of_nonpos h1 ha'.le, (div_le_one_of_neg ha').2 h0⟩
-    · simp only [smul_zero, zero_add, Prod.smul_mk, smul_eq_mul]
-      field_simp
-    · simp only [smul_zero, zero_add, Prod.smul_mk, smul_eq_mul]
-      convert h using 1
-      unfold f
-      field_simp
-
 /-- 0 と a の間の x で，放物線 C は直線 OP より下（直線上を含む）にある。 -/
 theorem f_le_line {a x : ℝ} (ha : a ≠ 0) (hx : x ∈ uIcc 0 a) : f x ≤ (a - 1 / a) * x := by
   have key : (a - 1 / a) * x - f x = (a - x) * (x + 1 / a) := by
@@ -125,21 +100,9 @@ theorem line_at_a {a : ℝ} (ha : a ≠ 0) : (a - 1 / a) * a = f a := by
 上にあるとき。 -/
 theorem mem_segment_iff {a : ℝ} (ha : a ≠ 0) (Y : ℝ × ℝ) :
     Y ∈ segment ℝ (0 : ℝ × ℝ) (a, f a) ↔ Y.1 ∈ uIcc 0 a ∧ Y.2 = (a - 1 / a) * Y.1 := by
-  constructor
-  · intro hY
-    have h1 : Y.1 ∈ uIcc 0 a := by
-      rw [segment_eq_image] at hY
-      obtain ⟨θ, ⟨h0, h1⟩, rfl⟩ := hY
-      simp only [smul_zero, zero_add, Prod.smul_mk, smul_eq_mul]
-      rcases le_total 0 a with h | h
-      · rw [uIcc_of_le h]
-        exact ⟨by positivity, by nlinarith⟩
-      · rw [uIcc_of_ge h]
-        exact ⟨by nlinarith, by nlinarith⟩
-    exact ⟨h1, ((exists_mem_segment_iff ha h1 (· = Y.2)).1 ⟨Y, hY, rfl, rfl⟩).symm⟩
-  · rintro ⟨h1, h2⟩
-    obtain ⟨Z, hZ, hZ1, hZ2⟩ := (exists_mem_segment_iff ha h1 (· = Y.2)).2 h2.symm
-    rwa [← Prod.ext hZ1 hZ2]
+  rw [NyushiMath.segment_eq_of_snd_eq (m := a - 1 / a) (k := 0) (by simp)
+    (by rw [add_zero, line_at_a ha])]
+  simp
 
 /-- 0 と a の間（両端を含む）の x が 0 とも a とも異なれば，x は 0 と a の間（両端を除く）にある。 -/
 theorem mem_uIoo_of_mem_uIcc {a x : ℝ} (hx : x ∈ uIcc 0 a) (h0 : x ≠ 0) (ha : x ≠ a) :

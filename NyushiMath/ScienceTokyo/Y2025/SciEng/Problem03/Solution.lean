@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第3問
@@ -34,19 +35,14 @@ noncomputable def probEnd (p : ℝ) (n L : ℕ) : ℝ :=
 n 点となる確率の，L = 0, 1, 2, … についての和。 -/
 def IsQ (p : ℝ) (Q : ℕ → ℝ) : Prop := ∀ n, HasSum (probEnd p n) (Q n)
 
-/-- 1回目が b，2回目以降が t となる確率は，1回目の確率と2回目以降の確率の積。 -/
-theorem prob_cons (p : ℝ) {L : ℕ} (b : Bool) (t : Fin L → Bool) :
-    prob p (Fin.cons b t : Fin (L + 1) → Bool) = (if b then p else 1 - p) * prob p t := by
-  simp [prob, Fin.prod_univ_succ]
-
 /-- 1回目の結果で場合分けする：1回目が表（確率 p）か裏（確率 1 - p）かで和を分ける。 -/
 theorem sum_prob_succ (p : ℝ) (L : ℕ) (P : List Bool → Prop) [DecidablePred P] :
     ∑ s : Fin (L + 1) → Bool with P (List.ofFn s), prob p s =
       p * ∑ t : Fin L → Bool with P (true :: List.ofFn t), prob p t +
         (1 - p) * ∑ t : Fin L → Bool with P (false :: List.ofFn t), prob p t := by
-  simp only [Finset.sum_filter, Finset.mul_sum]
-  rw [← (Fin.consEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool]
-  simp [prob_cons, List.ofFn_succ, mul_ite]
+  simp only [prob]
+  rw [NyushiMath.sum_filter_prod_cons fun b : Bool ↦ if b then p else 1 - p, Fintype.sum_bool]
+  simp [List.ofFn_succ]
 
 /-- 投げた回数が 0 回ではゲームは終わらない。 -/
 theorem not_endsAtLast_nil : ¬EndsAtLast [] := by unfold EndsAtLast; decide

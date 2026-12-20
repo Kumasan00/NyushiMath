@@ -120,21 +120,9 @@ theorem exists_triangle :
   refine ⟨0, !₂[2025, 0], !₂[0, 2700], ⟨?_, Or.inl ?_⟩,
     ⟨⟨3375, by rw [hBC]; norm_num⟩, ⟨2700, by rw [hCA]; norm_num⟩, ⟨2025, by rw [hAB]; norm_num⟩⟩,
     Or.inr (Or.inr hAB)⟩
-  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
-    rintro ⟨v, hv⟩
-    obtain ⟨r₁, e₁⟩ := hv !₂[2025, 0] (by simp)
-    obtain ⟨r₂, e₂⟩ := hv !₂[0, 2700] (by simp)
-    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
-    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
-    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
-    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₀ e₂₁
-    have hr₁ : r₁ ≠ 0 := by rintro rfl; norm_num at e₁₀
-    have hr₂ : r₂ ≠ 0 := by rintro rfl; norm_num at e₂₁
-    have hv₁ : v.ofLp 1 = 0 := (mul_eq_zero.1 e₁₁.symm).resolve_left hr₁
-    rw [hv₁, mul_zero] at e₂₁
-    norm_num at e₂₁
+  · -- AB→ × AC→ = 2025 · 2700 - 0 · 0 ≠ 0。
+    rw [NyushiMath.affineIndependent_origin_iff_cross_ne_zero_fin_two]
+    norm_num
   · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
     simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
 

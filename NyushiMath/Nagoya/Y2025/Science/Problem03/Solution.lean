@@ -204,34 +204,18 @@ theorem volume_line_eq_zero (a : ℝ) :
   rw [NyushiMath.volume_xAxis] at h
   exact h
 
-/-- C の面積は πr²（座標で表した C：(x - 1)² + y² ≤ r²）。 -/
-theorem volume_disk {r : ℝ} (hr : 0 ≤ r) :
-    volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2} = ENNReal.ofReal (π * r ^ 2) := by
-  simpa using NyushiMath.volume_closedDisk 1 0 hr
-
-/-- C の下半分 (y ≤ 0) と上半分 (y ≥ 0) の面積の和は C の面積 πr²（共通部分は直線 y = 0 上）。 -/
+/-- C の下半分 (y ≤ 0) と上半分 (y ≥ 0) の面積の和は C の面積 πr²：どちらも中心 (1, 0) を通る直線
+y = 0 で分けた半円で，面積は πr²/2。 -/
 theorem volume_C_lower_add_upper {r : ℝ} (hr : 0 ≤ r) :
     volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} +
       volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} =
       ENNReal.ofReal (π * r ^ 2) := by
-  have hm : MeasurableSet {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} := by
-    rw [ofPred_and]
-    exact MeasurableSet.inter (measurableSet_le (by fun_prop) (by fun_prop))
-      (measurableSet_le (by fun_prop) (by fun_prop))
-  have hd : AEDisjoint volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0}
-      {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} :=
-    measure_mono_null (fun p hp ↦ (le_antisymm hp.1.2 hp.2.2 : p.2 = 0))
-      NyushiMath.volume_xAxis
-  rw [← measure_union₀ hm.nullMeasurableSet hd, ← volume_disk hr]
+  have hl := NyushiMath.volume_halfDisk (1, 0) hr (a := 0) (b := 1) (Or.inr one_ne_zero)
+  have hu := NyushiMath.volume_halfDisk (1, 0) hr (a := 0) (b := -1) (Or.inr (by norm_num))
+  simp only [sub_zero, zero_mul, zero_add, one_mul, neg_one_mul, neg_nonpos] at hl hu
+  rw [hl, hu, ← ENNReal.ofReal_add (by positivity) (by positivity)]
   congr 1
-  ext p
-  simp only [mem_union, mem_ofPred_eq]
-  constructor
-  · rintro (h | h) <;> exact h.1
-  · intro h
-    rcases le_total p.2 0 with h' | h'
-    · exact Or.inl ⟨h, h'⟩
-    · exact Or.inr ⟨h, h'⟩
+  ring
 
 /-- 回転後の C の外側半分の面積は C の上半分の面積に等しい（角 α の回転で移り合う）。 -/
 theorem volume_outer_half (r α : ℝ) :

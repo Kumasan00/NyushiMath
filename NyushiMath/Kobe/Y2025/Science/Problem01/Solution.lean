@@ -1,9 +1,9 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.LocalExtremum
+import NyushiMath.Lib.Quadratic
 
 /-!
 # 神戸大学 2025年度入試 理系 第1問
@@ -314,15 +314,14 @@ c + 1/4 < 0 なら0個（判別式）。 -/
 theorem encard_sq_sub_eq (c : ℝ) :
     {x : ℝ | x ^ 2 - x = c}.encard =
       if 0 < c + 1 / 4 then 2 else if c + 1 / 4 = 0 then 1 else 0 := by
-  have : {x : ℝ | x ^ 2 - x = c} = (fun s ↦ s + 1 / 2) '' {s : ℝ | 1 * s ^ 2 = c + 1 / 4} := by
+  have : {x : ℝ | x ^ 2 - x = c} = {x | x ^ 2 - 1 * x + -c = 0} := by
     ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_image]
-    constructor
-    · intro h
-      exact ⟨x - 1 / 2, by linear_combination h, by ring⟩
-    · rintro ⟨s, hs, rfl⟩
-      linear_combination hs
-  rw [this, (add_left_injective _).encard_image, NyushiMath.encard_mul_sq_eq one_pos]
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linarith
+  -- 判別式は 1 - 4(-c) = 4(c + 1/4)。
+  rw [this, NyushiMath.encard_sq_sub_mul_add_eq_zero,
+    show (1 : ℝ) ^ 2 - 4 * -c = 4 * (c + 1 / 4) by ring]
+  simp
 
 /-- 2次方程式 x² - x = c の実数解は高々2個。 -/
 theorem encard_sq_sub_eq_le_two (c : ℝ) : {x : ℝ | x ^ 2 - x = c}.encard ≤ 2 := by

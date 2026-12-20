@@ -102,15 +102,10 @@ theorem region_eq : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' reg
 
 /-- (1) 放物線 C と直線 l で囲まれた領域の面積は 1/3。 -/
 theorem part1 : (volume region).toReal = 1 / 3 := by
+  -- l と C の差は (x - 2) - (2x² - x - 2) = 2(x - 0)(1 - x) なので，1/6公式より 2 · 1³/6
   rw [← NyushiMath.volume_preimage_toLp_fin_two, region_eq,
-    NyushiMath.area_between (f := fun x ↦ 2 * x ^ 2 - x - 2) (g := fun x ↦ x - 2) (by fun_prop)
-      (by fun_prop) zero_le_one (by fun_prop : Continuous _).integrableOn_Icc
-      (by fun_prop : Continuous _).integrableOn_Icc fun x hx ↦ by nlinarith [hx.1, hx.2]]
-  -- ∫_0^1 {(x - 2) - (2x² - x - 2)} dx = -2∫_0^1 (x - 0)(x - 1) dx（1/6公式）
-  have h : (fun x : ℝ ↦ x - 2 - (2 * x ^ 2 - x - 2)) = fun x ↦ -2 * ((x - 0) * (x - 1)) := by
-    funext x
-    ring
-  rw [h, intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
+    NyushiMath.area_between_sub_mul_sub (u := fun x ↦ 2 * x ^ 2 - x - 2) (v := fun x ↦ x - 2)
+      zero_le_two zero_le_one (by fun_prop) (by fun_prop) fun x _ ↦ by ring]
   norm_num
 
 /-- 直線 l: x - y - 2 = 0。 -/

@@ -170,15 +170,9 @@ theorem Q_eq {Q : ℝ × ℝ} (hQ : Q ∈ l₁ ∩ {X | X.2 = -X.1 - 9 / 4}) : Q
 theorem mem_segment_iff (Y : ℝ × ℝ) :
     Y ∈ segment ℝ ((-3 / 2 : ℝ), (-3 / 4 : ℝ)) ((3 / 2 : ℝ), (-15 / 4 : ℝ)) ↔
       Y.1 ∈ Set.Icc (-3 / 2) (3 / 2) ∧ Y.2 = -Y.1 - 9 / 4 := by
-  constructor
-  · rintro ⟨s, t, hs, ht, hst, rfl⟩
-    simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, Set.mem_Icc]
-    refine ⟨⟨by linarith, by linarith⟩, by linear_combination (-9 / 4 : ℝ) * hst⟩
-  · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-    refine ⟨(3 / 2 - Y.1) / 3, (Y.1 + 3 / 2) / 3, by linarith, by linarith, by ring, ?_⟩
-    ext
-    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; ring
-    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; rw [h₃]; ring
+  rw [NyushiMath.segment_eq_of_snd_eq (m := -1) (k := -9 / 4) (by norm_num) (by norm_num),
+    Set.mem_ofPred_eq, Set.uIcc_of_le (by norm_num)]
+  exact and_congr_right fun _ ↦ by constructor <;> intro h <;> linarith
 
 /-- -3/2 ≤ x ≤ 3/2 では C₁ は l₂ より上（l₂ 上を含む）にある。 -/
 theorem l₂_le_f₁ (x : ℝ) : -x - 9 / 4 ≤ f₁ x := by
@@ -199,15 +193,7 @@ theorem R_eq {R : ℝ × ℝ} (hR : R ∈ C₁ ∩ l₁) : R = (3 / 2, -3 / 4) :
 theorem mem_segment_QR_iff (Y : ℝ × ℝ) :
     Y ∈ segment ℝ ((3 / 2 : ℝ), (-15 / 4 : ℝ)) ((3 / 2 : ℝ), (-3 / 4 : ℝ)) ↔
       Y.1 = 3 / 2 ∧ Y.2 ∈ Set.Icc (-15 / 4) (-3 / 4) := by
-  constructor
-  · rintro ⟨s, t, hs, ht, hst, rfl⟩
-    simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul, Set.mem_Icc]
-    refine ⟨by linear_combination (3 / 2 : ℝ) * hst, by linarith, by linarith⟩
-  · rintro ⟨h₁, h₂, h₃⟩
-    refine ⟨(-3 / 4 - Y.2) / 3, (Y.2 + 15 / 4) / 3, by linarith, by linarith, by ring, ?_⟩
-    ext
-    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; rw [h₁]; ring
-    · simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]; ring
+  rw [NyushiMath.segment_vertical, Set.mem_ofPred_eq, Set.uIcc_of_le (by norm_num)]
 
 /-- 境界上の点は，C₁ の -3/2 ≤ x ≤ 3/2 の部分，直線 y = -x - 9/4 の -3/2 ≤ x ≤ 3/2 の部分（線分 PQ），
 x = 3/2，-15/4 ≤ y ≤ -3/4 の部分（線分 QR）のどれかの上の点にほかならない。 -/

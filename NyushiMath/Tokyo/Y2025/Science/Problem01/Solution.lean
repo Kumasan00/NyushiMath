@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.ArcLength
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
 
@@ -135,9 +136,7 @@ theorem image_U {g : ℝ → ℝ} (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = y
 
 /-- 線分 AD は y = 0 (0 ≤ u ≤ 1)。 -/
 theorem segment_AD : segment ℝ A D = {p | p.1 ∈ Icc (0 : ℝ) 1 ∧ p.2 = 0} := by
-  rw [segment_eq_image]
-  ext ⟨u, v⟩
-  simp [A, D, eq_comm]
+  rw [A, D, NyushiMath.segment_horizontal, uIcc_of_le zero_le_one]
 
 /-- 点が曲線 U_t (0 ≤ t ≤ 1) と線分 AD の和集合の上にあるのは，0 ≤ u ≤ 1 で v = g(u) または
 v = 0 のとき。 -/

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Hokkaido.Y2026.Common.DiceScore.Solution
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 北海道大学 2026年度入試 文系 第4問
@@ -67,49 +68,23 @@ theorem even_triple_iff {u v w : ℕ} (h : u + v + w = 4) :
 theorem card_two_kinds {n k l p q : ℕ} (hn : k + l = n) (hpq : p ≠ q) :
     #{ω : Fin n → Fin 6 | (∀ i, mult (ω i) = p ∨ mult (ω i) = q) ∧ #{i | mult (ω i) = p} = k} =
       n.choose k * #{d : Fin 6 | mult d = p} ^ k * #{d : Fin 6 | mult d = q} ^ l := by
-  -- p を掛ける回の集合 S で分ける
-  have hset : ({ω : Fin n → Fin 6 |
-      (∀ i, mult (ω i) = p ∨ mult (ω i) = q) ∧ #{i | mult (ω i) = p} = k} : Finset _) =
-      (powersetCard k univ).biUnion
-        (fun S ↦ {ω : Fin n → Fin 6 | ∀ i, mult (ω i) = if i ∈ S then p else q}) := by
-    ext ω
-    simp only [mem_filter, mem_univ, true_and, mem_biUnion, mem_powersetCard, subset_univ]
+  -- 1 回の目で，p か q を掛けて p を掛ける目は p を掛ける目，p を掛けない目は q を掛ける目
+  have hp : #{d : Fin 6 | (mult d = p ∨ mult d = q) ∧ mult d = p} = #{d : Fin 6 | mult d = p} := by
+    congr 1
+    ext d
+    simp only [mem_filter, mem_univ, true_and]
+    tauto
+  have hq : #{d : Fin 6 | (mult d = p ∨ mult d = q) ∧ ¬mult d = p} =
+      #{d : Fin 6 | mult d = q} := by
+    congr 1
+    ext d
+    simp only [mem_filter, mem_univ, true_and]
     constructor
-    · rintro ⟨h, hk⟩
-      refine ⟨({i | mult (ω i) = p} : Finset (Fin n)), hk, fun i ↦ ?_⟩
-      by_cases hi : mult (ω i) = p
-      · simp [hi]
-      · simpa [hi] using (h i).resolve_left hi
-    · rintro ⟨S, hS, h⟩
-      have hS' : ({i | mult (ω i) = p} : Finset _) = S := by
-        ext i
-        have := h i
-        by_cases hi : i ∈ S <;> simp_all [Ne.symm hpq]
-      refine ⟨fun i ↦ ?_, hS' ▸ hS⟩
-      have := h i
-      split_ifs at this <;> simp [this]
-  -- p を掛ける回の集合が S である列は，各回の目の選び方の積で Aᵏ Bˡ 通り
-  have hfib (S : Finset (Fin n)) (hS : S ∈ powersetCard k univ) :
-      #{ω : Fin n → Fin 6 | ∀ i, mult (ω i) = if i ∈ S then p else q} =
-        #{d : Fin 6 | mult d = p} ^ k * #{d : Fin 6 | mult d = q} ^ l := by
-    rw [mem_powersetCard] at hS
-    have hc := card_add_card_compl S
-    rw [Fintype.card_fin] at hc
-    rw [card_forall_mult_eq, prod_congr rfl (fun i _ ↦
-      apply_ite (fun r ↦ #{d : Fin 6 | mult d = r}) (i ∈ S) p q), prod_ite, prod_const, prod_const]
-    simp only [filter_mem_eq_inter, univ_inter, filter_not, ← compl_eq_univ_sdiff]
-    rw [hS.2, show #Sᶜ = l by omega]
-  rw [hset, card_biUnion]
-  · rw [sum_congr rfl hfib, sum_const, card_powersetCard, card_univ, Fintype.card_fin,
-      smul_eq_mul, mul_assoc]
-  · intro S _ T _ hST
-    rw [Function.onFun, disjoint_left]
-    intro ω h₁ h₂
-    simp only [mem_filter, mem_univ, true_and] at h₁ h₂
-    apply hST
-    ext i
-    have := (h₁ i).symm.trans (h₂ i)
-    by_cases hS : i ∈ S <;> by_cases hT : i ∈ T <;> simp_all
+    · rintro ⟨h | h, h'⟩
+      exacts [absurd h h', h]
+    · exact fun h ↦ ⟨Or.inr h, fun h' ↦ hpq (h'.symm.trans h)⟩
+  rw [NyushiMath.card_forall_and_card_filter_eq (fun d ↦ mult d = p ∨ mult d = q)
+    (fun d ↦ mult d = p), hp, hq, show n - k = l by omega]
 
 /-- 2 を a 回，3 を b 回掛け，5 は掛けない n 回（n = a + b）の目の列は ₙCₐ 4ᵃ 通り（2 を掛ける
 目は 4 通り，3 を掛ける目は 1 通り）。 -/

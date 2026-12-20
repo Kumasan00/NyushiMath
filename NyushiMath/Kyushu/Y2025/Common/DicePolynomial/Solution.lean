@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Quadratic
 
 /-!
 # さいころの出目で定まる整式（九州大学 2025年度入試 理系 第5問・文系 第4問）
@@ -49,21 +50,6 @@ theorem quad_eq_zero_iff_of_eq {a b : ℕ} (h : a ^ 2 = 4 * b) (x : ℝ) :
   have : x ^ 2 - a * x + b = (x - a / 2) ^ 2 := by linear_combination -h' / 4
   rw [this, pow_eq_zero_iff two_ne_zero, sub_eq_zero]
 
-/-- 判別式 a² - 4b が正なら，x² - ax + b = 0 は異なる 2 つの実数解をもつ。 -/
-theorem exists_two_roots_of_gt {a b : ℕ} (h : 4 * b < a ^ 2) :
-    ∃ r s : ℝ, r ≠ s ∧ r ^ 2 - a * r + b = 0 ∧ s ^ 2 - a * s + b = 0 := by
-  have hD : (0 : ℝ) < a ^ 2 - 4 * b := by
-    have : ((4 * b : ℕ) : ℝ) < (a ^ 2 : ℕ) := by exact_mod_cast h
-    push_cast at this
-    linarith
-  have hd : 0 < Real.sqrt (a ^ 2 - 4 * b) := Real.sqrt_pos.2 hD
-  have hd2 : Real.sqrt (a ^ 2 - 4 * b) ^ 2 = a ^ 2 - 4 * b := Real.sq_sqrt hD.le
-  refine ⟨(a + Real.sqrt (a ^ 2 - 4 * b)) / 2, (a - Real.sqrt (a ^ 2 - 4 * b)) / 2, ?_, ?_, ?_⟩
-  · intro h0
-    linarith
-  · linear_combination hd2 / 4
-  · linear_combination hd2 / 4
-
 /-- f(x) = 0 をみたす実数 x がちょうど 1 個であるのは，x² - ax + b = 0 が実数解をもたない
 （a² < 4b）か，重解 x = a/2 が c に等しい（a² = 4b かつ a = 2c）ときである。 -/
 theorem ncard_eq_one_iff (a b c : ℕ) :
@@ -94,7 +80,12 @@ theorem ncard_eq_one_iff (a b c : ℕ) :
         push_cast
         ring
       rw [this, Set.pair_eq_singleton, Set.ncard_singleton]
-  · obtain ⟨r, s, hrs, hr, hs⟩ := exists_two_roots_of_gt h
+  · -- 判別式 a² - 4b が正なので，x² - ax + b = 0 は異なる 2 つの実数解 r, s をもつ。
+    have hD : (0 : ℝ) < a ^ 2 - 4 * b := by
+      have : ((4 * b : ℕ) : ℝ) < (a ^ 2 : ℕ) := by exact_mod_cast h
+      push_cast at this
+      linarith
+    obtain ⟨r, s, hrs, hr, hs⟩ := (NyushiMath.exists_ne_sq_sub_mul_add_eq_zero_iff a b).2 hD
     have hn : ¬ (a ^ 2 < 4 * b ∨ (a ^ 2 = 4 * b ∧ a = 2 * c)) := by
       rintro (h' | ⟨h', -⟩)
       · exact lt_asymm h h'

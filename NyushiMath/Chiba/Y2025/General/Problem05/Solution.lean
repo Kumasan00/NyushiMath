@@ -45,12 +45,9 @@ theorem step_eq (d : Fin 6) :
 起こる）。 -/
 theorem card_fiber {n : ℕ} (s : Fin n → Fin 3) :
     #{ω : Fin n → Fin 6 | (fun i ↦ (![0, 0, 1, 1, 2, 2] (ω i) : Fin 3)) = s} = 2 ^ n := by
-  have h : ({ω : Fin n → Fin 6 | (fun i ↦ (![0, 0, 1, 1, 2, 2] (ω i) : Fin 3)) = s} :
-      Finset _) = Fintype.piFinset fun i ↦ {d : Fin 6 | (![0, 0, 1, 1, 2, 2] d : Fin 3) = s i} := by
-    ext ω
-    simp [Fintype.mem_piFinset, funext_iff]
   have h2 : ∀ c : Fin 3, #{d : Fin 6 | (![0, 0, 1, 1, 2, 2] d : Fin 3) = c} = 2 := by decide
-  rw [h, Fintype.card_piFinset]
+  simp only [funext_iff]
+  rw [NyushiMath.card_forall fun i d ↦ (![0, 0, 1, 1, 2, 2] d : Fin 3) = s i]
   simp [h2]
 
 /-- 各回に A，B，C はそれぞれ確率 1/3 で起こるから，A，B，C の列 s だけで決まる事象の確率は，

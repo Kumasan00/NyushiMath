@@ -35,83 +35,6 @@ theorem eq_ofReal_sub_of_add_eq {a : ENNReal} {x y : ℝ} (hy : 0 ≤ y)
   rw [ENNReal.ofReal_sub x hy]
   exact ENNReal.eq_sub_of_add_eq ENNReal.ofReal_ne_top h
 
-/-- 扇形は円と2つの半平面の共通部分：α < β ≤ α + π のとき，中心 c，半径 r の円（内部を含む）のうち，
-c から偏角 α の向きにのびる半直線の左側かつ偏角 β の向きにのびる半直線の右側にある部分は，
-中心角 β - α の扇形で，面積は ½r²(β - α)。 -/
-theorem volume_sector_halfPlanes {r α β : ℝ} (hr : 0 ≤ r) (hαβ : α < β) (hβ : β ≤ α + π)
-    (c : ℝ × ℝ) :
-    volume {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
-      0 ≤ (p.2 - c.2) * cos α - (p.1 - c.1) * sin α ∧
-      0 ≤ (p.1 - c.1) * sin β - (p.2 - c.2) * cos β} = ENNReal.ofReal (r ^ 2 * (β - α) / 2) := by
-  have key : {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
-      0 ≤ (p.2 - c.2) * cos α - (p.1 - c.1) * sin α ∧
-      0 ≤ (p.1 - c.1) * sin β - (p.2 - c.2) * cos β} = (fun p ↦ p + -c) ⁻¹'
-        {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 r, ∃ θ ∈ Set.Icc α β, p = (ρ * cos θ, ρ * sin θ)} := by
-    ext p
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Icc]
-    have hp : p + -c = (p.1 - c.1, p.2 - c.2) := by ext <;> simp [sub_eq_add_neg]
-    rw [hp]
-    generalize p.1 - c.1 = x
-    generalize p.2 - c.2 = y
-    constructor
-    · rintro ⟨h1, h2, h3⟩
-      obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = √(x ^ 2 + y ^ 2) := ⟨_, rfl⟩
-      have hρ2 : ρ ^ 2 = x ^ 2 + y ^ 2 := by rw [hρ]; exact sq_sqrt (by positivity)
-      have hρ0 : 0 ≤ ρ := by rw [hρ]; exact sqrt_nonneg _
-      have hρr : ρ ≤ r := by rw [hρ]; exact (sqrt_le_left hr).2 h1
-      rcases hρ0.eq_or_lt with h0 | h0
-      · have hx0 : x = 0 := by nlinarith
-        have hy0 : y = 0 := by nlinarith
-        exact ⟨0, ⟨le_rfl, hr⟩, α, ⟨le_rfl, hαβ.le⟩, by simp [hx0, hy0]⟩
-      · -- 偏角 α の向きを基準にした偏角 φ = arccos c'（0 ≤ φ ≤ π）をとる。
-        obtain ⟨c', hc'⟩ : ∃ c', c' = (x * cos α + y * sin α) / ρ := ⟨_, rfl⟩
-        obtain ⟨s', hs'⟩ : ∃ s', s' = (y * cos α - x * sin α) / ρ := ⟨_, rfl⟩
-        have hρc : ρ * c' = x * cos α + y * sin α := by rw [hc']; exact mul_div_cancel₀ _ h0.ne'
-        have hρs : ρ * s' = y * cos α - x * sin α := by rw [hs']; exact mul_div_cancel₀ _ h0.ne'
-        have hs0 : 0 ≤ s' := by rw [hs']; exact div_nonneg h2 hρ0
-        have hcs : c' ^ 2 + s' ^ 2 = 1 := by
-          have : ρ ^ 2 * (c' ^ 2 + s' ^ 2) = ρ ^ 2 * 1 := by
-            linear_combination (ρ * c' + x * cos α + y * sin α) * hρc +
-              (ρ * s' + y * cos α - x * sin α) * hρs + (x ^ 2 + y ^ 2) * sin_sq_add_cos_sq α - hρ2
-          exact mul_left_cancel₀ (by positivity) this
-        have hcosφ : cos (arccos c') = c' := cos_arccos (by nlinarith) (by nlinarith)
-        have hsinφ : sin (arccos c') = s' := by
-          rw [sin_arccos, show 1 - c' ^ 2 = s' ^ 2 by linarith, sqrt_sq hs0]
-        have hxe : x = ρ * cos (α + arccos c') := by
-          rw [cos_add, hcosφ, hsinφ]
-          linear_combination (-cos α) * hρc + sin α * hρs - x * sin_sq_add_cos_sq α
-        have hye : y = ρ * sin (α + arccos c') := by
-          rw [sin_add, hcosφ, hsinφ]
-          linear_combination (-sin α) * hρc - cos α * hρs - y * sin_sq_add_cos_sq α
-        refine ⟨ρ, ⟨hρ0, hρr⟩, α + arccos c', ⟨by linarith [arccos_nonneg c'], ?_⟩, ?_⟩
-        · by_contra hlt
-          push Not at hlt
-          have hneg : sin (β - (α + arccos c')) < 0 :=
-            sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith [arccos_le_pi c'])
-          have h3' : x * sin β - y * cos β = ρ * sin (β - (α + arccos c')) := by
-            rw [sin_sub]
-            linear_combination sin β * hxe - cos β * hye
-          rw [h3'] at h3
-          exact absurd h3 (not_le.2 (mul_neg_of_pos_of_neg h0 hneg))
-        · rw [← hxe, ← hye]
-    · rintro ⟨ρ, ⟨hρ0, hρr⟩, θ, ⟨hθ1, hθ2⟩, heq⟩
-      simp only [Prod.mk.injEq] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      refine ⟨?_, ?_, ?_⟩
-      · have : (ρ * cos θ) ^ 2 + (ρ * sin θ) ^ 2 = ρ ^ 2 := by
-          linear_combination ρ ^ 2 * cos_sq_add_sin_sq θ
-        rw [this]
-        exact pow_le_pow_left₀ hρ0 hρr 2
-      · have : ρ * sin θ * cos α - ρ * cos θ * sin α = ρ * sin (θ - α) := by
-          rw [sin_sub]; ring
-        rw [this]
-        exact mul_nonneg hρ0 (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
-      · have : ρ * cos θ * sin β - ρ * sin θ * cos β = ρ * sin (β - θ) := by
-          rw [sin_sub]; ring
-        rw [this]
-        exact mul_nonneg hρ0 (sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
-  rw [key, measure_preimage_add_right, NyushiMath.volume_sector hr hαβ.le (by linarith [pi_pos])]
-
 /-! ### 準備：直交座標 -/
 
 open RealInnerProductSpace
@@ -302,37 +225,23 @@ def stadium (r : ℝ) : Set (ℝ × ℝ) := {p | ∃ t ∈ Set.Icc (0 : ℝ) 1, 
 theorem volume_halfDisc_left {r : ℝ} (hr : 0 ≤ r) (a : ℝ) :
     volume {p : ℝ × ℝ | p.1 ≤ a ∧ (p.1 - a) ^ 2 + p.2 ^ 2 ≤ r ^ 2} =
       ENNReal.ofReal (π * r ^ 2 / 2) := by
-  have h := volume_sector_halfPlanes hr (α := π / 2) (β := π / 2 + π) (by linarith [pi_pos])
-    le_rfl (a, 0)
-  rw [show r ^ 2 * (π / 2 + π - π / 2) / 2 = π * r ^ 2 / 2 by ring] at h
-  rw [← h]
+  -- 直線 x = a の左側 1 · (x - a) + 0 · (y - 0) ≤ 0
+  rw [← NyushiMath.volume_halfDisk (a, 0) hr (a := 1) (b := 0) (Or.inl one_ne_zero)]
   congr 1
   ext p
-  simp only [Set.mem_ofPred_eq, cos_pi_div_two, sin_pi_div_two, sin_add_pi, cos_add_pi, sub_zero,
-    mul_zero, mul_one, zero_sub, neg_zero, mul_neg]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, by linarith, by linarith⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨by linarith, h1⟩
+  simp only [Set.mem_ofPred_eq, sub_zero, one_mul, zero_mul, add_zero, sub_nonpos]
+  exact and_comm
 
 /-- 右半円の面積：中心 (a, 0)，半径 r の円（内部を含む）の x ≥ a の部分の面積は πr²/2。 -/
 theorem volume_halfDisc_right {r : ℝ} (hr : 0 ≤ r) (a : ℝ) :
     volume {p : ℝ × ℝ | a ≤ p.1 ∧ (p.1 - a) ^ 2 + p.2 ^ 2 ≤ r ^ 2} =
       ENNReal.ofReal (π * r ^ 2 / 2) := by
-  have h := volume_sector_halfPlanes hr (α := -(π / 2)) (β := π / 2) (by linarith [pi_pos])
-    (by linarith) (a, 0)
-  rw [show r ^ 2 * (π / 2 - -(π / 2)) / 2 = π * r ^ 2 / 2 by ring] at h
-  rw [← h]
+  -- 直線 x = a の右側 (-1) · (x - a) + 0 · (y - 0) ≤ 0
+  rw [← NyushiMath.volume_halfDisk (a, 0) hr (a := -1) (b := 0) (Or.inl (by norm_num))]
   congr 1
   ext p
-  simp only [Set.mem_ofPred_eq, cos_pi_div_two, sin_pi_div_two, cos_neg, sin_neg, sub_zero,
-    mul_zero, mul_one, zero_sub, mul_neg, neg_neg]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, by linarith, by linarith⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨by linarith, h1⟩
+  simp only [Set.mem_ofPred_eq, sub_zero, neg_one_mul, zero_mul, add_zero, neg_nonpos, sub_nonneg]
+  exact and_comm
 
 /-- `stadium r` は，左半円，縦 2r 横 1 の長方形，右半円に分けられる。 -/
 theorem stadium_eq {r : ℝ} (hr : 0 ≤ r) :
@@ -717,8 +626,8 @@ x sin θ ≤ y cos θ の部分（偏角 π/2 から π + θ までの扇形）�
 theorem volume_cutSector {r θ : ℝ} (hr : 0 ≤ r) (hθ₀ : 0 < θ) (hθ₁ : θ ≤ π / 2) :
     volume {p : ℝ × ℝ | p.1 ≤ 0 ∧ p.1 ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.1 * sin θ ≤ p.2 * cos θ} =
       ENNReal.ofReal (r ^ 2 * (π / 2 + θ) / 2) := by
-  have h := volume_sector_halfPlanes hr (α := π / 2) (β := θ + π) (by linarith [pi_pos])
-    (by linarith) (0, 0)
+  have h := NyushiMath.volume_disk_inter_halfPlanes (0, 0) hr (α := π / 2) (β := θ + π)
+    (by linarith [pi_pos]) (by linarith)
   rw [show r ^ 2 * (θ + π - π / 2) / 2 = r ^ 2 * (π / 2 + θ) / 2 by ring] at h
   rw [← h]
   congr 1

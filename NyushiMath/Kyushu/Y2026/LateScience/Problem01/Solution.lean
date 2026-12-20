@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
-import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Sphere
@@ -779,44 +778,37 @@ theorem volume_union {s t : Set (ℝ × ℝ)} (hm : MeasurableSet t)
   rw [measure_union₀ hm.nullMeasurableSet h₀,
     ENNReal.toReal_add (volume_ne_top hs) (volume_ne_top ht)]
 
-/-- 直径 PQ（直線 y = 4x/3 - 2）で円を分けた2つの半円の面積は等しい：中心 (6, 6) に関する
-対称移動で入れ替わる。 -/
+/-- 直径 PQ（直線 y = 4x/3 - 2）より下の半円の面積は 18π（半円の面積 π · 6²/2）。直線は中心 (6, 6) を
+通り，y ≤ 4x/3 - 2 は -(4/3)(x - 6) + (y - 6) ≤ 0。 -/
 theorem volume_half_lower :
-    volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} =
-      volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} := by
-  have hm : MeasurableSet
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} := by
-    rw [Set.ofPred_and]
-    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
-      (measurableSet_le (by fun_prop) (by fun_prop))
-  rw [← ((volume : Measure (ℝ × ℝ)).measurePreserving_sub_left ((12, 12) : ℝ × ℝ)).measure_preimage
-    hm.nullMeasurableSet]
-  congr 1
-  ext p
-  simp only [Set.mem_ofPred_eq, Set.mem_preimage, Prod.fst_sub, Prod.snd_sub]
-  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> nlinarith
+    (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2}).toReal =
+      18 * π := by
+  have h := NyushiMath.volume_halfDisk (6, 6) (r := 6) (a := -(4 / 3)) (b := 1) (by norm_num)
+    (Or.inr one_ne_zero)
+  rw [show {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} =
+      {p : ℝ × ℝ | (p.1 - (6, 6).1) ^ 2 + (p.2 - (6, 6).2) ^ 2 ≤ 6 ^ 2 ∧
+        -(4 / 3) * (p.1 - (6, 6).1) + 1 * (p.2 - (6, 6).2) ≤ 0} by
+    ext p
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith,
+    h, ENNReal.toReal_ofReal (by positivity)]
+  ring
 
-/-- 半円の面積は 18π（円の面積 36π の半分）。 -/
+/-- 直径 PQ（直線 y = 4x/3 - 2）より上の半円の面積は 18π（半円の面積 π · 6²/2）。直線は中心 (6, 6) を
+通り，4x/3 - 2 ≤ y は (4/3)(x - 6) - (y - 6) ≤ 0。 -/
 theorem volume_half_upper :
     (volume {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2}).toReal =
       18 * π := by
-  have hm : MeasurableSet
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} := by
-    rw [Set.ofPred_and]
-    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
-      (measurableSet_le (by fun_prop) (by fun_prop))
-  have hunion := volume_union
-    (s := {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2})
-    hm (fun p hp ↦ hp.1) (fun p hp ↦ hp.1)
-    (measure_mono_null (fun p hp ↦ le_antisymm hp.2.2 hp.1.2)
-      (NyushiMath.volume_graph (g := fun x ↦ 4 / 3 * x - 2) (by fun_prop)))
-  have heq : {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} ∪
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ p.2 ≤ 4 / 3 * p.1 - 2} =
-      {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36} := by
+  have h := NyushiMath.volume_halfDisk (6, 6) (r := 6) (a := 4 / 3) (b := -1) (by norm_num)
+    (Or.inr (by norm_num))
+  rw [show {p : ℝ × ℝ | (p.1 - 6) ^ 2 + (p.2 - 6) ^ 2 ≤ 36 ∧ 4 / 3 * p.1 - 2 ≤ p.2} =
+      {p : ℝ × ℝ | (p.1 - (6, 6).1) ^ 2 + (p.2 - (6, 6).2) ^ 2 ≤ 6 ^ 2 ∧
+        4 / 3 * (p.1 - (6, 6).1) + -1 * (p.2 - (6, 6).2) ≤ 0} by
     ext p
-    simp only [Set.mem_union, Set.mem_ofPred_eq, ← and_or_left, le_total, and_true]
-  rw [heq, volume_disk, volume_half_lower, ENNReal.toReal_ofReal (by positivity)] at hunion
-  linarith
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith,
+    h, ENNReal.toReal_ofReal (by positivity)]
+  ring
 
 /-- 放物線 C₂ と直径 PQ で囲まれた部分 E（12/5 ≤ x ≤ 48/5，4x/3 - 2 ≤ y ≤ f(x)）の面積は，
 1/6公式により (5/27)·(48/5 - 12/5)³/6 = 288/25。 -/
@@ -824,14 +816,10 @@ theorem volume_lens :
     (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (12 / 5) (48 / 5) ∧
       p.2 ∈ Set.Icc (4 / 3 * p.1 - 2) (-5 / 27 * (p.1 - 48 / 5) ^ 2 + 54 / 5)}).toReal =
         288 / 25 := by
-  rw [NyushiMath.area_between (f := fun x ↦ 4 / 3 * x - 2)
-    (g := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (by fun_prop) (by fun_prop) (by norm_num)
-    (by fun_prop : Continuous _).integrableOn_Icc (by fun_prop : Continuous _).integrableOn_Icc
-    (fun x hx ↦ by
-      have := sub_line x
-      nlinarith [hx.1, hx.2])]
-  simp only [sub_line, mul_assoc]
-  rw [intervalIntegral.integral_const_mul, NyushiMath.integral_sub_mul_sub]
+  -- 高さの差は (5/27)(x - 12/5)(48/5 - x)（`sub_line`）
+  rw [NyushiMath.area_between_sub_mul_sub (u := fun x ↦ 4 / 3 * x - 2)
+    (v := fun x ↦ -5 / 27 * (x - 48 / 5) ^ 2 + 54 / 5) (k := 5 / 27) (by norm_num) (by norm_num)
+    (by fun_prop) (by fun_prop) fun x _ ↦ by rw [sub_line]; ring]
   norm_num
 
 /-- E は可測。 -/
@@ -941,7 +929,7 @@ theorem volume_lower_prod :
       rcases le_total p.2 (4 / 3 * p.1 - 2) with h | h
       · exact Or.inl ⟨hd, h⟩
       · exact Or.inr ⟨mem_Icc_of_between h hf, h, hf⟩
-  rw [heq, volume_half_lower, volume_half_upper, volume_lens] at hunion
+  rw [heq, volume_half_lower, volume_lens] at hunion
   exact hunion
 
 /-- 放物線より上の部分の面積は 18π - 288/25（平面の点 (x, y) を `ℝ × ℝ` の元とみなした

@@ -125,67 +125,24 @@ theorem four_dvd_score_iff {n : ℕ} (ω : Fin n → Fin 6) :
   · intro h
     exact (pow_dvd_pow 2 h).mul_right b
 
-/-- 掛ける数の並び方を決めた列の数：各回 i に掛ける数が τ i である n 回の目の列の数は，
-各回で掛ける数が τ i となる目の数の積。 -/
-theorem card_forall_mult_eq {n : ℕ} (τ : Fin n → ℕ) :
-    #{ω : Fin n → Fin 6 | ∀ i, mult (ω i) = τ i} = ∏ i, #{d : Fin 6 | mult d = τ i} := by
-  rw [← Fintype.card_piFinset]
-  congr 1
-  ext ω
-  simp [Fintype.mem_piFinset]
-
-/-- 2 を掛けた回の集合が S である n 回の目の列の数は 4^|S| 2^(n - |S|)（S の回は 2 を掛ける目
-4 通り，それ以外の回は 3 または 5 を掛ける目 2 通り）。 -/
-theorem card_mult_two_eq (n : ℕ) (S : Finset (Fin n)) :
-    #{ω : Fin n → Fin 6 | ({i | mult (ω i) = 2} : Finset (Fin n)) = S} = 4 ^ #S * 2 ^ #Sᶜ := by
-  have : ({ω : Fin n → Fin 6 | ({i | mult (ω i) = 2} : Finset (Fin n)) = S} : Finset _) =
-      Fintype.piFinset (fun i ↦ if i ∈ S then ({d | mult d = 2} : Finset (Fin 6))
-        else ({d | mult d ≠ 2} : Finset (Fin 6))) := by
-    ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset,
-      Finset.ext_iff]
-    refine forall_congr' fun i ↦ ?_
-    split_ifs with hi <;> simp [hi]
-  rw [this, Fintype.card_piFinset]
-  simp only [apply_ite Finset.card, card_mult_eq_two, card_mult_ne_two]
-  rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const]
-  simp [Finset.filter_not, ← Finset.compl_eq_univ_sdiff]
-
 /-- 2 を一度も掛けない n 回の目の列（各回 3 または 5）は 2ⁿ 通り。 -/
 theorem card_count_two_eq_zero (n : ℕ) :
     #{ω : Fin n → Fin 6 | #{i | mult (ω i) = 2} = 0} = 2 ^ n := by
-  have h := card_mult_two_eq n ∅
-  simp only [Finset.card_empty, pow_zero, one_mul, Finset.compl_empty, Finset.card_univ,
-    Fintype.card_fin] at h
-  rw [← h]
-  congr 1
-  ext ω
-  simp [Finset.card_eq_zero]
+  rw [NyushiMath.card_card_filter_eq (fun d ↦ mult d = 2)]
+  simp only [← ne_eq, card_mult_ne_two]
+  simp
 
 /-- 2 をちょうど 1 回掛ける n 回の目の列は n × 4 × 2ⁿ⁻¹ = n 2ⁿ⁺¹ 通り（2 を掛ける回の選び方
 n 通り，その回の目 4 通り，残りの回の目 2 通りずつ）。 -/
 theorem card_count_two_eq_one (n : ℕ) :
     #{ω : Fin n → Fin 6 | #{i | mult (ω i) = 2} = 1} = n * 2 ^ (n + 1) := by
-  -- 2 を掛ける回 j で分ける
-  have hset : ({ω : Fin n → Fin 6 | #{i | mult (ω i) = 2} = 1} : Finset _) =
-      Finset.univ.biUnion
-        (fun j ↦ {ω : Fin n → Fin 6 | ({i | mult (ω i) = 2} : Finset (Fin n)) = {j}}) := by
-    ext ω
-    simp [Finset.card_eq_one]
-  -- 2 を掛ける回が j だけである列は 4 × 2ⁿ⁻¹ = 2ⁿ⁺¹ 通り
-  have hfib (j : Fin n) :
-      #{ω : Fin n → Fin 6 | ({i | mult (ω i) = 2} : Finset (Fin n)) = {j}} = 2 ^ (n + 1) := by
-    have h := Finset.card_add_card_compl ({j} : Finset (Fin n))
-    rw [Finset.card_singleton, Fintype.card_fin] at h
-    rw [card_mult_two_eq, Finset.card_singleton, show n + 1 = #({j}ᶜ : Finset (Fin n)) + 2 by omega]
+  rw [NyushiMath.card_card_filter_eq (fun d ↦ mult d = 2), card_mult_eq_two]
+  simp only [← ne_eq, card_mult_ne_two]
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [Nat.choose_one_right, Nat.add_sub_cancel]
     ring
-  rw [hset, Finset.card_biUnion]
-  · simp [hfib]
-  · intro i _ j _ hij
-    rw [Function.onFun, Finset.disjoint_left]
-    intro ω h₁ h₂
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
-    exact hij (Finset.singleton_inj.1 (h₁.symm.trans h₂))
 
 /-- 1 回目に目 d が出て，残り n 回が τ のときの持ち点は，τ のときの持ち点の mult d 倍。 -/
 theorem score_ofFn_cons {n : ℕ} (d : Fin 6) (τ : Fin n → Fin 6) :

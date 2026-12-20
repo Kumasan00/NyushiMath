@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
 
 /-!
@@ -108,29 +109,17 @@ theorem injective_line_param (x₀ y₀ : ℝ) {a b : ℝ} (hab : a ≠ 0 ∨ b 
   · exact mul_left_cancel₀ ha (by linarith)
   · exact mul_left_cancel₀ hb (by linarith)
 
-/-- 2次方程式 N s² = D（N > 0）の実数解の個数は，D > 0 なら2個，D = 0 なら1個，D < 0 なら0個。 -/
+/-- 2次方程式 N s² = D（N > 0）の実数解の個数は，D > 0 なら2個，D = 0 なら1個，D < 0 なら0個。
+`encard_quadratic_eq_zero` で a = N，b = 0，c = -D（判別式 4ND）の場合。 -/
 theorem encard_mul_sq_eq {N : ℝ} (hN : 0 < N) (D : ℝ) :
     {s : ℝ | N * s ^ 2 = D}.encard = if 0 < D then 2 else if D = 0 then 1 else 0 := by
-  have hs : {s : ℝ | N * s ^ 2 = D} = {s | s ^ 2 = D / N} := by
+  have hs : {s : ℝ | N * s ^ 2 = D} = {s | N * s ^ 2 + 0 * s + -D = 0} := by
     ext s
-    simp only [Set.mem_ofPred_eq]
-    rw [eq_div_iff hN.ne', mul_comm]
-  rw [hs]
-  split_ifs with hD hD0
-  · have hp : 0 < √(D / N) := Real.sqrt_pos.mpr (div_pos hD hN)
-    rw [show {s : ℝ | s ^ 2 = D / N} = {√(D / N), -√(D / N)} by
-      ext s
-      simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-      rw [← sq_eq_sq_iff_eq_or_eq_neg, Real.sq_sqrt (div_pos hD hN).le]]
-    exact Set.encard_pair (by linarith)
-  · rw [show {s : ℝ | s ^ 2 = D / N} = {0} by
-      ext s
-      simp [hD0]]
-    exact Set.encard_singleton 0
-  · rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
-    intro s hs
-    have : D / N < 0 := div_neg_of_neg_of_pos (lt_of_le_of_ne (not_lt.mp hD) hD0) hN
-    nlinarith [sq_nonneg s, show s ^ 2 = D / N from hs]
+    simp only [Set.mem_ofPred_eq, zero_mul, add_zero, add_neg_eq_zero]
+  have hd : (0 : ℝ) ^ 2 - 4 * N * -D = 4 * N * D := by ring
+  rw [hs, NyushiMath.encard_quadratic_eq_zero hN.ne', hd]
+  have h4N : 0 < 4 * N := by positivity
+  simp only [mul_pos_iff_of_pos_left h4N, mul_eq_zero, h4N.ne', false_or]
 
 /-- 円と直線の位置関係：a ≠ 0 または b ≠ 0 のとき，中心 P(x₀, y₀)，半径 r の円と
 直線 ax + by + c = 0 の共有点の個数は，中心と直線の距離 d = |ax₀ + by₀ + c|/√(a² + b²) について

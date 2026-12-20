@@ -197,41 +197,12 @@ theorem add_eq_and_mul_eq_of_perp {p q r s : ℝ} (h : IsPQ p q r s) (hperp : Is
 /-- p ≠ q のとき，O，P，Q が一直線上にある ⟺ pq = -2。 -/
 theorem collinear_iff {p q : ℝ} (hpq : p ≠ q) :
     Collinear ℝ {(0 : Plane), pt p, pt q} ↔ p * q = -2 := by
-  have key : p * f q - q * f p = (q - p) * (p * q + 2) := by unfold f; ring
-  rw [collinear_iff_of_mem (Set.mem_insert _ _)]
-  constructor
-  · rintro ⟨v, hv⟩
-    obtain ⟨a, ha⟩ := hv (pt p) (by simp)
-    obtain ⟨b, hb⟩ := hv (pt q) (by simp)
-    have ha0 := congrArg (· 0) ha
-    have ha1 := congrArg (· 1) ha
-    have hb0 := congrArg (· 0) hb
-    have hb1 := congrArg (· 1) hb
-    simp only [pt, vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at ha0 ha1 hb0 hb1
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      at ha0 ha1 hb0 hb1
-    have : (q - p) * (p * q + 2) = 0 := by
-      rw [← key, ha1, hb1, ha0, hb0]
-      ring
-    have := (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hpq.symm)
-    linarith
-  · intro h
-    have hp : p ≠ 0 := by
-      rintro rfl
-      simp at h
-    refine ⟨pt p, ?_⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    rintro x (rfl | rfl | rfl)
-    · exact ⟨0, by simp⟩
-    · exact ⟨1, by simp⟩
-    · refine ⟨q / p, ?_⟩
-      have hf : p * f q = q * f p := by linear_combination key + (q - p) * h
-      rw [vadd_eq_add, add_zero, pt, pt, NyushiMath.vec_smul_fin_two,
-        NyushiMath.vec_eq_iff_fin_two]
-      constructor
-      · field_simp
-      · field_simp
-        linear_combination hf
+  -- O，P，Q が一直線上 ⟺ OP→ × OQ→ = p f(q) - f(p) q = (q - p)(pq + 2) = 0。
+  rw [NyushiMath.collinear_origin_iff_cross_eq_zero_fin_two]
+  simp only [pt, Fin.isValue, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  rw [show p * f q - f p * q = (q - p) * (p * q + 2) by unfold f; ring, mul_eq_zero,
+    or_iff_right (sub_ne_zero.2 hpq.symm), add_eq_zero_iff_eq_neg]
 
 /-- r ≠ -3/2 のとき，s = 4r² - 4r - 1/2 とし，p，q を (1) の式で定めると (3)–(5) の設定を
 満たす。 -/

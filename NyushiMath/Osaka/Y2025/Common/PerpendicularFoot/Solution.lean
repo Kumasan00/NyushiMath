@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Triangle
 
 /-!
 # 三角形 OAB と垂線の足（大阪大学 2025年度入試 理系・文系 第1問）
@@ -180,20 +181,11 @@ theorem exists_setting {t : ℝ} (ht : 0 < t) : ∃ O A B C P R : Plane, Setting
   refine ⟨0, !₂[1, 2 * √2], !₂[t, 0], !₂[1, 0],
     AffineMap.lineMap !₂[1, 2 * √2] !₂[t, 0] (2 / 3 : ℝ), !₂[(2 * t + 9) / (2 * t + 1), 0],
     ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, rfl, ?_, ?_⟩
-  · rw [affineIndependent_iff_not_collinear_set, collinear_iff_of_mem (p₀ := 0) (by simp)]
-    rintro ⟨v, hv⟩
-    obtain ⟨r₁, e₁⟩ := hv !₂[1, 2 * √2] (by simp)
-    obtain ⟨r₂, e₂⟩ := hv !₂[t, 0] (by simp)
-    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
-    have e₂₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₂
-    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
-    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, vadd_eq_add, add_zero,
-      PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero, zero_eq_mul] at e₁₁ e₂₀ e₂₁
-    rcases e₂₁ with h | h
-    · rw [h, zero_mul] at e₂₀
-      exact ht.ne' e₂₀
-    · rw [h, mul_zero] at e₁₁
-      linarith
+  · -- OA→ × OB→ = 1 · 0 - 2√2 · t < 0。
+    rw [NyushiMath.affineIndependent_origin_iff_cross_ne_zero_fin_two]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    have : 0 < 2 * √2 * t := by positivity
+    linarith
   · rw [EuclideanGeometry.angle]
     refine lt_of_not_ge fun h' ↦
       (InnerProductGeometry.inner_nonpos_iff_pi_div_two_le_angle.2 h').not_gt ?_

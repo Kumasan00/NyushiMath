@@ -2,8 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Integral
-import NyushiMath.Lib.RegionBetween
 
 /-!
 # 京都大学 2026年度入試 文系 第1問
@@ -172,37 +170,21 @@ theorem sub_sq_eq {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
-/-- 図形は α ≤ x ≤ β で (1 - s x)/t ≤ y ≤ 2 - x² の部分。 -/
-theorem region_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
+/-- 面積は S = ∫_α^β {-(x - α)(x - β)} dx = (β - α)³/6（1/6公式）。 -/
+theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
     (hl : IsTangent P l) (hab : α < β)
     (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
-    region l =
-      {X | X.1 ∈ Set.Icc α β ∧ X.2 ∈ Set.Icc ((1 - P.1 * X.1) / t) (parabola X.1)} := by
+    area l = (β - α) ^ 3 / 6 := by
   have ht : 0 < t := hP.2.1 ▸ hP.2.2.2
   -- l 上の点は y = (1 - s x)/t
   have hT (X : ℝ × ℝ) : X ∈ (l : Set (ℝ × ℝ)) ↔ X.2 = (1 - P.1 * X.1) / t := by
     rw [SetLike.mem_coe, mem_tangent_iff hP hl, eq_div_iff ht.ne']
     constructor <;> intro h <;> linarith
   -- 放物線は l より (x - α)(β - x) だけ上
-  exact NyushiMath.closure_enclosed_graph_union_graph_of_quadratic
+  rw [area, region, NyushiMath.area_closure_enclosed_sub_mul_sub
     (u := fun x ↦ (1 - P.1 * x) / t) (v := parabola) (by fun_prop)
     (by unfold parabola; fun_prop) (fun X ↦ (or_congr_right (hT X)).trans or_comm) one_pos hab
-    fun x ↦ by linear_combination hαβ x
-
-/-- 面積は S = ∫_α^β {-(x - α)(x - β)} dx = (β - α)³/6。 -/
-theorem area_eq {t α β : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
-    (hl : IsTangent P l) (hab : α < β)
-    (hαβ : ∀ x, parabola x - (1 - P.1 * x) / t = -((x - α) * (x - β))) :
-    area l = (β - α) ^ 3 / 6 := by
-  have hf : Continuous fun x : ℝ ↦ (1 - P.1 * x) / t := by fun_prop
-  have hg : Continuous parabola := by unfold parabola; fun_prop
-  rw [area, region_eq hP hl hab hαβ, NyushiMath.area_between hf.measurable hg.measurable hab.le
-    hf.integrableOn_Icc hg.integrableOn_Icc ?_]
-  · simp only [hαβ, intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
-    ring
-  · intro x hx
-    have := hαβ x
-    nlinarith [mul_nonneg (sub_nonneg.2 hx.1) (sub_nonneg.2 hx.2)]
+    fun x ↦ by linear_combination hαβ x, one_mul]
 
 /-- β - α ≥ 0，(β - α)² ≥ 3 ならば (β - α)³/6 ≥ (√3)³/6 = √3/2。 -/
 theorem le_cube_div_six {d : ℝ} (hd : 0 ≤ d) (h : 3 ≤ d ^ 2) :

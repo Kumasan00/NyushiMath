@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 東北大学 2026年度入試 後期 理系 第5問
@@ -98,29 +99,6 @@ theorem sum_step_eq {s : Outcome → ℤ} (hs : ∀ o, s o = 1 ∨ s o = -1) {n 
   rw [sum_congr rfl fun i _ ↦ h i, sum_sub_distrib, ← mul_sum, sum_boole]
   simp
 
-/-- 1 回の移動が ±1 である点が負の向きに進む回がちょうど t である結果の列は，
-（負の向きに進む結果の数）^|t|（正の向きに進む結果の数）^(n - |t|) 通り。 -/
-theorem card_neg_eq {s : Outcome → ℤ} (hs : ∀ o, s o = 1 ∨ s o = -1) {n : ℕ}
-    (t : Finset (Fin n)) :
-    #{ω : Fin n → Outcome | ({i | s (ω i) = -1} : Finset (Fin n)) = t} =
-      #{o | s o = -1} ^ #t * #{o | s o = 1} ^ (n - #t) := by
-  have : ({ω : Fin n → Outcome | ({i | s (ω i) = -1} : Finset (Fin n)) = t} : Finset _) =
-      Fintype.piFinset fun i ↦ ({o | s o = -1 ↔ i ∈ t} : Finset Outcome) := by
-    ext ω
-    simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, Finset.ext_iff]
-  rw [this, Fintype.card_piFinset]
-  have h (i : Fin n) : #{o | s o = -1 ↔ i ∈ t} =
-      if i ∈ t then #{o | s o = -1} else #{o | s o = 1} := by
-    by_cases hi : i ∈ t
-    · simp [hi]
-    · simp only [hi, iff_false, ite_false]
-      congr 1
-      ext o
-      rcases hs o with h | h <;> simp [h]
-  rw [prod_congr rfl fun i _ ↦ h i, prod_ite, prod_const, prod_const, filter_mem_eq_inter,
-    univ_inter, filter_not, filter_mem_eq_inter, univ_inter,
-    card_sdiff_of_subset (subset_univ t), card_univ, Fintype.card_fin]
-
 /-- 1 回の移動が ±1 である点の n 回後の座標が n - 2k になる（負の向きにちょうど k 回進む）
 結果の列は，nCk（負の向きに進む結果の数）^k（正の向きに進む結果の数）^(n - k) 通り。 -/
 theorem card_sum_step_eq {s : Outcome → ℤ} (hs : ∀ o, s o = 1 ∨ s o = -1) (n k : ℕ) :
@@ -130,25 +108,11 @@ theorem card_sum_step_eq {s : Outcome → ℤ} (hs : ∀ o, s o = 1 ∨ s o = -1
       ∑ i, s (ω i) = n - 2 * k ↔ #{i | s (ω i) = -1} = k := by
     rw [sum_step_eq hs]
     omega
-  rw [filter_congr fun ω _ ↦ hiff ω, card_eq_sum_card_fiberwise
-    (f := fun ω : Fin n → Outcome ↦ ({i | s (ω i) = -1} : Finset (Fin n)))
-    (t := powersetCard k univ)
-    (fun ω hω ↦ mem_powersetCard.2 ⟨subset_univ _, (mem_filter.1 hω).2⟩)]
-  have h (t : Finset (Fin n)) (ht : t ∈ powersetCard k univ) :
-      #{ω ∈ ({ω : Fin n → Outcome | #{i | s (ω i) = -1} = k} : Finset _) |
-        ({i | s (ω i) = -1} : Finset (Fin n)) = t} =
-        #{o | s o = -1} ^ k * #{o | s o = 1} ^ (n - k) := by
-    have hk := (mem_powersetCard.1 ht).2
-    rw [filter_filter, ← hk, ← card_neg_eq hs t]
+  have hpos : #{o | ¬s o = -1} = #{o | s o = 1} := by
     congr 1
-    ext ω
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · exact fun h ↦ h.2
-    · rintro rfl
-      exact ⟨rfl, rfl⟩
-  rw [sum_congr rfl h, sum_const, card_powersetCard, card_univ, Fintype.card_fin, smul_eq_mul]
-  ring
+    ext o
+    rcases hs o with h | h <;> simp [h]
+  rw [filter_congr fun ω _ ↦ hiff ω, NyushiMath.card_card_filter_eq (fun o ↦ s o = -1), hpos]
 
 /-- aₙ = n - 2k となる確率は nCk/2ⁿ（A は 1 回ごとに確率 1/2 で ±1 だけ進む）。 -/
 theorem prob_a (n k : ℕ) (hk : k ≤ n) :

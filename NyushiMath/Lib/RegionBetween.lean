@@ -20,6 +20,8 @@ public import Mathlib
   部分など）は，2つのグラフの間の縦線集合。
 - 2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）と両端の縦の線分 x = a，x = b からなる閉曲線で囲まれた
   部分は，2つの弧の間の縦線集合（端点で2つの弧がつながるときは，線分が1点に縮む）。
+- 2曲線が区間の内側でも交わる（接する）とき，囲まれた部分は，上下を決めずに y が2曲線の間にある
+  縦線集合（`Set.uIcc`）。部分ごとに扱うときは，内側の交点で区間を分けた縦線集合のそれぞれ。
 
 平面 `EuclideanSpace ℝ (Fin 2)` で書いた囲まれた部分を `ℝ × ℝ` の定理で扱うために，囲まれた部分が
 連続な線形同型で移ること（座標平面の囲まれた部分を `ℝ × ℝ` で考えてよいこと）も置く。
@@ -37,9 +39,11 @@ public import Mathlib
 
 namespace NyushiMath
 
-/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は連結。 -/
-theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
-    {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
+/-- a < x < b で連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は
+連結。 -/
+theorem isPreconnected_regionBetween_of_continuousOn {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Ioo a b)) (hv : ContinuousOn v (Set.Ioo a b))
+    (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
     IsPreconnected (regionBetween u v (Set.Ioo a b)) := by
   have : regionBetween u v (Set.Ioo a b) =
       (fun q : ℝ × ℝ ↦ (q.1, u q.1 + q.2 * (v q.1 - u q.1))) '' (Set.Ioo a b ×ˢ Set.Ioo 0 1) := by
@@ -61,7 +65,19 @@ theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv
       · nlinarith
       · nlinarith
   rw [this]
-  exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop)
+  have hmaps : Set.MapsTo Prod.fst (Set.Ioo a b ×ˢ Set.Ioo (0 : ℝ) 1) (Set.Ioo a b) :=
+    fun _ hq ↦ hq.1
+  have hu' := hu.comp continuousOn_fst hmaps
+  have hv' := hv.comp continuousOn_fst hmaps
+  exact (isPreconnected_Ioo.prod isPreconnected_Ioo).image _
+    (continuousOn_fst.prodMk (hu'.add (continuousOn_snd.mul (hv'.sub hu'))))
+
+/-- 連続な2曲線 y = u(x)，y = v(x)（a < x < b で u < v）で挟まれた a < x < b の部分は連結。
+`isPreconnected_regionBetween_of_continuousOn` で u，v が実数全体で連続な場合。 -/
+theorem isPreconnected_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Continuous v)
+    {a b : ℝ} (huv : ∀ x ∈ Set.Ioo a b, u x < v x) :
+    IsPreconnected (regionBetween u v (Set.Ioo a b)) :=
+  isPreconnected_regionBetween_of_continuousOn hu.continuousOn hv.continuousOn huv
 
 /-- a ≤ x ≤ b で連続な2曲線で挟まれた a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の部分は有界。 -/
 theorem isBounded_between_of_continuousOn {u v : ℝ → ℝ} {a b : ℝ}
@@ -113,21 +129,30 @@ theorem isBounded_regionBetween {u v : ℝ → ℝ} (hu : Continuous u) (hv : Co
   (isBounded_between hu hv a b).subset fun _ hp ↦
     ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩
 
-/-- 囲まれた部分は，その部分をなす連結な開集合に一致する：F（S 上にない点の集合）の点 p を含む
-連結成分は，p を含む連結な開集合 U に一致する。ただし U ⊆ F で，U を含む閉集合 K について
-F ∩ K ⊆ U とする（F の中を通って U の外へ出られない）。 -/
-theorem connectedComponentIn_eq_of_isOpen {α : Type*} [TopologicalSpace α] {F U K : Set α}
-    (hU : IsOpen U) (hK : IsClosed K) (hUK : U ⊆ K) (hUF : U ⊆ F) (hFK : F ∩ K ⊆ U)
-    (hc : IsPreconnected U) {p : α} (hp : p ∈ U) : connectedComponentIn F p = U := by
-  apply Set.Subset.antisymm
+/-- 囲まれた部分の外へは出られない：F（S 上にない点の集合）の点 p を含む連結成分は，p を含む開集合
+U に含まれる。ただし，U を含む閉集合 K について F ∩ K ⊆ U とする（F の中を通って U の外へ出られない）。 -/
+theorem connectedComponentIn_subset_of_isOpen {α : Type*} [TopologicalSpace α] {F U K : Set α}
+    (hU : IsOpen U) (hK : IsClosed K) (hUK : U ⊆ K) (hFK : F ∩ K ⊆ U) {p : α} (hp : p ∈ U) :
+    connectedComponentIn F p ⊆ U := by
+  by_cases hpF : p ∈ F
   · exact isPreconnected_connectedComponentIn.subset_left_of_subset_union hU hK.isOpen_compl
       (Set.disjoint_compl_right_iff_subset.2 hUK)
       (fun q hq ↦ by
         by_cases hqK : q ∈ K
         · exact Or.inl (hFK ⟨connectedComponentIn_subset _ _ hq, hqK⟩)
         · exact Or.inr hqK)
-      ⟨p, mem_connectedComponentIn (hUF hp), hp⟩
-  · exact hc.subset_connectedComponentIn hp hUF
+      ⟨p, mem_connectedComponentIn hpF, hp⟩
+  · rw [connectedComponentIn_eq_empty hpF]
+    exact Set.empty_subset _
+
+/-- 囲まれた部分は，その部分をなす連結な開集合に一致する：F（S 上にない点の集合）の点 p を含む
+連結成分は，p を含む連結な開集合 U に一致する。ただし U ⊆ F で，U を含む閉集合 K について
+F ∩ K ⊆ U とする（F の中を通って U の外へ出られない）。 -/
+theorem connectedComponentIn_eq_of_isOpen {α : Type*} [TopologicalSpace α] {F U K : Set α}
+    (hU : IsOpen U) (hK : IsClosed K) (hUK : U ⊆ K) (hUF : U ⊆ F) (hFK : F ∩ K ⊆ U)
+    (hc : IsPreconnected U) {p : α} (hp : p ∈ U) : connectedComponentIn F p = U :=
+  Set.Subset.antisymm (connectedComponentIn_subset_of_isOpen hU hK hUK hFK hp)
+    (hc.subset_connectedComponentIn hp hUF)
 
 /-- S 上の点を除いた集合で p を含む連結成分は，p を含む領域 R（連続な2曲線 y = u(x)，y = v(x) で
 挟まれた a < x < b の部分）に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち R に
@@ -438,6 +463,24 @@ theorem closure_enclosed_eq_between_of_graphs {S : Set (ℝ × ℝ)} {u v : ℝ 
   · obtain rfl : y = u x := le_antisymm (hb ▸ hy.2) hy.1
     exact hSu x ⟨hab.le, le_rfl⟩
 
+/-- 2つのグラフ y = u(x)，y = v(x)（u，v は連続）の和集合 S について，x < a，x > b で u(x) ≠ v(x)
+ならば，x < a または x > b にある S 上にない点 p を含む Sᶜ の連結成分は有界でない（x < a なら左へ，
+x > b なら右へ，2つのグラフの間を通って遠くへ行ける）。 -/
+theorem not_isBounded_connectedComponentIn_graph_union_graph {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (hS : ∀ q, q ∈ S ↔ q.2 = u q.1 ∨ q.2 = v q.1)
+    {a b : ℝ} (hne : ∀ x, x ∉ Set.Icc a b → u x ≠ v x) {p : ℝ × ℝ} (hp : p ∉ S)
+    (hx : p.1 ∉ Set.Icc a b) : ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  obtain ⟨x, y⟩ := p
+  have hyu : y ≠ u x := fun h ↦ hp ((hS _).2 (Or.inl h))
+  have hyv : y ≠ v x := fun h ↦ hp ((hS _).2 (Or.inr h))
+  rcases not_and_or.1 hx with hx | hx <;> push Not at hx
+  · refine not_isBounded_connectedComponentIn_of_graphs hu hv (fun q hq ↦ (hS q).1 hq)
+      (d := -1) (by norm_num) (fun t ht ↦ hne _ fun h ↦ ?_) hyu hyv
+    linarith [h.1]
+  · refine not_isBounded_connectedComponentIn_of_graphs hu hv (fun q hq ↦ (hS q).1 hq)
+      (d := 1) (by norm_num) (fun t ht ↦ hne _ fun h ↦ ?_) hyu hyv
+    linarith [h.2]
+
 /-- 2つのグラフで囲まれた部分：u，v が連続で，a < x < b で u(x) < v(x)，x = a，b で u(x) = v(x)，
 x < a，x > b で u(x) ≠ v(x) のとき，2つのグラフ y = u(x)，y = v(x) の和集合 S で囲まれた部分（境界を
 含む）は a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形。2点で交わる（または接する）2曲線で囲まれた部分の
@@ -447,20 +490,10 @@ theorem closure_enclosed_graph_union_graph {S : Set (ℝ × ℝ)} {u v : ℝ →
     {a b : ℝ} (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x) (ha : u a = v a)
     (hb : u b = v b) (hne : ∀ x, x ∉ Set.Icc a b → u x ≠ v x) :
     closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
-      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  refine closure_enclosed_eq_between_of_graphs hu hv hab huv ha hb (fun q hq ↦ (hS q).1 hq)
-    (fun x _ ↦ (hS _).2 (Or.inl rfl)) (fun x _ ↦ (hS _).2 (Or.inr rfl)) ?_
-  -- x < a なら左へ，x > b なら右へ，2つのグラフの間を通って遠くへ行ける
-  rintro ⟨x, y⟩ hq hx
-  have hyu : y ≠ u x := fun h ↦ hq ((hS _).2 (Or.inl h))
-  have hyv : y ≠ v x := fun h ↦ hq ((hS _).2 (Or.inr h))
-  rcases not_and_or.1 hx with hx | hx <;> push Not at hx
-  · refine not_isBounded_connectedComponentIn_of_graphs hu hv (fun q hq ↦ (hS q).1 hq)
-      (d := -1) (by norm_num) (fun t ht ↦ hne _ fun h ↦ ?_) hyu hyv
-    linarith [h.1]
-  · refine not_isBounded_connectedComponentIn_of_graphs hu hv (fun q hq ↦ (hS q).1 hq)
-      (d := 1) (by norm_num) (fun t ht ↦ hne _ fun h ↦ ?_) hyu hyv
-    linarith [h.2]
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} :=
+  closure_enclosed_eq_between_of_graphs hu hv hab huv ha hb (fun q hq ↦ (hS q).1 hq)
+    (fun _ _ ↦ (hS _).2 (Or.inl rfl)) (fun _ _ ↦ (hS _).2 (Or.inr rfl))
+    fun _ hq hx ↦ not_isBounded_connectedComponentIn_graph_union_graph hu hv hS hne hq hx
 
 /-- 放物線と直線で囲まれた部分：u，v が連続で，v(x) - u(x) = k(x - a)(b - x)（k > 0，a < b）のとき，
 2つのグラフ y = u(x)，y = v(x) の和集合 S で囲まれた部分（境界を含む）は a ≤ x ≤ b，
@@ -537,6 +570,316 @@ theorem closure_enclosed_arcs {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     rcases hx with h | h <;> rw [h]
     · exact ⟨le_rfl, hab.le⟩
     · exact ⟨hab.le, le_rfl⟩
+
+/-! ### 2曲線が区間の内側でも交わるときの囲まれた部分
+
+2曲線 y = u(x)，y = v(x) が x = a，b のほか a < x < b でも交わる（接する）とき，囲まれた部分は交点で
+いくつかに分かれ，その各部分で上下が入れかわりうる。上下を決めずに，y が u(x) と v(x) の間にある
+（`Set.uIoo`・`Set.uIcc`）a < x < b の部分として扱う。 -/
+
+/-- a < x < b で連続な2曲線 y = u(x)，y = v(x) の間（上下を決めない。境界を除く）にある
+a < x < b の部分は開集合。 -/
+theorem isOpen_between_uIoo {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Ioo a b))
+    (hv : ContinuousOn v (Set.Ioo a b)) :
+    IsOpen {p : ℝ × ℝ | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+  have hs : IsOpen (Prod.fst ⁻¹' Set.Ioo a b : Set (ℝ × ℝ)) :=
+    isOpen_Ioo.preimage continuous_fst
+  have hmaps : Set.MapsTo Prod.fst (Prod.fst ⁻¹' Set.Ioo a b : Set (ℝ × ℝ)) (Set.Ioo a b) :=
+    fun _ hp ↦ hp
+  have hf : ContinuousOn
+      (fun p : ℝ × ℝ ↦ (p.2 - u p.1 ⊓ v p.1, u p.1 ⊔ v p.1 - p.2))
+      (Prod.fst ⁻¹' Set.Ioo a b) :=
+    (continuousOn_snd.sub ((hu.inf hv).comp continuousOn_fst hmaps)).prodMk
+      (((hu.sup hv).comp continuousOn_fst hmaps).sub continuousOn_snd)
+  convert hf.isOpen_inter_preimage hs (isOpen_Ioi.prod isOpen_Ioi :
+    IsOpen (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ))) using 1
+  ext p
+  simp [Set.uIoo, sub_pos]
+
+/-- S が a ≤ x ≤ b の範囲では2つのグラフ y = u(x)，y = v(x) の上にあるとき，2つのグラフの間
+（上下を決めない。境界を除く）にある a < x < b の部分は S と交わらない。 -/
+theorem between_uIoo_subset_compl {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1) :
+    {p : ℝ × ℝ | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} ⊆ Sᶜ := by
+  rintro q ⟨hx, hy⟩ hq
+  rcases hS q hq (Set.Ioo_subset_Icc_self hx) with h | h <;> rw [h] at hy
+  · exact Set.left_notMem_uIoo hy
+  · exact Set.right_notMem_uIoo hy
+
+/-- S が a ≤ x ≤ b の範囲の2つの弧 y = u(x)，y = v(x) を含み，x = a，b で u(x) = v(x) のとき，
+a ≤ x ≤ b で y が u(x) と v(x) の間（境界を含む）にある点のうち S 上にないものは，a < x < b で
+y が u(x) と v(x) の間（境界を除く）にある。 -/
+theorem compl_inter_between_uIcc_subset {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (ha : u a = v a) (hb : u b = v b)
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S) :
+    Sᶜ ∩ {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} ⊆
+      {p | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+  rintro ⟨x, y⟩ ⟨hq, hx, hy⟩
+  dsimp only at hx hy ⊢
+  have hyu : y ≠ u x := fun h ↦ hq (h ▸ hSu x hx)
+  have hyv : y ≠ v x := fun h ↦ hq (h ▸ hSv x hx)
+  -- x = a，b では u(x) = v(x) だから，y は u(x) と v(x) の間にない
+  have hend {c : ℝ} (hc : u c = v c) : x ≠ c := by
+    rintro rfl
+    rw [← hc, Set.uIcc_self] at hy
+    exact hyu hy
+  refine ⟨⟨lt_of_le_of_ne hx.1 (hend ha).symm, lt_of_le_of_ne hx.2 (hend hb)⟩, ?_⟩
+  rcases Set.mem_uIcc.1 hy with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · exact Set.mem_uIoo_of_lt (lt_of_le_of_ne h₁ hyu.symm) (lt_of_le_of_ne h₂ hyv)
+  · exact Set.mem_uIoo_of_gt (lt_of_le_of_ne h₁ hyv.symm) (lt_of_le_of_ne h₂ hyu)
+
+/-- S 上の点を除いた集合で p を含む連結成分は，p を含む部分 R（2曲線 y = u(x)，y = v(x) の間
+（上下を決めない。境界を除く）にある a < x < b の部分）に一致する。ただし u，v は a ≤ x ≤ b で連続，
+a < x < b で u(x) ≠ v(x)，x = a，b で u(x) = v(x) とし，S は a ≤ x ≤ b の範囲では2つのグラフの上に
+あって，その範囲の2つの弧を含むとする。`connectedComponentIn_eq_regionBetween` で上下を決めない形。 -/
+theorem connectedComponentIn_eq_between_uIoo {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
+    (hne : ∀ x ∈ Set.Ioo a b, u x ≠ v x) (ha : u a = v a) (hb : u b = v b)
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1)
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S)
+    {p : ℝ × ℝ} (hp : p ∈ {p : ℝ × ℝ | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)}) :
+    connectedComponentIn Sᶜ p = {p | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+  have hc : IsPreconnected
+      (regionBetween (fun x ↦ u x ⊓ v x) (fun x ↦ u x ⊔ v x) (Set.Ioo a b)) :=
+    isPreconnected_regionBetween_of_continuousOn ((hu.inf hv).mono Set.Ioo_subset_Icc_self)
+      ((hu.sup hv).mono Set.Ioo_subset_Icc_self) fun x hx ↦ inf_lt_sup.2 (hne x hx)
+  exact connectedComponentIn_eq_of_isOpen
+    (isOpen_between_uIoo (hu.mono Set.Ioo_subset_Icc_self) (hv.mono Set.Ioo_subset_Icc_self))
+    (isClosed_between (hu.inf hv) (hu.sup hv))
+    (fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, Set.uIoo_subset_uIcc_self hq.2⟩)
+    (between_uIoo_subset_compl hS) (compl_inter_between_uIcc_subset ha hb hSu hSv) hc hp
+
+/-- 囲まれた部分の特定（2曲線が区間の内側でも交わる場合）：S 上にない点のうち，S を横切らずに行ける
+範囲（Sᶜ の連結成分）が有界であるもの全体は，2曲線 y = u(x)，y = v(x) の間（上下を決めない。境界を
+除く）にある a < x < b の部分に一致する。ただし u，v は a ≤ x ≤ b で連続，x = a，b で u(x) = v(x) と
+し，S は a ≤ x ≤ b の範囲では2つのグラフの上にあって，その範囲の2つの弧を含み，x < a または x > b に
+ある S 上にない点を含む Sᶜ の連結成分は有界でないとする。a < x < b で2曲線が交わる（接する）点では，
+この部分は縦に切れている。 -/
+theorem enclosed_eq_between_uIoo {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
+    (ha : u a = v a) (hb : u b = v b)
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1)
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S)
+    (hout : ∀ p, p ∉ S → p.1 ∉ Set.Icc a b →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+  ext ⟨x, y⟩
+  constructor
+  · rintro ⟨hq, hbd⟩
+    by_cases hx : x ∈ Set.Icc a b
+    swap
+    · exact absurd hbd (hout _ hq hx)
+    -- 2つのグラフより上なら上へ，下なら下へ遠くへ行ける
+    by_cases hy₁ : u x ⊔ v x < y
+    · refine absurd hbd (not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_)
+      dsimp only at hqx ⊢
+      rcases hS q hq' (hqx ▸ hx) with h | h <;> rw [h, hqx]
+      · exact le_sup_left.trans_lt hy₁
+      · exact le_sup_right.trans_lt hy₁
+    by_cases hy₂ : y < u x ⊓ v x
+    · refine absurd hbd (not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_)
+      dsimp only at hqx ⊢
+      rcases hS q hq' (hqx ▸ hx) with h | h <;> rw [h, hqx]
+      · exact hy₂.trans_le inf_le_left
+      · exact hy₂.trans_le inf_le_right
+    push Not at hy₁ hy₂
+    exact compl_inter_between_uIcc_subset ha hb hSu hSv ⟨hq, hx, hy₂, hy₁⟩
+  · intro hp
+    refine ⟨between_uIoo_subset_compl hS hp, ?_⟩
+    -- (x, y) を含む連結成分は2曲線の間の部分から出られない
+    refine (isBounded_between_of_continuousOn (hu.inf hv) (hu.sup hv)).subset
+      ((connectedComponentIn_subset_of_isOpen
+        (isOpen_between_uIoo (hu.mono Set.Ioo_subset_Icc_self) (hv.mono Set.Ioo_subset_Icc_self))
+        (isClosed_between (hu.inf hv) (hu.sup hv))
+        (fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, Set.uIoo_subset_uIcc_self hq.2⟩)
+        (compl_inter_between_uIcc_subset ha hb hSu hSv) hp).trans fun q hq ↦ ?_)
+    exact ⟨Set.Ioo_subset_Icc_self hq.1, Set.uIoo_subset_uIcc_self hq.2⟩
+
+/-- 2曲線の間の部分に境界を含めたもの（2曲線が区間の内側でも交わる場合）：a < b で，a ≤ x ≤ b で
+連続な2曲線 y = u(x)，y = v(x) が a < x < b では有限個の点でしか交わらない（接する点を含む）とき，
+2曲線の間（上下を決めない。境界を除く）にある a < x < b の部分の閉包は，a ≤ x ≤ b で y が u(x) と
+v(x) の間（境界を含む）にある部分。`closure_regionBetween` で上下を決めない形。 -/
+theorem closure_between_uIoo {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
+    (hv : ContinuousOn v (Set.Icc a b)) (hab : a < b)
+    (hfin : {x | x ∈ Set.Ioo a b ∧ u x = v x}.Finite) :
+    closure {p : ℝ × ℝ | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} := by
+  apply Set.Subset.antisymm
+  · exact closure_minimal
+      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.uIoo_subset_uIcc_self hp.2⟩)
+      (isClosed_between (hu.inf hv) (hu.sup hv))
+  · rintro ⟨x, y⟩ ⟨hx, hy⟩
+    -- y = (1 - t)(u(x) ⊓ v(x)) + t(u(x) ⊔ v(x))（0 ≤ t ≤ 1）と表し，(x, t) を，a < x < b で
+    -- 2曲線が交わらない x と 0 < t < 1 の点で近づける
+    dsimp only at hx hy
+    change y ∈ Set.Icc (u x ⊓ v x) (u x ⊔ v x) at hy
+    rw [← segment_eq_Icc inf_le_sup, segment_eq_image] at hy
+    obtain ⟨t, ht, rfl⟩ := hy
+    set D := Set.Ioo a b ∩ {x | x ∈ Set.Ioo a b ∧ u x = v x}ᶜ with hD
+    -- 交点は有限個だから，交点を除いても a ≤ x ≤ b の点に近づける
+    have hDc : closure D = Set.Icc a b := by
+      apply Set.Subset.antisymm
+      · rw [← closure_Ioo hab.ne]
+        exact closure_mono Set.inter_subset_left
+      · rw [← closure_Ioo hab.ne]
+        exact closure_minimal ((hfin.countable.dense_compl ℝ).open_subset_closure_inter
+          isOpen_Ioo) isClosed_closure
+    have hcl : closure (D ×ˢ Set.Ioo (0 : ℝ) 1) = Set.Icc a b ×ˢ Set.Icc 0 1 := by
+      rw [closure_prod_eq, hDc, closure_Ioo zero_ne_one]
+    have hmaps₀ : Set.MapsTo Prod.fst (Set.Icc a b ×ˢ Set.Icc (0 : ℝ) 1) (Set.Icc a b) :=
+      fun _ hq ↦ hq.1
+    have hm := (hu.inf hv).comp continuousOn_fst hmaps₀
+    have hM := (hu.sup hv).comp continuousOn_fst hmaps₀
+    have hφ : ContinuousOn
+        (fun q : ℝ × ℝ ↦ (q.1, (1 - q.2) • (u q.1 ⊓ v q.1) + q.2 • (u q.1 ⊔ v q.1)))
+        (closure (D ×ˢ Set.Ioo (0 : ℝ) 1)) := by
+      rw [hcl]
+      exact continuousOn_fst.prodMk (((continuousOn_const.sub continuousOn_snd).smul hm).add
+        (continuousOn_snd.smul hM))
+    have hmaps : Set.MapsTo
+        (fun q : ℝ × ℝ ↦ (q.1, (1 - q.2) • (u q.1 ⊓ v q.1) + q.2 • (u q.1 ⊔ v q.1)))
+        (D ×ˢ Set.Ioo 0 1) {p | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+      rintro ⟨x, t⟩ ⟨⟨hx, hxZ⟩, ht₀, ht₁⟩
+      have h := inf_lt_sup.2 fun h ↦ hxZ ⟨hx, h⟩
+      dsimp only at ht₀ ht₁ ⊢
+      refine ⟨hx, ?_⟩
+      change _ ∈ Set.Ioo (u x ⊓ v x) (u x ⊔ v x)
+      constructor <;> simp only [smul_eq_mul] <;> nlinarith
+    have hxt : (x, t) ∈ closure (D ×ˢ Set.Ioo (0 : ℝ) 1) := by
+      rw [hcl]
+      exact ⟨hx, ht⟩
+    exact closure_mono (Set.image_subset_iff.2 hmaps) (hφ.image_closure ⟨_, hxt, rfl⟩)
+
+/-- 2曲線で囲まれた図形（境界を含む。2曲線が区間の内側でも交わる場合）：S で囲まれた部分（境界を
+含む）は，a ≤ x ≤ b で y が u(x) と v(x) の間（境界を含む）にある部分に一致する。ただし a < b，
+u，v は a ≤ x ≤ b で連続，x = a，b で u(x) = v(x)，a < x < b での2曲線の交点（接点を含む）は有限個とし，
+S は a ≤ x ≤ b の範囲では2つのグラフの上にあって，その範囲の2つの弧を含み，x < a または x > b に
+ある S 上にない点を含む Sᶜ の連結成分は有界でないとする。`closure_enclosed_eq_between_of_graphs` で
+2曲線の上下が入れかわってもよい形。 -/
+theorem closure_enclosed_eq_between_uIcc {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b)) (hab : a < b)
+    (ha : u a = v a) (hb : u b = v b) (hfin : {x | x ∈ Set.Ioo a b ∧ u x = v x}.Finite)
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1)
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S)
+    (hout : ∀ p, p ∉ S → p.1 ∉ Set.Icc a b →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} := by
+  rw [enclosed_eq_between_uIoo hu hv ha hb hS hSu hSv hout, closure_between_uIoo hu hv hab hfin]
+
+/-- 2つのグラフで囲まれた部分（2曲線が区間の内側でも交わる場合）：u，v が連続で，a < b，x = a，b で
+u(x) = v(x)，a < x < b での2曲線の交点（接点を含む）は有限個，x < a，x > b で u(x) ≠ v(x) のとき，
+2つのグラフ y = u(x)，y = v(x) の和集合 S で囲まれた部分（境界を含む）は，a ≤ x ≤ b で y が u(x) と
+v(x) の間（境界を含む）にある部分。囲まれた部分が交点で分かれる2曲線について，面積を出すときに答案で
+暗黙に使う。`closure_enclosed_eq_between_uIcc` で S が2つのグラフ全体の場合。 -/
+theorem closure_enclosed_graph_union_graph_uIcc {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (hS : ∀ q, q ∈ S ↔ q.2 = u q.1 ∨ q.2 = v q.1)
+    {a b : ℝ} (hab : a < b) (ha : u a = v a) (hb : u b = v b)
+    (hfin : {x | x ∈ Set.Ioo a b ∧ u x = v x}.Finite) (hne : ∀ x, x ∉ Set.Icc a b → u x ≠ v x) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} :=
+  closure_enclosed_eq_between_uIcc hu.continuousOn hv.continuousOn hab ha hb hfin
+    (fun q hq _ ↦ (hS q).1 hq) (fun _ _ ↦ (hS _).2 (Or.inl rfl)) (fun _ _ ↦ (hS _).2 (Or.inr rfl))
+    fun _ hq hx ↦ not_isBounded_connectedComponentIn_graph_union_graph hu hv hS hne hq hx
+
+/-- 2つの弧で囲まれた部分（2曲線が区間の内側でも交わる場合）：u，v が a ≤ x ≤ b で連続で，a < b，
+x = a，b で u(x) = v(x)，a < x < b での2曲線の交点（接点を含む）は有限個のとき，2つの弧 y = u(x)，
+y = v(x)（a ≤ x ≤ b）の和集合 S で囲まれた部分（境界を含む）は，a ≤ x ≤ b で y が u(x) と v(x) の間
+（境界を含む）にある部分。`closure_enclosed_eq_between_uIcc` で S が2つの弧の場合。 -/
+theorem closure_enclosed_arcs_uIcc {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
+    (hS : ∀ q, q ∈ S ↔ q.1 ∈ Set.Icc a b ∧ (q.2 = u q.1 ∨ q.2 = v q.1))
+    (hab : a < b) (ha : u a = v a) (hb : u b = v b)
+    (hfin : {x | x ∈ Set.Ioo a b ∧ u x = v x}.Finite) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} :=
+  closure_enclosed_eq_between_uIcc hu hv hab ha hb hfin (fun q hq _ ↦ ((hS q).1 hq).2)
+    (fun _ hx ↦ (hS _).2 ⟨hx, Or.inl rfl⟩) (fun _ hx ↦ (hS _).2 ⟨hx, Or.inr rfl⟩)
+    -- a ≤ x ≤ b の外では，縦の直線は S と交わらない
+    fun _ _ hp ↦ not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦
+      absurd (hqp ▸ ((hS q).1 hq).1) hp
+
+/-- 2曲線で囲まれた部分の全体（2曲線が区間の内側の1点でも交わる場合）：Sᶜ の有界な連結成分の閉包の
+全体は，a ≤ x ≤ c と c ≤ x ≤ b のそれぞれで y が u(x) と v(x) の間（境界を含む）にある2つの部分。
+ただし a < c < b，u，v は a ≤ x ≤ b で連続，x = a，c，b で u(x) = v(x)，a < x < b のその他の x で
+u(x) ≠ v(x) とし，S は a ≤ x ≤ b の範囲では2つのグラフの上にあって，その範囲の2つの弧を含み，
+x < a または x > b にある S 上にない点を含む Sᶜ の連結成分は有界でないとする。 -/
+theorem setOf_closure_connectedComponentIn_eq_pair {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b c : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
+    (hac : a < c) (hcb : c < b) (ha : u a = v a) (hc : u c = v c) (hb : u b = v b)
+    (hne : ∀ x ∈ Set.Ioo a b, x ≠ c → u x ≠ v x)
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1)
+    (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S)
+    (hout : ∀ p, p ∉ S → p.1 ∉ Set.Icc a b →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    {U | ∃ p ∈ Sᶜ, Bornology.IsBounded (connectedComponentIn Sᶜ p) ∧
+        U = closure (connectedComponentIn Sᶜ p)} =
+      {{p | p.1 ∈ Set.Icc a c ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)},
+        {p | p.1 ∈ Set.Icc c b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)}} := by
+  -- a' ≤ x ≤ b'（[a, c] または [c, b]）で2曲線の間にある部分の点 p を含む連結成分は，その部分
+  have hpiece {a' b' : ℝ} (hsub : Set.Icc a' b' ⊆ Set.Icc a b) (hab' : a' < b')
+      (ha' : u a' = v a') (hb' : u b' = v b') (hne' : ∀ x ∈ Set.Ioo a' b', u x ≠ v x)
+      {p : ℝ × ℝ} (hp : p ∈ {p : ℝ × ℝ | p.1 ∈ Set.Ioo a' b' ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)}) :
+      p ∈ Sᶜ ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p) ∧
+        closure (connectedComponentIn Sᶜ p) =
+          {p | p.1 ∈ Set.Icc a' b' ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} := by
+    have hS' : ∀ q ∈ S, q.1 ∈ Set.Icc a' b' → q.2 = u q.1 ∨ q.2 = v q.1 :=
+      fun q hq hx ↦ hS q hq (hsub hx)
+    rw [connectedComponentIn_eq_between_uIoo (hu.mono hsub) (hv.mono hsub) hne' ha' hb' hS'
+      (fun x hx ↦ hSu x (hsub hx)) (fun x hx ↦ hSv x (hsub hx)) hp,
+      closure_between_uIoo (hu.mono hsub) (hv.mono hsub) hab'
+        (Set.finite_empty.subset fun x hx ↦ hne' x hx.1 hx.2)]
+    exact ⟨between_uIoo_subset_compl hS' hp,
+      (isBounded_between_of_continuousOn ((hu.mono hsub).inf (hv.mono hsub))
+        ((hu.mono hsub).sup (hv.mono hsub))).subset
+        fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, Set.uIoo_subset_uIcc_self hq.2⟩, rfl⟩
+  -- その部分には点がある：x = (a' + b')/2，y = (u(x) + v(x))/2
+  have hmem {a' b' : ℝ} (hab' : a' < b') (hne' : ∀ x ∈ Set.Ioo a' b', u x ≠ v x) :
+      ((a' + b') / 2, (u ((a' + b') / 2) + v ((a' + b') / 2)) / 2) ∈
+        {p : ℝ × ℝ | p.1 ∈ Set.Ioo a' b' ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} := by
+    have hx : (a' + b') / 2 ∈ Set.Ioo a' b' := ⟨by linarith, by linarith⟩
+    refine ⟨hx, ?_⟩
+    rcases lt_or_gt_of_ne (hne' _ hx) with h | h
+    · exact Set.mem_uIoo_of_lt (by linarith) (by linarith)
+    · exact Set.mem_uIoo_of_gt (by linarith) (by linarith)
+  have hsub₁ : Set.Icc a c ⊆ Set.Icc a b := Set.Icc_subset_Icc_right hcb.le
+  have hsub₂ : Set.Icc c b ⊆ Set.Icc a b := Set.Icc_subset_Icc_left hac.le
+  have hne₁ : ∀ x ∈ Set.Ioo a c, u x ≠ v x := fun x hx ↦ hne x ⟨hx.1, hx.2.trans hcb⟩ hx.2.ne
+  have hne₂ : ∀ x ∈ Set.Ioo c b, u x ≠ v x := fun x hx ↦ hne x ⟨hac.trans hx.1, hx.2⟩ hx.1.ne'
+  ext U
+  constructor
+  · rintro ⟨p, hp, hbd, rfl⟩
+    -- p は2曲線の間の a < x < b の部分にあり，x = c では u(x) = v(x) だから x ≠ c
+    obtain ⟨hx, hy⟩ := (enclosed_eq_between_uIoo hu hv ha hb hS hSu hSv hout).subset ⟨hp, hbd⟩
+    rcases lt_trichotomy p.1 c with h | h | h
+    · exact Or.inl (hpiece hsub₁ hac ha hc hne₁ ⟨⟨hx.1, h⟩, hy⟩).2.2
+    · rw [h, hc, Set.uIoo_self] at hy
+      exact absurd hy (Set.notMem_empty _)
+    · exact Or.inr (hpiece hsub₂ hcb hc hb hne₂ ⟨⟨h, hx.2⟩, hy⟩).2.2
+  · rintro (rfl | rfl)
+    · obtain ⟨h₁, h₂, h₃⟩ := hpiece hsub₁ hac ha hc hne₁ (hmem hac hne₁)
+      exact ⟨_, h₁, h₂, h₃.symm⟩
+    · obtain ⟨h₁, h₂, h₃⟩ := hpiece hsub₂ hcb hc hb hne₂ (hmem hcb hne₂)
+      exact ⟨_, h₁, h₂, h₃.symm⟩
+
+/-- 2つのグラフで囲まれた部分の全体（2曲線が区間の内側の1点でも交わる場合）：u，v が連続で，
+a < c < b，x = a，c，b で u(x) = v(x)，それ以外の x で u(x) ≠ v(x) のとき，2つのグラフ y = u(x)，
+y = v(x) の和集合 S について，Sᶜ の有界な連結成分の閉包の全体は，a ≤ x ≤ c と c ≤ x ≤ b のそれぞれで
+y が u(x) と v(x) の間（境界を含む）にある2つの部分。3点で交わる2曲線で囲まれた2つの部分を，答案で
+暗黙に2曲線の間の部分として扱うときに使う。`setOf_closure_connectedComponentIn_eq_pair` で S が
+2つのグラフ全体の場合。 -/
+theorem setOf_closure_connectedComponentIn_graph_union_graph {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    (hu : Continuous u) (hv : Continuous v) (hS : ∀ q, q ∈ S ↔ q.2 = u q.1 ∨ q.2 = v q.1)
+    {a b c : ℝ} (hac : a < c) (hcb : c < b) (ha : u a = v a) (hc : u c = v c) (hb : u b = v b)
+    (hne : ∀ x ∈ Set.Ioo a b, x ≠ c → u x ≠ v x) (hne' : ∀ x, x ∉ Set.Icc a b → u x ≠ v x) :
+    {U | ∃ p ∈ Sᶜ, Bornology.IsBounded (connectedComponentIn Sᶜ p) ∧
+        U = closure (connectedComponentIn Sᶜ p)} =
+      {{p | p.1 ∈ Set.Icc a c ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)},
+        {p | p.1 ∈ Set.Icc c b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)}} :=
+  setOf_closure_connectedComponentIn_eq_pair hu.continuousOn hv.continuousOn hac hcb ha hc hb hne
+    (fun q hq _ ↦ (hS q).1 hq) (fun _ _ ↦ (hS _).2 (Or.inl rfl)) (fun _ _ ↦ (hS _).2 (Or.inr rfl))
+    fun _ hq hx ↦ not_isBounded_connectedComponentIn_graph_union_graph hu hv hS hne' hq hx
 
 /-! ### 座標平面の囲まれた部分の言い換え -/
 

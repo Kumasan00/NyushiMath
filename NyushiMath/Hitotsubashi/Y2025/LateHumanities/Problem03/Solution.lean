@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.AngleBisector
+import NyushiMath.Lib.Triangle
 
 /-!
 # 一橋大学 2025年度入試 後期 文系 第3問
@@ -148,19 +149,10 @@ theorem exists_setting : ∃ O A B M N : Plane, Setting O A B M N := by
     ⟨3 / 7, 4 / 7, by norm_num, by norm_num, by norm_num, ?_⟩,
     ⟨by rw [hAOM, hMON], by rw [hMON, hNOB], by rw [hNOB, hAOB, h3]; ring⟩,
     ⟨5 / 12, by norm_num, ?_, ?_, ?_⟩⟩
-  · rw [IsTriangle, affineIndependent_iff_not_collinear_set,
-      collinear_iff_of_mem (p₀ := 0) (by simp)]
-    rintro ⟨v, hv⟩
-    obtain ⟨r₁, e₁⟩ := hv A (by simp)
-    obtain ⟨r₂, e₂⟩ := hv B (by simp)
-    have e₁₀ := congrArg (fun p : Plane ↦ p.ofLp 0) e₁
-    have e₁₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₁
-    have e₂₁ := congrArg (fun p : Plane ↦ p.ofLp 1) e₂
+  · -- OA→ × OB→ = 1 · 7√5/12 - 0 · 5/12 ≠ 0。
+    rw [IsTriangle, NyushiMath.affineIndependent_origin_iff_cross_ne_zero_fin_two]
     simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, vadd_eq_add, add_zero, PiLp.smul_apply, smul_eq_mul] at e₁₀ e₁₁ e₂₁
-    have hr₁ : r₁ ≠ 0 := by rintro rfl; norm_num at e₁₀
-    have hv₁ : v.ofLp 1 = 0 := (mul_eq_zero.1 e₁₁.symm).resolve_left hr₁
-    rw [hv₁, mul_zero] at e₂₁
+      Matrix.cons_val_fin_one]
     have : 0 < √5 := by positivity
     linarith
   · ext i

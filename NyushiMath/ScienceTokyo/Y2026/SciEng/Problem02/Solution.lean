@@ -239,44 +239,9 @@ theorem triples_finite (n : ℕ) : (triples n).Finite := by
   simp only [Set.mem_prod, Set.mem_Icc]
   omega
 
-/-- (x, y, z) に仕切りの位置 {x, x + y} を対応させると，順序付き3組と 1, 2, …, 3n - 1 から
-2個を選ぶ選び方が1対1に対応するので，順序付き3組は ₃ₙ₋₁C₂ 個。 -/
+/-- 重複組合せ：x + y + z = 3n をみたす正の整数の順序付き3組は ₃ₙ₋₁C₂ 個。 -/
 theorem ncard_triples (n : ℕ) (hn : 1 ≤ n) : (triples n).ncard = (3 * n - 1).choose 2 := by
-  have hcard : (Finset.powersetCard 2 (Finset.Icc (1 : ℤ) (3 * n - 1))).card =
-      (3 * n - 1).choose 2 := by
-    rw [Finset.card_powersetCard, Int.card_Icc]
-    congr 1
-    omega
-  rw [← hcard, ← Set.ncard_coe_finset]
-  refine Set.ncard_congr (fun p _ ↦ {p.1, p.1 + p.2.1}) ?_ ?_ ?_
-  · rintro ⟨x, y, z⟩ ⟨hx, hy, hz, h⟩
-    dsimp only at hx hy hz h
-    simp only [Finset.mem_coe, Finset.mem_powersetCard, Finset.insert_subset_iff,
-      Finset.singleton_subset_iff, Finset.mem_Icc]
-    exact ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩, Finset.card_pair (by omega)⟩
-  · rintro ⟨x, y, z⟩ ⟨x', y', z'⟩ ⟨hx, hy, hz, h⟩ ⟨hx', hy', hz', h'⟩ he
-    dsimp only at hx hy hz h hx' hy' hz' h' he
-    have h₁ : x ∈ ({x', x' + y'} : Finset ℤ) := he ▸ by simp
-    have h₂ : x + y ∈ ({x', x' + y'} : Finset ℤ) := he ▸ by simp
-    have h₃ : x' ∈ ({x, x + y} : Finset ℤ) := he.symm ▸ by simp
-    have h₄ : x' + y' ∈ ({x, x + y} : Finset ℤ) := he.symm ▸ by simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h₁ h₂ h₃ h₄
-    simp only [Prod.mk.injEq]
-    omega
-  · intro s hs
-    simp only [Finset.mem_coe, Finset.mem_powersetCard] at hs
-    obtain ⟨hsub, hs⟩ := hs
-    obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 hs
-    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_Icc] at hsub
-    refine ⟨(min a b, max a b - min a b, 3 * n - max a b), ⟨?_, ?_, ?_, ?_⟩, ?_⟩
-    all_goals dsimp only
-    · omega
-    · omega
-    · omega
-    · omega
-    · ext t
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      omega
+  exact_mod_cast NyushiMath.ncard_pos_triple_sum_eq (n := 3 * n) (by omega)
 
 /-- x = y をみたす順序付き3組は (x, x, 3n - 2x)（1 ≤ x ≤ (3n - 1)/2）で，⌊(3n - 1)/2⌋ 個。 -/
 theorem ncard_eq₁₂ (n : ℕ) (hn : 1 ≤ n) :

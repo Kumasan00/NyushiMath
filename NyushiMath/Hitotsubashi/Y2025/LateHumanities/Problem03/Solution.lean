@@ -182,35 +182,18 @@ theorem linearIndependent_add_smul {a b : Plane} {s : ℝ} (hli : LinearIndepend
 theorem norm_eq_of_angle_eq {a m n : Plane} (hli : LinearIndependent ℝ ![a, n])
     (hm : m = (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • n)
     (h : InnerProductGeometry.angle a m = InnerProductGeometry.angle m n) : ‖n‖ = ‖a‖ := by
-  have ha : a ≠ 0 := by simpa using hli.ne_zero 0
-  have hn : n ≠ 0 := by simpa using hli.ne_zero 1
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have := LinearIndependent.pair_iff.1 hli (1 / 2) (1 / 2) hm.symm
-    norm_num at this
-  have hcs : ‖a‖ * ‖n‖ - inner ℝ a n ≠ 0 := by
-    intro h'
-    have h'' : inner ℝ a n = ‖a‖ * ‖n‖ := by linarith
-    rw [inner_eq_norm_mul_iff_real] at h''
-    have := LinearIndependent.pair_iff.1 hli ‖n‖ (-‖a‖) (by rw [neg_smul, h'', add_neg_cancel])
-    exact ha (norm_eq_zero.1 (neg_eq_zero.1 this.2))
-  have e₁ : inner ℝ a m = (‖a‖ ^ 2 + inner ℝ a n) / 2 := by
-    rw [hm, inner_add_right, inner_smul_right, inner_smul_right, real_inner_self_eq_norm_sq]
-    ring
-  have e₂ : inner ℝ m n = (inner ℝ a n + ‖n‖ ^ 2) / 2 := by
-    rw [hm, inner_add_left, inner_smul_left, inner_smul_left, real_inner_self_eq_norm_sq]
-    simp only [RCLike.conj_to_real]
-    ring
-  have hc := congrArg Real.cos h
-  rw [InnerProductGeometry.cos_angle, InnerProductGeometry.cos_angle, e₁, e₂,
-    div_eq_div_iff (mul_ne_zero (norm_ne_zero_iff.2 ha) (norm_ne_zero_iff.2 hm0))
-      (mul_ne_zero (norm_ne_zero_iff.2 hm0) (norm_ne_zero_iff.2 hn))] at hc
-  have : ‖m‖ * (‖a‖ * ‖n‖ - inner ℝ a n) * (‖a‖ - ‖n‖) = 0 := by linear_combination 2 * hc
-  rcases mul_eq_zero.1 this with h₀ | h₀
-  · rcases mul_eq_zero.1 h₀ with h₀ | h₀
-    · exact absurd (norm_eq_zero.1 h₀) hm0
-    · exact absurd h₀ hcs
-  · linarith
+  have hm' : m = midpoint ℝ a n := by
+    rw [hm, midpoint_eq_smul_add, smul_add]
+    norm_num
+  have hcol : ¬Collinear ℝ {(0 : Plane), a, n} := by
+    rw [← affineIndependent_iff_not_collinear_set,
+      NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub]
+    simpa using hli
+  have han : a ≠ n := fun e ↦ hcol (by rw [e, Set.pair_eq_singleton]; exact collinear_pair ℝ 0 n)
+  have hb := NyushiMath.dist_mul_dist_eq_of_angle_eq_angle hcol (hm' ▸ sbtw_midpoint_of_ne ℝ han)
+    (by simpa [EuclideanGeometry.angle] using h)
+  rw [hm', dist_left_midpoint, dist_midpoint_right, dist_zero_left, dist_zero_left] at hb
+  exact mul_left_cancel₀ (by simpa using han) hb
 
 /-- OA = ON（s ≠ 0）ならば OM→ ⊥ AB→（OM→ = OA→ + s AB→，ON→ = OA→ + 2s AB→）。 -/
 theorem inner_eq_zero_of_norm_eq {a u : Plane} {s : ℝ} (hs : s ≠ 0)

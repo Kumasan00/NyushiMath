@@ -556,12 +556,9 @@ theorem tendsto_mul_exp_sub_one :
     Tendsto (fun n : ℕ ↦ (n : ℝ) * (exp (1 / n) - 1)) atTop (𝓝 1) := by
   have hd := (hasDerivAt_exp 0).tendsto_slope_zero_right
   rw [exp_zero] at hd
-  have hn : Tendsto (fun n : ℕ ↦ 1 / (n : ℝ)) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_atTop_nhds_zero_nat,
-      eventually_atTop.2 ⟨1, fun n hn ↦ by
-        change 0 < 1 / (n : ℝ)
-        have : (0 : ℝ) < n := by exact_mod_cast hn
-        positivity⟩⟩
+  have hn : Tendsto (fun n : ℕ ↦ 1 / (n : ℝ)) atTop (𝓝[>] 0) := by
+    simpa only [one_div, Function.comp_def] using
+      tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
   refine (hd.comp hn).congr' (eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩)
   have : (n : ℝ) ≠ 0 := by positivity
   simp only [Function.comp_apply, zero_add, smul_eq_mul]
@@ -633,17 +630,12 @@ theorem le_g_iff {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y
   rw [one_div_mul_eq_div, le_div_iff₀' (exp_pos 1),
     rpow_inv_le_iff_of_pos (mul_nonneg (exp_pos 1).le hy) hx hn', rpow_natCast]
 
-/-- y ≥ 0 で ey ≤ e^y（e^(y - 1) ≥ (y - 1) + 1）より (ey)^(1/n) ≤ e^(y/n)。 -/
+/-- y ≥ 0 で ey ≤ e^y より (ey)^(1/n) ≤ e^(y/n)。 -/
 theorem rpow_le_exp {n : ℕ} (hn : 0 < n) {y : ℝ} (hy : 0 ≤ y) :
     (exp 1 * y) ^ (n : ℝ)⁻¹ ≤ exp (y / n) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h : exp 1 * y ≤ exp y := by
-    have h1 := add_one_le_exp (y - 1)
-    rw [sub_add_cancel] at h1
-    calc exp 1 * y ≤ exp 1 * exp (y - 1) := mul_le_mul_of_nonneg_left h1 (exp_pos 1).le
-      _ = exp y := by rw [← exp_add, add_sub_cancel]
   rw [div_eq_mul_inv, exp_mul]
-  exact rpow_le_rpow (mul_nonneg (exp_pos 1).le hy) h (inv_pos.2 hn').le
+  exact rpow_le_rpow (mul_nonneg (exp_pos 1).le hy) exp_one_mul_le_exp (inv_pos.2 hn').le
 
 /-- 0 ≤ x ≤ e^(1/n) で f(max(x, 1)) ≤ y ≤ g(x) の部分（a = 1/e）は，0 ≤ y ≤ 1 で
 (ey)^(1/n) ≤ x ≤ e^(y/n) の部分。 -/

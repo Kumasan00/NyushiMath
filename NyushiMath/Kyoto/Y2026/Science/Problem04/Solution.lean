@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.ConvexHull
 
 /-!
 # 京都大学 2026年度入試 理系 第4問
@@ -492,18 +493,6 @@ theorem eq_barycentric {A B C : Plane} {a : ℝ} (hT : IsEquilateral A B C a) (Y
     field_simp
     ring
 
-/-- 重み λ₁，λ₂，λ₃ ≥ 0（和1）による3点 A，B，C の重み付き和は三角形 ABC の内部または辺上にある。 -/
-theorem mem_convexHull_of_weights {A B C : Plane} {l₁ l₂ l₃ : ℝ} (h₁ : 0 ≤ l₁) (h₂ : 0 ≤ l₂)
-    (h₃ : 0 ≤ l₃) (h : l₁ + l₂ + l₃ = 1) :
-    l₁ • A + l₂ • B + l₃ • C ∈ convexHull ℝ {A, B, C} := by
-  have := (convex_convexHull ℝ ({A, B, C} : Set Plane)).sum_mem (t := Finset.univ)
-    (w := ![l₁, l₂, l₃]) (z := ![A, B, C]) ?_ ?_ ?_
-  · simpa [Fin.sum_univ_three] using this
-  · intro i _; fin_cases i <;> simp [h₁, h₂, h₃]
-  · simp [Fin.sum_univ_three, h]
-  · intro i _
-    fin_cases i <;> exact subset_convexHull ℝ _ (by simp)
-
 /-- 帰着：条件 (∗) を満たす1辺 a の正三角形があれば，1辺が a 以下の正三角形と，その内部または辺上に
 4頂点がある1辺1の正方形で，三角形のどの辺にも正方形の頂点があるものがとれる（正方形の頂点のない辺は，
 重心に向けて平行移動して小さい正三角形を作り直せる）。ここでは3辺を同時に，正方形の頂点に当たるまで
@@ -606,7 +595,8 @@ theorem exists_vertex_on_each_side {A B C : Plane} {a : ℝ} (hT : IsEquilateral
   · intro X hX
     obtain ⟨h₁, h₂, h₃, h⟩ := hw X hX
     rw [key X hX]
-    exact mem_convexHull_of_weights h₁ h₂ h₃ h
+    exact (NyushiMath.mem_convexHull_triangle_iff_sub (O := 0)).2
+      ⟨_, _, _, h₁, h₂, h₃, h, by simp only [sub_zero]⟩
   · -- 距離 m₃ をとる頂点 X₃ は辺 A'B' 上
     obtain ⟨h₁, h₂, -, h⟩ := hw X₃ hX₃
     have z : (inner ℝ (X₃ - A) ((2 : ℝ) • C - A - B) - m₃) / (k * H) = 0 := by

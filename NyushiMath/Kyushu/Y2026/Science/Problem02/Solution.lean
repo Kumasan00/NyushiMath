@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -279,45 +278,22 @@ theorem preimage_region :
     (fun ⟨y, x⟩ ↦ (mem_boundary_iff x y).trans (and_congr_right fun _ ↦ or_comm)) (by norm_num)
     (fun y hy ↦ u_lt_v hy) (by norm_num) (by norm_num)
 
-/-- w = x + yi が C，OP₁，OP₂ で囲まれる領域にあるのは，-1 ≤ y ≤ 1，√3|y| ≤ x ≤ √(2 + y²) の
-とき。 -/
-theorem mem_region_iff (w : ℂ) : w ∈ region ⟨√3, 1⟩ ⟨√3, -1⟩ ↔
-    w.im ∈ Icc (-1) 1 ∧ √3 * |w.im| ≤ w.re ∧ w.re ≤ √(2 + w.im ^ 2) := by
-  have h := Set.ext_iff.1 preimage_region (w.im, w.re)
-  simp only [mem_preimage, Complex.eta] at h
-  rw [h]
-  rfl
-
 /-- 立体は，-1 ≤ y ≤ 1 で虚軸からの距離 r = √(a² + b²) が √3|y| ≤ r ≤ √(2 + y²) である点
 (y, a, b) 全体。 -/
 theorem solid_eq : solid ⟨√3, 1⟩ ⟨√3, -1⟩ = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧
     3 * q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} := by
-  ext ⟨y, a, b⟩
-  simp only [solid, mem_region_iff, mem_ofPred_eq]
+  have h := NyushiMath.solid_of_revolution_Icc_eq_of_nonneg (f := fun y ↦ √(2 + y ^ 2))
+    (g := fun y ↦ √3 * |y|) (a := -1) (b := 1) (fun y _ ↦ by positivity) (fun y hy ↦ u_le_v hy)
+  simp only [sq_u, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 2 + _ ^ 2)] at h
+  -- 点 x + yi を (y, x) と並べ替えて，縦線集合を回転させた立体に移す
+  rw [← h, ← preimage_region]
+  ext q
+  simp only [solid, mem_ofPred_eq, mem_preimage]
   constructor
-  · rintro ⟨w, ⟨hy, h₁, h₂⟩, θ, he⟩
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
-    have hsq : (w.re * Real.cos θ) ^ 2 + (w.re * Real.sin θ) ^ 2 = w.re ^ 2 := by
-      linear_combination w.re ^ 2 * Real.sin_sq_add_cos_sq θ
-    have hx0 : 0 ≤ √3 * |w.im| := by positivity
-    refine ⟨hy, ?_, ?_⟩
-    · rw [hsq, ← sq_u]
-      exact pow_le_pow_left₀ hx0 h₁ 2
-    · rw [hsq, ← Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 2 + w.im ^ 2)]
-      exact pow_le_pow_left₀ (hx0.trans h₁) h₂ 2
-  · rintro ⟨hy, h₁, h₂⟩
-    -- ρ = √(a² + b²) とおき，(a, b) = (ρ cos θ, ρ sin θ) と表す
-    set ρ := √(a ^ 2 + b ^ 2) with hρ
-    have hρ2 : a ^ 2 + b ^ 2 = ρ ^ 2 := (Real.sq_sqrt (by positivity)).symm
-    have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
-    obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hρ2
-    refine ⟨⟨ρ, y⟩, ⟨hy, ?_, ?_⟩, θ, by rw [hθ₁, hθ₂]⟩
-    · rw [hρ2, ← sq_u] at h₁
-      exact le_of_sq_le_sq h₁ hρ0
-    · refine Real.le_sqrt_of_sq_le ?_
-      rw [← hρ2]
-      exact h₂
+  · rintro ⟨w, hw, θ, rfl⟩
+    exact ⟨(w.im, w.re), by simpa using hw, θ, rfl⟩
+  · rintro ⟨p, hp, θ, rfl⟩
+    exact ⟨⟨p.2, p.1⟩, hp, θ, rfl⟩
 
 /-- 虚軸に垂直な断面（外側の半径 √(2 + y²)，内側の半径 √3|y| のワッシャー）の面積
 π((2 + y²) - 3y²) を積分して，体積は ∫_{-1}^1 π((2 + y²) - 3y²) dy。 -/
@@ -379,28 +355,14 @@ theorem isBounded_outer : Bornology.IsBounded
 theorem volume_outer :
     (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2}).toReal =
       14 * Real.pi / 3 := by
-  set S := {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (-1) 1 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ 2 + q.1 ^ 2} with hS
-  have hsq : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hv : Continuous fun q : ℝ × ℝ × ℝ ↦ 2 + q.1 ^ 2 := by fun_prop
-  have hSm : MeasurableSet S :=
-    (measurableSet_Icc.preimage measurable_fst).inter
-      (measurableSet_le hsq.measurable hv.measurable)
-  rw [NyushiMath.volume_eq_integral_slice hSm isBounded_outer (by norm_num)
-      fun q hq ↦ hq.1]
-  have hint : ∫ y in (-1 : ℝ)..1, (volume {w : ℝ × ℝ | (y, w) ∈ S}).toReal =
-      ∫ y in (-1 : ℝ)..1, Real.pi * (2 + y ^ 2) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hy
-    have h2 : 0 ≤ 2 + y ^ 2 := by positivity
-    have hslice : {w : ℝ × ℝ | (y, w) ∈ S} =
-        {w : ℝ × ℝ | (w.1 - 0) ^ 2 + (w.2 - 0) ^ 2 ≤ √(2 + y ^ 2) ^ 2} := by
-      ext w
-      simp only [hS, mem_ofPred_eq, hy, true_and, Real.sq_sqrt h2, sub_zero]
-    rw [hslice, NyushiMath.volume_closedDisk 0 0 (Real.sqrt_nonneg _), Real.sq_sqrt h2,
-      ENNReal.toReal_ofReal (by positivity)]
-  rw [hint, intervalIntegral.integral_const_mul, intervalIntegral.integral_add
-    intervalIntegrable_const ((continuous_pow 2).intervalIntegrable _ _), integral_pow,
-    intervalIntegral.integral_const]
+  have h2 (y : ℝ) : √(2 + y ^ 2) ^ 2 = 2 + y ^ 2 := Real.sq_sqrt (by positivity)
+  have h := NyushiMath.volume_solid_of_revolution (f := fun y ↦ √(2 + y ^ 2))
+    (g := fun _ ↦ 0) (by fun_prop) (by fun_prop) (by norm_num : (-1 : ℝ) ≤ 1)
+    (fun _ _ ↦ le_rfl) (fun y _ ↦ by positivity)
+  simp only [h2, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, add_nonneg,
+    sq_nonneg, true_and] at h
+  rw [h, intervalIntegral.integral_add intervalIntegrable_const
+    ((continuous_pow 2).intervalIntegrable _ _), integral_pow, intervalIntegral.integral_const]
   norm_num
   ring
 

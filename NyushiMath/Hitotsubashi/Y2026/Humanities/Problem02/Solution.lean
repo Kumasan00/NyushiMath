@@ -62,10 +62,8 @@ theorem le_succ {a : ℕ → ℝ} (ha : SeqA a) {n : ℕ} (hn : 1 ≤ n) : a n �
 
 /-- 数列は n ≥ 1 で単調増加：1 ≤ m ≤ n ならば aₘ ≤ aₙ。 -/
 theorem mono {a : ℕ → ℝ} (ha : SeqA a) {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
-    a m ≤ a n := by
-  induction n, hmn using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n hn ih => exact ih.trans (le_succ ha (hm.trans hn))
+    a m ≤ a n :=
+  monotoneOn_nat_Ici_of_le_succ (fun n hn ↦ le_succ ha (n := n) hn) hm (hm.trans hmn) hmn
 
 /-- 2乗すると漸化式は aₙ₊₂² = aₙ₊₁² (aₙ²)² となる。 -/
 theorem sq_rec {a : ℕ → ℝ} (ha : SeqA a) {n : ℕ} (hn : 1 ≤ n) :

@@ -73,20 +73,16 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici 5) := by
   exact mul_pos (by linarith) (by linarith)
 
 /-- f は x = -1 で極大（x ≤ -1 で増加，-1 ≤ x ≤ 5 で減少）。 -/
-theorem isLocalMax_neg_one : IsLocalMax f (-1) := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-2 : ℝ) < -1) (by norm_num : (-1 : ℝ) < 5)]
-    with y hy
-  rcases le_total y (-1) with h | h
-  · exact strictMonoOn_Iic.monotoneOn h (Set.mem_Iic.2 le_rfl) h
-  · exact strictAntiOn_Icc.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_neg_one : IsLocalMax f (-1) :=
+  isLocalMax_of_mono_anti (by norm_num : (-2 : ℝ) < -1) (by norm_num : (-1 : ℝ) < 5)
+    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- f は x = 5 で極小（-1 ≤ x ≤ 5 で減少，x ≥ 5 で増加）。 -/
-theorem isLocalMin_five : IsLocalMin f 5 := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 5) (by norm_num : (5 : ℝ) < 6)]
-    with y hy
-  rcases le_total y 5 with h | h
-  · exact strictAntiOn_Icc.antitoneOn ⟨hy.1.le, h⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 le_rfl) h h
+theorem isLocalMin_five : IsLocalMin f 5 :=
+  isLocalMin_of_anti_mono (by norm_num : (-1 : ℝ) < 5) (by norm_num : (5 : ℝ) < 6)
+    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
 
 /-- f は x = 5 で極大でない（x > 5 で f(x) > f(5)）。 -/
 theorem not_isLocalMax_five : ¬IsLocalMax f 5 :=

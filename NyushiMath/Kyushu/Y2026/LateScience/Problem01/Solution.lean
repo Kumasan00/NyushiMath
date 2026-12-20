@@ -347,13 +347,8 @@ theorem ge_of_le_line {x y : ℝ} (hd : (x - 6) ^ 2 + (y - 6) ^ 2 ≤ 36)
 
 /-- c より小さい2数の重み a，b（a, b ≥ 0，a + b = 1）の平均も c より小さい。 -/
 theorem combo_lt {u v c a b : ℝ} (hu : u < c) (hv : v < c) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hab : a + b = 1) : a * u + b * v < c := by
-  rcases eq_or_lt_of_le ha with rfl | ha'
-  · rw [zero_add] at hab
-    subst hab
-    linarith
-  · have hc : c = a * c + b * c := by rw [← add_mul, hab, one_mul]
-    nlinarith [mul_pos ha' (sub_pos.2 hu), mul_nonneg hb (sub_nonneg.2 hv.le)]
+    (hab : a + b = 1) : a * u + b * v < c :=
+  convex_Iio c hu hv ha hb hab
 
 /-- 放物線 y = f(x) は上に凸：a, b ≥ 0，a + b = 1 のとき，y₁ < f(x₁)，y₂ < f(x₂) ならば
 ay₁ + by₂ < f(ax₁ + bx₂)（f(ax₁ + bx₂) - {af(x₁) + bf(x₂)} = (5/27)ab(x₁ - x₂)² ≥ 0）。 -/

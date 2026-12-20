@@ -166,11 +166,9 @@ theorem f_zero : f 0 = 4 := by
   norm_num [f, this]
 
 /-- 増減より，f(x) ≤ f(0) = 4。 -/
-theorem f_le_four (x : ℝ) : f x ≤ 4 := by
-  rw [← f_zero]
-  rcases le_total x 0 with hx | hx
-  · exact strictMonoOn_f.monotoneOn hx (le_refl (0 : ℝ)) hx
-  · exact strictAntiOn_f.antitoneOn (le_refl (0 : ℝ)) hx hx
+theorem f_le_four (x : ℝ) : f x ≤ 4 :=
+  f_zero ▸ isMaxOn_univ_of_mono_anti strictMonoOn_f.monotoneOn strictAntiOn_f.antitoneOn
+    (Set.mem_univ x)
 
 /-- f(x) = 0 となるのは 16 - x² = 0，すなわち x = ±4 のとき。 -/
 theorem f_eq_zero_iff (x : ℝ) : f x = 0 ↔ x = -4 ∨ x = 4 := by
@@ -437,11 +435,8 @@ theorem tendsto_g_atTop : Tendsto g atTop (𝓝 (-1)) := by
   exact this
 
 /-- x ≥ 0 で g(x) ≤ g(2) = 8√6/3。 -/
-theorem g_le {x : ℝ} (hx : 0 ≤ x) : g x ≤ 8 * √6 / 3 := by
-  rw [← g_two]
-  rcases le_total x 2 with h | h
-  · exact strictMonoOn_g.monotoneOn ⟨hx, h⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictAntiOn_g.antitoneOn (le_refl (2 : ℝ)) h h
+theorem g_le {x : ℝ} (hx : 0 ≤ x) : g x ≤ 8 * √6 / 3 :=
+  g_two ▸ isMaxOn_Ici_of_mono_anti strictMonoOn_g.monotoneOn strictAntiOn_g.antitoneOn hx
 
 /-- x ≥ 0 で g(x) > -1：0 ≤ x ≤ 2 では g(x) ≥ g(0) = 4，x ≥ 2 では g は減少して -1 に近づく。 -/
 theorem neg_one_lt_g {x : ℝ} (hx : 0 ≤ x) : -1 < g x := by

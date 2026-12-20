@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
@@ -100,34 +101,6 @@ theorem exists_isP {O A B C D : Space} (h : Setting O A B C D) : ∃ P, IsP A B 
   rw [hD]
   module
 
-/-- 4点の凸包の点は，和が 1 の非負の重みによる4点の重み付き和で書ける。 -/
-theorem exists_of_mem_convexHull_four {P₀ P₁ P₂ P₃ x : Space}
-    (hx : x ∈ convexHull ℝ ({P₀, P₁, P₂, P₃} : Set Space)) :
-    ∃ w₀ w₁ w₂ w₃ : ℝ, 0 ≤ w₀ ∧ 0 ≤ w₁ ∧ 0 ≤ w₂ ∧ 0 ≤ w₃ ∧ w₀ + w₁ + w₂ + w₃ = 1 ∧
-      x = w₀ • P₀ + w₁ • P₁ + w₂ • P₂ + w₃ • P₃ := by
-  rw [convexHull_insert (by simp), convexHull_insert (by simp), convexHull_pair,
-    mem_convexJoin] at hx
-  obtain ⟨p, hp, y, hy, a₀, b₀, ha₀, hb₀, hab₀, rfl⟩ := hx
-  rw [Set.mem_singleton_iff] at hp
-  subst hp
-  rw [mem_convexJoin] at hy
-  obtain ⟨q, hq, z, hz, a₁, b₁, ha₁, hb₁, hab₁, rfl⟩ := hy
-  rw [Set.mem_singleton_iff] at hq
-  subst hq
-  obtain ⟨a₂, b₂, ha₂, hb₂, hab₂, rfl⟩ := hz
-  refine ⟨a₀, b₀ * a₁, b₀ * b₁ * a₂, b₀ * b₁ * b₂, ha₀, by positivity, by positivity,
-    by positivity, by linear_combination hab₀ + b₀ * hab₁ + b₀ * b₁ * hab₂, by module⟩
-
-/-- 和が 1 の非負の重みによる4点の重み付き和は，4点の凸包に属する。 -/
-theorem mem_convexHull_four {P₀ P₁ P₂ P₃ : Space} {w₀ w₁ w₂ w₃ : ℝ} (h₀ : 0 ≤ w₀)
-    (h₁ : 0 ≤ w₁) (h₂ : 0 ≤ w₂) (h₃ : 0 ≤ w₃) (hw : w₀ + w₁ + w₂ + w₃ = 1) :
-    w₀ • P₀ + w₁ • P₁ + w₂ • P₂ + w₃ • P₃ ∈ convexHull ℝ ({P₀, P₁, P₂, P₃} : Set Space) := by
-  have := (convex_convexHull ℝ ({P₀, P₁, P₂, P₃} : Set Space)).sum_mem (t := Finset.univ)
-    (w := ![w₀, w₁, w₂, w₃]) (z := ![P₀, P₁, P₂, P₃])
-    (fun i _ ↦ by fin_cases i <;> simpa) (by simpa [Fin.sum_univ_four] using hw)
-    (fun i _ ↦ subset_convexHull ℝ _ (by fin_cases i <;> simp))
-  simpa [Fin.sum_univ_four, add_assoc] using this
-
 /-- 5点の凸包の点は，和が 1 の非負の重みによる5点の重み付き和で書ける。 -/
 theorem exists_of_mem_convexHull_five {P₀ P₁ P₂ P₃ P₄ x : Space}
     (hx : x ∈ convexHull ℝ ({P₀, P₁, P₂, P₃, P₄} : Set Space)) :
@@ -137,7 +110,10 @@ theorem exists_of_mem_convexHull_five {P₀ P₁ P₂ P₃ P₄ x : Space}
   obtain ⟨p, hp, y, hy, a, b, ha, hb, hab, rfl⟩ := hx
   rw [Set.mem_singleton_iff] at hp
   subst hp
-  obtain ⟨w₁, w₂, w₃, w₄, h₁, h₂, h₃, h₄, hw, rfl⟩ := exists_of_mem_convexHull_four hy
+  obtain ⟨w₁, w₂, w₃, w₄, h₁, h₂, h₃, h₄, hw, hy⟩ :=
+    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0)).1 hy
+  simp only [sub_zero] at hy
+  subst hy
   refine ⟨a, b * w₁, b * w₂, b * w₃, b * w₄, ha, by positivity, by positivity, by positivity,
     by positivity, by linear_combination hab + b * hw, by module⟩
 
@@ -153,16 +129,16 @@ theorem convexHull_eq_union {O A B C D : Space} (hD : IsD A B C D) :
     -- 3w_C ≤ 2w_B のとき，w_B B + w_C C = (w_B - 3w_C/2)B + (5w_C/2)P と P = (4A + D)/5 から
     -- 四面体 OABD に入る。
     · left
-      convert mem_convexHull_four (P₀ := O) (P₁ := A) (P₂ := B) (P₃ := D)
-        (w₁ := w₁ + 2 * w₄) (w₂ := w₂ - 3 / 2 * w₄) (w₃ := w₃ + w₄ / 2) h₀ (by positivity)
-        (by linarith) (by positivity) (by linarith) using 1
+      refine NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0) |>.2
+        ⟨w₀, w₁ + 2 * w₄, w₂ - 3 / 2 * w₄, w₃ + w₄ / 2, h₀, by positivity, by linarith,
+          by positivity, by linarith, ?_⟩
       rw [hD']
       module
     -- 2w_B ≤ 3w_C のときは同様に四面体 OADC に入る。
     · right
-      convert mem_convexHull_four (P₀ := O) (P₁ := A) (P₂ := D) (P₃ := C)
-        (w₁ := w₁ + 4 / 3 * w₂) (w₂ := w₃ + w₂ / 3) (w₃ := w₄ - 2 / 3 * w₂) h₀ (by positivity)
-        (by positivity) (by linarith) (by linarith) using 1
+      refine NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0) |>.2
+        ⟨w₀, w₁ + 4 / 3 * w₂, w₃ + w₂ / 3, w₄ - 2 / 3 * w₂, h₀, by positivity, by positivity,
+          by linarith, by linarith, ?_⟩
       rw [hD']
       module
   · apply Set.union_subset <;> apply convexHull_mono <;> intro p hp <;>
@@ -173,12 +149,12 @@ theorem inter_subset_planeOAD {O A B C D : Space} (h : Setting O A B C D) :
     convexHull ℝ ({O, A, B, D} : Set Space) ∩ convexHull ℝ {O, A, D, C} ⊆
       affineSpan ℝ {O, A, D} := by
   rintro x ⟨hx₁, hx₂⟩
-  obtain ⟨w₀, w₁, w₂, w₃, h₀, h₁, h₂, h₃, hw, hx⟩ := exists_of_mem_convexHull_four hx₁
-  obtain ⟨v₀, v₁, v₂, v₃, g₀, g₁, g₂, g₃, hv, hx'⟩ := exists_of_mem_convexHull_four hx₂
+  obtain ⟨w₀, w₁, w₂, w₃, h₀, h₁, h₂, h₃, hw, hx⟩ :=
+    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := O)).1 hx₁
+  obtain ⟨v₀, v₁, v₂, v₃, g₀, g₁, g₂, g₃, hv, hx'⟩ :=
+    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := O)).1 hx₂
   obtain ⟨hT, hD⟩ := h
   have hD' := D_eq hD
-  obtain rfl : w₀ = 1 - w₁ - w₂ - w₃ := by linarith
-  obtain rfl : v₀ = 1 - v₁ - v₂ - v₃ := by linarith
   -- OX→ を a→, b→, c→ で表して係数比較すると，w_B = -(3/2)v_C より w_B = 0。
   obtain ⟨-, hb, hc⟩ := NyushiMath.coeff_eq_of_not_coplanar hT
     (x := w₁ - 4 * w₃) (y := w₂ + 3 * w₃) (z := 2 * w₃)
@@ -188,10 +164,10 @@ theorem inter_subset_planeOAD {O A B C D : Space} (h : Setting O A B C D) :
       linear_combination (norm := module) hx' - hx)
   have hw₂ : w₂ = 0 := by linarith
   subst hw₂
-  refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O) (a := 1 - w₁ - 0 - w₃) (b := w₁) (c := w₃)
-    (by ring) ?_
-  rw [hx]
+  refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O) (a := w₀) (b := w₁) (c := w₃)
+    (by linarith) ?_
   simp only [vsub_eq_sub]
+  rw [hx]
   module
 
 /-- 平面 ABC 上の3点 X, Y, Z を，AB→, AC→ を基準とする座標 p, q, r で表す

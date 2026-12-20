@@ -33,21 +33,13 @@ theorem norm_add_conj_eq_norm_sub_conj_iff (α : ℂ) :
 /-- 偏角 θ が π/2 < θ < π を満たすことは，点が第2象限にある（実部が負で虚部が正）ことと
 同値。 -/
 theorem arg_mem_Ioo_iff (α : ℂ) : arg α ∈ Set.Ioo (π / 2) π ↔ α.re < 0 ∧ 0 < α.im := by
+  rw [Set.mem_Ioo, ← not_le, arg_le_pi_div_two_iff, arg_lt_pi_iff]
+  push Not
   constructor
-  · rintro ⟨h₁, h₂⟩
-    have hre : α.re < 0 := by
-      by_contra h
-      have := abs_arg_le_pi_div_two_iff.2 (not_lt.1 h)
-      linarith [le_abs_self (arg α)]
-    refine ⟨hre, ?_⟩
-    rcases (arg_nonneg_iff.1 (by linarith [pi_pos])).lt_or_eq with h | h
-    · exact h
-    · exact absurd (arg_eq_pi_iff.2 ⟨hre, h.symm⟩) h₂.ne
+  · rintro ⟨⟨hre, him⟩, h⟩
+    exact ⟨hre, him.lt_of_ne (h.resolve_left hre.not_ge).symm⟩
   · rintro ⟨hre, him⟩
-    refine ⟨?_, arg_lt_pi_iff.2 (Or.inr him.ne')⟩
-    have h1 : ¬|arg α| ≤ π / 2 := fun h ↦ (abs_arg_le_pi_div_two_iff.1 h).not_gt hre
-    rw [abs_of_nonneg (arg_nonneg_iff.2 him.le)] at h1
-    exact not_le.1 h1
+    exact ⟨⟨hre, him.le⟩, Or.inr him.ne'⟩
 
 /-- (1) C 上の点 α が |α + ᾱ| = |α - ᾱ| を満たし，偏角 θ が π/2 < θ < π を満たすのは
 α = (-1 + i)/√2 のときに限る（Mathlib の arg は -π < arg ≤ π にとるが，この範囲は

@@ -33,16 +33,6 @@ theorem part2 (N : ℕ) (hN : 2 ≤ N) :
       3 ^ {p : ℕ | p.Prime ∧ p ≤ N}.ncard :=
   Common.CoprimeTriples.part2 N hN
 
-/-- 条件 (∗) は a と b を入れ替えても成り立つ。 -/
-theorem cond_swap₁₂ {a b c : ℤ} (h : Cond a b c) : Cond b a c := by
-  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
-  exact ⟨hb, ha, hc, Int.gcd_comm a b ▸ hab, hbc, hac⟩
-
-/-- 条件 (∗) は b と c を入れ替えても成り立つ。 -/
-theorem cond_swap₂₃ {a b c : ℤ} (h : Cond a b c) : Cond a c b := by
-  obtain ⟨ha, hb, hc, hab, hac, hbc⟩ := h
-  exact ⟨ha, hc, hb, hac, hab, Int.gcd_comm b c ▸ hbc⟩
-
 /-- 条件 (∗) は a, b, c を並べ替えても変わらない。 -/
 theorem cond_perm (a b c : ℤ) :
     (Cond a c b ↔ Cond a b c) ∧ (Cond b a c ↔ Cond a b c) ∧ (Cond c a b ↔ Cond a b c) ∧

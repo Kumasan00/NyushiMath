@@ -4,7 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
-import NyushiMath.Lib.Distance
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.TangentQuadrilateral
@@ -86,37 +85,18 @@ theorem norm_sub_sq {P Q : Plane} (hQ : ‖Q‖ = 1) (hPQ : ⟪Q, P⟫ = 1) :
   rw [norm_sub_sq_real, real_inner_comm, hPQ, hQ]
   ring
 
-/-- 接線 ℓ は直線 OQ→·OX→ = 1：P から引いた接線の接点が Q のとき（P は C₁ の外部），
-ℓ 上の点は OQ→·OX→ = 1 を満たす点 X 全体。 -/
-theorem coe_eq_of_isTangentFrom {P Q : Plane} {ℓ : AffineSubspace ℝ Plane} (hP : 1 < ‖P‖)
+/-- 接線 ℓ は直線 OQ→·OX→ = 1：P から引いた接線の接点が Q のとき，ℓ 上の点は OQ→·OX→ = 1 を
+満たす点 X 全体（接線は接点を通り半径に垂直な直線）。 -/
+theorem coe_eq_of_isTangentFrom {P Q : Plane} {ℓ : AffineSubspace ℝ Plane}
     (h : IsTangentFrom P Q ℓ) : (ℓ : Set Plane) = {X | ⟪Q, X⟫ = 1} := by
-  obtain ⟨hQ, hQℓ, hperp⟩ := isTangentFrom_perp h
-  have hPQ := inner_eq_one h
+  have ht := (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ ℓ Q).1 (C₁_eq_sphere ▸ h.2.2)
+  have hQ := (isTangentFrom_perp h).1
+  rw [ht.eq_orthRadius_of_finrank_add_one_eq one_ne_zero
+    (by rw [h.1, finrank_euclideanSpace_fin])]
   ext X
-  constructor
-  · intro hX
-    have := hperp X hX
-    rw [inner_sub_right, real_inner_self_eq_norm_sq, hQ] at this
-    change ⟪Q, X⟫ = 1
-    linarith
-  · -- 直線 PQ は直線 Q₀x + Q₁y - 1 = 0 で，ℓ に含まれる
-    intro hX
-    change ⟪Q, X⟫ = 1 at hX
-    have hQ' : Q 0 * Q 0 + Q 1 * Q 1 + -1 = 0 := by
-      rw [← inner_eq, real_inner_self_eq_norm_sq, hQ]
-      ring
-    have hab : Q 0 ≠ 0 ∨ Q 1 ≠ 0 := by
-      by_contra! h0
-      rw [h0.1, h0.2] at hQ'
-      norm_num at hQ'
-    have hne : Q ≠ P := by
-      rintro rfl
-      linarith
-    have hline := NyushiMath.line_eq_setOf hab hne hQ' (by rw [← inner_eq, hPQ]; ring)
-    have hX' : X ∈ (line[ℝ, Q, P] : Set Plane) := by
-      rw [hline, Set.mem_ofPred_eq, ← inner_eq, hX]
-      ring
-    exact affineSpan_le.2 (Set.pair_subset hQℓ h.2.1) hX'
+  rw [SetLike.mem_coe, EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_right, Set.mem_ofPred_eq,
+    vsub_eq_sub, vsub_eq_sub, O_eq, sub_zero, inner_sub_right, real_inner_self_eq_norm_sq, hQ]
+  constructor <;> intro h <;> linarith
 
 /-- 逆に，|OQ→| = 1，OQ→·OP→ = 1（P は C₁ の外部）のとき，直線 PQ は P から C₁ に引いた接線で，
 接点は Q。 -/
@@ -129,18 +109,12 @@ theorem isTangentFrom_affineSpan {P Q : Plane} (hP : 1 < ‖P‖) (hQ : ‖Q‖ 
   · rw [direction_affineSpan, vectorSpan_pair]
     exact finrank_span_singleton (vsub_ne_zero.2 hne)
   · rw [C₁_eq_sphere]
-    refine (NyushiMath.inter_sphere_eq_singleton_iff ⟨O, 1⟩ _ Q).2
+    refine (NyushiMath.inter_affineSpan_pair_eq_singleton_iff ⟨O, 1⟩).2
       ⟨?_, left_mem_affineSpan_pair ℝ Q P, ?_⟩
     · change Q ∈ Metric.sphere O 1
       rw [mem_sphere_iff_norm, O_eq, sub_zero, hQ]
-    · refine affineSpan_le.2 ?_
-      intro X hX
-      rw [SetLike.mem_coe, EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, vsub_eq_sub,
-        vsub_eq_sub, O_eq, sub_zero, real_inner_comm]
-      rcases hX with rfl | rfl
-      · simp
-      · rw [inner_sub_right, real_inner_self_eq_norm_sq, hQ, hPQ]
-        norm_num
+    · rw [O_eq, sub_zero, inner_sub_left, real_inner_comm, hPQ, real_inner_self_eq_norm_sq, hQ]
+      norm_num
 
 /-- 設定：点 P(p, q) から C₁ に引いた 2 本の接線 ℓ₁，ℓ₂ の接点がそれぞれ Q₁，Q₂。 -/
 def Setting (p q : ℝ) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane) : Prop :=
@@ -257,18 +231,16 @@ theorem inter_triangles_subset {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (h
   simp [AffineMap.lineMap_apply_module]
 
 /-- (1) S = √(p² + q² - 1)。 -/
-theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane)
+theorem part1 (p q : ℝ) (_h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane)
     (hs : Setting p q ℓ₁ ℓ₂ Q₁ Q₂) : area ℓ₁ ℓ₂ Q₁ Q₂ = √(p ^ 2 + q ^ 2 - 1) := by
   obtain ⟨t₁, t₂, hne⟩ := hs
-  have hP : 1 < ‖(!₂[p, q] : Plane)‖ := by
-    nlinarith [norm_P_sq p q, norm_nonneg (!₂[p, q] : Plane)]
   -- 接線は接点における半径に垂直
   obtain ⟨hQ₁, -, -⟩ := isTangentFrom_perp t₁
   obtain ⟨hQ₂, -, -⟩ := isTangentFrom_perp t₂
   have hP₁ := inner_eq_one t₁
   have hP₂ := inner_eq_one t₂
-  have hℓ₁ := coe_eq_of_isTangentFrom hP t₁
-  have hℓ₂ := coe_eq_of_isTangentFrom hP t₂
+  have hℓ₁ := coe_eq_of_isTangentFrom t₁
+  have hℓ₂ := coe_eq_of_isTangentFrom t₂
   have hQne : Q₁ ≠ Q₂ := by
     rintro rfl
     exact hne (SetLike.coe_injective (hℓ₁.trans hℓ₂.symm))
@@ -278,7 +250,7 @@ theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspac
   rw [area, region_eq hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂,
     NyushiMath.volume_union_of_inter_subset_affineSpan_pair finrank_euclideanSpace_fin volume
       (hcpt _ _ _) (hcpt _ _ _) (inter_triangles_subset hQ₁ hQ₂ hP₁ hP₂
-        (NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hQne)),
+        ((inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hQne)),
     area_triangle_right hQ₁ hP₁, Set.pair_comm, area_triangle_right hQ₂ hP₂, norm_P_sq]
   ring
 
@@ -332,7 +304,7 @@ theorem region_eq {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plan
     (hQ₂ : ‖Q₂‖ = 1) (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) (hne : Q₁ ≠ Q₂)
     (hℓ₁ : (ℓ₁ : Set Plane) = {X | ⟪Q₁, X⟫ = 1}) (hℓ₂ : (ℓ₂ : Set Plane) = {X | ⟪Q₂, X⟫ = 1}) :
     region ℓ₁ ℓ₂ Q₁ Q₂ = convexHull ℝ {O, Q₁, Q₂} ∪ convexHull ℝ {Q₁, P, Q₂} := by
-  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hne
+  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hne
   have hc₁ : -1 < ⟪Q₁, Q₂⟫ := NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
   obtain ⟨e, α, he, hα, hP, hreg⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
   have hα0 : 0 < α := by nlinarith
@@ -390,7 +362,7 @@ theorem inter_triangles_subset {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubs
     (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1) (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) (hne : Q₁ ≠ Q₂)
     (hℓ₁ : (ℓ₁ : Set Plane) = {X | ⟪Q₁, X⟫ = 1}) (hℓ₂ : (ℓ₂ : Set Plane) = {X | ⟪Q₂, X⟫ = 1}) :
     convexHull ℝ {O, Q₁, Q₂} ∩ convexHull ℝ {Q₁, P, Q₂} ⊆ line[ℝ, Q₁, Q₂] := by
-  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hne
+  have hc₂ : ⟪Q₁, Q₂⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hne
   obtain ⟨e, α, he, hα, hP, -⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
   rintro X ⟨h1, h2⟩
   rw [O_eq, NyushiMath.mem_convexHull_triangle_zero_iff] at h1
@@ -442,22 +414,20 @@ theorem norm_sq_mul {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q
   linear_combination 2 * (α * (1 + ⟪Q₁, Q₂⟫) + 1) * hα
 
 /-- (1) 別解（接点を結ぶ弦で分割）：S = √(p² + q² - 1)。 -/
-theorem part1 (p q : ℝ) (h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane)
+theorem part1 (p q : ℝ) (_h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane)
     (hs : Setting p q ℓ₁ ℓ₂ Q₁ Q₂) : area ℓ₁ ℓ₂ Q₁ Q₂ = √(p ^ 2 + q ^ 2 - 1) := by
   obtain ⟨t₁, t₂, hne⟩ := hs
-  have hP : 1 < ‖(!₂[p, q] : Plane)‖ := by
-    nlinarith [norm_P_sq p q, norm_nonneg (!₂[p, q] : Plane)]
   obtain ⟨hQ₁, -, -⟩ := isTangentFrom_perp t₁
   obtain ⟨hQ₂, -, -⟩ := isTangentFrom_perp t₂
   have hP₁ := inner_eq_one t₁
   have hP₂ := inner_eq_one t₂
-  have hℓ₁ := coe_eq_of_isTangentFrom hP t₁
-  have hℓ₂ := coe_eq_of_isTangentFrom hP t₂
+  have hℓ₁ := coe_eq_of_isTangentFrom t₁
+  have hℓ₂ := coe_eq_of_isTangentFrom t₂
   have hQne : Q₁ ≠ Q₂ := by
     rintro rfl
     exact hne (SetLike.coe_injective (hℓ₁.trans hℓ₂.symm))
   have hc₁ := NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
-  have hc₂ := NyushiMath.inner_lt_one_of_norm_eq_one hQ₁ hQ₂ hQne
+  have hc₂ := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hQne
   obtain ⟨-, α, -, hα, hPα, -⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂
   have hρ := norm_sq_mul hQ₁ hQ₂ hα hPα
   -- 四角形を弦 Q₁Q₂ で 2 つの三角形 OQ₁Q₂，Q₁PQ₂ に分ける

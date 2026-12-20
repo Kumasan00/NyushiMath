@@ -36,11 +36,8 @@ theorem eval_eval_eq {f : ℝ[X]} {p q r : ℝ} (hf : ∀ x, f.eval x = p * x ^ 
   ring
 
 /-- x⁴ の係数比較から p³ = 1/8，よって p = 1/2。 -/
-theorem eq_half_of_pow_three_eq {p : ℝ} (h : p ^ 3 = 1 / 8) : p = 1 / 2 := by
-  have h' : (p - 1 / 2) * ((p + 1 / 4) ^ 2 + 3 / 16) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h' with h' | h'
-  · linarith
-  · nlinarith [sq_nonneg (p + 1 / 4)]
+theorem eq_half_of_pow_three_eq {p : ℝ} (h : p ^ 3 = 1 / 8) : p = 1 / 2 :=
+  (Odd.pow_inj (n := 3) (by decide)).1 (by rw [h]; norm_num)
 
 /-- 恒等式 x⁴/8 + ax³ + bx² = f(f(x)) + c の係数比較から，p = 1/2，q = 2a，
 r = 2(b - 2a² - a)，q(q + r) = 0。 -/

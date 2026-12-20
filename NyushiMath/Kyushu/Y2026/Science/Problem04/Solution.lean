@@ -135,38 +135,17 @@ theorem part3 :
 
 namespace Alt
 
-/-- 有理数 q で q² = 8 となるものはない（√2 が無理数であることから）。 -/
-theorem sq_ne_eight (q : ℚ) : q ^ 2 ≠ 8 := by
+/-- 自然数 n について √n が無理数ならば，有理数 q で q² = 4n となるものはない（|q/2| = √n と
+なるから）。 -/
+theorem sq_ne_four_mul {n : ℕ} (hn : Irrational √n) (q : ℚ) : q ^ 2 ≠ 4 * n := by
   intro h
-  have h' : ((q : ℝ) / 2) ^ 2 = 2 := by
+  have h' : ((q : ℝ) / 2) ^ 2 = n := by
     have := congrArg (fun x : ℚ ↦ (x : ℝ)) h
     push_cast at this
     linear_combination this / 4
-  exact irrational_sqrt_two ⟨|q / 2|, by
+  exact hn ⟨|q / 2|, by
     push_cast
-    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) (abs_nonneg _), sq_abs, h']⟩
-
-/-- 有理数 q で q² = 12 となるものはない（√3 が無理数であることから）。 -/
-theorem sq_ne_twelve (q : ℚ) : q ^ 2 ≠ 12 := by
-  intro h
-  have h' : ((q : ℝ) / 2) ^ 2 = 3 := by
-    have := congrArg (fun x : ℚ ↦ (x : ℝ)) h
-    push_cast at this
-    linear_combination this / 4
-  exact irrational_sqrt_three ⟨|q / 2|, by
-    push_cast
-    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) (abs_nonneg _), sq_abs, h']⟩
-
-/-- 有理数 q で q² = 24 となるものはない（√6 が無理数であることから）。 -/
-theorem sq_ne_twentyFour (q : ℚ) : q ^ 2 ≠ 24 := by
-  intro h
-  have h' : ((q : ℝ) / 2) ^ 2 = 6 := by
-    have := congrArg (fun x : ℚ ↦ (x : ℝ)) h
-    push_cast at this
-    linear_combination this / 4
-  exact irrational_sqrt_six ⟨|q / 2|, by
-    push_cast
-    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) (abs_nonneg _), sq_abs, h']⟩
+    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by positivity) (abs_nonneg _), sq_abs, h']⟩
 
 /-- a ≠ 0 で割ると，√2 + √3 は有理数 B，C を係数とする x² + Bx + C = 0 の解である
 （B = b/a，C = c/a）。 -/
@@ -203,7 +182,8 @@ theorem part3 :
       have : (C + 5) ^ 2 = 24 := by
         have : (0 : ℝ) = C ^ 2 + 10 * C + 1 := by simpa using hr
         exact_mod_cast (by linear_combination -this : ((C : ℝ) + 5) ^ 2 = 24)
-      exact Alt.sq_ne_twentyFour _ this
+      exact Alt.sq_ne_four_mul (n := 6) (by exact_mod_cast irrational_sqrt_six) _
+        (by rw [this]; norm_num)
     · -- B² = 2C + 10 のとき C² = 1 より C = ±1，B² = 12 または 8。
       have hB' : B ^ 2 = 2 * C + 10 := by linear_combination hB
       have hC : C ^ 2 = 1 := by
@@ -215,8 +195,10 @@ theorem part3 :
         linear_combination this - C * hB'
       have : (C - 1) * (C + 1) = 0 := by linear_combination hC
       rcases mul_eq_zero.1 this with hC1 | hC1
-      · exact Alt.sq_ne_twelve B (by linear_combination hB' + 2 * hC1)
-      · exact Alt.sq_ne_eight B (by linear_combination hB' + 2 * hC1)
+      · exact Alt.sq_ne_four_mul (n := 3) (by exact_mod_cast irrational_sqrt_three) B
+          (by push_cast; linear_combination hB' + 2 * hC1)
+      · exact Alt.sq_ne_four_mul (n := 2) (by exact_mod_cast irrational_sqrt_two) B
+          (by push_cast; linear_combination hB' + 2 * hC1)
   · -- B(B² - 2C - 10) ≠ 0 のとき √2 + √3 が有理数になる。
     have hu' : (B : ℝ) * ((B : ℝ) ^ 2 - 2 * C - 10) ≠ 0 := by exact_mod_cast hu
     exact part1.2 ⟨(-B ^ 2 * C + C ^ 2 + 10 * C + 1) / (B * (B ^ 2 - 2 * C - 10)), by
@@ -323,8 +305,10 @@ theorem part3 :
     (by push_cast; exact h1)
   -- (b/a)² = 8 または (b/a)² = 12 となる有理数 b/a があることになる。
   rcases sq_eq_or_sq_eq hq hp with hb | hb
-  · exact Alt.sq_ne_eight (b / a) (by rw [div_pow, hb]; field_simp)
-  · exact Alt.sq_ne_twelve (b / a) (by rw [div_pow, hb]; field_simp)
+  · exact Alt.sq_ne_four_mul (n := 2) (by exact_mod_cast irrational_sqrt_two) (b / a)
+      (by rw [div_pow, hb]; field_simp; norm_num)
+  · exact Alt.sq_ne_four_mul (n := 3) (by exact_mod_cast irrational_sqrt_three) (b / a)
+      (by rw [div_pow, hb]; field_simp; norm_num)
 
 end Alt.Square
 

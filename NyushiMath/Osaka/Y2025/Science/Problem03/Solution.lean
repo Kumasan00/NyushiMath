@@ -182,13 +182,11 @@ theorem g_pi_sub_alpha {α : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα
   ring
 
 /-- α ≤ θ ≤ π - α で √3 sin θ (cos θ + 1) ≤ 9/4（増減表から，θ = π/3 で最大）。 -/
-theorem g_le_nine_div_four {α θ : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : α < π / 2)
+theorem g_le_nine_div_four {α θ : ℝ} (_hα : sin α = 1 / √3) (hα0 : 0 < α) (_hα1 : α < π / 2)
     (hθ : θ ∈ Set.Icc α (π - α)) : √3 * sin θ * (cos θ + 1) ≤ 9 / 4 := by
-  have hπ3 := alpha_lt_pi_div_three hα hα0 hα1
   rw [← g_pi_div_three]
-  rcases le_total θ (π / 3) with hle | hle
-  · exact (strictMonoOn_g hα0).monotoneOn ⟨hθ.1, hle⟩ ⟨hπ3.le, le_rfl⟩ hle
-  · exact (strictAntiOn_g hα0).antitoneOn ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hle, hθ.2⟩ hle
+  exact isMaxOn_Icc_of_mono_anti (strictMonoOn_g hα0).monotoneOn
+    (strictAntiOn_g hα0).antitoneOn hθ
 
 /-- α ≤ θ ≤ π - α で √3 sin θ (cos θ + 1) ≥ 1 - √6/3（増減表から，最小は端点の小さい方 θ = π - α）。 -/
 theorem one_sub_le_g {α θ : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : α < π / 2)
@@ -371,14 +369,8 @@ theorem f_pos : √3 * (√6 / 3 + 1) * √(1 - (√6 / 3) ^ 2) = 1 + √6 / 3 :
 /-- -√6/3 ≤ x ≤ √6/3 で f(x) ≤ 9/4（増減表から，x = 1/2 で最大）。 -/
 theorem f_le {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
     √3 * (x + 1) * √(1 - x ^ 2) ≤ 9 / 4 := by
-  have h1 := sqrt_six_div_three_lt_one
-  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
-  have h6pos : 0 ≤ √6 := sqrt_nonneg _
-  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
   rw [← f_half]
-  rcases le_total x (1 / 2) with hle | hle
-  · exact strictMonoOn_f.monotoneOn ⟨hx.1, hle⟩ ⟨by linarith, le_rfl⟩ hle
-  · exact strictAntiOn_f.antitoneOn ⟨le_rfl, hhalf⟩ ⟨hle, hx.2⟩ hle
+  exact isMaxOn_Icc_of_mono_anti strictMonoOn_f.monotoneOn strictAntiOn_f.antitoneOn hx
 
 /-- -√6/3 ≤ x ≤ √6/3 で f(x) ≥ 1 - √6/3（増減表から，最小は端点の小さい方 x = -√6/3）。 -/
 theorem le_f {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
@@ -483,13 +475,8 @@ theorem g_pos : 3 * (√6 / 3 + 1) ^ 3 * (1 - √6 / 3) = (1 + √6 / 3) ^ 2 := 
 /-- -√6/3 ≤ x ≤ √6/3 で g(x) ≤ 81/16（増減表から，x = 1/2 で最大）。 -/
 theorem g_le {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
     3 * (x + 1) ^ 3 * (1 - x) ≤ 81 / 16 := by
-  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
-  have h6pos : 0 ≤ √6 := sqrt_nonneg _
-  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
   rw [← g_half]
-  rcases le_total x (1 / 2) with hle | hle
-  · exact strictMonoOn_g.monotoneOn ⟨hx.1, hle⟩ ⟨by linarith, le_rfl⟩ hle
-  · exact strictAntiOn_g.antitoneOn ⟨le_rfl, hhalf⟩ ⟨hle, hx.2⟩ hle
+  exact isMaxOn_Icc_of_mono_anti strictMonoOn_g.monotoneOn strictAntiOn_g.antitoneOn hx
 
 /-- -√6/3 ≤ x ≤ √6/3 で g(x) ≥ (1 - √6/3)²（増減表から，最小は端点の小さい方 x = -√6/3）。 -/
 theorem le_g {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :

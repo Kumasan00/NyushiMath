@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Volume
 
@@ -169,9 +170,8 @@ theorem dist_O_A {a : ℝ} (ha : 0 ≤ a) : dist O (A a) = a := by
 
 /-- AA' = √((b - a)² + h²)。 -/
 theorem dist_A_A' (a b h : ℝ) : dist (A a) (A' b h) = √((b - a) ^ 2 + h ^ 2) := by
-  simp only [EuclideanSpace.dist_eq, Fin.sum_univ_three, A, A']
+  rw [A, A', NyushiMath.vec_dist_fin_three]
   congr 1
-  simp [Real.dist_eq, sq_abs]
   ring
 
 /-- OA + AA' = 1，b - a = k AA'（k ≥ 0）のとき，AA' = 1 - a より a < 1，k < 1 であり，

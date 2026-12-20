@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第1問
@@ -121,34 +122,17 @@ theorem card_dvd_add (n : Fin 6) :
   rw [← Nat.cast_inj (R := ℤ), card_dvd_add_eq_sum]
   fin_cases n <;> decide
 
-/-- 3 回目の目が n である目の出方のうち，k + m が n で割り切れるものは，k + m が n で割り切れる
-(k, m) の組と 1 対 1 に対応する。 -/
+/-- 3 回目の目が n のとき，最初の 2 回の目の出方 τ のうち k + m が n で割り切れるものは，
+k + m が n で割り切れる (k, m) の組と 1 対 1 に対応する。 -/
 theorem card_filter_eq (n : Fin 6) :
-    #{ω ∈ ({ω | face (ω 2) ∣ face (ω 0) + face (ω 1)} : Finset (Fin 3 → Fin 6)) | ω 2 = n} =
-      #{p : Fin 6 × Fin 6 | face n ∣ face p.1 + face p.2} := by
-  refine card_nbij' (fun ω ↦ (ω 0, ω 1)) (fun p ↦ ![p.1, p.2, n]) ?_ ?_ ?_ ?_
-  · intro ω hω
-    simp only [mem_coe, mem_filter, mem_univ, true_and] at hω ⊢
-    rw [← hω.2]
-    exact hω.1
-  · intro p hp
-    simp only [mem_coe, mem_filter, mem_univ, true_and] at hp ⊢
-    exact ⟨hp, rfl⟩
-  · intro ω hω
-    simp only [mem_coe, mem_filter, mem_univ, true_and] at hω
-    ext i
-    fin_cases i
-    · rfl
-    · rfl
-    · exact congrArg Fin.val hω.2.symm
-  · intro p _
-    rfl
+    #{τ : Fin 2 → Fin 6 | face n ∣ face (τ 0) + face (τ 1)} =
+      #{p : Fin 6 × Fin 6 | face n ∣ face p.1 + face p.2} :=
+  card_equiv (piFinTwoEquiv fun _ ↦ Fin 6) (by simp)
 
 /-- k + m が n で割り切れる (k, m, n) の組は 36 + 18 + 12 + 9 + 7 + 6 = 88 通り。 -/
 theorem card_dvd : #{ω : Fin 3 → Fin 6 | face (ω 2) ∣ face (ω 0) + face (ω 1)} = 88 := by
-  rw [card_eq_sum_card_fiberwise (f := fun ω ↦ ω 2) (t := univ) (fun ω _ ↦ mem_coe.2 (mem_univ _)),
-    sum_congr rfl fun n _ ↦ (card_filter_eq n).trans (card_dvd_add n)]
-  rfl
+  rw [NyushiMath.card_filter_snoc]
+  exact (sum_congr rfl fun n _ ↦ (card_filter_eq n).trans (card_dvd_add n)).trans rfl
 
 /-- (2) さいころを 3 回投げて出た目を順に k，m，n とするとき，k + m が n で割り切れる確率は
 11/27。 -/
@@ -254,9 +238,8 @@ theorem card_dvd_add (n : Fin 6) :
 
 /-- k + m が n で割り切れる (k, m, n) の組は 36 + 18 + 12 + 9 + 7 + 6 = 88 通り。 -/
 theorem card_dvd : #{ω : Fin 3 → Fin 6 | face (ω 2) ∣ face (ω 0) + face (ω 1)} = 88 := by
-  rw [card_eq_sum_card_fiberwise (f := fun ω ↦ ω 2) (t := univ) (fun ω _ ↦ mem_coe.2 (mem_univ _)),
-    sum_congr rfl fun n _ ↦ (card_filter_eq n).trans (card_dvd_add n)]
-  rfl
+  rw [NyushiMath.card_filter_snoc]
+  exact (sum_congr rfl fun n _ ↦ (card_filter_eq n).trans (card_dvd_add n)).trans rfl
 
 /-- (2) 別解（余りで数える）：さいころを 3 回投げて出た目を順に k，m，n とするとき，
 k + m が n で割り切れる確率は 11/27。 -/

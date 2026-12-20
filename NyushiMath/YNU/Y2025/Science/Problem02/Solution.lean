@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 横浜国立大学 2025年度入試 理系 第2問
@@ -45,45 +46,24 @@ def Parallel (t : ℕ × ℕ × ℕ) : Prop :=
 noncomputable def condProb : ℚ :=
   prob (fun t ↦ Parallel t ∧ (Odd t.1 ∧ Odd t.2.1 ∧ Odd t.2.2)) / prob Parallel
 
-/-- 2 つの角 a，b について，(cos a, sin a) = (cos b, sin b) となるのは cos (a - b) = 1 のとき。 -/
-theorem cos_sin_eq_iff (a b : ℝ) : (cos a = cos b ∧ sin a = sin b) ↔ cos (a - b) = 1 := by
-  constructor
-  · rintro ⟨hc, hs⟩
-    rw [cos_sub, hc, hs]
-    linear_combination sin_sq_add_cos_sq b
-  · intro h
-    -- sin² (a - b) = 1 - cos² (a - b) = 0。
-    have hs : sin (a - b) = 0 := by
-      have h' := sin_sq_add_cos_sq (a - b)
-      rw [h] at h'
-      exact pow_eq_zero_iff (n := 2) two_ne_zero |>.mp (by linarith)
-    have hc' := cos_add (a - b) b
-    have hs' := sin_add (a - b) b
-    rw [sub_add_cancel, h, hs] at hc' hs'
-    constructor
-    · rw [hc']
-      ring
-    · rw [hs']
-      ring
-
 /-- 点 A(n) と A(m) が一致するのは n と m を 5 で割った余りが等しいとき：(2n/5)π と (2m/5)π の差が
 2π の整数倍になるとき。したがって A₁ が B₁, …, B₅ と一致するのはそれぞれ n₁ = 1, 6，n₁ = 2，…，
 n₁ = 5 のとき。 -/
 theorem A_eq_A_iff (n m : ℕ) : A n = A m ↔ n % 5 = m % 5 := by
-  rw [A, A, Prod.mk.injEq, cos_sin_eq_iff, cos_eq_one_iff]
+  rw [A, A, Prod.mk.injEq, NyushiMath.cos_eq_cos_and_sin_eq_sin_iff]
   constructor
   · rintro ⟨k, hk⟩
-    -- k · 2π = (2(n - m)/5)π より n - m = 5k。
-    have h : ((n : ℝ) - m - 5 * k) * (2 * π / 5) = 0 := by linear_combination -hk
-    have h' : (n : ℝ) - m = 5 * k := by
+    -- (2m/5)π = (2n/5)π + 2kπ より m - n = 5k。
+    have h : ((m : ℝ) - n - 5 * k) * (2 * π / 5) = 0 := by linear_combination hk
+    have h' : (m : ℝ) - n = 5 * k := by
       have := (mul_eq_zero.mp h).resolve_right (by positivity)
       linarith
-    have : (n : ℤ) - m = 5 * k := by exact_mod_cast h'
+    have : (m : ℤ) - n = 5 * k := by exact_mod_cast h'
     omega
   · intro h
-    obtain ⟨k, hk⟩ : (5 : ℤ) ∣ (n : ℤ) - m := by omega
-    have hk' : (n : ℝ) - m = 5 * k := by exact_mod_cast hk
-    exact ⟨k, by linear_combination (-(2 * π / 5)) * hk'⟩
+    obtain ⟨k, hk⟩ : (5 : ℤ) ∣ (m : ℤ) - n := by omega
+    have hk' : (m : ℝ) - n = 5 * k := by exact_mod_cast hk
+    exact ⟨k, by linear_combination (2 * π / 5) * hk'⟩
 
 /-- 和積の公式：OA₁→ + OA₂→ = 2cos((n₁ - n₂)/5)π · (cos((n₁ + n₂)/5)π, sin((n₁ + n₂)/5)π)。 -/
 theorem OA_add_OA (n₁ n₂ : ℕ) :

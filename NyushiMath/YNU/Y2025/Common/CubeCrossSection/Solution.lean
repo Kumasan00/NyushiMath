@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Vector
 
 /-!
@@ -95,29 +96,16 @@ theorem exists_of_mem_plane {A B C D E F G H S : Space} (h : IsCube A B C D E F 
     (hS : S ∈ affineSpan ℝ {B, C, G, F}) :
     ∃ u v : ℝ, S - A = (B - A) + u • (D - A) + v • (E - A) := by
   obtain ⟨-, -, -, -, -, -, hC, hF, hG, -⟩ := h
-  have hdir : S -ᵥ B ∈ (affineSpan ℝ ({B, C, G, F} : Set Space)).direction :=
-    AffineSubspace.vsub_mem_direction hS (mem_affineSpan ℝ (by simp))
-  rw [direction_affineSpan, vectorSpan_eq_span_vsub_set_right ℝ (by simp : B ∈ _)] at hdir
-  have hle : Submodule.span ℝ ((· -ᵥ B) '' ({B, C, G, F} : Set Space)) ≤
-      Submodule.span ℝ {D - A, E - A} := by
-    rw [Submodule.span_le]
-    rintro _ ⟨X, hX, rfl⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hX
-    rcases hX with rfl | rfl | rfl | rfl
-    · simp
-    · change X - B ∈ _
-      rw [show X - B = D - A by linear_combination (norm := module) hC]
-      exact Submodule.subset_span (by simp)
-    · change X - B ∈ _
-      rw [show X - B = (D - A) + (E - A) by linear_combination (norm := module) hG]
-      exact add_mem (Submodule.subset_span (by simp)) (Submodule.subset_span (by simp))
-    · change X - B ∈ _
-      rw [show X - B = E - A by linear_combination (norm := module) hF]
-      exact Submodule.subset_span (by simp)
-  obtain ⟨u, v, huv⟩ := Submodule.mem_span_pair.1 (hle hdir)
+  -- BG→ = BC→ + BF→ より G は平面 BCF 上にある。
+  have hG' : G ∈ affineSpan ℝ ({B, C, F} : Set Space) :=
+    NyushiMath.mem_affineSpan_of_vsub_eq (O := A) (a := -1) (b := 1) (c := 1) (by norm_num)
+      (by simp only [vsub_eq_sub]; linear_combination (norm := module) hG - hC - hF)
+  rw [show ({B, C, G, F} : Set Space) = insert G {B, C, F} by ext; simp; tauto,
+    affineSpan_insert_eq_affineSpan ℝ hG'] at hS
+  obtain ⟨u, v, huv⟩ := NyushiMath.mem_affineSpan_iff_exists_vsub_eq.1 hS
   refine ⟨u, v, ?_⟩
-  rw [vsub_eq_sub] at huv
-  linear_combination (norm := module) -huv
+  simp only [vsub_eq_sub] at huv
+  linear_combination (norm := module) huv + u • hC + v • hF
 
 /-- P，Q，R の位置ベクトル：AP→ = (1/2) b→，AQ→ = (1/2)(AG→ + AH→) = (1/2) a→ + b→ + c→，
 AR→ = t a→。 -/
@@ -284,44 +272,16 @@ theorem mem_face_iff {β γ : ℝ} {A B C D E F G H S : Space} (h : IsCube A B C
     (hS : S - A = (B - A) + β • (D - A) + γ • (E - A)) :
     S ∈ convexHull ℝ {B, C, G, F} ↔ β ∈ Set.Icc 0 1 ∧ γ ∈ Set.Icc 0 1 := by
   obtain ⟨-, -, -, -, -, -, hC, hF, hG, -⟩ := id h
+  -- 面 BCGF は平行四辺形（BC→ = FG→）。
+  rw [NyushiMath.mem_convexHull_parallelogram_iff
+    (by linear_combination (norm := module) hC - hG + hF)]
   constructor
-  · intro hmem
-    let K : Set Space :=
-      {X | ∃ y ∈ Set.Icc (0 : ℝ) 1, ∃ z ∈ Set.Icc (0 : ℝ) 1,
-        X - A = (B - A) + y • (D - A) + z • (E - A)}
-    have hK : Convex ℝ K := by
-      rintro X ⟨y₁, hy₁, z₁, hz₁, hX⟩ Y ⟨y₂, hy₂, z₂, hz₂, hY⟩ p q hp hq hpq
-      refine ⟨p * y₁ + q * y₂, ⟨by nlinarith [hy₁.1, hy₂.1], by nlinarith [hy₁.2, hy₂.2]⟩,
-        p * z₁ + q * z₂, ⟨by nlinarith [hz₁.1, hz₂.1], by nlinarith [hz₁.2, hz₂.2]⟩, ?_⟩
-      linear_combination (norm := module) p • hX + q • hY + hpq • B
-    have hsub : ({B, C, G, F} : Set Space) ⊆ K := by
-      intro X hX
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hX
-      rcases hX with rfl | rfl | rfl | rfl
-      · exact ⟨0, by simp, 0, by simp, by module⟩
-      · exact ⟨1, by simp, 0, by simp, by linear_combination (norm := module) hC⟩
-      · exact ⟨1, by simp, 1, by simp, by linear_combination (norm := module) hG⟩
-      · exact ⟨0, by simp, 1, by simp, by linear_combination (norm := module) hF⟩
-    obtain ⟨y, hy, z, hz, hyz⟩ := convexHull_min hsub hK hmem
-    have he : (1 : ℝ) • (B - A) + β • (D - A) + γ • (E - A) =
-        (1 : ℝ) • (B - A) + y • (D - A) + z • (E - A) := by
-      linear_combination (norm := module) hyz - hS
-    obtain ⟨-, rfl, rfl⟩ := coeff_unique h he
-    exact ⟨hy, hz⟩
+  · rintro ⟨s, hs, t, ht, rfl⟩
+    obtain ⟨-, rfl, rfl⟩ := coeff_unique h (x := 1) (y := s) (z := t) (x' := 1) (y' := β)
+      (z' := γ) (by linear_combination (norm := module) hS - s • hC - t • hF)
+    exact ⟨hs, ht⟩
   · rintro ⟨hβ, hγ⟩
-    have h1 : AffineMap.lineMap B F γ ∈ convexHull ℝ {B, C, G, F} :=
-      segment_subset_convexHull (x := B) (y := F) (by simp) (by simp)
-        (by rw [segment_eq_image_lineMap]; exact ⟨γ, hγ, rfl⟩)
-    have h2 : AffineMap.lineMap C G γ ∈ convexHull ℝ {B, C, G, F} :=
-      segment_subset_convexHull (x := C) (y := G) (by simp) (by simp)
-        (by rw [segment_eq_image_lineMap]; exact ⟨γ, hγ, rfl⟩)
-    have hS' : S = AffineMap.lineMap (AffineMap.lineMap B F γ) (AffineMap.lineMap C G γ) β := by
-      simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
-      linear_combination (norm := module) hS - (β * γ) • hG - (β * (1 - γ)) • hC
-        - (γ * (1 - β)) • hF
-    rw [hS']
-    exact (convex_convexHull ℝ _).segment_subset h1 h2
-      (by rw [segment_eq_image_lineMap]; exact ⟨β, hβ, rfl⟩)
+    exact ⟨β, hβ, γ, hγ, by linear_combination (norm := module) hS - β • hC - γ • hF⟩
 
 /-- AS→ = a→ + β b→ + γ c→ ならば，S は平面 BCGF 上にある
 （AS→ = (1 - β - γ) AB→ + β AC→ + γ AF→ で，係数の和は 1）。 -/

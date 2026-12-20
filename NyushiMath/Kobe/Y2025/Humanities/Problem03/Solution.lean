@@ -126,14 +126,7 @@ theorem dist_A_B_sq (a b : ℕ) : dist (A a) (B b) ^ 2 = 2 - 2 * cos (∠ (A a) 
 /-- 0 ≤ θ ≤ π のとき，cos θ ≥ 1/2 となるのは 0 ≤ θ ≤ π/3 のとき。 -/
 theorem half_le_cos_iff {θ : ℝ} (h₀ : 0 ≤ θ) (hπ : θ ≤ π) : 1 / 2 ≤ cos θ ↔ θ ≤ π / 3 := by
   rw [← cos_pi_div_three]
-  constructor
-  · intro h
-    by_contra hc
-    exact absurd h (not_le.mpr (cos_lt_cos_of_nonneg_of_le_pi (by positivity) hπ (not_le.mp hc)))
-  · intro h
-    rcases h.eq_or_lt with h | h
-    · rw [h]
-    · exact (cos_lt_cos_of_nonneg_of_le_pi h₀ (by linarith [pi_pos]) h).le
+  exact strictAntiOn_cos.le_iff_ge ⟨by positivity, by linarith [pi_pos]⟩ ⟨h₀, hπ⟩
 
 /-- 確率の計算：各目の組 (a, b) で事象 E が条件 P と同値なら，E の確率は P を満たす目の組の数を
 6² で割ったもの。 -/
@@ -336,20 +329,12 @@ theorem part3 : prob (fun (a, b) ↦ 1 < dist (A a) (B b)) = 5 / 6 := by
     -- ⟺ (|a - b|/6)π < (4/6)π。
     have hc : cos ((4 : ℝ) / 6 * π) = -(1 / 2) := by
       rw [show (4 : ℝ) / 6 * π = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three]
-    rw [← one_lt_sq_iff₀ dist_nonneg, dist_A_B_sq, hcos, not_le]
-    constructor
-    · intro h
-      by_contra hc'
-      have hle : (4 : ℝ) / 6 * π ≤ ((|(a : ℤ) - b| : ℤ) : ℝ) / 6 * π :=
-        (div_six_mul_pi_le_iff _ _).mpr (by exact_mod_cast not_lt.mp hc')
-      have := cos_le_cos_of_nonneg_of_le_pi (by positivity) (by nlinarith) hle
-      linarith
-    · intro h
-      have hlt : ((|(a : ℤ) - b| : ℤ) : ℝ) / 6 * π < (4 : ℝ) / 6 * π := by
-        have : ((|(a : ℤ) - b| : ℤ) : ℝ) < 4 := by exact_mod_cast h
-        nlinarith
-      have := cos_lt_cos_of_nonneg_of_le_pi (by positivity) (by nlinarith) hlt
-      linarith
+    rw [← one_lt_sq_iff₀ dist_nonneg, dist_A_B_sq, hcos, not_le,
+      show ∀ x : ℝ, 1 < 2 + 2 * x ↔ cos ((4 : ℝ) / 6 * π) < x from fun x ↦ by
+        rw [hc]; constructor <;> intro h <;> linarith,
+      strictAntiOn_cos.lt_iff_gt ⟨by positivity, by linarith⟩ ⟨by positivity, by nlinarith⟩,
+      ← not_le, div_six_mul_pi_le_iff, not_le]
+    exact_mod_cast Iff.rfl
 
 end Alt.Coordinate
 

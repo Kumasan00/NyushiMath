@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # マス目のコインの裏返し（名古屋大学 2025年度入試 理系 第4問・文系 第3問）
@@ -232,132 +233,43 @@ theorem allTails_four_iff (ω : Fin 4 → Coin) :
     Nat.odd_iff, Nat.even_iff]
   omega
 
-/-- a ≠ b のとき，n 回の選び方のうち a を n - 1 回，b を1回選ぶものは，b を選ぶ回を決めれば
-決まるので n 通り。 -/
-theorem card_timesChosen_eq_sub_one {n : ℕ} {a b : Coin} (hab : a ≠ b) :
-    #{ω : Fin n → Coin | timesChosen ω a = n - 1 ∧ timesChosen ω b = 1} = n := by
-  have key : ({ω : Fin n → Coin | timesChosen ω a = n - 1 ∧ timesChosen ω b = 1} : Finset _) =
-      univ.image fun i ↦ Function.update (fun _ ↦ a) i b := by
-    ext ω
-    have hs := sum_timesChosen_eq_iff ω {a, b}
-    rw [sum_pair hab] at hs
-    simp only [mem_filter, mem_univ, true_and, mem_image, mem_insert, mem_singleton] at hs ⊢
-    constructor
-    · rintro ⟨ha, hb⟩
-      obtain ⟨i, hi⟩ := card_eq_one.1 hb
-      have hn : 1 ≤ n := i.pos
-      have hval := hs.1 (by omega)
-      refine ⟨i, funext fun k ↦ ?_⟩
-      have hk : ω k = b ↔ k = i := by simpa using congrArg (k ∈ ·) hi
-      by_cases hki : k = i
-      · subst hki
-        simpa using (hk.2 rfl).symm
-      · rw [Function.update_of_ne hki]
-        exact ((hval k).resolve_right fun h ↦ hki (hk.1 h)).symm
-    · rintro ⟨i, rfl⟩
-      have hb : timesChosen (Function.update (fun _ ↦ a) i b) b = 1 := by
-        rw [timesChosen, card_eq_one]
-        refine ⟨i, ext fun k ↦ ?_⟩
-        by_cases hki : k = i
-        · simp [hki]
-        · simp [hki, hab]
-      have := hs.2 fun k ↦ by
-        by_cases hki : k = i
-        · simp [hki]
-        · simp [Function.update_of_ne hki]
-      omega
-  rw [key, card_image_of_injective _ fun i j h ↦ ?_, card_univ, Fintype.card_fin]
-  by_contra hij
-  have := congrFun h i
-  simp [Function.update_of_ne hij, hab.symm] at this
-
-/-- a，b，c が相異なるとき，n 回の選び方のうち a，b を1回ずつ，c を n - 2 回選ぶものは，a を選ぶ回と
-b を選ぶ回を決めれば決まるので n(n - 1) 通り。 -/
-theorem card_timesChosen_eq_one_one {n : ℕ} {a b c : Coin} (hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) :
-    #{ω : Fin n → Coin | timesChosen ω a = 1 ∧ timesChosen ω b = 1 ∧ timesChosen ω c = n - 2} =
-      n * (n - 1) := by
-  have key : ({ω : Fin n → Coin |
-      timesChosen ω a = 1 ∧ timesChosen ω b = 1 ∧ timesChosen ω c = n - 2} : Finset _) =
-      univ.offDiag.image fun p ↦
-        Function.update (Function.update (fun _ ↦ c) p.1 a) p.2 b := by
-    ext ω
-    have hs := sum_timesChosen_eq_iff ω {a, b, c}
-    rw [sum_insert (by simp [hab, hac]), sum_pair hbc] at hs
-    simp only [mem_filter, mem_univ, true_and, mem_image, mem_offDiag, mem_insert, mem_singleton,
-      Prod.exists] at hs ⊢
-    constructor
-    · rintro ⟨ha, hb, hc⟩
-      obtain ⟨i, hi⟩ := card_eq_one.1 ha
-      obtain ⟨j, hj⟩ := card_eq_one.1 hb
-      have hka (k) : ω k = a ↔ k = i := by simpa using congrArg (k ∈ ·) hi
-      have hkb (k) : ω k = b ↔ k = j := by simpa using congrArg (k ∈ ·) hj
-      have hij : i ≠ j := fun h ↦ hab (((hka i).2 rfl).symm.trans ((hkb i).2 h))
-      have hn : 2 ≤ n := by
-        have : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
-        omega
-      have hval := hs.1 (by omega)
-      refine ⟨i, j, hij, funext fun k ↦ ?_⟩
-      by_cases hkj : k = j
-      · rw [hkj, Function.update_self]
-        exact ((hkb j).2 rfl).symm
-      rw [Function.update_of_ne hkj]
-      by_cases hki : k = i
-      · rw [hki, Function.update_self]
-        exact ((hka i).2 rfl).symm
-      rw [Function.update_of_ne hki]
-      exact (((hval k).resolve_left fun h ↦ hki ((hka k).1 h)).resolve_left
-        fun h ↦ hkj ((hkb k).1 h)).symm
-    · rintro ⟨i, j, hij, rfl⟩
-      have ha : timesChosen (Function.update (Function.update (fun _ ↦ c) i a) j b) a = 1 := by
-        rw [timesChosen, card_eq_one]
-        refine ⟨i, ext fun k ↦ ?_⟩
-        simp only [mem_filter, mem_univ, true_and, mem_singleton, Function.update_apply]
-        split_ifs <;> simp_all [eq_comm]
-      have hb : timesChosen (Function.update (Function.update (fun _ ↦ c) i a) j b) b = 1 := by
-        rw [timesChosen, card_eq_one]
-        refine ⟨j, ext fun k ↦ ?_⟩
-        simp only [mem_filter, mem_univ, true_and, mem_singleton, Function.update_apply]
-        split_ifs <;> simp_all [eq_comm]
-      have := hs.2 fun k ↦ by
-        simp only [Function.update_apply]
-        split_ifs <;> simp
-      omega
-  rw [key, card_image_of_injOn, offDiag_card, card_univ, Fintype.card_fin, Nat.mul_sub_one]
-  rintro ⟨i, j⟩ hij ⟨i', j'⟩ hij' h
-  simp only [coe_offDiag, coe_univ, Set.mem_offDiag, Set.mem_univ, true_and] at hij hij'
-  beta_reduce at h
-  obtain rfl : j = j' := by
-    by_contra hne
-    have h₁ := congrFun h j
-    rw [Function.update_self, Function.update_of_ne hne] at h₁
-    by_cases hji : j = i'
-    · rw [hji, Function.update_self] at h₁
-      exact hab h₁.symm
-    · rw [Function.update_of_ne hji] at h₁
-      exact hbc h₁
-  obtain rfl : i = i' := by
-    by_contra hne
-    have h₂ := congrFun h i
-    rw [Function.update_of_ne hij, Function.update_of_ne hij, Function.update_self,
-      Function.update_of_ne hne] at h₂
-    exact hac h₂
-  rfl
+/-- 4回の選び方のうち，各コインを選ぶ回数を k で指定したもの（k の合計は 4）は，同じものを含む
+順列の数 4! / ∏ (k c)! 通り。 -/
+theorem card_timesChosen_four (k : Coin → ℕ) (hk : ∑ c, k c = 4) (P : (Fin 4 → Coin) → Prop)
+    [DecidablePred P] (hP : ∀ ω, P ω ↔ ∀ c, timesChosen ω c = k c) :
+    #{ω | P ω} = Nat.multinomial univ k := by
+  rw [filter_congr fun ω _ ↦ hP ω]
+  exact NyushiMath.card_eq_multinomial 4 k hk
 
 /-- 4回の選び方のうち，すべてのコインが裏向きになるものは56通り：② と ⑤ の一方を3回，他方を
-1回選ぶ 2 × 4 = 8 通りと，②，⑤ を1回ずつ，①，③，④，⑥ のどれか1つを2回選ぶ 4 × 12 = 48 通り。 -/
+1回選ぶ 2 × 4!/3! = 8 通りと，②，⑤ を1回ずつ，①，③，④，⑥ のどれか1つを2回選ぶ
+4 × 4!/2! = 48 通り。 -/
 theorem card_allTails_four : #{ω : Fin 4 → Coin | AllTails ω} = 56 := by
-  have h₁ : #{ω : Fin 4 → Coin | timesChosen ω c₂ = 3 ∧ timesChosen ω c₅ = 1} = 4 :=
-    card_timesChosen_eq_sub_one (by decide)
+  have h₁ : #{ω : Fin 4 → Coin | timesChosen ω c₂ = 3 ∧ timesChosen ω c₅ = 1} = 4 := by
+    refine (card_timesChosen_four (fun c ↦ if c = c₂ then 3 else if c = c₅ then 1 else 0)
+      (by decide +kernel) _ fun ω ↦ ?_).trans (by decide +kernel)
+    have := sum_timesChosen ω
+    rw [forall_coin]
+    simp +decide only [ite_true, ite_false]
+    omega
   have h₂ : #{ω : Fin 4 → Coin | timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 3} = 4 := by
-    simpa only [and_comm] using card_timesChosen_eq_sub_one (n := 4) (show c₅ ≠ c₂ by decide)
+    refine (card_timesChosen_four (fun c ↦ if c = c₂ then 1 else if c = c₅ then 3 else 0)
+      (by decide +kernel) _ fun ω ↦ ?_).trans (by decide +kernel)
+    have := sum_timesChosen ω
+    rw [forall_coin]
+    simp +decide only [ite_true, ite_false]
+    omega
   have h₃ : ∀ c ∈ ({c₁, c₃, c₄, c₆} : Finset Coin), #{ω : Fin 4 → Coin |
       timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2} = 12 := by
     intro c hc
-    have : c₂ ≠ c ∧ c₅ ≠ c := by
-      simp only [mem_insert, mem_singleton] at hc
-      rcases hc with rfl | rfl | rfl | rfl <;> decide
-    exact card_timesChosen_eq_one_one (by decide) this.1 this.2
+    simp only [mem_insert, mem_singleton] at hc
+    refine (card_timesChosen_four
+      (fun d ↦ if d = c₂ ∨ d = c₅ then 1 else if d = c then 2 else 0) ?_ _ fun ω ↦ ?_).trans ?_
+    · rcases hc with rfl | rfl | rfl | rfl <;> decide +kernel
+    · have := sum_timesChosen ω
+      rw [forall_coin]
+      rcases hc with rfl | rfl | rfl | rfl <;> simp +decide only [ite_true, ite_false] <;> omega
+    · rcases hc with rfl | rfl | rfl | rfl <;> decide +kernel
   have hbiUnion : ({ω : Fin 4 → Coin | ∃ c ∈ ({c₁, c₃, c₄, c₆} : Finset Coin),
       timesChosen ω c₂ = 1 ∧ timesChosen ω c₅ = 1 ∧ timesChosen ω c = 2} : Finset _) =
       ({c₁, c₃, c₄, c₆} : Finset Coin).biUnion fun c ↦

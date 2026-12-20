@@ -31,28 +31,20 @@ def Setting (A B C D : Plane) : Prop :=
 
 /-- 設定をみたす長方形 ABCD が存在する。 -/
 theorem exists_setting : ∃ A B C D : Plane, Setting A B C D := by
-  have hne : ∀ a b c d : ℝ, (a ≠ c ∨ b ≠ d) → (!₂[a, b] : Plane) ≠ !₂[c, d] := by
-    rintro a b c d (h | h) he
-    · exact h (by simpa using congrArg (· 0) he)
-    · exact h (by simpa using congrArg (· 1) he)
   have hang : ∀ X Y Z : Plane,
       (X 0 - Y 0) * (Z 0 - Y 0) + (X 1 - Y 1) * (Z 1 - Y 1) = 0 → ∠ X Y Z = π / 2 := by
     intro X Y Z h
     rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
       EuclideanSpace.inner_eq_star_dotProduct]
     simpa [dotProduct, Fin.sum_univ_two, mul_comm] using h
-  refine ⟨!₂[0, 0], !₂[4, 0], !₂[4, 3], !₂[0, 3], ⟨hne _ _ _ _ (by norm_num),
-    hne _ _ _ _ (by norm_num), hne _ _ _ _ (by norm_num), hne _ _ _ _ (by norm_num),
+  refine ⟨!₂[0, 0], !₂[4, 0], !₂[4, 3], !₂[0, 3], ⟨by simp, by simp, by simp, by simp,
     hang _ _ _ (by simp), hang _ _ _ (by simp), hang _ _ _ (by simp), hang _ _ _ (by simp)⟩, ?_, ?_⟩
-  · rw [EuclideanSpace.dist_eq]
-    simp [Fin.sum_univ_two]
-  · rw [EuclideanSpace.dist_eq]
-    simp [Fin.sum_univ_two]
+  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
+  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
 
 /-- 2点 X, Y の距離の2乗は成分で (X₀ - Y₀)² + (X₁ - Y₁)²。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_eq, sq_sqrt (by positivity), Fin.sum_univ_two, Real.dist_eq,
-    Real.dist_eq, sq_abs, sq_abs]
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
 /-- ∠XYZ が直角ならば YX→ ⋅ YZ→ = 0。 -/
 theorem inner_eq_zero_of_angle {X Y Z : Plane} (h : ∠ X Y Z = π / 2) :

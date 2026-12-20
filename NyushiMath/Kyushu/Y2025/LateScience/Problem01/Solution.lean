@@ -42,16 +42,7 @@ theorem eq_of_mem_α {p : Space} (hp : p ∈ α) : p.2.2 = p.1 + p.2.1 + 2 := by
 /-- z = s + t + 2 を満たす点 (s, t, s + t + 2) は平面 α 上にある：
 (0, 0, 2) + s((1, 0, 3) - (0, 0, 2)) + t((0, 1, 3) - (0, 0, 2)) と書ける。 -/
 theorem mem_α (s t : ℝ) : ((s, t, s + t + 2) : Space) ∈ α := by
-  have h₀ : ((0, 0, 2) : Space) ∈ α := subset_affineSpan ℝ _ (by simp)
-  have h₁ : ((1, 0, 3) : Space) ∈ α := subset_affineSpan ℝ _ (by simp)
-  have h₂ : ((0, 1, 3) : Space) ∈ α := subset_affineSpan ℝ _ (by simp)
-  have hv : s • (((1, 0, 3) : Space) -ᵥ (0, 0, 2)) + t • (((0, 1, 3) : Space) -ᵥ (0, 0, 2)) ∈
-      α.direction :=
-    add_mem (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction h₁ h₀))
-      (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction h₂ h₀))
-  convert AffineSubspace.vadd_mem_of_mem_direction hv h₀ using 1
-  simp only [vsub_eq_sub, vadd_eq_add, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk,
-    smul_eq_mul]
+  refine NyushiMath.mem_affineSpan_iff_exists_vsub_eq.2 ⟨s, t, ?_⟩
   ext <;> simp
   ring
 

@@ -197,19 +197,17 @@ theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
     prob 2026 n (fun ω ↦ 3 ∣ M ω) = 1 / 3 * (1 - 1 / 2026 ^ n) := by
   have h : prob 2026 n (fun ω ↦ 3 ∣ M ω) = prob 2026 n (fun ω ↦ M ω % 3 = 0) := by
     simp only [prob, Nat.dvd_iff_mod_eq_zero]
-  -- n = 3k + 1 とおき，r₃ₖ₊₁ - 1/3 = b³ᵏ(r₁ - 1/3)
-  have key : ∀ k, prob 2026 (3 * k + 1) (fun ω ↦ M ω % 3 = 0) =
-      1 / 3 * (1 - 1 / 2026 ^ (3 * k + 1)) := by
-    intro k
-    induction k with
-    | zero => rw [prob_mod_three_one]; norm_num
-    | succ k ih =>
+  -- n = 3k + 1 とおくと，r₃ₖ₊₁ - 1/3 は公比 b³ の等比数列なので r₃ₖ₊₁ - 1/3 = b³ᵏ(r₁ - 1/3)
+  have key := NyushiMath.eq_mul_pow_of_succ
+    (a := fun k ↦ prob 2026 (3 * k + 1) (fun ω ↦ M ω % 3 = 0) - 1 / 3) (r := (1 / 2026) ^ 3)
+    fun k ↦ by
       have h3 := prob_mod_three_add_three (3 * k + 1)
-      rw [show 3 * k + 1 + 3 = 3 * (k + 1) + 1 by ring] at h3
-      rw [sub_eq_iff_eq_add.mp h3, ih, show 3 * (k + 1) + 1 = 3 * k + 1 + 3 by ring, pow_add]
-      ring
+      rwa [show 3 * k + 1 + 3 = 3 * (k + 1) + 1 by ring] at h3
   obtain ⟨k, rfl⟩ : ∃ k, n = 3 * k + 1 := ⟨n / 3, by omega⟩
-  rw [h, key]
+  have hk : prob 2026 (3 * k + 1) (fun ω ↦ M ω % 3 = 0) - 1 / 3 =
+      (prob 2026 1 (fun ω ↦ M ω % 3 = 0) - 1 / 3) * ((1 / 2026) ^ 3) ^ k := key k
+  rw [h, sub_eq_iff_eq_add.1 hk, prob_mod_three_one, ← pow_mul, one_div_pow, pow_add]
+  ring
 
 namespace Alt.RootsOfUnity
 

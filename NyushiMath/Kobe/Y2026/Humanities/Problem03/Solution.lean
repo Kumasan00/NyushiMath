@@ -880,8 +880,7 @@ theorem inner_eq_coord (x y : Plane) : inner ℝ x y = x 0 * y 0 + x 1 * y 1 := 
 
 /-- 長さの 2 乗の成分表示。 -/
 theorem norm_sq_eq_coord (x : Plane) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_eq_coord]
-  ring
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
 
 /-- 正六角形の形：中心 O と，長さ 1 でなす角が 60° の 2 つのベクトル P，Q を用いて，頂点は
 H₀ = O - Q，H₁ = O + P - Q，H₂ = O + P，H₃ = O + Q，H₄ = O + Q - P，H₅ = O - P と表される

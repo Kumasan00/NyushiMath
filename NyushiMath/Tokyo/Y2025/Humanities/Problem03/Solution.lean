@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 東京大学 2025年度入試 文科 第3問
@@ -204,9 +205,10 @@ theorem stateProb_sub_succ (n : ℕ) :
 /-- aₙ - dₙ = (1/2)ⁿ。 -/
 theorem stateProb_sub (n : ℕ) :
     stateProb n (true, true) - stateProb n (false, false) = (1 / 2) ^ n := by
-  induction n with
-  | zero => simp [stateProb_zero]
-  | succ n ih => rw [stateProb_sub_succ, ih, pow_succ]; ring
+  have := NyushiMath.eq_mul_pow_of_succ
+    (a := fun n ↦ stateProb n (true, true) - stateProb n (false, false)) (r := 1 / 2)
+    (fun n ↦ by rw [stateProb_sub_succ]; ring) n
+  simpa [stateProb_zero] using this
 
 /-- 和の漸化式：aₙ₊₁ + dₙ₊₁ = 1 - (aₙ + dₙ)/2（bₙ + cₙ = 1 - (aₙ + dₙ) を代入）。 -/
 theorem stateProb_add_succ (n : ℕ) :
@@ -218,9 +220,12 @@ theorem stateProb_add_succ (n : ℕ) :
 /-- aₙ + dₙ = 2/3 + (1/3)(-1/2)ⁿ。 -/
 theorem stateProb_add (n : ℕ) :
     stateProb n (true, true) + stateProb n (false, false) = 2 / 3 + 1 / 3 * (-1 / 2) ^ n := by
-  induction n with
-  | zero => simp [stateProb_zero]; norm_num
-  | succ n ih => rw [stateProb_add_succ, ih, pow_succ]; ring
+  have := NyushiMath.eq_of_succ_eq_mul_add
+    (a := fun n ↦ stateProb n (true, true) + stateProb n (false, false)) (p := -1 / 2) (q := 1)
+    (by norm_num) (fun n ↦ by rw [stateProb_add_succ]; ring) n
+  simp only [stateProb_zero] at this
+  norm_num at this ⊢
+  linear_combination this
 
 /-- aₙ = 1/3 + (1/2)ⁿ⁺¹ - (1/3)(-1/2)ⁿ⁺¹（差と和を足して2で割る）。 -/
 theorem stateProb_tt (n : ℕ) :
@@ -362,9 +367,11 @@ theorem second_white_one : stateProb 1 (true, true) + stateProb 1 (false, true) 
 theorem second_white (n : ℕ) :
     stateProb (n + 1) (true, true) + stateProb (n + 1) (false, true) =
       1 / 2 + (1 / 2) ^ (n + 1) := by
-  induction n with
-  | zero => rw [second_white_one]; norm_num
-  | succ n ih => rw [second_white_succ, ih, pow_succ _ (n + 1)]; ring
+  have := NyushiMath.eq_of_succ_eq_mul_add
+    (a := fun n ↦ stateProb (n + 1) (true, true) + stateProb (n + 1) (false, true))
+    (p := 1 / 2) (q := 1 / 4) (by norm_num) (fun n ↦ by rw [second_white_succ]; ring) n
+  norm_num [second_white_one] at this
+  rw [this, pow_succ]; ring
 
 /-- (2) 別解（右端が白である確率から漸化式を立てる）：右から2番目の玉が白玉である確率は
 1/2 + 1/2ⁿ。 -/
@@ -453,9 +460,10 @@ theorem second_white_one : prob 1 (fun l ↦ (top2 l).2 = true) = 1 := by
 /-- n ≥ 1 のとき pₙ = 1/2 + (1/2)ⁿ（pₙ - 1/2 は公比 1/2 の等比数列）。 -/
 theorem second_white (n : ℕ) :
     prob (n + 1) (fun l ↦ (top2 l).2 = true) = 1 / 2 + (1 / 2) ^ (n + 1) := by
-  induction n with
-  | zero => rw [second_white_one]; norm_num
-  | succ n ih => rw [second_white_succ, ih, pow_succ _ (n + 1)]; ring
+  have := NyushiMath.eq_of_succ_eq_mul_add (a := fun n ↦ prob (n + 1) (fun l ↦ (top2 l).2 = true))
+    (p := 1 / 2) (q := 1 / 4) (by norm_num) (fun n ↦ by rw [second_white_succ]; ring) n
+  norm_num [second_white_one] at this
+  rw [this, pow_succ]; ring
 
 /-- (2) 別解（右から2番目の確率の漸化式）：右から2番目の玉が白玉である確率は 1/2 + 1/2ⁿ。 -/
 theorem part2 (n : ℕ) (hn : 0 < n) :

@@ -150,10 +150,8 @@ theorem part4 : maximizers = {1 / 2} := by
     · exact absurd h' (not_le.2 (strictAntiOn_S ⟨le_rfl, by norm_num⟩ ⟨hgt.le, ha.2.le⟩ hgt))
   · -- 増減表より，S(a) は a = 1/2 で最大
     rintro rfl
-    refine ⟨⟨by norm_num, by norm_num⟩, fun b hb ↦ ?_⟩
-    rcases le_total b (1 / 2) with h | h
-    · exact strictMonoOn_S.monotoneOn ⟨hb.1, h⟩ ⟨by norm_num, le_rfl⟩ h
-    · exact strictAntiOn_S.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨h, hb.2.le⟩ h
+    exact ⟨⟨by norm_num, by norm_num⟩, fun b hb ↦ isMaxOn_Icc_of_mono_anti
+      strictMonoOn_S.monotoneOn strictAntiOn_S.antitoneOn (Set.Ico_subset_Icc_self hb)⟩
 
 namespace Alt.AMGM
 

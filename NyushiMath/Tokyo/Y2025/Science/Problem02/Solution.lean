@@ -82,18 +82,13 @@ theorem mul_integral_rpow_sub_one (n : ℕ) (hn : 0 < n) :
   field_simp
   ring
 
-/-- 微分係数の定義（2^x の x = 0 での微分係数が log 2）より，(2^(1/n) - 1)/(1/n) → log 2。 -/
+/-- (2^p - 1)/p → log 2（p → 0⁺）に p = 1/n を代入して，(2^(1/n) - 1)/(1/n) → log 2。 -/
 theorem tendsto_two_rpow_sub_one_div :
     Tendsto (fun n : ℕ ↦ ((2 : ℝ) ^ ((1 : ℝ) / n) - 1) / (1 / n)) atTop (𝓝 (Real.log 2)) := by
-  have hd : HasDerivAt (fun h : ℝ ↦ (2 : ℝ) ^ h) (2 ^ (0 : ℝ) * Real.log 2) 0 :=
-    (Real.hasStrictDerivAt_const_rpow two_pos 0).hasDerivAt
-  rw [Real.rpow_zero, one_mul, hasDerivAt_iff_tendsto_slope] at hd
-  have h1n : Tendsto (fun n : ℕ ↦ (1 : ℝ) / n) atTop (𝓝[≠] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_atTop_nhds_zero_nat, ?_⟩
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    exact one_div_ne_zero (by positivity)
-  refine (hd.comp h1n).congr fun n ↦ ?_
-  simp only [Function.comp_apply, slope_def_field, Real.rpow_zero, sub_zero]
+  refine ((tendsto_rpow_sub_one_log two_pos).comp
+    (tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop)).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  simp [div_eq_mul_inv, mul_comm]
 
 /-- (2) n ∫₁² log((1 + x^(1/n))/2) dx → log 2 - 1/2。 -/
 theorem part2 :
@@ -199,6 +194,16 @@ theorem part2 :
 
 end Alt.Taylor
 
+namespace Alt
+
+/-- 2^(1/n) → 1。 -/
+theorem tendsto_two_rpow_one_div : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n)) atTop (𝓝 1) := by
+  have := (Real.continuousAt_const_rpow (a := 2) (b := 0) two_ne_zero).tendsto.comp
+    tendsto_one_div_atTop_nhds_zero_nat
+  rwa [Real.rpow_zero] at this
+
+end Alt
+
 namespace Alt.Reciprocal
 
 /-- (1) を 1/z に当てはめて：z > 0 のとき z - 1 ≤ z log z。 -/
@@ -232,11 +237,7 @@ theorem part2 :
       atTop (𝓝 (Real.log 2 - 1 / 2)) := by
   have hupper : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n) * (Real.log 2 - 1 / 2)) atTop
       (𝓝 (Real.log 2 - 1 / 2)) := by
-    have h : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n)) atTop (𝓝 1) := by
-      have := (Real.continuousAt_const_rpow (a := 2) (b := 0) two_ne_zero).tendsto.comp
-        tendsto_one_div_atTop_nhds_zero_nat
-      rwa [Real.rpow_zero] at this
-    simpa using h.mul_const (Real.log 2 - 1 / 2)
+    simpa using Alt.tendsto_two_rpow_one_div.mul_const (Real.log 2 - 1 / 2)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with n hn
     exact le_mul_integral_g n hn
@@ -307,10 +308,7 @@ theorem tendsto_two_mul_log :
   -- log y/(y - 1) → 1（y → 1）：log の y = 1 での微分係数。
   have hd := Real.hasDerivAt_log (x := 1) one_ne_zero
   rw [inv_one, hasDerivAt_iff_tendsto_slope] at hd
-  have h2 : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n)) atTop (𝓝 1) := by
-    have := (Real.continuousAt_const_rpow (a := 2) (b := 0) two_ne_zero).tendsto.comp
-      tendsto_one_div_atTop_nhds_zero_nat
-    rwa [Real.rpow_zero] at this
+  have h2 := Alt.tendsto_two_rpow_one_div
   have hy : Tendsto (fun n : ℕ ↦ (1 + (2 : ℝ) ^ ((1 : ℝ) / n)) / 2) atTop (𝓝[≠] 1) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
     · simpa using ((h2.const_add 1).div_const 2)
@@ -350,10 +348,7 @@ theorem rpow_div_one_add_rpow_mem (n : ℕ) (hn : 0 < n) (x : ℝ) (hx : x ∈ S
 theorem tendsto_integral_rpow_div :
     Tendsto (fun n : ℕ ↦ ∫ x in (1 : ℝ)..2, x ^ ((1 : ℝ) / n) / (1 + x ^ ((1 : ℝ) / n))) atTop
       (𝓝 (1 / 2)) := by
-  have h2 : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n)) atTop (𝓝 1) := by
-    have := (Real.continuousAt_const_rpow (a := 2) (b := 0) two_ne_zero).tendsto.comp
-      tendsto_one_div_atTop_nhds_zero_nat
-    rwa [Real.rpow_zero] at this
+  have h2 := Alt.tendsto_two_rpow_one_div
   have hupper : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ ((1 : ℝ) / n) / (1 + (2 : ℝ) ^ ((1 : ℝ) / n)))
       atTop (𝓝 (1 / 2)) := by
     convert h2.div (h2.const_add 1) (by norm_num) using 2

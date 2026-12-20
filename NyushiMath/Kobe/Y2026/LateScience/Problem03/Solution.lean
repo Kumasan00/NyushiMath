@@ -118,9 +118,7 @@ theorem part2 :
   refine ⟨tendsto_f_nhdsGT, tendsto_f_atTop, hanti, hmono, ⟨⟨1, one_pos, f_one⟩, ?_⟩, f_one⟩
   rintro _ ⟨x, hx, rfl⟩
   rw [← f_one]
-  rcases le_total x 1 with h | h
-  · exact hanti.antitoneOn ⟨hx, h⟩ ⟨one_pos, le_rfl⟩ h
-  · exact hmono.monotoneOn le_rfl h h
+  exact isMinOn_Ioi_of_anti_mono hanti.antitoneOn hmono.monotoneOn hx
 
 namespace Alt.Composition
 

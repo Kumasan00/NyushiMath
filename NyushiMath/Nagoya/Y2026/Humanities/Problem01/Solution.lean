@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 
 /-!
 # 名古屋大学 2026年度入試 文系 第1問
@@ -310,22 +311,6 @@ theorem cos_θ (p a : ℝ) (hp : 0 < p) : cos (θ p a (a - √p) (a + √p)) =
   field_simp
   ring
 
-/-- p > 0 のとき，sin θ = 4√p/√((4p - 4a² - 1)² + 16p)（0 ≤ θ ≤ π より sin θ = √(1 - cos² θ)）。 -/
-theorem sin_θ (p a : ℝ) (hp : 0 < p) : sin (θ p a (a - √p) (a + √p)) =
-    4 * √p / √((4 * p - 4 * a ^ 2 - 1) ^ 2 + 16 * p) := by
-  have hs : √p ^ 2 = p := Real.sq_sqrt hp.le
-  have hs0 : 0 < √p := Real.sqrt_pos.2 hp
-  have hD : 0 < (4 * p - 4 * a ^ 2 - 1) ^ 2 + 16 * p := by positivity
-  have hD' := Real.sq_sqrt hD.le
-  have hD0 := Real.sqrt_pos.2 hD
-  have hθ0 : 0 ≤ θ p a (a - √p) (a + √p) := InnerProductGeometry.angle_nonneg _ _
-  have hθπ : θ p a (a - √p) (a + √p) ≤ π := InnerProductGeometry.angle_le_pi _ _
-  rw [Real.sin_eq_sqrt_one_sub_cos_sq hθ0 hθπ, cos_θ p a hp]
-  rw [show 1 - ((4 * p - 4 * a ^ 2 - 1) / √((4 * p - 4 * a ^ 2 - 1) ^ 2 + 16 * p)) ^ 2
-    = (4 * √p / √((4 * p - 4 * a ^ 2 - 1) ^ 2 + 16 * p)) ^ 2 by
-      rw [div_pow, div_pow, hD', mul_pow, hs]; field_simp; ring,
-    Real.sqrt_sq (by positivity)]
-
 /-- (2) 別解（ベクトルの内積）：θ = π/2 のとき，p = a² + 1/4。 -/
 theorem part2 (p a b c : ℝ) (hp : 0 < p) (h : Cond p a b c)
     (hθ : θ p a b c = π / 2) : p = a ^ 2 + 1 / 4 := by
@@ -339,21 +324,28 @@ theorem part2 (p a b c : ℝ) (hp : 0 < p) (h : Cond p a b c)
 theorem part3 (p a b c : ℝ) (hp : 0 < p) (h : Cond p a b c)
     (hθ : θ p a b c ≠ π / 2) : tan (θ p a b c) = 4 * √p / (4 * p - 4 * a ^ 2 - 1) := by
   obtain ⟨rfl, rfl⟩ := part1 p a b c hp h
-  have hD := Real.sqrt_pos.2 (by positivity : 0 < (4 * p - 4 * a ^ 2 - 1) ^ 2 + 16 * p)
-  have hθ0 : 0 ≤ θ p a (a - √p) (a + √p) := InnerProductGeometry.angle_nonneg _ _
-  have hθπ : θ p a (a - √p) (a + √p) ≤ π := InnerProductGeometry.angle_le_pi _ _
-  -- 0 ≤ θ ≤ π，θ ≠ π/2 より cos θ ≠ 0，よって 4p - 4a² - 1 ≠ 0
-  have hcos : cos (θ p a (a - √p) (a + √p)) ≠ 0 := fun h0 ↦
-    hθ (Real.injOn_cos ⟨hθ0, hθπ⟩ ⟨by positivity, by linarith [pi_pos]⟩
-      (h0.trans Real.cos_pi_div_two.symm))
-  have hk : 4 * p - 4 * a ^ 2 - 1 ≠ 0 := by
-    intro hk
-    rw [cos_θ p a hp, hk, zero_div] at hcos
-    exact hcos rfl
-  -- 分母を払う：tan θ (4p - 4a² - 1) = 4√p ⇔ sin θ (4p - 4a² - 1) = 4√p cos θ
-  rw [eq_div_iff hk, Real.tan_eq_sin_div_cos, div_mul_eq_mul_div, div_eq_iff hcos,
-    sin_θ p a hp, cos_θ p a hp]
-  ring
+  have hs : √p ^ 2 = p := Real.sq_sqrt hp.le
+  -- θ ≠ π/2 より 4p - 4a² - 1 ≠ 0
+  have hk' : 1 + 2 * (a - √p) * (2 * (a + √p)) ≠ 0 := fun h0 ↦
+    hθ ((θ_eq_pi_div_two_iff p a hp).2 (by linarith))
+  have hk : 4 * p - 4 * a ^ 2 - 1 ≠ 0 := fun h0 ↦ hk' (by linear_combination -h0 - 4 * hs)
+  -- AB · AC = p(4p - 4a² - 1)，AB，AC の外積 = p · 4√p
+  have hdot : (a + √p - a) * (a - √p - a) +
+      ((a + √p) ^ 2 + p - a ^ 2) * ((a - √p) ^ 2 + p - a ^ 2) = p * (4 * p - 4 * a ^ 2 - 1) := by
+    generalize √p = s at hs ⊢
+    subst hs
+    ring
+  have hcr : (a + √p - a) * ((a - √p) ^ 2 + p - a ^ 2) -
+      (a - √p - a) * ((a + √p) ^ 2 + p - a ^ 2) = p * (4 * √p) := by
+    generalize √p = s at hs ⊢
+    subst hs
+    ring
+  rw [θ, NyushiMath.tan_angle _ _ _ (by
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    rw [hdot]
+    exact mul_ne_zero hp.ne' hk)]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  rw [hdot, hcr, abs_of_pos (by positivity), mul_div_mul_left _ _ hp.ne']
 
 /-- p > 0 のとき，θ ≥ π/3 ⇔ √3 (4p - 4a² - 1) ≤ 4√p（cos θ ≤ cos (π/3) = 1/2 と同値）。 -/
 theorem pi_div_three_le_θ_iff (p a : ℝ) (hp : 0 < p) :

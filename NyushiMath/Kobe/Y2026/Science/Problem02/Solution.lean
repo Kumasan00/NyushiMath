@@ -113,22 +113,18 @@ theorem f_exp_three_pi_div_four : f (exp (3 * π / 4)) = -1 / 2 := by
   norm_num
 
 /-- f は x = e^{π/4} で極大（1 ≤ x ≤ e^{π/4} で増加，e^{π/4} ≤ x ≤ e^{3π/4} で減少）。 -/
-theorem isLocalMax_f : IsLocalMax f (exp (π / 4)) := by
-  have h₁ : (1 : ℝ) < exp (π / 4) := one_lt_exp_iff.2 (by linarith [pi_pos])
-  have h₂ : exp (π / 4) < exp (3 * π / 4) := exp_lt_exp.2 (by linarith [pi_pos])
-  filter_upwards [Ioo_mem_nhds h₁ h₂] with y hy
-  rcases le_total y (exp (π / 4)) with h | h
-  · exact strictMonoOn_f_left.monotoneOn ⟨hy.1.le, h⟩ ⟨h₁.le, le_rfl⟩ h
-  · exact strictAntiOn_f.antitoneOn ⟨le_rfl, h₂.le⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_f : IsLocalMax f (exp (π / 4)) :=
+  isLocalMax_of_mono_anti (one_lt_exp_iff.2 (by linarith [pi_pos]))
+    (exp_lt_exp.2 (by linarith [pi_pos]) : exp (π / 4) < exp (3 * π / 4))
+    (strictMonoOn_f_left.monotoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictAntiOn_f.antitoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- f は x = e^{3π/4} で極小（e^{π/4} ≤ x ≤ e^{3π/4} で減少，e^{3π/4} ≤ x ≤ e^π で増加）。 -/
-theorem isLocalMin_f : IsLocalMin f (exp (3 * π / 4)) := by
-  have h₁ : exp (π / 4) < exp (3 * π / 4) := exp_lt_exp.2 (by linarith [pi_pos])
-  have h₂ : exp (3 * π / 4) < exp π := exp_lt_exp.2 (by linarith [pi_pos])
-  filter_upwards [Ioo_mem_nhds h₁ h₂] with y hy
-  rcases le_total y (exp (3 * π / 4)) with h | h
-  · exact strictAntiOn_f.antitoneOn ⟨hy.1.le, h⟩ ⟨h₁.le, le_rfl⟩ h
-  · exact strictMonoOn_f_right.monotoneOn ⟨le_rfl, h₂.le⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMin_f : IsLocalMin f (exp (3 * π / 4)) :=
+  isLocalMin_of_anti_mono (exp_lt_exp.2 (by linarith [pi_pos]))
+    (exp_lt_exp.2 (by linarith [pi_pos]) : exp (3 * π / 4) < exp π)
+    (strictAntiOn_f.antitoneOn.mono Set.Ioc_subset_Icc_self)
+    (strictMonoOn_f_right.monotoneOn.mono Set.Ico_subset_Icc_self)
 
 /-- f(x) = 0 となるのは，sin(log x) = 0 または cos(log x) = 0，すなわち log x = 0，π，π/2
 （0 ≤ log x ≤ π）のとき：x = 1，e^π，e^{π/2}。 -/

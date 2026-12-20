@@ -175,18 +175,13 @@ theorem odd_Y_snoc_true_snoc_iff {n : ℕ} (s : Fin (n + 1) → Bool) :
 theorem card_odd_add_two (n : ℕ) :
     #{s : Fin (n + 3) → Bool | Odd (Y s)} =
       2 ^ (n + 1) + 2 * #{s : Fin (n + 1) → Bool | Odd (Y s)} := by
-  have split (k : ℕ) (f : (Fin (k + 1) → Bool) → ℕ) :
-      ∑ s, f s = ∑ s : Fin k → Bool, (f (Fin.snoc s true) + f (Fin.snoc s false)) := by
-    rw [← (Fin.snocEquiv fun _ : Fin (k + 1) ↦ Bool).sum_comp, Fintype.sum_prod_type,
-      Fintype.sum_bool, ← sum_add_distrib]
-    rfl
-  simp only [card_filter]
-  rw [split, ← show ∑ _s : Fin (n + 1) → Bool, 1 = 2 ^ (n + 1) by simp, mul_sum,
-    ← sum_add_distrib, split]
-  refine sum_congr rfl fun s _ ↦ ?_
-  simp only [Y_snoc_false_snoc, odd_Y_snoc_true_snoc_iff]
-  by_cases h : Odd (Y (Fin.snoc (Fin.snoc s true : Fin (n + 2) → Bool) false : Fin (n + 3) → Bool))
-    <;> by_cases hY : Odd (Y s) <;> simp [h, hY]
+  rw [NyushiMath.card_filter_snoc, Fintype.sum_bool, NyushiMath.card_filter_snoc,
+    NyushiMath.card_filter_snoc]
+  simp only [Fintype.sum_bool, Y_snoc_false_snoc, odd_Y_snoc_true_snoc_iff]
+  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin (n + 1) → Bool)))
+    fun s ↦ Odd (Y (Fin.snoc (Fin.snoc s true : Fin (n + 2) → Bool) false : Fin (n + 3) → Bool))
+  simp only [card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at h
+  linarith
 
 /-- 漸化式 p_{n+3} = 1/4 + p_{n+1}/2，すなわち p_{n+3} - 1/2 = (p_{n+1} - 1/2)/2。 -/
 theorem p_add_two (n : ℕ) : p (n + 3) = 1 / 4 + p (n + 1) / 2 := by

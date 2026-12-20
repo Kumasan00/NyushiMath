@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 帯状領域内の点の移動（名古屋大学 2026年度入試 理系 第4問・文系 第3問）
@@ -432,65 +433,37 @@ end Alt.Complement
 
 namespace Alt.GeneralTerm
 
-/-- 解と係数の関係：α = (1 + √2)/3，β = (1 - √2)/3 について α + β = 2/3，αβ = -1/9
-（α，β は t² = (2/3)t + 1/9 の 2 解）。 -/
-theorem add_eq_and_mul_eq :
-    (1 + √2) / 3 + (1 - √2) / 3 = (2 / 3 : ℝ) ∧
-      (1 + √2) / 3 * ((1 - √2) / 3) = (-1 / 9 : ℝ) := by
-  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  constructor
-  · ring
-  · linear_combination (-1 / 9 : ℝ) * h2
-
-/-- c + d = 2/3，cd = -1/9 のとき，(3) の漸化式は P_{n+2} - cP_{n+1} = d(P_{n+1} - cP_n) と
-変形できる（(c, d) = (α, β)，(β, α) に使う）。 -/
-theorem P_sub_succ {c d : ℝ} (hs : c + d = 2 / 3) (hp : c * d = -1 / 9) {n : ℕ} (hn : 1 ≤ n) :
-    (P (n + 2) : ℝ) - c * P (n + 1) = d * ((P (n + 1) : ℝ) - c * P n) := by
-  have h := congrArg (fun q : ℚ ↦ (q : ℝ)) (part3 n hn)
-  simp only [Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one] at h
-  linear_combination h - (P (n + 1) : ℝ) * hs + (P n : ℝ) * hp
-
-/-- {P_{k+2} - cP_{k+1}} は公比 d の等比数列なので，P_{k+2} - cP_{k+1} = dᵏ(P₂ - cP₁)。 -/
-theorem P_sub_eq_pow {c d : ℝ} (hs : c + d = 2 / 3) (hp : c * d = -1 / 9) (k : ℕ) :
-    (P (k + 2) : ℝ) - c * P (k + 1) = d ^ k * ((P 2 : ℝ) - c * P 1) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h := P_sub_succ hs hp (n := k + 1) (by omega)
-    rw [show k + 1 + 1 = k + 2 by omega] at h ⊢
-    rw [h, ih, pow_succ]
-    ring
-
-/-- c + d = 2/3，cd = -1/9 のとき，P₂ - cP₁ = 7/9 - c = (3/2)d²(d - c)。 -/
-theorem P_two_sub {c d : ℝ} (hs : c + d = 2 / 3) (hp : c * d = -1 / 9) :
-    (P 2 : ℝ) - c * P 1 = 3 / 2 * d ^ 2 * (d - c) := by
-  obtain ⟨h₁, h₂, -⟩ := part1
-  rw [h₁, h₂]
-  have hc : c = 2 / 3 - d := by linarith
-  subst hc
-  -- d は t² = (2/3)t + 1/9 の解
-  have hd : d ^ 2 = 2 / 3 * d + 1 / 9 := by linear_combination -hp
-  push_cast
-  linear_combination (-3 * d - 1) * hd
+/-- (3) の漸化式を実数で，P_{k+1} を第 k 項とする数列について書いたもの：
+P_{k+3} = (2/3)P_{k+2} + (1/9)P_{k+1}。 -/
+theorem P_succ_add_two (k : ℕ) :
+    (P (k + 1 + 2) : ℝ) = 2 / 3 * P (k + 1 + 1) + 1 / 9 * P (k + 1) := by
+  have h := congrArg (fun q : ℚ ↦ (q : ℝ)) (part3 (k + 1) (by omega))
+  simpa using h
 
 /-- 一般項：1 以上の整数 n に対して P_n = (3/2)(α^(n+1) + β^(n+1))。 -/
 theorem P_eq {n : ℕ} (hn : 1 ≤ n) :
     (P n : ℝ) = 3 / 2 * (((1 + √2) / 3) ^ (n + 1) + ((1 - √2) / 3) ^ (n + 1)) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  obtain ⟨hs, hp⟩ := add_eq_and_mul_eq
-  have hs' : (1 - √2) / 3 + (1 + √2) / 3 = (2 / 3 : ℝ) := by linarith
-  have hp' : (1 - √2) / 3 * ((1 + √2) / 3) = (-1 / 9 : ℝ) := by linarith
-  -- P_{k+2} - αP_{k+1} = βᵏ(P₂ - αP₁)，P_{k+2} - βP_{k+1} = αᵏ(P₂ - βP₁)
-  have hα := P_sub_eq_pow hs hp k
-  have hβ := P_sub_eq_pow hs' hp' k
-  rw [P_two_sub hs hp] at hα
-  rw [P_two_sub hs' hp'] at hβ
-  -- 辺々引いて α - β (≠ 0) で割る
-  have hne : (1 + √2) / 3 - (1 - √2) / 3 ≠ (0 : ℝ) := by
-    have : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
-    linarith
-  apply mul_left_cancel₀ hne
-  linear_combination hβ - hα
+  have h2 := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h2' : (0 : ℝ) < √2 := Real.sqrt_pos.2 (by norm_num)
+  -- β = (1 - √2)/3 も t² = (2/3)t + 1/9 の解
+  have hβ : ((1 - √2) / 3) ^ 2 = 2 / 3 * ((1 - √2) / 3) + 1 / 9 := by
+    linear_combination (1 / 9 : ℝ) * h2
+  -- 3項間漸化式の一般項（初項 P₁ = 1，第2項 P₂ = 7/9）
+  have h := NyushiMath.eq_of_add_two_eq (a := fun k ↦ (P (k + 1) : ℝ))
+    (by intro h; linarith) alpha_sq hβ P_succ_add_two k
+  obtain ⟨h₁, h₂, -⟩ := part1
+  simp only [zero_add, h₁, h₂] at h
+  rw [h]
+  push_cast
+  -- 係数 (7/9 - β)/(α - β) = (3/2)α²，(α - 7/9)/(α - β) = (3/2)β²
+  rw [show (7 / 9 - (1 - √2) / 3 * 1) / ((1 + √2) / 3 - (1 - √2) / 3) =
+        3 / 2 * ((1 + √2) / 3) ^ 2 by
+      field_simp; linear_combination (-36 - 18 * √2) * h2,
+    show ((1 + √2) / 3 * 1 - 7 / 9) / ((1 + √2) / 3 - (1 - √2) / 3) =
+        3 / 2 * ((1 - √2) / 3) ^ 2 by
+      field_simp; linear_combination (36 - 18 * √2) * h2]
+  ring
 
 /-- α^(n-1) - P_n = (3/2)β²(α^(n-1) - β^(n-1))（n = k + 1 として，(3/2)(α² + β²) = 1 を使う）。 -/
 theorem pow_sub_P (k : ℕ) :

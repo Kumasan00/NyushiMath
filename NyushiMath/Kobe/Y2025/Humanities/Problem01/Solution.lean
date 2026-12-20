@@ -136,20 +136,16 @@ theorem strictMonoOn_Ici_of_nonpos {a : ℝ} (ha : a ≤ 0) :
   exact mul_pos (by linarith) (by linarith)
 
 /-- a > 0 のとき，f は x = -a/3 で極大（x ≤ -a/3 で増加，-a/3 ≤ x ≤ 0 で減少）。 -/
-theorem isLocalMax_neg_div_three {a : ℝ} (ha : 0 < a) : IsLocalMax (f a) (-a / 3) := by
-  filter_upwards [Ioo_mem_nhds (by linarith : -a / 3 - 1 < -a / 3) (by linarith : -a / 3 < 0)]
-    with y hy
-  rcases le_total y (-a / 3) with h | h
-  · exact (strictMonoOn_Iic_of_nonneg ha.le).monotoneOn h (Set.mem_Iic.2 le_rfl) h
-  · exact (strictAntiOn_Icc_neg_div_three_zero a).antitoneOn ⟨le_rfl, by linarith⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_neg_div_three {a : ℝ} (ha : 0 < a) : IsLocalMax (f a) (-a / 3) :=
+  isLocalMax_of_mono_anti (by linarith : -a / 3 - 1 < -a / 3) (by linarith : -a / 3 < 0)
+    ((strictMonoOn_Iic_of_nonneg ha.le).monotoneOn.mono fun _ hy ↦ hy.2)
+    ((strictAntiOn_Icc_neg_div_three_zero a).antitoneOn.mono fun _ hy ↦ ⟨hy.1, hy.2.le⟩)
 
 /-- a > 0 のとき，f は x = 0 で極小（-a/3 ≤ x ≤ 0 で減少，x ≥ 0 で増加）。 -/
-theorem isLocalMin_zero {a : ℝ} (ha : 0 < a) : IsLocalMin (f a) 0 := by
-  filter_upwards [Ioo_mem_nhds (by linarith : -a / 3 < 0) (by norm_num : (0 : ℝ) < 1)]
-    with y hy
-  rcases le_total y 0 with h | h
-  · exact (strictAntiOn_Icc_neg_div_three_zero a).antitoneOn ⟨hy.1.le, h⟩ ⟨by linarith, le_rfl⟩ h
-  · exact (strictMonoOn_Ici_of_nonneg ha.le).monotoneOn (Set.mem_Ici.2 le_rfl) h h
+theorem isLocalMin_zero {a : ℝ} (ha : 0 < a) : IsLocalMin (f a) 0 :=
+  isLocalMin_of_anti_mono (by linarith : -a / 3 < 0) one_pos
+    ((strictAntiOn_Icc_neg_div_three_zero a).antitoneOn.mono fun _ hy ↦ ⟨hy.1.le, hy.2⟩)
+    ((strictMonoOn_Ici_of_nonneg ha.le).monotoneOn.mono fun _ hy ↦ hy.1)
 
 /-- a ≥ 0 のとき，f は x = 0 で極大でない（x > 0 で f(x) > f(0)）。 -/
 theorem not_isLocalMax_zero {a : ℝ} (ha : 0 ≤ a) : ¬IsLocalMax (f a) 0 :=

@@ -48,15 +48,8 @@ theorem affineIndependent_ABC (a : ℝ) : AffineIndependent ℝ ![A, B a, C] := 
 /-- 平面 H 上の点 P は，実数 s, u を用いて CP→ = s CA→ + u CB→ と表せる（逆も成り立つ）。 -/
 theorem mem_H_iff (a : ℝ) (P : Space) :
     P ∈ H a ↔ ∃ s u : ℝ, P = C + s • (A - C) + u • (B a - C) := by
-  rw [H, ← affineSpan_insert_affineSpan,
-    AffineSubspace.mem_affineSpan_insert_iff (right_mem_affineSpan_pair ℝ _ _)]
-  simp only [mem_affineSpan_pair_iff_exists_lineMap_eq, AffineMap.lineMap_apply, vsub_eq_sub,
-    vadd_eq_add]
-  constructor
-  · rintro ⟨s, _, ⟨r, rfl⟩, rfl⟩
-    exact ⟨s, 1 - r, by module⟩
-  · rintro ⟨s, u, rfl⟩
-    exact ⟨s, _, ⟨1 - u, rfl⟩, by module⟩
+  rw [H, Set.pair_comm, Set.insert_comm, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
+  simp only [vsub_eq_sub, sub_eq_iff_eq_add', add_assoc]
 
 /-- 直線 DE 上の点 P は，実数 t を用いて DP→ = t DE→ と表せる（逆も成り立つ）。 -/
 theorem mem_lineDE_iff (P : Space) : P ∈ line[ℝ, D, E] ↔ ∃ t : ℝ, P = D + t • (E - D) := by

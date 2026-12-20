@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 硬貨で並べる白玉と黒玉（九州大学 2026年度入試 理系 第3問・文系 第4問）
@@ -200,40 +201,28 @@ theorem p_add_two (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 �
     p r (n + 2) = (1 - r) * p r (n + 1) + r * p r n := by
   simpa using part3 r hr₀ hr₁ (n + 2) (by omega)
 
-/-- 漸化式の変形：p_{n+2} - p_{n+1} = -r(p_{n+1} - p_n)。 -/
-theorem p_sub_rec (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
-    p r (n + 2) - p r (n + 1) = -r * (p r (n + 1) - p r n) := by
-  rw [p_add_two r hr₀ hr₁ n hn]
-  ring
-
-/-- 漸化式の変形：p_{n+2} + r p_{n+1} = p_{n+1} + r p_n。 -/
-theorem p_add_rec (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
-    p r (n + 2) + r * p r (n + 1) = p r (n + 1) + r * p r n := by
-  rw [p_add_two r hr₀ hr₁ n hn]
-  ring
-
-/-- p_{n+1} - p_n = (p₂ - p₁)(-r)ⁿ⁻¹ = (1 - r)³(-r)ⁿ（n ≥ 1）。 -/
+/-- p_{n+1} - p_n = (p₂ - p₁)(-r)ⁿ⁻¹ = (1 - r)³(-r)ⁿ（n ≥ 1）。漸化式を
+p_{n+2} - p_{n+1} = -r(p_{n+1} - p_n) と変形する。 -/
 theorem p_sub (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
     p r (n + 1) - p r n = (1 - r) ^ 3 * (-r) ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    obtain ⟨h₁, h₂⟩ := part1 r hr₀ hr₁
-    rw [h₂, h₁]
-    ring
-  | succ n hn ih =>
-    rw [p_sub_rec r hr₀ hr₁ n hn, ih]
-    ring
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  have h := NyushiMath.succ_sub_mul_eq_of_add_two_eq (a := fun k ↦ p r (k + 1)) (α := 1)
+    (β := -r) (by ring) (by ring) (fun k ↦ p_add_two r hr₀ hr₁ (k + 1) (by omega)) k
+  obtain ⟨h₁, h₂⟩ := part1 r hr₀ hr₁
+  simp only [zero_add, one_mul, h₁, h₂] at h
+  rw [h]
+  ring
 
-/-- p_{n+1} + r p_n = p₂ + r p₁ = (1 - r)³（n ≥ 1）。 -/
+/-- p_{n+1} + r p_n = p₂ + r p₁ = (1 - r)³（n ≥ 1）。漸化式を
+p_{n+2} + r p_{n+1} = p_{n+1} + r p_n と変形する。 -/
 theorem p_add (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
     p r (n + 1) + r * p r n = (1 - r) ^ 3 := by
-  induction n, hn using Nat.le_induction with
-  | base =>
-    obtain ⟨h₁, h₂⟩ := part1 r hr₀ hr₁
-    rw [h₂, h₁]
-    ring
-  | succ n hn ih =>
-    rw [p_add_rec r hr₀ hr₁ n hn, ih]
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  have h := NyushiMath.succ_sub_mul_eq_of_add_two_eq (a := fun k ↦ p r (k + 1)) (α := -r)
+    (β := 1) (by ring) (by ring) (fun k ↦ p_add_two r hr₀ hr₁ (k + 1) (by omega)) k
+  obtain ⟨h₁, h₂⟩ := part1 r hr₀ hr₁
+  simp only [zero_add, one_pow, mul_one, h₁, h₂] at h
+  linear_combination h
 
 /-- (4) p_n = (1 - r)³{1 - (-r)ⁿ}/(1 + r)。 -/
 theorem part4 (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
@@ -250,32 +239,16 @@ theorem p_succ (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n
     p r (n + 1) = -r * p r n + (1 - r) ^ 3 := by
   linear_combination p_add r hr₀ hr₁ n hn
 
-/-- c = (1 - r)³/(1 + r)（c = -rc + (1 - r)³ の解）を引くと，
-p_{n+1} - c = -r(p_n - c)（n ≥ 1）。 -/
-theorem p_sub_fixed (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
-    p r (n + 1) - (1 - r) ^ 3 / (1 + r) = -r * (p r n - (1 - r) ^ 3 / (1 + r)) := by
-  have : 1 + r ≠ 0 := by positivity
-  rw [p_succ r hr₀ hr₁ n hn]
-  field_simp
-  ring
-
-/-- 数列 {p_n - c} は公比 -r の等比数列：p_{k+1} - c = (-r)ᵏ(p₁ - c)。 -/
-theorem p_sub_fixed_eq (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (k : ℕ) :
-    p r (k + 1) - (1 - r) ^ 3 / (1 + r) = (-r) ^ k * (p r 1 - (1 - r) ^ 3 / (1 + r)) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [p_sub_fixed r hr₀ hr₁ (k + 1) (by omega), ih]
-    ring
-
 /-- (4) 別解（隣接2項間漸化式）：p_n = (1 - r)³{1 - (-r)ⁿ}/(1 + r)。 -/
 theorem part4 (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) (n : ℕ) (hn : 1 ≤ n) :
     p r n = (1 - r) ^ 3 * (1 - (-r) ^ n) / (1 + r) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have : 1 + r ≠ 0 := by positivity
-  have h := p_sub_fixed_eq r hr₀ hr₁ k
-  rw [(part1 r hr₀ hr₁).1] at h
-  rw [eq_sub_iff_add_eq.mp h.symm |>.symm]
+  -- c = (1 - r)³/(1 + r)（c = -rc + (1 - r)³ の解）を引くと，公比 -r の等比数列
+  have h := NyushiMath.eq_of_succ_eq_mul_add (a := fun k ↦ p r (k + 1)) (p := -r)
+    (q := (1 - r) ^ 3) (by linarith) (fun k ↦ p_succ r hr₀ hr₁ (k + 1) (by omega)) k
+  simp only [zero_add, (part1 r hr₀ hr₁).1, sub_neg_eq_add] at h
+  rw [h]
   field_simp
   ring
 

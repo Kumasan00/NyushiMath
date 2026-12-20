@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Area
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -126,17 +125,6 @@ theorem exists_triangle :
   · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
     simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
 
-/-- 三角形の面積公式：AB→ = (x₁, y₁), AC→ = (x₂, y₂) として面積は ½|x₁y₂ - x₂y₁|。 -/
-theorem area_eq (A B C : Plane) :
-    area A B C = |(B 0 - A 0) * (C 1 - A 1) - (C 0 - A 0) * (B 1 - A 1)| / 2 := by
-  -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
-  have e (X : Plane) : (!₂[X 0, X 1] : Plane) = X := by
-    ext i
-    fin_cases i <;> rfl
-  have h := NyushiMath.volume_convexHull_triangle_toLp_fin_two (A 0, A 1) (B 0, B 1) (C 0, C 1)
-  simp only [e] at h
-  rw [area, ← h, NyushiMath.area_triangle]
-
 /-- 頂点を入れ替えても三角形の面積は変わらない：△ABC = △BCA。 -/
 theorem area_rotate (A B C : Plane) : area A B C = area B C A := by
   rw [area, area, Set.insert_comm, Set.pair_comm]
@@ -144,17 +132,7 @@ theorem area_rotate (A B C : Plane) : area A B C = area B C A := by
 /-- ∠QPR が直角のとき，三角形 PQR の面積は ½ PQ · PR。 -/
 theorem area_of_angle_eq_pi_div_two {P Q R : Plane} (h : ∠ Q P R = π / 2) :
     area P Q R = dist P Q * dist P R / 2 := by
-  have hi : (Q 0 - P 0) * (R 0 - P 0) + (Q 1 - P 1) * (R 1 - P 1) = 0 := by
-    rw [EuclideanGeometry.angle,
-      ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two] at h
-    simpa [PiLp.inner_apply, Fin.sum_univ_two, mul_comm] using h
-  have hd (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
-      sq_abs]
-  rw [area_eq]
-  congr 1
-  rw [← sq_eq_sq₀ (abs_nonneg _) (by positivity), sq_abs, mul_pow, hd, hd]
-  linear_combination (-((Q 0 - P 0) * (R 0 - P 0) + (Q 1 - P 1) * (R 1 - P 1))) * hi
+  rw [area, NyushiMath.area_triangle_sin, h, Real.sin_pi_div_two, mul_one]
 
 /-- a² + b² = c² で c が 3 の倍数ならば，a, b はともに 3 の倍数：一方でも 3 の倍数でないと
 a² + b² を 3 で割った余りは 1 か 2 になる。 -/

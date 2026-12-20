@@ -31,20 +31,10 @@ theorem exists_coeff_of_mem_affineSpan {O A B C L M N X : Space} {s t u : ℝ}
     (hX : X ∈ affineSpan ℝ {L, M, N}) :
     ∃ x y z : ℝ, X -ᵥ O = x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) ∧
       x / s + y / t + z / u = 1 := by
-  have hr : Set.range ![L, M, N] = {L, M, N} := by
-    ext
-    simp [Matrix.range_cons, Matrix.range_empty]
-    tauto
-  rw [← hr] at hX
-  obtain ⟨w, hw, rfl⟩ := eq_affineCombination_of_mem_affineSpan_of_fintype hX
-  refine ⟨w 0 * s, w 1 * t, w 2 * u, ?_, ?_⟩
-  · rw [Finset.affineCombination_eq_weightedVSubOfPoint_vadd_of_sum_eq_one _ _ _ hw O, vadd_vsub,
-      Finset.weightedVSubOfPoint_apply]
-    simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, hL, hM, hN, smul_smul]
-  · rw [Fin.sum_univ_three] at hw
-    field_simp
-    linarith
+  obtain ⟨a, b, c, habc, h⟩ := (NyushiMath.mem_affineSpan_iff_exists_add_eq_one (O := O)).1 hX
+  refine ⟨a * s, b * t, c * u, by rw [h, hL, hM, hN]; module, ?_⟩
+  field_simp
+  linarith
 
 /-- 平面 LMN がつねに P を通るならば，(s, t, u) = (1, 1, 3), (2, 1, 2), (1, 2, 3/2) の
 3組を考えて，OP = (1/4)OA + (1/2)OB + (3/4)OC。 -/

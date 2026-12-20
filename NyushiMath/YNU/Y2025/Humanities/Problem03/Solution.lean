@@ -385,11 +385,9 @@ theorem part5 : {r ∈ rRange | IsLocalMaxOn g rRange r} = {-1 / (2 * √2)} := 
         ⟨h'', by linarith⟩ (strictMonoOn_g_Ici.mono Icc_subset_Ici_self) hmax
   · -- 増減表より r = -√2/4 で極大。
     rintro rfl
-    refine ⟨by linarith, IsLocalMax.isLocalMaxOn ?_ _⟩
-    filter_upwards [Ioo_mem_nhds (by linarith : (-3 / 2 : ℝ) < -(√2 / 4))
-      (by linarith : -(√2 / 4) < √2 / 4)] with y hy
-    rcases le_total y (-(√2 / 4)) with hy' | hy'
-    · exact strictMonoOn_g_Icc₁.monotoneOn ⟨hy.1.le, hy'⟩ ⟨by linarith, le_rfl⟩ hy'
-    · exact strictAntiOn_g_Icc₂.antitoneOn ⟨by linarith, by linarith⟩ ⟨hy', hy.2.le⟩ hy'
+    exact ⟨by linarith, (isLocalMax_of_mono_anti (by linarith : (-3 / 2 : ℝ) < -(√2 / 4))
+      (by linarith : -(√2 / 4) < √2 / 4)
+      (strictMonoOn_g_Icc₁.monotoneOn.mono Ioc_subset_Icc_self)
+      (strictAntiOn_g_Icc₂.antitoneOn.mono Ico_subset_Icc_self)).isLocalMaxOn _⟩
 
 end NyushiMath.YNU.Y2025.Humanities.Problem03

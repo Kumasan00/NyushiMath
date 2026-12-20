@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.LocalExtremum
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第5問
@@ -168,22 +169,6 @@ theorem strictAntiOn_f_mid (n : ℕ) :
   rw [interior_Icc] at hx
   exact deriv_f_neg_mid n hx
 
-/-- p ≤ x ≤ q で狭義減少なら，x = q で極大値をとらない（q の左側で f(x) > f(q)）。 -/
-theorem not_isLocalMax_of_strictAntiOn {p q : ℝ} (hpq : p < q)
-    (h : StrictAntiOn f (Icc p q)) : ¬IsLocalMax f q := by
-  intro hmax
-  obtain ⟨y, hy, hyI⟩ :=
-    ((hmax.filter_mono nhdsWithin_le_nhds).and (Ioo_mem_nhdsLT hpq)).exists
-  exact (h ⟨hyI.1.le, hyI.2.le⟩ ⟨hpq.le, le_rfl⟩ hyI.2).not_ge hy
-
-/-- p ≤ x ≤ q で狭義増加なら，x = q で極小値をとらない（q の左側で f(x) < f(q)）。 -/
-theorem not_isLocalMin_of_strictMonoOn {p q : ℝ} (hpq : p < q)
-    (h : StrictMonoOn f (Icc p q)) : ¬IsLocalMin f q := by
-  intro hmin
-  obtain ⟨y, hy, hyI⟩ :=
-    ((hmin.filter_mono nhdsWithin_le_nhds).and (Ioo_mem_nhdsLT hpq)).exists
-  exact (h ⟨hyI.1.le, hyI.2.le⟩ ⟨hpq.le, le_rfl⟩ hyI.2).not_ge hy
-
 /-- 増減表より，e^{2(n-1)π} < x < e^{2nπ} で f'(x) = 0 となるのは
 x = e^{2(n-1)π+π/4}，e^{2(n-1)π+5π/4} のときだけ。 -/
 theorem eq_of_deriv_f_eq_zero (n : ℕ) {x : ℝ}
@@ -213,7 +198,9 @@ theorem isMaxPoint_iff (n : ℕ) (x : ℝ) :
   · rintro ⟨hmax, hx⟩
     rcases eq_of_deriv_f_eq_zero n hx hmax.deriv_eq_zero with rfl | rfl
     · rfl
-    · exact absurd hmax (not_isLocalMax_of_strictAntiOn h2 (strictAntiOn_f_mid n))
+    · refine absurd hmax (NyushiMath.not_isLocalMax_of_left ?_)
+      filter_upwards [Ioo_mem_nhdsLT h2] with y hy
+      exact strictAntiOn_f_mid n ⟨hy.1.le, hy.2.le⟩ ⟨h2.le, le_rfl⟩ hy.2
   · rintro rfl
     exact ⟨isLocalMax_f n, h1, h2.trans h3⟩
 
@@ -224,7 +211,9 @@ theorem isMinPoint_iff (n : ℕ) (x : ℝ) :
   constructor
   · rintro ⟨hmin, hx⟩
     rcases eq_of_deriv_f_eq_zero n hx hmin.deriv_eq_zero with rfl | rfl
-    · exact absurd hmin (not_isLocalMin_of_strictMonoOn h1 (strictMonoOn_f_left n))
+    · refine absurd hmin (NyushiMath.not_isLocalMin_of_left ?_)
+      filter_upwards [Ioo_mem_nhdsLT h1] with y hy
+      exact strictMonoOn_f_left n ⟨hy.1.le, hy.2.le⟩ ⟨h1.le, le_rfl⟩ hy.2
     · rfl
   · rintro rfl
     exact ⟨isLocalMin_f n, h1.trans h2, h3⟩

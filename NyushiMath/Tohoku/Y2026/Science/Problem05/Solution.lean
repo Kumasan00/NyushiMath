@@ -230,11 +230,8 @@ theorem strictMonoOn_yC : StrictMonoOn yC (Icc 0 (π / 2)) := by
   exact deriv_yC_pos (Ioo_subset_Icc_self ht)
 
 /-- 0 ≤ t ≤ π/2 で x(t) ≤ x(π/4)（x は t = π/4 で最大）。 -/
-theorem xC_le {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) : xC t ≤ xC (π / 4) := by
-  have hπ := pi_pos
-  rcases le_total t (π / 4) with h | h
-  · exact strictMonoOn_xC.monotoneOn ⟨ht.1, h⟩ ⟨by positivity, le_rfl⟩ h
-  · exact strictAntiOn_xC.antitoneOn ⟨le_rfl, by linarith⟩ ⟨h, ht.2⟩ h
+theorem xC_le {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) : xC t ≤ xC (π / 4) :=
+  isMaxOn_Icc_of_mono_anti strictMonoOn_xC.monotoneOn strictAntiOn_xC.antitoneOn ht
 
 /-- 0 ≤ t ≤ π/2 で x(t) ≥ 0。 -/
 theorem xC_nonneg {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) : 0 ≤ xC t :=

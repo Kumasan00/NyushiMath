@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Recurrence
 
 /-!
@@ -215,8 +216,8 @@ theorem part4 :
 
 namespace Alt.Complex
 
-open _root_.Complex (I I_sq ofReal_cos ofReal_sin ofReal_natCast ofReal_mul ofReal_add
-  ofReal_neg ofReal_ofNat ofReal_one ofReal_zero ofReal_pow)
+open _root_.Complex (I I_sq ofReal_mul ofReal_add ofReal_neg ofReal_ofNat ofReal_one
+  ofReal_zero)
 
 /-- 複素数 wₙ = yₙ - i xₙ とおくと，(2) の a, b, c, d のもとで w_{n+1} = 2(cos θ + i sin θ) wₙ。 -/
 theorem w_succ {θ : ℝ} {x y : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n)
@@ -244,11 +245,8 @@ theorem part3 {θ a b c d : ℝ} {x y : ℕ → ℝ} (hθ : θ ∈ Set.Ioo 0 π)
     (fun m ↦ w_succ (Nat.le_add_left 1 m) hs) m
   simp only [zero_add, hs.1, hs.2.1, ofReal_one, ofReal_zero, zero_mul, sub_zero, one_mul] at hw
   -- ド・モアブルの定理
-  rw [mul_pow, ofReal_cos, ofReal_sin, _root_.Complex.cos_add_sin_I,
-    ← _root_.Complex.exp_natCast_mul, ← ofReal_natCast, ← mul_assoc, ← ofReal_mul,
-    _root_.Complex.exp_mul_I, ← ofReal_cos, ← ofReal_sin] at hw
+  rw [← ofReal_ofNat, NyushiMath.polar_pow] at hw
   simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-  rw [show (2 : ℂ) ^ m = ((2 ^ m : ℝ) : ℂ) by rw [ofReal_pow, ofReal_ofNat]] at hw
   -- 実部・虚部を比べる
   simp only [_root_.Complex.ext_iff, _root_.Complex.sub_re, _root_.Complex.sub_im,
     _root_.Complex.mul_re, _root_.Complex.mul_im, _root_.Complex.add_re, _root_.Complex.add_im,

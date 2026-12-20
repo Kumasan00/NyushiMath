@@ -59,38 +59,17 @@ d < 1 なら2個，d = 1 なら1個，d > 1 なら0個。 -/
 theorem encard_circle_line (a c : ℝ) :
     {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c}.encard =
       if |c| / √(1 + a ^ 2) < 1 then 2 else if |c| / √(1 + a ^ 2) = 1 then 1 else 0 := by
-  -- 複素数 z と座標平面の点 (x, y) を対応させる。
-  set φ : EuclideanSpace ℝ (Fin 2) → ℂ := fun X ↦ ⟨X 0, X 1⟩ with hφ
-  have hinj : Function.Injective φ := by
-    intro X Y h
-    simp only [hφ, Complex.mk.injEq] at h
-    ext i
-    fin_cases i
-    · exact h.1
-    · exact h.2
-  have himage : {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c} =
-      φ '' (Metric.sphere 0 1 ∩ {X : EuclideanSpace ℝ (Fin 2) | 1 * X 0 + a * X 1 + -c = 0}) := by
+  -- 複素数 z = x + yi と座標平面の点 (x, y) を対応させる。
+  have h : {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c} = equivRealProd ⁻¹'
+      ({Z | 1 * Z.1 + a * Z.2 + -c = 0} ∩ {Z | (Z.1 - 0) ^ 2 + (Z.2 - 0) ^ 2 = 1 ^ 2}) := by
     ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_image, Set.mem_inter_iff, mem_sphere_zero_iff_norm]
-    constructor
-    · rintro ⟨hz, hl⟩
-      refine ⟨!₂[z.re, z.im], ⟨?_, ?_⟩, ?_⟩
-      · rw [EuclideanSpace.norm_eq, Fin.sum_univ_two, ← hz, Complex.norm_def,
-          Complex.normSq_apply]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-          Real.norm_eq_abs, sq_abs]
-        ring_nf
-      · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        linarith
-      · simp [hφ]
-    · rintro ⟨X, ⟨hX, hl⟩, rfl⟩
-      refine ⟨?_, by simp only [hφ]; linarith⟩
-      rw [← hX, EuclideanSpace.norm_eq, Fin.sum_univ_two, Complex.norm_def,
-        Complex.normSq_apply]
-      simp only [hφ, Real.norm_eq_abs, sq_abs]
-      ring_nf
-  rw [himage, hinj.encard_image, NyushiMath.encard_sphere_inter_line 0 (Or.inl one_ne_zero)]
-  simp only [PiLp.zero_apply, mul_zero, zero_add, one_pow, abs_neg]
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_inter_iff, equivRealProd_apply,
+      Complex.norm_def, Real.sqrt_eq_one, normSq_apply, sub_zero, one_mul, add_neg_eq_zero,
+      one_pow, ← pow_two]
+    tauto
+  rw [h, Set.encard_preimage_of_bijective equivRealProd.bijective,
+    NyushiMath.encard_inter_circle (Or.inl one_ne_zero) _ _ _ zero_le_one]
+  simp
 
 /-- 原点と直線 x + ay = a の距離 |a|/√(1 + a²) は 1 より小さい。 -/
 theorem dist_line_a_lt_one (a : ℝ) : |a| / √(1 + a ^ 2) < 1 := by
@@ -222,38 +201,15 @@ theorem encard_circle_line (a c : ℝ) :
       field_simp
       ring
 
-/-- e² = d の実数解は d > 0 のとき2個。 -/
-theorem encard_sq_eq_of_pos {d : ℝ} (hd : 0 < d) : {e : ℝ | e ^ 2 = d}.encard = 2 := by
-  have : {e : ℝ | e ^ 2 = d} = {√d, -√d} := by
-    ext e
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rw [← Real.sq_sqrt hd.le, sq_eq_sq_iff_eq_or_eq_neg]
-    rw [Real.sq_sqrt hd.le]
-  rw [this, Set.encard_pair]
-  have := Real.sqrt_pos.2 hd
-  linarith
-
-/-- e² = 0 の実数解は1個。 -/
-theorem encard_sq_eq_zero : {e : ℝ | e ^ 2 = 0}.encard = 1 := by
-  have : {e : ℝ | e ^ 2 = 0} = {0} := by
-    ext e
-    simp
-  rw [this, Set.encard_singleton]
-
-/-- e² = d の実数解は d < 0 のとき0個。 -/
-theorem encard_sq_eq_of_neg {d : ℝ} (hd : d < 0) : {e : ℝ | e ^ 2 = d}.encard = 0 := by
-  rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
-  intro e he
-  have : 0 ≤ e ^ 2 := sq_nonneg e
-  simp only [Set.mem_ofPred_eq] at he
-  linarith
+/-- e² = d の実数解は d > 0 のとき2個，d = 0 のとき1個，d < 0 のとき0個。 -/
+theorem encard_sq_eq (d : ℝ) :
+    {e : ℝ | e ^ 2 = d}.encard = if 0 < d then 2 else if d = 0 then 1 else 0 := by
+  simpa using NyushiMath.encard_mul_sq_eq one_pos d
 
 /-- 直線 x + ay = a と単位円の共有点は2個。 -/
 theorem encard_line_a (a : ℝ) :
     {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = a}.encard = 2 := by
-  rw [encard_circle_line]
-  apply encard_sq_eq_of_pos
-  linarith
+  rw [encard_circle_line, encard_sq_eq, ite_eq_left (by linarith)]
 
 /-- (2) 別解（共有点と実数解の対応）：N(a) は，|a| < √3 または a = 2 のとき 2，a = ±√3 のとき 3，
 |a| > √3 かつ a ≠ 2 のとき 4。 -/
@@ -269,14 +225,15 @@ theorem part2 (a : ℝ) :
   have habs : |a| ^ 2 = a ^ 2 := sq_abs a
   have h0 : 0 ≤ √3 := Real.sqrt_nonneg 3
   rcases lt_trichotomy |a| (√3) with h | h | h
-  · rw [ite_eq_left (Or.inl h), encard_sq_eq_of_neg (by nlinarith [abs_nonneg a])]
+  · rw [ite_eq_left (Or.inl h), encard_sq_eq, ite_eq_right (by nlinarith [abs_nonneg a]),
+      ite_eq_right (by nlinarith [abs_nonneg a])]
     rfl
   · rw [ite_eq_right (by rintro (h' | h') <;> [linarith; exact h2 h']), ite_eq_left h]
     have : 1 + a ^ 2 - 2 ^ 2 = 0 := by rw [← habs, h, h3]; norm_num
-    rw [this, encard_sq_eq_zero]
+    rw [this, encard_sq_eq, ite_eq_right (lt_irrefl 0), ite_eq_left rfl]
     rfl
-  · rw [ite_eq_right (by rintro (h' | h') <;> [linarith; exact h2 h']), ite_eq_right h.ne']
-    rw [encard_sq_eq_of_pos (by nlinarith [abs_nonneg a])]
+  · rw [ite_eq_right (by rintro (h' | h') <;> [linarith; exact h2 h']), ite_eq_right h.ne',
+      encard_sq_eq, ite_eq_left (by nlinarith [abs_nonneg a])]
     rfl
 
 end Alt.Bijection

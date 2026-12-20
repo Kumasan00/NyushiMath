@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Sphere
 
 /-!
 # 北海道大学 2026年度入試 後期 理系 第4問
@@ -81,8 +82,8 @@ theorem part1 (a : ℝ) :
 /-- 円 C₂ は原点を中心とする半径 r の円。 -/
 theorem C₂_eq_sphere {r : ℝ} (hr : 0 < r) : C₂ r = Metric.sphere O r := by
   ext X
-  rw [Metric.mem_sphere, EuclideanSpace.dist_eq, Real.sqrt_eq_iff_eq_sq (by positivity) hr.le]
-  simp [C₂, O, Fin.sum_univ_two]
+  rw [NyushiMath.mem_sphere_iff_fin_two hr.le]
+  simp [C₂, O]
 
 /-- 接線と C₂ の共有点がただ 1 つであることは，原点と接線の距離が r に等しいことと同値。 -/
 theorem encard_tangent_inter_C₂_eq_one_iff {r : ℝ} (hr : 0 < r) (a : ℝ) :

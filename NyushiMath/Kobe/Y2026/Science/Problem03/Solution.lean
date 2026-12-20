@@ -77,23 +77,14 @@ theorem part2 {m n : ℤ} (hm : P m) (hn : P n) : P (m * n) := by
   obtain ⟨a₂, b₂, rfl⟩ := P_iff.1 hn
   exact P_iff.2 ⟨_, _, sq_add_sq_mul a₁ b₁ a₂ b₂⟩
 
-/-- 整数の平方を 4 で割った余りは 0 または 1。 -/
-theorem sq_emod_four (a : ℤ) : a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
-  -- a = 2n なら a² = 4n²，a = 2n + 1 なら a² = 4(n² + n) + 1
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' a
-  · left
-    rw [show (2 * n) ^ 2 = 4 * n ^ 2 by ring]
-    simp
-  · right
-    rw [show (2 * n + 1) ^ 2 = 1 + 4 * (n ^ 2 + n) by ring, Int.add_mul_emod_self_left]
-    rfl
-
 /-- (3) 4 で割った余りが 3 であるような整数は，性質 P をみたさない。 -/
 theorem part3 {m : ℤ} (hm : m % 4 = 3) : ¬ P m := by
   rintro hP
   obtain ⟨a, b, rfl⟩ := P_iff.1 hP
   -- a² + b² を 4 で割った余りは 0，1，2 のいずれか
-  rcases sq_emod_four a with ha | ha <;> rcases sq_emod_four b with hb | hb <;> omega
+  have ha := Int.sq_emod_four a
+  have hb := Int.sq_emod_four b
+  omega
 
 namespace Alt.Complex
 

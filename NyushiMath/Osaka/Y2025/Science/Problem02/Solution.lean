@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.LocalExtremum
 
 /-!
 # 大阪大学 2025年度入試 理系 第2問
@@ -65,29 +66,21 @@ theorem f_sub_f_neg_add {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) (x : ℝ) :
 
 /-- s ≥ 0，s² = p² - m のとき，f は x = -p + s で極大値をとらない（直後で f が増える）。 -/
 theorem not_isLocalMax_neg_add {p m s : ℝ} (hs : 0 ≤ s) (hD : s ^ 2 = p ^ 2 - m) :
-    ¬ IsLocalMax (f p m) (-p + s) := by
-  intro h
-  have h₁ : ∀ᶠ x in 𝓝[>] (-p + s), f p m x ≤ f p m (-p + s) :=
-    h.filter_mono nhdsWithin_le_nhds
-  obtain ⟨x, hx, hx'⟩ := (h₁.and eventually_mem_nhdsWithin).exists
-  have hx' : -p + s < x := hx'
-  have h₂ := f_sub_f_neg_add hD x
-  have h₃ : 0 < (x + p - s) ^ 2 * (x + p + 2 * s) :=
-    mul_pos (pow_pos (by linarith) 2) (by linarith)
-  linarith
+    ¬ IsLocalMax (f p m) (-p + s) :=
+  NyushiMath.not_isLocalMax_of_right <|
+    eventually_nhdsWithin_of_forall fun x (hx : -p + s < x) ↦ by
+      have := f_sub_f_neg_add hD x
+      nlinarith [mul_pos (pow_pos (by linarith : 0 < x + p - s) 2)
+        (by linarith : 0 < x + p + 2 * s)]
 
 /-- s ≥ 0，s² = p² - m のとき，f は x = -p - s で極小値をとらない（直前で f が減る）。 -/
 theorem not_isLocalMin_neg_sub {p m s : ℝ} (hs : 0 ≤ s) (hD : s ^ 2 = p ^ 2 - m) :
-    ¬ IsLocalMin (f p m) (-p - s) := by
-  intro h
-  have h₁ : ∀ᶠ x in 𝓝[<] (-p - s), f p m (-p - s) ≤ f p m x :=
-    h.filter_mono nhdsWithin_le_nhds
-  obtain ⟨x, hx, hx'⟩ := (h₁.and eventually_mem_nhdsWithin).exists
-  have hx' : x < -p - s := hx'
-  have h₂ := f_sub_f_neg_sub hD x
-  have h₃ : 0 < (x + p + s) ^ 2 * (-(x + p - 2 * s)) :=
-    mul_pos (by nlinarith) (by linarith)
-  linarith
+    ¬ IsLocalMin (f p m) (-p - s) :=
+  NyushiMath.not_isLocalMin_of_left <|
+    eventually_nhdsWithin_of_forall fun x (hx : x < -p - s) ↦ by
+      have := f_sub_f_neg_sub hD x
+      nlinarith [mul_pos (pow_pos (by linarith : 0 < -(x + p + s)) 2)
+        (by linarith : 0 < -(x + p - 2 * s))]
 
 /-- 極値をとる x は f'(x) = 0 の解 -p ± √(p² - m) で，極大は α = -p - √(p² - m)，
 極小は β = -p + √(p² - m)。 -/

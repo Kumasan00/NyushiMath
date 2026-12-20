@@ -37,21 +37,12 @@ def Setting (O A B C D : Plane) : Prop :=
 /-- 中心 O から見た偏角が s の単位円周上の点 P の座標は (O₁ + cos s, O₂ + sin s)。 -/
 theorem coord_of_sub_eq {O P : Plane} {s : ℝ} (hP : P - O = !₂[cos s, sin s]) :
     P 0 = O 0 + cos s ∧ P 1 = O 1 + sin s := by
-  have h0 := congrArg (fun v : Plane ↦ v 0) hP
-  have h1 := congrArg (fun v : Plane ↦ v 1) hP
-  simp at h0 h1
-  constructor <;> linarith
+  simpa using NyushiMath.coord_of_sub_eq_smul (r := 1) (by rwa [one_smul])
 
 /-- 中心 O から見た偏角が s，t の単位円周上の2点 P，Q について PQ² = 2 - 2cos(s - t)。 -/
 theorem dist_sq_eq {O P Q : Plane} {s t : ℝ} (hP : P - O = !₂[cos s, sin s])
     (hQ : Q - O = !₂[cos t, sin t]) : dist P Q ^ 2 = 2 - 2 * cos (s - t) := by
-  obtain ⟨hP0, hP1⟩ := coord_of_sub_eq hP
-  obtain ⟨hQ0, hQ1⟩ := coord_of_sub_eq hQ
-  rw [EuclideanSpace.dist_eq, sq_sqrt (by positivity), Fin.sum_univ_two, Real.dist_eq,
-    Real.dist_eq, sq_abs, sq_abs, cos_sub]
-  change (P 0 - Q 0) ^ 2 + (P 1 - Q 1) ^ 2 = _
-  rw [hP0, hP1, hQ0, hQ1]
-  nlinarith [sin_sq_add_cos_sq s, sin_sq_add_cos_sq t]
+  simpa using NyushiMath.dist_sq_of_sub_eq_smul (r := 1) (by rwa [one_smul]) (by rwa [one_smul])
 
 /-- AD は直径なので，D の偏角は d = a + π。 -/
 theorem eq_add_pi {O A D : Plane} {a d : ℝ} (had : a < d) (hda : d < a + 2 * π)
@@ -309,15 +300,6 @@ theorem angle_A_D_B_and_B_D_C {O A B C D : Plane} (h : Setting O A B C D) :
   rw [angle_B_O_C h] at h2
   constructor <;> linarith
 
-/-- E が線分 BD 上にあり E ≠ D ならば，DE→ は DB→ の正の数倍。 -/
-theorem exists_pos_smul_of_mem_segment {B D E : Plane} (hE : E ∈ segment ℝ B D) (hED : E ≠ D) :
-    ∃ p : ℝ, 0 < p ∧ E - D = p • (B - D) := by
-  obtain ⟨p, q, hp, -, hpq, rfl⟩ := hE
-  refine ⟨p, lt_of_le_of_ne hp fun hp0 ↦ hED ?_, ?_⟩
-  · rw [← hp0, zero_smul, zero_add, show q = 1 by linarith, one_smul]
-  · rw [show q = 1 - p by linarith]
-    module
-
 /-- 角の二等分線の定理より AE : EC = DA : DC = √2 : 1 なので CE = 2 - √2。 -/
 theorem dist_C_E {O A B C D E : Plane} (h : Setting O A B C D)
     (hE : E ∈ segment ℝ A C ∧ E ∈ segment ℝ B D) : dist C E = 2 - √2 := by
@@ -333,15 +315,9 @@ theorem dist_C_E {O A B C D E : Plane} (h : Setting O A B C D)
     rw [hAD, dist_comm, hCD, hAC] at this
     linarith
   -- DE は ∠ADC を2等分する：∠ADE = ∠ADB = π/8，∠EDC = ∠BDC = π/8。
-  obtain ⟨p, hp, hDE⟩ := exists_pos_smul_of_mem_segment hE.2 hED
-  have h₁ : ∠ A D E = π / 8 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hDE,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, hADB]
-  have h₂ : ∠ E D C = π / 8 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hDE,
-      InnerProductGeometry.angle_smul_left_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, hBDC]
+  have hDEB : Wbtw ℝ D E B := (mem_segment_iff_wbtw.1 hE.2).symm
+  have h₁ : ∠ A D E = π / 8 := (hDEB.angle_eq_right A hED).trans hADB
+  have h₂ : ∠ E D C = π / 8 := (hDEB.angle_eq_left C hED).trans hBDC
   -- D は直線 AC 上にない：AD = 2，AC = CD = √2 で，どの2辺の和も残りの1辺と等しくない。
   have hcol : ¬Collinear ℝ {D, A, C} := by
     intro hc
@@ -383,11 +359,8 @@ theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
     rw [h', dist_self] at hCE
     linarith
   -- E は線分 CA 上にあるので ∠BCE = ∠BCA = π/8。
-  obtain ⟨p, hp, hCE'⟩ := exists_pos_smul_of_mem_segment hE.1 hEC
   have hangle : ∠ B C E = π / 8 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE',
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, angle_comm, part1 h]
+    rw [(mem_segment_iff_wbtw.1 hE.1).symm.angle_eq_right B hEC, angle_comm, part1 h]
   -- △BCE = ½ CB · CE sin∠BCE。
   rw [Set.insert_comm, NyushiMath.area_triangle_sin, dist_comm, part2 h, hCE, hangle,
     sin_pi_div_eight]
@@ -604,22 +577,16 @@ theorem part3 {O A B C D E : Plane} (h : Setting O A B C D)
     have h2 : (√(2 - √2) + √(2 - √2)) ^ 2 = √2 ^ 2 := by rw [h1]
     nlinarith [sq_sqrt hlt.le]
   -- E は線分 BD 上にあるので ∠CBE = ∠CBD = π/4。
-  obtain ⟨p, hp, hBE⟩ := exists_pos_smul_of_mem_segment (segment_symm ℝ B D ▸ hE.2) hEB
   have hCBE : ∠ C B E = π / 4 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hBE,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hp, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, angle_C_B_D h]
+    rw [(mem_segment_iff_wbtw.1 hE.2).angle_eq_right C hEB, angle_C_B_D h]
   -- E ≠ C（∠CBE ≠ 0）。
   have hEC : E ≠ C := by
     rintro rfl
     rw [angle_self_of_ne hEB] at hCBE
     linarith [pi_pos]
   -- E は線分 CA 上にあるので ∠BCE = ∠BCA = π/8。
-  obtain ⟨q, hq, hCE'⟩ := exists_pos_smul_of_mem_segment hE.1 hEC
   have hBCE : ∠ B C E = π / 8 := by
-    rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, hCE',
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hq, ← vsub_eq_sub, ← vsub_eq_sub,
-      ← EuclideanGeometry.angle, angle_comm, part1 h]
+    rw [(mem_segment_iff_wbtw.1 hE.1).symm.angle_eq_right B hEC, angle_comm, part1 h]
   -- ∠BEC = π - π/8 - π/4 = 5π/8。
   have hsum := angle_add_angle_add_angle_eq_pi C hEB
   rw [angle_comm E C B, hBCE, hCBE] at hsum

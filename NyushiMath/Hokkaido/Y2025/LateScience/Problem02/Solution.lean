@@ -150,11 +150,8 @@ theorem part1 :
   have hanti := strictAntiOn_f h₀ hs₀
   have h6 : π / 6 < π / 2 := by linarith [pi_pos]
   -- 増減表：θ₀ を境に増加から減少に変わる
-  have hle : ∀ θ ∈ D, f θ ≤ f θ₀ := by
-    rintro θ ⟨h1, h2⟩
-    rcases le_total θ θ₀ with h | h
-    · exact hmono.monotoneOn ⟨h1, h⟩ ⟨h₀.1.le, le_rfl⟩ h
-    · exact hanti.antitoneOn ⟨le_rfl, h₀.2.le⟩ ⟨h, h2⟩ h
+  have hle : ∀ θ ∈ D, f θ ≤ f θ₀ :=
+    fun _ hθ ↦ isMaxOn_Icc_of_mono_anti hmono.monotoneOn hanti.antitoneOn hθ
   -- 最小値は両端でとり，それ以外では 0 より大きい
   have hpos : ∀ θ ∈ D, θ ≠ π / 6 → θ ≠ π / 2 → 0 < f θ := by
     rintro θ ⟨h1, h2⟩ hne1 hne2
@@ -419,24 +416,17 @@ theorem part2 (x : ℝ) :
   have h2 : 1 / 2 < (2 : ℝ) ^ (-(1 / 3) : ℝ) := by
     rw [show (1 / 2 : ℝ) = 2 ^ (-1 : ℝ) by norm_num]
     exact rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
-  -- g(1/2) = g(1) = 0
+  -- g(1/2) = 0
   have hg0 : √(1 - (1 / 2 : ℝ) ^ 2) * (1 - 1 / (2 * (1 / 2))) = 0 := by norm_num
-  have hg1 : √(1 - (1 : ℝ) ^ 2) * (1 - 1 / (2 * 1)) = 0 := by norm_num
   constructor
   · rintro ⟨a, b, X, hab, hX, rfl⟩
     obtain ⟨⟨ha1, ha2⟩, hb⟩ := (cond_iff_sqrt a b).1 hab
     rw [(mem_segment_inter_line_iff ha1).1 hX |>.1, hb, ← g_max]
-    rcases le_total a (2 ^ (-(1 / 3) : ℝ)) with h | h
-    · have hm := strictMonoOn_g.monotoneOn
-      constructor
-      · rw [← hg0]
-        exact hm ⟨le_rfl, h2.le⟩ ⟨ha1, h⟩ ha1
-      · exact hm ⟨ha1, h⟩ ⟨h2.le, le_rfl⟩ h
-    · have hm := strictAntiOn_g.antitoneOn
-      constructor
-      · rw [← hg1]
-        exact hm ⟨h, ha2⟩ ⟨h1.le, le_rfl⟩ ha2
-      · exact hm ⟨le_rfl, h1.le⟩ ⟨h, ha2⟩ h
+    -- √(1 - a²) ≥ 0，1 - 1/(2a) ≥ 0 より g(a) ≥ 0。最大値は増減表から
+    refine ⟨mul_nonneg (sqrt_nonneg _) ?_,
+      isMaxOn_Icc_of_mono_anti strictMonoOn_g.monotoneOn strictAntiOn_g.antitoneOn ⟨ha1, ha2⟩⟩
+    rw [sub_nonneg, div_le_one (by linarith)]
+    linarith
   · intro hx
     -- g は連続で，1/2 で 0，2^(-1/3) で最大値をとるので，その間の値をすべてとる
     rw [← hg0, ← g_max] at hx

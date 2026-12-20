@@ -78,20 +78,14 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici 2) := by
   exact mul_pos (by linarith) (by linarith)
 
 /-- f は x = -3 で極大（x ≤ -3 で増加，-3 ≤ x ≤ 2 で減少）。 -/
-theorem isLocalMax_neg_three : IsLocalMax f (-3) := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-4 : ℝ) < -3) (by norm_num : (-3 : ℝ) < 2)]
-    with y hy
-  rcases le_total y (-3) with h | h
-  · exact strictMonoOn_Iic.monotoneOn h (Set.mem_Iic.2 le_rfl) h
-  · exact strictAntiOn_Icc.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨h, hy.2.le⟩ h
+theorem isLocalMax_neg_three : IsLocalMax f (-3) :=
+  isLocalMax_of_mono_anti' self_mem_nhdsWithin (Icc_mem_nhdsGE (by norm_num))
+    strictMonoOn_Iic.monotoneOn strictAntiOn_Icc.antitoneOn
 
 /-- f は x = 2 で極小（-3 ≤ x ≤ 2 で減少，x ≥ 2 で増加）。 -/
-theorem isLocalMin_two : IsLocalMin f 2 := by
-  filter_upwards [Ioo_mem_nhds (by norm_num : (-3 : ℝ) < 2) (by norm_num : (2 : ℝ) < 3)]
-    with y hy
-  rcases le_total y 2 with h | h
-  · exact strictAntiOn_Icc.antitoneOn ⟨hy.1.le, h⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictMonoOn_Ici.monotoneOn (Set.mem_Ici.2 le_rfl) h h
+theorem isLocalMin_two : IsLocalMin f 2 :=
+  isLocalMin_of_anti_mono' (Icc_mem_nhdsLE (by norm_num)) self_mem_nhdsWithin
+    strictAntiOn_Icc.antitoneOn strictMonoOn_Ici.monotoneOn
 
 /-- f は x = 2 で極大でない（x > 2 で f(x) > f(2)）。 -/
 theorem not_isLocalMax_two : ¬IsLocalMax f 2 :=

@@ -388,10 +388,7 @@ theorem part2 :
   · -- 増減表より，最大値は極大値 f(x₀) = √5
     refine ⟨⟨arctan 2, ⟨h₀, h₁⟩, f_arctan_two⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩
-    rw [← f_arctan_two]
-    rcases le_total x (arctan 2) with h | h
-    · exact monotoneOn_f ⟨hx.1, h⟩ ⟨h₀, le_rfl⟩ h
-    · exact antitoneOn_f ⟨le_rfl, h₁⟩ ⟨h, hx.2⟩ h
+    exact f_arctan_two ▸ isMaxOn_Icc_of_mono_anti monotoneOn_f antitoneOn_f hx
 
 end Alt.Derivative
 

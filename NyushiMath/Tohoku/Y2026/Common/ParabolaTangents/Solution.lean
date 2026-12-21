@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -82,31 +83,20 @@ theorem A_mem_tangent_iff {u t : ℝ} : A u ∈ tangent t ↔ t ^ 2 - 2 * u * t 
 theorem discrim_pos (u : ℝ) : 0 < u ^ 2 - (u - 1) := by
   nlinarith [sq_nonneg (u - 1 / 2)]
 
-/-- ① の解は t = u ± √(u² - (u - 1))。 -/
-theorem eq_root_iff (u t : ℝ) :
-    t ^ 2 - 2 * u * t + (u - 1) = 0 ↔
-      t = u + √(u ^ 2 - (u - 1)) ∨ t = u - √(u ^ 2 - (u - 1)) := by
-  have hs := Real.mul_self_sqrt (discrim_pos u).le
-  have h := quadratic_eq_zero_iff (a := (1 : ℝ)) (b := -2 * u) (c := u - 1) one_ne_zero
-    (s := 2 * √(u ^ 2 - (u - 1))) (by rw [discrim]; linear_combination (-4) * hs) t
-  convert h using 2
-  · ring
-  · constructor <;> intro h' <;> linarith
-  · constructor <;> intro h' <;> linarith
-
 /-- (1) u > 0 のとき，C の接線で点 (u, u - 1) を通るものはちょうど 2 本ある。 -/
 theorem part1 (u : ℝ) (_hu : 0 < u) :
     {ℓ : Set Plane | (∃ t, ℓ = tangent t) ∧ A u ∈ ℓ}.encard = 2 := by
-  have hs : 0 < √(u ^ 2 - (u - 1)) := Real.sqrt_pos.2 (discrim_pos u)
   have : {ℓ : Set Plane | (∃ t, ℓ = tangent t) ∧ A u ∈ ℓ} =
-      tangent '' {u + √(u ^ 2 - (u - 1)), u - √(u ^ 2 - (u - 1))} := by
+      tangent '' {t | t ^ 2 - 2 * u * t + (u - 1) = 0} := by
     ext ℓ
     constructor
     · rintro ⟨⟨t, rfl⟩, h⟩
-      exact ⟨t, (eq_root_iff u t).1 (A_mem_tangent_iff.1 h), rfl⟩
+      exact ⟨t, A_mem_tangent_iff.1 h, rfl⟩
     · rintro ⟨t, ht, rfl⟩
-      exact ⟨⟨t, rfl⟩, A_mem_tangent_iff.2 ((eq_root_iff u t).2 ht)⟩
-  rw [this, tangent_injective.encard_image, Set.encard_pair (by linarith)]
+      exact ⟨⟨t, rfl⟩, A_mem_tangent_iff.2 ht⟩
+  rw [this, tangent_injective.encard_image,
+    NyushiMath.encard_sq_sub_mul_add_eq_zero (2 * u) (u - 1),
+    ite_eq_left (by nlinarith [discrim_pos u])]
 
 /-- 解と係数の関係：① の相異なる 2 解 t₁, t₂ について t₁ + t₂ = 2u，t₁t₂ = u - 1。 -/
 theorem add_eq_and_mul_eq {u t₁ t₂ : ℝ} (hne : t₁ ≠ t₂)
@@ -174,13 +164,13 @@ theorem inter_yAxis_of_cond {u : ℝ} (hu : 0 < u) {P₁ P₂ : Plane} (h : Cond
     add_eq_and_mul_eq hne' (A_mem_tangent_iff.1 h₁) (A_mem_tangent_iff.1 h₂)
   exact m_inter_yAxis hu hne' hsum hmul
 
-/-- ① の 2 解 u ± √(u² - (u - 1)) を接点とすれば (2) の P₁, P₂ がとれる。 -/
+/-- ① の相異なる 2 解を接点とすれば (2) の P₁, P₂ がとれる。 -/
 theorem exists_cond (u : ℝ) : ∃ P₁ P₂, Cond u P₁ P₂ := by
-  have hs : 0 < √(u ^ 2 - (u - 1)) := Real.sqrt_pos.2 (discrim_pos u)
-  refine ⟨_, _, u + √(u ^ 2 - (u - 1)), u - √(u ^ 2 - (u - 1)), ?_,
-    A_mem_tangent_iff.2 ((eq_root_iff u _).2 (Or.inl rfl)),
-    A_mem_tangent_iff.2 ((eq_root_iff u _).2 (Or.inr rfl)), rfl, rfl⟩
-  exact tangent_injective.ne (by linarith)
+  obtain ⟨t₁, t₂, hne, h₁, h₂⟩ :=
+    (NyushiMath.exists_ne_sq_sub_mul_add_eq_zero_iff (2 * u) (u - 1)).2
+      (by nlinarith [discrim_pos u])
+  exact ⟨_, _, t₁, t₂, tangent_injective.ne hne, A_mem_tangent_iff.2 h₁, A_mem_tangent_iff.2 h₂,
+    rfl, rfl⟩
 
 /-- m と y 軸の交点が (0, 2u² - u + 3/2) のただ 1 点ならば，q(u) = 2u² - u + 3/2。 -/
 theorem isQ_iff_of_inter

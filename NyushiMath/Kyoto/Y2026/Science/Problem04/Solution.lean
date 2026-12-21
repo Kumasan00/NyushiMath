@@ -34,10 +34,6 @@ def IsUnitSquare (P Q R S : Plane) : Prop :=
 def Cond (A B C : Plane) : Prop :=
   ∃ P Q R S, IsUnitSquare P Q R S ∧ {P, Q, R, S} ⊆ convexHull ℝ {A, B, C}
 
-/-- 座標による2点間の距離。 -/
-theorem dist_eq_sqrt (x y : Plane) : dist x y = √((x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2) := by
-  simp [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs]
-
 /-- ∠xyz が直角であることの座標による言い換え。 -/
 theorem angle_eq_pi_div_two_iff (x y z : Plane) :
     ∠ x y z = π / 2 ↔ (x 0 - y 0) * (z 0 - y 0) + (x 1 - y 1) * (z 1 - y 1) = 0 := by
@@ -60,7 +56,7 @@ theorem isEquilateral_example :
   have key : ∀ x : ℝ, x = (1 + 2 * √3 / 3) ^ 2 → √x = 1 + 2 * √3 / 3 := by
     rintro x rfl
     exact Real.sqrt_sq ha.le
-  refine ⟨ha, ?_, ?_, ?_⟩ <;> rw [dist_eq_sqrt] <;> refine key _ ?_ <;> simp
+  refine ⟨ha, ?_, ?_, ?_⟩ <;> rw [NyushiMath.vec_dist_fin_two] <;> refine key _ ?_ <;> simp
   · linear_combination (-1 / 12 : ℝ) * ht
   · ring
   · linear_combination (-1 / 12 : ℝ) * ht
@@ -69,7 +65,7 @@ theorem isEquilateral_example :
 theorem isUnitSquare_example :
     IsUnitSquare !₂[√3 / 3, 0] !₂[√3 / 3 + 1, 0] !₂[√3 / 3 + 1, 1] !₂[√3 / 3, 1] := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [dist_eq_sqrt, angle_eq_pi_div_two_iff]
+    simp [NyushiMath.vec_dist_fin_two, angle_eq_pi_div_two_iff]
 
 /-- 構成：上の正方形の頂点は，下の2頂点が辺 BC 上，左上が辺 BA 上，右上が辺 CA 上にあり，
 すべて三角形に含まれる。 -/

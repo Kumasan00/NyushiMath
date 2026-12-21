@@ -6,7 +6,6 @@ import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Triangle
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -848,52 +847,16 @@ theorem abs_cos_sin_add_nat_mul_le {ψ c : ℝ} (hc : |cos ψ| ≤ c) (hs : |sin
     rw [Nat.cast_succ, add_one_mul, ← add_assoc, cos_add_pi_div_two, sin_add_pi_div_two, abs_neg]
     exact ⟨ih.2, ih.1⟩
 
-/-- (2)(ii) の別解で使う：α ≤ β のとき，x² + y² ≤ 1 で，点 (x, y) が偏角 α の半直線の
-左側かつ（偏角 α の向きと鋭角をなし），偏角 β の半直線の右側にあれば，(x, y) は半径 1，偏角
-α から β までの扇形の点。 -/
-theorem mem_sector_of {α β x y : ℝ} (hαβ : α ≤ β) (h1 : x ^ 2 + y ^ 2 ≤ 1)
-    (hcα : 0 ≤ cos α * y - sin α * x) (hdα : 0 ≤ cos α * x + sin α * y)
-    (hcβ : 0 ≤ sin β * x - cos β * y) :
+/-- (2)(ii) の別解で使う：α < β ≤ α + π のとき，x² + y² ≤ 1 で，点 (x, y) が偏角 α の半直線の
+左側かつ偏角 β の半直線の右側にあれば，(x, y) は半径 1，偏角 α から β までの扇形の点。
+`NyushiMath.sector_eq_disk_inter_halfPlanes`（中心が原点，半径 1）の ⊇ 向き。 -/
+theorem mem_sector_of {α β x y : ℝ} (hαβ : α < β) (hβ : β ≤ α + π) (h1 : x ^ 2 + y ^ 2 ≤ 1)
+    (hcα : 0 ≤ cos α * y - sin α * x) (hcβ : 0 ≤ sin β * x - cos β * y) :
     ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc α β, (x, y) = (ρ * cos φ, ρ * sin φ) := by
-  have hpi := pi_pos
-  set u := cos α * x + sin α * y with hu
-  set v := cos α * y - sin α * x with hv
-  have hα := sin_sq_add_cos_sq α
-  have huv : u ^ 2 + v ^ 2 = x ^ 2 + y ^ 2 := by
-    rw [hu, hv]
-    linear_combination (x ^ 2 + y ^ 2) * hα
-  set ρ := √(x ^ 2 + y ^ 2) with hρ
-  have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
-  have hρsq : ρ ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt (by positivity)
-  have hρ1 : ρ ≤ 1 := by nlinarith
-  rcases hρ0.eq_or_lt with h0 | hpos
-  · -- ρ = 0 なら (x, y) は原点。
-    have hxy : x ^ 2 + y ^ 2 = 0 := by rw [← hρsq, ← h0]; ring
-    have hx : x = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
-    have hy : y = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
-    exact ⟨0, ⟨le_rfl, zero_le_one⟩, α, ⟨le_rfl, hαβ⟩, by simp [hx, hy]⟩
-  -- ρ > 0 のとき，単位円周上の点 (u/ρ, v/ρ)（u, v ≥ 0）の偏角 ψ を 0 ≤ ψ ≤ π/2 にとると，
-  -- (x, y) の偏角は α + ψ。
-  have huρ : u ≤ ρ := by nlinarith [sq_nonneg v]
-  obtain ⟨ψ, ⟨hψ0, hψ1⟩, hcosψ, hsinψ⟩ := NyushiMath.exists_cos_sin_mem_Icc (x := u / ρ)
-    (y := v / ρ) (α := 0) (β := π / 2) (by field_simp; linarith) (div_nonneg hcα hρ0) le_rfl
-    (by positivity) (by linarith) (by rw [cos_pi_div_two]; exact div_nonneg hdα hρ0)
-    (by rw [cos_zero, div_le_one hpos]; exact huρ)
-  have hx : x = ρ * cos (α + ψ) := by
-    rw [cos_add, ← hcosψ, ← hsinψ, show ρ * (cos α * (u / ρ) - sin α * (v / ρ)) =
-      cos α * u - sin α * v by field_simp, hu, hv]
-    linear_combination (-x) * hα
-  have hy : y = ρ * sin (α + ψ) := by
-    rw [sin_add, ← hcosψ, ← hsinψ, show ρ * (sin α * (u / ρ) + cos α * (v / ρ)) =
-      sin α * u + cos α * v by field_simp, hu, hv]
-    linear_combination (-y) * hα
-  refine ⟨ρ, ⟨hρ0, hρ1⟩, α + ψ, ⟨by linarith, le_of_not_gt fun hlt ↦ ?_⟩, by rw [← hx, ← hy]⟩
-  -- sin β · x - cos β · y = ρ sin(β - (α + ψ)) ≥ 0 で，-π < β - (α + ψ) なので β - (α + ψ) ≥ 0。
-  have hneg : sin (β - (α + ψ)) < 0 := sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith)
-  have he : sin β * x - cos β * y = ρ * sin (β - (α + ψ)) := by
-    rw [hx, hy, sin_sub]
-    ring
-  nlinarith
+  have h : (x, y) ∈ _ := (NyushiMath.sector_eq_disk_inter_halfPlanes 0 zero_le_one hαβ hβ).ge
+    ⟨by simpa using h1, by simp only [Prod.fst_zero, Prod.snd_zero, sub_zero]; linarith,
+      by simp only [Prod.fst_zero, Prod.snd_zero, sub_zero]; linarith⟩
+  simpa only [Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, zero_add] using h
 
 /-- (2)(ii) の別解で使う：0 < c，0 ≤ s のとき，0 ≤ x ≤ c，c|y| ≤ s x を満たす点 (x, y) は，
 a，b ≥ 0，a + b ≤ 1 として a(c, -s) + b(c, s) と表せる（三角形の点）。 -/
@@ -968,6 +931,7 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
     exact ⟨rfl, rfl⟩
   have hcβ : cos (π / 2 - θ) = sin θ := cos_pi_div_two_sub θ
   have hsβ : sin (π / 2 - θ) = cos θ := sin_pi_div_two_sub θ
+  have hθ4 : θ = π / 4 → sin θ = cos θ := fun h ↦ by rw [h, sin_pi_div_four, cos_pi_div_four]
   apply Set.Subset.antisymm
   · -- 原点からみた方向で場合分けし，各点がどの扇形・三角形に入るかを示す。
     rintro ⟨x, y⟩ ⟨hx, hy, h1⟩
@@ -997,7 +961,9 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       refine .inl (Set.mem_iUnion.2 ⟨0, ?_⟩)
       change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((0 : ℕ) : ℝ) * (π / 2))
         (π / 2 - θ + ((0 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
-      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+      -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
+      have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
+      refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
         simp only [Nat.cast_zero, zero_mul, add_zero, hcβ, hsβ] <;> nlinarith
     · -- x ≥ 0，y ≤ 0。
       by_cases hA : cos θ * x ≤ sin θ * -y
@@ -1020,7 +986,9 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       refine .inl (Set.mem_iUnion.2 ⟨3, ?_⟩)
       change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((3 : ℕ) : ℝ) * (π / 2))
         (π / 2 - θ + ((3 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
-      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+      -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
+      have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
+      refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
         simp only [e3 θ, e3 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
     · -- x ≤ 0，y ≥ 0。
       by_cases hA : cos θ * -x ≤ sin θ * y
@@ -1043,7 +1011,9 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       refine .inl (Set.mem_iUnion.2 ⟨1, ?_⟩)
       change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((1 : ℕ) : ℝ) * (π / 2))
         (π / 2 - θ + ((1 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
-      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+      -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
+      have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
+      refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
         simp only [e1 θ, e1 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
     · -- x ≤ 0，y ≤ 0。
       by_cases hA : cos θ * -y ≤ sin θ * -x
@@ -1069,7 +1039,9 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       refine .inl (Set.mem_iUnion.2 ⟨2, ?_⟩)
       change ∃ ρ ∈ Set.Icc (0 : ℝ) 1, ∃ φ ∈ Set.Icc (θ + ((2 : ℕ) : ℝ) * (π / 2))
         (π / 2 - θ + ((2 : ℕ) : ℝ) * (π / 2)), (x, y) = (ρ * cos φ, ρ * sin φ)
-      refine mem_sector_of (by linarith) h1 ?_ ?_ ?_ <;>
+      -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
+      have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
+      refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
         simp only [e2 θ, e2 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
   · -- 各扇形・三角形は図形に含まれる。
     have hmem : ∀ a b : ℝ, |a| ≤ cos θ → |b| ≤ cos θ → a ^ 2 + b ^ 2 ≤ 1 →

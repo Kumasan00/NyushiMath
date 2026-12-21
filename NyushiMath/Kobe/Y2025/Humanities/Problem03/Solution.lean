@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
 
@@ -218,16 +219,13 @@ theorem area_OAB (a b : ℕ) :
     show ((b : ℝ) + 6) / 6 * π - (a : ℝ) / 6 * π = -(((a : ℝ) - b) / 6 * π) + π by ring,
     sin_add_pi, sin_neg, neg_neg]
 
-/-- AB² = (cos (a/6)π - cos ((b + 6)/6)π)² + (sin (a/6)π - sin ((b + 6)/6)π)²
-= 2 + 2 cos ((a - b)/6)π。 -/
+/-- AB² = 2 - 2 cos ((a/6)π - ((b + 6)/6)π) = 2 + 2 cos ((a - b)/6)π（単位円周上の偏角
+(a/6)π，((b + 6)/6)π の 2 点の距離）。 -/
 theorem dist_A_B_sq (a b : ℕ) : dist (A a) (B b) ^ 2 = 2 + 2 * cos (((a : ℝ) - b) / 6 * π) := by
-  rw [EuclideanSpace.dist_eq, sq_sqrt (by positivity), Fin.sum_univ_two]
-  simp only [A, B, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one, Real.dist_eq, sq_abs]
-  rw [show ((a : ℝ) - b) / 6 * π = (a : ℝ) / 6 * π - ((b : ℝ) + 6) / 6 * π + π by ring,
-    cos_add_pi, cos_sub]
-  linear_combination sin_sq_add_cos_sq ((a : ℝ) / 6 * π) +
-    sin_sq_add_cos_sq (((b : ℝ) + 6) / 6 * π)
+  rw [NyushiMath.dist_sq_of_sub_eq_smul (O := O) (r := 1) (s := a / 6 * π) (t := (b + 6) / 6 * π)
+      (by simp [A, O]) (by simp [B, O]),
+    show (a : ℝ) / 6 * π - ((b : ℝ) + 6) / 6 * π = ((a : ℝ) - b) / 6 * π - π by ring, cos_sub_pi]
+  ring
 
 /-- 1 ≤ a, b ≤ 6 のとき |sin ((a - b)/6)π| = sin (|a - b|/6)π（0 ≤ (|a - b|/6)π ≤ π）。 -/
 theorem abs_sin_eq {a b : ℕ} (ha : a ∈ Finset.Icc 1 6) (hb : b ∈ Finset.Icc 1 6) :

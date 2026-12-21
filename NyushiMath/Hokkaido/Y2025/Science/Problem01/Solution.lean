@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Recurrence
 
 /-!
 # 北海道大学 2025年度入試 理系 第1問
@@ -28,9 +29,8 @@ noncomputable def b (a : ℕ → ℝ) (n : ℕ) : ℝ := Real.logb (a n) (a (n +
 
 /-- 一般項：a_{n+1} = α rⁿ (n = 0, 1, 2, …)。 -/
 theorem a_succ {α r : ℝ} {a : ℕ → ℝ} (ha : IsGeom α r a) (n : ℕ) : a (n + 1) = α * r ^ n := by
-  induction n with
-  | zero => simp [ha.1]
-  | succ k ih => rw [ha.2 (k + 1) (by omega), ih]; ring
+  rw [← ha.1]
+  simpa using NyushiMath.eq_mul_pow_of_succ_of_one_le ha.2 (Nat.le_add_left 1 n)
 
 /-- α > 1，r > 1 より aₙ > 1 (n = 1, 2, 3, …)。特に bₙ の底と真数は 1 より大きく，対数が定義される。 -/
 theorem one_lt_a {α r : ℝ} (hα : 1 < α) (hr : 1 < r) {a : ℕ → ℝ} (ha : IsGeom α r a)

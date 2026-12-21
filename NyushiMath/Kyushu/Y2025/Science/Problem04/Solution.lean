@@ -59,14 +59,10 @@ theorem eq_add_pi {O A D : Plane} {a d : ℝ} (had : a < d) (hda : d < a + 2 * �
   have h0 := congrArg (fun v : Plane ↦ v 0) hDA
   have h1 := congrArg (fun v : Plane ↦ v 1) hDA
   simp only [PiLp.sub_apply, PiLp.neg_apply] at h0 h1
-  -- cos(d - (a + π)) = 1 で，-π < d - (a + π) < π。
-  have hcos : cos (d - (a + π)) = 1 := by
-    have hc : cos d = -cos a := by linarith
-    have hs : sin d = -sin a := by linarith
-    rw [cos_sub, cos_add_pi, sin_add_pi, hc, hs]
-    nlinarith [sin_sq_add_cos_sq a]
-  have := (cos_eq_one_iff_of_lt_of_lt (by linarith [pi_pos]) (by linarith [pi_pos])).1 hcos
-  linarith
+  -- cos d = cos(a + π)，sin d = sin(a + π) で，|d - (a + π)| < π < 2π。
+  exact NyushiMath.eq_of_cos_eq_of_sin_eq
+    (abs_lt.2 ⟨by linarith [pi_pos], by linarith [pi_pos]⟩)
+    (by rw [cos_add_pi]; linarith) (by rw [sin_add_pi]; linarith)
 
 /-- AC = CD なので，C の偏角は c = a + π/2（C は弧 AD の中点）。 -/
 theorem eq_add_pi_div_two {O A C D : Plane} {a c : ℝ} (hac : a < c) (hca : c < a + π)

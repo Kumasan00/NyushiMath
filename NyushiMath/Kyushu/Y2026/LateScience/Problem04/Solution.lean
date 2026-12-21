@@ -130,9 +130,8 @@ theorem dist_Q_foot {X H : Plane} (hH : IsFoot X H) :
   set h := (X 0 + X 1 + 2) / 2
   -- QH = √(h² + h²) = √2|h|，QX→·(1/√2, 1/√2) = (X₀ + X₁ + 2)/√2 = √2h
   have h₁ : dist Q !₂[h, h - 2] = √(2 * h ^ 2) := by
-    rw [EuclideanSpace.dist_eq]
+    rw [Q, NyushiMath.vec_dist_fin_two]
     congr 1
-    simp [Q, Fin.sum_univ_two, Real.dist_eq, sq_abs]
     ring
   have h₂ : inner ℝ (X - Q) (!₂[1 / √2, 1 / √2] : Plane) = √2 * h := by
     simp [NyushiMath.inner_eq_fin_two, Q]
@@ -178,7 +177,7 @@ theorem inner_dir (q : Space) : inner ℝ 𝐮 (q - embed Q) = (q 0 + q 1 + 2) /
 theorem dist_axis_sq (q : Space) (t : ℝ) :
     dist q (embed Q + t • 𝐮) ^ 2 =
       (q 0 - t / √2) ^ 2 + (q 1 + 2 - t / √2) ^ 2 + q 2 ^ 2 := by
-  rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_three]
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
   simp [embed, Q, Real.dist_eq, sq_abs]
   ring
 
@@ -218,7 +217,7 @@ theorem solid_subset :
   have hh₀ : 0 ≤ h := by nlinarith
   have hpH : dist p H = √2 * v := by
     refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-    rw [hH, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two]
+    rw [hH, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
     simp [Real.dist_eq, sq_abs, mul_pow, hs]
     ring
   rw [hpH, hH] at hq
@@ -296,10 +295,9 @@ theorem subset_solid :
     ext i
     fin_cases i <;> simp <;> ring
   · have hpH : dist (!₂[x ^ 2 + w, x ^ 2 - 2 - w] : Plane) !₂[x ^ 2, x ^ 2 - 2] = d := by
-      refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-      rw [EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two, hdw]
-      simp [sq_abs, mul_pow, hs]
-      ring
+      have h2 : (x ^ 2 + w - x ^ 2) ^ 2 + (x ^ 2 - 2 - w - (x ^ 2 - 2)) ^ 2 = (√2 * w) ^ 2 := by
+        linear_combination (-w ^ 2) * hs
+      rw [NyushiMath.vec_dist_fin_two, h2, Real.sqrt_sq (by positivity), hdw]
     rw [hpH]
     have h₁ : q 0 - x ^ 2 = cos θ * w :=
       mul_left_cancel₀ hs₀.ne' (by rw [hθ₁, hdw]; ring)
@@ -365,17 +363,15 @@ theorem part2 (k : ℝ) (hk : k ∈ Set.Icc 0 1) (H : Plane) (hH : IsFoot (P k) 
   constructor
   · -- PH² = (k - k²)² + (k - k²)² = 2{k(1 - k)}²
     have h : dist (P k) !₂[k ^ 2, k ^ 2 - 2] = √(2 * (k * (1 - k)) ^ 2) := by
-      rw [EuclideanSpace.dist_eq]
+      rw [P, NyushiMath.vec_dist_fin_two]
       congr 1
-      simp [P, Fin.sum_univ_two, Real.dist_eq, sq_abs]
       ring
     rw [h, Real.sqrt_mul zero_le_two, Real.sqrt_sq (mul_nonneg hk₀ (by linarith))]
     ring
   · -- QH² = (k²)² + (k²)² = 2(k²)²
     have h : dist Q !₂[k ^ 2, k ^ 2 - 2] = √(2 * (k ^ 2) ^ 2) := by
-      rw [EuclideanSpace.dist_eq]
+      rw [Q, NyushiMath.vec_dist_fin_two]
       congr 1
-      simp [Q, Fin.sum_univ_two, Real.dist_eq, sq_abs]
       ring
     rw [h, Real.sqrt_mul zero_le_two, Real.sqrt_sq (sq_nonneg k)]
 

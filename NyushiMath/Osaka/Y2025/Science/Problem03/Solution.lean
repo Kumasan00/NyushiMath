@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
@@ -32,24 +33,18 @@ def P (x y : ℝ) : Space := !₂[x, y, 0]
 /-- 点 P の条件：∠OAP = 30° かつ y ≥ 0。 -/
 def Cond (x y : ℝ) : Prop := ∠ O A (P x y) = π / 6 ∧ 0 ≤ y
 
-/-- ベクトル AO と AP の内積は 2 - y。 -/
-theorem inner_AO_AP (x y : ℝ) : inner ℝ (O -ᵥ A) (P x y -ᵥ A) = 2 - y := by
-  simp [O, A, P, NyushiMath.inner_eq_fin_three]
-  ring
-
-/-- |AO| = √2。 -/
-theorem norm_AO : ‖O -ᵥ A‖ = √2 := by
-  simp [O, A, NyushiMath.norm_eq_fin_three]
-  norm_num
-
-/-- |AP| = √(x² + (y - 1)² + 1)。 -/
-theorem norm_AP (x y : ℝ) : ‖P x y -ᵥ A‖ = √(x ^ 2 + (y - 1) ^ 2 + 1) := by
-  simp [P, A, NyushiMath.norm_eq_fin_three]
-
-/-- cos∠OAP = (2 - y) / (√2 √(x² + (y - 1)² + 1))。 -/
+/-- AO · AP cos∠OAP = 2 - y（AO = √2，AP = √(x² + (y - 1)² + 1)）。 -/
 theorem cos_OAP (x y : ℝ) :
-    cos (∠ O A (P x y)) = (2 - y) / (√2 * √(x ^ 2 + (y - 1) ^ 2 + 1)) := by
-  rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, inner_AO_AP, norm_AO, norm_AP]
+    cos (∠ O A (P x y)) * (√2 * √(x ^ 2 + (y - 1) ^ 2 + 1)) = 2 - y := by
+  have hAO : dist A O = √2 := by
+    rw [A, O, NyushiMath.vec_dist_fin_three]
+    norm_num
+  have hAP : dist A (P x y) = √(x ^ 2 + (y - 1) ^ 2 + 1) := by
+    rw [A, P, NyushiMath.vec_dist_fin_three]
+    ring_nf
+  rw [← hAO, ← hAP, NyushiMath.cos_angle_mul_dist_mul_dist_fin_three]
+  simp [O, A, P]
+  ring
 
 /-- ∠OAP = 30° かつ y ≥ 0 は，P が楕円 3x² + (y + 1)² = 3 上にあり y ≥ 0 であることと同値。 -/
 theorem cond_iff (x y : ℝ) : Cond x y ↔ 3 * x ^ 2 + (y + 1) ^ 2 = 3 ∧ 0 ≤ y := by
@@ -63,7 +58,7 @@ theorem cond_iff (x y : ℝ) : Cond x y ↔ 3 * x ^ 2 + (y + 1) ^ 2 = 3 ∧ 0 �
     rw [← cos_pi_div_six]
     refine ⟨fun h ↦ by rw [h], fun h ↦ injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
       ⟨by positivity, by linarith [pi_pos]⟩ h⟩
-  rw [Cond, hangle, cos_OAP, div_eq_iff hs.ne']
+  rw [Cond, hangle, ← mul_left_inj' hs.ne', cos_OAP]
   constructor
   · rintro ⟨h, hy⟩
     refine ⟨?_, hy⟩

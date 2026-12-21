@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Vector
 
@@ -256,13 +257,9 @@ theorem no_common_of_mul_pos {xa ya xb yb xc yc xd yd s t s' t' : ℝ}
   have key : s' * Dc + t' * Dd = 0 := by
     linear_combination (-(xb - xa)) * hy + (yb - ya) * hx +
       ((xb - xa) * ya - (yb - ya) * xa) * hst - ((xb - xa) * ya - (yb - ya) * xa) * hst'
-  have hDc : Dc ≠ 0 := by rintro hc; rw [hc, zero_mul] at hpos; exact lt_irrefl 0 hpos
-  have h1 : s' * Dc ^ 2 + t' * (Dc * Dd) = 0 := by linear_combination Dc * key
-  have h2 : 0 < Dc ^ 2 := by positivity
-  have e1 : s' * Dc ^ 2 = 0 := by nlinarith [mul_nonneg hs' h2.le, mul_nonneg ht' hpos.le]
-  have e2 : t' * (Dc * Dd) = 0 := by linarith
-  have := (mul_eq_zero.1 e1).resolve_right h2.ne'
-  have := (mul_eq_zero.1 e2).resolve_right hpos.ne'
+  -- 1 次関数 (1 - t') Dc + t' Dd が 0 ≤ t' ≤ 1 で 0 になるので Dc Dd ≤ 0
+  have := (NyushiMath.exists_Icc_linear_eq_zero_iff Dc Dd).1
+    ⟨t', ⟨ht', by linarith⟩, by rw [show 1 - t' = s' by linarith]; exact key⟩
   linarith
 
 /-- 座標で，C，D が直線 AB の反対側にあり，A，B が直線 CD の反対側にあるならば，線分 AB と線分 CD は

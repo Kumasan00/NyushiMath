@@ -139,9 +139,7 @@ theorem exists_setting {p q : ℝ} (h : 1 < p ^ 2 + q ^ 2) :
         field_simp
         linear_combination (p ^ 2 + q ^ 2) * s ^ 2 * hσ + (p ^ 2 + q ^ 2) * hss
       nlinarith [norm_nonneg (!₂[(p - σ * q * s) / r, (q + σ * p * s) / r] : Plane)]
-    · rw [NyushiMath.inner_eq_fin_two]
-      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one]
+    · rw [NyushiMath.vec_inner_fin_two]
       field_simp
       ring
   obtain ⟨h₁, h₁'⟩ := key 1 (by norm_num)

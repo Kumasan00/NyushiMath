@@ -165,60 +165,37 @@ theorem sweptC_coord_eq_union {r α : ℝ} (hr₀ : 0 ≤ r) (hα₀ : 0 ≤ α)
       {p | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧ 0 ≤ -p.1 * sin α + p.2 * cos α} :=
   (sweptC_coord_subset_union hr₀ hα₀ hα₁).antisymm (union_subset_sweptC_coord hα₀)
 
-/-- 回転で面積は変わらない：原点のまわりに角 -a だけ回転させる写像による逆像の面積は，もとの面積に
-等しい。 -/
-theorem volume_preimage_rotate (a : ℝ) (s : Set (ℝ × ℝ)) :
-    volume ((fun p : ℝ × ℝ ↦ (p.1 * cos a + p.2 * sin a, -p.1 * sin a + p.2 * cos a)) ⁻¹' s) =
-      volume s := by
-  set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-    (LinearMap.fst ℝ ℝ ℝ).smulRight (cos a, -sin a) +
-      (LinearMap.snd ℝ ℝ ℝ).smulRight (sin a, cos a) with hL
-  have hdet : LinearMap.det L = 1 := by
-    rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
-    simp [LinearMap.toMatrix_apply, hL]
-    nlinarith [sin_sq_add_cos_sq a]
-  have hfun : (L : ℝ × ℝ → ℝ × ℝ) =
-      fun p : ℝ × ℝ ↦ (p.1 * cos a + p.2 * sin a, -p.1 * sin a + p.2 * cos a) := by
-    funext p
-    simp only [hL, LinearMap.add_apply, LinearMap.smulRight_apply, LinearMap.fst_apply,
-      LinearMap.snd_apply, Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk]
-    congr 1
-    ring
-  rw [← hfun, Measure.addHaar_preimage_linearMap _ (by rw [hdet]; norm_num), hdet]
-  simp
-
-/-- 原点を通る直線 -x sin a + y cos a = 0 の面積は 0。 -/
-theorem volume_line_eq_zero (a : ℝ) :
-    volume {p : ℝ × ℝ | -p.1 * sin a + p.2 * cos a = 0} = 0 := by
-  have h := volume_preimage_rotate a {p : ℝ × ℝ | p.2 = 0}
-  rw [NyushiMath.volume_xAxis] at h
-  exact h
-
-/-- C の下半分 (y ≤ 0) と上半分 (y ≥ 0) の面積の和は C の面積 πr²：どちらも中心 (1, 0) を通る直線
-y = 0 で分けた半円で，面積は πr²/2。 -/
-theorem volume_C_lower_add_upper {r : ℝ} (hr : 0 ≤ r) :
-    volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} +
-      volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} =
-      ENNReal.ofReal (π * r ^ 2) := by
-  have hl := NyushiMath.volume_halfDisk (1, 0) hr (a := 0) (b := 1) (Or.inr one_ne_zero)
-  have hu := NyushiMath.volume_halfDisk (1, 0) hr (a := 0) (b := -1) (Or.inr (by norm_num))
-  simp only [sub_zero, zero_mul, zero_add, one_mul, neg_one_mul, neg_nonpos] at hl hu
-  rw [hl, hu, ← ENNReal.ofReal_add (by positivity) (by positivity)]
-  congr 1
+/-- 原点を通る直線 -x sin α + y cos α = 0 の面積は 0。 -/
+theorem volume_line_eq_zero (α : ℝ) :
+    volume {p : ℝ × ℝ | -p.1 * sin α + p.2 * cos α = 0} = 0 := by
+  have hab : -sin α ≠ 0 ∨ cos α ≠ 0 := by
+    by_contra! h
+    have := sin_sq_add_cos_sq α
+    simp_all
+  convert NyushiMath.volume_line hab 0 using 5
   ring
 
-/-- 回転後の C の外側半分の面積は C の上半分の面積に等しい（角 α の回転で移り合う）。 -/
-theorem volume_outer_half (r α : ℝ) :
+/-- C の下半分 (y ≤ 0) の面積は πr²/2：中心 (1, 0) を通る直線 y = 0 で分けた半円。 -/
+theorem volume_C_lower {r : ℝ} (hr : 0 ≤ r) :
+    volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ p.2 ≤ 0} =
+      ENNReal.ofReal (π * r ^ 2 / 2) := by
+  have h := NyushiMath.volume_halfDisk (1, 0) hr (a := 0) (b := 1) (Or.inr one_ne_zero)
+  simpa only [sub_zero, zero_mul, zero_add, one_mul] using h
+
+/-- 回転後の C の外側半分の面積は πr²/2：中心 (cos α, sin α) を通る直線 x sin α - y cos α = 0 で
+分けた半円。 -/
+theorem volume_outer_half {r : ℝ} (hr : 0 ≤ r) (α : ℝ) :
     volume {p : ℝ × ℝ | (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 ≤ r ^ 2 ∧
-        0 ≤ -p.1 * sin α + p.2 * cos α} =
-      volume {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2} := by
-  rw [← volume_preimage_rotate α {p : ℝ × ℝ | (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ 0 ≤ p.2}]
+        0 ≤ -p.1 * sin α + p.2 * cos α} = ENNReal.ofReal (π * r ^ 2 / 2) := by
+  have hab : sin α ≠ 0 ∨ -cos α ≠ 0 := by
+    by_contra! h
+    have := sin_sq_add_cos_sq α
+    simp_all
+  rw [← NyushiMath.volume_halfDisk (cos α, sin α) hr hab]
   congr 1
   ext p
-  have e : (p.1 * cos α + p.2 * sin α - 1) ^ 2 + (-p.1 * sin α + p.2 * cos α) ^ 2 =
-      (p.1 - cos α) ^ 2 + (p.2 - sin α) ^ 2 := by
-    linear_combination (p.1 ^ 2 + p.2 ^ 2 - 1) * sin_sq_add_cos_sq α
-  simp only [mem_ofPred_eq, mem_preimage, e]
+  simp only [mem_ofPred_eq]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨h₁, by linarith⟩
 
 /-- 扇形環（原点からの距離が 1 - r 以上 1 + r 以下で偏角が 0 以上 α 以下）の面積は 2rα。 -/
 theorem volume_annularSector_piece {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α)
@@ -273,7 +250,7 @@ theorem lower_inter_outer_subset {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1
     sq_nonneg p.1, mul_pos_of_neg_of_neg hy' hy']
 
 /-- C が通過する領域の面積（座標で表した通過領域，0 ≤ r ≤ 1 で成り立つ形）：扇形環の面積 2rα と，
-C の下半分・回転後の C の外側半分の面積の和 πr² を足して πr² + 2rα。 -/
+C の下半分・回転後の C の外側半分の面積 πr²/2 ずつを足して πr² + 2rα。 -/
 theorem volume_sweptC_coord {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (hα₀ : 0 ≤ α) (hα₁ : α < π) :
     volume {p : ℝ × ℝ | ∃ θ ∈ Icc 0 α, (p.1 - cos θ) ^ 2 + (p.2 - sin θ) ^ 2 ≤ r ^ 2} =
       ENNReal.ofReal (π * r ^ 2 + 2 * r * α) := by
@@ -299,7 +276,7 @@ theorem volume_sweptC_coord {r α : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) (h�
       (lower_inter_outer_subset hr₀ hr₁ hα₀ hα₁)
   rw [sweptC_coord_eq_union hr₀ hα₀ hα₁, measure_union₀ hm₃.nullMeasurableSet hd₃,
     measure_union₀ hm₂.nullMeasurableSet hd₂, volume_annularSector_piece hr₀ hr₁ hα₀ hα₁,
-    volume_outer_half, add_assoc, volume_C_lower_add_upper hr₀,
+    volume_C_lower hr₀, volume_outer_half hr₀, ← ENNReal.ofReal_add (by positivity) (by positivity),
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   congr 1
   ring

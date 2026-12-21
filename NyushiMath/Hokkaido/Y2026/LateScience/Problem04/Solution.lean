@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Sphere
 
 /-!
@@ -105,14 +106,8 @@ theorem dist_eq_iff {r : ℝ} (hr : 0 < r) (a : ℝ) :
 /-- 接点が異なれば接線も異なる。 -/
 theorem tangent_injective : Function.Injective tangent := by
   intro a b h
-  have h₀ : (!₂[0, -a ^ 2] : Plane) ∈ tangent b := by
-    rw [← h, tangent_eq]
-    simp
-  have h₁ : (!₂[1, 2 * a - 3 - a ^ 2] : Plane) ∈ tangent b := by
-    rw [← h, tangent_eq]
-    simp
-  rw [tangent_eq] at h₀ h₁
-  simp at h₀ h₁
+  simp only [tangent_eq, sub_eq_add_neg] at h
+  have := (NyushiMath.line_eq_line_iff_fin_two.1 h).1
   linarith
 
 /-- C₁ と C₂ の両方に接する直線は，R(a) = a⁴/((2a - 3)² + 1) = r² を満たす a における C₁ の接線。 -/

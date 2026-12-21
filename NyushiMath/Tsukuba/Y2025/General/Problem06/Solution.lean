@@ -232,12 +232,10 @@ theorem monotoneOn_V : MonotoneOn V (Icc (a / 5) (exp (-1 / 4))) := by
 π(1 - e^{-25/2} - a²/5)。 -/
 theorem part3 :
     IsLeast (V '' Icc (2 / 3 * f 5) (exp (-1 / 4))) (π * (1 - exp (-25 / 2) - a ^ 2 / 5)) := by
-  have hmem := a_div_five_mem
-  refine ⟨⟨a / 5, hmem, by rw [V_eq]; ring⟩, ?_⟩
+  refine ⟨⟨a / 5, a_div_five_mem, by rw [V_eq]; ring⟩, ?_⟩
   rintro _ ⟨t, ht, rfl⟩
-  rcases le_total t (a / 5) with h | h
-  · exact antitoneOn_V ⟨ht.1, h⟩ ⟨hmem.1, le_rfl⟩ h |>.trans_eq' (by rw [V_eq]; ring)
-  · exact monotoneOn_V ⟨le_rfl, hmem.2⟩ ⟨h, ht.2⟩ h |>.trans_eq' (by rw [V_eq]; ring)
+  have h : V (a / 5) ≤ V t := isMinOn_Icc_of_anti_mono antitoneOn_V monotoneOn_V ht
+  exact h.trans_eq' (by rw [V_eq]; ring)
 
 /-! ### 別解 -/
 

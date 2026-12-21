@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東京大学 2025年度入試 文科 第4問
@@ -31,10 +32,9 @@ theorem region_eq (a : ℝ) :
 
 /-- 領域は有界なので面積は有限。 -/
 theorem volume_region_ne_top (a : ℝ) : volume (region a) ≠ ⊤ := by
-  refine ((Metric.isBounded_Icc ((-1, 0) : ℝ × ℝ) (1, 2)).subset fun p hp ↦ ?_).measure_lt_top.ne
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := hp
-  have := abs_nonneg (p.1 ^ 2 + a)
-  exact ⟨⟨h₃, by linarith⟩, ⟨h₄, by nlinarith⟩⟩
+  rw [region_eq]
+  exact (NyushiMath.isBounded_between (u := fun x ↦ |x ^ 2 + a|) (v := fun x ↦ -x ^ 2 / 2 + 2)
+    (by fun_prop) (by fun_prop) (-1) 1).measure_lt_top.ne
 
 /-- 領域が大きいほど面積も大きい。 -/
 theorem S_mono {a b : ℝ} (h : region a ⊆ region b) : S a ≤ S b :=

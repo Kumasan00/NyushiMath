@@ -95,23 +95,13 @@ theorem vec_OS_of_mem_segment {O A B C D E S : Space} (h : IsRegularOctahedron O
 /-- 0 < p < 1 のとき，3 点 O，P，Q は同一直線上になく，α は平面である。 -/
 theorem affineIndependent_OPQ {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E)
     {p : ℝ} (_hp : p ∈ Set.Ioo 0 1) : AffineIndependent ℝ ![O, P B C p, Q A D] := by
-  rw [affineIndependent_iff_of_fintype]
-  intro w hw hs i
-  rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hw O,
-    Finset.weightedVSubOfPoint_apply] at hs
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, vsub_eq_sub, sub_self, smul_zero,
-    zero_add] at hs hw
-  rw [vec_OP, vec_OQ h] at hs
+  rw [NyushiMath.affineIndependent_iff_linearIndependent_vsub_vsub, LinearIndependent.pair_iff]
+  intro s t hst
+  rw [vsub_eq_sub, vsub_eq_sub, vec_OP, vec_OQ h] at hst
   -- s OP→ + t OQ→ = 0 の a→，b→，c→ の係数を比べる
-  obtain ⟨h₁, h₂, h₃⟩ := coeff_eq_zero h (u := w 2) (v := w 1 * (1 - p) - w 2 / 3)
-    (w := w 1 * p + w 2 / 3) (by linear_combination (norm := module) hs)
-  have hw1 : w 1 = 0 := by linear_combination h₂ + h₃
-  fin_cases i
-  · simp only [Fin.zero_eta]
-    linear_combination hw - hw1 - h₁
-  · exact hw1
-  · exact h₁
+  obtain ⟨h₁, h₂, h₃⟩ := coeff_eq_zero h (u := t) (v := s * (1 - p) - t / 3)
+    (w := s * p + t / 3) (by linear_combination (norm := module) hst)
+  exact ⟨by linear_combination h₂ + h₃, h₁⟩
 
 /-- 0 < p < 2/3 のとき，平面 α は辺 AE，BE と交わる（交点 R，S が存在する）。 -/
 theorem exists_isR_isS {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E)

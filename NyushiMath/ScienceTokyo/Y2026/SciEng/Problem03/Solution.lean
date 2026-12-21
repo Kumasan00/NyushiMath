@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Distance
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第3問
@@ -95,14 +96,11 @@ theorem part1 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
 /-- a ≠ 0 のとき，点 R が直線 OA 上にあることは，R の y 座標が 0 であること。 -/
 theorem mem_line_OA_iff {a : ℝ} (ha : a ≠ 0) (R : Plane) :
     R ∈ line[ℝ, O, A a] ↔ R 1 = 0 := by
-  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
-  constructor
-  · rintro ⟨t, rfl⟩
-    simp [AffineMap.lineMap_apply, O, A]
-  · intro h
-    refine ⟨R 0 / a, ?_⟩
-    ext i
-    fin_cases i <;> simp [AffineMap.lineMap_apply, O, A, h, ha]
+  -- O ≠ A は x 座標 0 ≠ a から。O, A は直線 y = 0 上にあるので，直線 OA は y = 0。
+  have hOA : O ≠ A a := fun h ↦ ha (by simpa [O, A] using (congrArg (· 0) h).symm)
+  rw [← SetLike.mem_coe, NyushiMath.line_eq_setOf (a := 0) (b := 1) (c := 0)
+    (Or.inr one_ne_zero) hOA (by simp [O]) (by simp [A])]
+  simp
 
 /-- R(r, 0) のとき，∠PRQ = π/2 は内積 PR⃗ · QR⃗ = 0，すなわち
 (3a/4 - r)((a² - b²)/(4a) - r) + (b/4)(b/2) = 0 と同値。 -/

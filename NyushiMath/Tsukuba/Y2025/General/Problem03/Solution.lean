@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -298,13 +299,7 @@ theorem hasSlope_unique {ℓ : AffineSubspace ℝ Plane} {m m' : ℝ} (h : HasSl
     (h' : HasSlope ℓ m') : m = m' := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨c', hc'⟩ := h'
-  rw [hc] at hc'
-  have h0 : (!₂[0, c] : Plane) ∈ {X : Plane | X 1 = m * X 0 + c} := by simp
-  have h1 : (!₂[1, m + c] : Plane) ∈ {X : Plane | X 1 = m * X 0 + c} := by simp
-  rw [hc'] at h0 h1
-  simp only [Set.mem_ofPred_eq, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one] at h0 h1
-  linarith
+  exact (NyushiMath.line_eq_line_iff_fin_two.1 (hc.symm.trans hc')).1
 
 /-- 直線 y = m(x - x₀) の傾きは m。 -/
 theorem hasSlope_of_coe {ℓ : AffineSubspace ℝ Plane} {m x₀ : ℝ}

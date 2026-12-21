@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Polygon
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Trigonometric
@@ -70,7 +71,7 @@ noncomputable def ℓ (A : Fin 5 → Plane) (O : Plane) (θ : ℝ) : ℝ :=
 
 /-- 平面の2点の距離の2乗は，座標の差の2乗の和。 -/
 theorem dist_sq_coord (p q : Plane) : dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- cos(3π/5) = -(√5 - 1)/4（cos 108° の値）。 -/
 theorem cos_three_pi_div_five : cos (3 * π / 5) = -(√5 - 1) / 4 := by

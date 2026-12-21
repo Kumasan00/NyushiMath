@@ -79,7 +79,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 補題は模範解答の1ステップ（解答で1文になる主張）の単位で切る。
 - 主定理の証明（主証明）は本番の試験で実行できる方法で書く。場合分け・数え上げを `decide`・`interval_cases`・`fin_cases` などで機械に任せるのは、受験生が手で書き出せる規模（目安は数十通りまで）に限る。機械が実際に調べる範囲で判定する（答えが小さくても、全体を総当たりするなら該当する）。`native_decide` は使わない。
 - Lean が便宜上決めている値（`x / 0 = 0`、`0⁻¹ = 0`、負の数の `√` = 0、`log 0 = 0`、`ℕ` の引き算の切り捨て、微分できない点の `deriv` = 0、可積分でない関数の積分 = 0、収束しない級数の `tsum` = 0 など）に頼らない。証明の各ステップは数学の式変形として成り立つようにし、分母 ≠ 0・根号の中 ≥ 0 などは問題文の仮定から導いて使う。`field_simp`・`simp` がこれらの値を使って黙って閉じる場合も書き直す。分母 ≠ 0 に当たる仮定が証明で使われていない（`clear` しても通る）なら疑う。
-- Mathlib の定理でほぼ直接（引数を渡す・数行の書き換えで）示せることは、Mathlib の定理を使う。原始関数・帰納法などで自前に組み直さない（多項式の定積分は `integral_pow`・`integral_id`、ₙCₖ の式は `Nat.cast_choose_eq_descPochhammer_div`、距離の2乗は `EuclideanSpace.dist_sq_eq` など）。遠回り（√ を経由して2乗に戻すなど）より、目的の形に近い定理を探して使う。
+- Mathlib の定理でほぼ直接（引数を渡す・数行の書き換えで）示せることは、Mathlib の定理を使う。原始関数・帰納法などで自前に組み直さない（多項式の定積分は `integral_pow`・`integral_id`、ₙCₖ の式は `Nat.cast_choose_eq_descPochhammer_div`、距離の2乗は `EuclideanSpace.dist_sq_eq`（平面・空間の成分では `NyushiMath.dist_sq_eq_fin_two`・`NyushiMath.dist_sq_eq_fin_three`）など）。遠回り（√ を経由して2乗に戻すなど）より、目的の形に近い定理を探して使う。
 - 受験で証明なしに使われる事実（正多面体の構造など）は、本番で実行できる方法でなくてよい。総当たりでしか割に合う証明ができなければ総当たりで示してよい。それも重ければ、Tau Ceti に証明があればそれを使う（「Tau Ceti」節）。なければ `sorry` のまま補題（2問以上で使うか、受験で一般に証明なしに使われる事実なら Lib）に置いてよい（例：`Lib/Polyhedron.lean`）。置いたら `fact` の Issue を立てる（「Issue と PR」節）。
 - 補助補題は `private` にせず、docstring を付けて公開する（doc-gen4 で公開ドキュメントになる）。
 - コメント・docstring は日本語。句読点は README.md と同じく `，`・`。`。その他は Mathlib のスタイルに従う。
@@ -117,7 +117,8 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 例：`integral_sub_pow_mul_sub_pow`（ベータ積分）→ `integral_sub_mul_sub`（1/6公式）、`infDist_hyperplane` → `infDist_line`・`infDist_plane`、`volume_annularSector` → `volume_sector`。
 - 2問以上で使うもの、または受験で一般に証明なしに使われる事実（公式・暗黙の前提）に限る。1問だけで使う、その問題に固有の事実は置かない。判定は族で行い、族のどれかが満たせば一般形も置く。
 - Mathlib にある形は置かない。Mathlib の定理に引数を渡すだけで得られる形（証明が1行の具体化）は、一般形でも特殊形でも置かない。座標への書き換え・副条件の処理・受験の記法への変換など、実質的な証明が要るものだけ置く。
-  - 例外：ベクトルの成分表示（内積・大きさ・和・差・実数倍。`NyushiMath/Lib/Coordinate.lean`）と特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）は、証明が1行でも置く。多くの問題で同じ書き換えをくり返すことになり、平面と空間・0 から 2π までの角で族をなすから。
+  - ベクトルの成分表示（内積・大きさ・距離の2乗・和・差・実数倍など。`NyushiMath/Lib/Coordinate.lean`）は、Mathlib の n 次元の形（`PiLp.inner_apply`・`EuclideanSpace.real_norm_sq_eq`・`EuclideanSpace.dist_sq_eq` など）を平面・空間の成分に展開した特殊形として置く。展開した形は次元ごとにしか書けず、多くの問題で同じ書き換えをくり返すことになるから。
+  - 例外：特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）は、証明が1行でも置く。0 から 2π までの角で族をなし、多くの問題で使うから。
 - 記法は一般形・特殊形とも、問題の主張で使う言葉（点集合の `volume`、`connectedComponentIn`、`μH[1]`、`Metric.infDist` など）と受験での形（`∫ x in a..b`、`Set.Icc` など）で書く。高校範囲を超える言葉は、問題の主張で使うものに限る。docstring には公式名（名前がなければ、受験でどう使われる事実か）を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
 - 座標平面・座標空間の型は、その定理を使う問題の主張の型に合わせる（「主張の書き方」）。`EuclideanSpace ℝ (Fin n)` の図形に `ℝ × ℝ`・`ℝ × ℝ × ℝ` の定理を使うときは、`volume_preimage_toLp_fin_two`・`volume_preimage_toLp_fin_three` で言い換える。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。

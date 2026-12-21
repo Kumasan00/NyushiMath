@@ -130,7 +130,7 @@ theorem part2 (a t : ℝ) (ha : 1 < a) (ht : 0 < t) :
 
 /-- 2点間の距離の2乗は座標の差の2乗和。 -/
 theorem dist_sq (A B : Plane) : dist A B ^ 2 = (A 0 - B 0) ^ 2 + (A 1 - B 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- △OPQ が正三角形であることを座標で表すと，OP² > 0，OP² = PQ² = QO²。 -/
 theorem isEquilateral_O_iff (P Q : Plane) :

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Trigonometric
 
@@ -44,7 +45,7 @@ theorem exists_setting : ∃ A B C D : Plane, Setting A B C D := by
 
 /-- 2点 X, Y の距離の2乗は成分で (X₀ - Y₀)² + (X₁ - Y₁)²。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- ∠XYZ が直角ならば YX→ ⋅ YZ→ = 0。 -/
 theorem inner_eq_zero_of_angle {X Y Z : Plane} (h : ∠ X Y Z = π / 2) :

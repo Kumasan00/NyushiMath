@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第6問
@@ -85,9 +86,8 @@ theorem prob_eq (n : ℕ) (E : Plane → Plane → Prop) (S : Finset ((ℤ × �
 /-- 2 点間の距離の 2 乗は，x 座標の差の 2 乗と y 座標の差の 2 乗の和。 -/
 theorem dist_pt_sq (p q : ℤ × ℤ) :
     dist (pt p) (pt q) ^ 2 = (((q.1 - p.1) ^ 2 + (q.2 - p.2) ^ 2 : ℤ) : ℝ) := by
-  rw [EuclideanSpace.dist_sq_eq]
-  simp only [pt, Fin.sum_univ_two, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Real.dist_eq, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
+  simp only [pt, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
   push_cast
   ring
 

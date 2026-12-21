@@ -82,7 +82,7 @@ theorem C_eq : C = (Cₛ : Set Plane) := Set.ext mem_C_iff
 
 /-- 2点間の距離の2乗：XY² = (x₁ - y₁)² + (x₂ - y₂)²。 -/
 theorem dist_sq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- 接線の方程式：C 上の点 E(x₁, y₁) における C の接線は (x₁ - 1)(x - 1) + (y₁ - 1)(y - 1) = 1。 -/
 theorem mem_orthRadius_iff {E X : Plane} (hE : E ∈ C) :

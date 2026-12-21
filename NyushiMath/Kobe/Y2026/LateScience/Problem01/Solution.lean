@@ -57,7 +57,7 @@ theorem natCast_ne_natCast {N a b : ℕ} [NeZero N] (ha : a < N) (hb : b < N) (h
 
 /-- 座標平面の2点の距離の2乗を成分で書く。 -/
 theorem dist_sq_eq_coord (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 open Fin.CommRing in
 /-- 設定から読みとれること：P₁，P₂，P₃ は O からの距離が 1，P₁P₂ = P₂P₃（正多角形の辺），

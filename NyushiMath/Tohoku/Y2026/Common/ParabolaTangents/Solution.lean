@@ -223,9 +223,10 @@ theorem mem_m_iff_sq_dist {t₁ t₂ y : ℝ} :
     (!₂[0, y] : Plane) ∈ m !₂[t₁, C t₁] !₂[t₂, C t₂] ↔
       t₁ ^ 2 + (t₁ ^ 2 - y) ^ 2 = t₂ ^ 2 + (t₂ ^ 2 - y) ^ 2 := by
   rw [m, SetLike.mem_coe, AffineSubspace.mem_perpBisector_iff_dist_eq,
-    ← sq_eq_sq₀ dist_nonneg dist_nonneg, EuclideanSpace.dist_sq_eq, EuclideanSpace.dist_sq_eq]
-  simp only [C, Real.dist_eq, sq_abs, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, zero_sub,
-    even_two, Even.neg_pow, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    ← sq_eq_sq₀ dist_nonneg dist_nonneg, NyushiMath.dist_sq_eq_fin_two,
+    NyushiMath.dist_sq_eq_fin_two]
+  simp only [C, Fin.isValue, Matrix.cons_val_zero, zero_sub, even_two, Even.neg_pow,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one]
   constructor <;> intro h <;> linarith
 
 /-- t₁ ≠ t₂，t₁ + t₂ = 2u ≠ 0 より t₁² ≠ t₂²。 -/

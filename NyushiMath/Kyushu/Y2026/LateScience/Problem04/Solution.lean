@@ -177,8 +177,8 @@ theorem inner_dir (q : Space) : inner ℝ 𝐮 (q - embed Q) = (q 0 + q 1 + 2) /
 theorem dist_axis_sq (q : Space) (t : ℝ) :
     dist q (embed Q + t • 𝐮) ^ 2 =
       (q 0 - t / √2) ^ 2 + (q 1 + 2 - t / √2) ^ 2 + q 2 ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three]
-  simp [embed, Q, Real.dist_eq, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_three]
+  simp [embed, Q]
   ring
 
 /-- 領域は 0 ≤ x ≤ 1 で 2x² - x - 2 ≤ y ≤ x - 2 の部分（`region_eq` を平面の点で書いたもの）。 -/
@@ -217,8 +217,8 @@ theorem solid_subset :
   have hh₀ : 0 ≤ h := by nlinarith
   have hpH : dist p H = √2 * v := by
     refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-    rw [hH, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
-    simp [Real.dist_eq, sq_abs, mul_pow, hs]
+    rw [hH, NyushiMath.dist_sq_eq_fin_two]
+    simp [mul_pow, hs]
     ring
   rw [hpH, hH] at hq
   -- 回転した点 q の座標は (h + v cos θ, h - 2 - v cos θ, √2 v sin θ)

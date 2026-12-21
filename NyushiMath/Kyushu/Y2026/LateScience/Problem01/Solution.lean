@@ -41,7 +41,7 @@ def IsC₁ (C₁ : Sphere Plane) : Prop :=
 
 /-- 座標平面の2点の距離の2乗は，座標の差の2乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- A ≠ B。 -/
 theorem A_ne_B : A ≠ B :=

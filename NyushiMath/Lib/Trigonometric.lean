@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 三角関数の合成と極形式
@@ -357,8 +358,7 @@ X - O = r(cos θ, sin θ) と書ける。 -/
 theorem exists_sub_eq_polar_fin_two {O X : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (h : dist X O = r)
     (α : ℝ) : ∃ θ ∈ Ico α (α + 2 * π), X - O = r • !₂[cos θ, sin θ] := by
   have h2 : (X 0 - O 0) ^ 2 + (X 1 - O 1) ^ 2 = r ^ 2 := by
-    rw [← h, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
-      sq_abs]
+    rw [← h, dist_sq_eq_fin_two]
   obtain ⟨θ, hθ, hx, hy⟩ := exists_polar_Ico h2 α
   refine ⟨θ, hθ, ?_⟩
   ext i

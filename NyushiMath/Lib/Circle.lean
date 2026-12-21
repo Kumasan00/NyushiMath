@@ -619,8 +619,7 @@ theorem mem_orthRadius_iff_fin_two {s : EuclideanGeometry.Sphere (EuclideanSpace
       (Q 0 - s.center 0) * (X 0 - s.center 0) + (Q 1 - s.center 1) * (X 1 - s.center 1) =
         s.radius ^ 2 := by
   have hQ' : (Q 0 - s.center 0) ^ 2 + (Q 1 - s.center 1) ^ 2 = s.radius ^ 2 := by
-    rw [← EuclideanGeometry.mem_sphere.1 hQ, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two,
-      Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+    rw [← EuclideanGeometry.mem_sphere.1 hQ, dist_sq_eq_fin_two]
   rw [EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left, vsub_eq_sub, vsub_eq_sub]
   simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
     PiLp.sub_apply, star_trivial]

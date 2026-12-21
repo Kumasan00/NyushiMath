@@ -48,7 +48,7 @@ def Cond3 (a b : ℝ) (Q R : Plane) : Prop :=
 
 /-- 座標平面の 2 点間の距離の 2 乗は，座標の差の 2 乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- C(a/2, b/2)。 -/
 theorem C_eq (a b : ℝ) : C a b = !₂[a / 2, b / 2] := by

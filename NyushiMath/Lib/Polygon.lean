@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 外接多角形の周の長さ
@@ -53,7 +54,7 @@ theorem isometry_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β : ℝ) :
     Isometry fun t : ℝ ↦ !₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β] := by
   refine Isometry.of_dist_eq fun s t ↦ ?_
   rw [Real.dist_eq, ← pow_left_inj₀ dist_nonneg (abs_nonneg _) two_ne_zero, sq_abs,
-    EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+    dist_sq_eq_fin_two]
   simp
   linear_combination (s - t) ^ 2 * sin_sq_add_cos_sq β
 
@@ -195,8 +196,7 @@ theorem frontier_inter_halfPlanes {ι : Type*} [Finite ι] (O : EuclideanSpace �
     have hy : !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] ∈ Metric.ball x ε := by
       have hd : dist !₂[x 0 + ε / 2 * cos (β j), x 1 + ε / 2 * sin (β j)] x ^ 2 =
           (ε / 2) ^ 2 := by
-        rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
-          sq_abs]
+        rw [dist_sq_eq_fin_two]
         simp
         linear_combination (ε / 2) ^ 2 * cos_sq_add_sin_sq (β j)
       rw [Metric.mem_ball, (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 hd]

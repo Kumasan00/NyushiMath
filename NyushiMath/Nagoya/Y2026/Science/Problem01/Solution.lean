@@ -305,52 +305,20 @@ theorem arctan_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   refine ⟨arctan_pos.2 (by positivity), arctan_strictMono ?_, arctan_lt_pi_div_two _⟩
   exact one_div_lt_one_div_of_lt (by positivity) (by nlinarith)
 
-/-- c > 0 のとき，P = (c, 1/c) について，直線 OP が x 軸の正の向きとなす角を
-γ = arctan(1/c²) とすると P = (OP cos γ, OP sin γ)。 -/
-theorem pt_eq_polar {c : ℝ} (hc : 0 < c) :
-    c = dist O (pt c) * cos (arctan (1 / c ^ 2)) ∧
-      1 / c = dist O (pt c) * sin (arctan (1 / c ^ 2)) := by
-  -- OP = √(c² + 1/c²) = c√(1 + (1/c²)²)
-  have hd : dist O (pt c) = c * √(1 + (1 / c ^ 2) ^ 2) := by
-    rw [EuclideanSpace.dist_eq, Fin.sum_univ_two,
-      show c * √(1 + (1 / c ^ 2) ^ 2) = √(c ^ 2 * (1 + (1 / c ^ 2) ^ 2)) by
-        rw [sqrt_mul (sq_nonneg c), sqrt_sq hc.le]]
-    simp only [pt, O, Real.dist_eq, sq_abs, Fin.isValue, PiLp.zero_apply]
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    congr 1
-    field_simp
-    ring
-  have hs : 0 < √(1 + (1 / c ^ 2) ^ 2) := by positivity
-  rw [cos_arctan, sin_arctan, hd]
-  constructor
-  · field_simp
-  · field_simp
-
-/-- 0 < a < b のとき，θ = α - β（α = arctan(1/a²)，β = arctan(1/b²)）。cos θ = cos(α - β) で，
-0 ≤ θ ≤ π，0 < α - β < π/2。 -/
+/-- 0 < a < b のとき，θ = α - β（α = arctan(1/a²)，β = arctan(1/b²)）：OA→ = a(1, 1/a²)，
+OB→ = b(1, 1/b²) は傾き 1/a²，1/b² の向きのベクトルなので，なす角は傾斜角の差 |β - α| = α - β。 -/
 theorem θ_eq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     θ a b = arctan (1 / a ^ 2) - arctan (1 / b ^ 2) := by
   have hb : 0 < b := ha.trans hab
-  obtain ⟨hβ, hβα, hα⟩ := arctan_bounds ha hab
-  obtain ⟨hAx, hAy⟩ := pt_eq_polar ha
-  obtain ⟨hBx, hBy⟩ := pt_eq_polar hb
-  have h := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two O (pt b) (pt a)
-  set α := arctan (1 / a ^ 2)
-  set β := arctan (1 / b ^ 2)
-  set dA := dist O (pt a)
-  set dB := dist O (pt b)
-  have hdA : dA ≠ 0 := by rintro h0; rw [h0, zero_mul] at hAx; exact ha.ne' hAx
-  have hdB : dB ≠ 0 := by rintro h0; rw [h0, zero_mul] at hBx; exact hb.ne' hBx
-  simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero] at h
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
-  -- OA→ · OB→ = ab + 1/(ab) = OA · OB (cos α cos β + sin α sin β) = OA · OB cos(α - β)
-  have hcos : cos (θ a b) = cos (α - β) := by
-    have e : b * a + 1 / b * (1 / a) = cos (α - β) * (dB * dA) := by
-      rw [cos_sub]
-      linear_combination a * hBx + dB * cos β * hAx + 1 / a * hBy + dB * sin β * hAy
-    rw [θ]
-    exact mul_right_cancel₀ (mul_ne_zero hdB hdA) (h.trans e)
-  exact injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩ ⟨by linarith, by linarith [pi_pos]⟩ hcos
+  obtain ⟨-, hβα, -⟩ := arctan_bounds ha hab
+  -- OP→ = c(1, 1/c²) は傾き 1/c² の向きのベクトル。
+  have e {c : ℝ} (hc : 0 < c) : pt c -ᵥ O = c • !₂[1, 1 / c ^ 2] := by
+    ext i
+    fin_cases i <;> simp [pt, O]
+    field_simp
+  rw [θ, EuclideanGeometry.angle, e hb, e ha, InnerProductGeometry.angle_smul_left_of_pos _ _ hb,
+    InnerProductGeometry.angle_smul_right_of_pos _ _ ha, NyushiMath.angle_slope_fin_two,
+    abs_sub_comm, abs_of_pos (sub_pos.2 hβα)]
 
 /-- 加法定理：0 < a < b のとき，tan θ = tan(α - β) = (tan α - tan β)/(1 + tan α tan β)
 = (b² - a²)/(a²b² + 1)。 -/
@@ -659,25 +627,20 @@ theorem S_eq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     S a b = (volume (convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)})).toReal -
       (volume {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
         p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))}).toReal := by
-  have hT : volume (convexHull ℝ {(0 : ℝ × ℝ), (a, 1 / a), (b, 1 / b)}) < ⊤ :=
-    ((Set.toFinite _).isCompact_convexHull ℝ).measure_lt_top
-  have hU : MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
+  -- 図形と弓形はどちらも連続な2曲線で挟まれた縦線集合なので，コンパクト
+  have hR : IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 b ∧
+      p.2 ∈ Set.Icc (p.1 / b ^ 2) (min (p.1 / a ^ 2) (1 / max p.1 a))} :=
+    NyushiMath.isCompact_between (u := fun x ↦ x / b ^ 2) (by fun_prop)
+      ((continuous_id.div_const _).min (continuous_const.div (continuous_id.max continuous_const)
+        fun x ↦ (ha.trans_le (le_max_right x a)).ne')).continuousOn
+  have hU : IsCompact {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧
       p.2 ∈ Set.Icc (1 / p.1) ((a + b - p.1) / (a * b))} :=
-    measurableSet_region_between_cc (f := fun x ↦ 1 / x) (g := fun x ↦ (a + b - x) / (a * b))
-      (by fun_prop) (by fun_prop) measurableSet_Icc
-  have hunion := triangle_eq_union ha hab
-  rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab, hunion,
-    measure_union₀ hU.nullMeasurableSet
-      (measure_mono_null (inter_subset ha)
-        (NyushiMath.volume_graph_on (by fun_prop) measurableSet_Icc)),
-    ENNReal.toReal_add]
-  · ring
-  · refine (lt_of_le_of_lt (measure_mono ?_) hT).ne
-    rw [hunion]
-    exact Set.subset_union_left
-  · refine (lt_of_le_of_lt (measure_mono ?_) hT).ne
-    rw [hunion]
-    exact Set.subset_union_right
+    NyushiMath.isCompact_between (u := fun x ↦ 1 / x) (v := fun x ↦ (a + b - x) / (a * b))
+      (continuousOn_const.div continuousOn_id fun x hx ↦ (ha.trans_le hx.1).ne') (by fun_prop)
+  rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab, triangle_eq_union ha hab,
+    NyushiMath.volume_union_of_inter_subset_graph hR hU (g := fun x ↦ 1 / x) (by fun_prop)
+      measurableSet_Icc (inter_subset ha)]
+  ring
 
 /-- (1) 別解（三角形から弓形を引く）：S = log b - log a。 -/
 theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by

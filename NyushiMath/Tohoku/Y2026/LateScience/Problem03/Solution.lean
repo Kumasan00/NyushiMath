@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -27,14 +28,8 @@ theorem sum_eq_zero_of_tendsto {a b L : ℝ}
   have h₁ : Tendsto (fun x ↦ sin (a + x) + cos (b + x)) (𝓝[≠] 0) (𝓝 (sin a + cos b)) := by
     have : Continuous (fun x ↦ sin (a + x) + cos (b + x)) := by fun_prop
     simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-  have h₂ : Tendsto (fun x ↦ (sin (a + x) + cos (b + x)) / x * x) (𝓝[≠] 0) (𝓝 (L * 0)) :=
-    h.mul (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id)
-  have h₃ : Tendsto (fun x ↦ sin (a + x) + cos (b + x)) (𝓝[≠] 0) (𝓝 (L * 0)) := by
-    refine h₂.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with x hx
-    exact div_mul_cancel₀ _ hx
-  rw [mul_zero] at h₃
-  exact tendsto_nhds_unique h₁ h₃
+  exact tendsto_nhds_unique h₁ (NyushiMath.tendsto_zero_of_tendsto_div (g := id)
+    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) self_mem_nhdsWithin h)
 
 /-- sin a + cos b = 0 ならば，sin x / x → 1 より，商は cos a - sin b に収束する。 -/
 theorem tendsto_of_sum_eq_zero {a b : ℝ} (h : sin a + cos b = 0) :
@@ -56,52 +51,22 @@ theorem sin_eq_neg_cos {a b : ℝ} (h : sin a + cos b = 0) (hL : 0 < cos a - sin
   · linarith
   · exact h₂
 
-/-- cos(3π/2) = 0，sin(3π/2) = -1。 -/
-theorem cos_sin_three_pi_div_two : cos (3 * π / 2) = 0 ∧ sin (3 * π / 2) = -1 := by
-  have : 3 * π / 2 = π / 2 + π := by ring
-  rw [this, cos_add_pi, sin_add_pi, cos_pi_div_two, sin_pi_div_two]
-  simp
-
-/-- cos(7π/6) = -√3/2，sin(7π/6) = -1/2。 -/
-theorem cos_sin_seven_pi_div_six : cos (7 * π / 6) = -(√3 / 2) ∧ sin (7 * π / 6) = -(1 / 2) := by
-  have : 7 * π / 6 = π / 6 + π := by ring
-  rw [this, cos_add_pi, sin_add_pi, cos_pi_div_six, sin_pi_div_six]
-  simp
-
-/-- cos(5π/3) = 1/2，sin(5π/3) = -√3/2。 -/
-theorem cos_sin_five_pi_div_three : cos (5 * π / 3) = 1 / 2 ∧ sin (5 * π / 3) = -(√3 / 2) := by
-  have : 5 * π / 3 = -(π / 3) + 2 * π := by ring
-  rw [this, cos_add_two_pi, sin_add_two_pi, cos_neg, sin_neg, cos_pi_div_three, sin_pi_div_three]
-  simp
-
-/-- cos(11π/6) = √3/2，sin(11π/6) = -1/2。 -/
-theorem cos_sin_eleven_pi_div_six : cos (11 * π / 6) = √3 / 2 ∧ sin (11 * π / 6) = -(1 / 2) := by
-  have : 11 * π / 6 = -(π / 6) + 2 * π := by ring
-  rw [this, cos_add_two_pi, sin_add_two_pi, cos_neg, sin_neg, cos_pi_div_six, sin_pi_div_six]
-  simp
-
-/-- 0 ≤ a < 2π で cos a = 1 ならば a = 0。 -/
+/-- 0 ≤ a < 2π で cos a = 1 = cos 0 ならば a = 0（a = 2π - 0 は範囲外）。 -/
 theorem eq_zero_of_cos_eq_one {a : ℝ} (ha : a ∈ Set.Ico 0 (2 * π)) (h : cos a = 1) :
     a = 0 := by
-  have hs : sin a = 0 := by
-    have : sin a ^ 2 = 0 := by linear_combination sin_sq_add_cos_sq a - (cos a + 1) * h
-    exact pow_eq_zero_iff (two_ne_zero) |>.1 this
-  exact NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha ⟨le_rfl, by positivity⟩ (by rw [h, cos_zero])
-    (by rw [hs, sin_zero])
+  rw [← cos_zero, NyushiMath.cos_eq_cos_iff_Icc (Set.Ico_subset_Icc_self ha)
+    ⟨le_rfl, pi_pos.le⟩] at h
+  exact h.resolve_right (by rw [sub_zero]; exact ha.2.ne)
 
-/-- 0 ≤ a < 2π で cos a = 1/2 ならば，a = π/3（sin a = √3/2）または a = 5π/3（sin a = -√3/2）。 -/
+/-- 0 ≤ a < 2π で cos a = 1/2 = cos(π/3) ならば，a = π/3（sin a = √3/2）または
+a = 2π - π/3 = 5π/3（sin a = -√3/2）。 -/
 theorem eq_of_cos_eq_half {a : ℝ} (ha : a ∈ Set.Ico 0 (2 * π)) (h : cos a = 1 / 2) :
     (a = π / 3 ∧ sin a = √3 / 2) ∨ (a = 5 * π / 3 ∧ sin a = -(√3 / 2)) := by
-  have hs : sin a ^ 2 = (√3 / 2) ^ 2 := by
-    rw [div_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-    linear_combination sin_sq_add_cos_sq a - (cos a + 1 / 2) * h
-  rcases sq_eq_sq_iff_eq_or_eq_neg.1 hs with hs | hs
-  · exact Or.inl ⟨NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha
-      ⟨by positivity, by linarith [pi_pos]⟩ (by rw [h, cos_pi_div_three])
-      (by rw [hs, sin_pi_div_three]), hs⟩
-  · exact Or.inr ⟨NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero ha
-      ⟨by positivity, by linarith [pi_pos]⟩ (by rw [h, cos_sin_five_pi_div_three.1])
-      (by rw [hs, cos_sin_five_pi_div_three.2]), hs⟩
+  rw [← cos_pi_div_three, NyushiMath.cos_eq_cos_iff_Icc (Set.Ico_subset_Icc_self ha)
+    ⟨by positivity, by linarith [pi_pos]⟩, show 2 * π - π / 3 = 5 * π / 3 by ring] at h
+  rcases h with rfl | rfl
+  · exact Or.inl ⟨rfl, sin_pi_div_three⟩
+  · exact Or.inr ⟨rfl, NyushiMath.sin_five_pi_div_three⟩
 
 /-- 条件：0 ≤ a < 2π，0 ≤ b < 2π で，x → 0 のとき (sin(a + x) + cos(b + x))/x が正の整数に
 収束する。 -/
@@ -141,31 +106,31 @@ theorem solve {a b : ℝ} :
       rcases eq_of_cos_eq_half ha hca with ⟨rfl, hsa⟩ | ⟨rfl, hsa⟩
       · refine Or.inr (Or.inl ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
           ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩)
-        · rw [hcb, hsa, cos_sin_seven_pi_div_six.1]
-        · rw [hsb, hca, cos_sin_seven_pi_div_six.2]
+        · rw [hcb, hsa, NyushiMath.cos_seven_pi_div_six]
+        · rw [hsb, hca, NyushiMath.sin_seven_pi_div_six]
       · refine Or.inr (Or.inr ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
           ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩)
-        · rw [hcb, hsa, cos_sin_eleven_pi_div_six.1, neg_neg]
-        · rw [hsb, hca, cos_sin_eleven_pi_div_six.2]
+        · rw [hcb, hsa, NyushiMath.cos_eleven_pi_div_six, neg_neg]
+        · rw [hsb, hca, NyushiMath.sin_eleven_pi_div_six]
     · have hca : cos a = 1 := by push_cast at hL; linarith
       obtain rfl := eq_zero_of_cos_eq_one ha hca
       refine Or.inl ⟨rfl, NyushiMath.eq_of_cos_eq_of_sin_eq_Ico_zero hb
         ⟨by positivity, by linarith [pi_pos]⟩ ?_ ?_⟩
-      · rw [hcb, sin_zero, cos_sin_three_pi_div_two.1, neg_zero]
-      · rw [hsb, hca, cos_sin_three_pi_div_two.2]
+      · rw [hcb, sin_zero, NyushiMath.cos_three_pi_div_two, neg_zero]
+      · rw [hsb, hca, NyushiMath.sin_three_pi_div_two]
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · refine ⟨⟨le_rfl, by positivity⟩, ⟨by positivity, by linarith [pi_pos]⟩,
-        by rw [sin_zero, cos_sin_three_pi_div_two.1, add_zero], 2, two_pos, ?_⟩
-      rw [cos_zero, cos_sin_three_pi_div_two.2]
+        by rw [sin_zero, NyushiMath.cos_three_pi_div_two, add_zero], 2, two_pos, ?_⟩
+      rw [cos_zero, NyushiMath.sin_three_pi_div_two]
       norm_num
     · refine ⟨⟨by positivity, by linarith [pi_pos]⟩, ⟨by positivity, by linarith [pi_pos]⟩,
-        by rw [sin_pi_div_three, cos_sin_seven_pi_div_six.1, add_neg_cancel], 1, one_pos, ?_⟩
-      rw [cos_pi_div_three, cos_sin_seven_pi_div_six.2]
+        by rw [sin_pi_div_three, NyushiMath.cos_seven_pi_div_six, add_neg_cancel], 1, one_pos, ?_⟩
+      rw [cos_pi_div_three, NyushiMath.sin_seven_pi_div_six]
       norm_num
     · refine ⟨⟨by positivity, by linarith [pi_pos]⟩, ⟨by positivity, by linarith [pi_pos]⟩,
-        by rw [cos_sin_five_pi_div_three.2, cos_sin_eleven_pi_div_six.1, neg_add_cancel], 1,
-        one_pos, ?_⟩
-      rw [cos_sin_five_pi_div_three.1, cos_sin_eleven_pi_div_six.2]
+        by rw [NyushiMath.sin_five_pi_div_three, NyushiMath.cos_eleven_pi_div_six,
+          neg_add_cancel], 1, one_pos, ?_⟩
+      rw [NyushiMath.cos_five_pi_div_three, NyushiMath.sin_eleven_pi_div_six]
       norm_num
 
 /-- 条件を満たす (a, b) は (0, 3π/2)，(π/3, 7π/6)，(5π/3, 11π/6) の3組。 -/

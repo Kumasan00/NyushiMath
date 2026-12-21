@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 円に内接する正多角形
@@ -14,6 +15,11 @@ public import Mathlib
 - 正 N 角形には外接円の中心がある：へこみがなく，辺の長さと内角の大きさがすべて等しい N 角形には，
   すべての頂点から等距離にある点（中心）があり，頂点は中心のまわりの角 2π/N の回転で次の頂点に
   移る。内角は (N - 2)π/N。
+- 円に内接する正 N 角形の頂点は 1 の N 乗根の回転（複素数平面）：頂点 V₀，…，V_{N-1} が点 O から
+  等距離にあれば，1 の原始 N 乗根 ω で Vₖ - O = ωᵏ(V₀ - O)。とくに単位円に内接するなら Vₖ = V₀ωᵏ。
+- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根なら zᴺ - 1 = (z - 1)(z - ω)⋯(z - ω^{N-1})。
+  Mathlib には多項式の等式 `X_pow_sub_C_eq_prod`・`IsPrimitiveRoot.X_pow_sub_one_eq_prod` はあるが，
+  複素数 z での値の等式の形はない。
 - 直線に関して同じ側にある2点では外積が同符号：座標平面の直線 AB に関して X，Y が同じ側にあれば
   (B - A) × (X - A) と (B - A) × (Y - A) の積は正，反対側にあれば負（へこみのない多角形の条件を
   座標の符号に直すのに使う）。
@@ -21,7 +27,7 @@ public import Mathlib
 正 N 角形は，へこみのない N 角形（各辺を通る直線に関して，残りの頂点がすべて同じ側にある）で，
 辺の長さがすべて等しく，内角の大きさがすべて等しいものとして書く。添字は mod N で考える。
 平面は，存在は2次元の実内積空間 E（`EuclideanSpace ℝ (Fin 2)`，ℂ など），中心角・中心・内角と外積は
-座標を使うので `EuclideanSpace ℝ (Fin 2)`。Mathlib に正多角形の定理はない。
+座標を使うので `EuclideanSpace ℝ (Fin 2)`，1 の N 乗根は複素数平面 ℂ。Mathlib に正多角形の定理はない。
 -/
 
 @[expose] public section
@@ -523,9 +529,6 @@ theorem angle_center_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   have hdist : ∀ X Y : EuclideanSpace ℝ (Fin 2), dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 :=
     fun X Y ↦ by
       rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-  have hinner : ∀ x y : EuclideanSpace ℝ (Fin 2), ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := fun x y ↦ by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
-    ring
   -- 頂点 Vⱼ を複素数 zⱼ = (Vⱼ - O の x 成分)/r + (y 成分)/r · i（|zⱼ| = 1）で表す
   set z : Fin N → ℂ := fun j ↦ ⟨(V j 0 - O 0) / r, (V j 1 - O 1) / r⟩
   have hz : ∀ j, Complex.normSq (z j) = 1 := fun j ↦ by
@@ -569,7 +572,7 @@ theorem angle_center_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   -- cos ∠Vᵢ₋₁OVᵢ = (Vᵢ₋₁ - O)·(Vᵢ - O) = cos(2π/N)
   have hcos : cos (∠ (V (i - 1)) O (V i)) = cos (2 * π / N) := by
     rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-      ← dist_eq_norm, ← dist_eq_norm, hO, hO, hinner, ← hre]
+      ← dist_eq_norm, ← dist_eq_norm, hO, hO, inner_eq_fin_two, ← hre]
     simp only [z, Complex.mul_re, Complex.conj_re, Complex.conj_im, PiLp.sub_apply]
     field_simp
     ring
@@ -628,9 +631,6 @@ theorem exists_rotation_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   have hdist : ∀ X Y : EuclideanSpace ℝ (Fin 2), dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 :=
     fun X Y ↦ by
       rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-  have hinner : ∀ x y : EuclideanSpace ℝ (Fin 2), ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := fun x y ↦ by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
-    ring
   -- 辺の長さ s は 0 でない
   set s := dist (V 0) (V (0 + 1)) with hs
   have hsj : ∀ j, dist (V j) (V (j + 1)) = s := fun j ↦ hside j 0
@@ -661,7 +661,7 @@ theorem exists_rotation_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
       have := hsj (j - 1)
       rwa [sub_add_cancel] at this
     rw [← dist_eq_norm_vsub, ← dist_eq_norm_vsub, dist_comm (V (j + 1)), hd1, hsj, vsub_eq_sub,
-      vsub_eq_sub, hinner] at h
+      vsub_eq_sub, inner_eq_fin_two] at h
     rw [EuclideanGeometry.angle]
     simp only [q, e, w, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.sub_re,
       Complex.sub_im, sub_add_cancel, PiLp.sub_apply] at h ⊢
@@ -887,5 +887,126 @@ theorem angle_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   · exact div_nonneg (mul_nonneg (by linarith) pi_pos.le) hN0.le
   · rw [div_le_iff₀ hN0]
     nlinarith [pi_pos]
+
+/-! ### 複素数平面の正 N 角形 -/
+
+section Complex
+
+open Complex
+
+open Fin.CommRing in
+/-- 円に内接する正 N 角形の頂点は 1 の N 乗根の回転：へこみがなく，辺の長さと内角の大きさがすべて
+等しい N 角形 V₀V₁…V_{N-1}（N ≥ 3，頂点は複素数）の頂点がすべて点 O から距離 r にあるとき，1 の
+原始 N 乗根 ω があって Vₖ - O = ωᵏ(V₀ - O)（k = 0, 1, …, N - 1）。正 N 角形の条件は
+`exists_rotation_regularPolygon` と同じ形で書く。
+
+座標平面に移して `exists_rotation_regularPolygon` を使うと，回転 z（実部 cos(2π/N)，|z| = 1）と中心 c
+で Vᵢ₊₁ - c = z(Vᵢ - c)。V₀，V₁，V₂ は相異なり c からも O からも等距離なので c = O，
+z = cos(2π/N) ± i sin(2π/N) は 1 の原始 N 乗根。 -/
+theorem exists_isPrimitiveRoot_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N) {V : Fin N → ℂ}
+    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
+    (hside : ∀ i j, dist (V i) (V (i + 1)) = dist (V j) (V (j + 1)))
+    (hangle : ∀ i j, ∠ (V (i - 1)) (V i) (V (i + 1)) = ∠ (V (j - 1)) (V j) (V (j + 1)))
+    {O : ℂ} {r : ℝ} (hO : ∀ i, dist (V i) O = r) :
+    ∃ ω : ℂ, IsPrimitiveRoot ω N ∧ ∀ k : Fin N, V k - O = ω ^ (k : ℕ) * (V 0 - O) := by
+  -- 座標平面 EuclideanSpace ℝ (Fin 2) に移して `exists_rotation_regularPolygon` を使う
+  set e := Complex.orthonormalBasisOneI.repr with he
+  have he0 : ∀ z : ℂ, e z 0 = z.re := fun z ↦ by simp [e]
+  have he1 : ∀ z : ℂ, e z 1 = z.im := fun z ↦ by simp [e]
+  have hconv' : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, e (V i), e (V (i + 1))].SSameSide (e (V j)) (e (V k)) := fun i j k h₁ h₂ h₃ h₄ ↦ by
+    have := (e.toLinearEquiv.toAffineEquiv.sSameSide_map_iff).2 (hconv i j k h₁ h₂ h₃ h₄)
+    rwa [AffineSubspace.map_span, Set.image_pair] at this
+  have hside' : ∀ i j, dist (e (V i)) (e (V (i + 1))) = dist (e (V j)) (e (V (j + 1))) :=
+    fun i j ↦ by rw [e.dist_map, e.dist_map, hside]
+  have hA : ∀ a b c : ℂ, ∠ (e a) (e b) (e c) = ∠ a b c := fun a b c ↦ by
+    simp only [EuclideanGeometry.angle, vsub_eq_sub, ← map_sub]
+    exact e.toLinearIsometry.angle_map _ _
+  have hangle' : ∀ i j, ∠ (e (V (i - 1))) (e (V i)) (e (V (i + 1))) =
+      ∠ (e (V (j - 1))) (e (V j)) (e (V (j + 1))) := fun i j ↦ by rw [hA, hA, hangle]
+  obtain ⟨z, c, hz1, hzre, hzim, hc0, hrot⟩ :=
+    exists_rotation_regularPolygon (V := fun i ↦ e (V i)) hN hconv' hside' hangle'
+  simp only [he0, he1, Complex.eta] at hc0 hrot
+  -- 回転の中心 c は外接円の中心 O：V₀，V₁，V₂ は相異なり，c からも O からも等距離
+  have hz0 : z ≠ 0 := fun h ↦ hzim (by rw [h, zero_im])
+  have hz1' : z ≠ 1 := fun h ↦ hzim (by rw [h, one_im])
+  have hz2 : z ^ 2 ≠ 1 := fun h ↦ hzim (by
+    have : (z - 1) * (z + 1) = 0 := by linear_combination h
+    rcases mul_eq_zero.1 this with h' | h'
+    · rw [sub_eq_zero.1 h', one_im]
+    · rw [eq_neg_of_add_eq_zero_left h', neg_im, one_im, neg_zero])
+  have hd0 : V 0 - c ≠ 0 := sub_ne_zero.2 hc0
+  have hr1 : V 1 - c = z * (V 0 - c) := by simpa using hrot 0
+  have hr2 : V 2 - c = z * (V 1 - c) := by
+    simpa [show (1 : Fin N) + 1 = 2 from one_add_one_eq_two] using hrot 1
+  have h01 : V 0 ≠ V 1 := fun h ↦ hz1' (mul_right_cancel₀ hd0 (by rw [one_mul, ← hr1, ← h]))
+  have h12 : V 1 ≠ V 2 := fun h ↦ hz1' (mul_right_cancel₀ (hr1 ▸ mul_ne_zero hz0 hd0)
+    (by rw [one_mul, ← hr2, ← h]))
+  have h02 : V 0 ≠ V 2 := fun h ↦ hz2 (mul_right_cancel₀ hd0 (by rw [one_mul, sq, mul_assoc,
+    ← hr1, ← hr2, ← h]))
+  have hdc : ∀ n : ℕ, dist (V n) c = dist (V 0) c := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, Complex.dist_eq, hrot, norm_mul, hz1, one_mul,
+        ← Complex.dist_eq, ih]
+  have hcO : c = O := by
+    by_contra hne
+    rcases eq_of_dist_eq_of_dist_eq_of_finrank_eq_two Complex.finrank_real_complex hne h01
+      rfl (by simpa using hdc 1) (by simpa using hdc 2) (hO 0) (hO 1) (hO 2) with h | h
+    · exact h02 h.symm
+    · exact h12 h.symm
+  rw [hcO] at hrot
+  -- z は cos(2π/N) ± i sin(2π/N) で，1 の原始 N 乗根
+  have hω : exp (2 * π * I / N) = Real.cos (2 * π / N) + Real.sin (2 * π / N) * I := by
+    rw [show 2 * (π : ℂ) * I / N = ((2 * π / N : ℝ) : ℂ) * I by push_cast; ring, exp_mul_I,
+      ← ofReal_cos, ← ofReal_sin]
+  have hprim := Complex.isPrimitiveRoot_exp N (NeZero.ne N)
+  rw [hω] at hprim
+  have him : z.im ^ 2 = Real.sin (2 * π / N) ^ 2 := by
+    have h := Complex.sq_norm z
+    rw [hz1, Complex.normSq_apply, hzre] at h
+    linear_combination -h - Real.sin_sq_add_cos_sq (2 * π / N)
+  have hzω : IsPrimitiveRoot z N := by
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 him with h | h
+    · convert hprim using 1
+      apply Complex.ext <;> simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im,
+        mul_one, sub_zero, add_im, mul_im, zero_add, add_zero, hzre, h]
+    · convert hprim.map_of_injective (starRingEnd ℂ).injective using 1
+      apply Complex.ext <;> simp only [map_add, map_mul, conj_ofReal, conj_I, add_re, ofReal_re,
+        mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_zero, add_im, mul_im, zero_add,
+        add_zero, neg_re, neg_im, mul_neg, neg_zero, hzre, h]
+  have hpow : ∀ n : ℕ, V n - O = z ^ n * (V 0 - O) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, hrot, ih, pow_succ]; ring
+  exact ⟨z, hzω, fun k ↦ by rw [← hpow, Fin.cast_val_eq_self]⟩
+
+/-- 単位円に内接する正 N 角形の頂点は 1 の N 乗根の回転：へこみがなく，辺の長さと内角の大きさが
+すべて等しい N 角形 V₀V₁…V_{N-1}（N ≥ 3）の頂点がすべて単位円周上にあるとき，1 の原始 N 乗根 ω が
+あって Vₖ = V₀ωᵏ（k = 0, 1, …, N - 1）。`exists_isPrimitiveRoot_regularPolygon` で O = 0，r = 1 の
+場合。 -/
+theorem exists_isPrimitiveRoot_regularPolygon_unit {N : ℕ} [NeZero N] (hN : 3 ≤ N)
+    {V : Fin N → ℂ}
+    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
+      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
+    (hside : ∀ i j, dist (V i) (V (i + 1)) = dist (V j) (V (j + 1)))
+    (hangle : ∀ i j, ∠ (V (i - 1)) (V i) (V (i + 1)) = ∠ (V (j - 1)) (V j) (V (j + 1)))
+    (hV : ∀ i, ‖V i‖ = 1) :
+    ∃ ω : ℂ, IsPrimitiveRoot ω N ∧ ∀ k : Fin N, V k = V 0 * ω ^ (k : ℕ) := by
+  obtain ⟨ω, hω, h⟩ := exists_isPrimitiveRoot_regularPolygon hN hconv hside hangle
+    (O := 0) (r := 1) fun i ↦ by rw [dist_zero_right, hV]
+  exact ⟨ω, hω, fun k ↦ by simpa [mul_comm] using h k⟩
+
+/-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根（N ≥ 1）のとき，
+zᴺ - 1 = (z - 1)(z - ω)(z - ω²)⋯(z - ω^{N-1})（1，ω，…，ω^{N-1} は zᴺ = 1 の N 個の解）。 -/
+theorem pow_sub_one_eq_prod {N : ℕ} (hN : 0 < N) {ω : ℂ} (hω : IsPrimitiveRoot ω N) (z : ℂ) :
+    z ^ N - 1 = ∏ k ∈ Finset.range N, (z - ω ^ k) := by
+  have h := congrArg (Polynomial.eval z) (X_pow_sub_C_eq_prod hω hN (one_pow N))
+  simpa [Polynomial.eval_prod] using h
+
+end Complex
 
 end NyushiMath

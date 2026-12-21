@@ -1,6 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Limit
 import NyushiMath.Lib.LocalExtremum
 
 /-!
@@ -25,16 +28,10 @@ theorem continuous_integrand : Continuous fun t : ℝ ↦ log (4 * t ^ 2 + 1) :=
 /-- f'(x) = log{4(x + 1)² + 1} - log(4x² + 1)（積分区間の上端・下端での被積分関数の値の差）。 -/
 theorem hasDerivAt_f (x : ℝ) :
     HasDerivAt f (log (4 * (x + 1) ^ 2 + 1) - log (4 * x ^ 2 + 1)) x := by
-  have hc := continuous_integrand
-  have hF : f = fun x ↦ (∫ t in (0 : ℝ)..x + 1, log (4 * t ^ 2 + 1)) -
-      ∫ t in (0 : ℝ)..x, log (4 * t ^ 2 + 1) := by
-    funext x
-    rw [f, intervalIntegral.integral_interval_sub_left (hc.intervalIntegrable _ _)
-      (hc.intervalIntegrable _ _)]
-  rw [hF]
-  have h1 := ((hc.integral_hasStrictDerivAt 0 (x + 1)).hasDerivAt).comp_add_const x 1
-  have h2 := (hc.integral_hasStrictDerivAt 0 x).hasDerivAt
-  exact h1.sub h2
+  have h := NyushiMath.hasDerivAt_integral_comp continuous_integrand (hasDerivAt_id' x)
+    ((hasDerivAt_id' x).add_const 1)
+  rw [mul_one, mul_one] at h
+  exact h
 
 /-- f'(x) > 0 ⇔ x > -1/2（log が単調増加なので真数どうしを比べる）。 -/
 theorem deriv_pos_iff (x : ℝ) :
@@ -113,11 +110,10 @@ theorem part1 :
     {x | IsLocalMin f x} = {-1 / 2} ∧ {x | IsLocalMax f x} = ∅ ∧
       f (-1 / 2) = log 2 + π / 2 - 2 := by
   -- 増減表：x = -1/2 の左で減少，右で増加
-  have hmin : ∀ y, y ≠ -1 / 2 → f (-1 / 2) < f y := by
-    intro y hy
-    rcases lt_or_gt_of_ne hy with h | h
-    · exact strictAntiOn_f (mem_Iic.2 h.le) (mem_Iic.2 le_rfl) h
-    · exact strictMonoOn_f (mem_Ici.2 le_rfl) (mem_Ici.2 h.le) h
+  have hmin : ∀ y, y ≠ -1 / 2 → f (-1 / 2) < f y := fun y hy ↦
+    NyushiMath.lt_of_strictAntiOn_of_strictMonoOn (D := univ)
+      (strictAntiOn_f.mono inter_subset_right) (strictMonoOn_f.mono inter_subset_right) trivial
+      trivial hy
   refine ⟨?_, ?_, ?_⟩
   · ext x
     simp only [mem_ofPred_eq, mem_singleton_iff]
@@ -224,14 +220,6 @@ theorem tendsto_upper :
   rw [hd]
   field_simp
 
-/-- h → 0（h ≠ 0）のとき log(1 + h)/h → 1。 -/
-theorem tendsto_log_one_add_div :
-    Tendsto (fun h : ℝ ↦ log (1 + h) / h) (𝓝[≠] 0) (𝓝 1) := by
-  have := (hasDerivAt_log one_ne_zero).tendsto_slope_zero
-  simp only [log_one, sub_zero, inv_one, smul_eq_mul] at this
-  refine this.congr fun h ↦ ?_
-  ring
-
 /-- (2) x → ∞ のとき x{f(x) - f(x - 1)} → 2。 -/
 theorem part2 : Tendsto (fun x ↦ x * (f x - f (x - 1))) atTop (𝓝 2) := by
   -- 平均値の定理で x - 1 < c < x をとり，h = (8c + 4)/(4c² + 1) とおく
@@ -257,7 +245,7 @@ theorem part2 : Tendsto (fun x ↦ x * (f x - f (x - 1))) atTop (𝓝 2) := by
     filter_upwards [eventually_gt_atTop 0] with x hx
     field_simp
   -- x{f(x) - f(x - 1)} = xh・log(1 + h)/h
-  have := hxh.mul (tendsto_log_one_add_div.comp h0)
+  have := hxh.mul (NyushiMath.tendsto_log_one_add_div.comp h0)
   rw [mul_one] at this
   refine this.congr' ?_
   have key : ∀ a b L : ℝ, b ≠ 0 → a * b * (L / b) = a * L := by
@@ -299,7 +287,7 @@ theorem tendsto_mul_deriv :
     filter_upwards [eventually_gt_atTop 0] with c hc
     simp only [h]
     field_simp
-  have := tendsto_mul_ratio.mul (tendsto_log_one_add_div.comp h0)
+  have := tendsto_mul_ratio.mul (NyushiMath.tendsto_log_one_add_div.comp h0)
   rw [mul_one] at this
   refine this.congr' ?_
   have key : ∀ a b L : ℝ, b ≠ 0 → a * b * (L / b) = a * L := by

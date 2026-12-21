@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Cubic
+import NyushiMath.Lib.Remainder
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第2問
@@ -68,24 +70,17 @@ theorem lt_of_g_eq {p x : ℝ} (hp : 2 * √3 / 9 < p) (hx : -x ^ 3 + x = p) : x
   have := g_le_of_ge (not_lt.1 h)
   linarith
 
-/-- p > 0 なら，-x³ + x = p は x < -√3/3 に実数解をもつ（g(-√3/3) < 0 < p と中間値の定理）。 -/
+/-- p > 0 なら，-x³ + x = p は x < -√3/3 に実数解をもつ（g(-√3/3) < 0 < p で，
+x → -∞ のとき g(x) → ∞）。 -/
 theorem exists_g_eq_lt {p : ℝ} (hp : 0 < p) : ∃ x < -√3 / 3, -x ^ 3 + x = p := by
-  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hs0 : 0 < √3 := by positivity
-  have hs2 : √3 < 2 := by nlinarith
-  have hle : -(1 + p) ≤ -√3 / 3 := by linarith
-  have hc : ContinuousOn (fun x : ℝ ↦ -x ^ 3 + x) (Set.Icc (-(1 + p)) (-√3 / 3)) := by
-    fun_prop
-  have hmem : p ∈ Set.Icc (-(-√3 / 3) ^ 3 + -√3 / 3) (-(-(1 + p)) ^ 3 + -(1 + p)) := by
-    rw [g_neg_sqrt_three_div_three]
-    constructor
-    · linarith
-    · nlinarith [sq_nonneg p, mul_pos hp hp, pow_pos hp 3]
-  obtain ⟨x, hx, hx'⟩ := intermediate_value_Icc' hle hc hmem
-  refine ⟨x, lt_of_le_of_ne hx.2 ?_, hx'⟩
+  -- x³ - x + p は x = -√3/3 で p + 2√3/9 > 0 なので，x < -√3/3 に解をもつ。
+  have h₀ : 0 < (-√3 / 3) ^ 3 - (-√3 / 3) + p := by
+    linarith [g_neg_sqrt_three_div_three]
+  obtain ⟨x, hx, hx'⟩ := NyushiMath.exists_le_cubic_eq_zero (a := 1) (b := 0) (c := -1) (d := p)
+    (x₀ := -√3 / 3) one_pos (by linarith)
+  refine ⟨x, lt_of_le_of_ne hx ?_, by linarith⟩
   rintro rfl
-  simp only at hx'
-  rw [g_neg_sqrt_three_div_three] at hx'
   linarith
 
 /-- 0 < p ≤ 2√3/9 なら，-x³ + x = p は x > -√3/3 にも実数解をもつ。 -/
@@ -263,11 +258,9 @@ theorem three_mul_sq {p a b c : ℝ} (h : Setting p a b c) : 3 * b ^ 2 = c ^ 2 +
   subst ha
   linarith
 
-/-- 整数 n について，n² + 1 は 3 の倍数でない（n を 3 で割った余りで場合分け）。 -/
+/-- 整数 n について，n² + 1 は 3 の倍数でない（n² を 3 で割った余りは 0 か 1）。 -/
 theorem not_three_dvd_sq_add_one (n : ℤ) : ¬(3 : ℤ) ∣ n ^ 2 + 1 := by
-  rw [Int.dvd_iff_emod_eq_zero]
-  have : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases this with h | h | h <;> simp [pow_two, Int.add_emod, Int.mul_emod, h]
+  rcases NyushiMath.sq_emod_three n with h | h <;> omega
 
 /-- (3) (2) の b，c について，少なくともどちらか一方は整数でない。 -/
 theorem part3 {p a b c : ℝ} (h : Setting p a b c) : (¬∃ m : ℤ, b = m) ∨ ¬∃ n : ℤ, c = n := by

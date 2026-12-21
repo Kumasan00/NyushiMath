@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -32,17 +34,17 @@ def Cond (x y : ℝ) : Prop := ∠ O A (P x y) = π / 6 ∧ 0 ≤ y
 
 /-- ベクトル AO と AP の内積は 2 - y。 -/
 theorem inner_AO_AP (x y : ℝ) : inner ℝ (O -ᵥ A) (P x y -ᵥ A) = 2 - y := by
-  simp [O, A, P, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  simp [O, A, P, NyushiMath.inner_eq_fin_three]
   ring
 
 /-- |AO| = √2。 -/
 theorem norm_AO : ‖O -ᵥ A‖ = √2 := by
-  simp [O, A, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  simp [O, A, NyushiMath.norm_eq_fin_three]
   norm_num
 
 /-- |AP| = √(x² + (y - 1)² + 1)。 -/
 theorem norm_AP (x y : ℝ) : ‖P x y -ᵥ A‖ = √(x ^ 2 + (y - 1) ^ 2 + 1) := by
-  simp [P, A, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  simp [P, A, NyushiMath.norm_eq_fin_three]
 
 /-- cos∠OAP = (2 - y) / (√2 √(x² + (y - 1)² + 1))。 -/
 theorem cos_OAP (x y : ℝ) :
@@ -86,17 +88,6 @@ theorem cos_alpha {α : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : �
   have hs : sin α ^ 2 = 1 / 3 := by rw [hα, div_pow, h3]; norm_num
   have h : cos α ^ 2 = (√6 / 3) ^ 2 := by rw [div_pow, h6]; nlinarith [sin_sq_add_cos_sq α]
   exact (pow_left_inj₀ hc.le (by positivity) two_ne_zero).1 h
-
-/-- sin α = 1/√3 < √3/2 = sin(π/3) より α < π/3。 -/
-theorem alpha_lt_pi_div_three {α : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : α < π / 2) :
-    α < π / 3 := by
-  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
-  have h3pos : 0 < √3 := by positivity
-  have h : sin α < sin (π / 3) := by
-    rw [hα, sin_pi_div_three, div_lt_div_iff₀ h3pos (by norm_num)]
-    nlinarith
-  exact (strictMonoOn_sin.lt_iff_lt ⟨by linarith, hα1.le⟩
-    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩).1 h
 
 /-- y ≥ 0 の楕円 3x² + (y + 1)² = 3 上の点は x = cos θ，y = √3 sin θ - 1（α ≤ θ ≤ π - α）と表せる。 -/
 theorem exists_theta {α x y : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : α < π / 2)
@@ -191,16 +182,10 @@ theorem g_le_nine_div_four {α θ : ℝ} (_hα : sin α = 1 / √3) (hα0 : 0 < 
 /-- α ≤ θ ≤ π - α で √3 sin θ (cos θ + 1) ≥ 1 - √6/3（増減表から，最小は端点の小さい方 θ = π - α）。 -/
 theorem one_sub_le_g {α θ : ℝ} (hα : sin α = 1 / √3) (hα0 : 0 < α) (hα1 : α < π / 2)
     (hθ : θ ∈ Set.Icc α (π - α)) : 1 - √6 / 3 ≤ √3 * sin θ * (cos θ + 1) := by
-  have hπ3 := alpha_lt_pi_div_three hα hα0 hα1
-  rcases le_total θ (π / 3) with hle | hle
-  · have h6 : 0 ≤ √6 := sqrt_nonneg _
-    calc 1 - √6 / 3 ≤ 1 + √6 / 3 := by linarith
-      _ = √3 * sin α * (cos α + 1) := (g_alpha hα hα0 hα1).symm
-      _ ≤ √3 * sin θ * (cos θ + 1) :=
-        (strictMonoOn_g hα0).monotoneOn ⟨le_rfl, hπ3.le⟩ ⟨hθ.1, hle⟩ hθ.1
-  · calc 1 - √6 / 3 = √3 * sin (π - α) * (cos (π - α) + 1) := (g_pi_sub_alpha hα hα0 hα1).symm
-      _ ≤ √3 * sin θ * (cos θ + 1) :=
-        (strictAntiOn_g hα0).antitoneOn ⟨hle, hθ.2⟩ ⟨by linarith [pi_pos], le_rfl⟩ hθ.2
+  have h6 : 0 ≤ √6 := sqrt_nonneg _
+  have := NyushiMath.min_le_of_monotoneOn_of_antitoneOn (strictMonoOn_g hα0).monotoneOn
+    (strictAntiOn_g hα0).antitoneOn hθ
+  rwa [g_alpha hα hα0 hα1, g_pi_sub_alpha hα hα0 hα1, min_eq_right (by linarith)] at this
 
 /-- (x + 1)(y + 1) の最大値は 9/4，最小値は 1 - √6/3。 -/
 theorem main :
@@ -375,16 +360,10 @@ theorem f_le {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
 /-- -√6/3 ≤ x ≤ √6/3 で f(x) ≥ 1 - √6/3（増減表から，最小は端点の小さい方 x = -√6/3）。 -/
 theorem le_f {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
     1 - √6 / 3 ≤ √3 * (x + 1) * √(1 - x ^ 2) := by
-  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
   have h6pos : 0 ≤ √6 := sqrt_nonneg _
-  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
-  rcases le_total x (1 / 2) with hle | hle
-  · rw [← f_neg]
-    exact strictMonoOn_f.monotoneOn ⟨le_rfl, by linarith⟩ ⟨hx.1, hle⟩ hx.1
-  · calc 1 - √6 / 3 ≤ 1 + √6 / 3 := by linarith
-      _ = √3 * (√6 / 3 + 1) * √(1 - (√6 / 3) ^ 2) := f_pos.symm
-      _ ≤ √3 * (x + 1) * √(1 - x ^ 2) :=
-        strictAntiOn_f.antitoneOn ⟨hle, hx.2⟩ ⟨hhalf, le_rfl⟩ hx.2
+  have := NyushiMath.min_le_of_monotoneOn_of_antitoneOn strictMonoOn_f.monotoneOn
+    strictAntiOn_f.antitoneOn hx
+  rwa [f_neg, f_pos, min_eq_left (by linarith)] at this
 
 /-- 別解（x の1変数関数の微分）：(x + 1)(y + 1) の最大値は 9/4，最小値は 1 - √6/3。 -/
 theorem main :
@@ -481,17 +460,10 @@ theorem g_le {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
 /-- -√6/3 ≤ x ≤ √6/3 で g(x) ≥ (1 - √6/3)²（増減表から，最小は端点の小さい方 x = -√6/3）。 -/
 theorem le_g {x : ℝ} (hx : x ∈ Set.Icc (-(√6 / 3)) (√6 / 3)) :
     (1 - √6 / 3) ^ 2 ≤ 3 * (x + 1) ^ 3 * (1 - x) := by
-  have h6 : √6 ^ 2 = 6 := sq_sqrt (by norm_num)
   have h6pos : 0 ≤ √6 := sqrt_nonneg _
-  have hhalf : 1 / 2 ≤ √6 / 3 := by nlinarith
-  rcases le_total x (1 / 2) with hle | hle
-  · rw [← g_neg]
-    exact strictMonoOn_g.monotoneOn ⟨le_rfl, by linarith⟩ ⟨hx.1, hle⟩ hx.1
-  · have hsq : (1 - √6 / 3) ^ 2 ≤ (1 + √6 / 3) ^ 2 := by nlinarith
-    calc (1 - √6 / 3) ^ 2 ≤ (1 + √6 / 3) ^ 2 := hsq
-      _ = 3 * (√6 / 3 + 1) ^ 3 * (1 - √6 / 3) := g_pos.symm
-      _ ≤ 3 * (x + 1) ^ 3 * (1 - x) :=
-        strictAntiOn_g.antitoneOn ⟨hle, hx.2⟩ ⟨hhalf, le_rfl⟩ hx.2
+  have := NyushiMath.min_le_of_monotoneOn_of_antitoneOn strictMonoOn_g.monotoneOn
+    strictAntiOn_g.antitoneOn hx
+  rwa [g_neg, g_pos, min_eq_left (by nlinarith)] at this
 
 /-- 別解（2乗した多項式の増減）：(x + 1)(y + 1) の最大値は 9/4，最小値は 1 - √6/3。 -/
 theorem main :

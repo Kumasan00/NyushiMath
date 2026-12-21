@@ -246,31 +246,15 @@ theorem coeff_eq {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E)
     (by linear_combination (norm := module) he)
   exact ⟨by linarith, by linarith, by linarith⟩
 
+/-- 4 点 O，A，B，C は同一平面上にない（`coeff_eq_zero` より a→，b→，c→ は 1 次独立）。 -/
+theorem not_coplanar {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E) :
+    ¬ Coplanar ℝ ({O, A, B, C} : Set Space) :=
+  NyushiMath.not_coplanar_iff.2 fun _ _ _ huvw ↦ coeff_eq_zero h huvw
+
 /-- a→，b→，c→ は 1 次独立。 -/
 theorem linearIndependent {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E) :
-    LinearIndependent ℝ ![A - O, B - O, C - O] := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hg
-  obtain ⟨h₀, h₁, h₂⟩ := coeff_eq_zero h hg
-  intro i
-  fin_cases i <;> assumption
-
-/-- 4 点 O，A，B，C は同一平面上にない。 -/
-theorem not_coplanar {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E) :
-    ¬ Coplanar ℝ ({O, A, B, C} : Set Space) := by
-  intro hc
-  have hi : LinearIndependent ℝ ![A -ᵥ O, B -ᵥ O] := by
-    rw [LinearIndependent.pair_iff]
-    intro s t hst
-    obtain ⟨h₁, h₂, -⟩ := coeff_eq_zero h (u := s) (v := t) (w := 0)
-      (by simpa using hst)
-    exact ⟨h₁, h₂⟩
-  obtain ⟨s, t, hst⟩ := NyushiMath.exists_eq_add_of_coplanar hc hi
-  obtain ⟨-, -, h₃⟩ := coeff_eq_zero h (u := s) (v := t) (w := -1)
-    (by simp only [vsub_eq_sub] at hst; rw [hst]; module)
-  norm_num at h₃
+    LinearIndependent ℝ ![A - O, B - O, C - O] :=
+  NyushiMath.not_coplanar_iff_linearIndependent.1 (not_coplanar h)
 
 /-- 理系 (1)・文系 (2) OE→ = u a→ + v b→ + w c→（a→ = OA→，b→ = OB→，c→ = OC→）と表すとき，
 (u, v, w) = (1, 0, 1)。 -/

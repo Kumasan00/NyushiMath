@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -32,8 +33,7 @@ def Cond (P Q R : Space) : Prop :=
 
 /-- ‖P‖ = 5 を座標で書く。 -/
 theorem norm_eq_five_iff (P : Space) : ‖P‖ = 5 ↔ P 0 ^ 2 + P 1 ^ 2 + P 2 ^ 2 = 25 := by
-  rw [← sq_eq_sq₀ (norm_nonneg P) (by norm_num), EuclideanSpace.real_norm_sq_eq,
-    Fin.sum_univ_three]
+  rw [← sq_eq_sq₀ (norm_nonneg P) (by norm_num), NyushiMath.norm_sq_eq_fin_three]
   norm_num
 
 /-- z 座標が 0 の点は xy 平面上の点。 -/
@@ -401,33 +401,6 @@ namespace Alt.Composition
 
 open Real
 
-/-- A² + B² > 0 のとき，A sin θ + B cos θ = D を満たす θ があるのは D² ≤ A² + B² のとき。
-合成して sin(θ + α) = D/√(A² + B²) とし，右辺の絶対値が 1 以下である条件を見る。 -/
-theorem exists_eq_iff {A B D : ℝ} (h : 0 < A ^ 2 + B ^ 2) :
-    (∃ θ, A * sin θ + B * cos θ = D) ↔ D ^ 2 ≤ A ^ 2 + B ^ 2 := by
-  have hAB : A ≠ 0 ∨ B ≠ 0 := by
-    by_contra! h0
-    obtain ⟨rfl, rfl⟩ := h0
-    norm_num at h
-  obtain ⟨α, -, -, -, -, hα⟩ := NyushiMath.exists_sin_add A B hAB
-  set r := √(A ^ 2 + B ^ 2) with hr
-  have hr0 : 0 < r := Real.sqrt_pos.2 h
-  have hr2 : r ^ 2 = A ^ 2 + B ^ 2 := Real.sq_sqrt h.le
-  simp only [hα]
-  constructor
-  · rintro ⟨θ, hθ⟩
-    rw [← hr2, ← hθ, mul_pow]
-    nlinarith [sin_sq_le_one (θ + α), sq_nonneg r]
-  · intro hD
-    have hD' : |D / r| ≤ 1 := by
-      rw [abs_div, abs_of_pos hr0, div_le_one hr0]
-      exact abs_le_of_sq_le_sq' (by rw [hr2]; exact hD) hr0.le |>.elim
-        (fun h1 h2 ↦ abs_le.2 ⟨h1, h2⟩)
-    obtain ⟨h1, h2⟩ := abs_le.1 hD'
-    refine ⟨arcsin (D / r) - α, ?_⟩
-    rw [sub_add_cancel, sin_arcsin h1 h2]
-    field_simp
-
 /-- 円 C 上の点は M = (3 + 2 cos θ, 2 sin θ) とおける。 -/
 theorem exists_angle_circle {M : ℝ × ℝ} (hM : (M.1 - 3) ^ 2 + M.2 ^ 2 = 4) :
     ∃ θ : ℝ, M = (3 + 2 * cos θ, 2 * sin θ) := by
@@ -443,11 +416,6 @@ theorem line_iff (θ : ℝ) (Y : ℝ × ℝ) :
   constructor <;> intro h'
   · linear_combination h' + 4 * h
   · linear_combination h' - 4 * h
-
-/-- 円板 x² + y² ≤ 25 内の点では (2y)² + (2x - 12)² > 0（点 (6, 0) は円板外）。 -/
-theorem pos_of_disc {Y : ℝ × ℝ} (hd : Y.1 ^ 2 + Y.2 ^ 2 ≤ 25) :
-    0 < (2 * Y.2) ^ 2 + (2 * Y.1 - 12) ^ 2 := by
-  nlinarith [sq_nonneg Y.2]
 
 /-- (13 - 3x)² ≤ (2y)² + (2x - 12)² を整理すると (x - 3)²/4 - y²/5 ≤ 1。 -/
 theorem hyperbola_iff (Y : ℝ × ℝ) :
@@ -471,14 +439,16 @@ theorem part2 :
     obtain ⟨θ, hθ⟩ := exists_angle_circle hM
     rw [hθ] at hl hne
     have hl' := (line_iff θ X).1 hl
-    refine ⟨⟨hd, (hyperbola_iff X).1 ((exists_eq_iff (pos_of_disc hd)).1 ⟨θ, hl'⟩)⟩, ?_⟩
+    refine ⟨⟨hd, (hyperbola_iff X).1
+      ((NyushiMath.exists_mul_sin_add_mul_cos_eq_iff _ _ _).1 ⟨θ, hl'⟩)⟩, ?_⟩
     -- X = (5, 0) なら cos θ = 1，sin θ = 0 となり M = (5, 0) で矛盾
     rintro rfl
     have hc : cos θ = 1 := by simp at hl'; linarith
     have hs : sin θ = 0 := by nlinarith [sin_sq_add_cos_sq θ]
     exact hne (by rw [hc, hs]; norm_num)
   · rintro ⟨⟨hd, hh⟩, hne⟩
-    obtain ⟨θ, hθ⟩ := (exists_eq_iff (pos_of_disc hd)).2 ((hyperbola_iff X).2 hh)
+    obtain ⟨θ, hθ⟩ :=
+      (NyushiMath.exists_mul_sin_add_mul_cos_eq_iff _ _ _).2 ((hyperbola_iff X).2 hh)
     have hM : ((3 + 2 * cos θ) - 3) ^ 2 + (2 * sin θ) ^ 2 = 4 := by
       linear_combination 4 * sin_sq_add_cos_sq θ
     -- M = (5, 0) なら cos θ = 1，sin θ = 0 で x = 5，さらに円板から y = 0 となり矛盾

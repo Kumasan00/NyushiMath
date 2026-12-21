@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import NyushiMath.Hokkaido.Y2026.Common.DiceScore.Solution
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Divisors
 
 /-!
 # 北海道大学 2026年度入試 文系 第4問
@@ -23,20 +24,9 @@ open Finset
 /-- 2ᵃ 3ᵇ 5ᶜ が平方数であるのは，a，b，c がすべて偶数のとき（素因数分解の一意性）。 -/
 theorem isSquare_two_pow_mul_three_pow_mul_five_pow_iff (a b c : ℕ) :
     IsSquare (2 ^ a * 3 ^ b * 5 ^ c) ↔ Even a ∧ Even b ∧ Even c := by
-  constructor
-  · intro h
-    rw [Nat.isSquare_iff_even_factorization] at h
-    have h2 := h 2 Nat.prime_two
-    have h3 := h 3 Nat.prime_three
-    have h5 := h 5 Nat.prime_five
-    simp only [ne_eq, mul_eq_zero, Nat.pow_eq_zero, OfNat.ofNat_ne_zero, false_and, or_self,
-      not_false_eq_true, Nat.factorization_mul, Nat.factorization_pow, Nat.prime_two.factorization,
-      Finsupp.smul_single, Nat.nsmul_eq_mul, mul_one, Nat.prime_three.factorization,
-      Nat.prime_five.factorization, add_apply, Finsupp.single_eq_same, Nat.reduceEqDiff,
-      Finsupp.single_eq_of_ne, add_zero, Nat.succ_ne_self, zero_add] at h2 h3 h5
-    exact ⟨h2, h3, h5⟩
-  · rintro ⟨ha, hb, hc⟩
-    exact ((ha.isSquare_pow 2).mul (hb.isSquare_pow 3)).mul (hc.isSquare_pow 5)
+  have := NyushiMath.isSquare_prod_pow_iff (s := univ) (p := ![2, 3, 5])
+    (by intro i _; fin_cases i <;> norm_num) (by decide) ![a, b, c]
+  simpa [Fin.prod_univ_three, Fin.forall_fin_succ] using this
 
 /-- n 回試行したあとの持ち点 2ᵘ 3ᵛ 5ʷ（u，v，w はそれぞれ 2，3，5 を掛けた回数）が平方数である
 のは，u，v，w がすべて偶数のとき。 -/

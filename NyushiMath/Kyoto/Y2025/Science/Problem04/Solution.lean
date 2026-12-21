@@ -207,13 +207,7 @@ theorem exists_linearMap_det {O A B C P : Space} (h : ¬ Coplanar ℝ ({O, A, B,
     (hP : P -ᵥ O = (1 / 4 : ℝ) • (A -ᵥ O) + (1 / 2 : ℝ) • (B -ᵥ O) + (3 / 4 : ℝ) • (C -ᵥ O)) :
     ∃ g : Space →ₗ[ℝ] Space, |LinearMap.det g| = 1 / 2 ∧ g (A -ᵥ O) = A -ᵥ P ∧
       g (B -ᵥ O) = B -ᵥ P ∧ g (C -ᵥ O) = C -ᵥ P := by
-  have hli : LinearIndependent ℝ ![A -ᵥ O, B -ᵥ O, C -ᵥ O] := by
-    rw [Fintype.linearIndependent_iff]
-    intro w hw
-    rw [Fin.sum_univ_three] at hw
-    obtain ⟨h₀, h₁, h₂⟩ := NyushiMath.eq_zero_of_not_coplanar h hw
-    intro i
-    fin_cases i <;> assumption
+  have hli := NyushiMath.not_coplanar_iff_linearIndependent.1 h
   let b := basisOfLinearIndependentOfCardEqFinrank hli (by simp)
   have hb₀ : b 0 = A -ᵥ O := by simp [b, coe_basisOfLinearIndependentOfCardEqFinrank]
   have hb₁ : b 1 = B -ᵥ O := by simp [b, coe_basisOfLinearIndependentOfCardEqFinrank]

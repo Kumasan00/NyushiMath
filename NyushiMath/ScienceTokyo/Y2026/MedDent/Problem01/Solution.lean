@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Volume
 
@@ -510,20 +511,23 @@ theorem pyramid_subset {c z d : ℝ} (hc : 0 < c) (hd : 0 < z + d) :
     · nlinarith [mul_le_mul_of_nonneg_left hx4 hs, mul_le_mul_of_nonneg_left hy4 ht]
     · nlinarith [mul_le_mul_of_nonneg_left hx6 hs, mul_le_mul_of_nonneg_left hy6 ht]
 
-/-- 四角錐 D-O'A'B'C' は2つの四面体 DO'A'B'，DO'B'C' を合わせたもの。 -/
-theorem pyramid_eq_union {c z d : ℝ} (hc : 0 < c) (hd : 0 < z + d) :
+/-- 四角錐 D-O'A'B'C' は2つの四面体 DO'A'B'，DO'B'C' を合わせたもの（底面の対角線 O'B' と A'C' は
+正方形の中心で交わる）。 -/
+theorem pyramid_eq_union (c z d : ℝ) :
     convexHull ℝ {D d, O' z, A' c z, B' c z, C' c z} =
-      convexHull ℝ {D d, O' z, A' c z, B' c z} ∪ convexHull ℝ {D d, O' z, B' c z, C' c z} := by
-  refine ((pyramid_subset hc hd).trans (subset_tetrahedra hc hd)).antisymm
-    (Set.union_subset (convexHull_mono ?_) (convexHull_mono ?_)) <;>
-    simp [Set.insert_subset_iff]
+      convexHull ℝ {D d, O' z, A' c z, B' c z} ∪ convexHull ℝ {D d, O' z, B' c z, C' c z} :=
+  NyushiMath.convexHull_pyramid_eq_union ⟨!₂[c / 2, c / 2, z],
+    ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by
+      ext i; fin_cases i <;> simp [O', B'] <;> ring⟩,
+    ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by
+      ext i; fin_cases i <;> simp [A', C'] <;> ring⟩⟩
 
 /-- 四角錐 D-O'A'B'C' は，高さ方向に D と底面の間にあり，断面の正方形に入る点全体。 -/
 theorem pyramid_eq {c z d : ℝ} (hc : 0 < c) (hd : 0 < z + d) :
     convexHull ℝ {D d, O' z, A' c z, B' c z, C' c z} =
       {p : Space | 0 ≤ p 2 + d ∧ p 2 ≤ z ∧ 0 ≤ p 0 ∧ (z + d) * p 0 ≤ c * (p 2 + d) ∧
         0 ≤ p 1 ∧ (z + d) * p 1 ≤ c * (p 2 + d)} :=
-  (pyramid_subset hc hd).antisymm (pyramid_eq_union hc hd ▸ subset_tetrahedra hc hd)
+  (pyramid_subset hc hd).antisymm (pyramid_eq_union c z d ▸ subset_tetrahedra hc hd)
 
 /-- 四角錐 D-OABC の体積 V₁ = (1/3)・OA²・OD。 -/
 theorem volume_pyramid {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
@@ -532,7 +536,7 @@ theorem volume_pyramid {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
   have hf : (EuclideanSpace.proj 0 - EuclideanSpace.proj 1 : Space →L[ℝ] ℝ).toLinearMap ≠ 0 := by
     intro h
     simpa using LinearMap.congr_fun h (EuclideanSpace.single 0 1)
-  have hdiv := pyramid_eq_union ha (z := 0) (by simpa using hd)
+  have hdiv := pyramid_eq_union a 0 d
   rw [show convexHull ℝ {D d, O, A a, B a, C a} = _ from hdiv,
     NyushiMath.volume_union_of_inter_subset_hyperplane volume
       ((Set.toFinite _).isCompact_convexHull ℝ) ((Set.toFinite _).isCompact_convexHull ℝ) hf 0 ?_,
@@ -669,9 +673,8 @@ theorem F_lt {k α : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hα : α ∈ Set.Ioo (0 :
     exact mul_neg_of_neg_of_pos
       (mul_neg_of_pos_of_neg (by norm_num) (mul_neg_of_pos_of_neg hc (sub_neg.2 hx.1)))
       (by positivity)
-  rcases hne.lt_or_gt with hlt | hlt
-  · exact hmono ⟨ha.1.le, hlt.le⟩ ⟨hα.1.le, le_rfl⟩ hlt
-  · exact hanti ⟨le_rfl, hα.2.le⟩ ⟨hlt.le, ha.2.le⟩ hlt
+  exact NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc hmono hanti
+    (Set.Ioo_subset_Icc_self hα) (Set.Ioo_subset_Icc_self ha) hne
 
 /-- 0 < k < 1 のとき，√(1 - k)・{(1 - k)α + k} = α を満たす α は
 α = k√(1 - k)/(1 - (1 - k)√(1 - k)) で，0 < α < 1 を満たす。 -/

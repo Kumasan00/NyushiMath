@@ -13,6 +13,8 @@ public import Mathlib
   a + b + c = 1）の点 X 全体（四面体も同様）。
 - 平面上の三角形 ABC の内部（周を除く）は AX→ = s AB→ + t AC→（s, t > 0，s + t < 1）の点 X 全体。
 - 平行四辺形 ABCD の周と内部は AX→ = s AB→ + t AD→（0 ≤ s ≤ 1，0 ≤ t ≤ 1）の点 X 全体。
+- 凸四角形 ABCD（対角線 AC と BD が交わる）は対角線 AC で2つの三角形 ABC，ACD に分かれる。
+  四角錐 P-ABCD も同様に2つの四面体 PABC，PACD に分かれる。
 
 図形は頂点の凸包 `convexHull` で表し，実ベクトル空間 `E` で示す。内部は `interior` で表し，平面
 （2次元の実内積空間 `V`。座標平面 `EuclideanSpace ℝ (Fin 2)` と複素数平面 `ℂ` を含む）で示す。
@@ -134,6 +136,82 @@ theorem mem_convexHull_tetrahedron_iff_sub {O A B C D p : E} :
     refine ⟨b, c, d, hb, hc, hd, by linarith, ?_⟩
     rw [show a = 1 - b - c - d by linarith] at hp
     linear_combination (norm := module) hp
+
+/-- 凸四角形は対角線で2つの三角形に分かれる：4点 A, B, C, D について，線分 AC と線分 BD（四角形
+ABCD の2本の対角線）が交わるとき，四角形 ABCD（4点の凸包）は2つの三角形 ABC，ACD（それぞれの
+凸包）の和集合。四角形の点 p = w_A A + w_B B + w_C C + w_D D は，対角線の交点 X = bB + dD を使って
+B か D の一方を消せば，三角形 ABC か ACD の点として書ける。 -/
+theorem convexHull_quadrilateral_eq_union {A B C D : E}
+    (h : (segment ℝ A C ∩ segment ℝ B D).Nonempty) :
+    convexHull ℝ {A, B, C, D} = convexHull ℝ {A, B, C} ∪ convexHull ℝ {A, C, D} := by
+  obtain ⟨X, hXAC, ⟨b, d, hb, hd, hbd, rfl⟩⟩ := h
+  -- 対角線の交点 X は三角形 ABC にも三角形 ACD にも入る
+  have hX₁ : b • B + d • D ∈ convexHull ℝ {A, B, C} :=
+    segment_subset_convexHull (by simp) (by simp) hXAC
+  have hX₂ : b • B + d • D ∈ convexHull ℝ {A, C, D} :=
+    segment_subset_convexHull (by simp) (by simp) hXAC
+  refine Set.Subset.antisymm (fun p hp ↦ ?_)
+    (Set.union_subset (convexHull_mono (by simp [Set.insert_subset_iff]))
+      (convexHull_mono (by simp [Set.insert_subset_iff])))
+  obtain ⟨wA, wB, wC, wD, hA, hB, hC, hD, hw, hp⟩ :=
+    (mem_convexHull_tetrahedron_iff_sub (O := 0)).1 hp
+  simp only [sub_zero] at hp
+  rcases le_or_gt (wD * b) (wB * d) with h | h
+  -- w_D b ≤ w_B d のとき，D = (X - bB)/d を代入して三角形 ABC（と X）の点として書く
+  · left
+    rcases hd.eq_or_lt with rfl | hd'
+    · obtain rfl : wD = 0 := by nlinarith
+      refine (mem_convexHull_triangle_iff_sub (O := 0)).2
+        ⟨wA, wB, wC, hA, hB, hC, by linarith, ?_⟩
+      rw [hp]
+      simp
+    · have hsub : convexHull ℝ {A, B, C, b • B + d • D} ⊆ convexHull ℝ {A, B, C} :=
+        convexHull_min (fun x hx ↦ by
+          simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+          rcases hx with rfl | rfl | rfl | rfl <;>
+            first | exact hX₁ | exact subset_convexHull ℝ _ (by simp))
+          (convex_convexHull ℝ _)
+      refine hsub ((mem_convexHull_tetrahedron_iff_sub (O := 0)).2
+        ⟨wA, wB - wD * b / d, wC, wD / d, hA, sub_nonneg.2 ((div_le_iff₀ hd').2 h), hC,
+          by positivity, ?_, ?_⟩)
+      · field_simp
+        linear_combination d * hw - wD * hbd
+      · rw [sub_zero, hp]
+        match_scalars
+        all_goals field_simp
+        ring
+  -- w_B d < w_D b のとき，B = (X - dD)/b を代入して三角形 ACD（と X）の点として書く
+  · right
+    have hb' : 0 < b := by
+      by_contra hb0
+      obtain rfl : b = 0 := le_antisymm (not_lt.1 hb0) hb
+      nlinarith [mul_nonneg hB hd]
+    have hsub : convexHull ℝ {A, C, D, b • B + d • D} ⊆ convexHull ℝ {A, C, D} :=
+      convexHull_min (fun x hx ↦ by
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+        rcases hx with rfl | rfl | rfl | rfl <;>
+          first | exact hX₂ | exact subset_convexHull ℝ _ (by simp))
+        (convex_convexHull ℝ _)
+    refine hsub ((mem_convexHull_tetrahedron_iff_sub (O := 0)).2
+      ⟨wA, wC, wD - wB * d / b, wB / b, hA, hC, sub_nonneg.2 ((div_le_iff₀ hb').2 h.le),
+        by positivity, ?_, ?_⟩)
+    · field_simp
+      linear_combination b * hw - wB * hbd
+    · rw [sub_zero, hp]
+      match_scalars
+      all_goals field_simp
+      ring
+
+/-- 四角錐は底面の対角線で2つの四面体に分かれる：底面 ABCD の対角線 AC と BD（線分）が交わるとき，
+四角錐 P-ABCD（5点の凸包）は2つの四面体 PABC，PACD の和集合。
+`convexHull_quadrilateral_eq_union` の各点と P を結ぶ（凸包は P との結び `convexJoin`）。 -/
+theorem convexHull_pyramid_eq_union {P A B C D : E}
+    (h : (segment ℝ A C ∩ segment ℝ B D).Nonempty) :
+    convexHull ℝ {P, A, B, C, D} = convexHull ℝ {P, A, B, C} ∪ convexHull ℝ {P, A, C, D} := by
+  rw [convexHull_insert (x := P) (s := {A, B, C, D}) (by simp),
+    convexHull_insert (x := P) (s := {A, B, C}) (by simp),
+    convexHull_insert (x := P) (s := {A, C, D}) (by simp), convexHull_quadrilateral_eq_union h,
+    convexJoin_union_right]
 
 section Interior
 

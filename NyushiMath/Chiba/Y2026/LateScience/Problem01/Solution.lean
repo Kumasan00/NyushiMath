@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Apollonius
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第1問
@@ -42,27 +43,13 @@ theorem part1 :
   -- (x - 1)² + (y + 2)² = x² + y² + 5 を整理すると -2x + 4y = 0
   constructor <;> intro h <;> linarith
 
-/-- z = x + iy とすると，|z + 3i|² = x² + (y + 3)²。 -/
-theorem norm_sq_add_three_mul_I (z : ℂ) : ‖z + 3 * I‖ ^ 2 = z.re ^ 2 + (z.im + 3) ^ 2 := by
-  have h : z + 3 * I = ⟨z.re, z.im + 3⟩ := by
-    apply Complex.ext <;> simp
-  rw [h, norm_sq_eq]
-
-/-- z = x + iy とすると，|z - i|² = x² + (y - 1)²。 -/
-theorem norm_sq_sub_I (z : ℂ) : ‖z - I‖ ^ 2 = z.re ^ 2 + (z.im - 1) ^ 2 := by
-  have h : z - I = ⟨z.re, z.im - 1⟩ := by
-    apply Complex.ext <;> simp
-  rw [h, norm_sq_eq]
-
 /-- (2) w = 3 のとき，|z + wi| = 2|z| を満たす点 z 全体は，中心 i，半径 2 の円周である。 -/
 theorem part2 : {z : ℂ | ‖z + 3 * I‖ = 2 * ‖z‖} = {z | ‖z - I‖ = 2} := by
-  ext z
-  -- 両辺は 0 以上だから，2乗して比べてよい
-  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← sq_eq_sq₀ (norm_nonneg _) (by positivity),
-    ← sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 2), mul_pow, norm_sq_add_three_mul_I,
-    norm_sq_sub_I, norm_sq_eq]
-  -- x² + (y + 3)² = 4(x² + y²) を整理すると x² + (y - 1)² = 4
-  constructor <;> intro h <;> linarith
+  -- |z - (-3i)| = 2|z - 0| を満たす点 z 全体はアポロニウスの円：中心 -3i/(1 - 2²) = i，
+  -- 半径 2·|-3i|/|1 - 2²| = 2
+  have h := NyushiMath.setOf_norm_sub_eq_mul_norm_sub (k := 2) two_pos (by norm_num) (-(3 * I)) 0
+  norm_num [sub_neg_eq_add] at h
+  rw [h]
 
 /-- z + wi = 0 ならば，z = -wi より |z| = |w||i| = |w|。 -/
 theorem norm_eq_of_add_mul_I_eq_zero {z w : ℂ} (h : z + w * I = 0) : ‖z‖ = ‖w‖ := by

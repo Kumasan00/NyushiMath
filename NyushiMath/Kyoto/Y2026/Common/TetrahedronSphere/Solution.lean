@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 
 /-!
 # 正四面体の辺上を動く球面（京都大学 2026年度入試 理系・文系 第2問）
@@ -37,15 +38,10 @@ theorem exists_isRegularTetrahedron : ∃ O A B C : Space, IsRegularTetrahedron 
 def Cond (O A B C : Space) (r : ℝ) : Prop :=
   ∀ P ∈ segment ℝ O A, sphere P r ∩ segment ℝ B C = ∅
 
-/-- 3辺の長さ OA = OB = AB = 1 から，内積 OA→·OB→ = 1/2。 -/
+/-- 3辺の長さ OA = OB = AB = 1 から，内積 OA→·OB→ = 1/2（正三角形の2辺のベクトルの内積）。 -/
 theorem inner_eq_half {O A B : Space} (hA : dist O A = 1) (hB : dist O B = 1)
-    (hAB : dist A B = 1) : inner ℝ (A - O) (B - O) = 1 / 2 := by
-  have h₁ : ‖A - O‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact hA
-  have h₂ : ‖B - O‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact hB
-  have h₃ : ‖(A - O) - (B - O)‖ = 1 := by rw [sub_sub_sub_cancel_right, ← dist_eq_norm]; exact hAB
-  have := norm_sub_sq_real (A - O) (B - O)
-  rw [h₁, h₂, h₃] at this
-  linarith
+    (hAB : dist A B = 1) : inner ℝ (A - O) (B - O) = 1 / 2 :=
+  (NyushiMath.inner_vsub_vsub_of_equilateral hA hAB (by rw [dist_comm, hB])).trans (by norm_num)
 
 /-- 長さ1のベクトル a, b, c の内積がすべて 1/2 のとき，
 |s a - (b + t(c - b))|² = 1/2 + (s - 1/2)² + (t - 1/2)²。 -/

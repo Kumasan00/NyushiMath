@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Vector
 
 /-!
@@ -28,11 +29,11 @@ C(1/2, √3/2, 0)。 -/
 theorem exists_base : ∃ O A B C : Space, Base O A B C := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hC : ‖!₂[1 / 2, √3 / 2, (0 : ℝ)]‖ = 1 := by
-    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]
-    simp [Fin.sum_univ_three]
+    rw [NyushiMath.norm_eq_fin_three, Real.sqrt_eq_one]
+    simp
     linear_combination h3 / 4
-  have hA : ‖!₂[0, 0, (1 : ℝ)]‖ = 1 := by simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
-  have hB : ‖!₂[1, 0, (0 : ℝ)]‖ = 1 := by simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  have hA : ‖!₂[0, 0, (1 : ℝ)]‖ = 1 := by simp [NyushiMath.norm_eq_fin_three]
+  have hB : ‖!₂[1, 0, (0 : ℝ)]‖ = 1 := by simp [NyushiMath.norm_eq_fin_three]
   refine ⟨0, !₂[0, 0, 1], !₂[1, 0, 0], !₂[1 / 2, √3 / 2, 0], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [dist_comm, dist_zero_right, hA]
   · rw [dist_comm, dist_zero_right, hB]
@@ -40,10 +41,10 @@ theorem exists_base : ∃ O A B C : Space, Base O A B C := by
   all_goals
     rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
     simp only [vsub_eq_sub, sub_zero, hA, hB, hC]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
+  · simp [NyushiMath.inner_eq_fin_three]
   · have : inner ℝ !₂[1, 0, (0 : ℝ)] !₂[1 / 2, √3 / 2, 0] / (1 * 1) = cos (π / 3) := by
-      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+      simp [NyushiMath.inner_eq_fin_three]
     rw [this, arccos_cos (by positivity) (by linarith [pi_pos])]
 
 /-- t は正の実数で，D, E は OD→ = t OB→，OE→ = (2t + 1) OC→ をみたす点。 -/
@@ -164,17 +165,8 @@ theorem exists_setting {t : ℝ} {O A B C : Space} (h : Base O A B C) (ht : 0 < 
   · rw [hPO]
     simp only [inner_add_right, real_inner_smul_right, hba, hbb, hbc]
     ring
-  · have hmem : P ∈ affineSpan ℝ ({A, D, E} : Set Space) := by
-      rw [show P = ((4 * t) • (D - A) + (2 - 4 * t) • (E - A)) +ᵥ A by
-        simp only [P, vadd_eq_add]; abel]
-      refine AffineSubspace.vadd_mem_of_mem_direction ?_ (mem_affineSpan ℝ (by simp))
-      rw [direction_affineSpan]
-      exact Submodule.add_mem _
-        (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (by simp) (by simp)))
-        (Submodule.smul_mem _ _ (vsub_mem_vectorSpan ℝ (by simp) (by simp)))
-    rw [show ({A, D, E, P} : Set Space) = insert P {A, D, E} by ext; simp; tauto,
-      coplanar_insert_iff_of_mem_affineSpan hmem]
-    exact coplanar_triple ℝ A D E
+  · exact NyushiMath.coplanar_of_vsub_eq (s := 4 * t) (t := 2 - 4 * t)
+      (by simp only [P, vsub_eq_sub, add_sub_cancel_left])
 
 /-- t = 1/2 のとき，条件をみたす D, E, P で |AP→| = √5 となるものがある。 -/
 theorem exists_setting_half {O A B C : Space} (h : Base O A B C) :
@@ -222,53 +214,22 @@ theorem part2 {O A B C : Space} (h : Base O A B C) :
 
 namespace Alt.Basis
 
-/-- a→，b→，c→ は1次独立（内積の値から）。 -/
-theorem linearIndependent_abc {O A B C : Space} (h : Base O A B C) :
-    LinearIndependent ℝ ![A - O, B - O, C - O] := by
+/-- 4 点 O，A，B，C は同一平面上にない：x a→ + y b→ + z c→ = 0 ならば，a→，b→，c→ との内積から
+x = y = z = 0（a→，b→，c→ は1次独立）。 -/
+theorem not_coplanar_OABC {O A B C : Space} (h : Base O A B C) :
+    ¬ Coplanar ℝ ({O, A, B, C} : Set Space) := by
   obtain ⟨haa, hbb, hcc, hab, hac, hbc⟩ := inner_of_base h
   have hba : inner ℝ (B - O) (A - O) = 0 := by rw [real_inner_comm]; exact hab
   have hca : inner ℝ (C - O) (A - O) = 0 := by rw [real_inner_comm]; exact hac
   have hcb : inner ℝ (C - O) (B - O) = 1 / 2 := by rw [real_inner_comm]; exact hbc
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hg
+  refine NyushiMath.not_coplanar_iff.2 fun x y z hg ↦ ?_
+  simp only [vsub_eq_sub] at hg
   have h1 := congrArg (inner ℝ (A - O)) hg
   have h2 := congrArg (inner ℝ (B - O)) hg
   have h3 := congrArg (inner ℝ (C - O)) hg
   simp only [inner_add_right, real_inner_smul_right, inner_zero_right,
     haa, hbb, hcc, hab, hac, hbc, hba, hca, hcb] at h1 h2 h3
-  intro i
-  fin_cases i <;> simp <;> linarith
-
-/-- a→，b→，c→ による表し方はただ1通り。 -/
-theorem coeff_unique {O A B C : Space} (h : Base O A B C) {x y z x' y' z' : ℝ}
-    (he : x • (A - O) + y • (B - O) + z • (C - O) = x' • (A - O) + y' • (B - O) + z' • (C - O)) :
-    x = x' ∧ y = y' ∧ z = z' := by
-  have hi := Fintype.linearIndependent_iff.1 (linearIndependent_abc h) ![x - x', y - y', z - z']
-    (by
-      simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, sub_smul]
-      rw [← sub_eq_zero] at he
-      rw [← he]
-      abel)
-  have h0 := hi 0
-  have h1 := hi 1
-  have h2 := hi 2
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-    at h0 h1 h2
-  exact ⟨sub_eq_zero.1 h0, sub_eq_zero.1 h1, sub_eq_zero.1 h2⟩
-
-/-- 空間のベクトル OP→ は，実数 x，y，z を用いて OP→ = x a→ + y b→ + z c→ と表せる。 -/
-theorem exists_coord {O A B C : Space} (h : Base O A B C) (P : Space) :
-    ∃ x y z : ℝ, P - O = x • (A - O) + y • (B - O) + z • (C - O) := by
-  have hspan := (linearIndependent_abc h).span_eq_top_of_card_eq_finrank (by simp)
-  have hmem : P - O ∈ Submodule.span ℝ (Set.range ![A - O, B - O, C - O]) := by
-    rw [hspan]; exact Submodule.mem_top
-  obtain ⟨g, hg⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hmem
-  refine ⟨g 0, g 1, g 2, ?_⟩
-  rw [← hg, Fin.sum_univ_three]
-  simp
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- OP→ = x a→ + y b→ + z c→ が a→ · OP→ = -1，b→ · OP→ = 1 をみたすならば，x = -1，y + z/2 = 1。 -/
 theorem coord_of_inner {x y z : ℝ} {O A B C P : Space} (h : Base O A B C)
@@ -297,7 +258,8 @@ theorem coeff_sum_eq_one {t x y z : ℝ} {O A B C D E P : Space} (h : Base O A B
   have hPO : P - O = (1 - s - u) • (A - O) + (s * t) • (B - O) + (u * (2 * t + 1)) • (C - O) := by
     rw [show P - O = P - A + (A - O) by abel, hPA, hDA, hEA]
     module
-  obtain ⟨hx, hy, hz⟩ := coeff_unique h (hP.symm.trans hPO)
+  obtain ⟨hx, hy, hz⟩ :=
+    NyushiMath.coeff_eq_of_not_coplanar (not_coplanar_OABC h) (hP.symm.trans hPO)
   have ht' : t ≠ 0 := ht.ne'
   have ht'' : 2 * t + 1 ≠ 0 := by positivity
   rw [hx, hy, hz, mul_div_cancel_right₀ s ht', mul_div_cancel_right₀ u ht'']
@@ -320,7 +282,9 @@ theorem coord_eq {t x y z : ℝ} (ht : 0 < t) (hx : x = -1) (hyz : y + z / 2 = 1
 theorem part1 {t : ℝ} {O A B C D E P : Space} (h : Setting t O A B C D E P) :
     P - A = (-2 : ℝ) • (A - O) + (4 * t ^ 2) • (B - O) + (2 - 8 * t ^ 2) • (C - O) := by
   obtain ⟨hb, ⟨ht, hD, hE⟩, ha1, hb1, hc⟩ := h
-  obtain ⟨x, y, z, hP⟩ := exists_coord hb P
+  obtain ⟨x, y, z, hP⟩ :=
+    NyushiMath.exists_eq_add_of_not_coplanar finrank_euclideanSpace_fin (not_coplanar_OABC hb) P
+  simp only [vsub_eq_sub] at hP
   obtain ⟨hx, hyz⟩ := coord_of_inner hb hP ha1 hb1
   have hsum := coeff_sum_eq_one hb ht hD hE hc hP
   obtain ⟨rfl, rfl⟩ := coord_eq ht hx hyz hsum

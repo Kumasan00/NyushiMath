@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.Recurrence
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -215,11 +216,8 @@ theorem w_add_two (z : ℕ → ℂ) (hrec : ∀ n ≥ 1, z (n + 1) = R n (z n)) 
 /-- w_{n+2} = w_n + d なら，w_k から2つおきにとった列は公差 d の等差数列で，w_{k+2m} = w_k + md。 -/
 theorem eq_add_mul_of_add_two (w : ℕ → ℂ) (d : ℂ) (h : ∀ n ≥ 1, w (n + 2) = w n + d)
     (k : ℕ) (hk : 1 ≤ k) (m : ℕ) : w (k + 2 * m) = w k + m * d := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [show k + 2 * (m + 1) = k + 2 * m + 2 by ring, h _ (by omega), ih]
-    push_cast; ring
+  simpa using NyushiMath.eq_add_mul_of_succ (a := fun m ↦ w (k + 2 * m))
+    (fun m ↦ by rw [show k + 2 * (m + 1) = k + 2 * m + 2 by ring]; exact h _ (by omega)) m
 
 /-- z_{k+2m} = e((k + 2m)π/3) {e(-kπ/3) z_k + m√3 e(-5π/6)}。 -/
 theorem z_add_two_mul (z : ℕ → ℂ) (hrec : ∀ n ≥ 1, z (n + 1) = R n (z n)) (k : ℕ) (hk : 1 ≤ k)

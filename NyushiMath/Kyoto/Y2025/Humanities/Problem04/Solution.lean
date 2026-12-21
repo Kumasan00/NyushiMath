@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -311,45 +312,6 @@ theorem tangent_eq_line (f : ℝ → ℝ) (t : ℝ) :
 theorem tangent_congr {f g : ℝ → ℝ} {t : ℝ} (h : f =ᶠ[nhds t] g) : tangent f t = tangent g t := by
   simp only [tangent, h.deriv_eq, h.eq_of_nhds]
 
-/-- 放物線 y = x² + px + q の x = t における接線が直線 y = mx + k であることは，
-x² + px + q - (mx + k) = (x - t)² が恒等的に成り立つ（x = t を重解にもつ）ことと同値。 -/
-theorem line_eq_tangent_iff (p q m k t : ℝ) :
-    {X : ℝ × ℝ | X.2 = m * X.1 + k} = tangent (fun x ↦ x ^ 2 + p * x + q) t ↔
-      ∀ x, x ^ 2 + p * x + q - (m * x + k) = (x - t) ^ 2 := by
-  have hd : deriv (fun x ↦ x ^ 2 + p * x + q) t = 2 * t + p := by
-    have := ((hasDerivAt_pow 2 t).fun_add ((hasDerivAt_id' t).const_mul p)).add_const q
-    rw [this.deriv]
-    ring
-  rw [tangent_eq_line, hd]
-  constructor
-  · intro h
-    obtain ⟨hm, hk⟩ := NyushiMath.line_eq_line_iff.1 h
-    intro x
-    rw [hm, hk]
-    ring
-  · intro h
-    have h₀ := h 0
-    have h₁ := h 1
-    have hm : m = 2 * t + p := by linarith
-    have hk : k = t ^ 2 + p * t + q - (2 * t + p) * t := by linarith
-    rw [hm, hk]
-
-/-- x² + px + q - (mx + k) = (x - t)² が恒等的に成り立つことは，係数を比べて，
-重解が t = (m - p)/2 で判別式 (p - m)² - 4(q - k) が 0 であることと同値。 -/
-theorem forall_sq_iff (p q m k t : ℝ) :
-    (∀ x, x ^ 2 + p * x + q - (m * x + k) = (x - t) ^ 2) ↔
-      t = (m - p) / 2 ∧ (p - m) ^ 2 = 4 * (q - k) := by
-  constructor
-  · intro h
-    have h₀ := h 0
-    have h₁ := h 1
-    have ht : t = (m - p) / 2 := by linarith
-    refine ⟨ht, ?_⟩
-    subst ht
-    linear_combination (-4 : ℝ) * h₀
-  · rintro ⟨rfl, h⟩ x
-    linear_combination (-1 / 4 : ℝ) * h
-
 /-- 直線 y = mx + k が C₂ と接する条件：x² - (5 + m)x + 7/4 - k = 0 が重解をもつ，
 すなわち (5 + m)² = 7 - 4k。 -/
 theorem exists_tangent_f₂_iff (m k : ℝ) :
@@ -358,12 +320,8 @@ theorem exists_tangent_f₂_iff (m k : ℝ) :
     funext x
     simp only [f₂]
     ring
-  simp only [hf, line_eq_tangent_iff, forall_sq_iff]
-  constructor
-  · rintro ⟨t, -, h⟩
-    linear_combination h
-  · intro h
-    exact ⟨_, rfl, by linear_combination h⟩
+  simp only [hf, tangent, NyushiMath.exists_line_eq_tangent_sq_add_iff]
+  constructor <;> intro h <;> linear_combination h
 
 /-- 直線 y = mx + k が C₁ の x < 0 の部分 y = x² + 2x と接する条件：x² + (2 - m)x - k = 0 が
 重解 x = (m - 2)/2 をもち，それが x < 0 を満たす，すなわち (2 - m)² = -4k かつ (m - 2)/2 < 0。 -/
@@ -374,12 +332,12 @@ theorem exists_tangent_f₁_neg_iff (m k : ℝ) :
     tangent_congr <| (gt_mem_nhds ha).mono fun x hx ↦ by simp [f₁, abs_of_neg hx]
   constructor
   · rintro ⟨a, ha, h⟩
-    rw [he ha, line_eq_tangent_iff, forall_sq_iff] at h
+    rw [he ha, tangent, NyushiMath.line_eq_tangent_sq_add_iff] at h
     obtain ⟨rfl, h⟩ := h
     exact ⟨by linear_combination h, ha⟩
   · rintro ⟨h, ha⟩
     refine ⟨_, ha, ?_⟩
-    rw [he ha, line_eq_tangent_iff, forall_sq_iff]
+    rw [he ha, tangent, NyushiMath.line_eq_tangent_sq_add_iff]
     exact ⟨rfl, by linear_combination h⟩
 
 /-- 直線 y = mx + k が C₁ の x > 0 の部分 y = x² - 2x と接する条件：x² - (2 + m)x - k = 0 が
@@ -391,13 +349,13 @@ theorem exists_tangent_f₁_pos_iff (m k : ℝ) :
     tangent_congr <| (lt_mem_nhds hb).mono fun x hx ↦ by simp [f₁, abs_of_pos hx]; ring
   constructor
   · rintro ⟨b, hb, h⟩
-    rw [he hb, line_eq_tangent_iff, forall_sq_iff] at h
+    rw [he hb, tangent, NyushiMath.line_eq_tangent_sq_add_iff] at h
     obtain ⟨rfl, h⟩ := h
     refine ⟨by linear_combination h, ?_⟩
     linarith
   · rintro ⟨h, hb⟩
     refine ⟨(m - -2) / 2, by linarith, ?_⟩
-    rw [he (by linarith), line_eq_tangent_iff, forall_sq_iff]
+    rw [he (by linarith), tangent, NyushiMath.line_eq_tangent_sq_add_iff]
     exact ⟨rfl, by linear_combination h⟩
 
 /-- (5 + m)² = 7 - 4k，(2 - m)² = -4k ならば，2式の差から m = -1，k = -9/4。 -/

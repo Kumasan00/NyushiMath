@@ -2,7 +2,9 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 神戸大学 2026年度入試 理系 第2問
@@ -107,8 +109,7 @@ theorem f_exp_pi_div_four : f (exp (π / 4)) = 1 / 2 := by
 
 /-- f(e^{3π/4}) = sin(3π/4) cos(3π/4) = -1/2。 -/
 theorem f_exp_three_pi_div_four : f (exp (3 * π / 4)) = -1 / 2 := by
-  have h : 3 * π / 4 = π - π / 4 := by ring
-  rw [f_exp, h, sin_pi_sub, cos_pi_sub, sin_pi_div_four, cos_pi_div_four, mul_neg,
+  rw [f_exp, NyushiMath.sin_three_pi_div_four, NyushiMath.cos_three_pi_div_four, mul_neg,
     div_mul_div_comm, mul_self_sqrt zero_le_two]
   norm_num
 
@@ -221,25 +222,10 @@ theorem region_eq : region = {p | p.1 ∈ Set.Icc 1 (exp π) ∧ p.2 ∈ Set.uIc
     (fun _ _ ↦ Or.inr rfl) ?_
   · rintro q (⟨-, h⟩ | h) -
     exacts [Or.inl h, Or.inr h]
-  · -- 1 ≤ x ≤ e^π の外では，縦の直線と x 軸の共有点だけが S 上にあるから，y > 0 なら上へ，
-    -- y < 0 なら下へ遠くへ行ける
-    rintro ⟨x, y⟩ hq hx
-    have hy₀ : y ≠ 0 := fun h ↦ hq (Or.inr h)
-    rcases hy₀.lt_or_gt with hy | hy
-    · refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
-      rcases hq' with ⟨hq', -⟩ | hq'
-      · rw [hqx] at hq'
-        exact absurd hq' hx
-      · dsimp only at hqx ⊢
-        rw [hq']
-        exact hy
-    · refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
-      rcases hq' with ⟨hq', -⟩ | hq'
-      · rw [hqx] at hq'
-        exact absurd hq' hx
-      · dsimp only at hqx ⊢
-        rw [hq']
-        exact hy
+  · -- 1 ≤ x ≤ e^π の外では，S 上の点は x 軸上にしかない
+    exact fun q hq hx ↦ NyushiMath.not_isBounded_connectedComponentIn_of_notMem_Icc
+      (S := graph ∪ xAxis) (w := fun _ ↦ 0)
+      (fun q' hq' hqx ↦ hq'.elim (fun h ↦ absurd h.1 hqx) id) hq hx
 
 /-- 囲まれた部分のうち y ≥ 0 である部分は，1 ≤ x ≤ e^{π/2}，0 ≤ y ≤ f(x) の部分と x 軸上の
 線分の和集合に含まれる。 -/
@@ -346,25 +332,14 @@ theorem part2 : (volume (region ∩ {p | 0 ≤ p.2})).toReal = (exp (π / 2) + 1
 
 namespace Alt.Antiderivative
 
-/-- (e^t sin 2t)' = e^t sin 2t + 2e^t cos 2t，(e^t cos 2t)' = e^t cos 2t - 2e^t sin 2t を組み合わせると，
-(e^t (sin 2t - 2cos 2t))' = 5e^t sin 2t。 -/
-theorem hasDerivAt_primitive (t : ℝ) :
-    HasDerivAt (fun t ↦ exp t * (sin (2 * t) - 2 * cos (2 * t))) (5 * (exp t * sin (2 * t))) t := by
-  have h₂ : HasDerivAt (fun t : ℝ ↦ 2 * t) 2 t := by
-    simpa using (hasDerivAt_id t).const_mul 2
-  have h := (hasDerivAt_exp t).mul (h₂.sin.sub (h₂.cos.const_mul 2))
-  convert h using 1
-  simp only [Pi.sub_apply]
-  ring
-
-/-- ∫_0^{π/2} e^t sin 2t dt = [e^t (sin 2t - 2cos 2t)/5]_0^{π/2} = 2(e^{π/2} + 1)/5。 -/
+/-- e^{αt} sin βt の定積分の公式（α = 1，β = 2）で，
+∫_0^{π/2} e^t sin 2t dt = [e^t (sin 2t - 2cos 2t)/5]_0^{π/2} = 2(e^{π/2} + 1)/5。 -/
 theorem integral_exp_mul_sin :
     ∫ t in (0 : ℝ)..π / 2, exp t * sin (2 * t) = 2 * (exp (π / 2) + 1) / 5 := by
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := π / 2)
-    (fun t _ ↦ hasDerivAt_primitive t) ((by fun_prop : Continuous _).intervalIntegrable _ _)
-  rw [intervalIntegral.integral_const_mul, show 2 * (π / 2) = π by ring, mul_zero, sin_pi,
-    cos_pi, sin_zero, cos_zero, exp_zero] at h
-  linarith
+  have h := NyushiMath.integral_exp_mul_sin (α := 1) (β := 2) (by norm_num) 0 (π / 2)
+  simp only [one_mul] at h
+  rw [h, show 2 * (π / 2) = π by ring, mul_zero, sin_pi, cos_pi, sin_zero, cos_zero, exp_zero]
+  ring
 
 /-- (2) 別解（原始関数）：y = f(x) のグラフと x 軸で囲まれた部分のうち，y ≥ 0 である部分の面積は
 (e^{π/2} + 1)/5。 -/

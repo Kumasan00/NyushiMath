@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 神戸大学 2025年度入試 文系 第3問
@@ -65,14 +66,11 @@ theorem angle_AOB {a b : ℕ} (ha : a ∈ Finset.Icc 1 6) (hb : b ∈ Finset.Icc
   -- |a - b| ≤ 5 より 0 ≤ π - (|a - b|/6)π ≤ π。
   have hd₀ : 0 ≤ |(a : ℝ) - b| := abs_nonneg _
   have hd₁ : |(a : ℝ) - b| ≤ 5 := abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
-  -- OA · OB cos∠AOB = OA→ · OB→ = cos (a/6)π cos ((b + 6)/6)π + sin (a/6)π sin ((b + 6)/6)π。
-  have hcos := NyushiMath.cos_angle_mul_dist_mul_dist_fin_two O (A a) (B b)
-  rw [dist_O_A, dist_O_B] at hcos
+  -- 中心角の余弦は偏角の差の余弦：cos∠AOB = cos((a/6)π - ((b + 6)/6)π)。
   refine injOn_cos ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩
     ⟨by nlinarith [pi_pos], by nlinarith [pi_pos]⟩ ?_
-  simp only [O, A, B, mul_one, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one, sub_zero] at hcos ⊢
-  rw [hcos, ← cos_sub, cos_pi_sub,
+  rw [NyushiMath.cos_angle_of_sub_eq_polar (α := a / 6 * π) (β := (b + 6) / 6 * π) one_pos one_pos
+    (by simp [A, O]) (by simp [B, O]), cos_pi_sub,
     show (a : ℝ) / 6 * π - ((b : ℝ) + 6) / 6 * π = ((a : ℝ) - b) / 6 * π - π by ring, cos_sub_pi]
   rcases abs_cases ((a : ℝ) - b) with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h]
   rw [neg_div, neg_mul, cos_neg]
@@ -95,26 +93,8 @@ theorem area_OAB (a b : ℕ) :
 /-- 0 ≤ θ ≤ π のとき，sin θ ≤ 1/2 となるのは 0 ≤ θ ≤ π/6 または 5π/6 ≤ θ ≤ π のとき。 -/
 theorem sin_le_half_iff {θ : ℝ} (h₀ : 0 ≤ θ) (hπ : θ ≤ π) :
     sin θ ≤ 1 / 2 ↔ θ ≤ π / 6 ∨ 5 * π / 6 ≤ θ := by
-  rw [← sin_pi_div_six]
-  constructor
-  · intro h
-    by_contra hc
-    push Not at hc
-    -- π/6 < θ < 5π/6 なら sin θ > sin (π/6)。
-    rcases le_total θ (π / 2) with hθ | hθ
-    · exact absurd h (not_le.mpr
-        (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [pi_pos]) hθ hc.1))
-    · rw [← sin_pi_sub θ] at h
-      exact absurd h (not_le.mpr
-        (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [pi_pos]) (by linarith) (by linarith)))
-  · rintro (h | h)
-    · rcases h.eq_or_lt with h | h
-      · rw [h]
-      · exact (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith) (by linarith [pi_pos]) h).le
-    · rw [← sin_pi_sub θ]
-      rcases (show π - θ ≤ π / 6 by linarith).eq_or_lt with h | h
-      · rw [h]
-      · exact (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith) (by linarith [pi_pos]) h).le
+  rw [← sin_pi_div_six, NyushiMath.sin_le_sin_iff_Icc ⟨h₀, hπ⟩
+    ⟨by positivity, by linarith [pi_pos]⟩, show π - π / 6 = 5 * π / 6 by ring]
 
 /-- 余弦定理：AB² = OA² + OB² - 2 OA · OB cos∠AOB = 2 - 2 cos∠AOB。 -/
 theorem dist_A_B_sq (a b : ℕ) : dist (A a) (B b) ^ 2 = 2 - 2 * cos (∠ (A a) O (B b)) := by

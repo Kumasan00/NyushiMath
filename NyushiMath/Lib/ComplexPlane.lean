@@ -21,15 +21,22 @@ import NyushiMath.Lib.Trigonometric
 三角形は頂点の凸包 `convexHull`，面積は `volume` で書く（`ℝ × ℝ` の `NyushiMath.area_triangle` を
 複素数平面に移したもの）。
 
+- 3点が一直線上にある条件：α ≠ β のとき，A(α)，B(β)，C(γ) が一直線上にある ⟺ (γ - α)/(β - α) が実数。
+- 垂直の条件：β ≠ α，γ ≠ α のとき，∠BAC = π/2 ⟺ (γ - α)/(β - α) が純虚数。
+- 正三角形の条件：AB = BC = CA ⟺ γ - α = (cos(π/3) ± i sin(π/3))(β - α)（±π/3 の回転）。
+
+一直線上にあることは `Collinear`，角は `EuclideanGeometry.angle`（∠）で書く。
+
 - 極形式：複素数 z は z = |z|(cos θ + i sin θ)（α ≤ θ < α + 2π）と表せ，r > 0 と偏角の範囲
   α ≤ θ < α + 2π を決めると r(cos θ + i sin θ) の r と θ はただ一通り。|r(cos θ + i sin θ)| = r。
-- ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)。
+- ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)（n は整数。n < 0 では r ≠ 0）。
+- 1 の虚数立方根：ω = cos(2π/3) + i sin(2π/3) = e^{2πi/3} = (-1 + √3 i)/2。
 - 円周上の点の個数：|z| = 1 で条件 P を満たす z の個数は，α ≤ θ < α + 2π で
   P(cos θ + i sin θ) を満たす θ の個数に等しい。
 
 Mathlib の偏角 `Complex.arg` は -π < arg z ≤ π の範囲にとったもので，ほかの範囲での一意性は
-実部・虚部をとって偏角の一意性 `NyushiMath.eq_of_cos_eq_of_sin_eq_Ico` から導く。ド・モアブルの定理は
-`Complex.cos_add_sin_mul_I_pow`（r = 1 の形）にある。極形式は `(r : ℂ) * (cos θ + sin θ * I)`
+実部・虚部をとって偏角の一意性 `NyushiMath.eq_of_cos_eq_of_sin_eq_Ico` から導く。ド・モアブルの定理は，
+Mathlib には自然数乗で r = 1 の形 `Complex.cos_add_sin_mul_I_pow` しかない。極形式は `(r : ℂ) * (cos θ + sin θ * I)`
 （`Real.cos`・`Real.sin` を複素数とみたもの）の形で書く。
 -/
 
@@ -121,6 +128,102 @@ theorem area_triangle_origin_complex (α β : ℂ) :
     (volume (convexHull ℝ {0, α, β})).toReal = |(conj α * β).im| / 2 := by
   simpa using area_triangle_complex 0 α β
 
+/-- 3点が一直線上にある条件：α ≠ β のとき，3点 A(α)，B(β)，C(γ) が一直線上にあるのは
+(γ - α)/(β - α) が実数のとき。 -/
+theorem collinear_iff_im_div_eq_zero {α β γ : ℂ} (hαβ : α ≠ β) :
+    Collinear ℝ {α, β, γ} ↔ ((γ - α) / (β - α)).im = 0 := by
+  have hd : β - α ≠ 0 := sub_ne_zero.2 hαβ.symm
+  constructor
+  -- 一直線上にあれば，β - α = rv，γ - α = sv と表せて (γ - α)/(β - α) = s/r。
+  · intro h
+    obtain ⟨v, hv⟩ := (collinear_iff_of_mem (p₀ := α) (by simp)).1 h
+    obtain ⟨r, hr⟩ := hv β (by simp)
+    obtain ⟨s, hs⟩ := hv γ (by simp)
+    rw [vadd_eq_add, Complex.real_smul] at hr hs
+    rw [hr, add_sub_cancel_right] at hd
+    rw [hr, hs, add_sub_cancel_right, add_sub_cancel_right,
+      mul_div_mul_right _ _ (right_ne_zero_of_mul hd), ← Complex.ofReal_div, Complex.ofReal_im]
+  -- (γ - α)/(β - α) = t が実数なら，γ = α + t(β - α)。
+  · intro h
+    have ht : (γ - α) / (β - α) = (((γ - α) / (β - α)).re : ℂ) :=
+      Complex.ext (by simp) (by simp [h])
+    rw [collinear_iff_of_mem (p₀ := α) (by simp)]
+    refine ⟨β - α, ?_⟩
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    rintro p (rfl | rfl | rfl)
+    · exact ⟨0, by simp⟩
+    · exact ⟨1, by simp⟩
+    · refine ⟨((p - α) / (β - α)).re, ?_⟩
+      rw [vadd_eq_add, Complex.real_smul, ← ht, div_mul_cancel₀ _ hd, sub_add_cancel]
+
+open EuclideanGeometry in
+/-- 2直線が垂直に交わる条件：β ≠ α，γ ≠ α のとき，∠BAC = π/2（A(α)，B(β)，C(γ)）となるのは
+(γ - α)/(β - α) が純虚数（実部が 0）のとき（cos∠BAC = Re(conj(β - α)(γ - α))/(|β - α||γ - α|)）。 -/
+theorem angle_eq_pi_div_two_iff_re_div_eq_zero {α β γ : ℂ} (hβ : β ≠ α) (hγ : γ ≠ α) :
+    ∠ β α γ = Real.pi / 2 ↔ ((γ - α) / (β - α)).re = 0 := by
+  have hb : ‖β - α‖ ≠ 0 := norm_ne_zero_iff.2 (sub_ne_zero.2 hβ)
+  have hc : ‖γ - α‖ ≠ 0 := norm_ne_zero_iff.2 (sub_ne_zero.2 hγ)
+  have hcos : Real.cos (∠ β α γ) = (conj (β - α) * (γ - α)).re / (‖β - α‖ * ‖γ - α‖) := by
+    rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
+      Complex.inner, mul_comm]
+  -- (γ - α)/(β - α) = conj(β - α)(γ - α)/|β - α|²
+  have hdiv : ((γ - α) / (β - α)).re = (conj (β - α) * (γ - α)).re / Complex.normSq (β - α) := by
+    rw [Complex.div_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  -- ∠BAC = π/2 ⟺ cos∠BAC = 0（0 ≤ ∠BAC ≤ π）
+  have h0 : ∠ β α γ = Real.pi / 2 ↔ Real.cos (∠ β α γ) = 0 :=
+    ⟨fun h ↦ by rw [h, Real.cos_pi_div_two], fun h ↦ Real.injOn_cos
+      ⟨angle_nonneg _ _ _, angle_le_pi _ _ _⟩ ⟨by positivity, by linarith [Real.pi_pos]⟩
+      (h.trans Real.cos_pi_div_two.symm)⟩
+  rw [h0, hcos, hdiv, div_eq_zero_iff, div_eq_zero_iff, or_iff_left (mul_ne_zero hb hc),
+    or_iff_left (Complex.normSq_pos.2 (sub_ne_zero.2 hβ)).ne']
+
+open Complex in
+/-- 複素数平面上の正三角形の条件：3点 A(α)，B(β)，C(γ) について AB = BC = CA となるのは，
+γ - α が β - α を ±π/3 回転したもの，すなわち γ - α = (cos(π/3) ± i sin(π/3))(β - α) のとき
+（z = (γ - α)/(β - α) とおくと |z| = |1 - z| = 1 となり，z = 1/2 ± (√3/2)i）。 -/
+theorem equilateral_iff_rotation {α β γ : ℂ} :
+    dist α β = dist β γ ∧ dist β γ = dist γ α ↔
+      γ - α = (Real.cos (Real.pi / 3) + Real.sin (Real.pi / 3) * I) * (β - α) ∨
+        γ - α = (Real.cos (Real.pi / 3) - Real.sin (Real.pi / 3) * I) * (β - α) := by
+  -- u = β - α，w = γ - α とおくと，条件は |u| = |u - w| = |w|
+  rw [dist_comm α β, Complex.dist_eq, Complex.dist_eq, Complex.dist_eq,
+    show β - γ = (β - α) - (γ - α) by ring]
+  generalize β - α = u
+  generalize γ - α = w
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp [eq_comm (a := (0 : ℝ))]
+  -- z = w/u とおくと，条件は |1 - z| = |z| = 1
+  obtain ⟨z, rfl⟩ : ∃ z, w = z * u := ⟨w / u, (div_mul_cancel₀ w hu).symm⟩
+  have hn : ‖u‖ ≠ 0 := norm_ne_zero_iff.2 hu
+  have key : ‖u‖ = ‖(1 - z) * u‖ ∧ ‖(1 - z) * u‖ = ‖z * u‖ ↔ ‖1 - z‖ = 1 ∧ ‖z‖ = 1 := by
+    rw [norm_mul, norm_mul]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have e1 : ‖1 - z‖ = 1 := (mul_right_cancel₀ hn (by rw [one_mul]; exact h1)).symm
+      exact ⟨e1, e1 ▸ (mul_right_cancel₀ hn h2).symm⟩
+    · rintro ⟨h1, h2⟩
+      rw [h1, h2, one_mul]
+      exact ⟨rfl, rfl⟩
+  rw [show u - z * u = (1 - z) * u by ring, key, mul_left_inj' hu, mul_left_inj' hu,
+    Real.cos_pi_div_three, Real.sin_pi_div_three,
+    ← pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero,
+    ← pow_eq_one_iff_of_nonneg (norm_nonneg z) two_ne_zero, Complex.sq_norm, Complex.sq_norm,
+    Complex.normSq_apply, Complex.normSq_apply, Complex.ext_iff, Complex.ext_iff]
+  simp only [sub_re, one_re, sub_im, one_im, zero_sub, add_re, ofReal_re, mul_re, I_re,
+    mul_zero, ofReal_im, I_im, mul_one, sub_zero, add_im, mul_im, zero_add, add_zero,
+    sub_self]
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  constructor
+  -- 2式の差から Re z = 1/2，よって (Im z)² = 3/4
+  · rintro ⟨h1, h2⟩
+    have hre : z.re = 1 / 2 := by linarith
+    have him : z.im ^ 2 = (√3 / 2) ^ 2 := by rw [div_pow, h3]; nlinarith
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 him with h | h
+    · exact Or.inl ⟨hre, h⟩
+    · exact Or.inr ⟨hre, h⟩
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> rw [h1, h2] <;> constructor <;> linear_combination h3 / 4
+
 section Polar
 
 open Complex
@@ -145,6 +248,44 @@ theorem polar_sq (r θ : ℝ) :
     ((r : ℂ) * (Real.cos θ + Real.sin θ * I)) ^ 2 =
       ((r ^ 2 : ℝ) : ℂ) * (Real.cos (2 * θ) + Real.sin (2 * θ) * I) := by
   simpa using polar_pow r θ 2
+
+/-- ド・モアブルの定理（整数乗）：r ≠ 0 のとき，整数 n について
+(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)（n < 0 では rᵐ(cos mθ + i sin mθ)（m = -n）の逆数）。 -/
+theorem polar_zpow {r : ℝ} (hr : r ≠ 0) (θ : ℝ) (n : ℤ) :
+    ((r : ℂ) * (Real.cos θ + Real.sin θ * I)) ^ n =
+      ((r ^ n : ℝ) : ℂ) * (Real.cos (n * θ) + Real.sin (n * θ) * I) := by
+  obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg n
+  · rw [zpow_natCast, zpow_natCast, Int.cast_natCast]
+    exact polar_pow r θ m
+  · -- n = -m のとき，(r(cos θ + i sin θ))⁻ᵐ は rᵐ(cos mθ + i sin mθ) の逆数
+    rw [zpow_neg, zpow_natCast, polar_pow, zpow_neg, zpow_natCast, Int.cast_neg, Int.cast_natCast,
+      neg_mul, Real.cos_neg, Real.sin_neg, ofReal_neg]
+    refine inv_eq_of_mul_eq_one_right ?_
+    have h1 : ((r ^ m : ℝ) : ℂ) * (((r ^ m)⁻¹ : ℝ) : ℂ) = 1 := by
+      rw [← ofReal_mul, mul_inv_cancel₀ (pow_ne_zero m hr), ofReal_one]
+    have h2 : ((Real.sin (m * θ) : ℝ) : ℂ) ^ 2 + ((Real.cos (m * θ) : ℝ) : ℂ) ^ 2 = 1 := by
+      exact_mod_cast Real.sin_sq_add_cos_sq (m * θ)
+    linear_combination ((Real.cos (m * θ) : ℂ) ^ 2 + (Real.sin (m * θ) : ℂ) ^ 2) * h1 + h2 -
+      ((r ^ m : ℝ) : ℂ) * (((r ^ m)⁻¹ : ℝ) : ℂ) * (Real.sin (m * θ) : ℂ) ^ 2 * I_sq
+
+/-- ド・モアブルの定理（整数乗，絶対値 1）：整数 n について (cos θ + i sin θ)ⁿ = cos nθ + i sin nθ。
+`polar_zpow` で r = 1 の場合。 -/
+theorem cos_add_sin_mul_I_zpow (θ : ℝ) (n : ℤ) :
+    ((Real.cos θ : ℂ) + Real.sin θ * I) ^ n = Real.cos (n * θ) + Real.sin (n * θ) * I := by
+  simpa using polar_zpow one_ne_zero θ n
+
+/-- 1 の虚数立方根 ω の極形式：cos(2π/3) + i sin(2π/3) = (-1 + √3 i)/2
+（2π/3 の三角関数の値 `cos_two_pi_div_three`・`sin_two_pi_div_three` を代入する）。 -/
+theorem cos_add_sin_mul_I_two_pi_div_three :
+    (Real.cos (2 * Real.pi / 3) : ℂ) + Real.sin (2 * Real.pi / 3) * I = (-1 + √3 * I) / 2 := by
+  rw [cos_two_pi_div_three, sin_two_pi_div_three]
+  push_cast
+  ring
+
+/-- 1 の虚数立方根 ω の指数関数表示：e^{2πi/3} = (-1 + √3 i)/2
+（`cos_add_sin_mul_I_two_pi_div_three` をオイラーの公式で書いた形）。 -/
+theorem exp_two_pi_div_three_mul_I : exp (↑(2 * Real.pi / 3) * I) = (-1 + √3 * I) / 2 := by
+  rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin, cos_add_sin_mul_I_two_pi_div_three]
 
 /-- 極形式の一意性：r, r' > 0，α ≤ θ, θ' < α + 2π で r(cos θ + i sin θ) = r'(cos θ' + i sin θ') なら
 r = r'，θ = θ'。 -/

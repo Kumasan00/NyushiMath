@@ -11,9 +11,16 @@ public import Mathlib
   (a, b, c) ± (d, e, f) = (a ± d, b ± e, c ± f)，t(a, b, c) = (ta, tb, tc)。
 - 成分による内積・距離：(a, b, c)·(d, e, f) = ad + be + cf，(a, b, c) と (d, e, f) の距離は
   √((a - d)² + (b - e)² + (c - f)²)。
+- 一般の点・ベクトルの成分表示：u = (u₁, u₂, u₃)，v = (v₁, v₂, v₃) のとき u·v = u₁v₁ + u₂v₂ + u₃v₃，
+  |u|² = u₁² + u₂² + u₃²，|u| = √(u₁² + u₂² + u₃²)，X = (a, b, c) ⟺ X の成分が a, b, c。
+- 直線 y = mx + n 上の x 座標 α, β の2点の距離は √(1 + m²)|α - β|。
 
-座標平面の点・ベクトルは `EuclideanSpace ℝ (Fin 2)` の `!₂[a, b]`，座標空間は
-`EuclideanSpace ℝ (Fin 3)` の `!₂[a, b, c]` で書く（平面は `_fin_two`，空間は `_fin_three`）。
+座標平面の点・ベクトルは `EuclideanSpace ℝ (Fin 2)`，座標空間は `EuclideanSpace ℝ (Fin 3)` で書き，
+成分を与えた点は `!₂[a, b]`・`!₂[a, b, c]`，一般の点 X の成分は `X 0`，`X 1`，`X 2` で表す
+（平面は `_fin_two`，空間は `_fin_three`）。
+
+一般の点の距離の2乗（XY² = (X₀ - Y₀)² + (X₁ - Y₁)²）は置かない（Mathlib の
+`EuclideanSpace.dist_sq_eq` と `Fin.sum_univ_two` で書き換える）。
 -/
 
 @[expose] public section
@@ -22,11 +29,73 @@ namespace NyushiMath
 
 open RealInnerProductSpace
 
-/-! ### 座標平面 -/
+/-! ### 一般の点（座標平面） -/
 
-/-- 成分による相等（平面）：(a, b) = (c, d) ⟺ a = c かつ b = d。 -/
+/-- 内積の成分表示（平面）：u = (u₁, u₂)，v = (v₁, v₂) のとき u·v = u₁v₁ + u₂v₂。 -/
+theorem inner_eq_fin_two (u v : EuclideanSpace ℝ (Fin 2)) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := by
+  simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
+
+/-- 大きさの2乗の成分表示（平面）：u = (u₁, u₂) のとき |u|² = u₁² + u₂²。 -/
+theorem norm_sq_eq_fin_two (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
+/-- 大きさの成分表示（平面）：u = (u₁, u₂) のとき |u| = √(u₁² + u₂²)。 -/
+theorem norm_eq_fin_two (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ = √(u 0 ^ 2 + u 1 ^ 2) := by
+  rw [← norm_sq_eq_fin_two, Real.sqrt_sq (norm_nonneg u)]
+
+/-- 成分による相等（平面）：X = (a, b) ⟺ X の x 座標が a かつ y 座標が b。 -/
+theorem eq_vec_iff_fin_two {X : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} :
+    X = !₂[a, b] ↔ X 0 = a ∧ X 1 = b := by
+  constructor
+  · rintro rfl
+    simp
+  · rintro ⟨h0, h1⟩
+    ext i
+    fin_cases i <;> simp [h0, h1]
+
+/-- 弦の長さ：直線 y = mx + n 上の2点 P，Q（x 座標 α, β）の距離は √(1 + m²)|α - β|。 -/
+theorem dist_of_mem_line_fin_two {m n : ℝ} {P Q : EuclideanSpace ℝ (Fin 2)}
+    (hP : P 1 = m * P 0 + n) (hQ : Q 1 = m * Q 0 + n) :
+    dist P Q = √(1 + m ^ 2) * |P 0 - Q 0| := by
+  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs, hP, hQ,
+    ← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (by positivity)]
+  congr 1
+  ring
+
+/-! ### 一般の点（座標空間） -/
+
+/-- 内積の成分表示（空間）：u = (u₁, u₂, u₃)，v = (v₁, v₂, v₃) のとき u·v = u₁v₁ + u₂v₂ + u₃v₃。 -/
+theorem inner_eq_fin_three (u v : EuclideanSpace ℝ (Fin 3)) :
+    ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 + u 2 * v 2 := by
+  simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
+
+/-- 大きさの2乗の成分表示（空間）：u = (u₁, u₂, u₃) のとき |u|² = u₁² + u₂² + u₃²。 -/
+theorem norm_sq_eq_fin_three (u : EuclideanSpace ℝ (Fin 3)) :
+    ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 := by
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+
+/-- 大きさの成分表示（空間）：u = (u₁, u₂, u₃) のとき |u| = √(u₁² + u₂² + u₃²)。 -/
+theorem norm_eq_fin_three (u : EuclideanSpace ℝ (Fin 3)) :
+    ‖u‖ = √(u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2) := by
+  rw [← norm_sq_eq_fin_three, Real.sqrt_sq (norm_nonneg u)]
+
+/-- 成分による相等（空間）：X = (a, b, c) ⟺ X の x，y，z 座標がそれぞれ a，b，c。 -/
+theorem eq_vec_iff_fin_three {X : EuclideanSpace ℝ (Fin 3)} {a b c : ℝ} :
+    X = !₂[a, b, c] ↔ X 0 = a ∧ X 1 = b ∧ X 2 = c := by
+  constructor
+  · rintro rfl
+    simp
+  · rintro ⟨h0, h1, h2⟩
+    ext i
+    fin_cases i <;> simp [h0, h1, h2]
+
+/-! ### 成分を与えた点（座標平面） -/
+
+/-- 成分による相等（平面）：(a, b) = (c, d) ⟺ a = c かつ b = d（`eq_vec_iff_fin_two` で
+X = (a, b) の場合）。 -/
 theorem vec_eq_iff_fin_two {a b c d : ℝ} :
     (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) = !₂[c, d] ↔ a = c ∧ b = d := by
+  rw [eq_vec_iff_fin_two]
   simp
 
 /-- 成分による和（平面）：(a, b) + (c, d) = (a + c, b + d)。 -/
@@ -44,22 +113,24 @@ theorem vec_smul_fin_two (t a b : ℝ) :
     t • (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) = !₂[t * a, t * b] := by
   simp [← WithLp.toLp_smul]
 
-/-- 成分による内積（平面）：(a, b)·(c, d) = ac + bd。 -/
+/-- 成分による内積（平面）：(a, b)·(c, d) = ac + bd（`inner_eq_fin_two` で u = (a, b)，v = (c, d)
+の場合）。 -/
 theorem vec_inner_fin_two (a b c d : ℝ) :
     ⟪(!₂[a, b] : EuclideanSpace ℝ (Fin 2)), !₂[c, d]⟫ = a * c + b * d := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
-  ring
+  simp [inner_eq_fin_two]
 
 /-- 成分による距離（平面）：(a, b) と (c, d) の距離は √((a - c)² + (b - d)²)。 -/
 theorem vec_dist_fin_two (a b c d : ℝ) :
     dist (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) !₂[c, d] = √((a - c) ^ 2 + (b - d) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs]
 
-/-! ### 座標空間 -/
+/-! ### 成分を与えた点（座標空間） -/
 
-/-- 成分による相等（空間）：(a, b, c) = (d, e, f) ⟺ a = d かつ b = e かつ c = f。 -/
+/-- 成分による相等（空間）：(a, b, c) = (d, e, f) ⟺ a = d かつ b = e かつ c = f
+（`eq_vec_iff_fin_three` で X = (a, b, c) の場合）。 -/
 theorem vec_eq_iff_fin_three {a b c d e f : ℝ} :
     (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) = !₂[d, e, f] ↔ a = d ∧ b = e ∧ c = f := by
+  rw [eq_vec_iff_fin_three]
   simp
 
 /-- 成分による和（空間）：(a, b, c) + (d, e, f) = (a + d, b + e, c + f)。 -/
@@ -77,11 +148,11 @@ theorem vec_smul_fin_three (t a b c : ℝ) :
     t • (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) = !₂[t * a, t * b, t * c] := by
   simp [← WithLp.toLp_smul]
 
-/-- 成分による内積（空間）：(a, b, c)·(d, e, f) = ad + be + cf。 -/
+/-- 成分による内積（空間）：(a, b, c)·(d, e, f) = ad + be + cf（`inner_eq_fin_three` で
+u = (a, b, c)，v = (d, e, f) の場合）。 -/
 theorem vec_inner_fin_three (a b c d e f : ℝ) :
     ⟪(!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)), !₂[d, e, f]⟫ = a * d + b * e + c * f := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
-  ring
+  simp [inner_eq_fin_three]
 
 /-- 成分による距離（空間）：(a, b, c) と (d, e, f) の距離は √((a - d)² + (b - e)² + (c - f)²)。 -/
 theorem vec_dist_fin_three (a b c d e f : ℝ) :

@@ -3,6 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.InclusionExclusion
+import NyushiMath.Lib.Order
+import NyushiMath.Lib.Sum
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第2問
@@ -186,24 +188,21 @@ theorem ncard_pointsEq_eq_sum (n l : ℕ) (hl : 2 * l + 2 ≤ n) (hl' : n < 2 * 
     dsimp only at hx hy hz h hxy hyz ⊢
     exact ⟨y.toNat, Finset.mem_Icc.2 (by omega), by omega⟩
 
-/-- 等差数列の和：Σ_{k=1}^{n} (k - 1) = n(n - 1)/2。 -/
+/-- 等差数列の和：Σ_{k=1}^{n} (k - 1) = n(n - 1)/2（初項 0，公差 1）。 -/
 theorem sum_sub_one (n : ℕ) : ∑ k ∈ Finset.Icc 1 n, ((k : ℚ) - 1) = n * (n - 1) / 2 := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-  simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_left, Nat.add_sub_cancel]
-  rw [← Nat.cast_sum, Finset.sum_range_id, ← Nat.choose_two_right, Nat.cast_choose_two]
+  simpa using NyushiMath.sum_Icc_arith (0 : ℚ) 1 n
 
 /-- 等差数列の和：Σ_{k=n+1}^{n+l} (3n - 2k - 1) = l(n - 2 - l)。k = n + i とおくと，
 初項 n - 3，公差 -2，項数 l の等差数列の和になる。 -/
 theorem sum_three_mul_sub (n l : ℕ) :
     ∑ k ∈ Finset.Icc (n + 1) (n + l), (3 * (n : ℚ) - 2 * k - 1) = l * (n - 2 - l) := by
   have h : ∑ k ∈ Finset.Icc (n + 1) (n + l), (3 * (n : ℚ) - 2 * k - 1) =
-      ∑ i ∈ Finset.Icc 1 l, (((n : ℚ) - 3) - 2 * ((i : ℚ) - 1)) := by
+      ∑ i ∈ Finset.Icc 1 l, (((n : ℚ) - 3) + ((i : ℚ) - 1) * (-2)) := by
     rw [← Finset.map_add_left_Icc, Finset.sum_map]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [addLeftEmbedding_apply, Nat.cast_add]
     ring
-  rw [h, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_sub_one, Finset.sum_const, Nat.card_Icc,
-    Nat.add_sub_cancel, nsmul_eq_mul]
+  rw [h, NyushiMath.sum_Icc_arith]
   ring
 
 /-- (3) x + y + z = 3n かつ x < y < z をみたす点の個数は，n が偶数のとき (3n² - 6n + 4)/4，
@@ -356,60 +355,25 @@ theorem ncard_distinct (n : ℕ) (hn : 1 ≤ n) :
   have h' := ncard_some_eq n hn
   omega
 
-/-- 逆写像 g をもつ写像 f（座標の並べ替えなど）で (3) の点に移る順序付き3組は，(3) の点と同じ個数ある。 -/
-theorem ncard_preimage_pointsEq (n : ℕ) (f g : ℤ × ℤ × ℤ → ℤ × ℤ × ℤ) (hfg : ∀ p, f (g p) = p)
-    (hgf : ∀ p, g (f p) = p) : (f ⁻¹' pointsEq n).ncard = (pointsEq n).ncard :=
-  Set.ncard_preimage_of_injective_subset_range (Function.LeftInverse.injective hgf)
-    fun p _ ↦ ⟨g p, hfg p⟩
-
-/-- 逆写像 g をもつ写像 f（座標の並べ替えなど）で (3) の点に移る順序付き3組は有限個。 -/
-theorem finite_preimage_pointsEq (n : ℕ) (f g : ℤ × ℤ × ℤ → ℤ × ℤ × ℤ)
-    (hgf : ∀ p, g (f p) = p) : (f ⁻¹' pointsEq n).Finite :=
-  (pointsEq_finite n).preimage (Function.LeftInverse.injective hgf).injOn
-
 /-- 相異なる順序付き3組を，大小の並び（x < y < z，x < z < y，y < x < z，y < z < x，z < x < y，
 z < y < x）の6通りに分けると，それぞれ (3) の点と1対1に対応するので，相異なる順序付き3組の
 個数は (3) の点の個数の6倍。 -/
 theorem ncard_distinct_eq_six_mul (n : ℕ) :
     {p ∈ triples n | p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧ p.2.2 ≠ p.1}.ncard = 6 * (pointsEq n).ncard := by
-  have hD : {p ∈ triples n | p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧ p.2.2 ≠ p.1} =
-      pointsEq n ∪ (fun p : ℤ × ℤ × ℤ ↦ (p.1, p.2.2, p.2.1)) ⁻¹' pointsEq n ∪
-        (fun p : ℤ × ℤ × ℤ ↦ (p.2.1, p.1, p.2.2)) ⁻¹' pointsEq n ∪
-        (fun p : ℤ × ℤ × ℤ ↦ (p.2.1, p.2.2, p.1)) ⁻¹' pointsEq n ∪
-        (fun p : ℤ × ℤ × ℤ ↦ (p.2.2, p.1, p.2.1)) ⁻¹' pointsEq n ∪
-        (fun p : ℤ × ℤ × ℤ ↦ (p.2.2, p.2.1, p.1)) ⁻¹' pointsEq n := by
+  set R : ℤ → ℤ → ℤ → Prop := fun x y z ↦ 0 < x ∧ 0 < y ∧ 0 < z ∧ x + y + z = 3 * n with hR
+  have h₁ : {p ∈ triples n | p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧ p.2.2 ≠ p.1} =
+      {t | R t.1 t.2.1 t.2.2 ∧ t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2} := by
     ext ⟨x, y, z⟩
-    simp only [triples, pointsEq, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq]
+    simp only [hR, triples, Set.mem_ofPred_eq]
     omega
-  have := (pointsEq_finite n).to_subtype
-  have := (finite_preimage_pointsEq n (fun p ↦ (p.1, p.2.2, p.2.1)) (fun p ↦ (p.1, p.2.2, p.2.1))
-    fun _ ↦ rfl).to_subtype
-  have := (finite_preimage_pointsEq n (fun p ↦ (p.2.1, p.1, p.2.2)) (fun p ↦ (p.2.1, p.1, p.2.2))
-    fun _ ↦ rfl).to_subtype
-  have := (finite_preimage_pointsEq n (fun p ↦ (p.2.1, p.2.2, p.1)) (fun p ↦ (p.2.2, p.1, p.2.1))
-    fun _ ↦ rfl).to_subtype
-  have := (finite_preimage_pointsEq n (fun p ↦ (p.2.2, p.1, p.2.1)) (fun p ↦ (p.2.1, p.2.2, p.1))
-    fun _ ↦ rfl).to_subtype
-  have := (finite_preimage_pointsEq n (fun p ↦ (p.2.2, p.2.1, p.1)) (fun p ↦ (p.2.2, p.2.1, p.1))
-    fun _ ↦ rfl).to_subtype
-  rw [hD, Set.ncard_union_eq, Set.ncard_union_eq, Set.ncard_union_eq, Set.ncard_union_eq,
-    Set.ncard_union_eq,
-    ncard_preimage_pointsEq n (fun p ↦ (p.1, p.2.2, p.2.1)) (fun p ↦ (p.1, p.2.2, p.2.1))
-      (fun _ ↦ rfl) (fun _ ↦ rfl),
-    ncard_preimage_pointsEq n (fun p ↦ (p.2.1, p.1, p.2.2)) (fun p ↦ (p.2.1, p.1, p.2.2))
-      (fun _ ↦ rfl) (fun _ ↦ rfl),
-    ncard_preimage_pointsEq n (fun p ↦ (p.2.1, p.2.2, p.1)) (fun p ↦ (p.2.2, p.1, p.2.1))
-      (fun _ ↦ rfl) (fun _ ↦ rfl),
-    ncard_preimage_pointsEq n (fun p ↦ (p.2.2, p.1, p.2.1)) (fun p ↦ (p.2.1, p.2.2, p.1))
-      (fun _ ↦ rfl) (fun _ ↦ rfl),
-    ncard_preimage_pointsEq n (fun p ↦ (p.2.2, p.2.1, p.1)) (fun p ↦ (p.2.2, p.2.1, p.1))
-      (fun _ ↦ rfl) (fun _ ↦ rfl)]
-  · ring
-  all_goals
-    rw [Set.disjoint_left]
-    rintro ⟨x, y, z⟩ h₁ h₂
-    simp only [pointsEq, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq] at h₁ h₂
+  have h₂ : pointsEq n = {t | R t.1 t.2.1 t.2.2 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2} := by
+    ext ⟨x, y, z⟩
+    simp only [hR, pointsEq, Set.mem_ofPred_eq]
     omega
+  rw [Set.ncard_def, Set.ncard_def, h₁, h₂, NyushiMath.encard_distinct_eq_six_mul R
+    (fun _ _ _ h ↦ by simp only [hR] at h ⊢; omega) (fun _ _ _ h ↦ by simp only [hR] at h ⊢; omega),
+    ENat.toNat_mul]
+  rfl
 
 /-- (3) 別解（包除原理）：x + y + z = 3n かつ x < y < z をみたす点の個数は，n が偶数のとき
 (3n² - 6n + 4)/4，n が奇数のとき (3n² - 6n + 3)/4。 -/
@@ -443,47 +407,28 @@ end Alt.InclusionExclusion
 
 namespace Alt.Bijection
 
-/-- (x, y, z) に {x, x + y, x + y + z} を対応させると，x + y + z < n をみたす点と
-1, 2, …, n - 1 から3個を選ぶ選び方が1対1に対応するので，点の個数は ₙ₋₁C₃。 -/
+/-- (x, y, z) に (x, x + y, x + y + z) を対応させると，x + y + z < n をみたす点と
+1, 2, …, n - 1 のうち a < b < c となる組 (a, b, c)（3個を選ぶ選び方）が1対1に対応するので，
+点の個数は ₙ₋₁C₃。 -/
 theorem ncard_pointsLt (n : ℕ) : (pointsLt n).ncard = (n - 1).choose 3 := by
-  have hcard : (Finset.powersetCard 3 (Finset.Icc (1 : ℤ) (n - 1))).card = (n - 1).choose 3 := by
-    rw [Finset.card_powersetCard, Int.card_Icc]
-    congr 1
+  have hinj : Function.Injective fun p : ℤ × ℤ × ℤ ↦ (p.1, p.1 + p.2.1, p.1 + p.2.1 + p.2.2) := by
+    rintro ⟨x, y, z⟩ ⟨x', y', z'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
     omega
-  rw [← hcard, ← Set.ncard_coe_finset]
-  refine Set.ncard_congr (fun p _ ↦ {p.1, p.1 + p.2.1, p.1 + p.2.1 + p.2.2}) ?_ ?_ ?_
-  · rintro ⟨x, y, z⟩ ⟨hx, hy, hz, h⟩
-    dsimp only at hx hy hz h
-    simp only [Finset.mem_coe, Finset.mem_powersetCard, Finset.insert_subset_iff,
-      Finset.singleton_subset_iff, Finset.mem_Icc]
-    refine ⟨⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩,
-      Finset.card_eq_three.2 ⟨_, _, _, by omega, by omega, by omega, rfl⟩⟩
-  · rintro ⟨x, y, z⟩ ⟨x', y', z'⟩ ⟨hx, hy, hz, -⟩ ⟨hx', hy', hz', -⟩ h
-    dsimp only at hx hy hz hx' hy' hz' h
-    have h₁ : x ∈ ({x', x' + y', x' + y' + z'} : Finset ℤ) := h ▸ by simp
-    have h₂ : x + y ∈ ({x', x' + y', x' + y' + z'} : Finset ℤ) := h ▸ by simp
-    have h₃ : x + y + z ∈ ({x', x' + y', x' + y' + z'} : Finset ℤ) := h ▸ by simp
-    have h₄ : x' ∈ ({x, x + y, x + y + z} : Finset ℤ) := h.symm ▸ by simp
-    have h₅ : x' + y' ∈ ({x, x + y, x + y + z} : Finset ℤ) := h.symm ▸ by simp
-    have h₆ : x' + y' + z' ∈ ({x, x + y, x + y + z} : Finset ℤ) := h.symm ▸ by simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h₁ h₂ h₃ h₄ h₅ h₆
-    simp only [Prod.mk.injEq]
-    omega
-  · intro s hs
-    simp only [Finset.mem_coe, Finset.mem_powersetCard] at hs
-    obtain ⟨hsub, hs⟩ := hs
-    obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.1 hs
-    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_Icc] at hsub
-    refine ⟨(min a (min b c), a + b + c - min a (min b c) - max a (max b c) - min a (min b c),
-      max a (max b c) - (a + b + c - min a (min b c) - max a (max b c))), ⟨?_, ?_, ?_, ?_⟩, ?_⟩
-    all_goals dsimp only
-    · omega
-    · omega
-    · omega
-    · omega
-    · ext t
-      simp only [Finset.mem_insert, Finset.mem_singleton]
+  have h : (fun p : ℤ × ℤ × ℤ ↦ (p.1, p.1 + p.2.1, p.1 + p.2.1 + p.2.2)) '' pointsLt n =
+      {t : ℤ × ℤ × ℤ | t.1 ∈ Finset.Icc 1 ((n : ℤ) - 1) ∧ t.2.1 ∈ Finset.Icc 1 ((n : ℤ) - 1) ∧
+        t.2.2 ∈ Finset.Icc 1 ((n : ℤ) - 1) ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2} := by
+    ext ⟨a, b, c⟩
+    simp only [Set.mem_image, pointsLt, Finset.mem_Icc, Set.mem_ofPred_eq, Prod.exists,
+      Prod.mk.injEq]
+    constructor
+    · rintro ⟨x, y, z, ⟨hx, hy, hz, h⟩, rfl, rfl, rfl⟩
       omega
+    · intro h
+      exact ⟨a, b - a, c - b, by omega, rfl, by ring, by ring⟩
+  rw [← Set.ncard_image_of_injective _ hinj, h, NyushiMath.ncard_lt_lt_eq_choose, Int.card_Icc]
+  congr 1
+  omega
 
 /-- (2) 別解（全単射）：x + y + z < n をみたす点の個数は (n - 1)(n - 2)(n - 3)/6。 -/
 theorem part2 (n : ℕ) (hn : 4 ≤ n) :

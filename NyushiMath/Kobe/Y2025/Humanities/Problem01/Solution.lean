@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Cubic
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.LocalExtremum
 
 /-!
@@ -75,11 +77,6 @@ theorem deriv_f_eq_zero_iff (a x : ℝ) : deriv (f a) x = 0 ↔ x = 0 ∨ x = -a
 theorem continuous_f (a : ℝ) : Continuous (f a) :=
   continuous_iff_continuousAt.2 fun x ↦ (hasDerivAt_f a x).continuousAt
 
-/-- f(-a/3) = a³/27 - 1。 -/
-theorem f_neg_div_three (a : ℝ) : f a (-a / 3) = a ^ 3 / 27 - 1 := by
-  unfold f
-  ring
-
 /-- f(0) = -1。 -/
 theorem f_zero (a : ℝ) : f a 0 = -1 := by
   unfold f
@@ -104,31 +101,6 @@ theorem strictAntiOn_Icc_neg_div_three_zero (a : ℝ) : StrictAntiOn (f a) (Set.
 
 /-- a ≥ 0 のとき，x > 0 で f'(x) > 0 だから，f は x ≥ 0 で増加する。 -/
 theorem strictMonoOn_Ici_of_nonneg {a : ℝ} (ha : 0 ≤ a) : StrictMonoOn (f a) (Set.Ici 0) := by
-  apply strictMonoOn_of_deriv_pos (convex_Ici _) (continuous_f a).continuousOn
-  intro x hx
-  rw [interior_Ici, Set.mem_Ioi] at hx
-  rw [deriv_f]
-  exact mul_pos (by linarith) (by linarith)
-
-/-- a ≤ 0 のとき，x < 0 で f'(x) > 0 だから，f は x ≤ 0 で増加する。 -/
-theorem strictMonoOn_Iic_of_nonpos {a : ℝ} (ha : a ≤ 0) : StrictMonoOn (f a) (Set.Iic 0) := by
-  apply strictMonoOn_of_deriv_pos (convex_Iic _) (continuous_f a).continuousOn
-  intro x hx
-  rw [interior_Iic, Set.mem_Iio] at hx
-  rw [deriv_f]
-  exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-
-/-- 0 < x < -a/3 で f'(x) < 0 だから，f は 0 ≤ x ≤ -a/3 で減少する（a ≤ 0 の場合に使う）。 -/
-theorem strictAntiOn_Icc_zero_neg_div_three (a : ℝ) : StrictAntiOn (f a) (Set.Icc 0 (-a / 3)) := by
-  apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (continuous_f a).continuousOn
-  intro x hx
-  rw [interior_Icc, Set.mem_Ioo] at hx
-  rw [deriv_f]
-  exact mul_neg_of_pos_of_neg (by linarith) (by linarith)
-
-/-- a ≤ 0 のとき，x > -a/3 で f'(x) > 0 だから，f は x ≥ -a/3 で増加する。 -/
-theorem strictMonoOn_Ici_of_nonpos {a : ℝ} (ha : a ≤ 0) :
-    StrictMonoOn (f a) (Set.Ici (-a / 3)) := by
   apply strictMonoOn_of_deriv_pos (convex_Ici _) (continuous_f a).continuousOn
   intro x hx
   rw [interior_Ici, Set.mem_Ioi] at hx
@@ -184,117 +156,34 @@ theorem part2 :
     · rintro rfl
       exact isLocalMin_zero ha
 
-/-- a ≤ 0 のとき，f(x) = 0 の実数解は高々1つ。x ≤ -a/3 では f(x) ≤ f(0) = -1 < 0（x ≤ 0 で
-増加，0 ≤ x ≤ -a/3 で減少。a = 0 なら f は単調増加）なので，解は x ≥ -a/3 にだけあり，
-そこで f は増加するから。 -/
-theorem encard_le_one_of_nonpos {a : ℝ} (ha : a ≤ 0) : {x : ℝ | f a x = 0}.encard ≤ 1 := by
-  have hneg : ∀ x, x ≤ -a / 3 → f a x < 0 := by
-    intro x hx
-    rcases le_total x 0 with h | h
-    · have := (strictMonoOn_Iic_of_nonpos ha).monotoneOn h (Set.mem_Iic.2 le_rfl) h
-      rw [f_zero] at this
-      linarith
-    · have := (strictAntiOn_Icc_zero_neg_div_three a).antitoneOn ⟨le_rfl, by linarith⟩ ⟨h, hx⟩ h
-      rw [f_zero] at this
-      linarith
-  have hge : ∀ x, f a x = 0 → -a / 3 ≤ x := fun x hx ↦ by
-    by_contra h
-    exact (hneg x (not_le.1 h).le).ne hx
-  rw [Set.encard_le_one_iff]
-  intro x y hx hy
-  exact (strictMonoOn_Ici_of_nonpos ha).injOn (hge x hx) (hge y hy) (hx.trans hy.symm)
-
-/-- 0 < a ≤ 3 のとき，f(x) = 0 の実数解は高々2つ。極大値 f(-a/3) = a³/27 - 1 ≤ 0 なので，
-x ≤ 0 の解は x = -a/3 だけで，x ≥ 0 では f は増加するから解は高々1つ。 -/
-theorem encard_le_two_of_pos_of_le {a : ℝ} (ha : 0 < a) (ha3 : a ≤ 3) :
-    {x : ℝ | f a x = 0}.encard ≤ 2 := by
-  have hmax : f a (-a / 3) ≤ 0 := by
-    rw [f_neg_div_three]
-    have : a ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ ha.le ha3 3
-    linarith
-  -- x ≤ 0 の解は x = -a/3 だけ
-  have hle : ∀ x, x ≤ 0 → f a x = 0 → x = -a / 3 := by
-    intro x hx h0
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · have := strictMonoOn_Iic_of_nonneg ha.le (Set.mem_Iic.2 h.le) (Set.mem_Iic.2 le_rfl) h
-      linarith
-    · have := strictAntiOn_Icc_neg_div_three_zero a ⟨le_rfl, by linarith⟩ ⟨h.le, hx⟩ h
-      linarith
-  have hsub : {x : ℝ | f a x = 0} ⊆ insert (-a / 3) {x : ℝ | 0 ≤ x ∧ f a x = 0} := by
-    intro x hx
-    rcases le_total x 0 with h | h
-    · exact Or.inl (hle x h hx)
-    · exact Or.inr ⟨h, hx⟩
-  -- x ≥ 0 の解は高々1つ
-  have hone : {x : ℝ | 0 ≤ x ∧ f a x = 0}.encard ≤ 1 := by
-    rw [Set.encard_le_one_iff]
-    intro x y hx hy
-    exact (strictMonoOn_Ici_of_nonneg ha.le).injOn hx.1 hy.1 (hx.2.trans hy.2.symm)
-  calc {x : ℝ | f a x = 0}.encard
-      ≤ (insert (-a / 3) {x : ℝ | 0 ≤ x ∧ f a x = 0}).encard := Set.encard_le_encard hsub
-    _ ≤ {x : ℝ | 0 ≤ x ∧ f a x = 0}.encard + 1 := Set.encard_insert_le _ _
-    _ ≤ 1 + 1 := by gcongr
-    _ = 2 := by norm_num
-
-/-- a > 3 のとき，極大値 f(-a/3) = a³/27 - 1 > 0，極小値 f(0) = -1 < 0 なので，f(x) = 0 は
-x < -a/3，-a/3 < x < 0，x > 0 にそれぞれ1つずつ，ちょうど3つの実数解をもつ。 -/
-theorem encard_eq_three_of_lt {a : ℝ} (ha : 3 < a) : {x : ℝ | f a x = 0}.encard = 3 := by
-  have hpos : 0 < a := by linarith
-  have hmax : 0 < f a (-a / 3) := by
-    rw [f_neg_div_three]
-    have : 3 ^ 3 < a ^ 3 := pow_lt_pow_left₀ ha (by norm_num) (by norm_num)
-    linarith
-  have hmin : f a 0 < 0 := by rw [f_zero]; norm_num
-  -- 中間値の定理で各区間に解をとる
-  have hl : f a (-a) ≤ 0 := by
-    unfold f
-    nlinarith [pow_pos hpos 3]
-  have hr : 0 ≤ f a 1 := by
-    unfold f
-    linarith
-  obtain ⟨x₁, hx₁, h₁⟩ : (0 : ℝ) ∈ f a '' Set.Icc (-a) (-a / 3) :=
-    intermediate_value_Icc (by linarith) (continuous_f a).continuousOn ⟨hl, hmax.le⟩
-  obtain ⟨x₂, hx₂, h₂⟩ : (0 : ℝ) ∈ f a '' Set.Icc (-a / 3) 0 :=
-    intermediate_value_Icc' (by linarith) (continuous_f a).continuousOn ⟨hmin.le, hmax.le⟩
-  obtain ⟨x₃, hx₃, h₃⟩ : (0 : ℝ) ∈ f a '' Set.Icc 0 1 :=
-    intermediate_value_Icc zero_le_one (continuous_f a).continuousOn ⟨hmin.le, hr⟩
-  -- 区間の端点では f ≠ 0
-  have h₁' : x₁ < -a / 3 := lt_of_le_of_ne hx₁.2 fun h ↦ by rw [h] at h₁; linarith
-  have h₂' : -a / 3 < x₂ := lt_of_le_of_ne hx₂.1 fun h ↦ by rw [← h] at h₂; linarith
-  have h₂'' : x₂ < 0 := lt_of_le_of_ne hx₂.2 fun h ↦ by rw [h] at h₂; linarith
-  have h₃' : 0 < x₃ := lt_of_le_of_ne hx₃.1 fun h ↦ by rw [← h] at h₃; linarith
-  rw [Set.encard_eq_three]
-  refine ⟨x₁, x₂, x₃, (by linarith : x₁ < x₂).ne, (by linarith : x₁ < x₃).ne,
-    (by linarith : x₂ < x₃).ne, ?_⟩
-  -- 各区間で f は単調なので，解はそれぞれ1つ
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · intro hx
-    rcases le_total x (-a / 3) with h | h
-    · exact Or.inl ((strictMonoOn_Iic_of_nonneg hpos.le).injOn h hx₁.2 (hx.trans h₁.symm))
-    · rcases le_total x 0 with h' | h'
-      · exact Or.inr (Or.inl ((strictAntiOn_Icc_neg_div_three_zero a).injOn ⟨h, h'⟩ hx₂
-          (hx.trans h₂.symm)))
-      · exact Or.inr (Or.inr ((strictMonoOn_Ici_of_nonneg hpos.le).injOn h' hx₃.1
-          (hx.trans h₃.symm)))
-  · rintro (rfl | rfl | rfl) <;> assumption
-
 /-- (3) 方程式 f(x) = 0 が異なる3つの実数解をもつのは a > 3 のときである。 -/
 theorem part3 (a : ℝ) : {x : ℝ | f a x = 0}.encard = 3 ↔ 3 < a := by
-  constructor
-  · intro h
-    by_contra ha
-    rw [not_lt] at ha
-    rcases le_or_gt a 0 with ha0 | ha0
-    · have := encard_le_one_of_nonpos ha0
-      rw [h] at this
-      norm_num at this
-    · have := encard_le_two_of_pos_of_le ha0 ha
-      rw [h] at this
-      norm_num at this
-  · exact encard_eq_three_of_lt
+  have hS : {x : ℝ | f a x = 0} = {x : ℝ | 2 * x ^ 3 + a * x ^ 2 + 0 * x + -1 = 0} := by
+    ext x
+    simp only [f, Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linear_combination h
+  rw [hS]
+  -- f'(x) = 6x(x + a/3) = 0 の解は x = 0，-a/3 で，極値の積は f(0)f(-a/3) = -(a³/27 - 1)。
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  -- a < 0 なら極値の積は正。
+  · rw [NyushiMath.encard_cubic_eq_zero_eq_three_iff two_ne_zero (α := 0) (β := -a / 3)
+      (by linarith) (by ring) (by ring)]
+    have : a ^ 3 < 0 := Odd.pow_neg (by decide) ha
+    constructor <;> intro h <;> nlinarith
+  -- a = 0 なら f'(x) = 6x² ≧ 0 で f は単調増加なので，解は1個。
+  · rw [NyushiMath.encard_cubic_eq_zero_of_discrim_nonpos two_ne_zero (by norm_num)]
+    norm_num
+  -- a > 0 なら極値の積が負 ⟺ 極大値 f(-a/3) = a³/27 - 1 > 0 ⟺ a > 3。
+  · rw [NyushiMath.encard_cubic_eq_zero_eq_three_iff two_ne_zero (α := -a / 3) (β := 0)
+      (by linarith) (by ring) (by ring)]
+    constructor
+    · intro h
+      by_contra! h'
+      have : a ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ ha.le h' 3
+      nlinarith
+    · intro h
+      have : 3 ^ 3 < a ^ 3 := pow_lt_pow_left₀ h (by norm_num) (by norm_num)
+      nlinarith
 
 namespace Alt.Separation
 
@@ -367,9 +256,9 @@ theorem strictAntiOn_Ioi : StrictAntiOn (fun x : ℝ ↦ 1 / x ^ 2 - 2 * x) (Ioi
 theorem three_lt_of_neg {x : ℝ} (hx : x < 0) (hx1 : x ≠ -1) : 3 < 1 / x ^ 2 - 2 * x := by
   have e : (3 : ℝ) = 1 / (-1) ^ 2 - 2 * (-1) := by norm_num
   rw [e]
-  rcases lt_or_gt_of_ne hx1 with h | h
-  · exact strictAntiOn_Iic (mem_Iic.2 h.le) (mem_Iic.2 le_rfl) h
-  · exact strictMonoOn_Ico ⟨le_rfl, by norm_num⟩ ⟨h.le, hx⟩ h
+  exact NyushiMath.lt_of_strictAntiOn_of_strictMonoOn (D := Iio 0)
+    (strictAntiOn_Iic.mono fun _ h ↦ h.2) (strictMonoOn_Ico.mono fun _ h ↦ ⟨h.2, h.1⟩)
+    (mem_Iio.2 (by norm_num)) hx hx1
 
 /-- a ≤ 3 のとき，直線 y = a と曲線 y = g(x) の共有点は高々2個。x < 0 の共有点は a = 3 の
 ときの x = -1 だけで，x > 0 では g は減少するから共有点は高々1個。 -/

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Vector
 
 /-!
@@ -52,9 +53,9 @@ theorem exists_isCube : ∃ A B C D E F G H : Space, IsCube A B C D E F G H := b
     simp at this
   · simp [EuclideanSpace.dist_eq, Fin.sum_univ_three]
   · simp [EuclideanSpace.dist_eq, Fin.sum_univ_three]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
+  · simp [NyushiMath.inner_eq_fin_three]
+  · simp [NyushiMath.inner_eq_fin_three]
   all_goals ext i; fin_cases i <;> simp
 
 /-- 立方体の辺 AB，AD，AE は長さが等しく互いに垂直：|b→|² = |c→|² = |a→|² ≠ 0，
@@ -82,13 +83,11 @@ x = x'，y = y'，z = z'（係数比較）。 -/
 theorem coeff_unique {A B C D E F G H : Space} (h : IsCube A B C D E F G H) {x y z x' y' z' : ℝ}
     (he : x • (B - A) + y • (D - A) + z • (E - A) = x' • (B - A) + y' • (D - A) + z' • (E - A)) :
     x = x' ∧ y = y' ∧ z = z' := by
-  obtain ⟨h0, hbb, hcc, hab, hac, hbc, hba, hca, hcb⟩ := inner_of_cube h
-  have h1 := congrArg (inner ℝ (B - A)) he
-  have h2 := congrArg (inner ℝ (D - A)) he
-  have h3 := congrArg (inner ℝ (E - A)) he
-  simp only [inner_add_right, real_inner_smul_right, hab, hac, hba, hbc, hca, hcb, hbb, hcc,
-    mul_zero, add_zero, zero_add] at h1 h2 h3
-  exact ⟨mul_right_cancel₀ h0 h1, mul_right_cancel₀ h0 h2, mul_right_cancel₀ h0 h3⟩
+  obtain ⟨h0, hbb, hcc, hab, hac, hbc, -⟩ := inner_of_cube h
+  -- a→，b→，c→ は互いに直交する 0 でないベクトル。
+  have hne {v : Space} (hv : inner ℝ v v = inner ℝ (B - A) (B - A)) : v ≠ 0 := fun h' ↦
+    h0 (by rw [← hv, h', inner_zero_left])
+  exact NyushiMath.coeff_eq_of_inner_eq_zero (hne rfl) (hne hbb) (hne hcc) hab hac hbc he
 
 /-- 平面 BCGF 上の点 S は，BS→ = u BC→ + v BF→ = u b→ + v c→ と表せるので，
 AS→ = a→ + u b→ + v c→。 -/
@@ -172,15 +171,10 @@ theorem coplanar_of_beta_eq {t β γ : ℝ} {A B D E P Q R S : Space} (ht : 0 < 
   have e1 : γ / 2 + t * ((2 - γ) / (2 * t)) - 1 = 0 := by field_simp; ring
   have e2 : γ / 2 - (2 - γ) / (2 * t) / 2 - (β - 1 / 2) = 0 := by
     rw [hβ]; field_simp; ring
-  have hmem : S ∈ affineSpan ℝ ({P, Q, R} : Set Space) := by
-    refine NyushiMath.mem_affineSpan_of_vsub_eq (O := P)
-      (a := 1 - γ - (2 - γ) / (2 * t)) (b := γ) (c := (2 - γ) / (2 * t)) (by ring) ?_
-    simp only [vsub_eq_sub]
-    linear_combination (norm := module) hS - hP - γ • (hQ - hP) - ((2 - γ) / (2 * t)) • (hR - hP)
-      - e1 • (B - A) - e2 • (D - A)
-  rw [show ({P, Q, R, S} : Set Space) = insert S {P, Q, R} by ext; simp; tauto,
-    coplanar_insert_iff_of_mem_affineSpan hmem]
-  exact coplanar_triple ℝ P Q R
+  refine NyushiMath.coplanar_of_vsub_eq (s := γ) (t := (2 - γ) / (2 * t)) ?_
+  simp only [vsub_eq_sub]
+  linear_combination (norm := module) hS - hP - γ • (hQ - hP) - ((2 - γ) / (2 * t)) • (hR - hP)
+    - e1 • (B - A) - e2 • (D - A)
 
 /-- PS→ · QR→ = {(t - 1/2) - (β - 1/2) - γ}|a→|²。 -/
 theorem inner_PS_QR {t β γ : ℝ} {A B C D E F G H P Q R S : Space}
@@ -200,11 +194,8 @@ theorem inner_PS_QR {t β γ : ℝ} {A B C D E F G H P Q R S : Space}
 
 /-- 直線 PS と直線 QR の方向が垂直ならば PS→ · QR→ = 0。 -/
 theorem inner_eq_zero_of_perpMeet {P Q R S : Space} (hp : PerpMeet P Q R S) :
-    inner ℝ (S - P) (R - Q) = 0 := by
-  have h := hp.2
-  rw [direction_affineSpan, direction_affineSpan, vectorSpan_pair_rev, vectorSpan_pair_rev,
-    Submodule.isOrtho_span] at h
-  exact h rfl rfl
+    inner ℝ (S - P) (R - Q) = 0 :=
+  NyushiMath.isOrtho_line_line_iff.1 hp.2
 
 /-- PS→ · QR→ = 0 ならば，|a→| ≠ 0 より β + γ = t。 -/
 theorem add_eq_of_inner {t β γ : ℝ} {A B C D E F G H P Q R S : Space}
@@ -260,10 +251,7 @@ theorem perpMeet_of_eq {t β γ : ℝ} {A B C D E F G H P Q R S : Space}
         + e1 • (B - A) + e2 • (D - A) + e3 • (E - A)
     exact ⟨_, AffineMap.lineMap_mem_affineSpan_pair _ _ _,
       by rw [hX]; exact AffineMap.lineMap_mem_affineSpan_pair _ _ _⟩
-  · rw [direction_affineSpan, direction_affineSpan, vectorSpan_pair_rev, vectorSpan_pair_rev,
-      Submodule.isOrtho_span]
-    rintro _ rfl _ rfl
-    rw [vsub_eq_sub, vsub_eq_sub, inner_PS_QR h hP hQ hR hS,
+  · rw [NyushiMath.isOrtho_line_line_iff, vsub_eq_sub, vsub_eq_sub, inner_PS_QR h hP hQ hR hS,
       show (t - 1 / 2) - (β - 1 / 2) - γ = 0 by rw [hβ, hγ]; field_simp; ring, zero_mul]
 
 /-- AS→ = a→ + β b→ + γ c→ のとき，S が面 BCGF（正方形 BCGF の周と内部）上にあるための条件は

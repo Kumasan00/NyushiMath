@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第3問
@@ -189,7 +190,7 @@ theorem part1 {S : Sphere Plane} (hS : IsIncircle S) {P D E : Plane} (h : Settin
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hP := (mem_iff hS).1 h.1
   rw [PD_eq h, PE_eq h]
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+  simp [NyushiMath.inner_eq_fin_two]
   linear_combination 4 * hP - hs
 
 /-- (2) の対象：点 P が円 S 上を1周するときの，線分 DE の中点 M の軌跡。 -/
@@ -241,14 +242,14 @@ theorem add_add_eq_zero : A + B + C = 0 := by
 /-- OB→・OC→ = -2。 -/
 theorem inner_B_C : ⟪B, C⟫ = -2 := by
   have hs : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
-  simp only [B, C, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+  simp only [B, C, NyushiMath.inner_eq_fin_two]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one, star_trivial]
+    Matrix.cons_val_fin_one]
   linear_combination (-1) * hs
 
 /-- OA→・OC→ = -2。 -/
 theorem inner_A_C : ⟪A, C⟫ = -2 := by
-  simp [A, C, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
+  simp [A, C, NyushiMath.inner_eq_fin_two]
 
 /-- 内接円は原点 O を中心とする半径 1 の円なので，P が内接円上にあることは |OP→| = 1 と同値。 -/
 theorem mem_iff_norm_eq_one {S : Sphere Plane} (hS : IsIncircle S) {P : Plane} :

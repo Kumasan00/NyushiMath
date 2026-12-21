@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 千葉大学 2025年度入試 後期 理系 第1問
@@ -74,10 +75,9 @@ theorem strictAntiOn_deriv_f : StrictAntiOn (deriv f) (Set.Icc (-1 / 2) 0) := by
 
 /-- 増減表より，-1 ≤ x ≤ 0，x ≠ -1/2 ならば f'(x) < f'(-1/2)。 -/
 theorem deriv_f_lt {x : ℝ} (hx : x ∈ Set.Icc (-1) 0) (hne : x ≠ -1 / 2) :
-    deriv f x < deriv f (-1 / 2) := by
-  rcases lt_or_gt_of_ne hne with h | h
-  · exact strictMonoOn_deriv_f ⟨hx.1, h.le⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictAntiOn_deriv_f ⟨le_rfl, by norm_num⟩ ⟨h.le, hx.2⟩ h
+    deriv f x < deriv f (-1 / 2) :=
+  NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_deriv_f strictAntiOn_deriv_f
+    ⟨by norm_num, by norm_num⟩ hx hne
 
 /-- -1 ≤ x ≤ 0 で f'(x) を最大にする x は，x ≠ -1/2 で f'(x) < f'(-1/2) となるとき -1/2 だけ。 -/
 theorem slopeMaximizers_eq_of_lt

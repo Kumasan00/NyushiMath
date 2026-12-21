@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Recurrence
 import NyushiMath.Lib.Sum
 
 /-!
@@ -49,11 +50,8 @@ open Finset
 
 /-- 階差数列の公式：n ≥ 1 のとき bₙ = b₁ + Σ_{k=1}^{n-1} k log₂ 3。 -/
 theorem b_eq_sum {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
-    b a n = b a 1 + ∑ k ∈ Ico 1 n, (k : ℝ) * Real.logb 2 3 := by
-  rw [← sub_eq_iff_eq_add', ← sum_Ico_sub (b a) hn]
-  refine sum_congr rfl fun k hk => ?_
-  rw [b_succ ha (mem_Ico.mp hk).1]
-  ring
+    b a n = b a 1 + ∑ k ∈ Ico 1 n, (k : ℝ) * Real.logb 2 3 :=
+  NyushiMath.eq_add_sum_of_succ_sub (fun k hk ↦ by rw [b_succ ha hk]; ring) hn
 
 /-- (1) bₙ = 1 + n(n - 1)/2 · log₂ 3。 -/
 theorem part1 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
@@ -65,9 +63,8 @@ theorem part1 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
 
 /-- 階差数列の公式：n ≥ 1 のとき log₂ aₙ = log₂ a₁ + Σ_{k=1}^{n-1} bₖ。 -/
 theorem logb_eq_sum (a : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
-    Real.logb 2 (a n) = Real.logb 2 (a 1) + ∑ k ∈ Ico 1 n, b a k := by
-  rw [← sub_eq_iff_eq_add', ← sum_Ico_sub (fun k => Real.logb 2 (a k)) hn]
-  rfl
+    Real.logb 2 (a n) = Real.logb 2 (a 1) + ∑ k ∈ Ico 1 n, b a k :=
+  NyushiMath.eq_add_sum_of_succ_sub (a := fun k ↦ Real.logb 2 (a k)) (fun _ _ ↦ rfl) hn
 
 /-- 累乗の和：Σ_{k=1}^{n-1} k(k - 1) = Σk² - Σk = (n - 2)(n - 1)n/3。 -/
 theorem sum_mul_sub_one {n : ℕ} (hn : 1 ≤ n) :

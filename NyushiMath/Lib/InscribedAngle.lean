@@ -4,18 +4,24 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 
 /-!
-# 円周角と円に内接する四角形
+# 円周角と円に内接する四角形・弦の長さ
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - 円周角：円周上の3点 P，Q，R について，∠PQR は Q を含まない弧 PR の中心角の半分を π から
   引いたもの（Q を含む弧の中心角の半分）。
 - 円に内接する四角形の対角の和は π。
+- 弦の長さ：中心 O，半径 r の円周上の偏角 s，t の2点の距離は 2r|sin((s - t)/2)|
+  （座標平面と複素数平面）。
+- 直角三角形の外接円の中心は斜辺の中点：∠ACB = π/2 のとき，A，B，C から等距離にある点（A，B，C
+  を含む平面上の点）は AB の中点で，その距離は AB/2（円周角の定理の逆と外接円の一意性）。
 
 円周上の点の並び（「この順に並ぶ」）は，中心から見た偏角（x 軸の正の向きから反時計回りに
 測った角）a < b < c < d < a + 2π で表す。Mathlib には向き付きの角で mod π の形
 （`EuclideanGeometry.Cospherical.two_zsmul_oangle_eq`）しかなく，向きのない角 `∠` の和が π に
-なる形はない。
+なる形はない。弦の長さは，Mathlib には複素数平面の単位円で一端が 1 の形
+（`Complex.norm_exp_I_mul_ofReal_sub_one`）しかない。直角三角形の外接円は，Mathlib には直径の
+両端からの向き（`EuclideanGeometry.Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter`）しかない。
 -/
 
 @[expose] public section
@@ -101,5 +107,98 @@ theorem angle_add_angle_eq_pi_of_arg {O A B C D : EuclideanSpace ℝ (Fin 2)} {r
   rw [angle_eq_pi_sub_of_arg hr hab hbc (by linarith) hA hB hC,
     angle_eq_pi_sub_of_arg hr hcd hda (by linarith) hC hD hA']
   ring
+
+/-- 弦の長さ：中心 O，半径 r ≥ 0 の円周上の偏角 s，t の2点 X，Y の距離は 2r|sin((s - t)/2)|。
+`dist_sq_of_sub_eq_smul` と半角の公式 1 - cos(s - t) = 2sin²((s - t)/2) による。 -/
+theorem dist_of_sub_eq_smul {O X Y : EuclideanSpace ℝ (Fin 2)} {r s t : ℝ} (hr : 0 ≤ r)
+    (hX : X - O = r • !₂[cos s, sin s]) (hY : Y - O = r • !₂[cos t, sin t]) :
+    dist X Y = 2 * r * |sin ((s - t) / 2)| := by
+  rw [← sq_eq_sq₀ dist_nonneg (by positivity), dist_sq_of_sub_eq_smul hX hY, mul_pow, mul_pow,
+    sq_abs, show s - t = 2 * ((s - t) / 2) by ring, cos_two_mul, mul_div_cancel_left₀ _ two_ne_zero]
+  linear_combination -4 * r ^ 2 * sin_sq_add_cos_sq ((s - t) / 2)
+
+/-- 弦の長さ（複素数平面）：中心 O，半径 r ≥ 0 の円周上の偏角 s，t の2点
+X = O + r(cos s + i sin s)，Y = O + r(cos t + i sin t) の距離は 2r|sin((s - t)/2)|。
+`dist_of_sub_eq_smul` を複素数平面で書いたもの。 -/
+theorem dist_of_sub_eq_mul_complex {O X Y : ℂ} {r s t : ℝ} (hr : 0 ≤ r)
+    (hX : X - O = r * (cos s + Complex.I * sin s)) (hY : Y - O = r * (cos t + Complex.I * sin t)) :
+    dist X Y = 2 * r * |sin ((s - t) / 2)| := by
+  -- cos x + i sin x = exp(ix) で，exp(is) - exp(it) = exp(it)(exp(i(s - t)) - 1)。
+  have hexp (x : ℝ) : (cos x : ℂ) + Complex.I * sin x = Complex.exp (Complex.I * x) := by
+    rw [Complex.ofReal_cos, Complex.ofReal_sin, mul_comm Complex.I, ← Complex.exp_mul_I,
+      mul_comm]
+  rw [dist_eq_norm, show X - Y = (X - O) - (Y - O) by abel, hX, hY, hexp, hexp,
+    show (r : ℂ) * Complex.exp (Complex.I * s) - r * Complex.exp (Complex.I * t) =
+      r * Complex.exp (Complex.I * t) * (Complex.exp (Complex.I * ↑(s - t)) - 1) by
+      rw [mul_assoc, mul_sub, ← Complex.exp_add, mul_one]; push_cast; ring_nf,
+    norm_mul, norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, Complex.norm_real,
+    Real.norm_of_nonneg hr, Complex.norm_exp, Real.norm_eq_abs, abs_mul, abs_two]
+  simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_re, zero_mul, Complex.I_im,
+    Complex.ofReal_im, mul_zero, sub_self, Real.exp_zero, mul_one]
+  ring
+
+/-- 直角三角形の外接円の中心は斜辺の中点（一般形）：A ≠ C，B ≠ C，∠ACB = π/2 のとき，A，B，C を
+含む平面上の点 c で A，B，C からの距離がすべて r のものは，AB の中点で，r = AB/2。
+C は AB を直径とする円の上にあり（円周角の定理の逆），A，B，C を通る円はただ1つだから。 -/
+theorem center_eq_midpoint_of_angle_eq_pi_div_two {V P : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] {A B C c : P} {r : ℝ}
+    (hc : c ∈ affineSpan ℝ {A, B, C}) (hAC : A ≠ C) (hBC : B ≠ C) (h : ∠ A C B = π / 2)
+    (hA : dist A c = r) (hB : dist B c = r) (hC : dist C c = r) :
+    c = midpoint ℝ A B ∧ r = dist A B / 2 := by
+  -- 直角があるので A，B，C は一直線上にない。
+  have hind : AffineIndependent ℝ ![A, B, C] := by
+    rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B C,
+      collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
+    rintro (h' | h' | h' | h')
+    · exact hAC h'
+    · exact hBC h'
+    all_goals linarith [pi_pos]
+  set T : Affine.Triangle ℝ P := ⟨![A, B, C], hind⟩
+  have hspan : affineSpan ℝ (Set.range T.points) = affineSpan ℝ {A, B, C} := by
+    simp only [T, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
+  -- c も AB の中点 M も，A，B，C から等距離にある平面 ABC 上の点なので，外心に一致する。
+  have hc' := T.eq_circumcenter_of_dist_eq (hspan ▸ hc) (r := r)
+    (fun i ↦ by fin_cases i <;> assumption)
+  have hM : C ∈ Sphere.ofDiameter A B := Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter.1 h
+  have hd := Sphere.isDiameter_ofDiameter A B
+  have hm := T.eq_circumcenter_of_dist_eq (p := midpoint ℝ A B) (r := dist A B / 2)
+    (hspan ▸ affineSpan_mono ℝ (by simp [Set.insert_subset_iff])
+      (AffineMap.lineMap_mem_affineSpan_pair _ _ _))
+    (fun i ↦ by
+      fin_cases i
+      exacts [mem_sphere.1 hd.left_mem, mem_sphere.1 hd.right_mem, mem_sphere.1 hM])
+  have hcm : c = midpoint ℝ A B := hc'.trans hm.symm
+  exact ⟨hcm, by rw [← hA, hcm]; exact mem_sphere.1 hd.left_mem⟩
+
+/-- 直角三角形の外接円の中心は斜辺の中点（平面）：平面（2次元の内積空間）で A ≠ C，B ≠ C，
+∠ACB = π/2 のとき，A，B，C からの距離がすべて r である点 c（外接円の中心）は AB の中点で，
+r = AB/2。逆も成り立つ。`center_eq_midpoint_of_angle_eq_pi_div_two` で平面の場合（平面全体が
+A，B，C を含む平面になる）。 -/
+theorem dist_eq_iff_of_angle_eq_pi_div_two {V P : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] (hV : Module.finrank ℝ V = 2)
+    {A B C : P} (hAC : A ≠ C) (hBC : B ≠ C) (h : ∠ A C B = π / 2) (c : P) (r : ℝ) :
+    (dist A c = r ∧ dist B c = r ∧ dist C c = r) ↔ c = midpoint ℝ A B ∧ r = dist A B / 2 := by
+  have hd := Sphere.isDiameter_ofDiameter A B
+  constructor
+  · rintro ⟨hA, hB, hC⟩
+    have : FiniteDimensional ℝ V := Module.finite_of_finrank_eq_succ hV
+    -- 平面では A，B，C を含む平面は平面全体。
+    have hind : AffineIndependent ℝ ![A, B, C] := by
+      rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B C,
+        collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
+      rintro (h' | h' | h' | h')
+      · exact hAC h'
+      · exact hBC h'
+      all_goals linarith [pi_pos]
+    have htop : affineSpan ℝ {A, B, C} = ⊤ := by
+      have := hind.affineSpan_eq_top_iff_card_eq_finrank_add_one.2 (by simp [hV])
+      simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty,
+        Set.singleton_union] at this
+      exact this
+    exact center_eq_midpoint_of_angle_eq_pi_div_two (htop ▸ AffineSubspace.mem_top ℝ V c) hAC
+      hBC h hA hB hC
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨mem_sphere.1 hd.left_mem, mem_sphere.1 hd.right_mem,
+      mem_sphere.1 (Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter.1 h)⟩
 
 end NyushiMath

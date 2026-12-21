@@ -4,7 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
-import NyushiMath.Lib.Volume
 
 /-!
 # 北海道大学 2026年度入試 理系 第4問
@@ -109,21 +108,6 @@ theorem isB_iff {h : ℝ} (hh : 3 < h) {B : Space} : IsB h B ↔ B = (0, 2 * h /
     · rw [mul_div_assoc]
     · linarith
 
-/-- 四面体の体積 = 底面積 × 高さ ÷ 3：a，b，c > 0 のとき，O と A(a, 0, 0)，B(0, b, 0)，C(0, 0, c) を
-頂点とする四面体の体積は，底面 △OAB（∠AOB が直角）の面積 ab/2 と，平面 OAB に垂直な OC = c を
-用いて (1/3)·(ab/2)·c。 -/
-theorem volume_tetrahedron_axes {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
-    (volume (convexHull ℝ ({O, (a, 0, 0), (0, b, 0), (0, 0, c)} : Set Space))).toReal =
-      1 / 3 * (1 / 2 * a * b) * c := by
-  rw [NyushiMath.volume_convexHull_toLp_fin_three]
-  have h0 : (!₂[(0 : ℝ), 0, 0] : EuclideanSpace ℝ (Fin 3)) = 0 := by
-    ext i
-    fin_cases i <;> rfl
-  simp only [Set.image_insert_eq, Set.image_singleton, O, h0]
-  rw [NyushiMath.volume_tetrahedron_origin, Matrix.det_fin_three]
-  simp [abs_of_pos ha, abs_of_pos hb, abs_of_pos hc]
-  ring
-
 /-- h > 3 のとき，α と x 軸との交点 A が存在する。 -/
 theorem exists_isA {h : ℝ} (hh : 3 < h) : ∃ A, IsA h A :=
   ⟨_, (isA_iff hh).2 rfl⟩
@@ -142,9 +126,12 @@ theorem part2 {h : ℝ} (hh : 3 < h) {A B : Space} (hA : IsA h A) (hB : IsB h B)
   have h3 : 0 < h - 3 := sub_pos.2 hh
   have h3' : h - 3 ≠ 0 := h3.ne'
   have h0 : 0 < h := by linarith
-  rw [V, (isA_iff hh).1 hA, (isB_iff hh).1 hB, C,
-    volume_tetrahedron_axes (by positivity) (by positivity) h0]
+  -- 四面体 OABC は座標平面と平面 ABC で切り取られる四面体
+  rw [V, (isA_iff hh).1 hA, (isB_iff hh).1 hB, C, show O = 0 from rfl,
+    NyushiMath.convexHull_tetrahedron_axes (by positivity) (by positivity) h0,
+    NyushiMath.volume_tetrahedron_axes (by positivity) (by positivity) h0]
   field_simp
+  ring
 
 /-- V(h) = h³/(3(h - 3)²) の導関数は h²(h - 9)/(3(h - 3)³)（h ≠ 3）。 -/
 theorem hasDerivAt_V {h : ℝ} (hh : h ≠ 3) :

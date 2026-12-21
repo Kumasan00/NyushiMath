@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Cubic
 import NyushiMath.Lib.Order
 
 /-!
@@ -104,44 +105,6 @@ theorem lt_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) : p < 0 ∧ 0 < q �
       (hq.trans hr.symm))
   exact ⟨hp0, hq0, hq2, hr2⟩
 
-/-- 3つの解が p < 0 < q < 2 にあるから，増減より f(0) = a > 0，f(2) = a - 4 < 0。 -/
-theorem mem_Ioo_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) : a ∈ Ioo 0 4 := by
-  obtain ⟨hp, hq, -⟩ := f_eq_zero_of_isRoots h
-  obtain ⟨hp0, hq0, hq2, -⟩ := lt_of_isRoots h
-  have h0 := (strictMonoOn_Iic a) (show p ≤ 0 from hp0.le) (show (0 : ℝ) ≤ 0 from le_rfl) hp0
-  have h2 := (strictAntiOn_Icc a) ⟨hq0.le, hq2.le⟩ ⟨zero_le_two, le_rfl⟩ hq2
-  rw [hp] at h0
-  rw [hq] at h2
-  simp only [f] at h0 h2
-  constructor <;> linarith
-
-/-- 0 < a < 4 のとき，f(-1) < 0 < f(0)，f(2) < 0 < f(3) だから，中間値の定理より
-(-1, 0)，(0, 2)，(2, 3) に解が1つずつあり，増減より解はそれだけ。 -/
-theorem exists_isRoots_of_mem_Ioo {a : ℝ} (ha : a ∈ Ioo 0 4) :
-    ∃ p q r, IsRoots a p q r := by
-  obtain ⟨ha0, ha4⟩ := ha
-  obtain ⟨p, ⟨-, hp0⟩, hp⟩ := intermediate_value_Ioo (by norm_num : (-1 : ℝ) ≤ 0)
-    (continuous_f a).continuousOn (show (0 : ℝ) ∈ Ioo (f a (-1)) (f a 0)
-      by norm_num [f]; constructor <;> linarith)
-  obtain ⟨q, ⟨hq0, hq2⟩, hq⟩ := intermediate_value_Ioo' (by norm_num : (0 : ℝ) ≤ 2)
-    (continuous_f a).continuousOn (show (0 : ℝ) ∈ Ioo (f a 2) (f a 0)
-      by norm_num [f]; constructor <;> linarith)
-  obtain ⟨r, ⟨hr2, -⟩, hr⟩ := intermediate_value_Ioo (by norm_num : (2 : ℝ) ≤ 3)
-    (continuous_f a).continuousOn (show (0 : ℝ) ∈ Ioo (f a 2) (f a 3)
-      by norm_num [f]; constructor <;> linarith)
-  refine ⟨p, q, r, by linarith, by linarith, ?_⟩
-  ext x
-  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
-  constructor
-  · intro hx
-    rcases le_or_gt x 0 with h0 | h0
-    · exact Or.inl ((strictMonoOn_Iic a).injOn h0 hp0.le (hx.trans hp.symm))
-    rcases le_or_gt x 2 with h2 | h2
-    · exact Or.inr (Or.inl ((strictAntiOn_Icc a).injOn ⟨h0.le, h2⟩ ⟨hq0.le, hq2.le⟩
-        (hx.trans hq.symm)))
-    · exact Or.inr (Or.inr ((strictMonoOn_Ici a).injOn h2.le hr2.le (hx.trans hr.symm)))
-  · rintro (rfl | rfl | rfl) <;> assumption
-
 /-- p < q < r が f(x) = 0 の解の全体ならば，解はちょうど3つ。 -/
 theorem hasThreeRoots_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) : HasThreeRoots a := by
   obtain ⟨hpq, hqr, hS⟩ := h
@@ -188,20 +151,25 @@ theorem exists_isTangentThrough {a p q r : ℝ} (_ha : HasThreeRoots a) (h : IsR
 
 /-- (1) f(x) = 0 が異なる3つの実数解を持つのは 0 < a < 4 のときである。 -/
 theorem part1 (a : ℝ) : HasThreeRoots a ↔ a ∈ Ioo 0 4 := by
+  have hS : {x : ℝ | f a x = 0} = {x : ℝ | 1 * x ^ 3 + -3 * x ^ 2 + 0 * x + a = 0} := by
+    ext x
+    simp only [f, mem_ofPred_eq]
+    constructor <;> intro h <;> linear_combination h
+  -- f'(x) = 3x(x - 2) = 0 の解は x = 0，2 で，極値の積 f(0)f(2) = a(a - 4) が負になる条件。
+  rw [HasThreeRoots, hS, NyushiMath.encard_cubic_eq_zero_eq_three_iff one_ne_zero two_pos
+    (by norm_num) (by norm_num), mem_Ioo]
   constructor
   · intro h
-    obtain ⟨p, q, r, hr⟩ := exists_isRoots h
-    exact mem_Ioo_of_isRoots hr
-  · intro ha
-    obtain ⟨p, q, r, hr⟩ := exists_isRoots_of_mem_Ioo ha
-    exact hasThreeRoots_of_isRoots hr
+    constructor <;> nlinarith
+  · rintro ⟨h0, h4⟩
+    nlinarith
 
 /-- 最小の解 p は -1 < p < 0：p < 0 で，a < 4 より f(-1) = a - 4 < 0 = f(p) だから，
 x ≤ 0 での増加より -1 < p。 -/
 theorem p_mem_Ioo_of_isRoots {a p q r : ℝ} (h : IsRoots a p q r) : p ∈ Ioo (-1) 0 := by
   have hp := (f_eq_zero_of_isRoots h).1
   have hp0 := (lt_of_isRoots h).1
-  have ha4 := (mem_Ioo_of_isRoots h).2
+  have ha4 := ((part1 a).1 (hasThreeRoots_of_isRoots h)).2
   refine ⟨((strictMonoOn_Iic a).lt_iff_lt (show (-1 : ℝ) ≤ 0 by norm_num) hp0.le).1 ?_, hp0⟩
   rw [hp]
   norm_num [f]
@@ -219,7 +187,7 @@ theorem cubic_mem_Ioo_of_mem_Ioo {p : ℝ} (hp : p ∈ Ioo (-1) 0) : -p ^ 3 + 3 
 /-- -1 < p < 0 のとき，a = -p³ + 3p² とおくと，p は f(x) = 0 の最小の解。 -/
 theorem exists_isRoots_of_p_mem_Ioo {p : ℝ} (hp : p ∈ Ioo (-1) 0) :
     ∃ q r, IsRoots (-p ^ 3 + 3 * p ^ 2) p q r := by
-  obtain ⟨p', q, r, h⟩ := exists_isRoots_of_mem_Ioo (cubic_mem_Ioo_of_mem_Ioo hp)
+  obtain ⟨p', q, r, h⟩ := exists_isRoots ((part1 _).2 (cubic_mem_Ioo_of_mem_Ioo hp))
   -- p と p' はどちらも x ≤ 0 の解だから一致する
   have hp' : p' = p := (strictMonoOn_Iic _).injOn (lt_of_isRoots h).1.le hp.2.le
     ((f_eq_zero_of_isRoots h).1.trans (by unfold f; ring))

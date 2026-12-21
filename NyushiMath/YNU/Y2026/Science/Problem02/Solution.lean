@@ -72,14 +72,6 @@ theorem foldl_le (g : ℕ → Fin 10 → ℕ) (hg : ∀ s ≤ 5, ∀ x, g s x �
   | nil => simp
   | cons x l ih => intro s hs; exact ih _ (hg s hs x)
 
-/-- i + 1 回目の結果を変えても成り立つかどうかが変わらない事象 R について，R が起こり i + 1 回目に
-x が出る結果の個数の 10 倍は，R が起こる結果の個数（i + 1 回目の結果は R と独立で，どの数字も
-確率 1/10）。 -/
-theorem card_and_apply_eq (R : (Fin 5 → Fin 10) → Prop) [DecidablePred R] (i : Fin 5)
-    (hR : ∀ ω y, R (Function.update ω i y) ↔ R ω) (x : Fin 10) :
-    #{ω | R ω ∧ ω i = x} * 10 = #{ω | R ω} := by
-  simpa using NyushiMath.card_filter_and_apply_eq R i hR x
-
 /-- n 回目までの値 s_n から n + 1 回目までの値 s_{n+1} への推移（全確率の公式）：s_n = j で場合分けし，
 n + 1 回目の結果は s_n と独立なので，(s_n, s_{n+1}) が Q を満たす結果の個数の 10 倍は，
 s_n = j となる結果の個数と，1 回まわして Q j (g j x) を満たす x の個数の積の和。 -/
@@ -100,26 +92,16 @@ theorem card_step (g : ℕ → Fin 10 → ℕ) (hg : ∀ s ≤ 5, ∀ x, g s x �
   rw [h1, card_eq_sum_card_fiberwise (f := F) (t := range 6)
     (fun ω _ ↦ by simpa [Nat.lt_succ_iff] using foldl_le g hg _ 0 (by norm_num)), sum_mul]
   refine sum_congr rfl fun j _ ↦ ?_
-  rw [filter_filter, card_eq_sum_card_fiberwise (f := fun ω ↦ ω i) (t := univ) (by simp),
-    sum_mul, card_filter (fun x : Fin 10 ↦ Q j (g j x)), mul_sum]
-  refine sum_congr rfl fun x _ ↦ ?_
-  rw [filter_filter]
-  split_ifs with hq
-  · rw [mul_one, ← card_and_apply_eq (fun ω ↦ F ω = j) i
-      (fun ω y ↦ by simp only [hF]; rw [foldl_take_update g ω (n := n) (i := i) le_rfl]) x]
-    congr 2
-    ext ω
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨⟨_, h⟩, h'⟩; exact ⟨h, h'⟩
-    · rintro ⟨h, h'⟩; exact ⟨⟨by rw [h, h']; exact hq, h⟩, h'⟩
-  · rw [mul_zero, mul_eq_zero]
-    left
-    rw [card_eq_zero, filter_eq_empty_iff]
-    intro ω _ hω
-    obtain ⟨⟨h, h1⟩, h2⟩ := hω
-    rw [h1, h2] at h
-    exact hq h
+  -- n + 1 回目の結果は s_n = j と独立
+  rw [← NyushiMath.card_filter_and_apply_mem (fun ω ↦ F ω = j) i
+    (fun ω y ↦ by simp only [hF]; rw [foldl_take_update g ω (n := n) (i := i) le_rfl])
+    (fun x ↦ Q j (g j x)), Fintype.card_fin, filter_filter]
+  refine congrArg (· * 10) (congrArg card (filter_congr fun ω _ ↦ ?_))
+  constructor
+  · rintro ⟨h, rfl⟩
+    exact ⟨rfl, h⟩
+  · rintro ⟨rfl, h⟩
+    exact ⟨h, rfl⟩
 
 /-- 条件 (i)：a₀ = 0。 -/
 theorem a_zero (ωA : Fin 5 → Fin 10) : a ωA 0 = 0 := rfl

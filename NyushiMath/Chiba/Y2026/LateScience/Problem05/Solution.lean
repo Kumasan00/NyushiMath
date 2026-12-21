@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -58,22 +60,15 @@ theorem ω_im : ω.im = Real.sqrt 3 / 2 := by simp [ω]
 
 /-- ω² + ω + 1 = 0，すなわち ω² = -ω - 1。 -/
 theorem ω_sq : ω ^ 2 = -ω - 1 := by
-  have h3 : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by
-    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  unfold ω
-  linear_combination (I ^ 2 / 4) * h3 + (3 / 4 : ℂ) * I_sq
+  linear_combination (NyushiMath.sq_add_add_one_eq_zero_iff ω).2 (Or.inl rfl)
 
 /-- ω³ = 1。 -/
 theorem ω_cube : ω ^ 3 = 1 := by
   linear_combination (ω - 1) * ω_sq
 
 /-- 2π/3 の回転を表す複素数 cos(2π/3) + i sin(2π/3) は ω に等しい。 -/
-theorem exp_eq_ω : exp (↑(2 * Real.pi / 3) * I) = ω := by
-  rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin, NyushiMath.cos_two_pi_div_three,
-    NyushiMath.sin_two_pi_div_three, ω]
-  push_cast
-  ring
+theorem exp_eq_ω : exp (↑(2 * Real.pi / 3) * I) = ω :=
+  NyushiMath.exp_two_pi_div_three_mul_I
 
 /-- f(w) = ωw。 -/
 theorem f_eq (w : ℂ) : f w = ω * w := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Convexity
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第7問
@@ -209,20 +210,12 @@ theorem strictConvexOn_Ioi : StrictConvexOn ℝ (Set.Ioi 2) f :=
   strictConvexOn_of_deriv2_pos' (convex_Ioi _) differentiable_f.continuous.continuousOn
     fun x (hx : 2 < x) ↦ deriv2_f_pos (by nlinarith)
 
-/-- f' は -2 ≤ x ≤ 0 と 0 ≤ x ≤ 2 で減少するので，-2 ≤ x ≤ 2 で減少する。 -/
-theorem strictAntiOn_deriv_f : StrictAntiOn (deriv f) (Set.Icc (-2) 2) := by
-  have hc := differentiable_deriv_f.continuous.continuousOn (s := Set.Icc (-2 : ℝ) 0)
-  have hc' := differentiable_deriv_f.continuous.continuousOn (s := Set.Icc (0 : ℝ) 2)
-  have h₁ : StrictAntiOn (deriv f) (Set.Icc (-2) 0) :=
-    strictAntiOn_of_deriv_neg (convex_Icc _ _) hc fun x hx ↦ by
+/-- -2 < x < 2，x ≠ 0 で f''(x) < 0 なので，f' は -2 ≤ x ≤ 2 で減少する。 -/
+theorem strictAntiOn_deriv_f : StrictAntiOn (deriv f) (Set.Icc (-2) 2) :=
+  NyushiMath.strictAntiOn_of_deriv_neg_of_finite (convex_Icc _ _)
+    differentiable_deriv_f.continuous.continuousOn (Set.finite_singleton 0) fun x hx ↦ by
       rw [interior_Icc] at hx
-      exact deriv2_f_neg hx.2.ne (by nlinarith [hx.1, hx.2])
-  have h₂ : StrictAntiOn (deriv f) (Set.Icc 0 2) :=
-    strictAntiOn_of_deriv_neg (convex_Icc _ _) hc' fun x hx ↦ by
-      rw [interior_Icc] at hx
-      exact deriv2_f_neg hx.1.ne' (by nlinarith [hx.1, hx.2])
-  have := h₁.union h₂ (isGreatest_Icc (by norm_num)) (isLeast_Icc (by norm_num))
-  rwa [Set.Icc_union_Icc_eq_Icc (by norm_num) (by norm_num)] at this
+      exact deriv2_f_neg hx.2 (by nlinarith [hx.1.1, hx.1.2])
 
 /-- |x| < 2 で上に凸。 -/
 theorem strictConcaveOn_Ioo : StrictConcaveOn ℝ (Set.Ioo (-2) 2) f :=

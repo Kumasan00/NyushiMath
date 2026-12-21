@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Recurrence
 import NyushiMath.Lib.Sum
 
 /-!
@@ -66,10 +67,8 @@ theorem b_eq {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) : b a n = n
 
 /-- (2) {bₙ} は {aₙ} の階差数列だから，a_{m+1} = a₁ + ∑_{k=1}^{m} b_k。 -/
 theorem a_eq_add_sum (a : ℕ → ℝ) (m : ℕ) :
-    a (m + 1) = a 1 + ∑ k ∈ Finset.Icc 1 m, b a k := by
-  simp only [b]
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_sub a (by omega)]
-  ring
+    a (m + 1) = a 1 + ∑ k ∈ Finset.Icc 1 m, b a k :=
+  NyushiMath.succ_eq_add_sum_Icc_of_succ_sub (fun _ _ ↦ rfl) m
 
 /-- (2) aₙ = n(n + 1)/2 (n = 1, 2, 3, …)。 -/
 theorem part2 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :

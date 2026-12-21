@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.Recurrence
+import NyushiMath.Lib.RootsOfUnity
 
 /-!
 # 横浜国立大学 2026年度入試 後期 文系 第3問
@@ -48,14 +49,11 @@ theorem card_succ {m n : ℕ} (P : ℕ → Prop) [DecidablePred P] :
 /-- 余事象の確率：E が起こらない確率は 1 - (E の確率)。 -/
 theorem prob_not {m n : ℕ} (hm : 0 < m) (E : (Fin n → Fin m) → Prop) [DecidablePred E] :
     prob m n (fun ω ↦ ¬E ω) = 1 - prob m n E := by
-  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n → Fin m))) E
-  rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
-  have hpow : (m : ℚ) ^ n ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm.ne')
+  have : NeZero m := ⟨hm.ne'⟩
+  have h := NyushiMath.prob_compl (K := ℚ) E
+  simp only [Fintype.card_fun, Fintype.card_fin] at h
   unfold prob
-  rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq hpow]
-  have h' : #{ω : Fin n → Fin m | ¬E ω} + #{ω : Fin n → Fin m | E ω} = m ^ n := by
-    rw [add_comm]; exact h
-  exact_mod_cast h'
+  exact_mod_cast h
 
 /-- (1) M(2, 2) が 2 で割り切れる確率は 1/2。 -/
 theorem part1 : prob 2 2 (fun ω ↦ 2 ∣ M ω) = 1 / 2 := by
@@ -210,30 +208,6 @@ theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
 
 namespace Alt.RootsOfUnity
 
-/-- 1 の原始 d 乗根 ζ について，∑_{k=0}^{d-1} (ζᵏ)ᵃ は d ∣ a なら d，そうでなければ 0。 -/
-theorem sum_pow_pow {K : Type*} [Field K] {ζ : K} {d : ℕ} (hζ : IsPrimitiveRoot ζ d) (a : ℕ) :
-    ∑ k ∈ range d, (ζ ^ k) ^ a = if d ∣ a then (d : K) else 0 := by
-  simp_rw [← pow_mul, mul_comm _ a, pow_mul]
-  split_ifs with h
-  · simp [(hζ.pow_eq_one_iff_dvd a).mpr h]
-  · have h1 : ζ ^ a ≠ 1 := fun h' ↦ h ((hζ.pow_eq_one_iff_dvd a).mp h')
-    rw [geom_sum_eq h1, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow, sub_self, zero_div]
-
-/-- 1 の原始 d 乗根 ζ による数え上げ：d ×（合計が d で割り切れる列の個数）は
-∑_{k=0}^{d-1} (∑_x (ζᵏ)^{(x で出た整数)})ⁿ。 -/
-theorem card_dvd_eq {K : Type*} [Field K] {ζ : K} {d : ℕ} (hζ : IsPrimitiveRoot ζ d) (m n : ℕ) :
-    (d : K) * #{ω : Fin n → Fin m | d ∣ M ω} =
-      ∑ k ∈ range d, (∑ x : Fin m, (ζ ^ k) ^ num x) ^ n := by
-  -- 展開すると (∑_x (ζᵏ)^{num x})ⁿ = ∑_ω (ζᵏ)^{M(ω)}
-  have h : ∀ k, (∑ x : Fin m, (ζ ^ k) ^ num x) ^ n = ∑ ω : Fin n → Fin m, (ζ ^ k) ^ M ω := by
-    intro k
-    rw [← Fin.prod_const, Fintype.prod_sum]
-    simp only [M, prod_pow_eq_pow_sum]
-  simp only [h]
-  rw [sum_comm]
-  simp only [sum_pow_pow hζ]
-  rw [sum_ite, sum_const_zero, add_zero, sum_const, nsmul_eq_mul, mul_comm]
-
 /-- ∑_{x} w^{(x で出た整数)} = w(1 + w + ⋯ + w^{N-1})。 -/
 theorem sum_pow_num {K : Type*} [Field K] (w : K) (N : ℕ) :
     ∑ x : Fin N, w ^ num x = w * ∑ i ∈ range N, w ^ i := by
@@ -244,13 +218,12 @@ theorem sum_pow_num {K : Type*} [Field K] (w : K) (N : ℕ) :
 /-- (2) 別解（1 の 2 乗根）：ζ = -1 とすると 2 × (個数) = 3ⁿ + (-1)ⁿ。 -/
 theorem part2 (n : ℕ) (_hn : 0 < n) :
     prob 3 n (fun ω ↦ 2 ∣ M ω) = 1 / 2 * (1 + (-1 / 3) ^ n) := by
-  have h := card_dvd_eq (IsPrimitiveRoot.neg_one (R := ℚ) 0 (by norm_num)) 3 n
-  have h3 : ∑ x : Fin 3, ((-1 : ℚ) ^ 1) ^ num x = -1 := by
+  have h := NyushiMath.card_two_dvd_sum_eq (K := ℚ) (num (m := 3)) n
+  have h3 : ∑ x : Fin 3, (-1 : ℚ) ^ num x = -1 := by
     simp [Fin.sum_univ_three, num]
     norm_num
-  simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, one_pow, sum_const,
-    card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, h3] at h
-  unfold prob
+  rw [h3, Fintype.card_fin] at h
+  unfold prob M
   rw [div_pow]
   field_simp
   push_cast at h
@@ -262,7 +235,7 @@ theorem part3 (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
     prob m n (fun ω ↦ m ∣ M ω) = 1 / m := by
   have hζ := Complex.isPrimitiveRoot_exp m hm.ne'
   set ζ := Complex.exp (2 * Real.pi * Complex.I / m)
-  have h := card_dvd_eq hζ m n
+  have h := NyushiMath.card_dvd_sum_eq hζ (num (m := m)) n
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
   rw [sum_range_succ'] at h
   have h0 : ∀ k ∈ range m', (∑ x : Fin (m' + 1), (ζ ^ (k + 1)) ^ num x) ^ n = 0 := by
@@ -270,7 +243,7 @@ theorem part3 (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
     have hk' : ¬(m' + 1 ∣ k + 1) := Nat.not_dvd_of_pos_of_lt (by omega) (by simp at hk; omega)
     have hs : ∑ i ∈ range (m' + 1), (ζ ^ (k + 1)) ^ i = 0 := by
       simp_rw [← pow_mul, mul_comm (k + 1), pow_mul]
-      rw [sum_pow_pow hζ, ite_eq_right_iff.mpr fun h ↦ absurd h hk']
+      rw [NyushiMath.sum_pow_pow_eq_ite hζ, ite_eq_right_iff.mpr fun h ↦ absurd h hk']
     rw [sum_pow_num, hs, mul_zero, zero_pow hn.ne']
   rw [sum_congr rfl h0, sum_const_zero, zero_add] at h
   simp only [pow_zero, one_pow, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -298,7 +271,7 @@ theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
     prob 2026 n (fun ω ↦ 3 ∣ M ω) = 1 / 3 * (1 - 1 / 2026 ^ n) := by
   have hζ := Complex.isPrimitiveRoot_exp 3 (by norm_num)
   set ζ := Complex.exp (2 * Real.pi * Complex.I / (3 : ℕ))
-  have h := card_dvd_eq hζ 2026 n
+  have h := NyushiMath.card_three_dvd_sum_eq hζ (num (m := 2026)) n
   have hζ1 : ζ ≠ 1 := hζ.ne_one (by norm_num)
   have hζ2 : ζ ^ 2 ≠ 1 := fun h' ↦ by
     have := (hζ.pow_eq_one_iff_dvd 2).mp h'
@@ -307,10 +280,9 @@ theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
   have hsum : 1 + ζ + ζ ^ 2 = 0 := by
     have := hζ.geom_sum_eq_zero (by norm_num)
     simpa [sum_range_succ] using this
-  simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, one_pow, sum_const,
-    card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, pow_one,
-    sum_pow_num_2026 hζ3 hζ1,
+  rw [Fintype.card_fin, sum_pow_num_2026 hζ3 hζ1,
     sum_pow_num_2026 (by rw [← pow_mul, mul_comm, pow_mul, hζ3, one_pow]) hζ2] at h
+  simp only [← M.eq_1] at h
   obtain ⟨q, rfl⟩ : ∃ q, n = 3 * q + 1 := ⟨n / 3, by omega⟩
   have h1 : ζ ^ (3 * q + 1) = ζ := by rw [pow_add, pow_mul, hζ3, one_pow, one_mul, pow_one]
   have h2 : (ζ ^ 2) ^ (3 * q + 1) = ζ ^ 2 := by

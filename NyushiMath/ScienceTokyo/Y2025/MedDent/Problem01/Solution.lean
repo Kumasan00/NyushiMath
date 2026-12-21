@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Polyhedron
 import NyushiMath.Lib.Trigonometric
 
@@ -155,7 +156,7 @@ theorem inner_v {φ : ℝ} (hφ : φ ^ 2 = φ + 1) {v : Fin 3 × Bool × Bool �
   have e3 : k = k' ↔ (0 : Fin 3) = k' - k := by rw [eq_comm, e0, eq_comm]
   simp only [hin, Prod.mk.injEq, e0, e1, e2, e3]
   generalize k' - k = d
-  simp only [PiLp.inner_apply, Fin.sum_univ_three, hv, RCLike.inner_apply, conj_trivial]
+  simp only [NyushiMath.inner_eq_fin_three, hv]
   fin_cases d <;> cases s <;> cases t <;> cases s' <;> cases t' <;>
     simp only [Fin.isValue, Fin.zero_eta, zero_add, zero_ne_one, ↓reduceIte, Fin.reduceEq, mul_zero,
       Bool.false_eq_true, mul_neg, mul_one, neg_neg, neg_mul, and_false, ne_eq,
@@ -1729,12 +1730,6 @@ noncomputable def frame : Fin 3 → Space :=
     !₂[(goldenRatio - 1) / 2, -goldenRatio / 2, 1 / 2],
     !₂[1 / √3, 1 / √3, 1 / √3]]
 
-/-- 座標で書いた内積。 -/
-theorem inner_vec3 (a b c d e f : ℝ) :
-    inner ℝ (!₂[a, b, c] : Space) !₂[d, e, f] = a * d + b * e + c * f := by
-  simp [PiLp.inner_apply, Fin.sum_univ_three]
-  ring
-
 /-- frame は正規直交基底をなす。 -/
 theorem orthonormal_frame : Orthonormal ℝ frame := by
   have hφ := goldenRatio_sq
@@ -1744,15 +1739,10 @@ theorem orthonormal_frame : Orthonormal ℝ frame := by
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp only [frame, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, inner_vec3] <;>
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+      NyushiMath.vec_inner_fin_three] <;>
     norm_num <;> field_simp <;> grind
 
-
-/-- 座標で書いた内積（片方だけ成分表示）。 -/
-theorem inner_vec3_left (a b c : ℝ) (y : Space) :
-    inner ℝ (!₂[a, b, c] : Space) y = a * y 0 + b * y 1 + c * y 2 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_three]
-  ring
 
 /-- S₀ の座標。 -/
 theorem Sfig_zero : Sfig 0 = !₂[1, 0, 0] := by simp [Sfig]
@@ -1777,17 +1767,14 @@ theorem Sfig_three : Sfig 3 = !₂[-1, 0, 0] := by
 theorem Sfig_four : Sfig 4 = !₂[-1 / 2, -(√3 / 2), 0] := by
   simp only [Sfig]
   push_cast
-  rw [show (4 : ℝ) * π / 3 = π / 3 + π by ring, cos_add_pi, sin_add_pi, cos_pi_div_three,
-    sin_pi_div_three]
+  rw [NyushiMath.cos_four_pi_div_three, NyushiMath.sin_four_pi_div_three]
   norm_num
 
 /-- S₅ の座標。 -/
 theorem Sfig_five : Sfig 5 = !₂[1 / 2, -(√3 / 2), 0] := by
   simp only [Sfig]
   push_cast
-  rw [show (5 : ℝ) * π / 3 = 2 * π / 3 + π by ring, cos_add_pi, sin_add_pi,
-    NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
-  norm_num
+  rw [NyushiMath.cos_five_pi_div_three, NyushiMath.sin_five_pi_div_three]
 
 /-- 面 tri 2 に平行な 2 方向の座標は，(1) の図の点の 2/√3 倍。 -/
 theorem inner_frame_ico (x : Fin 3 × Bool × Bool) :
@@ -1800,16 +1787,16 @@ theorem inner_frame_ico (x : Fin 3 × Bool × Bool) :
   obtain ⟨k, s, t⟩ := x
   fin_cases k <;> cases s <;> cases t <;>
     simp only [frame, Matrix.cons_val_zero, Matrix.cons_val_one,
-      inner_vec3_left, ico_apply, figPt, figLab, figPtLab, Hfig, h5, Sfig_zero, Sfig_one,
-      Sfig_two, Sfig_three, Sfig_four, Sfig_five] <;>
+      NyushiMath.inner_eq_fin_three, ico_apply, figPt, figLab, figPtLab, Hfig, h5, Sfig_zero,
+      Sfig_one, Sfig_two, Sfig_three, Sfig_four, Sfig_five] <;>
     norm_num <;> constructor <;> field_simp <;> grind
 
 /-- 面 tri 2 の 3 頂点は，面に垂直な方向の座標が等しい。 -/
 theorem inner_frame_two_ico : inner ℝ (frame 2) (ico (0, true, true)) =
       inner ℝ (frame 2) (ico (1, true, true)) ∧
     inner ℝ (frame 2) (ico (1, true, true)) = inner ℝ (frame 2) (ico (2, true, true)) := by
-  simp only [frame, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, inner_vec3_left,
-    ico_apply]
+  simp only [frame, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons,
+    NyushiMath.inner_eq_fin_three, ico_apply]
   norm_num
   constructor <;> ring
 
@@ -1828,16 +1815,12 @@ theorem flat_comm (L : Space →ₗ[ℝ] Space) {r : ℝ} (hr : 0 < r) (hn : ∀
   set A := L (EuclideanSpace.single 0 1)
   set B := L (EuclideanSpace.single 1 1)
   set C := L (EuclideanSpace.single 2 1)
-  have hco : ∀ x y : Space, inner ℝ x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
-    intro x y
-    simp [PiLp.inner_apply, Fin.sum_univ_three]
-    ring
   have hAA := hin (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1)
   have hBB := hin (EuclideanSpace.single 1 1) (EuclideanSpace.single 1 1)
   have hAB := hin (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1)
   have hAC := hin (EuclideanSpace.single 0 1) (EuclideanSpace.single 2 1)
   have hBC := hin (EuclideanSpace.single 1 1) (EuclideanSpace.single 2 1)
-  simp only [hco] at hAA hBB hAB hAC hBC
+  simp only [NyushiMath.inner_eq_fin_three] at hAA hBB hAB hAC hBC
   simp only [Fin.isValue, PiLp.single_eq_same, mul_one, ne_eq, one_ne_zero, not_false_eq_true,
     PiLp.single_eq_of_ne, mul_zero, add_zero, Fin.reduceEq, zero_ne_one,
     zero_add] at hAA hBB hAB hAC hBC

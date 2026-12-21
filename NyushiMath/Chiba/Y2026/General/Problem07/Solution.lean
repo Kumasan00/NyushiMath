@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Irrational
 
 /-!
@@ -48,10 +49,7 @@ theorem z_eq_exp : z = cexp ((π / 4 : ℝ) * I) := by
 theorem part1 (n : ℤ) :
     z ^ n = (Real.cos (n * π / 4) : ℂ) + I * (Real.sin (n * π / 4) : ℂ) := by
   -- ド・モアブルの定理
-  rw [z_eq_exp, ← Complex.exp_intCast_mul, ofReal_cos, ofReal_sin, mul_comm I, ← exp_mul_I]
-  congr 1
-  push_cast
-  ring
+  rw [z_eq_cos_add_sin, mul_comm I, mul_comm I, NyushiMath.cos_add_sin_mul_I_zpow, mul_div_assoc]
 
 /-- |z| = 1。 -/
 theorem norm_z : ‖z‖ = 1 := by

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -189,7 +191,7 @@ theorem exists_setting {t : ℝ} (ht : 0 < t) : ∃ O A B C P R : Plane, Setting
   · rw [EuclideanGeometry.angle]
     refine lt_of_not_ge fun h' ↦
       (InnerProductGeometry.inner_nonpos_iff_pi_div_two_le_angle.2 h').not_gt ?_
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct] using ht
+    simpa [NyushiMath.inner_eq_fin_two] using ht
   · rw [EuclideanSpace.dist_eq]
     simp only [PiLp.zero_apply, dist_zero, norm_eq_abs, sq_abs, Fin.sum_univ_two, Fin.isValue,
       Matrix.cons_val_zero, one_pow, Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -206,7 +208,7 @@ theorem exists_setting {t : ℝ} (ht : 0 < t) : ∃ O A B C P R : Plane, Setting
     ext i
     fin_cases i <;> simp
     field_simp
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_two]
   · rw [EuclideanSpace.dist_eq]
     simp [Fin.sum_univ_two]
   · rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
@@ -378,48 +380,6 @@ end Alt.Coordinate
 
 namespace Alt.Similarity
 
-open scoped EuclideanSpace
-
-/-- 平面で c ≠ 0 に垂直なベクトルは，c を 90° 回転したベクトルの実数倍である。 -/
-theorem exists_eq_smul_rightAngleRotation (o : Orientation ℝ Plane (Fin 2)) {c a : Plane}
-    (hc : c ≠ 0) (h : inner ℝ a c = 0) :
-    ∃ k : ℝ, a = k • o.rightAngleRotation c := by
-  have hc' : ‖c‖ ≠ 0 := norm_ne_zero_iff.2 hc
-  refine ⟨o.areaForm c a / ‖c‖ ^ 2, ext_inner_right ℝ fun z ↦ ?_⟩
-  have key := o.inner_mul_inner_add_areaForm_mul_areaForm c a z
-  rw [real_inner_comm, h, zero_mul, zero_add] at key
-  rw [real_inner_smul_left, o.inner_rightAngleRotation_left]
-  field_simp
-  linarith
-
-/-- 2辺がそれぞれ垂直な2つの鋭角は等しい：平面で a ⊥ c，b ⊥ d，a · b > 0，c · d > 0 ならば，
-a，b のなす角と c，d のなす角は等しい。 -/
-theorem angle_eq_of_perp {a b c d : Plane} (hac : inner ℝ a c = 0) (hbd : inner ℝ b d = 0)
-    (hab : 0 < inner ℝ a b) (hcd : 0 < inner ℝ c d) :
-    InnerProductGeometry.angle a b = InnerProductGeometry.angle c d := by
-  let o : Orientation ℝ Plane (Fin 2) := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.orientation
-  have hc : c ≠ 0 := by rintro rfl; simp at hcd
-  have hd : d ≠ 0 := by rintro rfl; simp at hcd
-  obtain ⟨k, rfl⟩ := exists_eq_smul_rightAngleRotation o hc hac
-  obtain ⟨l, rfl⟩ := exists_eq_smul_rightAngleRotation o hd hbd
-  rw [real_inner_smul_left, real_inner_smul_right, o.inner_comp_rightAngleRotation] at hab
-  have hJ := o.rightAngleRotation.toLinearIsometry.angle_map c d
-  simp only [LinearIsometryEquiv.coe_toLinearIsometry] at hJ
-  rcases lt_trichotomy k 0 with hk | rfl | hk
-  · have hl : l < 0 := by
-      by_contra hl
-      push Not at hl
-      nlinarith [mul_nonneg (neg_nonneg.2 hk.le) (mul_nonneg hl hcd.le)]
-    rw [InnerProductGeometry.angle_smul_left_of_neg _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_neg _ _ hl, InnerProductGeometry.angle_neg_neg, hJ]
-  · simp at hab
-  · have hl : 0 < l := by
-      by_contra hl
-      push Not at hl
-      nlinarith [mul_nonneg hk.le (mul_nonneg (neg_nonneg.2 hl) hcd.le)]
-    rw [InnerProductGeometry.angle_smul_left_of_pos _ _ hk,
-      InnerProductGeometry.angle_smul_right_of_pos _ _ hl, hJ]
-
 /-- 直角三角形 OCA で，三平方の定理より CA = √(OA² - OC²) = 2√2。 -/
 theorem dist_CA {t : ℝ} {O A B C : Plane} (hT : Triangle t O A B) (hC : IsC O A B C) :
     dist C A = 2 * √2 := by
@@ -523,7 +483,7 @@ theorem angle_CAR {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
   have h8 := Alt.Coordinate.norm_CA_sq hT hC
   have hperp := Alt.Coordinate.inner_CA_OC hT hC
   rw [EuclideanGeometry.angle_comm P O B]
-  refine angle_eq_of_perp hC.2.1 hRi ?_ ?_
+  refine NyushiMath.angle_eq_angle_of_inner_eq_zero finrank_euclideanSpace_fin hC.2.1 hRi ?_ ?_
   · rw [vsub_eq_sub, vsub_eq_sub, show R - A = s • (C - O) - (A - C) by rw [← hs]; abel,
       show C - A = -(A - C) by abel, inner_neg_left, inner_sub_right, real_inner_smul_right,
       hperp, real_inner_self_eq_norm_sq, h8]

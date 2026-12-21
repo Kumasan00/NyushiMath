@@ -159,6 +159,91 @@ theorem volume_union_of_inter_subset_affineSpan_pair {E : Type*} [NormedAddCommG
   rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h1
   omega
 
+/-- 曲線で切り分けた図形の面積は，分けた部分の面積の和：2つのコンパクトな図形 S, T の共通部分が
+曲線 y = g(x)（x ∈ s，g は可測）に含まれるとき，S ∪ T の面積は S, T の面積の和。
+曲線の面積は 0（`volume_graph_on`）なので，重なりは無視できる。 -/
+theorem volume_union_of_inter_subset_graph {S T : Set (ℝ × ℝ)} (hS : IsCompact S)
+    (hT : IsCompact T) {g : ℝ → ℝ} (hg : Measurable g) {s : Set ℝ} (hs : MeasurableSet s)
+    (hST : S ∩ T ⊆ {p | p.1 ∈ s ∧ p.2 = g p.1}) :
+    (volume (S ∪ T)).toReal = (volume S).toReal + (volume T).toReal := by
+  rw [measure_union₀ hT.measurableSet.nullMeasurableSet
+      (measure_mono_null hST (volume_graph_on hg hs)),
+    ENNReal.toReal_add hS.measure_lt_top.ne hT.measure_lt_top.ne]
+
+/-- 有限個の直線・平面で切り分けた図形の面積・体積は，分けた部分の和：有限次元の実ノルム空間の
+加法的 Haar 測度 μ について，有限個のコンパクトな図形 S i のどの2つの共通部分も，有限個（可算個で
+よい）の超平面 f k (x) = c k（f k は 0 でない線形写像）の和集合に含まれるとき，
+μ(⋃ S i) = Σ μ(S i)。超平面の測度は 0（`addHaar_setOf_linear_eq`）なので，重なりは無視できる。
+2つの図形の場合は `volume_union_of_inter_subset_hyperplane`。 -/
+theorem volume_iUnion_of_inter_subset_hyperplanes {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {ι : Type*} [Fintype ι] {S : ι → Set E} (hS : ∀ i, IsCompact (S i))
+    {κ : Type*} [Countable κ] {f : κ → E →ₗ[ℝ] ℝ} (hf : ∀ k, f k ≠ 0) (c : κ → ℝ)
+    (hST : Pairwise fun i j ↦ S i ∩ S j ⊆ ⋃ k, {x | f k x = c k}) :
+    (μ (⋃ i, S i)).toReal = ∑ i, (μ (S i)).toReal := by
+  rw [measure_iUnion₀ (fun i j hij ↦ measure_mono_null (hST hij)
+      (measure_iUnion_null fun k ↦ addHaar_setOf_linear_eq μ (hf k) (c k)))
+      fun i ↦ (hS i).measurableSet.nullMeasurableSet,
+    tsum_fintype, ENNReal.toReal_sum fun i _ ↦ (hS i).measure_lt_top.ne]
+
+/-- x 軸について対称な図形の面積は，x 軸より下の部分の面積の2倍：図形 S（null 可測）が x 軸に
+関する対称移動 (x, y) ↦ (x, -y) で S に移るとき，S の面積は S のうち y ≤ 0 の部分の面積の2倍。
+y ≥ 0 の部分は y ≤ 0 の部分を対称移動したもので，両者の重なりは x 軸上にあって面積 0。 -/
+theorem volume_eq_two_mul_of_symm_xAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (p.1, -p.2) ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | p.2 ≤ 0}) := by
+  set σ : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.1, -p.2)
+  have hσ : MeasurePreserving σ :=
+    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
+  have hL : NullMeasurableSet (S ∩ {p | p.2 ≤ 0}) :=
+    hm.inter (measurableSet_le measurable_snd measurable_const).nullMeasurableSet
+  have hunion : S = (S ∩ {p | p.2 ≤ 0}) ∪ σ ⁻¹' (S ∩ {p | p.2 ≤ 0}) := by
+    ext p
+    constructor
+    · intro hp
+      rcases le_total p.2 0 with h | h
+      · exact Or.inl ⟨hp, h⟩
+      · exact Or.inr ⟨hS p hp, neg_nonpos.2 h⟩
+    · rintro (h | h)
+      · exact h.1
+      · simpa [σ] using hS _ h.1
+  have hdisj : AEDisjoint volume (S ∩ {p | p.2 ≤ 0}) (σ ⁻¹' (S ∩ {p | p.2 ≤ 0})) :=
+    measure_mono_null (fun p hp ↦ le_antisymm hp.1.2 (neg_nonpos.1 hp.2.2)) volume_xAxis
+  calc volume S = volume ((S ∩ {p | p.2 ≤ 0}) ∪ σ ⁻¹' (S ∩ {p | p.2 ≤ 0})) :=
+        congrArg volume hunion
+    _ = _ := by
+      rw [measure_union₀ (hL.preimage hσ.quasiMeasurePreserving) hdisj, hσ.measure_preimage hL,
+        two_mul]
+
+/-- x 軸について対称な図形の面積は，x 軸より上の部分の面積の2倍：
+`volume_eq_two_mul_of_symm_xAxis` で y ≥ 0 の部分をとる場合（y ≥ 0 の部分は y ≤ 0 の部分を
+対称移動したもの）。 -/
+theorem volume_eq_two_mul_of_symm_xAxis' {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (p.1, -p.2) ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | 0 ≤ p.2}) := by
+  have hσ : MeasurePreserving (fun p : ℝ × ℝ ↦ (p.1, -p.2)) :=
+    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
+  have hpre : S ∩ {p | 0 ≤ p.2} = (fun p : ℝ × ℝ ↦ (p.1, -p.2)) ⁻¹' (S ∩ {p | p.2 ≤ 0}) := by
+    ext p
+    refine ⟨fun h ↦ ⟨hS p h.1, neg_nonpos.2 h.2⟩, fun h ↦ ⟨by simpa using hS _ h.1, ?_⟩⟩
+    exact neg_nonpos.1 h.2
+  rw [hpre, hσ.measure_preimage
+    (hm.inter (measurableSet_le measurable_snd measurable_const).nullMeasurableSet)]
+  exact volume_eq_two_mul_of_symm_xAxis hS hm
+
+/-- y 軸について対称な図形の面積は，y 軸より右の部分の面積の2倍：図形 S（null 可測）が y 軸に
+関する対称移動 (x, y) ↦ (-x, y) で S に移るとき，S の面積は S のうち x ≥ 0 の部分の面積の2倍。
+x と y を入れ替えて `volume_eq_two_mul_of_symm_xAxis'` に帰着する。 -/
+theorem volume_eq_two_mul_of_symm_yAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (-p.1, p.2) ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | 0 ≤ p.1}) := by
+  have hswap : MeasurePreserving (Prod.swap : ℝ × ℝ → ℝ × ℝ) := by
+    rw [Measure.volume_eq_prod]
+    exact Measure.measurePreserving_swap
+  have h := volume_eq_two_mul_of_symm_xAxis' (S := Prod.swap ⁻¹' S)
+    (fun p hp ↦ by simpa using hS _ hp) (hm.preimage hswap.quasiMeasurePreserving)
+  rwa [hswap.measure_preimage hm, show Prod.swap ⁻¹' S ∩ {p : ℝ × ℝ | 0 ≤ p.2} =
+      Prod.swap ⁻¹' (S ∩ {p | 0 ≤ p.1}) from rfl,
+    hswap.measure_preimage (hm.inter (measurableSet_le measurable_const
+      measurable_fst).nullMeasurableSet)] at h
+
 /-- a ≤ b で，a ≤ x ≤ b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
 2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。
 縦線集合の面積 `volume_between_cc` で s = [a, b] の場合。 -/
@@ -187,6 +272,42 @@ theorem area_between_y {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable 
   rw [hswap, ← area_between hf hg hcd hfi hgi hfg, Measure.volume_eq_prod,
     (Measure.measurePreserving_swap).measure_preimage
       (measurableSet_region_between_cc hf hg measurableSet_Icc).nullMeasurableSet]
+
+/-- 2曲線で挟まれた図形の面積（上下を決めない形）：a ≤ b で，u，v が a ≤ x ≤ b で連続のとき，
+2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で囲まれた図形（a ≤ x ≤ b で y が u(x) と v(x) の
+間にある部分）の面積は ∫_a^b |u(x) - v(x)| dx（`ENNReal` の形）。 -/
+theorem volume_between_uIcc {u v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b)) :
+    volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (u p.1) (v p.1)} =
+      ENNReal.ofReal (∫ x in a..b, |u x - v x|) := by
+  -- u，v を [a, b] の外へ端の値で延ばし，ℝ 全体で連続な関数にする
+  set c : ℝ → ℝ := fun x ↦ max a (min b x)
+  have hc : ∀ x, c x ∈ Icc a b := fun x ↦ ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+  have hc' : ∀ x ∈ Icc a b, c x = x := fun x hx ↦ by simp [c, hx.1, hx.2]
+  have hcc : Continuous c := by fun_prop
+  have hu' : Continuous (u ∘ c) := hu.comp_continuous hcc hc
+  have hv' : Continuous (v ∘ c) := hv.comp_continuous hcc hc
+  have hset : {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (u p.1) (v p.1)} =
+      {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (min ((u ∘ c) p.1) ((v ∘ c) p.1))
+        (max ((u ∘ c) p.1) ((v ∘ c) p.1))} := by
+    ext p
+    exact and_congr_right fun hp ↦ by simp only [Function.comp_apply, hc' _ hp, uIcc]
+  rw [hset, volume_between_cc (hu'.min hv').measurable (hu'.max hv').measurable measurableSet_Icc,
+    intervalIntegral.integral_of_le hab, ← integral_Icc_eq_integral_Ioc,
+    ofReal_integral_eq_lintegral_ofReal (f := fun x ↦ |u x - v x|)
+      ((hu.sub hv).abs.integrableOn_Icc) (ae_of_all _ fun _ ↦ abs_nonneg _)]
+  refine setLIntegral_congr_fun measurableSet_Icc fun x hx ↦ ?_
+  simp only [Function.comp_apply, hc' x hx, max_sub_min_eq_abs']
+
+/-- 2曲線で挟まれた図形の面積（上下を決めない形）：a ≤ b で，u，v が a ≤ x ≤ b で連続のとき，
+2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で囲まれた図形の面積は ∫_a^b |u(x) - v(x)| dx。
+`volume_between_uIcc` を実数の値で書いたもの。a ≤ x ≤ b で u ≤ v なら `area_between`。 -/
+theorem area_between_uIcc {u v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b)) :
+    (volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (u p.1) (v p.1)}).toReal =
+      ∫ x in a..b, |u x - v x| := by
+  rw [volume_between_uIcc hab hu hv,
+    ENNReal.toReal_ofReal (intervalIntegral.integral_nonneg hab fun _ _ ↦ abs_nonneg _)]
 
 /-- ベータ積分の公式の面積版：a ≤ b，k ≥ 0，u，v が a ≤ x ≤ b で連続で，a ≤ x ≤ b において
 v(x) - u(x) = k(x - a)^m (b - x)^n のとき，2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で

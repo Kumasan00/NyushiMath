@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
 
@@ -76,11 +78,6 @@ theorem mem_C_iff (X : Plane) : X ∈ C ↔ X ∈ Cₛ := by
 
 /-- C は中心 (1, 1)，半径 1 の円（集合として）。 -/
 theorem C_eq : C = (Cₛ : Set Plane) := Set.ext mem_C_iff
-
-/-- 内積の成分表示：X·Y = x₁y₁ + x₂y₂。 -/
-theorem inner_eq (X Y : Plane) : ⟪X, Y⟫ = X 0 * Y 0 + X 1 * Y 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two]
-  ring
 
 /-- 2点間の距離の2乗：XY² = (x₁ - y₁)² + (x₂ - y₂)²。 -/
 theorem dist_sq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
@@ -425,7 +422,7 @@ theorem D_eq {a : ℝ} (ha : 1 < a) {ℓ₁ ℓ₂ : AffineSubspace ℝ Plane} {
 /-- D から x 軸へ下ろした垂線の足は (x_D, 0)。 -/
 theorem isFoot_iff (D H : Plane) : IsFoot D H ↔ H = !₂[D 0, 0] := by
   unfold IsFoot xAxis
-  rw [inner_eq]
+  rw [NyushiMath.inner_eq_fin_two]
   simp only [Set.mem_ofPred_eq, PiLp.sub_apply, Fin.isValue, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_one, mul_zero, add_zero]
   constructor
@@ -500,42 +497,10 @@ theorem D_eq_of_quadratic {a : ℝ} (ha : 1 < a) (hq : a ^ 2 - a - 1 = 0)
 theorem angle_ADB {a : ℝ} (hq : a ^ 2 - a - 1 = 0) :
     ∠ (A a) !₂[2 * a / 3, 2 * (a + 2) / 3] (B a) = π / 2 := by
   rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    vsub_eq_sub, vsub_eq_sub, inner_eq]
+    vsub_eq_sub, vsub_eq_sub, NyushiMath.inner_eq_fin_two]
   simp only [A, B, PiLp.sub_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   linear_combination (-16 / 9) * hq
-
-/-- 円周角の定理（の逆）と外接円の一意性：P₁，P₂，P₃ が相異なり ∠P₁P₃P₂ = π/2 のとき，
-P₃ は P₁P₂ を直径とする円の上にあるので，P₁，P₂，P₃ から等距離 r にある点 O（外接円の中心）は
-P₁P₂ の中点で，r = P₁P₂/2。 -/
-theorem circumcircle_iff_of_angle {P₁ P₂ P₃ : Plane} (h12 : P₁ ≠ P₂) (h13 : P₁ ≠ P₃)
-    (h23 : P₂ ≠ P₃) (hangle : ∠ P₁ P₃ P₂ = π / 2) (O : Plane) (r : ℝ) :
-    (dist O P₁ = r ∧ dist O P₂ = r ∧ dist O P₃ = r) ↔
-      O = midpoint ℝ P₁ P₂ ∧ r = dist P₁ P₂ / 2 := by
-  have hP₃ : P₃ ∈ EuclideanGeometry.Sphere.ofDiameter P₁ P₂ :=
-    EuclideanGeometry.Sphere.angle_eq_pi_div_two_iff_mem_sphere_ofDiameter.1 hangle
-  have hd := EuclideanGeometry.Sphere.isDiameter_ofDiameter P₁ P₂
-  constructor
-  · rintro ⟨h1, h2, h3⟩
-    -- 3点を通る円はただ1つなので，P₁P₂ を直径とする円に一致する
-    have hs : (⟨O, r⟩ : EuclideanGeometry.Sphere Plane) =
-        EuclideanGeometry.Sphere.ofDiameter P₁ P₂ := by
-      by_contra hne
-      rcases EuclideanGeometry.eq_of_mem_sphere_of_mem_sphere_of_finrank_eq_two
-          finrank_euclideanSpace_fin hne h12
-          (EuclideanGeometry.mem_sphere.2 (by rw [dist_comm]; exact h1))
-          (EuclideanGeometry.mem_sphere.2 (by rw [dist_comm]; exact h2))
-          (EuclideanGeometry.mem_sphere.2 (by rw [dist_comm]; exact h3))
-          hd.left_mem hd.right_mem hP₃ with h | h
-      · exact h13 h.symm
-      · exact h23 h.symm
-    exact ⟨congrArg EuclideanGeometry.Sphere.center hs,
-      congrArg EuclideanGeometry.Sphere.radius hs⟩
-  · rintro ⟨rfl, rfl⟩
-    refine ⟨?_, ?_, ?_⟩ <;> rw [dist_comm]
-    · exact EuclideanGeometry.mem_sphere.1 hd.left_mem
-    · exact EuclideanGeometry.mem_sphere.1 hd.right_mem
-    · exact EuclideanGeometry.mem_sphere.1 hP₃
 
 /-- AB の中点は (a/2, 0)。 -/
 theorem midpoint_AB (a : ℝ) : midpoint ℝ (A a) (B a) = !₂[a / 2, 0] := by
@@ -619,12 +584,7 @@ theorem part3 (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (D : Plane)
   set a := (1 + √5) / 2 with ha
   have hangle := angle_ADB hq
   refine ⟨hangle, fun O r ↦ ?_⟩
-  -- A，B，D は相異なる
-  have hAB : A a ≠ B a := by
-    intro h
-    have := congrArg (· 0) h
-    simp only [A, B, Fin.isValue, Matrix.cons_val_zero] at this
-    linarith
+  -- A，B は D と異なる
   have hAD : A a ≠ !₂[2 * a / 3, 2 * (a + 2) / 3] := by
     intro h
     have := congrArg (· 1) h
@@ -635,8 +595,10 @@ theorem part3 (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (D : Plane)
     have := congrArg (· 1) h
     simp only [B, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at this
     linarith
-  -- 円周角の定理より，外接円は AB を直径とする円
-  rw [circumcircle_iff_of_angle hAB hAD hBD hangle, midpoint_AB, dist_AB (by linarith),
+  -- 円周角の定理（の逆）と外接円の一意性より，外接円は AB を直径とする円
+  simp only [dist_comm O]
+  rw [NyushiMath.dist_eq_iff_of_angle_eq_pi_div_two finrank_euclideanSpace_fin hAD hBD hangle,
+    midpoint_AB, dist_AB (by linarith),
     show (1 + √5) / 4 = a / 2 by rw [ha]; ring,
     show 3 * (1 + √5) / 4 = 3 * a / 2 by rw [ha]; ring]
 

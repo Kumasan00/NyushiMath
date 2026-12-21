@@ -5,6 +5,7 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.VolumeRatio
 
@@ -85,10 +86,9 @@ theorem mem_m_iff (Q : Space) : Q ∈ m ↔ ∃ r : ℝ, Q = !₂[1, r, 3 - 2 * 
 theorem perp_iff (P Q v : Space) :
     line[ℝ, P, Q].direction ⟂ (ℝ ∙ v) ↔
       (Q 0 - P 0) * v 0 + (Q 1 - P 1) * v 1 + (Q 2 - P 2) * v 2 = 0 := by
-  rw [direction_affineSpan, vectorSpan_pair, Submodule.isOrtho_span]
-  simp only [vsub_eq_sub, Set.mem_singleton_iff, EuclideanSpace.inner_eq_star_dotProduct,
-    dotProduct, Pi.star_apply, star_trivial, Fin.sum_univ_three, Fin.isValue, forall_eq,
-    PiLp.sub_apply]
+  rw [NyushiMath.isOrtho_line_span_singleton_iff]
+  simp only [vsub_eq_sub, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply,
+    star_trivial, Fin.sum_univ_three, Fin.isValue, PiLp.sub_apply]
   constructor <;> intro h <;> linarith
 
 /-- P(s, -s, 1)，Q(1, r, 3 - 2r) のとき，PQ ⊥ ℓ は 2s + r = 1 と同値。 -/
@@ -170,11 +170,9 @@ theorem V_eq_sq (t : ℝ) : V t = ((Real.sin t + Real.cos t + 2) ^ 2 + 3) / 3 :=
   rw [V_eq]
   nlinarith [Real.sin_sq_add_cos_sq t]
 
-/-- -√2 ≤ sin t + cos t ≤ √2。 -/
+/-- 三角関数の合成より -√2 ≤ sin t + cos t ≤ √2。 -/
 theorem sin_add_cos_mem (t : ℝ) : Real.sin t + Real.cos t ∈ Set.Icc (-√2) √2 := by
-  have h : (Real.sin t + Real.cos t) ^ 2 ≤ 2 := by
-    nlinarith [Real.sin_sq_add_cos_sq t, sq_nonneg (Real.sin t - Real.cos t)]
-  exact abs_le.1 (Real.abs_le_sqrt h)
+  simpa [one_add_one_eq_two] using (NyushiMath.range_mul_sin_add_mul_cos 1 1).subset ⟨t, rfl⟩
 
 /-- t = π/4 のとき sin t + cos t = √2 で，V(π/4) = (9 + 4√2)/3。 -/
 theorem V_pi_div_four : V (Real.pi / 4) = (9 + 4 * √2) / 3 := by
@@ -183,8 +181,7 @@ theorem V_pi_div_four : V (Real.pi / 4) = (9 + 4 * √2) / 3 := by
 
 /-- t = 5π/4 のとき sin t + cos t = -√2 で，V(5π/4) = (9 - 4√2)/3。 -/
 theorem V_five_pi_div_four : V (5 * Real.pi / 4) = (9 - 4 * √2) / 3 := by
-  rw [V_eq_sq, show 5 * Real.pi / 4 = Real.pi / 4 + Real.pi by ring, Real.sin_add_pi,
-    Real.cos_add_pi, Real.sin_pi_div_four, Real.cos_pi_div_four]
+  rw [V_eq_sq, NyushiMath.sin_five_pi_div_four, NyushiMath.cos_five_pi_div_four]
   nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
 
 /-- (3) t ≥ 0 における V(t) の最大値は (9 + 4√2)/3，最小値は (9 - 4√2)/3。 -/
@@ -308,8 +305,7 @@ theorem infDist_B {t : ℝ} (ht : 0 ≤ t) :
       (affineSpan ℝ {(!₂[1 / 9, -1 / 9, 1] : Space), C t, D t}).directionᗮ := by
     rw [NyushiMath.mem_orthogonal_direction_affineSpan_iff]
     constructor <;>
-      simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, B, C, D,
-        hcdef] <;> ring
+      simp [NyushiMath.inner_eq_fin_three, B, C, D, hcdef] <;> ring
   -- BH² = c²(1 + 16/25 + 4/25) = (9/5)c²，PB² = 2c²。
   rw [NyushiMath.infDist_affineSubspace_eq_dist hH hperp, dist_P_B ht, ← hcdef,
     EuclideanSpace.dist_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity),
@@ -332,7 +328,7 @@ theorem volume_BPCD {t : ℝ} (ht : 0 ≤ t) :
     area_PCD (Q_mem t), dist_P_Q, infDist_B ht]
   -- PQ ⊥ CD
   rw [D_sub_C, real_inner_smul_right]
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+  simp [NyushiMath.inner_eq_fin_three]
   norm_num
 
 /-- A, P, B は直線 ℓ 上にあるので，平面 BCD を底面とみて，四面体 ABCD と四面体 PBCD の体積比は

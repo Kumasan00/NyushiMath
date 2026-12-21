@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.AngleBisector
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
@@ -86,7 +87,7 @@ theorem exists_setting : ∃ O A B M N : Plane, Setting O A B M N := by
   set B : Plane := !₂[5 / 12, 7 * √5 / 12]
   set M : Plane := !₂[5 / 6, √5 / 6]
   set N : Plane := !₂[2 / 3, √5 / 3]
-  have hnA : ‖A‖ = 1 := by simp [A, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  have hnA : ‖A‖ = 1 := by simp [A, NyushiMath.norm_eq_fin_two]
   have hnB : ‖B‖ = √30 / 4 := by
     rw [EuclideanSpace.norm_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity)]
     simp [B, Fin.sum_univ_two]
@@ -108,25 +109,25 @@ theorem exists_setting : ∃ O A B M N : Plane, Setting O A B M N := by
     rw [angle_eq hnA hnM]
     congr 1
     rw [div_eq_iff (by positivity)]
-    simp [A, M, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    simp [A, M, NyushiMath.inner_eq_fin_two]
     linear_combination -h30 / 36
   have hMON : ∠ M 0 N = arccos c := by
     rw [angle_eq hnM hnN]
     congr 1
     rw [div_eq_iff (by positivity)]
-    simp [M, N, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    simp [M, N, NyushiMath.inner_eq_fin_two]
     linear_combination h5 / 18 - h30 / 36
   have hNOB : ∠ N 0 B = arccos c := by
     rw [angle_eq hnN hnB]
     congr 1
     rw [div_eq_iff (by positivity)]
-    simp [N, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    simp [N, B, NyushiMath.inner_eq_fin_two]
     linear_combination 7 * h5 / 36 - h30 / 24
   have hAOB : ∠ A 0 B = arccos (c / 3) := by
     rw [angle_eq hnA hnB]
     congr 1
     rw [div_eq_iff (by positivity)]
-    simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    simp [A, B, NyushiMath.inner_eq_fin_two]
     linear_combination -h30 / 72
   have hc₁ : c ≤ 1 := by rw [hc]; nlinarith
   have hc₂ : 1 / 2 ≤ c := by rw [hc]; nlinarith
@@ -152,10 +153,10 @@ theorem exists_setting : ∃ O A B M N : Plane, Setting O A B M N := by
     fin_cases i <;> simp [A, B, M] <;> ring
   · ext i
     fin_cases i <;> simp [A, B, N] <;> ring
-  · simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
-  · simp [M, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · simp [A, B, NyushiMath.inner_eq_fin_two]
+  · simp [M, B, NyushiMath.inner_eq_fin_two]
     linear_combination 7 * h5 / 72
-  · simp [N, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · simp [N, B, NyushiMath.inner_eq_fin_two]
     linear_combination 7 * h5 / 36
 
 /-- (1) OM→ = (1/2) OA→ + (1/2) ON→。 -/

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Volume
 
@@ -400,16 +401,14 @@ theorem exists_strictAntiOn_strictMonoOn_V : ∃ α ∈ Ioo 0 (π / 4),
 theorem part2 : ∃! t, t ∈ Icc 0 (π / 2) ∧ ∀ s ∈ Icc 0 (π / 2), V t ≤ V s := by
   obtain ⟨α, hα, hanti, hmono⟩ := exists_strictAntiOn_strictMonoOn_V
   have hαmem : α ∈ Icc 0 (π / 2) := ⟨hα.1.le, by linarith [hα.2, pi_pos]⟩
-  have hπ : π / 4 ∈ Icc (π / 4) (π / 2) := ⟨le_rfl, by linarith [pi_pos]⟩
-  -- t ≠ α ならば V(α) < V(t)
-  have key : ∀ s ∈ Icc 0 (π / 2), s ≠ α → V α < V s := by
-    intro s hs hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact hanti ⟨hs.1, h.le⟩ ⟨hα.1.le, le_rfl⟩ h
-    · rcases le_or_gt s (π / 4) with h' | h'
-      · exact hmono ⟨le_rfl, hα.2.le⟩ ⟨h.le, h'⟩ h
-      · exact (hmono ⟨le_rfl, hα.2.le⟩ ⟨hα.2.le, le_rfl⟩ hα.2).trans
-          (strictMonoOn_V_high hπ ⟨h'.le, hs.2⟩ h')
+  have hπ : π / 4 ≤ π / 2 := by linarith [pi_pos]
+  -- V は α ≤ t ≤ π/2 で増加する
+  have hmono' : StrictMonoOn V (Icc α (π / 2)) := by
+    have := hmono.union strictMonoOn_V_high (isGreatest_Icc hα.2.le) (isLeast_Icc hπ)
+    rwa [Icc_union_Icc_eq_Icc hα.2.le hπ] at this
+  -- 増減表より，t ≠ α ならば V(α) < V(t)
+  have key : ∀ s ∈ Icc 0 (π / 2), s ≠ α → V α < V s := fun s hs hne ↦
+    NyushiMath.lt_of_strictAntiOn_Icc_of_strictMonoOn_Icc hanti hmono' hαmem hs hne
   refine ⟨α, ⟨hαmem, fun s hs ↦ ?_⟩, fun t ⟨ht, hmin⟩ ↦ ?_⟩
   · rcases eq_or_ne s α with rfl | hne
     · exact le_rfl

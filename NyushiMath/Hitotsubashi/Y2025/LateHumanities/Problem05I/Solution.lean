@@ -36,47 +36,35 @@ theorem C_eq (t : ℝ) :
   simp only [C, Set.mem_ofPred_eq]
   constructor <;> intro h <;> linarith
 
+/-- 5t² - 10t + 1 ≥ 0 のとき，C は中心 (2t, t)，半径 √(5t² - 10t + 1) の円。 -/
+theorem C_eq_sphere {t : ℝ} (hD : 0 ≤ 5 * t ^ 2 - 10 * t + 1) :
+    C t = Metric.sphere !₂[2 * t, t] √(5 * t ^ 2 - 10 * t + 1) := by
+  ext p
+  rw [C_eq, Set.mem_ofPred_eq, NyushiMath.mem_sphere_iff_fin_two (Real.sqrt_nonneg _),
+    Real.sq_sqrt hD]
+  simp
+
 /-- C が半径 1 以上 4 以下の円となる条件は 1² ≤ 5t² - 10t + 1 ≤ 4²。 -/
 theorem admissible_iff_sq (t : ℝ) :
     Admissible t ↔ 1 ^ 2 ≤ 5 * t ^ 2 - 10 * t + 1 ∧ 5 * t ^ 2 - 10 * t + 1 ≤ 4 ^ 2 := by
   constructor
   · rintro ⟨c, r, h₁, h₄, hC⟩
-    set a := c 0
-    set b := c 1
-    rw [C_eq] at hC
-    have hmem (x y : ℝ) (h : (x - a) ^ 2 + (y - b) ^ 2 = r ^ 2) :
-        (x - 2 * t) ^ 2 + (y - t) ^ 2 = 5 * t ^ 2 - 10 * t + 1 := by
-      have : !₂[x, y] ∈ Metric.sphere c r :=
-        (NyushiMath.mem_sphere_iff_fin_two (by linarith)).2 h
-      rw [← hC] at this
-      exact this
-    have e₁ := hmem (a + r) b (by ring)
-    have e₂ := hmem (a - r) b (by ring)
-    have e₃ := hmem a (b + r) (by ring)
-    have e₄ := hmem a (b - r) (by ring)
-    have ha : r * (a - 2 * t) = 0 := by linarith
-    have hb : r * (b - t) = 0 := by linarith
-    have ha' : a = 2 * t := by
-      have := (mul_eq_zero.1 ha).resolve_left (by linarith)
-      linarith
-    have hb' : b = t := by
-      have := (mul_eq_zero.1 hb).resolve_left (by linarith)
-      linarith
-    rw [ha', hb'] at e₃
-    have hr : r ^ 2 = 5 * t ^ 2 - 10 * t + 1 := by linarith
-    rw [← hr]
-    constructor <;> nlinarith
+    -- C 上の点 (x, y) をとると 5t² - 10t + 1 = (x - 2t)² + (y - t)² ≥ 0
+    obtain ⟨p, hp⟩ := NormedSpace.sphere_nonempty (x := c).2 (by linarith : (0 : ℝ) ≤ r)
+    rw [← hC, C_eq, Set.mem_ofPred_eq] at hp
+    have hD : 0 ≤ 5 * t ^ 2 - 10 * t + 1 := by rw [← hp]; positivity
+    -- 円の中心と半径は図形から決まるので，r = √(5t² - 10t + 1)
+    obtain ⟨-, rfl⟩ :=
+      (NyushiMath.sphere_eq_sphere_iff (by linarith)).1 (hC.symm.trans (C_eq_sphere hD))
+    rw [← Real.sq_sqrt hD]
+    exact ⟨pow_le_pow_left₀ (by norm_num) h₁ 2, pow_le_pow_left₀ (Real.sqrt_nonneg _) h₄ 2⟩
   · rintro ⟨h₁, h₄⟩
     have hD : 0 ≤ 5 * t ^ 2 - 10 * t + 1 := by nlinarith
-    refine ⟨!₂[2 * t, t], Real.sqrt (5 * t ^ 2 - 10 * t + 1), ?_, ?_, ?_⟩
+    refine ⟨!₂[2 * t, t], Real.sqrt (5 * t ^ 2 - 10 * t + 1), ?_, ?_, C_eq_sphere hD⟩
     · calc (1 : ℝ) = Real.sqrt (1 ^ 2) := by simp
         _ ≤ _ := Real.sqrt_le_sqrt h₁
     · calc Real.sqrt (5 * t ^ 2 - 10 * t + 1) ≤ Real.sqrt (4 ^ 2) := Real.sqrt_le_sqrt h₄
         _ = 4 := Real.sqrt_sq (by norm_num)
-    · ext p
-      rw [C_eq, Set.mem_ofPred_eq, NyushiMath.mem_sphere_iff_fin_two (Real.sqrt_nonneg _),
-        Real.sq_sqrt hD]
-      simp
 
 /-- 1² ≤ 5t² - 10t + 1 ≤ 4² を解くと，-1 ≤ t ≤ 0 または 2 ≤ t ≤ 3。 -/
 theorem admissible_iff (t : ℝ) :

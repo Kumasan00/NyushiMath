@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Polynomial
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -28,9 +29,7 @@ def Cond (f : ℝ[X]) (α β : ℝ) : Prop :=
 /-- 3 次の項の係数が 1 の3次関数は f(x) = x³ + a x² + b x + c（a, b, c は f の係数）と書ける。 -/
 theorem eval_eq {f : ℝ[X]} (hdeg : f.natDegree = 3) (hc : f.coeff 3 = 1) (x : ℝ) :
     f.eval x = x ^ 3 + f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 := by
-  rw [eval_eq_sum_range, hdeg]
-  simp [Finset.sum_range_succ, hc]
-  ring
+  rw [NyushiMath.eval_eq_of_natDegree_eq_three hdeg, hc, one_mul]
 
 /-- f(x) = x³ + a x² + b x + c が x = t で極値をとるならば f'(t) = 3t² + 2at + b = 0。 -/
 theorem deriv_eq_zero {f : ℝ[X]} (hdeg : f.natDegree = 3) (hc : f.coeff 3 = 1) {t : ℝ}

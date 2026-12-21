@@ -57,10 +57,8 @@ theorem card_odd_face (x : Bool) : #{e : Fin 6 | decide (Odd (face e)) = x} = 3 
 
 /-- n 回の目の偶奇の並び（奇数なら true）が β となる目の列は 3ⁿ 通り。 -/
 theorem card_pattern {n : ℕ} (β : Fin n → Bool) :
-    #{d : Fin n → Fin 6 | (fun k ↦ decide (Odd (face (d k)))) = β} = 3 ^ n := by
-  simp only [funext_iff]
-  rw [NyushiMath.card_forall fun k e ↦ decide (Odd (face e)) = β k]
-  simp [card_odd_face]
+    #{d : Fin n → Fin 6 | (fun k ↦ decide (Odd (face (d k)))) = β} = 3 ^ n :=
+  NyushiMath.card_comp_eq_pow (fun e ↦ decide (Odd (face e))) card_odd_face β
 
 /-- b_{k+1} は，k + 1 回目に出た目が奇数なら 1，偶数なら 0。 -/
 theorem b_eq {n : ℕ} (d : Fin n → Fin 6) :

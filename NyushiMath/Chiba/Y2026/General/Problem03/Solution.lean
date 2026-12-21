@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.MeanInequality
 
 /-!
@@ -144,10 +145,9 @@ theorem part4 : maximizers = {1 / 2} := by
   · -- 増減表より，a ≠ 1/2 では S(a) < S(1/2)
     rintro ⟨ha, h⟩
     by_contra hne
-    have h' := h (1 / 2) ⟨by norm_num, by norm_num⟩
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact absurd h' (not_le.2 (strictMonoOn_S ⟨ha.1, hlt.le⟩ ⟨by norm_num, le_rfl⟩ hlt))
-    · exact absurd h' (not_le.2 (strictAntiOn_S ⟨le_rfl, by norm_num⟩ ⟨hgt.le, ha.2.le⟩ hgt))
+    exact absurd (h (1 / 2) ⟨by norm_num, by norm_num⟩) (not_le.2
+      (NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_S strictAntiOn_S
+        ⟨by norm_num, by norm_num⟩ (Set.Ico_subset_Icc_self ha) hne))
   · -- 増減表より，S(a) は a = 1/2 で最大
     rintro rfl
     exact ⟨⟨by norm_num, by norm_num⟩, fun b hb ↦ isMaxOn_Icc_of_mono_anti

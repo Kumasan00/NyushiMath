@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第3問
@@ -49,24 +50,15 @@ def Cond3 (a b : ℝ) (Q R : Plane) : Prop :=
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
-/-- 点 X が (u, v) であることは，X の x 座標が u，y 座標が v であること。 -/
-theorem eq_iff_coord (X : Plane) (u v : ℝ) : X = !₂[u, v] ↔ X 0 = u ∧ X 1 = v := by
-  constructor
-  · rintro rfl
-    simp
-  · rintro ⟨h0, h1⟩
-    ext i
-    fin_cases i <;> simp [h0, h1]
-
 /-- C(a/2, b/2)。 -/
 theorem C_eq (a b : ℝ) : C a b = !₂[a / 2, b / 2] := by
-  rw [eq_iff_coord]
+  rw [NyushiMath.eq_vec_iff_fin_two]
   simp [C, A, B, midpoint_eq_smul_add]
   constructor <;> ring
 
 /-- P(3a/4, b/4)。 -/
 theorem P_eq (a b : ℝ) : P a b = !₂[3 * a / 4, b / 4] := by
-  rw [eq_iff_coord]
+  rw [NyushiMath.eq_vec_iff_fin_two]
   simp [P, C_eq, A, midpoint_eq_smul_add]
   constructor <;> ring
 
@@ -85,7 +77,7 @@ theorem part1 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     P a b = !₂[3 * a / 4, b / 4] ∧
       ∀ Q, IsCircumcenter a b Q ↔ Q = !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] := by
   refine ⟨P_eq a b, fun Q ↦ ?_⟩
-  rw [isCircumcenter_iff_coord, eq_iff_coord]
+  rw [isCircumcenter_iff_coord, NyushiMath.eq_vec_iff_fin_two]
   constructor
   · rintro ⟨h₁, h₂⟩
     have hy : Q 1 = b / 2 := by
@@ -119,8 +111,7 @@ theorem angle_PRQ_iff (a b : ℝ) (R : Plane) (hR : R 1 = 0) :
       (3 * a / 4 - R 0) * ((a ^ 2 - b ^ 2) / (4 * a) - R 0) + b / 4 * (b / 2) = 0 := by
   rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
     P_eq]
-  simp [PiLp.inner_apply, Fin.sum_univ_two, hR]
-  ring_nf
+  simp [NyushiMath.inner_eq_fin_two, hR]
 
 /-- a ≠ 0 のとき，(3a/4 - r)((a² - b²)/(4a) - r) + (b/4)(b/2) = 0 を整理すると
 (r - a/4)(r - (3a² - b²)/(4a)) = 0。 -/
@@ -139,7 +130,7 @@ theorem part2 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (Q : Plane) (hQ : IsCircumce
   obtain rfl := ((part1 a b ha hb).2 Q).1 hQ
   ext R
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Cond2,
-    mem_line_OA_iff ha.ne', eq_iff_coord]
+    mem_line_OA_iff ha.ne', NyushiMath.eq_vec_iff_fin_two]
   constructor
   · rintro ⟨h1, h⟩
     rw [angle_PRQ_iff a b R h1, inner_eq_zero_iff ha.ne'] at h
@@ -237,7 +228,7 @@ theorem part3 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (Q : Plane) (hQ : IsCircumce
     rcases hR.1 h2 with rfl | rfl
     · rfl
     · have hb2 := cond3_R2 ha hb h3
-      rw [eq_iff_coord]
+      rw [NyushiMath.eq_vec_iff_fin_two]
       refine ⟨?_, by simp⟩
       simp only [Matrix.cons_val_zero]
       rw [hb2]
@@ -277,7 +268,7 @@ theorem similar_iff_of_angle_eq_pi_div_two {X Y Z X' Y' Z' : Plane}
 /-- ∠AOB = π/2。 -/
 theorem angle_A_O_B (a b : ℝ) : ∠ (A a) O (B b) = π / 2 := by
   rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-  simp [PiLp.inner_apply, Fin.sum_univ_two, A, O, B]
+  simp [NyushiMath.inner_eq_fin_two, A, O, B]
 
 /-- (2) の条件をみたす点 R について，∠PRQ = ∠AOB = π/2 だから，
 △PQR∽△ABO は RP : RQ = OA : OB = a : b と，△QPR∽△ABO は RQ : RP = a : b と同値。 -/
@@ -350,7 +341,7 @@ theorem part3 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (Q : Plane) (hQ : IsCircumce
       have hp : 0 < dist (P a b) !₂[(3 * a ^ 2 - b ^ 2) / (4 * a), 0] := by
         refine dist_pos.2 fun h ↦ ?_
         simpa [P_eq, hb.ne'] using congrArg (· 1) h
-      rw [sq_eq_of_ratio ha hp (ratio_R2 ha hb) h3, eq_iff_coord]
+      rw [sq_eq_of_ratio ha hp (ratio_R2 ha hb) h3, NyushiMath.eq_vec_iff_fin_two]
       refine ⟨?_, by simp⟩
       simp only [Matrix.cons_val_zero]
       field_simp

@@ -3,8 +3,10 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 
@@ -18,7 +20,14 @@ import NyushiMath.Lib.Volume
   AB→ = P, AC→ = Q, AD→ = R の場合に帰着する。
 - 四面体の体積 = 底面積 × 高さ ÷ 3。底面 △ABC の面積を (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²)，
   高さを D と平面 ABC の距離 `Metric.infDist` で書く。
-  座標空間は `EuclideanSpace ℝ (Fin 3)`，四面体は4頂点の凸包 `convexHull`，体積は `volume` で表す。
+  底面が平面 H 上の3点 X, Y, Z の形では，底面積を `μHE[2]`（2 次元のユークリッド Hausdorff 測度），
+  高さを頂点と平面 H の距離で書く（3点が一直線上にあっても成り立つ）。高さが共通な四面体の体積比は
+  底面積の比。
+- 座標空間を `ℝ × ℝ × ℝ` で表す問題のための体積公式 (1/6)|det(AB→, AC→, AD→)|。平面
+  x/a + y/b + z/c = 1 と3つの座標平面で囲まれた四面体の体積は abc/6。
+
+座標空間は（`ℝ × ℝ × ℝ` の形を除き）`EuclideanSpace ℝ (Fin 3)`，四面体は4頂点の凸包 `convexHull`，
+体積は `volume` で表す。
 -/
 
 @[expose] public section
@@ -151,8 +160,6 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
   -- A, B, C が一直線上にないので AB→, AC→ は1次独立で，n ≠ 0。
   have hn0 : n ≠ 0 := fun h0 ↦
     (affineIndependent_iff_cross_ne_zero_fin_three.1 h) (congrArg WithLp.ofLp h0)
-  have hinner (x y : EuclideanSpace ℝ (Fin 3)) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
-    simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
   have hn₀ : n 0 = (B 1 - A 1) * (C 2 - A 2) - (B 2 - A 2) * (C 1 - A 1) := by
     simp [n, cross_apply]
     ring
@@ -164,23 +171,24 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
     ring
   -- n は AB→, AC→ に垂直。
   have hnB : ⟪n, B -ᵥ A⟫ = 0 := by
-    rw [hinner, hn₀, hn₁, hn₂]
+    rw [inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
   have hnC : ⟪n, C -ᵥ A⟫ = 0 := by
-    rw [hinner, hn₀, hn₁, hn₂]
+    rw [inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
   -- n · AD→ = det(AB→, AC→, AD→)。
   have hdet : ⟪n, D -ᵥ A⟫ = Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2;
       C 0 - A 0, C 1 - A 1, C 2 - A 2; D 0 - A 0, D 1 - A 1, D 2 - A 2] := by
-    rw [hinner, hn₀, hn₁, hn₂]
+    rw [inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp [Matrix.det_fin_three]
     ring
   -- ラグランジュの恒等式 |n|² = |AB→|²|AC→|² - (AB→ · AC→)²。
   have hlag : ‖n‖ ^ 2 = ‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - ⟪B -ᵥ A, C -ᵥ A⟫ ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
-      ← real_inner_self_eq_norm_sq, hinner, hinner, hinner, hinner, hn₀, hn₁, hn₂]
+      ← real_inner_self_eq_norm_sq, inner_eq_fin_three, inner_eq_fin_three, inner_eq_fin_three,
+      inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
   -- 平面 ABC は n · (X - A) = 0，すなわち n · X - n · A = 0。
@@ -196,5 +204,114 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
   have : ‖n‖ ≠ 0 := norm_ne_zero_iff.2 hn0
   field_simp
   ring
+
+open EuclideanGeometry in
+/-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3（底面が平面 H 上にある形）：空間の平面 H
+（2 次元のアフィン部分空間）上の3点 X, Y, Z と点 O を頂点とする四面体の体積は，底面 △XYZ の面積 S
+（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）と，O と平面 H の距離 h を用いて (1/3)Sh。
+X, Y, Z が一直線上になければ平面 XYZ は H で，`volume_tetrahedron_base_height` と
+`area_triangle_inner_hausdorff`。一直線上にあれば，四面体は平面に含まれて体積 0，底面積も 0。 -/
+theorem volume_tetrahedron_eq_area_mul_infDist {O X Y Z : EuclideanSpace ℝ (Fin 3)}
+    {H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))} (hH : Module.finrank ℝ H.direction = 2)
+    (hX : X ∈ H) (hY : Y ∈ H) (hZ : Z ∈ H) :
+    (volume (convexHull ℝ {O, X, Y, Z})).toReal =
+      1 / 3 * (μHE[2] (convexHull ℝ {X, Y, Z})).toReal * Metric.infDist O H := by
+  have hset : ({O, X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3))) = {X, Y, Z, O} := by
+    ext
+    simp only [mem_insert_iff, mem_singleton_iff]
+    tauto
+  have hle : affineSpan ℝ {X, Y, Z} ≤ H := affineSpan_le.2 (by simp [insert_subset_iff, hX, hY, hZ])
+  have hrank : Module.finrank ℝ (vectorSpan ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))) ≤ 2 :=
+    hH ▸ Submodule.finrank_mono
+      (by rw [← direction_affineSpan]; exact AffineSubspace.direction_le hle)
+  by_cases hcol : Collinear ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))
+  -- 一直線上にあれば，両辺とも 0
+  · have h1 := collinear_iff_finrank_le_one.mp hcol
+    have h2 := finrank_vectorSpan_insert_le_set ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3))) O
+    have htop : affineSpan ℝ {O, X, Y, Z} ≠ ⊤ := fun htop ↦ by
+      have h3 : Module.finrank ℝ (vectorSpan ℝ ({O, X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))) =
+          3 := by
+        rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top,
+          finrank_euclideanSpace_fin]
+      omega
+    have hV : volume (convexHull ℝ {O, X, Y, Z}) = 0 :=
+      measure_mono_null (convexHull_subset_affineSpan _)
+        (Measure.addHaar_affineSubspace volume _ htop)
+    have hS : (μHE[2] (convexHull ℝ {X, Y, Z})).toReal = 0 := by
+      rw [area_triangle_sin_hausdorff]
+      rcases collinear_iff_eq_or_eq_or_sin_eq_zero.mp
+        (show Collinear ℝ ({Y, X, Z} : Set (EuclideanSpace ℝ (Fin 3))) by
+          rwa [insert_comm]) with h | h | h
+      · simp [h]
+      · simp [h]
+      · simp [h]
+    rw [hV, hS]
+    simp
+  -- 一直線上になければ，平面 XYZ は H
+  · have hind := affineIndependent_iff_not_collinear_set.mpr hcol
+    have hspan : affineSpan ℝ {X, Y, Z} = H := by
+      refine AffineSubspace.ext_of_direction_eq (Submodule.eq_of_le_of_finrank_eq
+        (AffineSubspace.direction_le hle) ?_) ⟨X, mem_affineSpan ℝ (by simp), hX⟩
+      rw [direction_affineSpan, hH]
+      have := collinear_iff_finrank_le_one.not.mp hcol
+      omega
+    rw [hset, volume_tetrahedron_base_height X Y Z O hind, hspan, area_triangle_inner_hausdorff]
+    simp only [vsub_eq_sub]
+    ring
+
+/-- 高さが共通な四面体の体積比は底面積の比：点 O と，同じ平面 H 上にある3点 X, Y, Z および
+3点 X', Y', Z' について，四面体 OXYZ と OX'Y'Z' の体積の比は，底面 △XYZ と △X'Y'Z' の面積
+（`μHE[2]`）の比に等しい（分母を払った形）。`volume_tetrahedron_eq_area_mul_infDist` による。 -/
+theorem volume_tetrahedron_mul_area_eq {O X Y Z X' Y' Z' : EuclideanSpace ℝ (Fin 3)}
+    {H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))} (hH : Module.finrank ℝ H.direction = 2)
+    (hX : X ∈ H) (hY : Y ∈ H) (hZ : Z ∈ H) (hX' : X' ∈ H) (hY' : Y' ∈ H) (hZ' : Z' ∈ H) :
+    (volume (convexHull ℝ {O, X, Y, Z})).toReal * (μHE[2] (convexHull ℝ {X', Y', Z'})).toReal =
+      (volume (convexHull ℝ {O, X', Y', Z'})).toReal *
+        (μHE[2] (convexHull ℝ {X, Y, Z})).toReal := by
+  rw [volume_tetrahedron_eq_area_mul_infDist hH hX hY hZ,
+    volume_tetrahedron_eq_area_mul_infDist hH hX' hY' hZ']
+  ring
+
+/-- 四面体の体積公式（座標空間 `ℝ × ℝ × ℝ` の形）：4点 A, B, C, D を頂点とする四面体の体積は
+(1/6)|det(AB→, AC→, AD→)|。`volume_tetrahedron` を，点を `ℝ × ℝ × ℝ` で表す問題のために
+書き直したもの（`volume_convexHull_toLp_fin_three` で移す）。 -/
+theorem volume_tetrahedron_prod (A B C D : ℝ × ℝ × ℝ) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      |Matrix.det !![B.1 - A.1, B.2.1 - A.2.1, B.2.2 - A.2.2; C.1 - A.1, C.2.1 - A.2.1,
+        C.2.2 - A.2.2; D.1 - A.1, D.2.1 - A.2.1, D.2.2 - A.2.2]| / 6 := by
+  rw [volume_convexHull_toLp_fin_three]
+  simp only [image_insert_eq, image_singleton]
+  rw [volume_tetrahedron]
+  simp
+
+/-- 座標平面で切り取る四面体：a, b, c > 0 のとき，原点と3点 (a, 0, 0), (0, b, 0), (0, 0, c) を
+頂点とする四面体は x ≥ 0, y ≥ 0, z ≥ 0, x/a + y/b + z/c ≤ 1 の部分（平面 x/a + y/b + z/c = 1 と
+3つの座標平面で囲まれた部分）。 -/
+theorem convexHull_tetrahedron_axes {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    convexHull ℝ {0, (a, 0, 0), (0, b, 0), (0, 0, c)} =
+      {q : ℝ × ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧ q.1 / a + q.2.1 / b + q.2.2 / c ≤ 1} := by
+  ext ⟨x, y, z⟩
+  rw [mem_convexHull_tetrahedron_zero_iff]
+  simp only [mem_ofPred_eq, Prod.smul_mk, smul_eq_mul, mul_zero, Prod.mk_add_mk, add_zero,
+    zero_add, Prod.mk.injEq]
+  constructor
+  · rintro ⟨s, t, u, hs, ht, hu, h, rfl, rfl, rfl⟩
+    refine ⟨by positivity, by positivity, by positivity, ?_⟩
+    rw [mul_div_cancel_right₀ _ ha.ne', mul_div_cancel_right₀ _ hb.ne',
+      mul_div_cancel_right₀ _ hc.ne']
+    exact h
+  · rintro ⟨hx, hy, hz, h⟩
+    exact ⟨x / a, y / b, z / c, by positivity, by positivity, by positivity, h,
+      by field_simp, by field_simp, by field_simp⟩
+
+/-- 座標平面で切り取る四面体の体積：a, b, c > 0 のとき，平面 x/a + y/b + z/c = 1 と3つの座標平面で
+囲まれた四面体（x ≥ 0, y ≥ 0, z ≥ 0, x/a + y/b + z/c ≤ 1 の部分）の体積は abc/6。
+`volume_tetrahedron_prod` で4頂点が原点と (a, 0, 0), (0, b, 0), (0, 0, c) の場合
+（`convexHull_tetrahedron_axes`）。 -/
+theorem volume_tetrahedron_axes {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    (volume {q : ℝ × ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+      q.1 / a + q.2.1 / b + q.2.2 / c ≤ 1}).toReal = a * b * c / 6 := by
+  rw [← convexHull_tetrahedron_axes ha hb hc, volume_tetrahedron_prod, Matrix.det_fin_three]
+  simp [abs_of_pos (mul_pos (mul_pos ha hb) hc)]
 
 end NyushiMath

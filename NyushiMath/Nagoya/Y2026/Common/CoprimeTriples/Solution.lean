@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Divisors
 
 /-!
 # 互いに素な3つ組（名古屋大学 2026年度入試 理系 第3問 (1)(2)・文系 第2問 (1)(3)）
@@ -152,17 +153,10 @@ theorem primeFactors_120 : Nat.primeFactors 120 = {2, 3, 5} := by
 /-- 120 = 2³·3·5 より，120 における 2, 3, 5 の指数は 3, 1, 1。 -/
 theorem factorization_120 :
     Nat.factorization 120 2 = 3 ∧ Nat.factorization 120 3 = 1 ∧ Nat.factorization 120 5 = 1 := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    simp
-  · rw [show (120 : ℕ) = 3 * 40 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      add_apply, Nat.prime_three.factorization_self,
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  · rw [show (120 : ℕ) = 5 * 24 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      add_apply, Nat.prime_five.factorization_self,
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+  have h := fun j ↦ NyushiMath.factorization_prod_pow_apply (s := Finset.univ) (p := ![2, 3, 5])
+    (by intro i _; fin_cases i <;> norm_num) (by decide) ![3, 1, 1] (Finset.mem_univ j)
+  rw [show (120 : ℕ) = ∏ i, ![2, 3, 5] i ^ ![3, 1, 1] i by simp [Fin.prod_univ_three]]
+  exact ⟨h 0, h 1, h 2⟩
 
 /-- 2 は 120 の素因数。 -/
 theorem two_mem_primeFactors_120 : 2 ∈ Nat.primeFactors 120 := by simp [primeFactors_120]

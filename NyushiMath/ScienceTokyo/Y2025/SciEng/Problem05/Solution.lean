@@ -1,8 +1,10 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Limit
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -194,9 +196,9 @@ theorem lt_f_of_neg {t : ℝ} (ht : t < 0) (hne : t ≠ -Real.sqrt 3) :
     -(2 * Real.sqrt 3 / 9) < f t := by
   have h3 := sqrt_three_pos
   rw [← f_neg_sqrt_three]
-  rcases hne.lt_or_gt with h | h
-  · exact strictAntiOn_Iic h.le le_rfl h
-  · exact strictMonoOn_Ico ⟨le_rfl, by linarith⟩ ⟨h.le, ht⟩ h
+  exact NyushiMath.lt_of_strictAntiOn_of_strictMonoOn (D := Set.Iio 0)
+    (strictAntiOn_Iic.mono fun _ h ↦ h.2) (strictMonoOn_Ico.mono fun _ h ↦ ⟨h.2, h.1⟩)
+    (Set.mem_Iio.2 (by linarith)) ht hne
 
 /-- -2√3/9 < k < 0 のとき，曲線 u = f(t) と直線 u = k の共有点はちょうど3つで，
 t < -√3，-√3 < t < 0，t > 0 に1つずつある。 -/
@@ -421,26 +423,24 @@ theorem cubic_factor {x : ℝ} (hx : x ≠ 0) (hx1 : x ^ 2 - 1 ≠ 0) (t : ℝ) 
 軸 s/2 > x，t = x での値 x² - 2xs > 0。 -/
 theorem roots_gt {x y z : ℝ} (hxy : x < y) (hyz : y < z) (hp : y * z = -x * (y + z)) :
     0 < (y + z) ^ 2 + 4 * x * (y + z) ∧ 2 * x < y + z ∧ 0 < x ^ 2 - 2 * x * (y + z) := by
-  refine ⟨?_, by linarith, ?_⟩
-  · have : (y + z) ^ 2 + 4 * x * (y + z) = (z - y) ^ 2 := by linear_combination 4 * hp
-    rw [this]
-    exact pow_pos (by linarith) 2
-  · have : x ^ 2 - 2 * x * (y + z) = (y - x) * (z - x) := by linear_combination -hp
-    rw [this]
-    exact mul_pos (by linarith) (by linarith)
+  -- y，z は t² - (y + z)t - x(y + z) = 0 の x より大きい相異なる2解。
+  obtain ⟨hD, hax, hv⟩ := (NyushiMath.exists_lt_quadratic_eq_zero_gt_iff (a := 1) (b := -(y + z))
+    (c := -x * (y + z)) (k := x) one_pos).1
+      ⟨y, z, hxy, hyz, by linear_combination -hp, by linear_combination -hp⟩
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- 解の配置（逆）：判別式 s² + 4xs > 0，軸 s/2 > x，x² - 2xs > 0 ならば，
 t² - st - xs = 0 は x < y < z なる2解 y, z をもつ。 -/
 theorem exists_roots_gt {x s : ℝ} (hD : 0 < s ^ 2 + 4 * x * s) (hax : 2 * x < s)
     (hv : 0 < x ^ 2 - 2 * x * s) :
     ∃ y z, x < y ∧ y < z ∧ y + z = s ∧ y * z = -x * s := by
-  have hr : 0 < Real.sqrt (s ^ 2 + 4 * x * s) := Real.sqrt_pos.2 hD
-  have hr2 := Real.sq_sqrt hD.le
-  refine ⟨(s - Real.sqrt (s ^ 2 + 4 * x * s)) / 2, (s + Real.sqrt (s ^ 2 + 4 * x * s)) / 2,
-    ?_, by linarith, by ring, by linear_combination -hr2 / 4⟩
-  by_contra h
-  push Not at h
-  nlinarith
+  obtain ⟨y, z, hxy, hyz, hy, hz⟩ := (NyushiMath.exists_lt_quadratic_eq_zero_gt_iff (a := 1)
+    (b := -s) (c := -x * s) (k := x) one_pos).2 ⟨by linarith, by linarith, by linarith⟩
+  -- 2式の差から (y - z)(y + z - s) = 0 で y + z = s，これと y² - sy - xs = 0 から yz = -xs。
+  have hs : y + z = s := by
+    have h : (y - z) * (y + z - s) = 0 := by linear_combination hy - hz
+    linear_combination (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hyz.ne)
+  exact ⟨y, z, hxy, hyz, hs, by linear_combination y * hs - hy⟩
 
 /-- s = x/(x² - 1) のとき，判別式 s² + 4xs > 0 ⟺ 4x² > 3。 -/
 theorem disc_pos_iff {x : ℝ} (hx : x ≠ 0) (hx1 : x ^ 2 - 1 ≠ 0) :

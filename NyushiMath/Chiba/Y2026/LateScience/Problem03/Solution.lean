@@ -31,12 +31,10 @@ def X {n : ℕ} (ω : Fin n → Fin 6) (k : Fin n) : ℕ := face (ω k) % 4
 /-- 余事象の確率：P(E) = 1 - P(E でない)。 -/
 theorem prob_eq_one_sub_prob_not (n : ℕ) (E : (Fin n → Fin 6) → Prop) [DecidablePred E] :
     prob n E = 1 - prob n (fun ω ↦ ¬ E ω) := by
-  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n → Fin 6))) E
-  rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
+  have h := NyushiMath.prob_compl (K := ℚ) fun ω : Fin n → Fin 6 ↦ ¬E ω
+  simp only [not_not, Fintype.card_fun, Fintype.card_fin] at h
   unfold prob
-  rw [eq_sub_iff_add_eq, ← add_div, ← Nat.cast_add, h]
-  push_cast
-  exact div_self (by positivity)
+  exact_mod_cast h
 
 /-! ### (1) -/
 

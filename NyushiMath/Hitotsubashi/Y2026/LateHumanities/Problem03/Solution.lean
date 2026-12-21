@@ -240,10 +240,10 @@ theorem card_triples_eq_sum (n : ℕ) :
 /-- n = 2r のとき，j = r - m とおくと Σ_{m=1}^{r-1} (2r-2m+1)C2 = Σ_{j=1}^{r-1} (2j+1)C2
 = Σ_{j=1}^{r-1} (2j² + j) = r(r - 1)(4r + 1)/6。 -/
 theorem sum_even (r : ℕ) :
-    ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℝ) = r * (r - 1) * (4 * r + 1) / 6 := by
+    ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℚ) = r * (r - 1) * (4 * r + 1) / 6 := by
   -- j = r - m とおく
-  have hj : ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℝ) =
-      ∑ j ∈ Ico 1 r, (((2 * j + 1).choose 2 : ℕ) : ℝ) := by
+  have hj : ∑ m ∈ Ico 1 r, (((2 * r - 2 * m + 1).choose 2 : ℕ) : ℚ) =
+      ∑ j ∈ Ico 1 r, (((2 * j + 1).choose 2 : ℕ) : ℚ) := by
     apply sum_nbij' (fun m ↦ r - m) (fun j ↦ r - j)
     · intro m hm; simp at hm ⊢; omega
     · intro j hj; simp at hj ⊢; omega
@@ -258,7 +258,7 @@ theorem sum_even (r : ℕ) :
   · simp
   rw [Finset.Ico_add_one_right_eq_Icc]
   -- (2j+1)C2 = 2j² + j
-  have hc : ∀ j : ℕ, (((2 * j + 1).choose 2 : ℕ) : ℝ) = 2 * (j : ℝ) ^ 2 + j := fun j ↦ by
+  have hc : ∀ j : ℕ, (((2 * j + 1).choose 2 : ℕ) : ℚ) = 2 * (j : ℚ) ^ 2 + j := fun j ↦ by
     rw [Nat.cast_choose_two]; push_cast; ring
   simp only [hc, sum_add_distrib, ← mul_sum, NyushiMath.sum_Icc_sq, NyushiMath.sum_Icc_id]
   push_cast
@@ -267,11 +267,11 @@ theorem sum_even (r : ℕ) :
 /-- n = 2r + 1 のとき，j = r - m + 1 とおくと Σ_{m=1}^{r} (2r-2m+2)C2 = Σ_{j=1}^{r} (2j)C2
 = Σ_{j=1}^{r} (2j² - j) = r(r + 1)(4r - 1)/6。 -/
 theorem sum_odd (r : ℕ) :
-    ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℝ) =
+    ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℚ) =
       r * (r + 1) * (4 * r - 1) / 6 := by
   -- j = r - m + 1 とおく
-  have hj : ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℝ) =
-      ∑ j ∈ Icc 1 r, (((2 * j).choose 2 : ℕ) : ℝ) := by
+  have hj : ∑ m ∈ Icc 1 r, (((2 * r + 1 - 2 * m + 1).choose 2 : ℕ) : ℚ) =
+      ∑ j ∈ Icc 1 r, (((2 * j).choose 2 : ℕ) : ℚ) := by
     apply sum_nbij' (fun m ↦ r + 1 - m) (fun j ↦ r + 1 - j)
     · intro m hm; simp at hm ⊢; omega
     · intro j hj; simp at hj ⊢; omega
@@ -283,7 +283,7 @@ theorem sum_odd (r : ℕ) :
       omega
   rw [hj]
   -- (2j)C2 = 2j² - j
-  have hc : ∀ j : ℕ, (((2 * j).choose 2 : ℕ) : ℝ) = 2 * (j : ℝ) ^ 2 - j := fun j ↦ by
+  have hc : ∀ j : ℕ, (((2 * j).choose 2 : ℕ) : ℚ) = 2 * (j : ℚ) ^ 2 - j := fun j ↦ by
     rw [Nat.cast_choose_two]; push_cast; ring
   simp only [hc, sum_sub_distrib, ← mul_sum, NyushiMath.sum_Icc_sq, NyushiMath.sum_Icc_id]
   ring
@@ -303,7 +303,6 @@ theorem main (n : ℕ) :
     have hs := sum_even r
     rw [show 2 * r = r + r by ring] at hs
     rw [hm]
-    apply Rat.cast_injective (α := ℝ)
     push_cast
     rw [hs]
     field_simp
@@ -314,7 +313,6 @@ theorem main (n : ℕ) :
         Icc 1 r := by
       ext m; simp; omega
     rw [hm]
-    apply Rat.cast_injective (α := ℝ)
     push_cast
     rw [sum_odd r]
     field_simp

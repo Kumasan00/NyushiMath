@@ -128,26 +128,14 @@ theorem mem_cone {Q : Space} : Q ∈ cone ↔
 x, y, z ≥ 0，4x + 3y + 4z ≤ 30 の部分で，体積は (1/3)·(1/2)·(15/2)·10·(15/2) = 375/4。 -/
 theorem volume_OPQR : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
     4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30}).toReal = 375 / 4 := by
-  -- q = (2x/15)P + (y/10)Q + (2z/15)R。
-  have h : {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} =
-      (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
-        convexHull ℝ {0, !₂[15 / 2, 0, 0], !₂[0, 10, 0], !₂[0, 0, 15 / 2]} := by
-    ext q
-    simp only [mem_preimage, NyushiMath.mem_convexHull_tetrahedron_zero_iff, mem_ofPred_eq]
-    constructor
-    · rintro ⟨h₀, h₁, h₂, h⟩
-      refine ⟨2 * q.1 / 15, q.2.1 / 10, 2 * q.2.2 / 15, by linarith, by linarith, by linarith,
-        by linarith, ?_⟩
-      ext i
-      fin_cases i <;> simp <;> ring
-    · rintro ⟨a, b, c, ha, hb, hc, h, hq⟩
-      have h₀ := congrArg (· 0) hq
-      have h₁ := congrArg (· 1) hq
-      have h₂ := congrArg (· 2) hq
-      simp at h₀ h₁ h₂
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron,
-    Matrix.det_fin_three]
+  -- 4x + 3y + 4z ≤ 30 は x/(15/2) + y/10 + z/(15/2) ≤ 1
+  rw [show {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧ 4 * q.1 + 3 * q.2.1 + 4 * q.2.2 ≤ 30} =
+      {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
+        q.1 / (15 / 2) + q.2.1 / 10 + q.2.2 / (15 / 2) ≤ 1} by
+      ext q
+      simp only [mem_ofPred_eq]
+      constructor <;> rintro ⟨h₀, h₁, h₂, h⟩ <;> exact ⟨h₀, h₁, h₂, by linarith⟩,
+    NyushiMath.volume_tetrahedron_axes (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
 /-- 四面体 OPGH（G(6, 2, 0)，H(6, 0, 3/2)）は四面体 OPQR の 5x ≥ 4x + 3y + 4z の部分で，

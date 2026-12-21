@@ -14,7 +14,8 @@ public import Mathlib
   曲線 y = f(x) の x の範囲を s に限った形。
 - 直線上の2点を結ぶ線分：直線 y = mx + k 上の2点 P, Q を結ぶ線分は，x 座標が P と Q の間（両端を
   含む）にある直線 y = mx + k 上の点全体。直線 x = my + k 上の2点の形，グラフ y = mx + k 上の2点
-  (s, ms + k)，(t, mt + k) の形，横の線分 y = c，縦の線分 x = c の形。
+  (s, ms + k)，(t, mt + k) の形，横の線分 y = c，縦の線分 x = c の形。`ℝ × ℝ` の形と
+  `EuclideanSpace ℝ (Fin 2)` の形。
 
 直線・曲線は点集合 `{X : ℝ × ℝ | X.2 = m * X.1 + c}` で書く。
 
@@ -176,6 +177,73 @@ open Set in
 theorem segment_vertical (c s t : ℝ) :
     segment ℝ (c, s) (c, t) = {X : ℝ × ℝ | X.1 = c ∧ X.2 ∈ uIcc s t} := by
   rw [segment_eq_of_fst_eq (m := 0) (k := c) (by simp) (by simp)]
+  ext X
+  simp [and_comm]
+
+/-! ### 直線上の2点を結ぶ線分（`EuclideanSpace ℝ (Fin 2)`） -/
+
+open Set in
+/-- 直線上の2点を結ぶ線分（`EuclideanSpace ℝ (Fin 2)`）：直線 y = mx + k 上の2点 P, Q を結ぶ線分は，
+x 座標が P と Q の x 座標の間（両端を含む）にある直線 y = mx + k 上の点全体。P = Q でもよい。
+`segment_eq_of_snd_eq` を `EuclideanSpace ℝ (Fin 2)` の点で書いたもの。 -/
+theorem segment_eq_of_snd_eq_fin_two {m k : ℝ} {P Q : EuclideanSpace ℝ (Fin 2)}
+    (hP : P 1 = m * P 0 + k) (hQ : Q 1 = m * Q 0 + k) :
+    segment ℝ P Q =
+      {X : EuclideanSpace ℝ (Fin 2) | X 0 ∈ uIcc (P 0) (Q 0) ∧ X 1 = m * X 0 + k} := by
+  ext X
+  rw [mem_ofPred_eq, ← segment_eq_uIcc, segment_eq_image, segment_eq_image]
+  constructor
+  -- 線分上の点 X = (1 - θ)P + θQ は，x 座標が (1 - θ)P.x + θQ.x で，直線上にある。
+  · rintro ⟨θ, hθ, rfl⟩
+    refine ⟨⟨θ, hθ, by simp⟩, ?_⟩
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hP, hQ]
+    ring
+  -- 逆に X.x = (1 - θ)P.x + θQ.x で X が直線上にあれば，X = (1 - θ)P + θQ。
+  · rintro ⟨⟨θ, hθ, h⟩, hX⟩
+    refine ⟨θ, hθ, ?_⟩
+    ext i
+    fin_cases i
+    · simpa using h
+    · simp only [Fin.mk_one, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hX, hP, hQ, ← h]
+      ring
+
+open Set in
+/-- 直線上の2点を結ぶ線分（`EuclideanSpace ℝ (Fin 2)`，直線 x = my + k）：直線 x = my + k 上の
+2点 P, Q を結ぶ線分は，y 座標が P と Q の y 座標の間（両端を含む）にある直線 x = my + k 上の
+点全体。`segment_eq_of_fst_eq` を `EuclideanSpace ℝ (Fin 2)` の点で書いたもの。 -/
+theorem segment_eq_of_fst_eq_fin_two {m k : ℝ} {P Q : EuclideanSpace ℝ (Fin 2)}
+    (hP : P 0 = m * P 1 + k) (hQ : Q 0 = m * Q 1 + k) :
+    segment ℝ P Q =
+      {X : EuclideanSpace ℝ (Fin 2) | X 1 ∈ uIcc (P 1) (Q 1) ∧ X 0 = m * X 1 + k} := by
+  ext X
+  rw [mem_ofPred_eq, ← segment_eq_uIcc, segment_eq_image, segment_eq_image]
+  constructor
+  · rintro ⟨θ, hθ, rfl⟩
+    refine ⟨⟨θ, hθ, by simp⟩, ?_⟩
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hP, hQ]
+    ring
+  · rintro ⟨⟨θ, hθ, h⟩, hX⟩
+    refine ⟨θ, hθ, ?_⟩
+    ext i
+    fin_cases i
+    · simp only [Fin.zero_eta, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hX, hP, hQ, ← h]
+      ring
+    · simpa using h
+
+open Set in
+/-- 横の線分（`EuclideanSpace ℝ (Fin 2)`）：2点 (s, c)，(t, c) を結ぶ線分は，s と t の間
+（両端を含む）の x について点 (x, c) 全体。`segment_eq_of_snd_eq_fin_two` で m = 0，k = c の場合。 -/
+theorem segment_horizontal_fin_two (c s t : ℝ) :
+    segment ℝ !₂[s, c] !₂[t, c] = {X : EuclideanSpace ℝ (Fin 2) | X 0 ∈ uIcc s t ∧ X 1 = c} := by
+  simpa using segment_eq_of_snd_eq_fin_two (m := 0) (k := c) (P := !₂[s, c]) (Q := !₂[t, c])
+    (by simp) (by simp)
+
+open Set in
+/-- 縦の線分（`EuclideanSpace ℝ (Fin 2)`）：2点 (c, s)，(c, t) を結ぶ線分は，s と t の間
+（両端を含む）の y について点 (c, y) 全体。`segment_eq_of_fst_eq_fin_two` で m = 0，k = c の場合。 -/
+theorem segment_vertical_fin_two (c s t : ℝ) :
+    segment ℝ !₂[c, s] !₂[c, t] = {X : EuclideanSpace ℝ (Fin 2) | X 0 = c ∧ X 1 ∈ uIcc s t} := by
+  rw [segment_eq_of_fst_eq_fin_two (m := 0) (k := c) (by simp) (by simp)]
   ext X
   simp [and_comm]
 

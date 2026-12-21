@@ -4,10 +4,12 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.TangentQuadrilateral
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 北海道大学 2025年度入試 理系 第2問
@@ -41,11 +43,6 @@ theorem O_eq : O = 0 := by
   ext i
   fin_cases i <;> simp [O]
 
-/-- 内積の成分表示：OX→·OY→ = x₁y₁ + x₂y₂。 -/
-theorem inner_eq (X Y : Plane) : ⟪X, Y⟫ = X 0 * Y 0 + X 1 * Y 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two]
-  ring
-
 /-- C₁ は原点 O を中心とする半径 1 の円。 -/
 theorem C₁_eq_sphere : C₁ = Metric.sphere O 1 := by
   ext X
@@ -54,7 +51,7 @@ theorem C₁_eq_sphere : C₁ = Metric.sphere O 1 := by
 
 /-- |OP→|² = p² + q²。 -/
 theorem norm_P_sq (p q : ℝ) : ‖(!₂[p, q] : Plane)‖ ^ 2 = p ^ 2 + q ^ 2 := by
-  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+  simp [NyushiMath.norm_sq_eq_fin_two]
 
 /-- 接線は接点における半径に垂直：P から引いた接線 ℓ の接点 Q は C₁ 上にあり（|OQ→| = 1），
 ℓ 上の点 X について OQ→·QX→ = 0。 -/
@@ -142,7 +139,7 @@ theorem exists_setting {p q : ℝ} (h : 1 < p ^ 2 + q ^ 2) :
         field_simp
         linear_combination (p ^ 2 + q ^ 2) * s ^ 2 * hσ + (p ^ 2 + q ^ 2) * hss
       nlinarith [norm_nonneg (!₂[(p - σ * q * s) / r, (q + σ * p * s) / r] : Plane)]
-    · rw [inner_eq]
+    · rw [NyushiMath.inner_eq_fin_two]
       simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_fin_one]
       field_simp
@@ -410,7 +407,7 @@ theorem area_triangle_P {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : 
 theorem norm_sq_mul {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1) {α : ℝ}
     (hα : α * (1 + ⟪Q₁, Q₂⟫) = 1) (hP : P = α • Q₁ + α • Q₂) :
     ‖P‖ ^ 2 * (1 + ⟪Q₁, Q₂⟫) = 2 := by
-  rw [hP, ← smul_add, norm_smul, mul_pow, norm_add_sq_real, hQ₁, hQ₂, Real.norm_eq_abs, sq_abs]
+  rw [hP, NyushiMath.norm_smul_add_smul_sq, hQ₁, hQ₂]
   linear_combination 2 * (α * (1 + ⟪Q₁, Q₂⟫) + 1) * hα
 
 /-- (1) 別解（接点を結ぶ弦で分割）：S = √(p² + q² - 1)。 -/

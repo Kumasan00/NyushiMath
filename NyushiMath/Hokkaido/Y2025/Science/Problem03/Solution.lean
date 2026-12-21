@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 北海道大学 2025年度入試 理系 第3問
@@ -124,28 +125,12 @@ theorem part2 : Tendsto (fun n : ℕ ↦ I (Real.log n / (2 * π)) n) atTop (�
 
 namespace Alt.Antiderivative
 
-/-- e^{ax}{a sin(nx) - n cos(nx)}/(a² + n²) は e^{ax} sin(nx) の原始関数である
-（微分して確かめる）。 -/
-theorem hasDerivAt_primitive (a : ℝ) {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
-    HasDerivAt
-      (fun x ↦ Real.exp (a * x) * (a * Real.sin (n * x) - n * Real.cos (n * x)) / (a ^ 2 + n ^ 2))
-      (Real.exp (a * x) * Real.sin (n * x)) x := by
-  have hpos : a ^ 2 + (n : ℝ) ^ 2 ≠ 0 := by positivity
-  have hs := ((hasDerivAt_id x).const_mul (n : ℝ)).sin
-  have hc := ((hasDerivAt_id x).const_mul (n : ℝ)).cos
-  refine (((hasDerivAt_exp_mul a x).mul ((hs.const_mul a).sub (hc.const_mul (n : ℝ)))).div_const
-    _).congr_deriv ?_
-  simp only [id_eq, mul_one, Pi.sub_apply]
-  field_simp
-  ring
-
 /-- (1) 別解（原始関数）：I(a, n) = n(1 - e^{2πa})/(a² + n²)。 -/
 theorem part1 (a : ℝ) (n : ℕ) (hn : 1 ≤ n) :
     I a n = n * (1 - Real.exp (2 * π * a)) / (a ^ 2 + n ^ 2) := by
-  rw [I, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hasDerivAt_primitive a hn x)
-    ((by fun_prop : Continuous fun x ↦ Real.exp (a * x) * Real.sin (n * x)).intervalIntegrable
-      _ _),
-    sin_nat_mul_two_pi n, Real.cos_nat_mul_two_pi n]
+  -- e^{ax}{a sin(nx) - n cos(nx)}/(a² + n²) は e^{ax} sin(nx) の原始関数である
+  rw [I, NyushiMath.integral_exp_mul_sin (by positivity), sin_nat_mul_two_pi n,
+    Real.cos_nat_mul_two_pi n]
   simp only [mul_zero, Real.exp_zero, Real.sin_zero, Real.cos_zero]
   rw [show a * (2 * π) = 2 * π * a by ring]
   ring

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 神戸大学 2026年度入試 理系 第5問
@@ -167,9 +168,9 @@ theorem strictAntiOn_mul_exp_neg : StrictAntiOn (fun t ↦ t * Real.exp (-t)) (S
 
 /-- 増減表より，t > 0，t ≠ 1 のとき r = te^{-t} < e^{-1}（r は t = 1 で最大値 e^{-1} をとる）。 -/
 theorem mul_exp_neg_lt {t : ℝ} (ht : 0 < t) (h1 : t ≠ 1) : t * Real.exp (-t) < Real.exp (-1) := by
-  rcases lt_or_gt_of_ne h1 with h | h
-  · simpa using strictMonoOn_mul_exp_neg ⟨ht.le, h.le⟩ ⟨zero_le_one, le_rfl⟩ h
-  · simpa using strictAntiOn_mul_exp_neg (Set.mem_Ici.2 le_rfl : (1 : ℝ) ∈ Set.Ici 1) h.le h
+  simpa using NyushiMath.lt_of_strictMonoOn_of_strictAntiOn (D := Set.Ioi 0)
+    (strictMonoOn_mul_exp_neg.mono fun _ h ↦ ⟨le_of_lt h.1, h.2⟩)
+    (strictAntiOn_mul_exp_neg.mono fun _ h ↦ h.2) (Set.mem_Ioi.2 one_pos) ht h1
 
 /-- t > 0 のとき 0 < r = te^{-t} ≤ e^{-1}。 -/
 theorem mul_exp_neg_le {t : ℝ} (ht : 0 < t) : t * Real.exp (-t) ≤ Real.exp (-1) := by

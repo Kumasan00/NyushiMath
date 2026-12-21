@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.InverseFunction
 
 /-!
@@ -17,6 +18,18 @@ import NyushiMath.Lib.InverseFunction
 - 弓形の面積としての ∫_{r cos φ}^r 2√(r² - x²) dx = r²(φ - sin φ cos φ)（扇形 - 三角形）。
 - 逆関数の積分 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = b f(b) - a f(a) - ∫_a^b f(x) dx（長方形の面積から引く）。
   f の微分可能性は仮定しない。
+- 逆関数の定積分の置換 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = ∫_a^b x f'(x) dx。f⁻¹ の連続性は仮定しない
+  （Mathlib の置換積分 `intervalIntegral.integral_comp_mul_deriv'` は被積分関数の連続性を要する）。
+- e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）と，
+  α = ±1，β = 1 の場合。
+- 絶対値を含む定積分は符号の変わる点で区間を分ける：∫_a^b |f(x)| dx = ∫_a^c f(x) dx - ∫_c^b f(x) dx
+  （a ≤ x ≤ c で f ≥ 0，c ≤ x ≤ b で f ≤ 0。符号が逆の場合も）。
+- ∫_a^b f'(x)/f(x) dx = log|f(b)| - log|f(a)| と，その特別な場合の ∫ tan x dx = -log|cos x| + C。
+  Mathlib には f(x) = x の場合の `integral_inv` だけがある。
+- ∫_a^b xⁿ√x dx = 2/(2n + 3) · (b^{n+1}√b - a^{n+1}√a) と，その特別な場合の
+  ∫_a^b √x dx = (2/3)(b√b - a√a)。Mathlib には rpow の形の `integral_rpow` だけがある。
+- 定積分で表された関数の微分 d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。
+  Mathlib には端点の一方が定数の場合（`intervalIntegral.integral_hasDerivAt_right` など）だけがある。
 -/
 
 @[expose] public section
@@ -330,5 +343,193 @@ theorem integral_inverse_zero {f g : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b) (hf :
   have h := integral_inverse hb hf hmono hg
   rw [hf0, zero_mul, sub_zero] at h
   exact h
+
+open Real in
+/-- e^{αx} sin βx の定積分：α² + β² ≠ 0 のとき
+∫_a^b e^{αx} sin βx dx = [e^{αx}(α sin βx - β cos βx)/(α² + β²)]_a^b。 -/
+theorem integral_exp_mul_sin {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (a b : ℝ) :
+    ∫ x in a..b, exp (α * x) * sin (β * x) =
+      exp (α * b) * (α * sin (β * b) - β * cos (β * b)) / (α ^ 2 + β ^ 2) -
+        exp (α * a) * (α * sin (β * a) - β * cos (β * a)) / (α ^ 2 + β ^ 2) :=
+  intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ ↦ hasDerivAt_antideriv_exp_mul_sin h x)
+    ((by fun_prop : Continuous _).intervalIntegrable _ _)
+
+open Real in
+/-- e^{αx} cos βx の定積分：α² + β² ≠ 0 のとき
+∫_a^b e^{αx} cos βx dx = [e^{αx}(α cos βx + β sin βx)/(α² + β²)]_a^b。 -/
+theorem integral_exp_mul_cos {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (a b : ℝ) :
+    ∫ x in a..b, exp (α * x) * cos (β * x) =
+      exp (α * b) * (α * cos (β * b) + β * sin (β * b)) / (α ^ 2 + β ^ 2) -
+        exp (α * a) * (α * cos (β * a) + β * sin (β * a)) / (α ^ 2 + β ^ 2) :=
+  intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ ↦ hasDerivAt_antideriv_exp_mul_cos h x)
+    ((by fun_prop : Continuous _).intervalIntegrable _ _)
+
+open Real in
+/-- e^x sin x の定積分：∫_a^b e^x sin x dx = [e^x(sin x - cos x)/2]_a^b。
+`integral_exp_mul_sin` で α = β = 1 の場合。 -/
+theorem integral_exp_mul_sin_one (a b : ℝ) :
+    ∫ x in a..b, exp x * sin x =
+      exp b * (sin b - cos b) / 2 - exp a * (sin a - cos a) / 2 := by
+  have h := integral_exp_mul_sin (α := 1) (β := 1) (by norm_num) a b
+  simp only [one_mul, one_pow] at h
+  rw [h]
+  ring
+
+open Real in
+/-- e^x cos x の定積分：∫_a^b e^x cos x dx = [e^x(sin x + cos x)/2]_a^b。
+`integral_exp_mul_cos` で α = β = 1 の場合。 -/
+theorem integral_exp_mul_cos_one (a b : ℝ) :
+    ∫ x in a..b, exp x * cos x =
+      exp b * (sin b + cos b) / 2 - exp a * (sin a + cos a) / 2 := by
+  have h := integral_exp_mul_cos (α := 1) (β := 1) (by norm_num) a b
+  simp only [one_mul, one_pow] at h
+  rw [h]
+  ring
+
+open Real in
+/-- e^{-x} sin x の定積分：∫_a^b e^{-x} sin x dx = [-e^{-x}(sin x + cos x)/2]_a^b。
+`integral_exp_mul_sin` で α = -1，β = 1 の場合。 -/
+theorem integral_exp_neg_mul_sin (a b : ℝ) :
+    ∫ x in a..b, exp (-x) * sin x =
+      -(exp (-b) * (sin b + cos b)) / 2 + exp (-a) * (sin a + cos a) / 2 := by
+  have h := integral_exp_mul_sin (α := -1) (β := 1) (by norm_num) a b
+  simp only [neg_one_mul, one_mul] at h
+  rw [h]
+  ring
+
+open Real in
+/-- e^{-x} cos x の定積分：∫_a^b e^{-x} cos x dx = [e^{-x}(sin x - cos x)/2]_a^b。
+`integral_exp_mul_cos` で α = -1，β = 1 の場合。 -/
+theorem integral_exp_neg_mul_cos (a b : ℝ) :
+    ∫ x in a..b, exp (-x) * cos x =
+      exp (-b) * (sin b - cos b) / 2 - exp (-a) * (sin a - cos a) / 2 := by
+  have h := integral_exp_mul_cos (α := -1) (β := 1) (by norm_num) a b
+  simp only [neg_one_mul, one_mul] at h
+  rw [h]
+  ring
+
+/-- 絶対値を含む定積分（符号が正から負に変わる場合）：a ≤ c ≤ b で，a ≤ x ≤ c では f(x) ≥ 0，
+c ≤ x ≤ b では f(x) ≤ 0 のとき，x = c で区間を分けて
+∫_a^b |f(x)| dx = ∫_a^c f(x) dx - ∫_c^b f(x) dx。 -/
+theorem integral_abs_of_nonneg_of_nonpos {f : ℝ → ℝ} {a b c : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
+    (hf : IntervalIntegrable f volume a b) (h₁ : ∀ x ∈ Icc a c, 0 ≤ f x)
+    (h₂ : ∀ x ∈ Icc c b, f x ≤ 0) :
+    ∫ x in a..b, |f x| = (∫ x in a..c, f x) - ∫ x in c..b, f x := by
+  have hc : c ∈ uIcc a b := by rw [uIcc_of_le (hac.trans hcb)]; exact ⟨hac, hcb⟩
+  have hi {s t : ℝ} (hs : s ∈ uIcc a b) (ht : t ∈ uIcc a b) :
+      IntervalIntegrable (fun x ↦ |f x|) volume s t :=
+    hf.abs.mono_set (uIcc_subset_uIcc hs ht)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi left_mem_uIcc hc)
+    (hi hc right_mem_uIcc), sub_eq_add_neg, ← intervalIntegral.integral_neg]
+  congr 1
+  · refine intervalIntegral.integral_congr fun x hx ↦ abs_of_nonneg (h₁ x ?_)
+    rwa [uIcc_of_le hac] at hx
+  · refine intervalIntegral.integral_congr fun x hx ↦ abs_of_nonpos (h₂ x ?_)
+    rwa [uIcc_of_le hcb] at hx
+
+/-- 絶対値を含む定積分（符号が負から正に変わる場合）：a ≤ c ≤ b で，a ≤ x ≤ c では f(x) ≤ 0，
+c ≤ x ≤ b では f(x) ≥ 0 のとき，x = c で区間を分けて
+∫_a^b |f(x)| dx = -∫_a^c f(x) dx + ∫_c^b f(x) dx。`integral_abs_of_nonneg_of_nonpos` を -f に
+使ったもの。 -/
+theorem integral_abs_of_nonpos_of_nonneg {f : ℝ → ℝ} {a b c : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
+    (hf : IntervalIntegrable f volume a b) (h₁ : ∀ x ∈ Icc a c, f x ≤ 0)
+    (h₂ : ∀ x ∈ Icc c b, 0 ≤ f x) :
+    ∫ x in a..b, |f x| = -(∫ x in a..c, f x) + ∫ x in c..b, f x := by
+  have h := integral_abs_of_nonneg_of_nonpos (f := fun x ↦ -f x) hac hcb hf.neg
+    (fun x hx ↦ neg_nonneg.2 (h₁ x hx)) fun x hx ↦ neg_nonpos.2 (h₂ x hx)
+  simp only [abs_neg, intervalIntegral.integral_neg] at h
+  rw [h]
+  ring
+
+open Real in
+/-- ∫ f'(x)/f(x) dx = log|f(x)| + C の定積分：a, b の間で f が微分可能で f' が連続，f(x) ≠ 0 のとき
+∫_a^b f'(x)/f(x) dx = log|f(b)| - log|f(a)|。 -/
+theorem integral_deriv_div_self {f f' : ℝ → ℝ} {a b : ℝ}
+    (hf : ∀ x ∈ uIcc a b, HasDerivAt f (f' x) x) (hf' : ContinuousOn f' (uIcc a b))
+    (h0 : ∀ x ∈ uIcc a b, f x ≠ 0) :
+    ∫ x in a..b, f' x / f x = log |f b| - log |f a| := by
+  -- f(x) の符号で分けて |f(x)| を微分し，log は正の数 |f(x)| にだけ使う
+  have hd : ∀ x ∈ uIcc a b, HasDerivAt (fun x ↦ log |f x|) (f' x / f x) x := by
+    intro x hx
+    rcases (h0 x hx).lt_or_gt with hneg | hpos
+    · have h := ((hasDerivAt_abs_neg hneg).comp x (hf x hx)).log (abs_pos.2 (h0 x hx)).ne'
+      simp only [Function.comp_apply, abs_of_neg hneg] at h
+      convert h using 1
+      field_simp
+    · have h := ((hasDerivAt_abs_pos hpos).comp x (hf x hx)).log (abs_pos.2 (h0 x hx)).ne'
+      simp only [Function.comp_apply, abs_of_pos hpos, one_mul] at h
+      exact h
+  have hc : ContinuousOn f (uIcc a b) := fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hf'.div hc h0).intervalIntegrable
+
+open Real in
+/-- tan x の定積分：a, b の間で cos x ≠ 0 のとき ∫_a^b tan x dx = -log|cos b| + log|cos a|
+（∫ tan x dx = -log|cos x| + C）。`integral_deriv_div_self` で f(x) = cos x の場合。 -/
+theorem integral_tan {a b : ℝ} (h : ∀ x ∈ uIcc a b, cos x ≠ 0) :
+    ∫ x in a..b, tan x = -log |cos b| + log |cos a| := by
+  have h' := integral_deriv_div_self (fun x _ ↦ hasDerivAt_cos x) continuous_sin.neg.continuousOn h
+  rw [intervalIntegral.integral_congr (g := fun x ↦ -(-sin x / cos x))
+    fun x _ ↦ by rw [tan_eq_sin_div_cos]; ring, intervalIntegral.integral_neg, h']
+  ring
+
+open Real in
+/-- xⁿ√x の定積分：0 ≤ a，0 ≤ b のとき
+∫_a^b xⁿ√x dx = 2/(2n + 3) · (b^{n+1}√b - a^{n+1}√a)（xⁿ√x = x^{n + 1/2} の原始関数
+x^{n + 3/2}/(n + 3/2)）。 -/
+theorem integral_pow_mul_sqrt (n : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ∫ x in a..b, x ^ n * √x = 2 / (2 * n + 3) * (b ^ (n + 1) * √b - a ^ (n + 1) * √a) := by
+  have hpos : ∀ x ∈ uIcc a b, 0 ≤ x := fun x hx ↦ (le_min ha hb).trans hx.1
+  -- x ≥ 0 で xⁿ√x = x^{n + 1/2}
+  have hrpow (m : ℕ) {x : ℝ} (hx : 0 ≤ x) : x ^ ((m : ℝ) + 1 / 2) = x ^ m * √x := by
+    rw [rpow_add' hx (by positivity), rpow_natCast, sqrt_eq_rpow]
+  have hrpow' {x : ℝ} (hx : 0 ≤ x) : x ^ ((n : ℝ) + 1 / 2 + 1) = x ^ (n + 1) * √x := by
+    rw [show (n : ℝ) + 1 / 2 + 1 = ((n + 1 : ℕ) : ℝ) + 1 / 2 by push_cast; ring]
+    exact hrpow (n + 1) hx
+  rw [intervalIntegral.integral_congr fun x hx ↦ (hrpow n (hpos x hx)).symm,
+    integral_rpow (Or.inl (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])), hrpow' hb, hrpow' ha]
+  field_simp
+  ring
+
+open Real in
+/-- √x の定積分：0 ≤ a，0 ≤ b のとき ∫_a^b √x dx = (2/3)(b√b - a√a)。
+`integral_pow_mul_sqrt` で n = 0 の場合。 -/
+theorem integral_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ∫ x in a..b, √x = 2 / 3 * (b * √b - a * √a) := by
+  simpa using integral_pow_mul_sqrt 0 ha hb
+
+/-- 逆関数の定積分の置換：f が a ≤ x ≤ b で微分可能な狭義単調関数（増加でも減少でもよい）で
+f' が積分可能，g がその逆関数（a ≤ x ≤ b で g(f(x)) = x）のとき，y = f(x) と置換して
+∫_{f(a)}^{f(b)} g(y) dy = ∫_a^b x f'(x) dx。g の連続性は仮定しない（`integral_inverse` と
+部分積分 ∫_a^b x f'(x) dx = b f(b) - a f(a) - ∫_a^b f(x) dx から示す）。 -/
+theorem integral_inverse_eq_integral_mul_deriv {f f' g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hd : ∀ x ∈ Icc a b, HasDerivAt f (f' x) x) (hf' : IntervalIntegrable f' volume a b)
+    (hmono : StrictMonoOn f (Icc a b) ∨ StrictAntiOn f (Icc a b))
+    (hg : ∀ x ∈ Icc a b, g (f x) = x) :
+    ∫ y in f a..f b, g y = ∫ x in a..b, x * f' x := by
+  have hd' : ∀ x ∈ uIcc a b, HasDerivAt f (f' x) x := by
+    rw [uIcc_of_le hab]
+    exact hd
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (u := fun x ↦ x)
+    (u' := fun _ ↦ 1) (fun x _ ↦ hasDerivAt_id' x) hd' intervalIntegrable_const hf'
+  rw [integral_inverse hab (fun x hx ↦ (hd x hx).continuousAt.continuousWithinAt) hmono hg, h]
+  simp
+
+/-- 定積分で表された関数の微分：f が連続で，g, h が x で微分可能なとき
+d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。 -/
+theorem hasDerivAt_integral_comp {f : ℝ → ℝ} (hf : Continuous f) {g h : ℝ → ℝ} {g' h' x : ℝ}
+    (hg : HasDerivAt g g' x) (hh : HasDerivAt h h' x) :
+    HasDerivAt (fun x ↦ ∫ t in g x..h x, f t) (f (h x) * h' - f (g x) * g') x := by
+  -- F(y) = ∫_0^y f(t) dt とおくと ∫_{g(x)}^{h(x)} f(t) dt = F(h(x)) - F(g(x))
+  have hF (y : ℝ) : HasDerivAt (fun y ↦ ∫ t in (0 : ℝ)..y, f t) (f y) y :=
+    (hf.integral_hasStrictDerivAt 0 y).hasDerivAt
+  have e : (fun x ↦ ∫ t in g x..h x, f t) =
+      fun x ↦ (∫ t in (0 : ℝ)..h x, f t) - ∫ t in (0 : ℝ)..g x, f t := by
+    funext y
+    rw [intervalIntegral.integral_interval_sub_left (hf.intervalIntegrable _ _)
+      (hf.intervalIntegrable _ _)]
+  rw [e]
+  exact ((hF (h x)).comp x hh).sub ((hF (g x)).comp x hg)
 
 end NyushiMath

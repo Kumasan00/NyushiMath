@@ -402,31 +402,28 @@ theorem regionS_union_regionT {a : ℝ} (ha : a ≠ 0) :
     · exact mem_uIcc.2 (Or.inl ⟨by positivity, by nlinarith⟩)
     · exact mem_uIcc.2 (Or.inr ⟨by nlinarith, by nlinarith⟩)
 
-/-- S の図形と T の図形の共通部分は放物線 C の弧なので，面積は 0。 -/
-theorem volume_regionS_inter_regionT {a : ℝ} (ha : a ≠ 0) :
-    volume (regionS (a, f a) ∩ regionT (a, f a)) = 0 := by
-  have hf : Measurable f := by unfold f; fun_prop
-  refine measure_mono_null ?_ (NyushiMath.volume_graph_on hf (measurableSet_uIcc (a := 0) (b := a)))
+/-- S の図形と T の図形の共通部分は放物線 C の弧（0 と a の間の x に対する点 (x, f(x))）。 -/
+theorem regionS_inter_regionT_subset {a : ℝ} (ha : a ≠ 0) :
+    regionS (a, f a) ∩ regionT (a, f a) ⊆ {X | X.1 ∈ uIcc 0 a ∧ X.2 = f X.1} := by
   rw [regionS_eq ha, regionT_eq ha]
   rintro ⟨x, y⟩ ⟨⟨hx, h₁, -⟩, -, -, h₂⟩
   exact ⟨hx, le_antisymm h₂ h₁⟩
 
-/-- S + T は三角形 OQP の面積。 -/
+/-- S + T は三角形 OQP の面積（S の図形と T の図形は三角形 OQP を放物線 C の弧で分ける）。 -/
 theorem S_add_T {a : ℝ} (ha : a ≠ 0) :
     S (a, f a) + T (a, f a) =
       (volume (convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)})).toReal := by
-  have hfin : volume (convexHull ℝ {(0 : ℝ × ℝ), (0, -(a ^ 2 + 1)), (a, f a)}) ≠ ⊤ :=
-    ((Set.toFinite _).isCompact_convexHull ℝ).measure_lt_top.ne
-  rw [← regionS_union_regionT ha] at hfin ⊢
-  have hTm : MeasurableSet (regionT (a, f a)) := isClosed_closure.measurableSet
-  have h := measure_union_add_inter (μ := volume) (regionS (a, f a)) hTm
-  rw [volume_regionS_inter_regionT ha, add_zero] at h
-  have hS : volume (regionS (a, f a)) ≠ ⊤ :=
-    ne_top_of_le_ne_top hfin (measure_mono subset_union_left)
-  have hT : volume (regionT (a, f a)) ≠ ⊤ :=
-    ne_top_of_le_ne_top hfin (measure_mono subset_union_right)
-  rw [S, T, ← ENNReal.toReal_add hS hT]
-  exact congrArg ENNReal.toReal h.symm
+  have hf : Continuous f := by unfold f; fun_prop
+  have hS : IsCompact (regionS (a, f a)) := by
+    rw [regionS_eq ha]
+    exact NyushiMath.isCompact_between (a := 0 ⊓ a) (b := 0 ⊔ a) (u := f)
+      (v := fun x ↦ (a - 1 / a) * x) hf.continuousOn (by fun_prop)
+  have hT : IsCompact (regionT (a, f a)) := by
+    rw [regionT_eq ha]
+    exact NyushiMath.isCompact_between (a := 0 ⊓ a) (b := 0 ⊔ a)
+      (u := fun x ↦ 2 * a * (x - a) + f a) (v := f) (by fun_prop) hf.continuousOn
+  rw [S, T, ← regionS_union_regionT ha, NyushiMath.volume_union_of_inter_subset_graph hS hT
+    hf.measurable measurableSet_uIcc (regionS_inter_regionT_subset ha)]
 
 /-- 三角形 OQP の面積は ½ OQ · |a| = |a|(a² + 1)/2。 -/
 theorem area_OQP (a : ℝ) :

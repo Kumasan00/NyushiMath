@@ -21,7 +21,13 @@ import NyushiMath.Lib.Sphere
   あることとも同値で，円上の点 (x₁, y₁) での接線は (x₁ - a)(x - a) + (y₁ - b)(y - b) = r²。
   直線が2点 X，Y を通るときは，垂直であることを内積 XY→・(Q - 中心) = 0 で書ける。円が辺 XY に
   辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
+- 2円の共有点を通る直線（根軸）：2円の共有点は，一方の円と，2円の方程式の差をとった直線の共有点。
 - 円と直線が共有点をもつ条件：中心と直線の距離が半径以下のとき（球と直線・平面も同じ）。
+- 球面と平面の交わり：中心から平面までの距離が d ≤ r のとき，半径 r の球面と平面の交わりは，
+  中心から平面に下ろした垂線の足を中心とする半径 √(r² - d²) の円（三平方の定理）。
+- 円周（球面）上の点と定点の距離の最大値・最小値：中心 O，半径 r の円周上の点 X と，円の平面上の
+  定点 M（M ≠ O）の距離 XM の最大値は r + OM，最小値は |r - OM|。それぞれをとる点は，直線 OM と
+  円の2つの交点のうち，O から見て M と反対側の点と，M と同じ側の点で，ただ1つ。
 - 円が直線に接する条件：円と直線が接すること（共有点がただ1つ）と，中心と直線の距離が
   半径に等しいことは同値（球と平面も同じ）。
 - 円と直線を方程式で与えた座標平面 `ℝ × ℝ` の形：直線 ax + by + c = 0（または y = mx + k）と
@@ -343,6 +349,40 @@ theorem radicalAxis_dist_eq_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r�
     · left; rw [← h]; ring
     · right; rw [show D = r₂ - r₁ by linarith]; ring
 
+/-- 2円の共有点を通る直線（根軸）：内積空間の中心 c₁, c₂，半径 r₁, r₂（r₂ ≥ 0）の2つの
+球面（円）の共有点は，1つ目の球面と，2つの方程式 |x - c₁|² = r₁²，|x - c₂|² = r₂² の差をとった
+2 x・(c₂ - c₁) = |c₂|² - |c₁|² + r₁² - r₂² の共有点。 -/
+theorem sphere_inter_sphere_eq_inter_radicalAxis {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {c₁ c₂ : E} {r₁ r₂ : ℝ} (hr₂ : 0 ≤ r₂) :
+    Metric.sphere c₁ r₁ ∩ Metric.sphere c₂ r₂ =
+      Metric.sphere c₁ r₁ ∩ {X | 2 * ⟪X, c₂ - c₁⟫ = ‖c₂‖ ^ 2 - ‖c₁‖ ^ 2 + r₁ ^ 2 - r₂ ^ 2} := by
+  ext X
+  simp only [Set.mem_inter_iff, Metric.mem_sphere, Set.mem_ofPred_eq]
+  refine and_congr_right fun h₁ ↦ ?_
+  -- |X - c|² = |X|² - 2 X・c + |c|²。
+  have e (c : E) : dist X c ^ 2 = ‖X‖ ^ 2 - 2 * ⟪X, c⟫ + ‖c‖ ^ 2 := by
+    rw [dist_eq_norm, norm_sub_sq_real]
+  have e₁ := e c₁
+  rw [h₁] at e₁
+  rw [← sq_eq_sq₀ dist_nonneg hr₂, e, inner_sub_right]
+  constructor <;> intro h <;> linarith
+
+/-- 2円の共有点を通る直線（座標平面）：中心 (a₁, b₁), (a₂, b₂)，半径 r₁, r₂（r₂ ≥ 0）の2円の共有点は，
+1つ目の円と，2円の方程式の差をとった直線
+2(a₂ - a₁)x + 2(b₂ - b₁)y = (a₂² + b₂²) - (a₁² + b₁²) + r₁² - r₂² の共有点。
+`sphere_inter_sphere_eq_inter_radicalAxis` で平面の場合を座標で書いたもの。 -/
+theorem sphere_inter_sphere_eq_inter_radicalAxis_fin_two {c₁ c₂ : EuclideanSpace ℝ (Fin 2)}
+    {r₁ r₂ : ℝ} (hr₂ : 0 ≤ r₂) :
+    Metric.sphere c₁ r₁ ∩ Metric.sphere c₂ r₂ = Metric.sphere c₁ r₁ ∩
+      {X | 2 * (c₂ 0 - c₁ 0) * X 0 + 2 * (c₂ 1 - c₁ 1) * X 1 =
+        (c₂ 0 ^ 2 + c₂ 1 ^ 2) - (c₁ 0 ^ 2 + c₁ 1 ^ 2) + r₁ ^ 2 - r₂ ^ 2} := by
+  rw [sphere_inter_sphere_eq_inter_radicalAxis hr₂]
+  congr 1
+  ext X
+  simp only [Set.mem_ofPred_eq, PiLp.inner_apply, Fin.sum_univ_two, EuclideanSpace.norm_sq_eq,
+    PiLp.sub_apply, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
+  constructor <;> intro h <;> linarith
+
 /-- 2円の位置関係：中心が異なる半径 r₁, r₂ > 0 の2円の共有点の個数は，中心間の距離 d について
 |r₁ - r₂| < d < r₁ + r₂ なら2個，d = r₁ + r₂（外接）または d = |r₁ - r₂|（内接）なら1個，
 それ以外は0個。 -/
@@ -368,13 +408,11 @@ theorem encard_sphere_inter_sphere {O₁ O₂ : EuclideanSpace ℝ (Fin 2)} (hO 
   set c := O₁ 0 ^ 2 + O₁ 1 ^ 2 - O₂ 0 ^ 2 - O₂ 1 ^ 2 - r₁ ^ 2 + r₂ ^ 2
   have hset : Metric.sphere O₁ r₁ ∩ Metric.sphere O₂ r₂ =
       Metric.sphere O₁ r₁ ∩ {X : EuclideanSpace ℝ (Fin 2) | a * X 0 + b * X 1 + c = 0} := by
+    rw [sphere_inter_sphere_eq_inter_radicalAxis_fin_two h₂.le]
+    congr 1
     ext X
-    simp only [Set.mem_inter_iff, Metric.mem_sphere, Set.mem_ofPred_eq, hdist]
-    constructor
-    · rintro ⟨⟨hr₁, e₁⟩, ⟨hr₂, e₂⟩⟩
-      exact ⟨⟨hr₁, e₁⟩, by simp only [a, b, c]; linear_combination e₁ - e₂⟩
-    · rintro ⟨⟨hr₁, e₁⟩, e⟩
-      exact ⟨⟨hr₁, e₁⟩, h₂.le, by simp only [a, b, c] at e; linear_combination e₁ - e⟩
+    simp only [Set.mem_ofPred_eq, a, b, c]
+    constructor <;> intro h <;> linarith
   have hab : a ≠ 0 ∨ b ≠ 0 := by
     by_contra h
     simp only [not_or, not_not] at h
@@ -806,6 +844,28 @@ section Secant
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- 球面と平面の交わり：内積空間の部分空間 s（平面・直線など）上の点 h で，中心 c からの CH が
+s に垂直なもの（c から s に下ろした垂線の足）について，CH ≤ r なら，s と中心 c，半径 r の球面の
+交わりは，s 上の中心 h，半径 √(r² - CH²) の円（球面）。s 上の点 X について XC² = XH² + CH²
+（三平方の定理）による。 -/
+theorem inter_sphere_eq_inter_sphere_foot (s : AffineSubspace ℝ E) {c h : E} (hh : h ∈ s)
+    (hc : c - h ∈ s.directionᗮ) {r : ℝ} (hr : dist c h ≤ r) :
+    (s : Set E) ∩ Metric.sphere c r = (s : Set E) ∩ Metric.sphere h √(r ^ 2 - dist c h ^ 2) := by
+  ext X
+  simp only [Set.mem_inter_iff, SetLike.mem_coe, Metric.mem_sphere]
+  refine and_congr_right fun hX ↦ ?_
+  -- XC² = XH² + CH²。
+  have hi : ⟪X - h, c - h⟫ = 0 :=
+    Submodule.inner_right_of_mem_orthogonal (AffineSubspace.vsub_mem_direction hX hh) hc
+  have hpy : dist X c ^ 2 = dist X h ^ 2 + dist c h ^ 2 := by
+    rw [dist_eq_norm, dist_eq_norm, dist_eq_norm, show X - c = (X - h) - (c - h) by abel,
+      norm_sub_sq_real, hi]
+    ring
+  rw [← sq_eq_sq₀ dist_nonneg (dist_nonneg.trans hr), hpy,
+    ← sq_eq_sq₀ dist_nonneg (Real.sqrt_nonneg _),
+    Real.sq_sqrt (by nlinarith [dist_nonneg (x := c) (y := h)])]
+  constructor <;> intro h <;> linarith
+
 /-- 球面と直線（平面）が共有点をもつ条件：内積空間の部分空間 ℓ（直線・平面など，点でないもの）と
 中心 c，半径 r の球面が共有点をもつのは，中心と ℓ の距離が r 以下のとき。共有点は c から ℓ に
 下ろした垂線の足 H から，ℓ に沿って √(r² - CH²) 進んだ点（三平方の定理）。 -/
@@ -819,29 +879,20 @@ theorem nonempty_inter_sphere_iff_infDist_le (ℓ : AffineSubspace ℝ E) [Nonem
     exact hxs ▸ Metric.infDist_le_dist_of_mem hxℓ
   · intro hd
     set h : E := (EuclideanGeometry.orthogonalProjection ℓ c : E)
-    set d := Metric.infDist c ℓ
-    have hhd : dist c h = d := EuclideanGeometry.dist_orthogonalProjection_eq_infDist ℓ c
-    have hch : c - h ∈ ℓ.directionᗮ :=
-      EuclideanGeometry.vsub_orthogonalProjection_mem_direction_orthogonal ℓ c
-    have hd0 : 0 ≤ d := Metric.infDist_nonneg
-    -- ℓ の方向の単位ベクトル u。
+    have hhd : dist c h = Metric.infDist c ℓ :=
+      EuclideanGeometry.dist_orthogonalProjection_eq_infDist ℓ c
+    -- ℓ と球面の交わりは，ℓ 上の中心 H，半径 √(r² - CH²) の円。
+    rw [inter_sphere_eq_inter_sphere_foot ℓ (EuclideanGeometry.orthogonalProjection_mem c)
+      (EuclideanGeometry.vsub_orthogonalProjection_mem_direction_orthogonal ℓ c) (hhd ▸ hd)]
+    -- ℓ の方向の単位ベクトル u をとると，H + √(r² - CH²) u がその上にある。
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hℓ
-    set u := ‖v‖⁻¹ • v
-    have hu : ‖u‖ = 1 := by
+    have hu : ‖‖v‖⁻¹ • v‖ = 1 := by
       rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv0)]
-    have huℓ : u ∈ ℓ.direction := Submodule.smul_mem _ _ hv
-    have hcu : ⟪c - h, u⟫ = 0 := Submodule.inner_left_of_mem_orthogonal huℓ hch
-    -- x = H + √(r² - d²) u とおく。
-    set t := √(r ^ 2 - d ^ 2)
-    have ht : t ^ 2 = r ^ 2 - d ^ 2 := Real.sq_sqrt (by nlinarith)
-    refine ⟨t • u + h, ?_, ?_⟩
-    · exact AffineSubspace.vadd_mem_of_mem_direction (Submodule.smul_mem _ _ huℓ)
-        (EuclideanGeometry.orthogonalProjection_mem c)
-    · -- |x - c|² = t² + CH² = r²。
-      rw [Metric.mem_sphere, dist_eq_norm, ← sq_eq_sq₀ (norm_nonneg _) (hd0.trans hd),
-        show t • u + h - c = t • u - (c - h) by abel, norm_sub_sq_real, real_inner_smul_left,
-        real_inner_comm, hcu, norm_smul, hu, ← dist_eq_norm, hhd, Real.norm_eq_abs, mul_one, sq_abs]
-      linear_combination ht
+    refine ⟨√(r ^ 2 - dist c h ^ 2) • ‖v‖⁻¹ • v + h, AffineSubspace.vadd_mem_of_mem_direction
+      (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ hv))
+      (EuclideanGeometry.orthogonalProjection_mem c), ?_⟩
+    rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_right, norm_smul, hu, mul_one,
+      Real.norm_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- 球面と直線が共有点をもつ条件：相異なる2点 A，B を通る直線と中心 c，半径 r の球面（円）が
 共有点をもつのは，中心と直線 AB の距離が r 以下のとき。
@@ -857,5 +908,111 @@ theorem nonempty_affineSpan_pair_inter_sphere_iff {A B : E} (hAB : A ≠ B) (c :
   exact hAB this.symm
 
 end Secant
+
+section Distance
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 円周（球面）上の点と定点の距離の最大値：内積空間で，中心 O，半径 r ≥ 0 の球面と，O と
+定点 M（M ≠ O）を含む部分空間 s（平面など）の交わり（円）の上の点 X について，XM の最大値は
+r + OM。最大値をとるのは，直線 MO と円の交点のうち O から見て M と反対側の点
+O + (r/OM)(O - M)。 -/
+theorem isGreatest_dist_sphere_inter {O M : E} {r : ℝ} {s : AffineSubspace ℝ E} (hr : 0 ≤ r)
+    (hOM : O ≠ M) (hO : O ∈ s) (hM : M ∈ s) :
+    IsGreatest ((fun X ↦ dist X M) '' (Metric.sphere O r ∩ s)) (r + dist O M) := by
+  have hd : 0 < dist O M := dist_pos.2 hOM
+  refine ⟨⟨O + (r / dist O M) • (O - M), ⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_smul, ← dist_eq_norm,
+      Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hd.ne']
+  · rw [SetLike.mem_coe, add_comm]
+    exact AffineSubspace.vadd_mem_of_mem_direction
+      (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction hO hM)) hO
+  · dsimp only
+    rw [dist_eq_norm, show O + (r / dist O M) • (O - M) - M = (1 + r / dist O M) • (O - M) by
+      module, norm_smul, ← dist_eq_norm, Real.norm_of_nonneg (by positivity), add_mul, one_mul,
+      div_mul_cancel₀ _ hd.ne', add_comm]
+  -- 三角不等式 XM ≤ XO + OM。
+  · rintro _ ⟨X, ⟨hX, -⟩, rfl⟩
+    exact (dist_triangle X O M).trans_eq (by rw [Metric.mem_sphere.1 hX])
+
+/-- 円周（球面）上の点と定点の距離の最小値：内積空間で，中心 O，半径 r ≥ 0 の球面と，O と
+定点 M（M ≠ O）を含む部分空間 s（平面など）の交わり（円）の上の点 X について，XM の最小値は
+|r - OM|。最小値をとるのは，直線 OM と円の交点のうち O から見て M と同じ側の点
+O + (r/OM)(M - O)。 -/
+theorem isLeast_dist_sphere_inter {O M : E} {r : ℝ} {s : AffineSubspace ℝ E} (hr : 0 ≤ r)
+    (hOM : O ≠ M) (hO : O ∈ s) (hM : M ∈ s) :
+    IsLeast ((fun X ↦ dist X M) '' (Metric.sphere O r ∩ s)) |r - dist O M| := by
+  have hd : 0 < dist O M := dist_pos.2 hOM
+  refine ⟨⟨O + (r / dist O M) • (M - O), ⟨?_, ?_⟩, ?_⟩, ?_⟩
+  · rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_smul, ← dist_eq_norm',
+      Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hd.ne']
+  · rw [SetLike.mem_coe, add_comm]
+    exact AffineSubspace.vadd_mem_of_mem_direction
+      (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction hM hO)) hO
+  · dsimp only
+    rw [dist_eq_norm, show O + (r / dist O M) • (M - O) - M = (1 - r / dist O M) • (O - M) by
+      module, norm_smul, Real.norm_eq_abs, ← dist_eq_norm, ← abs_of_pos hd, ← abs_mul,
+      abs_of_pos hd, sub_mul, one_mul, div_mul_cancel₀ _ hd.ne', abs_sub_comm]
+  -- 三角不等式 |XO - OM| ≤ XM。
+  · rintro _ ⟨X, ⟨hX, -⟩, rfl⟩
+    have := abs_dist_sub_le X M O
+    rwa [Metric.mem_sphere.1 hX, dist_comm M O] at this
+
+/-- 最大値をとる点はただ1つ：M ≠ O のとき，中心 O，半径 r の球面上の点 X で XM = r + OM となる
+ものは，O から見て M と反対側の点 O + (r/OM)(O - M) だけ（M，O，X がこの順に一直線上に並ぶ）。 -/
+theorem eq_of_dist_eq_add {O M X : E} {r : ℝ} (hOM : O ≠ M) (hX : X ∈ Metric.sphere O r)
+    (h : dist X M = r + dist O M) : X = O + (r / dist O M) • (O - M) := by
+  set d := dist O M with hd_def
+  have hd : 0 < d := dist_pos.2 hOM
+  have hr : 0 ≤ r := (Metric.mem_sphere.1 hX) ▸ dist_nonneg
+  rw [Metric.mem_sphere, dist_comm] at hX
+  rw [dist_comm] at h
+  -- O は線分 MX を OM : r に内分する点。
+  have hO := eq_lineMap_of_dist_eq_mul_of_dist_eq_mul (x := M) (y := O) (z := X)
+    (r := d / (r + d)) (by rw [h, div_mul_cancel₀ _ (by positivity), dist_comm])
+    (by rw [h, hX]; field_simp; ring)
+  rw [AffineMap.lineMap_apply_module'] at hO
+  have ht : d / (r + d) * (1 + r / d) = 1 := by field_simp; ring
+  rw [hO]
+  linear_combination (norm := module) (-ht) • (X - M)
+
+/-- 最小値をとる点はただ1つ：M ≠ O のとき，中心 O，半径 r の球面上の点 X で XM = |r - OM| となる
+ものは，O から見て M と同じ側の点 O + (r/OM)(M - O) だけ。 -/
+theorem eq_of_dist_eq_abs_sub {O M X : E} {r : ℝ} (hOM : O ≠ M) (hX : X ∈ Metric.sphere O r)
+    (h : dist X M = |r - dist O M|) : X = O + (r / dist O M) • (M - O) := by
+  set d := dist O M with hd_def
+  have hd : 0 < d := dist_pos.2 hOM
+  rw [Metric.mem_sphere, dist_comm] at hX
+  rcases le_total r d with hr | hr
+  -- r ≤ OM のとき，X は線分 OM を r : (OM - r) に内分する点。
+  · rw [abs_of_nonpos (by linarith)] at h
+    have hX' := eq_lineMap_of_dist_eq_mul_of_dist_eq_mul (x := O) (y := X) (z := M)
+      (r := r / d) (by rw [hX, div_mul_cancel₀ _ hd.ne'])
+      (by rw [h, sub_mul, one_mul, div_mul_cancel₀ _ hd.ne']; ring)
+    rw [hX', AffineMap.lineMap_apply_module', add_comm]
+  -- r ≥ OM のとき，M は線分 OX を OM : (r - OM) に内分する点。
+  · rw [abs_of_nonneg (by linarith)] at h
+    have hr0 : 0 < r := hd.trans_le hr
+    have hM := eq_lineMap_of_dist_eq_mul_of_dist_eq_mul (x := O) (y := M) (z := X)
+      (r := d / r) (by rw [hX, div_mul_cancel₀ _ hr0.ne'])
+      (by rw [dist_comm, h, hX, sub_mul, one_mul, div_mul_cancel₀ _ hr0.ne'])
+    rw [AffineMap.lineMap_apply_module'] at hM
+    have ht : r / d * (d / r) = 1 := by field_simp
+    rw [hM]
+    linear_combination (norm := module) (-ht) • (X - O)
+
+/-- 円周上の点と定点の距離の最大値：中心 O，半径 r ≥ 0 の球面（円周）上の点 X と定点 M（M ≠ O）の
+距離 XM の最大値は r + OM。`isGreatest_dist_sphere_inter` で s が空間全体の場合。 -/
+theorem isGreatest_dist_sphere {O M : E} {r : ℝ} (hr : 0 ≤ r) (hOM : O ≠ M) :
+    IsGreatest ((fun X ↦ dist X M) '' Metric.sphere O r) (r + dist O M) := by
+  simpa using isGreatest_dist_sphere_inter (s := ⊤) hr hOM trivial trivial
+
+/-- 円周上の点と定点の距離の最小値：中心 O，半径 r ≥ 0 の球面（円周）上の点 X と定点 M（M ≠ O）の
+距離 XM の最小値は |r - OM|。`isLeast_dist_sphere_inter` で s が空間全体の場合。 -/
+theorem isLeast_dist_sphere {O M : E} {r : ℝ} (hr : 0 ≤ r) (hOM : O ≠ M) :
+    IsLeast ((fun X ↦ dist X M) '' Metric.sphere O r) |r - dist O M| := by
+  simpa using isLeast_dist_sphere_inter (s := ⊤) hr hOM trivial trivial
+
+end Distance
 
 end NyushiMath

@@ -2,6 +2,9 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Divisors
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -25,9 +28,7 @@ theorem pow_eq (n : ℕ) : 24 ^ n = 2 ^ (3 * n) * 3 ^ n := by
 
 /-- 24ⁿ = 2³ⁿ · 3ⁿ の正の約数は (3n + 1)(n + 1) 個。 -/
 theorem card_divisors_pow (n : ℕ) : (24 ^ n).divisors.card = (3 * n + 1) * (n + 1) := by
-  rw [pow_eq, Nat.Coprime.card_divisors_mul (Nat.Coprime.pow _ _ (by norm_num)),
-    Nat.divisors_prime_pow Nat.prime_two, Nat.divisors_prime_pow Nat.prime_three,
-    Finset.card_map, Finset.card_map, Finset.card_range, Finset.card_range]
+  rw [pow_eq, NyushiMath.card_divisors_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num)]
 
 /-- 24ⁿ⁺¹ = 24 · 24ⁿ の正の約数のうち 24 の倍数であるものは，24ⁿ の正の約数 N を用いて
 24N と表されるもの。 -/
@@ -71,20 +72,10 @@ f(x) = √5 sin(x + α)。 -/
 theorem exists_alpha :
     ∃ α, 0 < α ∧ α < π / 4 ∧ cos α = 2 / √5 ∧ sin α = 1 / √5 ∧
       ∀ x, f x = √5 * sin (x + α) := by
-  obtain ⟨α, h₁, h₂, hc, hs, hf⟩ := NyushiMath.exists_sin_add 2 1 (Or.inl two_ne_zero)
+  obtain ⟨α, ⟨hα0, hα2⟩, hc, hs, hf⟩ :=
+    NyushiMath.exists_sin_add_of_pos_of_pos (two_pos : (0 : ℝ) < 2) one_pos
   have h5 : √((2 : ℝ) ^ 2 + 1 ^ 2) = √5 := by norm_num
   rw [h5] at hc hs hf
-  have hc0 : 0 < cos α := by rw [hc]; positivity
-  have hs0 : 0 < sin α := by rw [hs]; positivity
-  -- sin α > 0，cos α > 0 より 0 < α < π/2
-  have hα0 : 0 < α := by
-    by_contra h
-    push Not at h
-    exact absurd (sin_nonpos_of_nonpos_of_neg_pi_le h h₁.le) (not_le.2 hs0)
-  have hα2 : α < π / 2 := by
-    by_contra h
-    push Not at h
-    exact absurd (cos_nonpos_of_pi_div_two_le_of_le h (by linarith)) (not_le.2 hc0)
   -- tan α = 1/2 < 1 = tan(π/4) より α < π/4
   have htan : tan α = 1 / 2 := by
     rw [tan_eq_sin_div_cos, hs, hc]
@@ -206,9 +197,8 @@ theorem lineAngle_dir : lineAngle (!₂[1, 1, 0] : Space) !₂[2, 1, 1] = π / 6
   have hu : (!₂[1, 1, 0] : Space) ≠ 0 := fun h ↦ by simpa using congrArg (· 0) h
   have hv : (!₂[2, 1, 1] : Space) ≠ 0 := fun h ↦ by simpa using congrArg (· 0) h
   rw [lineAngle, NyushiMath.lineAngle_eq_iff hu hv ⟨by positivity, by linarith [pi_pos]⟩,
-    cos_pi_div_six, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, div_pow,
-    sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+    cos_pi_div_six, NyushiMath.norm_sq_eq_fin_three, NyushiMath.norm_sq_eq_fin_three, div_pow,
+    sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), NyushiMath.vec_inner_fin_three]
   norm_num
 
 /-- (3) ℓ₁ と ℓ₂ の交点は (0, 0, 1) で，なす角 θ は π/6（ℓ₁ 上の異なる2点 A, B と ℓ₂ 上の
@@ -246,14 +236,10 @@ theorem divisors_eq (n : ℕ) :
 /-- 別解（包除原理）：素因数分解の一意性より，2ᵃ · 3ᵇ = 2ᶜ · 3ᵈ ならば (a, b) = (c, d)。 -/
 theorem injective_pow_mul_pow : Function.Injective (fun p : ℕ × ℕ ↦ 2 ^ p.1 * 3 ^ p.2) := by
   rintro ⟨a, b⟩ ⟨c, d⟩ h
-  simp only at h
-  have h2 : a = c := by
-    simpa [Nat.factorization_mul, Nat.prime_two, Nat.prime_three] using
-      congrArg (fun m ↦ m.factorization 2) h
-  have h3 : b = d := by
-    simpa [Nat.factorization_mul, Nat.prime_two, Nat.prime_three] using
-      congrArg (fun m ↦ m.factorization 3) h
-  rw [h2, h3]
+  have := fun j ↦ NyushiMath.eq_of_prod_pow_eq (s := Finset.univ) (p := ![2, 3])
+    (by intro i _; fin_cases i <;> norm_num) (by decide) (a := ![a, b]) (b := ![c, d])
+    (by simpa [Fin.prod_univ_two] using h) (Finset.mem_univ j)
+  exact Prod.ext (this 0) (this 1)
 
 /-- 別解（包除原理）：2ᵃ · 3ᵇ が 24 = 2³ · 3 の倍数であるのは a ≥ 3 かつ b ≥ 1 のとき。 -/
 theorem dvd_iff (a b : ℕ) : 24 ∣ 2 ^ a * 3 ^ b ↔ 3 ≤ a ∧ 1 ≤ b := by
@@ -378,13 +364,9 @@ theorem part2 :
   have hf1 : f (π / 2) = 2 := by simp [f]
   constructor
   · -- 増減表より，最小値は f(0) = 1 と f(π/2) = 2 の小さいほう
-    refine ⟨⟨0, ⟨le_rfl, by positivity⟩, hf0⟩, ?_⟩
-    rintro _ ⟨x, hx, rfl⟩
-    rcases le_total x (arctan 2) with h | h
-    · rw [← hf0]
-      exact monotoneOn_f ⟨le_rfl, h₀⟩ ⟨hx.1, h⟩ hx.1
-    · have := antitoneOn_f ⟨h, hx.2⟩ ⟨h₁, le_rfl⟩ hx.2
-      linarith
+    have := NyushiMath.isLeast_image_Icc_of_monotoneOn_of_antitoneOn monotoneOn_f antitoneOn_f
+      (by positivity : (0 : ℝ) ≤ π / 2)
+    rwa [hf0, hf1, min_eq_left one_le_two] at this
   · -- 増減表より，最大値は極大値 f(x₀) = √5
     refine ⟨⟨arctan 2, ⟨h₀, h₁⟩, f_arctan_two⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩

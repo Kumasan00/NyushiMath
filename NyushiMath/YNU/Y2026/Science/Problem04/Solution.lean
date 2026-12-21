@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 横浜国立大学 2026年度入試 理系 第4問
@@ -261,7 +262,7 @@ theorem arg_high {z : ℂ} (hz : z ≠ 0) (h₀ : 0 < z.im) (h₁ : z.im ≤ -z.
   refine ⟨?_, arg_lt_pi_iff.2 (Or.inr h₀.ne')⟩
   -- arg z = arccos(Re z / |z|) ≥ arccos(-√2/2) = 3π/4
   rw [arg_of_im_nonneg_of_ne_zero h₀.le hz, ← Real.arccos_cos (x := 3 * π / 4) (by linarith)
-    (by linarith), show 3 * π / 4 = π - π / 4 by ring, Real.cos_pi_sub, Real.cos_pi_div_four]
+    (by linarith), NyushiMath.cos_three_pi_div_four]
   exact Real.arccos_le_arccos ((div_le_iff₀ hn).2 (by linarith))
 
 /-- (4) f(w²) の動く範囲は，0 < r ≤ 1 で偏角が 0 ≤ θ ≤ π/4（0 ≤ Im z ≤ Re z）または

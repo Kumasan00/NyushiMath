@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
@@ -70,13 +71,13 @@ theorem isFoot_iff (X H : Plane) :
       simp [hH']
       ring
     have h₁ := h _ hY
-    simp [PiLp.inner_apply, Fin.sum_univ_two] at h₁
+    simp [NyushiMath.inner_eq_fin_two] at h₁
     ext i
     fin_cases i <;> simp <;> linarith
   · rintro rfl
     refine ⟨by change _ = _; simp, fun Y hY ↦ ?_⟩
     have hY' : Y 1 = Y 0 - 2 := hY
-    simp [PiLp.inner_apply, Fin.sum_univ_two, hY']
+    simp [NyushiMath.inner_eq_fin_two, hY']
     ring
 
 /-- 平面のどの点 X からも，直線 l へ垂線を引くことができる（交点 H が存在する）。 -/
@@ -134,7 +135,7 @@ theorem dist_Q_foot {X H : Plane} (hH : IsFoot X H) :
     simp [Q, Fin.sum_univ_two, Real.dist_eq, sq_abs]
     ring
   have h₂ : inner ℝ (X - Q) (!₂[1 / √2, 1 / √2] : Plane) = √2 * h := by
-    simp [PiLp.inner_apply, Fin.sum_univ_two, Q]
+    simp [NyushiMath.inner_eq_fin_two, Q]
     field_simp
     linear_combination (-h) * hs
   rw [h₁, h₂, Real.sqrt_mul zero_le_two, Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos hs₀]
@@ -154,7 +155,7 @@ theorem part2 (k : ℝ) (hk : k ∈ Set.Icc 0 1) (H : Plane) (hH : IsFoot (P k) 
     linear_combination (-(k * (1 - k))) * hs
   · -- QP→ の l 方向への正射影：QP→·(1/√2, 1/√2) = (k + 2k² - k)/√2 = √2k² ≥ 0
     rw [dist_Q_foot hH, show inner ℝ (P k - Q) (!₂[1 / √2, 1 / √2] : Plane) = √2 * k ^ 2 by
-      simp [PiLp.inner_apply, Fin.sum_univ_two, P, Q]
+      simp [NyushiMath.inner_eq_fin_two, P, Q]
       field_simp
       linear_combination (-k ^ 2) * hs, abs_of_nonneg (by positivity)]
 
@@ -164,13 +165,13 @@ local notation "𝐮" => (!₂[1 / √2, 1 / √2, 0] : Space)
 /-- 直線 l の向きの単位ベクトル (1/√2, 1/√2, 0) の大きさは 1。 -/
 theorem norm_dir : ‖𝐮‖ = 1 := by
   have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
-  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  rw [NyushiMath.norm_eq_fin_three]
   simp [hs]
   norm_num
 
 /-- 座標空間の点 q から l へ下ろした垂線の足の，Q を原点とする l 上の座標は (q₀ + q₁ + 2)/√2。 -/
 theorem inner_dir (q : Space) : inner ℝ 𝐮 (q - embed Q) = (q 0 + q 1 + 2) / √2 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_three, embed, Q]
+  simp [NyushiMath.inner_eq_fin_three, embed, Q]
   ring
 
 /-- 座標空間の点 q と，Q を原点とする l 上の座標が t の点との距離の2乗。 -/

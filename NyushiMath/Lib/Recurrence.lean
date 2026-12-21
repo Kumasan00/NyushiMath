@@ -14,15 +14,51 @@ import NyushiMath.Lib.Vieta
   aₙ₊₁ - α aₙ = (a₁ - α a₀) βⁿ。これから，α ≠ β なら aₙ = c₁ αⁿ + c₂ βⁿ，
   重解 α ≠ 0 なら aₙ = (c₁ + c₂ n) αⁿ（c₁, c₂ は a₀, a₁ から決まる）。
   Mathlib の `LinearRecurrence` は解空間の一般論で，この形の一般項はない。
+- 等差数列 aₙ₊₁ = aₙ + d：aₙ = a₀ + nd。
+- 階差数列 bₖ = aₖ₊₁ - aₖ（k ≧ m）：n ≧ m で aₙ = aₘ + Σ_{k=m}^{n-1} bₖ。
+  Mathlib の `Finset.sum_Ico_sub` は望遠鏡和そのもので，漸化式が k ≧ m でだけ成り立つ形はない。
 
-添字は 0 から始める。等比数列と2項間漸化式には，受験でふつうの a₁ から始まる形
-（aₙ = a₁ rⁿ⁻¹ など。`_of_one_le`）も置く。3項間漸化式で 1 から始まる数列は `fun n ↦ a (n + 1)` に，
-1つおきの漸化式は `fun k ↦ a (2 * k)` などに適用する。
+添字は 0 から始める。等差数列・等比数列と2項間漸化式には，受験でふつうの a₁ から始まる形
+（aₙ = a₁ rⁿ⁻¹ など。`_of_one_le`）も，階差数列には aₙ₊₁ = a₁ + Σ_{k=1}^{n} bₖ の形も置く。
+3項間漸化式で 1 から始まる数列は `fun n ↦ a (n + 1)` に，1つおきの漸化式は `fun k ↦ a (2 * k)`
+などに適用する。
 -/
 
 @[expose] public section
 
 namespace NyushiMath
+
+/-- 等差数列の一般項：aₙ₊₁ = aₙ + d なら aₙ = a₀ + nd。 -/
+theorem eq_add_mul_of_succ {R : Type*} [Semiring R] {a : ℕ → R} {d : R}
+    (h : ∀ n, a (n + 1) = a n + d) (n : ℕ) : a n = a 0 + n * d := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [h, ih, Nat.cast_succ, add_one_mul, add_assoc]
+
+/-- 等差数列の一般項（1始まり）：n ≧ 1 で aₙ₊₁ = aₙ + d なら，n ≧ 1 で aₙ = a₁ + (n - 1)d。
+`eq_add_mul_of_succ` を a₁ から始まる数列 {aₘ₊₁} に使ったもの。 -/
+theorem eq_add_mul_of_succ_of_one_le {R : Type*} [Ring R] {a : ℕ → R} {d : R}
+    (h : ∀ n ≥ 1, a (n + 1) = a n + d) {n : ℕ} (hn : 1 ≤ n) : a n = a 1 + ((n : R) - 1) * d := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Nat.cast_succ, add_sub_cancel_right]
+  exact eq_add_mul_of_succ (a := fun m ↦ a (m + 1)) (fun m ↦ h (m + 1) (by omega)) m
+
+/-- 階差数列の公式：k ≧ m で aₖ₊₁ - aₖ = bₖ（{bₖ} は {aₖ} の階差数列）なら，n ≧ m で
+aₙ = aₘ + Σ_{k=m}^{n-1} bₖ。 -/
+theorem eq_add_sum_of_succ_sub {M : Type*} [AddCommGroup M] {a b : ℕ → M} {m : ℕ}
+    (h : ∀ k ≥ m, a (k + 1) - a k = b k) {n : ℕ} (hn : m ≤ n) :
+    a n = a m + ∑ k ∈ Finset.Ico m n, b k := by
+  rw [← Finset.sum_congr rfl fun k hk ↦ h k (Finset.mem_Ico.1 hk).1, Finset.sum_Ico_sub a hn]
+  abel
+
+/-- 階差数列の公式（1始まり）：k ≧ 1 で aₖ₊₁ - aₖ = bₖ なら，aₙ₊₁ = a₁ + Σ_{k=1}^{n} bₖ
+（n ≧ 2 で aₙ = a₁ + Σ_{k=1}^{n-1} bₖ を，n を n + 1 にずらして書いたもの）。
+`eq_add_sum_of_succ_sub` で m = 1 の場合。 -/
+theorem succ_eq_add_sum_Icc_of_succ_sub {M : Type*} [AddCommGroup M] {a b : ℕ → M}
+    (h : ∀ k ≥ 1, a (k + 1) - a k = b k) (n : ℕ) :
+    a (n + 1) = a 1 + ∑ k ∈ Finset.Icc 1 n, b k := by
+  rw [← Finset.Ico_add_one_right_eq_Icc]
+  exact eq_add_sum_of_succ_sub h (by omega)
 
 variable {K : Type*} [Field K]
 

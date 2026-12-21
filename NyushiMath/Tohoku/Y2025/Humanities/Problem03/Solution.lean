@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Triangle
@@ -64,26 +65,17 @@ theorem exists_setting :
   set B : Space := !₂[a, 0, a]
   set C : Space := !₂[0, a, a]
   refine ⟨0, A, B, C, (-4 : ℝ) • A + (3 : ℝ) • B + (2 : ℝ) • C, ⟨?_, ?_⟩, ?_⟩
-  · -- AB→，AC→ は1次独立で，OA→ は AB→，AC→ の1次結合で書けないので，同一平面上にない。
-    intro hc
-    have hi : LinearIndependent ℝ ![A -ᵥ 0, B -ᵥ 0] := by
-      rw [LinearIndependent.pair_iff]
-      intro s t hst
-      have e₀ := congrArg (fun p : Space ↦ p.ofLp 1) hst
-      have e₂ := congrArg (fun p : Space ↦ p.ofLp 2) hst
-      simp [A, B] at e₀ e₂
-      exact ⟨e₀.resolve_right ha, e₂.resolve_right ha⟩
-    obtain ⟨s, u, hsu⟩ := NyushiMath.exists_eq_add_of_coplanar hc hi
-    have e₀ := congrArg (fun p : Space ↦ p.ofLp 0) hsu
-    have e₁ := congrArg (fun p : Space ↦ p.ofLp 1) hsu
-    have e₂ := congrArg (fun p : Space ↦ p.ofLp 2) hsu
-    simp only [Fin.isValue, vsub_eq_sub, sub_zero, Matrix.cons_val_zero, PiLp.add_apply,
-      PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_one, mul_zero, add_zero, Matrix.cons_val,
-      zero_add, C, A, B] at e₀ e₁ e₂
-    have hs : s = 1 := mul_right_cancel₀ ha (by linarith)
-    have hu : u = 1 := mul_right_cancel₀ ha (by linarith)
-    rw [hs, hu] at e₀
-    exact ha (by linarith)
+  · -- x OA→ + y OB→ + z OC→ = 0 を成分で書くと (x + y)a = (x + z)a = (y + z)a = 0 なので
+    -- x = y = z = 0（OA→，OB→，OC→ は1次独立）。
+    refine NyushiMath.not_coplanar_iff.2 fun x y z h ↦ ?_
+    have e₀ := congrArg (fun p : Space ↦ p.ofLp 0) h
+    have e₁ := congrArg (fun p : Space ↦ p.ofLp 1) h
+    have e₂ := congrArg (fun p : Space ↦ p.ofLp 2) h
+    simp [A, B, C] at e₀ e₁ e₂
+    have h₀ : x + y = 0 := mul_right_cancel₀ ha (by linarith)
+    have h₁ : x + z = 0 := mul_right_cancel₀ ha (by linarith)
+    have h₂ : y + z = 0 := mul_right_cancel₀ ha (by linarith)
+    exact ⟨by linarith, by linarith, by linarith⟩
   · unfold IsD
     simp only [vsub_eq_sub]
     module
@@ -101,48 +93,14 @@ theorem exists_isP {O A B C D : Space} (h : Setting O A B C D) : ∃ P, IsP A B 
   rw [hD]
   module
 
-/-- 5点の凸包の点は，和が 1 の非負の重みによる5点の重み付き和で書ける。 -/
-theorem exists_of_mem_convexHull_five {P₀ P₁ P₂ P₃ P₄ x : Space}
-    (hx : x ∈ convexHull ℝ ({P₀, P₁, P₂, P₃, P₄} : Set Space)) :
-    ∃ w₀ w₁ w₂ w₃ w₄ : ℝ, 0 ≤ w₀ ∧ 0 ≤ w₁ ∧ 0 ≤ w₂ ∧ 0 ≤ w₃ ∧ 0 ≤ w₄ ∧
-      w₀ + w₁ + w₂ + w₃ + w₄ = 1 ∧ x = w₀ • P₀ + w₁ • P₁ + w₂ • P₂ + w₃ • P₃ + w₄ • P₄ := by
-  rw [convexHull_insert (by simp), mem_convexJoin] at hx
-  obtain ⟨p, hp, y, hy, a, b, ha, hb, hab, rfl⟩ := hx
-  rw [Set.mem_singleton_iff] at hp
-  subst hp
-  obtain ⟨w₁, w₂, w₃, w₄, h₁, h₂, h₃, h₄, hw, hy⟩ :=
-    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0)).1 hy
-  simp only [sub_zero] at hy
-  subst hy
-  refine ⟨a, b * w₁, b * w₂, b * w₃, b * w₄, ha, by positivity, by positivity, by positivity,
-    by positivity, by linear_combination hab + b * hw, by module⟩
-
-/-- 四角錐 OABDC は，底面を対角線 AD で分けた2つの四面体 OABD と OADC を合わせたもの。 -/
+/-- 四角錐 OABDC は，底面を対角線 AD で分けた2つの四面体 OABD と OADC を合わせたもの（底面の
+対角線 AD と BC は点 (3B + 2C)/5 で交わる）。 -/
 theorem convexHull_eq_union {O A B C D : Space} (hD : IsD A B C D) :
     convexHull ℝ ({O, A, B, D, C} : Set Space) =
-      convexHull ℝ {O, A, B, D} ∪ convexHull ℝ {O, A, D, C} := by
-  have hD' := D_eq hD
-  apply Set.Subset.antisymm
-  · intro x hx
-    obtain ⟨w₀, w₁, w₂, w₃, w₄, h₀, h₁, h₂, h₃, h₄, hw, rfl⟩ := exists_of_mem_convexHull_five hx
-    rcases le_total (3 * w₄) (2 * w₂) with h | h
-    -- 3w_C ≤ 2w_B のとき，w_B B + w_C C = (w_B - 3w_C/2)B + (5w_C/2)P と P = (4A + D)/5 から
-    -- 四面体 OABD に入る。
-    · left
-      refine NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0) |>.2
-        ⟨w₀, w₁ + 2 * w₄, w₂ - 3 / 2 * w₄, w₃ + w₄ / 2, h₀, by positivity, by linarith,
-          by positivity, by linarith, ?_⟩
-      rw [hD']
-      module
-    -- 2w_B ≤ 3w_C のときは同様に四面体 OADC に入る。
-    · right
-      refine NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := 0) |>.2
-        ⟨w₀, w₁ + 4 / 3 * w₂, w₃ + w₂ / 3, w₄ - 2 / 3 * w₂, h₀, by positivity, by positivity,
-          by linarith, by linarith, ?_⟩
-      rw [hD']
-      module
-  · apply Set.union_subset <;> apply convexHull_mono <;> intro p hp <;>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp ⊢ <;> tauto
+      convexHull ℝ {O, A, B, D} ∪ convexHull ℝ {O, A, D, C} :=
+  NyushiMath.convexHull_pyramid_eq_union ⟨(3 / 5 : ℝ) • B + (2 / 5 : ℝ) • C,
+    ⟨4 / 5, 1 / 5, by norm_num, by norm_num, by norm_num, by rw [D_eq hD]; module⟩,
+    ⟨3 / 5, 2 / 5, by norm_num, by norm_num, by norm_num, rfl⟩⟩
 
 /-- 2つの四面体 OABD と OADC の共通部分は平面 OAD 上にある。 -/
 theorem inter_subset_planeOAD {O A B C D : Space} (h : Setting O A B C D) :
@@ -345,14 +303,8 @@ theorem part3 {O A B C D P : Space} (h : Setting O A B C D) (hP : IsP A B C D P)
 
 /-- 正四面体の2辺のなす内積：|OX→ - OY→|² = |OX→|² - 2OX→·OY→ + |OY→|² より OX→·OY→ = 1/2。 -/
 theorem inner_vsub_eq_half {O X Y : Space} (hX : dist O X = 1) (hY : dist O Y = 1)
-    (hXY : dist X Y = 1) : inner ℝ (X -ᵥ O) (Y -ᵥ O) = 1 / 2 := by
-  have hX' : ‖X -ᵥ O‖ = 1 := by rw [← dist_eq_norm_vsub, dist_comm, hX]
-  have hY' : ‖Y -ᵥ O‖ = 1 := by rw [← dist_eq_norm_vsub, dist_comm, hY]
-  have hXY' : ‖(X -ᵥ O) - (Y -ᵥ O)‖ = 1 := by
-    rw [vsub_sub_vsub_cancel_right, ← dist_eq_norm_vsub, hXY]
-  have := norm_sub_sq_real (X -ᵥ O) (Y -ᵥ O)
-  rw [hX', hY', hXY'] at this
-  linarith
+    (hXY : dist X Y = 1) : inner ℝ (X -ᵥ O) (Y -ᵥ O) = 1 / 2 :=
+  (NyushiMath.inner_vsub_vsub_of_equilateral hX hXY (by rw [dist_comm, hY])).trans (by norm_num)
 
 /-- |OX→| = 1 のとき OX→·OX→ = 1。 -/
 theorem inner_self_vsub_eq_one {O X : Space} (hX : dist O X = 1) :

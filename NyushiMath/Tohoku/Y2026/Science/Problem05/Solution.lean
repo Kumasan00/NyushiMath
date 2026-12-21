@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -80,20 +81,14 @@ theorem continuous_yC : Continuous yC := by
   unfold yC
   fun_prop
 
-/-- 合成：cos t - sin t = √2 cos(t + π/4)。 -/
-theorem cos_sub_sin (t : ℝ) : cos t - sin t = √2 * cos (t + π / 4) := by
-  rw [cos_add, cos_pi_div_four, sin_pi_div_four]
-  have h : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
-  linear_combination (-(cos t - sin t) / 2) * h
-
 /-- 0 ≤ t < π/4 のとき cos t - sin t > 0。 -/
 theorem cos_sub_sin_pos {t : ℝ} (h₀ : 0 ≤ t) (h₁ : t < π / 4) : 0 < cos t - sin t := by
-  rw [cos_sub_sin]
+  rw [NyushiMath.cos_sub_sin]
   exact mul_pos (by positivity) (cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith⟩)
 
 /-- π/4 < t ≤ π/2 のとき cos t - sin t < 0。 -/
 theorem cos_sub_sin_neg {t : ℝ} (h₀ : π / 4 < t) (h₁ : t ≤ π / 2) : cos t - sin t < 0 := by
-  rw [cos_sub_sin]
+  rw [NyushiMath.cos_sub_sin]
   exact mul_neg_of_pos_of_neg (by positivity)
     (cos_neg_of_pi_div_two_lt_of_lt (by linarith) (by linarith [pi_pos]))
 
@@ -161,30 +156,6 @@ theorem part1 (ℓ : Set (ℝ × ℝ)) :
     · rw [(hasDerivAt_yC _).deriv]
       exact (deriv_yC_pos hπ4).ne'
 
-/-- α² + β² ≠ 0 のとき，(e^{αt}(α cos βt + β sin βt)/(α² + β²))' = e^{αt} cos βt。 -/
-theorem hasDerivAt_I {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (t : ℝ) :
-    HasDerivAt (fun t ↦ exp (α * t) * (α * cos (β * t) + β * sin (β * t)) / (α ^ 2 + β ^ 2))
-      (exp (α * t) * cos (β * t)) t := by
-  have hl : HasDerivAt (fun t ↦ α * t) α t := by simpa using (hasDerivAt_id t).const_mul α
-  have hb : HasDerivAt (fun t ↦ β * t) β t := by simpa using (hasDerivAt_id t).const_mul β
-  have := ((hl.exp).fun_mul (((hb.cos).const_mul α).fun_add ((hb.sin).const_mul β))).div_const
-    (α ^ 2 + β ^ 2)
-  convert this using 1
-  field_simp
-  ring
-
-/-- α² + β² ≠ 0 のとき，(e^{αt}(α sin βt - β cos βt)/(α² + β²))' = e^{αt} sin βt。 -/
-theorem hasDerivAt_J {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (t : ℝ) :
-    HasDerivAt (fun t ↦ exp (α * t) * (α * sin (β * t) - β * cos (β * t)) / (α ^ 2 + β ^ 2))
-      (exp (α * t) * sin (β * t)) t := by
-  have hl : HasDerivAt (fun t ↦ α * t) α t := by simpa using (hasDerivAt_id t).const_mul α
-  have hb : HasDerivAt (fun t ↦ β * t) β t := by simpa using (hasDerivAt_id t).const_mul β
-  have := ((hl.exp).fun_mul (((hb.sin).const_mul α).fun_sub ((hb.cos).const_mul β))).div_const
-    (α ^ 2 + β ^ 2)
-  convert this using 1
-  field_simp
-  ring
-
 /-- (2) I = ∫ e^{αt} cos βt dt = e^{αt}(α cos βt + β sin βt)/(α² + β²) + C，
 J = ∫ e^{αt} sin βt dt = e^{αt}(α sin βt - β cos βt)/(α² + β²) + C（C は積分定数）。 -/
 theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
@@ -195,8 +166,9 @@ theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
       ∃ C, ∀ t, J t =
         exp (α * t) * (α * sin (β * t) - β * cos (β * t)) / (α ^ 2 + β ^ 2) + C) := by
   have h : α ^ 2 + β ^ 2 ≠ 0 := (add_pos (pow_pos hα 2) (pow_pos hβ 2)).ne'
-  exact ⟨NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_I h),
-    NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_J h)⟩
+  exact ⟨NyushiMath.hasDerivAt_iff_exists_eq_add_univ
+      (NyushiMath.hasDerivAt_antideriv_exp_mul_cos h),
+    NyushiMath.hasDerivAt_iff_exists_eq_add_univ (NyushiMath.hasDerivAt_antideriv_exp_mul_sin h)⟩
 
 /-- x(0) = 1。 -/
 theorem xC_zero : xC 0 = 1 := by simp [xC]
@@ -480,15 +452,18 @@ theorem integral_value :
       (√2 * exp (3 * π / 4) - 4) * π / 60 := by
   have h₁ : (3 : ℝ) ^ 2 + 1 ^ 2 ≠ 0 := by norm_num
   have h₃ : (3 : ℝ) ^ 2 + 3 ^ 2 ≠ 0 := by norm_num
+  have hI₁ := NyushiMath.hasDerivAt_antideriv_exp_mul_cos h₁
+  have hJ₁ := NyushiMath.hasDerivAt_antideriv_exp_mul_sin h₁
+  have hI₃ := NyushiMath.hasDerivAt_antideriv_exp_mul_cos h₃
+  have hJ₃ := NyushiMath.hasDerivAt_antideriv_exp_mul_sin h₃
   simp_rw [integrand_eq]
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦
-    ((((hasDerivAt_I h₁ t).fun_sub ((hasDerivAt_J h₁ t).const_mul 3)).fun_sub
-      (hasDerivAt_I h₃ t)).fun_add (hasDerivAt_J h₃ t)).const_mul (π / 4))
+    ((((hI₁ t).fun_sub ((hJ₁ t).const_mul 3)).fun_sub (hI₃ t)).fun_add (hJ₃ t)).const_mul (π / 4))
     (Continuous.intervalIntegrable (by fun_prop) _ _)]
   have hc : cos (3 * (π / 4)) = -(√2 / 2) := by
-    rw [show 3 * (π / 4) = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four]
+    rw [← mul_div_assoc, NyushiMath.cos_three_pi_div_four]
   have hs : sin (3 * (π / 4)) = √2 / 2 := by
-    rw [show 3 * (π / 4) = π - π / 4 by ring, sin_pi_sub, sin_pi_div_four]
+    rw [← mul_div_assoc, NyushiMath.sin_three_pi_div_four]
   simp only [one_mul, mul_zero, exp_zero, cos_zero, sin_zero, cos_pi_div_four, sin_pi_div_four,
     hc, hs]
   rw [show 3 * π / 4 = 3 * (π / 4) by ring]
@@ -645,10 +620,10 @@ theorem part2 (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (I J : ℝ → ℝ) :
   -- もう一方の不定積分を1つとっておく
   obtain ⟨J₀, hJ₀⟩ := exists_antideriv (f := fun t ↦ exp (α * t) * sin (β * t)) (by fun_prop)
   obtain ⟨I₀, hI₀⟩ := exists_antideriv (f := fun t ↦ exp (α * t) * cos (β * t)) (by fun_prop)
-  refine ⟨⟨fun hI ↦ (solve h hI hJ₀).1,
-      (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_I h)).2⟩,
-    ⟨fun hJ ↦ (solve h hI₀ hJ).2,
-      (NyushiMath.hasDerivAt_iff_exists_eq_add_univ (hasDerivAt_J h)).2⟩⟩
+  refine ⟨⟨fun hI ↦ (solve h hI hJ₀).1, (NyushiMath.hasDerivAt_iff_exists_eq_add_univ
+      (NyushiMath.hasDerivAt_antideriv_exp_mul_cos h)).2⟩,
+    ⟨fun hJ ↦ (solve h hI₀ hJ).2, (NyushiMath.hasDerivAt_iff_exists_eq_add_univ
+      (NyushiMath.hasDerivAt_antideriv_exp_mul_sin h)).2⟩⟩
 
 end Alt.ByParts
 

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
@@ -96,7 +97,7 @@ theorem exists_center_eq {a : ℝ} {C : Sphere Plane} (ha : 0 < a)
   rw [tangentD_eq ha, NyushiMath.inter_affineSpan_pair_eq_singleton_iff] at h
   obtain ⟨hA, -, hB⟩ := h
   refine ⟨hA, a - C.center 0, by ring, ?_⟩
-  simp [A, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct] at hB
+  simp [A, NyushiMath.inner_eq_fin_two] at hB
   linear_combination -hB
 
 /-- |AT→| = r より |t|√(1 + a²) = r。 -/
@@ -170,7 +171,7 @@ theorem exists_isSetting {a : ℝ} (ha : 0 < a) : ∃ r, ∃ C : Sphere Plane, I
         Matrix.cons_val_fin_one, sub_add_cancel_left, even_two, Even.neg_pow]
       rw [show (a - r) ^ 2 + ((a - r) * a) ^ 2 = (a - r) ^ 2 * (1 + a ^ 2) by ring,
         Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith), hrs]
-    · simp [A, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    · simp [A, NyushiMath.inner_eq_fin_two]
       ring
 
 /-- (1) r = a√(1 + a²)/(1 + √(1 + a²))。 -/
@@ -284,10 +285,8 @@ theorem tangent_le_of_mem_circle {X Y : ℝ}
 theorem eq_of_mem_lowerHalf {X Y : ℝ}
     (h : (X - 2 * √3 / 3) ^ 2 + (Y - (Real.log √3 + 1)) ^ 2 = (2 * √3 / 3) ^ 2)
     (hY : Y ≤ Real.log √3 + 1) :
-    Y = Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2) := by
-  rw [show (2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2 = (Real.log √3 + 1 - Y) ^ 2 by linarith,
-    Real.sqrt_sq (by linarith)]
-  ring
+    Y = Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2) :=
+  (NyushiMath.circle_lower_iff.1 ⟨h, hY⟩).2
 
 /-- (X - 2√3/3)² ≤ (2√3/3)² のとき，点 (X, log √3 + 1 - √((2√3/3)² - (X - 2√3/3)²)) は
 円 C の下半分にある。 -/
@@ -295,13 +294,8 @@ theorem mem_lowerHalf_of_le {X : ℝ} (hX : (X - 2 * √3 / 3) ^ 2 ≤ (2 * √3
     (X - 2 * √3 / 3) ^ 2 +
         (Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2) - (Real.log √3 + 1)) ^ 2 =
       (2 * √3 / 3) ^ 2 ∧
-      Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2) ≤ Real.log √3 + 1 := by
-  have hw := Real.sq_sqrt (sub_nonneg.2 hX)
-  have hw0 := Real.sqrt_nonneg ((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2)
-  constructor
-  · rw [show ∀ w : ℝ, Real.log √3 + 1 - w - (Real.log √3 + 1) = -w by intro w; ring, neg_sq, hw]
-    ring
-  · linarith
+      Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (X - 2 * √3 / 3) ^ 2) ≤ Real.log √3 + 1 :=
+  NyushiMath.circle_lower_iff.2 ⟨hX, rfl⟩
 
 /-- 0 ≤ X ≤ √3 のとき (X - 2√3/3)² ≤ (2√3/3)²（円 C の下半分は 0 ≤ x ≤ √3 の範囲にわたる）。 -/
 theorem sq_le_of_mem_Icc {X : ℝ} (hX : X ∈ Set.Icc 0 √3) :

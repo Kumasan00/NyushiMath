@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Triangle
@@ -49,10 +50,10 @@ theorem mem_m {P : Plane} (hP : P ∈ l) (X : Plane) :
   constructor
   · intro h
     have := h !₂[0, -1] (by simp) !₂[2, 0] (by simp)
-    simp [PiLp.inner_apply, Fin.sum_univ_two] at this
+    simp [NyushiMath.inner_eq_fin_two] at this
     linarith
   · intro h A hA B hB
-    simp [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [NyushiMath.inner_eq_fin_two]
     linear_combination (B 1 - A 1) * h - (B 1 - A 1) * hP + 2 * (P 0 - X 0) * hB -
       2 * (P 0 - X 0) * hA
 
@@ -540,9 +541,9 @@ theorem area_swept_eq_slice : (volume swept).toReal =
 theorem integral_width :
     ∫ t in (1 : ℝ)..5, (2 * (t + 1) / 5 - (-1 + √(t - 1))) = 76 / 15 := by
   have hsqrt : ∫ t in (1 : ℝ)..5, √(t - 1) = 16 / 3 := by
-    rw [intervalIntegral.integral_comp_sub_right (fun u ↦ √u) 1]
-    simp only [Real.sqrt_eq_rpow]
-    rw [integral_rpow (Or.inl (by norm_num))]
+    rw [intervalIntegral.integral_comp_sub_right (fun u ↦ √u) 1,
+      NyushiMath.integral_sqrt (by norm_num) (by norm_num),
+      show (5 : ℝ) - 1 = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
     norm_num
   have h : (fun t : ℝ ↦ 2 * (t + 1) / 5 - (-1 + √(t - 1))) =
       fun t ↦ (2 / 5 * t + 7 / 5) - √(t - 1) := by

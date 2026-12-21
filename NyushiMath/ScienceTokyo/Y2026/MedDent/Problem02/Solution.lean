@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.InclusionExclusion
 import NyushiMath.Lib.Recurrence
 
 /-!
@@ -62,38 +63,6 @@ theorem ncard_exists_range_eq (n : ℕ) (𝒜 : Finset (Finset ℕ)) :
     rw [Finset.mem_filter] at h h'
     exact hTT' (h.2.symm.trans h'.2)
 
-/-- 各項が S に属する項数 n の数列は |S|^n 通り。 -/
-theorem ncard_range_subset (n : ℕ) (S : Finset ℕ) :
-    {a : Fin n → ℕ | Set.range a ⊆ ↑S}.ncard = S.card ^ n := by
-  have h : {a : Fin n → ℕ | Set.range a ⊆ ↑S} = ↑(Fintype.piFinset fun _ : Fin n ↦ S) := by
-    ext a
-    simp [Set.range_subset_iff]
-  rw [h, Set.ncard_coe_finset, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin]
-
-/-- 各項が S に属する数列を値の集合で分類すると，S の部分集合 T についての和が |S|^n になる。 -/
-theorem sum_powerset_ncard_range_eq (n : ℕ) (S : Finset ℕ) :
-    ∑ T ∈ S.powerset, {a : Fin n → ℕ | Set.range a = ↑T}.ncard = S.card ^ n := by
-  rw [← ncard_exists_range_eq, ← ncard_range_subset]
-  congr 1
-  ext a
-  simp only [Set.mem_ofPred_eq, Finset.mem_powerset]
-  constructor
-  · rintro ⟨T, hT, h⟩
-    rw [h]
-    exact_mod_cast hT
-  · intro h
-    refine ⟨Finset.univ.image a, ?_, by simp⟩
-    intro x hx
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx
-    exact h ⟨i, rfl⟩
-
-/-- 1 元集合 {x} の部分集合は ∅ と {x} の 2 つ。 -/
-theorem sum_powerset_singleton (f : Finset ℕ → ℕ) (x : ℕ) :
-    ∑ t ∈ ({x} : Finset ℕ).powerset, f t = f ∅ + f {x} := by
-  have h := Finset.sum_powerset_insert (Finset.notMem_empty x) f
-  simpa using h
-
 /-- n ≥ 1 のとき，値の集合が空である数列はない。 -/
 theorem ncard_range_eq_empty {n : ℕ} (hn : 0 < n) :
     {a : Fin n → ℕ | Set.range a = ↑(∅ : Finset ℕ)}.ncard = 0 := by
@@ -107,47 +76,10 @@ theorem ncard_range_eq_empty {n : ℕ} (hn : 0 < n) :
 /-- n ≥ 1 のとき，1 種類の値 x だけからなる数列は 1 通り。 -/
 theorem ncard_range_eq_singleton {n : ℕ} (hn : 0 < n) (x : ℕ) :
     {a : Fin n → ℕ | Set.range a = ↑({x} : Finset ℕ)}.ncard = 1 := by
-  have h := sum_powerset_ncard_range_eq n {x}
-  rw [sum_powerset_singleton, ncard_range_eq_empty hn] at h
-  simpa using h
-
-/-- n ≥ 1 のとき，異なる 2 数 x, y のいずれもが現れ，それ以外は現れない数列は 2^n - 2 通り
-（x, y のいずれかを項とする 2^n 通りから，すべての項が等しい 2 通りを除く）。 -/
-theorem ncard_range_eq_pair {n : ℕ} (hn : 0 < n) {x y : ℕ} (hxy : x ≠ y) :
-    {a : Fin n → ℕ | Set.range a = ↑({x, y} : Finset ℕ)}.ncard + 2 = 2 ^ n := by
-  have h := sum_powerset_ncard_range_eq n {x, y}
-  rw [Finset.sum_powerset_insert (by simpa using hxy), sum_powerset_singleton,
-    sum_powerset_singleton, Finset.card_pair hxy] at h
-  simp only [Finset.insert_empty, ncard_range_eq_empty hn,
-    ncard_range_eq_singleton hn] at h
-  omega
-
-/-- n ≥ 1 のとき，異なる 3 数 x, y, z のいずれもが現れ，それ以外は現れない数列は
-3^n - 3(2^n - 2) - 3 通り。 -/
-theorem ncard_range_eq_triple {n : ℕ} (hn : 0 < n) {x y z : ℕ} (hxy : x ≠ y) (hxz : x ≠ z)
-    (hyz : y ≠ z) :
-    ({a : Fin n → ℕ | Set.range a = ↑({x, y, z} : Finset ℕ)}.ncard : ℤ) =
-      3 ^ n - 3 * 2 ^ n + 3 := by
-  have h := sum_powerset_ncard_range_eq n {x, y, z}
-  have hx : x ∉ ({y, z} : Finset ℕ) := by simp [hxy, hxz]
-  have hy : y ∉ ({z} : Finset ℕ) := by simpa using hyz
-  rw [Finset.sum_powerset_insert hx, Finset.sum_powerset_insert hy,
-    Finset.sum_powerset_insert hy, sum_powerset_singleton, sum_powerset_singleton,
-    sum_powerset_singleton, sum_powerset_singleton, Finset.card_insert_of_notMem hx,
-    Finset.card_pair hyz] at h
-  simp only [Finset.insert_empty, ncard_range_eq_empty hn,
-    ncard_range_eq_singleton hn] at h
-  have h₁ := ncard_range_eq_pair hn hyz
-  have h₂ := ncard_range_eq_pair hn hxy
-  have h₃ := ncard_range_eq_pair hn hxz
-  rw [show (2 : ℕ) + 1 = 3 from rfl] at h
-  have e : {a : Fin n → ℕ | Set.range a = ↑({x, y, z} : Finset ℕ)}.ncard + 3 * 2 ^ n =
-      3 ^ n + 3 := by
-    omega
-  have e' : ({a : Fin n → ℕ | Set.range a = ↑({x, y, z} : Finset ℕ)}.ncard : ℤ) + 3 * 2 ^ n =
-      3 ^ n + 3 := by
-    exact_mod_cast e
-  linarith
+  have h : ({a : Fin n → ℕ | Set.range a = ↑({x} : Finset ℕ)}.ncard : ℤ) = 1 := by
+    rw [NyushiMath.ncard_range_eq]
+    simp [Finset.sum_range_succ, zero_pow hn.ne']
+  exact_mod_cast h
 
 /-- (C1)，(C2) を満たすことは，値の集合が「1 以上 6 以下で，どの 2 数（同じ数どうしも含む）の和も
 7 でない」集合であることと同値（同じ数どうしの和は偶数なので 7 にならない）。 -/
@@ -468,18 +400,12 @@ theorem p_eq (n : ℕ) (hn : 2 ≤ n) : (p n : ℤ) = 8 * 3 ^ n - 12 * 2 ^ n + 6
     rw [ncard_range_eq_singleton hn']
     rfl
   have h2 : ∀ T ∈ ((Finset.Icc 1 6).powerset.filter fun T ↦ ∀ x ∈ T, ∀ y ∈ T, x + y ≠ 7).filter
-      (fun T ↦ T.card = 2), ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 2 ^ n - 2 := by
-    intro T hT
-    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp (Finset.mem_filter.mp hT).2
-    have h : ({a : Fin n → ℕ | Set.range a = ↑({x, y} : Finset ℕ)}.ncard : ℤ) + 2 = 2 ^ n := by
-      exact_mod_cast ncard_range_eq_pair hn' hxy
-    linarith
+      (fun T ↦ T.card = 2), ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 2 ^ n - 2 :=
+    fun T hT ↦ NyushiMath.ncard_range_eq_of_card_eq_two hn' (Finset.mem_filter.mp hT).2
   have h3 : ∀ T ∈ ((Finset.Icc 1 6).powerset.filter fun T ↦ ∀ x ∈ T, ∀ y ∈ T, x + y ≠ 7).filter
       (fun T ↦ T.card = 3),
-      ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 3 ^ n - 3 * 2 ^ n + 3 := by
-    intro T hT
-    obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp (Finset.mem_filter.mp hT).2
-    exact ncard_range_eq_triple hn' hxy hxz hyz
+      ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 3 ^ n - 3 * 2 ^ n + 3 :=
+    fun T hT ↦ NyushiMath.ncard_range_eq_of_card_eq_three hn' (Finset.mem_filter.mp hT).2
   rw [Finset.sum_congr rfl h0, Finset.sum_congr rfl h1, Finset.sum_congr rfl h2,
     Finset.sum_congr rfl h3]
   simp only [Finset.sum_const, card_admissible_one, card_admissible_two,
@@ -497,12 +423,8 @@ theorem part1 : p 2 = 30 ∧ p 3 = 126 := by
 /-- (2) q_n = 12(2^n - 2)。 -/
 theorem part2 (n : ℕ) (hn : 2 ≤ n) : (q n : ℤ) = 12 * (2 ^ n - 2) := by
   have h2 : ∀ T ∈ ((Finset.Icc 1 6).powerset.filter fun T ↦ ∀ x ∈ T, ∀ y ∈ T, x + y ≠ 7).filter
-      (fun T ↦ T.card = 2), ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 2 ^ n - 2 := by
-    intro T hT
-    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp (Finset.mem_filter.mp hT).2
-    have h : ({a : Fin n → ℕ | Set.range a = ↑({x, y} : Finset ℕ)}.ncard : ℤ) + 2 = 2 ^ n := by
-      exact_mod_cast ncard_range_eq_pair (by omega) hxy
-    linarith
+      (fun T ↦ T.card = 2), ({a : Fin n → ℕ | Set.range a = ↑T}.ncard : ℤ) = 2 ^ n - 2 :=
+    fun T hT ↦ NyushiMath.ncard_range_eq_of_card_eq_two (by omega) (Finset.mem_filter.mp hT).2
   rw [q_eq_sum, Nat.cast_sum, Finset.sum_congr rfl h2, Finset.sum_const, card_admissible_two,
     nsmul_eq_mul]
   push_cast

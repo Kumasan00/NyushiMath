@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Recurrence
 
 /-!
@@ -257,11 +258,8 @@ theorem char_even (ω : ℂ) (hω : ω ^ 2 + ω + 1 = 0) (k : ℕ) :
 p_{2k} - q_{2k} = (1/4)^k。 -/
 theorem q_eq_r_and_p_sub_q (k : ℕ) :
     q (2 * k) = prob (2 * k) ['C', 'A', 'B'] ∧ p (2 * k) - q (2 * k) = (1 / 4) ^ k := by
-  have h3 : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by
-    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
   obtain ⟨ω, hω⟩ : ∃ ω : ℂ, ω ^ 2 + ω + 1 = 0 :=
-    ⟨(-1 + √3 * I) / 2, by linear_combination (I ^ 2 * h3 + 3 * I_sq) / 4⟩
+    ⟨_, (NyushiMath.sq_add_add_one_eq_zero_iff _).2 (Or.inl rfl)⟩
   have h₁ := char_even ω hω k
   have h₂ := char_even (-1 - ω) (by linear_combination hω) k
   have hω' : 2 * ω + 1 ≠ 0 := by

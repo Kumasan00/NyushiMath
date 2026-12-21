@@ -789,4 +789,91 @@ theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCom
   rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h2
   omega
 
+section Cylinder
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 柱体は母線の和集合：O を通り v（≠ 0）に垂直な平面上の図形 D（底面）の各点 X と，X を v だけ
+平行移動した点を結ぶ線分（母線）の和集合（底面 D の柱体）に点 P が属することは，P の軸方向の座標
+t = ⟪P - O, v⟫ が 0 ≤ t ≤ |v|² を満たし，P を底面に正射影した点 P - (t/|v|²)v が D に属することと
+同値（直円柱を「軸からの距離が半径以下で，軸方向の座標が底面と上面の間にある点」とみることの
+一般形）。 -/
+theorem exists_mem_segment_add_iff {O v : E} (hv : v ≠ 0) {D : Set E}
+    (hD : ∀ X ∈ D, ⟪X - O, v⟫ = 0) (P : E) :
+    (∃ X ∈ D, P ∈ segment ℝ X (X + v)) ↔
+      0 ≤ ⟪P - O, v⟫ ∧ ⟪P - O, v⟫ ≤ ‖v‖ ^ 2 ∧ P - (⟪P - O, v⟫ / ‖v‖ ^ 2) • v ∈ D := by
+  have hv2 : 0 < ‖v‖ ^ 2 := by positivity
+  constructor
+  · rintro ⟨X, hX, hP⟩
+    rw [segment_eq_image'] at hP
+    obtain ⟨t, ⟨ht0, ht1⟩, rfl⟩ := hP
+    have hi : ⟪X + t • (X + v - X) - O, v⟫ = t * ‖v‖ ^ 2 := by
+      rw [show X + t • (X + v - X) - O = (X - O) + t • v by abel_nf, inner_add_left, hD X hX,
+        real_inner_smul_left, real_inner_self_eq_norm_sq, zero_add]
+    rw [hi, mul_div_cancel_right₀ _ hv2.ne', show X + t • (X + v - X) - t • v = X by abel_nf]
+    exact ⟨by positivity, by nlinarith, hX⟩
+  · rintro ⟨h0, h1, hD'⟩
+    refine ⟨_, hD', ?_⟩
+    rw [segment_eq_image']
+    refine ⟨⟪P - O, v⟫ / ‖v‖ ^ 2, ⟨div_nonneg h0 hv2.le, (div_le_one hv2).2 h1⟩, ?_⟩
+    simp only [add_sub_cancel_left, sub_add_cancel]
+
+/-- 直円柱は軸からの距離が半径以下の点（座標空間で軸が z 軸に平行な場合）：平面 z = C₂ 上の，
+中心 C(C₀, C₁, C₂)，半径 r の円板の各点 X と，X を z 軸の正の向きに h（> 0）だけ平行移動した点を
+結ぶ線分の和集合（直円柱）に点 P が属することは，(P₀ - C₀)² + (P₁ - C₁)² ≤ r²，
+C₂ ≤ P₂ ≤ C₂ + h と同値。`exists_mem_segment_add_iff` で底面が円板，v = (0, 0, h) の場合。 -/
+theorem mem_cylinder_fin_three_iff {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
+    (hh : 0 < h) (P : EuclideanSpace ℝ (Fin 3)) :
+    (∃ X ∈ {X : EuclideanSpace ℝ (Fin 3) | X 2 = C 2 ∧ dist X C ≤ r},
+        P ∈ segment ℝ X (X + !₂[0, 0, h])) ↔
+      (P 0 - C 0) ^ 2 + (P 1 - C 1) ^ 2 ≤ r ^ 2 ∧ C 2 ≤ P 2 ∧ P 2 ≤ C 2 + h := by
+  have hinner (X : EuclideanSpace ℝ (Fin 3)) : ⟪X - C, !₂[0, 0, h]⟫ = h * (X 2 - C 2) := by
+    simp [PiLp.inner_apply, Fin.sum_univ_three]
+  have hnorm : ‖(!₂[0, 0, h] : EuclideanSpace ℝ (Fin 3))‖ ^ 2 = h ^ 2 := by
+    simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  rw [exists_mem_segment_add_iff (O := C) (by simpa using hh.ne')
+    (fun X hX ↦ by rw [hinner, hX.1, sub_self, mul_zero]), hinner, hnorm]
+  simp only [Set.mem_ofPred_eq, EuclideanSpace.dist_eq, Fin.sum_univ_three, PiLp.sub_apply,
+    PiLp.smul_apply, smul_eq_mul]
+  simp only [Real.sqrt_le_left hr, Real.dist_eq, sq_abs, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, mul_zero,
+    sub_zero]
+  have key : h * (P 2 - C 2) / h ^ 2 * h = P 2 - C 2 := by field_simp
+  rw [key, show P 2 - (P 2 - C 2) = C 2 by ring, sub_self]
+  constructor
+  · rintro ⟨h0, h1, -, h2⟩
+    exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
+  · rintro ⟨h2, h0, h1⟩
+    exact ⟨by nlinarith, by nlinarith, rfl, by nlinarith⟩
+
+/-- 直円柱の側面は軸からの距離が半径に等しい点（座標空間で軸が z 軸に平行な場合）：平面 z = C₂ 上の，
+中心 C(C₀, C₁, C₂)，半径 r の円の各点 X と，X を z 軸の正の向きに h（> 0）だけ平行移動した点を
+結ぶ線分（母線）の和集合（直円柱の側面）に点 P が属することは，(P₀ - C₀)² + (P₁ - C₁)² = r²，
+C₂ ≤ P₂ ≤ C₂ + h と同値。`exists_mem_segment_add_iff` で底面が円，v = (0, 0, h) の場合。 -/
+theorem mem_cylinderSide_fin_three_iff {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
+    (hh : 0 < h) (P : EuclideanSpace ℝ (Fin 3)) :
+    (∃ X ∈ {X : EuclideanSpace ℝ (Fin 3) | X 2 = C 2 ∧ dist X C = r},
+        P ∈ segment ℝ X (X + !₂[0, 0, h])) ↔
+      (P 0 - C 0) ^ 2 + (P 1 - C 1) ^ 2 = r ^ 2 ∧ C 2 ≤ P 2 ∧ P 2 ≤ C 2 + h := by
+  have hinner (X : EuclideanSpace ℝ (Fin 3)) : ⟪X - C, !₂[0, 0, h]⟫ = h * (X 2 - C 2) := by
+    simp [PiLp.inner_apply, Fin.sum_univ_three]
+  have hnorm : ‖(!₂[0, 0, h] : EuclideanSpace ℝ (Fin 3))‖ ^ 2 = h ^ 2 := by
+    simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  rw [exists_mem_segment_add_iff (O := C) (by simpa using hh.ne')
+    (fun X hX ↦ by rw [hinner, hX.1, sub_self, mul_zero]), hinner, hnorm]
+  simp only [Set.mem_ofPred_eq, EuclideanSpace.dist_eq, Fin.sum_univ_three, PiLp.sub_apply,
+    PiLp.smul_apply, smul_eq_mul]
+  simp only [Real.dist_eq, sq_abs, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, mul_zero, sub_zero]
+  have key : h * (P 2 - C 2) / h ^ 2 * h = P 2 - C 2 := by field_simp
+  rw [key, show P 2 - (P 2 - C 2) = C 2 by ring, sub_self, zero_pow two_ne_zero, add_zero,
+    Real.sqrt_eq_iff_eq_sq (by positivity) hr]
+  constructor
+  · rintro ⟨h0, h1, -, h2⟩
+    exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
+  · rintro ⟨h2, h0, h1⟩
+    exact ⟨by nlinarith, by nlinarith, rfl, by nlinarith⟩
+
+end Cylinder
+
 end NyushiMath

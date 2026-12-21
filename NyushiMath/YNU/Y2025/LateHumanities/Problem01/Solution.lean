@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 横浜国立大学 2025年度入試 後期 文系 第1問
@@ -143,11 +144,8 @@ theorem isMaxOn_F_iff {n : ℕ} {c x : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) (hx : 
   constructor
   · intro h
     by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact absurd (h ⟨hm0, hm1⟩)
-        (not_le.2 (hmono ⟨hx.1, hlt.le⟩ ⟨hm0, le_rfl⟩ hlt))
-    · exact absurd (h ⟨hm0, hm1⟩)
-        (not_le.2 (hanti ⟨le_rfl, hm1⟩ ⟨hgt.le, hx.2⟩ hgt))
+    exact absurd (h ⟨hm0, hm1⟩) (not_le.2
+      (NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc hmono hanti ⟨hm0, hm1⟩ hx hne))
   · rintro rfl
     exact isMaxOn_Icc_of_mono_anti hmono.monotoneOn hanti.antitoneOn
 

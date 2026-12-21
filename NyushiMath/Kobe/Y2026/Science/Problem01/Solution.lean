@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Kobe.Y2026.Common.DicePolynomialRemainders.Solution
+import NyushiMath.Lib.Irrational
 
 /-!
 # 神戸大学 2026年度入試 理系 第1問
@@ -36,12 +37,6 @@ theorem eval_g_eq_zero_iff (c : ℕ) (x : ℝ) :
   · intro h
     linear_combination h / 4
 
-/-- n が平方数でない自然数のとき，√n は無理数なので，有理数 y で y² = n となるものはない。 -/
-theorem rat_sq_ne_of_not_isSquare {n : ℕ} (hn : ¬IsSquare n) (y : ℚ) : (y : ℝ) ^ 2 ≠ n := by
-  intro h
-  refine irrational_sqrt_natCast_iff.mpr hn ⟨|y|, ?_⟩
-  rw [← h, Real.sqrt_sq_eq_abs, Rat.cast_abs]
-
 /-- m² < n < (m + 1)² ならば n は平方数でない。 -/
 theorem not_isSquare_of_lt_of_lt {m n : ℕ} (h1 : m * m < n) (h2 : n < (m + 1) * (m + 1)) :
     ¬IsSquare n := by
@@ -58,7 +53,8 @@ theorem exists_rat_root_iff {c : ℕ} (hc1 : 1 ≤ c) (hc6 : c ≤ 6) :
     rw [eval_g_eq_zero_iff] at hx
     -- c² - 4 = n が平方数でなければ，有理数 2x + c の 2 乗が n となって矛盾
     have key : ∀ n : ℕ, ¬IsSquare n → (c : ℝ) ^ 2 - 4 = n → False := fun n hn hcn ↦
-      rat_sq_ne_of_not_isSquare hn (2 * x + c) (by push_cast; rw [hx, hcn])
+      one_ne_zero (NyushiMath.eq_zero_of_sq_eq_mul_sq hn (p := 2 * x + c) (q := 1)
+        (by push_cast; rw [hx, hcn, one_pow, mul_one])).2
     interval_cases c
     · -- c = 1：(2x + 1)² = -3 < 0 となり，実数解をもたない
       push_cast at hx

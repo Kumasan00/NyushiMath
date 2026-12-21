@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Sphere
@@ -184,7 +185,7 @@ theorem perp_AB {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) {P : Plane}
   -- 接線は接点を通る半径に垂直
   obtain ⟨-, -, h⟩ := (NyushiMath.inter_affineSpan_pair_eq_singleton_iff _).1 hP
   rw [(center_radius hC₁).1] at h
-  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, A, B] at h
+  simp [NyushiMath.inner_eq_fin_two, A, B] at h
   linear_combination h
 
 /-- (2) の解答：垂線 -4(x - 6) + 3(y - 6) = 0 と直線 AB: 3x + 4y - 12 = 0 の交点として
@@ -396,9 +397,8 @@ theorem upper_eq :
   ext X
   constructor
   · rintro ⟨hd, hf⟩
-    have hs : |X 1 - 6| < √(36 - (X 0 - 6) ^ 2) := by
-      rw [Real.lt_sqrt (abs_nonneg _), sq_abs]
-      linarith
+    obtain ⟨-, hs⟩ := NyushiMath.disk_iff.1 (hd.trans_eq (by norm_num : (36 : ℝ) = 6 ^ 2))
+    norm_num at hs
     rw [abs_lt] at hs
     refine ⟨(X 0, X 1), ⟨⟨by nlinarith, ?_⟩, max_lt hf (by linarith), by linarith⟩, ?_⟩
     · by_contra hx
@@ -617,11 +617,8 @@ theorem not_isBounded_of_below {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
 
 /-- 円の内部の点は中心 (6, 6) からの距離が 6 より小さい。 -/
 theorem dist_lt_of_lt {X : Plane} (h : (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 < 36) :
-    dist X !₂[6, 6] < 6 := by
-  have hd := dist_sq_eq X !₂[6, 6]
-  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one] at hd
-  nlinarith [dist_nonneg (x := X) (y := !₂[6, 6])]
+    dist X !₂[6, 6] < 6 :=
+  (NyushiMath.mem_ball_iff_fin_two (by norm_num)).2 (by norm_num; exact h)
 
 /-- 円の内部の点 (x₁, y₁) と，円の周上または内部の点 (x₂, y₂) を結ぶ線分の点は，(x₂, y₂) を除いて
 円の内部にある。 -/

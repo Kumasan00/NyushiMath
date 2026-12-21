@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Graph
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -155,18 +157,12 @@ theorem part1 :
   -- 最小値は両端でとり，それ以外では 0 より大きい
   have hpos : ∀ θ ∈ D, θ ≠ π / 6 → θ ≠ π / 2 → 0 < f θ := by
     rintro θ ⟨h1, h2⟩ hne1 hne2
-    rcases le_total θ θ₀ with h | h
-    · rw [← f_pi_div_six]
-      exact hmono ⟨le_rfl, h₀.1.le⟩ ⟨h1, h⟩ (lt_of_le_of_ne h1 (Ne.symm hne1))
-    · rw [← f_pi_div_two]
-      exact hanti ⟨h, h2⟩ ⟨h₀.2.le, le_rfl⟩ (lt_of_le_of_ne h2 hne2)
-  have hnonneg : ∀ θ ∈ D, 0 ≤ f θ := by
-    intro θ hθ
-    by_cases hne1 : θ = π / 6
-    · rw [hne1, f_pi_div_six]
-    by_cases hne2 : θ = π / 2
-    · rw [hne2, f_pi_div_two]
-    exact (hpos θ hθ hne1 hne2).le
+    have := NyushiMath.min_lt_of_strictMonoOn_of_strictAntiOn hmono hanti
+      ⟨lt_of_le_of_ne h1 (Ne.symm hne1), lt_of_le_of_ne h2 hne2⟩
+    rwa [f_pi_div_six, f_pi_div_two, min_self] at this
+  have hnonneg : ∀ θ ∈ D, 0 ≤ f θ := fun θ hθ ↦ by
+    have := NyushiMath.min_le_of_monotoneOn_of_antitoneOn hmono.monotoneOn hanti.antitoneOn hθ
+    rwa [f_pi_div_six, f_pi_div_two, min_self] at this
   have hD6 : π / 6 ∈ D := ⟨le_rfl, h6.le⟩
   have hD2 : π / 2 ∈ D := ⟨h6.le, le_rfl⟩
   refine ⟨⟨⟨θ₀, ⟨h₀.1.le, h₀.2.le⟩, f_theta0 h₀ hs₀⟩, ?_⟩,
@@ -237,29 +233,24 @@ theorem cond_iff (a b : ℝ) : Cond a b ↔ ∃ θ ∈ D, a = sin θ ∧ b = cos
 theorem mem_segment_inter_line_iff {a b : ℝ} (ha : 1 / 2 ≤ a) {X : Plane} :
     X ∈ segment ℝ (P a) (Q b) ∩ line ↔ X 0 = b * (1 - 1 / (2 * a)) ∧ X 1 = 1 / 2 := by
   have ha0 : a ≠ 0 := by positivity
-  rw [segment_eq_image']
+  -- 線分 PQ は，直線 x = -(b/a)y + b の y 座標が 0 と a の間にある部分
+  rw [NyushiMath.segment_eq_of_fst_eq_fin_two (m := -(b / a)) (k := b)
+    (by simp [P]; field_simp; ring) (by simp [Q]), Set.mem_inter_iff, Set.mem_ofPred_eq, line,
+    Set.mem_ofPred_eq]
+  simp only [P, Q, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   constructor
-  · rintro ⟨⟨t, -, rfl⟩, hX⟩
-    simp only [line, Set.mem_ofPred_eq] at hX
-    simp only [P, Q, Fin.isValue, PiLp.add_apply, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      PiLp.smul_apply, PiLp.sub_apply, zero_sub, smul_eq_mul, mul_neg, one_div,
-      Matrix.cons_val_zero, sub_zero, zero_add, mul_inv_rev] at hX ⊢
-    -- 線分上の点 (bt, a(1 - t)) の y 座標が 1/2 なので t = 1 - 1/(2a)
-    have ht : t = 1 - 1 / (2 * a) := by field_simp; linarith
-    exact ⟨by rw [ht]; ring, hX⟩
+  · rintro ⟨⟨-, h0⟩, h1⟩
+    refine ⟨?_, h1⟩
+    rw [h0, h1]
+    field_simp
+    ring
   · rintro ⟨h0, h1⟩
-    refine ⟨⟨1 - 1 / (2 * a), ⟨?_, ?_⟩, ?_⟩, h1⟩
-    · rw [sub_nonneg, div_le_one (by positivity)]
-      linarith
-    · have : 0 ≤ 1 / (2 * a) := by positivity
-      linarith
-    · ext i
-      fin_cases i
-      · simp [P, Q, h0]
-        ring
-      · simp [P, Q, h1]
-        field_simp
-        ring
+    refine ⟨⟨?_, ?_⟩, h1⟩
+    · rw [h1, Set.uIcc_of_ge (by linarith)]
+      exact ⟨by norm_num, ha⟩
+    · rw [h0, h1]
+      field_simp
+      ring
 
 /-- a = sin θ，b = cos θ のとき，共有点の x 座標 b(1 - 1/(2a)) は f(θ)。 -/
 theorem x_eq_f (θ : ℝ) : cos θ * (1 - 1 / (2 * sin θ)) = f θ := by

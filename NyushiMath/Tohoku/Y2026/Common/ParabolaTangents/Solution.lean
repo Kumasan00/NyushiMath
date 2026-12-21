@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Vieta
 
 /-!
@@ -141,8 +142,7 @@ theorem mem_m_iff {u t₁ t₂ : ℝ} (hne : t₁ ≠ t₂) (hsum : t₁ + t₂ 
   have hne' : t₂ - t₁ ≠ 0 := sub_ne_zero.2 hne.symm
   rw [m, SetLike.mem_coe, AffineSubspace.mem_perpBisector_iff_inner_eq_zero, midpoint_eq hsum hmul,
     vsub_eq hsum, inner_smul_right, mul_eq_zero, or_iff_right hne']
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, Matrix.vecHead,
-    Matrix.vecTail]
+  simp [NyushiMath.inner_eq_fin_two, mul_comm]
 
 /-- m と y 軸の交点は (0, 2u² - u + 3/2) のただ 1 点（u ≠ 0 より m は y 軸に平行でない）。 -/
 theorem m_inter_yAxis {u t₁ t₂ : ℝ} (hu : 0 < u) (hne : t₁ ≠ t₂) (hsum : t₁ + t₂ = 2 * u)

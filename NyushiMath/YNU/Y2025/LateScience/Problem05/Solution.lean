@@ -93,66 +93,18 @@ theorem eq_vec (X : Space) : X = !₂[X 0, X 1, X 2] := by
   ext i
   fin_cases i <;> rfl
 
-/-- 原点からの距離の2乗：OX² = X₀² + X₁² + X₂²。 -/
-theorem dist_O_sq (X : Space) : dist X O ^ 2 = X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq]
-  simp [Fin.sum_univ_three, O, sq_abs]
-
-/-- X と X を z 軸の正の向きに 2 だけ平行移動した点を結ぶ線分上の点 P は，P₀ = X₀，P₁ = X₁，
-X₂ ≤ P₂ ≤ X₂ + 2 を満たす点。 -/
-theorem mem_segment_vertical_iff {X P : Space} :
-    P ∈ segment ℝ X (X + !₂[0, 0, 2]) ↔ P 0 = X 0 ∧ P 1 = X 1 ∧ X 2 ≤ P 2 ∧ P 2 ≤ X 2 + 2 := by
-  rw [segment_eq_image']
-  constructor
-  · rintro ⟨μ, ⟨h0, h1⟩, rfl⟩
-    simp only [add_sub_cancel_left, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    simp
-    constructor <;> linarith
-  · rintro ⟨h0, h1, h2, h3⟩
-    refine ⟨(P 2 - X 2) / 2, ⟨by linarith, by linarith⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [h0, h1]
-
 /-- D の側面の点は，x² + y² = 1，0 ≤ z ≤ 2 を満たす点。 -/
 theorem mem_cylinderSide_iff {P : Space} :
     P ∈ cylinderSide ↔ P 0 ^ 2 + P 1 ^ 2 = 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
-  constructor
-  · rintro ⟨X, ⟨hX2, hXO⟩, hP⟩
-    rw [mem_segment_vertical_iff] at hP
-    have h := dist_O_sq X
-    rw [hXO, hX2] at h
-    obtain ⟨h0, h1, h2, h3⟩ := hP
-    refine ⟨by rw [h0, h1]; linarith, by linarith, by linarith⟩
-  · rintro ⟨h, h2, h3⟩
-    refine ⟨!₂[P 0, P 1, 0], ⟨by simp, ?_⟩, ?_⟩
-    · have := dist_O_sq !₂[P 0, P 1, 0]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons] at this
-      nlinarith [dist_nonneg (x := (!₂[P 0, P 1, 0] : Space)) (y := O)]
-    · rw [mem_segment_vertical_iff]
-      simp
-      constructor <;> linarith
+  rw [show P ∈ cylinderSide ↔ _ from
+    NyushiMath.mem_cylinderSide_fin_three_iff (C := O) zero_le_one two_pos P]
+  simp [O]
 
 /-- 直円柱 D の点は，x² + y² ≤ 1，0 ≤ z ≤ 2 を満たす点。 -/
 theorem mem_D_iff {P : Space} :
     P ∈ D ↔ P 0 ^ 2 + P 1 ^ 2 ≤ 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
-  constructor
-  · rintro ⟨X, ⟨hX2, hXO⟩, hP⟩
-    rw [mem_segment_vertical_iff] at hP
-    have h := dist_O_sq X
-    rw [hX2] at h
-    have : dist X O ^ 2 ≤ 1 := by nlinarith [dist_nonneg (x := X) (y := O)]
-    obtain ⟨h0, h1, h2, h3⟩ := hP
-    refine ⟨by rw [h0, h1]; linarith, by linarith, by linarith⟩
-  · rintro ⟨h, h2, h3⟩
-    refine ⟨!₂[P 0, P 1, 0], ⟨by simp, ?_⟩, ?_⟩
-    · have := dist_O_sq !₂[P 0, P 1, 0]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons] at this
-      nlinarith [dist_nonneg (x := (!₂[P 0, P 1, 0] : Space)) (y := O)]
-    · rw [mem_segment_vertical_iff]
-      simp
-      constructor <;> linarith
+  rw [show P ∈ D ↔ _ from NyushiMath.mem_cylinder_fin_three_iff (C := O) zero_le_one two_pos P]
+  simp [O]
 
 /-- 三角形 AB₁B₂ の点は，x = 2 - z，|y| ≤ 2 - z，0 ≤ z を満たす点。 -/
 theorem mem_AB₁B₂_iff {X : Space} :
@@ -521,8 +473,7 @@ theorem cos_angle_PRQ {t : ℝ} {P Q : Space} (hP : IsP t P) (hQ : IsQ t Q) :
     simp
   have hnorm : ∀ a b : ℝ, a ^ 2 + b ^ 2 = 1 → ‖(!₂[a, b, 0] : Space)‖ = 1 := by
     intro a b hab
-    rw [EuclideanSpace.norm_eq]
-    simp [Fin.sum_univ_three, hab]
+    simp [NyushiMath.norm_eq_fin_three, hab]
   rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, hu, hv, hnorm _ _ hP',
     hnorm _ _ (by rw [neg_sq]; exact hP'), NyushiMath.vec_inner_fin_three]
   linarith

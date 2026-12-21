@@ -175,6 +175,14 @@ def region (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane) : Set 
 noncomputable def area (ℓ₁ ℓ₂ : AffineSubspace ℝ Plane) (Q₁ Q₂ : Plane) : ℝ :=
   (volume (region ℓ₁ ℓ₂ Q₁ Q₂)).toReal
 
+/-- 2 つの接点について OQ₁→·OQ₂→ > -1（`NyushiMath.neg_one_lt_of_inner_eq_sq` で中心が原点，
+半径が 1 の場合）。 -/
+theorem neg_one_lt_inner {P Q₁ Q₂ : Plane} (hQ₁ : ‖Q₁‖ = 1) (hQ₂ : ‖Q₂‖ = 1)
+    (hP₁ : ⟪Q₁, P⟫ = 1) (hP₂ : ⟪Q₂, P⟫ = 1) : -1 < ⟪Q₁, Q₂⟫ :=
+  NyushiMath.neg_one_lt_of_inner_eq_sq (O := 0) (P := P) (Q₁ := Q₁) (Q₂ := Q₂) (r := 1) one_pos
+    (by rwa [dist_zero_right]) (by rwa [dist_zero_right]) (by simpa using hP₁)
+    (by simpa using hP₂) (by simp)
+
 /-- 斜交座標で見た四角形：X = sOQ₁→ + tOQ₂→ と表すと，OP→ = α(OQ₁→ + OQ₂→)（α(1 + c) = 1，
 c = OQ₁→·OQ₂→）で，X が直線 ℓ₁，ℓ₂，線分 OQ₁，OQ₂ で囲まれた四角形（境界を含む）にあるのは
 s ≥ 0，t ≥ 0，s + ct ≤ 1，cs + t ≤ 1 のとき（`NyushiMath.exists_coord_closure_enclosed_tangents_radii`）。 -/
@@ -186,7 +194,14 @@ theorem exists_coord_region {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspac
       ∀ x : ℝ × ℝ, e x ∈ region ℓ₁ ℓ₂ Q₁ Q₂ ↔ 0 ≤ x.1 ∧ 0 ≤ x.2 ∧
         x.1 + ⟪Q₁, Q₂⟫ * x.2 ≤ 1 ∧ ⟪Q₁, Q₂⟫ * x.1 + x.2 ≤ 1 := by
   rw [region, boundary, O_eq]
-  exact NyushiMath.exists_coord_closure_enclosed_tangents_radii hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
+  -- 中心 0，半径 1，c = OQ₁→·OQ₂→ の場合
+  obtain ⟨e, α, he, hα, hP, hreg⟩ := NyushiMath.exists_coord_closure_enclosed_tangents_radii
+    (O := 0) (P := P) (Q₁ := Q₁) (Q₂ := Q₂) (r := 1) (c := ⟪Q₁, Q₂⟫) one_pos
+    (by rwa [dist_zero_right]) (by rwa [dist_zero_right]) (by simpa using hP₁)
+    (by simpa using hP₂) hne (by simp) (by simpa using hℓ₁) (by simpa using hℓ₂)
+  exact ⟨e, α, by simpa using he, hα, by simpa using hP, fun x ↦ by
+    have := hreg x
+    rwa [add_zero] at this⟩
 
 /-- 四角形は対角線 OP で 2 つの三角形に分かれる：直線 ℓ₁，ℓ₂（OQᵢ→·OX→ = 1），線分 OQ₁，OQ₂ で
 囲まれた四角形（境界を含む）は，三角形 OQ₁P と三角形 OPQ₂ を合わせたもの
@@ -196,7 +211,10 @@ theorem region_eq {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plan
     (hℓ₁ : (ℓ₁ : Set Plane) = {X | ⟪Q₁, X⟫ = 1}) (hℓ₂ : (ℓ₂ : Set Plane) = {X | ⟪Q₂, X⟫ = 1}) :
     region ℓ₁ ℓ₂ Q₁ Q₂ = convexHull ℝ {O, Q₁, P} ∪ convexHull ℝ {O, P, Q₂} := by
   rw [region, boundary, O_eq]
-  exact NyushiMath.closure_enclosed_tangents_radii hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
+  -- 中心 0，半径 1 の場合
+  exact NyushiMath.closure_enclosed_tangents_radii (O := 0) (P := P) (Q₁ := Q₁) (Q₂ := Q₂)
+    (r := 1) one_pos (by rwa [dist_zero_right]) (by rwa [dist_zero_right])
+    (by simpa using hP₁) (by simpa using hP₂) hne (by simpa using hℓ₁) (by simpa using hℓ₂)
 
 /-- 直角三角形の面積：|OQ→| = 1，OQ→·OP→ = 1（OQ ⊥ PQ）のとき，三角形 OQP の面積は
 ½·OQ·PQ = ½√(OP² - 1)。 -/
@@ -300,7 +318,7 @@ theorem region_eq {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubspace ℝ Plan
     (hℓ₁ : (ℓ₁ : Set Plane) = {X | ⟪Q₁, X⟫ = 1}) (hℓ₂ : (ℓ₂ : Set Plane) = {X | ⟪Q₂, X⟫ = 1}) :
     region ℓ₁ ℓ₂ Q₁ Q₂ = convexHull ℝ {O, Q₁, Q₂} ∪ convexHull ℝ {Q₁, P, Q₂} := by
   have hc₂ : ⟪Q₁, Q₂⟫ < 1 := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hne
-  have hc₁ : -1 < ⟪Q₁, Q₂⟫ := NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
+  have hc₁ : -1 < ⟪Q₁, Q₂⟫ := neg_one_lt_inner hQ₁ hQ₂ hP₁ hP₂
   obtain ⟨e, α, he, hα, hP, hreg⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hne hℓ₁ hℓ₂
   have hα0 : 0 < α := by nlinarith
   have h1c : 0 < 1 - ⟪Q₁, Q₂⟫ := by linarith
@@ -371,7 +389,7 @@ theorem inter_triangles_subset {P Q₁ Q₂ : Plane} {ℓ₁ ℓ₂ : AffineSubs
   simp only [Prod.mk.injEq] at hx
   have hsum : a + b = 1 := by
     have : a' * α * (1 - ⟪Q₁, Q₂⟫) ≥ 0 := by
-      have : 0 < α := by nlinarith [NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂]
+      have : 0 < α := by nlinarith [neg_one_lt_inner hQ₁ hQ₂ hP₁ hP₂]
       have : 0 < 1 - ⟪Q₁, Q₂⟫ := by linarith
       positivity
     nlinarith
@@ -421,7 +439,7 @@ theorem part1 (p q : ℝ) (_h : 1 < p ^ 2 + q ^ 2) (ℓ₁ ℓ₂ : AffineSubspa
   have hQne : Q₁ ≠ Q₂ := by
     rintro rfl
     exact hne (SetLike.coe_injective (hℓ₁.trans hℓ₂.symm))
-  have hc₁ := NyushiMath.neg_one_lt_inner_of_inner_eq_one hQ₁ hQ₂ hP₁ hP₂
+  have hc₁ := neg_one_lt_inner hQ₁ hQ₂ hP₁ hP₂
   have hc₂ := (inner_lt_one_iff_real_of_norm_eq_one hQ₁ hQ₂).2 hQne
   obtain ⟨-, α, -, hα, hPα, -⟩ := exists_coord_region hQ₁ hQ₂ hP₁ hP₂ hQne hℓ₁ hℓ₂
   have hρ := norm_sq_mul hQ₁ hQ₂ hα hPα

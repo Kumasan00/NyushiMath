@@ -11,7 +11,8 @@ import NyushiMath.Lib.Graph
 - a ≠ 0 のとき，2次方程式 ax² + bx + c = 0 が実数解をもつのは，判別式 D = b² - 4ac が D ≥ 0 のとき。
   x の係数が偶数（ax² + 2b'x + c = 0）なら D/4 = b'² - ac ≥ 0 のとき。
 - a ≠ 0 のとき，2次方程式 ax² + bx + c = 0 の実数解の個数は，D > 0 なら2個，D = 0 なら1個，
-  D < 0 なら0個。相異なる2つの実数解をもつのは D > 0 のとき。D/4 の形と，x² - px + q = 0 の形。
+  D < 0 なら0個。相異なる2つの実数解をもつのは D > 0 のとき。D/4 の形と，x² - px + q = 0 の形，
+  N s² = D（N > 0）の形。
 - 解と係数の関係の逆：s + t = p，st = q を満たす相異なる実数 s, t があるのは p² - 4q > 0 のとき
   （s, t は u² - pu + q = 0 の相異なる2解）。
 - a > 0 のとき，ax² + bx + c = 0 の2解 α < β の差は β - α = √D/a。
@@ -95,6 +96,18 @@ theorem encard_quadratic_eq_zero {a b c : ℝ} (ha : a ≠ 0) :
   · rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
     intro x hx
     exact (lt_of_le_of_ne (not_lt.1 hD) hD0).not_ge ((exists_quadratic_eq_zero_iff ha).1 ⟨x, hx⟩)
+
+/-- 2次方程式 N s² = D（N > 0）の実数解の個数は，D > 0 なら2個，D = 0 なら1個，D < 0 なら0個。
+`encard_quadratic_eq_zero` で a = N，b = 0，c = -D（判別式 4ND）の場合。 -/
+theorem encard_mul_sq_eq {N : ℝ} (hN : 0 < N) (D : ℝ) :
+    {s : ℝ | N * s ^ 2 = D}.encard = if 0 < D then 2 else if D = 0 then 1 else 0 := by
+  have hs : {s : ℝ | N * s ^ 2 = D} = {s | N * s ^ 2 + 0 * s + -D = 0} := by
+    ext s
+    simp only [Set.mem_ofPred_eq, zero_mul, add_zero, add_neg_eq_zero]
+  have hd : (0 : ℝ) ^ 2 - 4 * N * -D = 4 * N * D := by ring
+  rw [hs, encard_quadratic_eq_zero hN.ne', hd]
+  have h4N : 0 < 4 * N := by positivity
+  simp only [mul_pos_iff_of_pos_left h4N, mul_eq_zero, h4N.ne', false_or]
 
 /-- 2次方程式が相異なる2つの実数解をもつ条件：a ≠ 0 のとき，ax² + bx + c = 0 が相異なる2つの
 実数解をもつのは，判別式 D = b² - 4ac が D > 0 のとき（実数解の個数が2個であるとき）。 -/
@@ -395,11 +408,7 @@ theorem exists_lt_quadratic_eq_zero_gt_iff {a b c k : ℝ} (ha : 0 < a) :
 
 /-! ### 直線が放物線に接する条件 -/
 
-/-- 2次不等式：a > 0 のとき，ax² + bx + c > 0 がすべての x で成り立つのは D < 0 のとき
-  （≧ 0 なら D ≦ 0）。D ≧ 0 のとき，ax² + bx + c ≦ 0 の解は2解の間 α ≦ x ≦ β，≧ 0 の解は外側。
-- 2次方程式の解の配置：a > 0 のとき，ax² + bx + c = 0 が x > k（x ≧ k）に解をもつ条件，
-  l ≦ x ≦ r に解をもつ条件，k より大きい相異なる2解をもつ条件を，端点での値・軸・判別式で表す。
-- 直線が放物線に接する条件（重解条件）：a ≠ 0 のとき，直線 y = mx + k が放物線 y = ax² + bx + c の
+/-- 直線が放物線に接する条件（重解条件）：a ≠ 0 のとき，直線 y = mx + k が放物線 y = ax² + bx + c の
 x = t における接線（点 (t, at² + bt + c) を通り傾きが微分係数の直線）であるのは，
 ax² + bx + c = mx + k すなわち ax² + (b - m)x + (c - k) = 0 の判別式 D = (b - m)² - 4a(c - k) が
 D = 0 で，t がその重解 x = (m - b)/(2a) のとき。 -/
@@ -432,11 +441,7 @@ theorem line_eq_tangent_quadratic_iff {a b c m k t : ℝ} (ha : a ≠ 0) :
     · field_simp
       linear_combination h
 
-/-- 2次不等式：a > 0 のとき，ax² + bx + c > 0 がすべての x で成り立つのは D < 0 のとき
-  （≧ 0 なら D ≦ 0）。D ≧ 0 のとき，ax² + bx + c ≦ 0 の解は2解の間 α ≦ x ≦ β，≧ 0 の解は外側。
-- 2次方程式の解の配置：a > 0 のとき，ax² + bx + c = 0 が x > k（x ≧ k）に解をもつ条件，
-  l ≦ x ≦ r に解をもつ条件，k より大きい相異なる2解をもつ条件を，端点での値・軸・判別式で表す。
-- 直線が放物線に接する条件（重解条件）：a ≠ 0 のとき，直線 y = mx + k が放物線 y = ax² + bx + c の
+/-- 直線が放物線に接する条件（重解条件）：a ≠ 0 のとき，直線 y = mx + k が放物線 y = ax² + bx + c の
 接線（ある点での接線）であるのは，ax² + (b - m)x + (c - k) = 0 の判別式
 D = (b - m)² - 4a(c - k) が D = 0 のとき。`line_eq_tangent_quadratic_iff` で接点を消した形。 -/
 theorem exists_line_eq_tangent_quadratic_iff {a b c m k : ℝ} (ha : a ≠ 0) :

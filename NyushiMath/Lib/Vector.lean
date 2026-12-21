@@ -351,7 +351,7 @@ theorem affineSpan_eq_setOf_inner [FiniteDimensional ℝ E] (hE : Module.finrank
 
 /-- 平面の方程式（座標空間）：(a, b, c) ≠ (0, 0, 0) で，一直線上にない3点 A, B, C が平面
 ax + by + cz + d = 0 上にあれば，平面 ABC はこの平面。`affineSpan_eq_setOf_linearMap` で
-φ(X) = ax + by + cz の場合。直線の場合 `line_eq_setOf` の空間版。 -/
+φ(X) = ax + by + cz の場合。直線の場合 `line_eq_setOf_fin_two` の空間版。 -/
 theorem affineSpan_eq_setOf_fin_three {a b c d : ℝ} (habc : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0)
     {A B C : EuclideanSpace ℝ (Fin 3)} (hABC : AffineIndependent ℝ ![A, B, C])
     (hA : a * A 0 + b * A 1 + c * A 2 + d = 0) (hB : a * B 0 + b * B 1 + c * B 2 + d = 0)

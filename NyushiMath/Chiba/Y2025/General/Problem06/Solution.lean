@@ -56,7 +56,7 @@ theorem origin_ne : (!₂[0, 0] : Plane) ≠ !₂[0, 1] := by
 
 /-- y 軸は2点 (0, 0)，(0, 1) を通る直線。 -/
 theorem yAxis_eq : yAxis = (line[ℝ, (!₂[0, 0] : Plane), !₂[0, 1]] : Set Plane) := by
-  rw [NyushiMath.coe_affineSpan_pair_eq origin_ne]
+  rw [NyushiMath.coe_affineSpan_pair_eq_fin_two origin_ne]
   ext X
   simp [yAxis]
 
@@ -69,7 +69,7 @@ theorem tangentD_eq {a : ℝ} (ha : 0 < a) :
     have := congrArg (· 0) h
     simp [A] at this
     linarith
-  rw [NyushiMath.coe_affineSpan_pair_eq hne]
+  rw [NyushiMath.coe_affineSpan_pair_eq_fin_two hne]
   ext X
   simp only [tangentD, A, Real.deriv_log, Set.mem_ofPred_eq]
   simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, add_sub_cancel_left,

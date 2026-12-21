@@ -4,7 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.Distance
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -123,7 +122,7 @@ theorem area_PAB_eq_height (P : Plane) :
     simp only [B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
   rw [NyushiMath.area_triangle_infDist P A B,
-    NyushiMath.line_eq_setOf (Or.inl (by positivity)) hAB hA hB, ← hset]
+    NyushiMath.line_eq_setOf_fin_two (Or.inl (by positivity)) hAB hA hB, ← hset]
   ring
 
 /-- P が S 上の A，B と異なる点のとき，T を2通りに表した式から l = 2d

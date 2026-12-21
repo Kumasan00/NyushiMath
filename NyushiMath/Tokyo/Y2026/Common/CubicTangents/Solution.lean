@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.EnclosedTriangle
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 

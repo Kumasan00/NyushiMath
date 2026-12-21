@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Trigonometric
 
 /-!

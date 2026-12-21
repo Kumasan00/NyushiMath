@@ -17,9 +17,6 @@ import NyushiMath.Lib.Coordinate
   移る。内角は (N - 2)π/N。
 - 円に内接する正 N 角形の頂点は 1 の N 乗根の回転（複素数平面）：頂点 V₀，…，V_{N-1} が点 O から
   等距離にあれば，1 の原始 N 乗根 ω で Vₖ - O = ωᵏ(V₀ - O)。とくに単位円に内接するなら Vₖ = V₀ωᵏ。
-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根なら zᴺ - 1 = (z - 1)(z - ω)⋯(z - ω^{N-1})。
-  Mathlib には多項式の等式 `X_pow_sub_C_eq_prod`・`IsPrimitiveRoot.X_pow_sub_one_eq_prod` はあるが，
-  複素数 z での値の等式の形はない。
 - 直線に関して同じ側にある2点では外積が同符号：座標平面の直線 AB に関して X，Y が同じ側にあれば
   (B - A) × (X - A) と (B - A) × (Y - A) の積は正，反対側にあれば負（へこみのない多角形の条件を
   座標の符号に直すのに使う）。
@@ -999,13 +996,6 @@ theorem exists_isPrimitiveRoot_regularPolygon_unit {N : ℕ} [NeZero N] (hN : 3 
   obtain ⟨ω, hω, h⟩ := exists_isPrimitiveRoot_regularPolygon hN hconv hside hangle
     (O := 0) (r := 1) fun i ↦ by rw [dist_zero_right, hV]
   exact ⟨ω, hω, fun k ↦ by simpa [mul_comm] using h k⟩
-
-/-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根（N ≥ 1）のとき，
-zᴺ - 1 = (z - 1)(z - ω)(z - ω²)⋯(z - ω^{N-1})（1，ω，…，ω^{N-1} は zᴺ = 1 の N 個の解）。 -/
-theorem pow_sub_one_eq_prod {N : ℕ} (hN : 0 < N) {ω : ℂ} (hω : IsPrimitiveRoot ω N) (z : ℂ) :
-    z ^ N - 1 = ∏ k ∈ Finset.range N, (z - ω ^ k) := by
-  have h := congrArg (Polynomial.eval z) (X_pow_sub_C_eq_prod hω hN (one_pow N))
-  simpa [Polynomial.eval_prod] using h
 
 end Complex
 

@@ -14,6 +14,9 @@ public import Mathlib
 - 一般の点・ベクトルの成分表示：u = (u₁, u₂, u₃)，v = (v₁, v₂, v₃) のとき u·v = u₁v₁ + u₂v₂ + u₃v₃，
   |u|² = u₁² + u₂² + u₃²，|u| = √(u₁² + u₂² + u₃²)，X = (a, b, c) ⟺ X の成分が a, b, c。
 - 直線 y = mx + n 上の x 座標 α, β の2点の距離は √(1 + m²)|α - β|。
+- 2点を通る直線の方程式：2点 A(x₁, y₁)，B(x₂, y₂)（A ≠ B）を通る直線は
+  (y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0。相異なる2点 B, C が直線 ax + by + c = 0 上にあれば，
+  直線 BC はこの直線。
 
 座標平面の点・ベクトルは `EuclideanSpace ℝ (Fin 2)`，座標空間は `EuclideanSpace ℝ (Fin 3)` で書き，
 成分を与えた点は `!₂[a, b]`・`!₂[a, b, c]`，一般の点 X の成分は `X 0`，`X 1`，`X 2` で表す
@@ -159,5 +162,87 @@ theorem vec_dist_fin_three (a b c d e f : ℝ) :
     dist (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) !₂[d, e, f] =
       √((a - d) ^ 2 + (b - e) ^ 2 + (c - f) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs]
+
+/-! ### 直線の方程式（座標平面） -/
+
+/-- 2点を通る直線の方程式：A ≠ B のとき，座標平面の2点 A(x₁, y₁)，B(x₂, y₂) を通る直線は
+(y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0。 -/
+theorem coe_affineSpan_pair_eq_fin_two {A B : EuclideanSpace ℝ (Fin 2)} (hAB : A ≠ B) :
+    (line[ℝ, A, B] : Set (EuclideanSpace ℝ (Fin 2))) =
+      {X | (B 1 - A 1) * (X 0 - A 0) - (B 0 - A 0) * (X 1 - A 1) = 0} := by
+  have hAB' : B 0 - A 0 ≠ 0 ∨ B 1 - A 1 ≠ 0 := by
+    by_contra! h
+    refine hAB ?_
+    ext i
+    fin_cases i
+    · exact (sub_eq_zero.mp h.1).symm
+    · exact (sub_eq_zero.mp h.2).symm
+  ext X
+  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨r, rfl⟩
+    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    ring
+  · intro h
+    rcases hAB' with h0 | h1
+    · refine ⟨(X 0 - A 0) / (B 0 - A 0), ?_⟩
+      ext i
+      fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        ring
+      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        linear_combination h
+    · refine ⟨(X 1 - A 1) / (B 1 - A 1), ?_⟩
+      ext i
+      fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        linear_combination (-1 : ℝ) * h
+      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
+          PiLp.smul_apply, smul_eq_mul]
+        field_simp
+        ring
+
+/-- 2点を通る直線の方程式：相異なる2点 B, C が直線 ax + by + c = 0（(a, b) ≠ (0, 0)）上にあれば，
+直線 BC はこの直線。 -/
+theorem line_eq_setOf_fin_two {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) {B C : EuclideanSpace ℝ (Fin 2)}
+    (hBC : B ≠ C) (hB : a * B 0 + b * B 1 + c = 0) (hC : a * C 0 + b * C 1 + c = 0) :
+    (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) = {X | a * X 0 + b * X 1 + c = 0} := by
+  ext X
+  simp only [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
+  constructor
+  · -- X = B + t BC→ なら，aX₀ + bX₁ + c = (1 - t)(aB₀ + bB₁ + c) + t(aC₀ + bC₁ + c) = 0。
+    rintro ⟨t, rfl⟩
+    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    linear_combination (1 - t) * hB + t * hC
+  · -- BX→，BC→ はともに (a, b) に垂直なので平行で，BX→ = t BC→（t = BX→·BC→/|BC→|²）。
+    intro hX
+    have hu : (C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2 ≠ 0 := by
+      intro h
+      refine hBC (PiLp.ext fun i ↦ ?_)
+      fin_cases i <;> simp <;> nlinarith [sq_nonneg (C 0 - B 0), sq_nonneg (C 1 - B 1)]
+    have hcross : (X 0 - B 0) * (C 1 - B 1) - (X 1 - B 1) * (C 0 - B 0) = 0 := by
+      rcases hab with ha | hb
+      · refine (mul_eq_zero.1 ?_).resolve_left ha
+        linear_combination (C 1 - B 1) * hX - (X 1 - B 1) * hC + (X 1 - C 1) * hB
+      · refine (mul_eq_zero.1 ?_).resolve_left hb
+        linear_combination -(C 0 - B 0) * hX + (X 0 - B 0) * hC - (X 0 - C 0) * hB
+    set t := ((X 0 - B 0) * (C 0 - B 0) + (X 1 - B 1) * (C 1 - B 1)) /
+      ((C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2)
+    have h0 : t * (C 0 - B 0) = X 0 - B 0 := by
+      rw [div_mul_eq_mul_div, div_eq_iff hu]
+      linear_combination (-(C 1 - B 1)) * hcross
+    have h1 : t * (C 1 - B 1) = X 1 - B 1 := by
+      rw [div_mul_eq_mul_div, div_eq_iff hu]
+      linear_combination (C 0 - B 0) * hcross
+    refine ⟨t, PiLp.ext fun i ↦ ?_⟩
+    fin_cases i <;> simp [AffineMap.lineMap_apply_module]
+    · linear_combination h0
+    · linear_combination h1
 
 end NyushiMath

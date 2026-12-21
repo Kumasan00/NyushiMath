@@ -20,8 +20,7 @@ import NyushiMath.Lib.InverseFunction
   f の微分可能性は仮定しない。
 - 逆関数の定積分の置換 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = ∫_a^b x f'(x) dx。f⁻¹ の連続性は仮定しない
   （Mathlib の置換積分 `intervalIntegral.integral_comp_mul_deriv'` は被積分関数の連続性を要する）。
-- e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）と，
-  α = ±1，β = 1 の場合。
+- e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）。
 - 絶対値を含む定積分は符号の変わる点で区間を分ける：∫_a^b |f(x)| dx = ∫_a^c f(x) dx - ∫_c^b f(x) dx
   （a ≤ x ≤ c で f ≥ 0，c ≤ x ≤ b で f ≤ 0。符号が逆の場合も）。
 - ∫_a^b f'(x)/f(x) dx = log|f(b)| - log|f(a)| と，その特別な場合の ∫ tan x dx = -log|cos x| + C。
@@ -333,17 +332,6 @@ theorem integral_inverse {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hf : C
     intervalIntegral.integral_symm, intervalIntegral.integral_neg] at h
   linarith
 
-/-- 逆関数の積分（原点を通る場合）：f が 0 ≤ x ≤ b で連続な狭義単調関数で f(0) = 0，g がその
-逆関数のとき，∫_0^{f(b)} g(y) dy = b f(b) - ∫_0^b f(x) dx。`integral_inverse` で a = 0，f(0) = 0 の
-場合。 -/
-theorem integral_inverse_zero {f g : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b) (hf : ContinuousOn f (Icc 0 b))
-    (hmono : StrictMonoOn f (Icc 0 b) ∨ StrictAntiOn f (Icc 0 b)) (hf0 : f 0 = 0)
-    (hg : ∀ x ∈ Icc 0 b, g (f x) = x) :
-    ∫ y in (0 : ℝ)..f b, g y = b * f b - ∫ x in (0 : ℝ)..b, f x := by
-  have h := integral_inverse hb hf hmono hg
-  rw [hf0, zero_mul, sub_zero] at h
-  exact h
-
 open Real in
 /-- e^{αx} sin βx の定積分：α² + β² ≠ 0 のとき
 ∫_a^b e^{αx} sin βx dx = [e^{αx}(α sin βx - β cos βx)/(α² + β²)]_a^b。 -/
@@ -365,50 +353,6 @@ theorem integral_exp_mul_cos {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (a b : �
   intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x _ ↦ hasDerivAt_antideriv_exp_mul_cos h x)
     ((by fun_prop : Continuous _).intervalIntegrable _ _)
-
-open Real in
-/-- e^x sin x の定積分：∫_a^b e^x sin x dx = [e^x(sin x - cos x)/2]_a^b。
-`integral_exp_mul_sin` で α = β = 1 の場合。 -/
-theorem integral_exp_mul_sin_one (a b : ℝ) :
-    ∫ x in a..b, exp x * sin x =
-      exp b * (sin b - cos b) / 2 - exp a * (sin a - cos a) / 2 := by
-  have h := integral_exp_mul_sin (α := 1) (β := 1) (by norm_num) a b
-  simp only [one_mul, one_pow] at h
-  rw [h]
-  ring
-
-open Real in
-/-- e^x cos x の定積分：∫_a^b e^x cos x dx = [e^x(sin x + cos x)/2]_a^b。
-`integral_exp_mul_cos` で α = β = 1 の場合。 -/
-theorem integral_exp_mul_cos_one (a b : ℝ) :
-    ∫ x in a..b, exp x * cos x =
-      exp b * (sin b + cos b) / 2 - exp a * (sin a + cos a) / 2 := by
-  have h := integral_exp_mul_cos (α := 1) (β := 1) (by norm_num) a b
-  simp only [one_mul, one_pow] at h
-  rw [h]
-  ring
-
-open Real in
-/-- e^{-x} sin x の定積分：∫_a^b e^{-x} sin x dx = [-e^{-x}(sin x + cos x)/2]_a^b。
-`integral_exp_mul_sin` で α = -1，β = 1 の場合。 -/
-theorem integral_exp_neg_mul_sin (a b : ℝ) :
-    ∫ x in a..b, exp (-x) * sin x =
-      -(exp (-b) * (sin b + cos b)) / 2 + exp (-a) * (sin a + cos a) / 2 := by
-  have h := integral_exp_mul_sin (α := -1) (β := 1) (by norm_num) a b
-  simp only [neg_one_mul, one_mul] at h
-  rw [h]
-  ring
-
-open Real in
-/-- e^{-x} cos x の定積分：∫_a^b e^{-x} cos x dx = [e^{-x}(sin x - cos x)/2]_a^b。
-`integral_exp_mul_cos` で α = -1，β = 1 の場合。 -/
-theorem integral_exp_neg_mul_cos (a b : ℝ) :
-    ∫ x in a..b, exp (-x) * cos x =
-      exp (-b) * (sin b - cos b) / 2 - exp (-a) * (sin a - cos a) / 2 := by
-  have h := integral_exp_mul_cos (α := -1) (β := 1) (by norm_num) a b
-  simp only [neg_one_mul, one_mul] at h
-  rw [h]
-  ring
 
 /-- 絶対値を含む定積分（符号が正から負に変わる場合）：a ≤ c ≤ b で，a ≤ x ≤ c では f(x) ≥ 0，
 c ≤ x ≤ b では f(x) ≤ 0 のとき，x = c で区間を分けて

@@ -249,6 +249,7 @@ public import NyushiMath.Lib.Cubic
 public import NyushiMath.Lib.Digits
 public import NyushiMath.Lib.Distance
 public import NyushiMath.Lib.Divisors
+public import NyushiMath.Lib.EnclosedTriangle
 public import NyushiMath.Lib.Graph
 public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.IncreaseDecrease

@@ -55,7 +55,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 2.・3. で `closure` をとるのは、囲まれた部分が境界を含むから。S との和集合にはしない（囲まれた部分の外にのびる曲線・直線まで入る）。問題文が境界を除くと書いているときは、`closure` をとらない（1. では `Ioo`・`uIoo` にする）。
   - 2.・3. を `regionBetween` や不等式で直接書かない。どちらが上か・交点の x 座標は解答で導く事実だから。1. でも `uIcc` を使い、上下を決めつけない。成分を内側の点で指定しない（その点が内側にあることは解答で導く事実だから）。
   - 証明では `NyushiMath/Lib/RegionBetween.lean` の `closure_enclosed_eq_between`（1つの成分なら `connectedComponentIn_eq_regionBetween` と `closure_regionBetween`）などで、境界を含む縦線集合 `{p | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)}` に言い換える。面積は `NyushiMath/Lib/Area.lean` の `area_between` で求める。
-  - 多角形も、「K の周で囲まれた図形」「3本の接線によって囲まれる三角形」のように囲まれた部分として与えられるなら、上の 3. で書く（頂点の凸包で書くと、囲まれた部分が凸包になること・頂点が直線どうしの交点であることを先取りする）。問題文が頂点を挙げて三角形・長方形・凸多角形（正多角形を含む）と言う図形（「三角形 PQR」「長方形 EFGH」）は、頂点の凸包（`convexHull`）で書いてよい（例：`NyushiMath/Osaka/Y2026/Science/Problem01`）。面積は凸包の `volume` で書き、辺の長さの積などの公式で定義しない。
+  - 多角形も、「K の周で囲まれた図形」「3本の接線によって囲まれる三角形」のように囲まれた部分として与えられるなら、上の 3. で書く（頂点の凸包で書くと、囲まれた部分が凸包になること・頂点が直線どうしの交点であることを先取りする）。3直線で囲まれた三角形は、証明では `NyushiMath/Lib/EnclosedTriangle.lean` の `enclosed_three_lines_eq_interior_convexHull`・`volume_closure_enclosed_three_lines` で3交点の凸包に言い換える（例：`NyushiMath/Tokyo/Y2026/Common/CubicTangents`）。問題文が頂点を挙げて三角形・長方形・凸多角形（正多角形を含む）と言う図形（「三角形 PQR」「長方形 EFGH」）は、頂点の凸包（`convexHull`）で書いてよい（例：`NyushiMath/Osaka/Y2026/Science/Problem01`）。面積は凸包の `volume` で書き、辺の長さの積などの公式で定義しない。
 - 問題文にない仮定は足さない。
 - 問題文で定義されない点（分母が 0、根号の中が負など）での値に意味を持たせない。Lean ではそこにも値（`x / 0 = 0` など）が入るので、定義域は仮定や集合で制限する。
 - 極限・無限級数は `Tendsto`・`HasSum` で書き、`∑'`（`tsum`）・`limUnder` を使わない。これらは収束しないときにも値（`tsum` なら 0）を持つので、収束することが主張の外に出てしまう。
@@ -117,6 +117,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 例：`integral_sub_pow_mul_sub_pow`（ベータ積分）→ `integral_sub_mul_sub`（1/6公式）、`infDist_hyperplane` → `infDist_line`・`infDist_plane`、`volume_annularSector` → `volume_sector`。
 - 2問以上で使うもの、または受験で一般に証明なしに使われる事実（公式・暗黙の前提）に限る。1問だけで使う、その問題に固有の事実は置かない。判定は族で行い、族のどれかが満たせば一般形も置く。
 - Mathlib にある形は置かない。Mathlib の定理に引数を渡すだけで得られる形（証明が1行の具体化）は、一般形でも特殊形でも置かない。座標への書き換え・副条件の処理・受験の記法への変換など、実質的な証明が要るものだけ置く。
+  - 例外：ベクトルの成分表示（内積・大きさ・和・差・実数倍。`NyushiMath/Lib/Coordinate.lean`）と特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）は、証明が1行でも置く。多くの問題で同じ書き換えをくり返すことになり、平面と空間・0 から 2π までの角で族をなすから。
 - 記法は一般形・特殊形とも、問題の主張で使う言葉（点集合の `volume`、`connectedComponentIn`、`μH[1]`、`Metric.infDist` など）と受験での形（`∫ x in a..b`、`Set.Icc` など）で書く。高校範囲を超える言葉は、問題の主張で使うものに限る。docstring には公式名（名前がなければ、受験でどう使われる事実か）を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
 - 座標平面・座標空間の型は、その定理を使う問題の主張の型に合わせる（「主張の書き方」）。`EuclideanSpace ℝ (Fin n)` の図形に `ℝ × ℝ`・`ℝ × ℝ × ℝ` の定理を使うときは、`volume_preimage_toLp_fin_two`・`volume_preimage_toLp_fin_three` で言い換える。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。

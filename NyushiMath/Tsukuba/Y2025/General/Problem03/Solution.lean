@@ -659,7 +659,7 @@ theorem coe_of_isTangentThrough {a : ℝ} (ha : 1 < a) {ℓ : AffineSubspace ℝ
   obtain ⟨hdim, hA, henc⟩ := h
   obtain ⟨Q, hQ, rfl⟩ := exists_eq_affineSpan_pair hdim hA
   rw [encard_inter_C_eq_one_iff a hQ] at henc
-  rw [NyushiMath.coe_affineSpan_pair_eq hQ]
+  rw [NyushiMath.coe_affineSpan_pair_eq_fin_two hQ]
   simp only [A, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     sub_zero]
   rcases mul_eq_zero.1 henc with h1 | h2

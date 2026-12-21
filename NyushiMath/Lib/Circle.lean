@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
@@ -114,18 +115,6 @@ theorem injective_line_param (x₀ y₀ : ℝ) {a b : ℝ} (hab : a ≠ 0 ∨ b 
   rcases hab with ha | hb
   · exact mul_left_cancel₀ ha (by linarith)
   · exact mul_left_cancel₀ hb (by linarith)
-
-/-- 2次方程式 N s² = D（N > 0）の実数解の個数は，D > 0 なら2個，D = 0 なら1個，D < 0 なら0個。
-`encard_quadratic_eq_zero` で a = N，b = 0，c = -D（判別式 4ND）の場合。 -/
-theorem encard_mul_sq_eq {N : ℝ} (hN : 0 < N) (D : ℝ) :
-    {s : ℝ | N * s ^ 2 = D}.encard = if 0 < D then 2 else if D = 0 then 1 else 0 := by
-  have hs : {s : ℝ | N * s ^ 2 = D} = {s | N * s ^ 2 + 0 * s + -D = 0} := by
-    ext s
-    simp only [Set.mem_ofPred_eq, zero_mul, add_zero, add_neg_eq_zero]
-  have hd : (0 : ℝ) ^ 2 - 4 * N * -D = 4 * N * D := by ring
-  rw [hs, NyushiMath.encard_quadratic_eq_zero hN.ne', hd]
-  have h4N : 0 < 4 * N := by positivity
-  simp only [mul_pos_iff_of_pos_left h4N, mul_eq_zero, h4N.ne', false_or]
 
 /-- 円と直線の位置関係：a ≠ 0 または b ≠ 0 のとき，中心 P(x₀, y₀)，半径 r の円と
 直線 ax + by + c = 0 の共有点の個数は，中心と直線の距離 d = |ax₀ + by₀ + c|/√(a² + b²) について
@@ -514,17 +503,6 @@ theorem nonempty_sphere_inter_sphere_iff (hE : 2 ≤ Module.finrank ℝ E) {c₁
       refine ⟨c₁ + r₁ • w, ?_, ?_⟩ <;>
         simp [hc, ← hr, norm_smul, hw, abs_of_nonneg h₁]
 
-/-- 2円が共有点をもつ条件：座標平面の2円 s₁, s₂（半径 r₁, r₂ ≥ 0）が共有点をもつのは，
-中心間の距離 d が |r₁ - r₂| ≤ d ≤ r₁ + r₂ を満たすとき。
-`nonempty_sphere_inter_sphere_iff` で平面の場合。 -/
-theorem nonempty_sphere_inter_sphere_iff_fin_two
-    (s₁ s₂ : EuclideanGeometry.Sphere (EuclideanSpace ℝ (Fin 2))) (h₁ : 0 ≤ s₁.radius)
-    (h₂ : 0 ≤ s₂.radius) :
-    ((s₁ : Set (EuclideanSpace ℝ (Fin 2))) ∩ s₂).Nonempty ↔
-      |s₁.radius - s₂.radius| ≤ dist s₁.center s₂.center ∧
-        dist s₁.center s₂.center ≤ s₁.radius + s₂.radius := by
-  exact nonempty_sphere_inter_sphere_iff (by simp) h₁ h₂
-
 /-- 2円が共有点をもつ条件：座標平面の中心 (a₁, b₁), (a₂, b₂)，半径 r₁, r₂ ≥ 0 の2円
 (x - a₁)² + (y - b₁)² = r₁²，(x - a₂)² + (y - b₂)² = r₂² が共有点をもつのは，中心間の距離
 d = √((a₂ - a₁)² + (b₂ - b₁)²) が |r₁ - r₂| ≤ d ≤ r₁ + r₂ を満たすとき。
@@ -768,49 +746,6 @@ theorem encard_inter_plane_eq_one_iff (s : EuclideanGeometry.Sphere (EuclideanSp
   simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct, mul_comm,
     add_assoc]
 
-/-- 2点を通る直線の方程式：A ≠ B のとき，座標平面の2点 A(x₁, y₁)，B(x₂, y₂) を通る直線は
-(y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0。 -/
-theorem coe_affineSpan_pair_eq {A B : EuclideanSpace ℝ (Fin 2)} (hAB : A ≠ B) :
-    (line[ℝ, A, B] : Set (EuclideanSpace ℝ (Fin 2))) =
-      {X | (B 1 - A 1) * (X 0 - A 0) - (B 0 - A 0) * (X 1 - A 1) = 0} := by
-  have hAB' : B 0 - A 0 ≠ 0 ∨ B 1 - A 1 ≠ 0 := by
-    by_contra! h
-    refine hAB ?_
-    ext i
-    fin_cases i
-    · exact (sub_eq_zero.mp h.1).symm
-    · exact (sub_eq_zero.mp h.2).symm
-  ext X
-  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨r, rfl⟩
-    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    ring
-  · intro h
-    rcases hAB' with h0 | h1
-    · refine ⟨(X 0 - A 0) / (B 0 - A 0), ?_⟩
-      ext i
-      fin_cases i
-      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
-          PiLp.smul_apply, smul_eq_mul]
-        field_simp
-        ring
-      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
-          PiLp.smul_apply, smul_eq_mul]
-        field_simp
-        linear_combination h
-    · refine ⟨(X 1 - A 1) / (B 1 - A 1), ?_⟩
-      ext i
-      fin_cases i
-      · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
-          PiLp.smul_apply, smul_eq_mul]
-        field_simp
-        linear_combination (-1 : ℝ) * h
-      · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply_module, PiLp.add_apply,
-          PiLp.smul_apply, smul_eq_mul]
-        field_simp
-        ring
-
 /-- 円と2点を通る直線が接する条件：A ≠ B のとき，座標平面の円 s と2点 A(x₁, y₁)，B(x₂, y₂) を
 通る直線が接することと，中心 (x₀, y₀) と直線 AB の距離
 |(y₂ - y₁)(x₀ - x₁) - (x₂ - x₁)(y₀ - y₁)|/√((x₂ - x₁)² + (y₂ - y₁)²) が半径に等しいことは同値。
@@ -831,7 +766,7 @@ theorem encard_inter_affineSpan_pair_eq_one_iff
   have hℓ : (line[ℝ, A, B] : Set (EuclideanSpace ℝ (Fin 2))) =
       {X | (B 1 - A 1) * X 0 + -(B 0 - A 0) * X 1 +
         ((B 0 - A 0) * A 1 - (B 1 - A 1) * A 0) = 0} := by
-    rw [coe_affineSpan_pair_eq hAB]
+    rw [coe_affineSpan_pair_eq_fin_two hAB]
     ext X
     simp only [Set.mem_ofPred_eq]
     ring_nf

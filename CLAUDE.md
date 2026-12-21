@@ -6,6 +6,38 @@
 
 Lean が保証するのは証明の正しさだけで、主張が問題文どおりかは人が照合するしかない。規約はこの照合を楽で確実にするためにある。優先順位は「主張の忠実さ > 証明の読みやすさ > 短さ」。想定読者は Lean / Mathlib を読める人。
 
+## 対象
+
+2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜（前期日程・後期日程）の数学。共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
+
+- 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`、千葉大学 `Chiba`、神戸大学 `Kobe`、筑波大学 `Tsukuba`、横浜国立大学 `YNU`、電気通信大学 `UEC`、浜松医科大学 `HamamatsuMed`、滋賀医科大学 `ShigaMed`
+- 公立：京都府立医科大学 `KyotoPrefMed`、奈良県立医科大学 `NaraMed`（後期）、和歌山県立医科大学 `WakayamaMed`
+- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
+
+大学の ID と名前は `scripts/add-year.sh` の `univ_label` と GitHub の大学のラベル（名前が ID、説明が大学名）に揃える。大学を足すときは、この3つとリポジトリ直下の README.md の「対象」を直す。
+
+## 構成
+
+- `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
+- 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。ファイル形式は雛形（`scripts/add-year.sh` が作る）に従う。モジュール docstring には、雛形の見出しと問題文へのリンクのほか、記法・表し方の注記（「さいころを n 回投げた結果を `ω : Fin n → Fin 6` で表す」など）と共通問題の注記（「共通問題」節）だけを書き、解法の方針は書かない。
+- コースは問題冊子の単位。
+  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、理系の大学（電通大）なら `Science`、医科大学なら `Medicine`。冊子が文理共通なら `General`（千葉・筑波）。
+  - 東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
+  - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
+  - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
+  - 新しいコース名は `scripts/add-year.sh` の `course_label` に追加する。
+- 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。主定理名はそれぞれの中で `part1`, `part2`, …。
+- 同じ大学・同じ年度の複数コースで共通の問題は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置く（「共通問題」節）。
+- `NyushiMath/Lib/`：公式の定理（「Lib」節）。
+- `NyushiMath.lean` は `scripts/update-imports.sh` が生成する。
+
+## コマンド
+
+- `lake exe cache get`：Mathlib のビルド済みキャッシュを取得。
+- `lake build NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution`：1ファイルを確認。全体は `lake build`。
+- `scripts/add-year.sh 大学 年 [コース:問題数 …]`：雛形（`Problem{NN}/README.md`（空）と `Solution.lean`）を作り、最後に `update-imports.sh` を呼ぶ。東大以外は `コース:問題数` が必須（例：`scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5`）。
+- `scripts/update-imports.sh`：`NyushiMath.lean`（全ファイルを import するルート）を生成し直す。Common・Lib のファイルを追加したら実行する。
+
 ## 作業の流れ
 
 大学×年度の Issue で進捗を追い、段階ごとに PR を出す（「Issue と PR」節）。
@@ -15,7 +47,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 3. 主張（`def` と主定理）を書き、証明は `sorry` のままユーザーのレビューに回す。複数の大問をまとめて書くときは skill `state-parallel`。
 4. 主張が確定したら証明する（別解を足すときも）。複数の大問をまとめて証明するときは skill `prove-parallel`。
 
-`sorry` を残した PR は可（PR の「残した `sorry`」に書く）。主張だけ先に merge してよい。
+PR の前に、`lake build` が警告まで含めて通ることを確かめる（段階ごとの確認項目は PR テンプレートにある）。`sorry` を残した PR は可（PR の「残した `sorry`」に書く）。
 
 ## Issue と PR
 
@@ -29,36 +61,67 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 主張を変える PR・Lib に定理を足す PR では、影響を受ける既存の証明に遠回り・重複が残らないか確かめる。その PR で直さないものは、「形式化の見直し」で立てる。
   - 規約・スクリプトなどの変更は、議論が要るときだけ立てる（ラベル `convention`）。
 - PR（テンプレートは `.github/pull_request_template.md`）：
-  - 形式化は段階ごとに1つ：問題文と `## 答え` の README.md への転記（ラベル `transcription`）、主張（`statement`）、証明（`proof`）。別解は `alt`、Lib は `lib`、証明なしに使う事実の `sorry` を埋めるものは `fact`、既存の形式化の見直しは `refactor`（`def`・主定理の主張を変えるなら `statement` にし、証明も合わせて直す）、規約などは `convention`。形式化と見直しの PR には大学のラベルも付ける。
+  - 種類ごとに1つ出す。形式化は段階（転記・主張・証明）ごとに分ける。ラベルは種類のものを付け、形式化と見直しの PR には大学のラベルも付ける。ブランチは main から切り、名前は `{種類}/{内容}`。
+
+    | 種類 | ラベル | ブランチの例 |
+    | --- | --- | --- |
+    | 問題文と `## 答え` の README.md への転記 | `transcription` | `transcribe/tohoku-2026-science` |
+    | 主張 | `statement` | `state/tohoku-2026-science-3-6` |
+    | 証明 | `proof` | `prove/tohoku-2025` |
+    | 別解 | `alt` | `alt/tokyo-2026-science-3-complex` |
+    | Lib | `lib` | `lib/beta-integral` |
+    | 証明なしに使う事実の `sorry` を埋める | `fact` | `fact/regular-icosahedron-similar` |
+    | 既存の形式化の見直し | `refactor` | `refactor/kyoto-2026-max-card` |
+    | 規約・スクリプトなど | `convention` | `convention/…` |
+
+  - 見直しで `def`・主定理の主張を変えるなら、ラベルは `statement` にし、証明も合わせて直す。
   - タイトルは squash merge の commit メッセージになるので、英語でこれまでの commit と同じ形にする（`State Tohoku 2026 science problems 3-6`、`Prove Tohoku 2025 problems`）。
   - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする。Lib・別解・事実・見直しの Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
-  - ブランチは main から切り、名前は `{種類}/{内容}`（`transcribe/tohoku-2026-science`、`state/tohoku-2026-science-3-6`、`prove/tohoku-2025`、`alt/tokyo-2026-science-3-complex`、`lib/beta-integral`、`refactor/kyoto-2026-max-card`、`convention/…`）。
   - 証明・別解のブランチは、主張の PR が main に merge されてから切る（squash で commit が変わるので、merge 前のブランチに積まない）。
 
+## README.md
+
+- 見出しは Solution.lean の雛形の見出しと同じ `# {大学名} {年}年度入試 {コース表示} 第{N}問`（例：`# 東京大学 2026年度入試 文科 第1問`、`# 一橋大学 2025年度入試 後期 文系 第5問 [I]`）。`add-year.sh` は README.md を空で作るので、見出しは自分で書く。
+- 問題文の表記（`## 答え` も同じ）：
+  - 句読点は `，`・`。` に揃える（式を並べるときも `$a$，$b$`）。
+  - 問題文中の数は `$…$` に入れる（`$2$ 点`）。点の名前は `\mathrm{P}`、不等号は `\leqq`・`\geqq`、省略は `\ldots`、積分は `\, dx`。ベクトルは原文の記法に従う（`\overrightarrow{\mathrm{OA}}`・`\vec{a}`）。
+  - 分数は `$…$` と `cases` の中では `\dfrac`、`$$…$$` の直下では `\frac`、分数の中・指数の中では `\frac`。
+  - 別行立ては `$$` だけの行で挟み、中身を2字下げする（環境の中はさらに2字下げ）。
+  - 式の並びの区切り（`a_1 = 1, \quad a_2 = 2`）と条件の前（`\quad (n = 1, 2, 3, \ldots)`）は `\quad`。
+  - 小問は行頭に、問題冊子の番号の表記（`(1)`・`(i)`・`(a)`・`問 1` など）と入れ子の仕方のまま書く。全角の括弧は半角に揃え（`（1）` → `(1)`）、`問 1` の後は全角スペースで区切る（例：`NyushiMath/Kyoto/Y2025/Science/Problem01`）。
+- 選択問題は選択の指示の文も書き、問題文の後にもう一方の README.md へのリンクを置く。
+- 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。
+- 問題文の表：縦罫線や外枠が必要な表（正規分布表など）は、同じディレクトリに罫線と外枠を描いた `table.svg` を置き、簡潔な代替テキストを付けて README.md に埋め込む。
+- 末尾に `## 答え` 節を置き、小問ごとに答えだけを問題文と同じ記法で書く（過程は書かない）。
+  - 問題文を README.md に起こすときに一緒に書く。主張を書いたら、主定理の結論と一致することを確かめる。
+  - 示せ型の小問は `(1) 証明問題（[Solution.lean](Solution.lean) の \`part1\`）` と書く。
+  - 図示・グラフの概形を描く小問は、読めば図やグラフが描ける程度に特徴（増減・極値・漸近の様子、図形の構成など）を文章で書く。その後に図を添える。
+    - 図は同じディレクトリに `answer-2.svg` のように小問番号を付けた名前（小問がなければ `answer.svg`）で描き、文章の後に埋め込む。代替テキストは簡潔にする（例：`NyushiMath/Tokyo/Y2026/Science/Problem03`）。
+    - 含む境界は実線、含まない境界は破線、含む点は塗りつぶした点、含まない点は白抜きの点で描く。漸近線などの補助線は灰色の細い破線にする。
+    - 正本は文章で、図は補助。図にしか現れない情報を作らない（境界を含むか、端点・交点の座標、漸近線なども文章に書く）。
+    - 図は答えの式から描く（既存の図を写さない）。曲線は式から計算した点列で描き、座標を目分量で書かない。
+    - 主張を書いたら、図も主定理の結論と一致することを確かめる（Lean は図を検査しない）。
+    - 対象は、答えそのものが図になる小問だけ。値・式で答える小問に説明用の図は添えない。
+  - 問題文がリンクだけの README.md（共通問題）には書かず、問題文を置いた README.md に書く。
+
 ## 主張の書き方
+
+### 基本
 
 - 問題の設定は `def` に切り出し、docstring に問題文のどの条件かを1行で書く。
 - `def` には問題文の条件を字面どおりに書く。解答の途中で導く事実（言い換え・計算結果）は入れず、補題として証明する。
   - 例：「頂点が (-3, 1)」は `∃ a, ∀ x, f x = a * (x + 3) ^ 2 + 1` と書く（「2根の中点が -3」とは書かない）。「囲まれる図形の面積」は点集合の `volume` で書く（定積分では書かない）。
-  - 問題文が条件で定める関数・数列（漸化式、場合分け、並べ方など）は、条件を述語の `def` にして主定理の仮定にとる（例：`NyushiMath/Osaka/Y2025/Humanities/Problem02` の `Seq`、`NyushiMath/ScienceTokyo/Y2026/MedDent/Problem03` の `IsF`）。条件を満たす関数を床関数・閉じた式などで定義し直さない（条件を満たすことが解答で導く事実になるから）。そのような関数・数列の存在が自明でなく、問いの前提になるなら補題で示す。
-  - 図形の配置・形（点のとり方・並び方、正多角形・正多面体など）も、条件を述語の `def`（`Setting`、`IsRegularIcosahedron` など）にして主定理の仮定にとるなら、条件を満たすものの存在を補題で示す（例：`NyushiMath/Osaka/Y2025/Common/PerpendicularFoot` の `exists_setting`、`NyushiMath/ScienceTokyo/Y2025/MedDent/Problem01` の `exists_isRegularIcosahedron`）。仮定が満たせないと主定理は空虚に真になり、`def` の書き損じを Lean が検出しないから。主張の段階では `sorry` でよい。
-  - 問題文が途中で導入する対象（「交点を E とする」「2つの解を α，β とする」「極大値をとる x を α とする」）を主定理の仮定で受けるなら、同じ理由でその存在を補題で示す。主張の段階では `sorry` でよい。
-  - 問題文が最大値・最小値・極限・級数の和の存在を前提にその性質を問う（「最小値が 1 以下となる条件を求めよ」）なら、その存在を補題で示す（例：`NyushiMath/ScienceTokyo/Y2025/SciEng/Problem03` の `exists_isQ`）。主張が `∃ m, IsLeast … m ∧ m ≤ 1` の形なら存在しないと左辺が黙って偽になり、仮定で受けるなら空虚に真になるから。主張の段階では `sorry` でよい。
-- 座標平面・座標空間の点は、問題文の条件や図形の定め方が距離・長さ・角・内積（ベクトルの大きさ、半径、垂直を含む）を使うなら `EuclideanSpace ℝ (Fin 2)`・`EuclideanSpace ℝ (Fin 3)`、座標の式・ベクトルの1次結合・平面や直線・面積や体積だけで定まるなら `ℝ × ℝ`・`ℝ × ℝ × ℝ` で表す（`ℝ × ℝ` の `dist` は max ノルムによるもので、ユークリッド距離ではない）。座標の与えられない点・ベクトルの問題も、距離・角・内積を使わないなら `ℝ × ℝ × ℝ`。距離・垂直などの条件を座標の式（円の方程式、成分で書いた内積など）に直して `ℝ × ℝ` で書かない（解答で導く言い換えだから）。図形の名前（「立方体」など）は、図形が座標や辺のベクトルで定まり、その性質を条件として使わないなら数えない。
-- 円・球面と直線・平面が「接する」は、共有点がただ1つであることで書く（接点 Q を名指すなら `(ℓ : Set _) ∩ C = {Q}`、名指さないなら `((ℓ : Set _) ∩ C).encard = 1`）。Mathlib の `Sphere.IsTangent`・`Sphere.IsTangentAt` は主張に使わない（半径に垂直なことで定義されていて、解答で導く事実を先取りするから）。証明では `NyushiMath/Lib/Circle.lean` の `inter_sphere_eq_singleton_iff`・`encard_inter_sphere_eq_one_iff` で言い換える（例：`NyushiMath/Kyushu/Y2026/LateScience/Problem01`）。
-- 曲線の長さ・道のりは、a ≦ t ≦ b で点 f(t) が描く曲線なら Mathlib の `arcLength f a b`（値は `ℝ≥0∞`）で書き、`toReal` をとらない（長さが ∞ のとき 0 になり、有限であることが主張の外に出るから）。速さの積分で定義しない（解答で使う公式だから）。点の型は上の規則による（長さは距離で定まるので、平面なら `EuclideanSpace ℝ (Fin 2)`）。パラメータで与えられない曲線（図形の周など）の長さは `μH[1]` で書く（例：`NyushiMath/Tohoku/Y2025/Science/Problem06`）。証明では `NyushiMath/Lib/ArcLength.lean` の `arcLength_eq_ofReal_integral_sqrt`・`arcLength_graph_eq_integral_sqrt` などで速さの積分に言い換える（例：`NyushiMath/Kyushu/Y2025/LateScience/Problem04` の `IsTheta1`）。
-- 三角形の内接円・傍接円・外接円は、Mathlib の `Affine.Simplex.insphere`・`incenter`・`exsphere`・`circumsphere` を主張に使わず、条件を述語の `def` にする（内接円なら「3辺のそれぞれに、その辺上の点で接する」、外接円なら「3頂点を通る」）。`insphere`・`exsphere` は中心・半径を内心・傍心の公式（辺の長さを重みにした位置ベクトル、r = 2S/(a+b+c)）で定義していて、解答で導く事実を先取りするから。`circumsphere` も含め、問題文の円であることを確かめるには Mathlib の補題（接すること、接点が辺上にあること、ただ1つであること）をたどる必要があり、`Simplex` を作るにはアフィン独立性の証明も要るので、主張を読むだけで照合できなくなるから。条件を満たす円の存在は補題で示す（例：`NyushiMath/Chiba/Y2025/General/Problem03` の `IsIncircle`）。
-- 「曲線と直線で囲まれた部分」は、次の順に当てはまる読みを決めて書き、どの境界で囲まれるかを docstring に書く。以下、S は境界になる曲線・直線・線分の和集合で、問題文が挙げるものをそのまま入れる（曲線を弧に縮めると問題文の言い換えになる。問題文が「0 ≦ x < π/2 の範囲で」などと範囲を限るときは、曲線をその範囲に限る）。
-  1. 帯：グラフ y = f(x)、y = g(x)（x 軸など y = (定数) を含む）と2直線 x = a、x = b（y 軸を含む）で囲まれるときは、`{p | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (f p.1) (g p.1)}` と書く。グラフが2直線の間や外で交わると、2直線の間の部分が2直線の一方にしか接しない成分に分かれたり、2直線の外にも有界な成分ができたりして、3. では書けないから（例：筑波大 2025 第6問 (3)、早稲田大 教育 2025 第4問 (3)）。2直線を挙げずに x の範囲 a ≦ x ≦ b を与えるときも、その範囲全体にわたる部分を指すなら同じ形で書く（例：`NyushiMath/Hitotsubashi/Y2026/LateHumanities/Problem05II`）。範囲の一部だけが囲まれるなら（例：電通大 2025 第1問 (5)）3. で書く。
-  2. 部分ごとに扱う問い（「2つの部分の面積が等しい」など）：Sᶜ の有界な連結成分それぞれの `closure` を集めた集合にする（例：`NyushiMath/Tohoku/Y2025/Humanities/Problem04`）。
-  3. それ以外：「S 上にない点 p のうち、p を含む Sᶜ の連結成分が有界なもの全体」の `closure`、つまり `closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)}` と書く（例：`NyushiMath/Tohoku/Y2026/Humanities/Problem04`）。ただし、挙げられた境界すべてで囲まれる1つの図形を指しているのに、境界の一部だけで囲まれる有界な連結成分もできるとき（「垂線、曲線 C、x 軸、y 軸で囲まれる」で、C が垂線の先でも y 軸と交わるなど）は、その `frontier` が境界のどの曲線・直線とも共有点をもつ成分に限る（例：`NyushiMath/Kyushu/Y2025/LateScience/Problem04` の `region`）。境界が3つ以上のときは、そのような成分ができないか確かめる。
-  - 2.・3. で `closure` をとるのは、囲まれた部分が境界を含むから。S との和集合にはしない（囲まれた部分の外にのびる曲線・直線まで入る）。問題文が境界を除くと書いているときは、`closure` をとらない（1. では `Ioo`・`uIoo` にする）。
-  - 2.・3. を `regionBetween` や不等式で直接書かない。どちらが上か・交点の x 座標は解答で導く事実だから。1. でも `uIcc` を使い、上下を決めつけない。成分を内側の点で指定しない（その点が内側にあることは解答で導く事実だから）。
-  - 証明では `NyushiMath/Lib/RegionBetween.lean` の `closure_enclosed_eq_between`（1つの成分なら `connectedComponentIn_eq_regionBetween` と `closure_regionBetween`）などで、境界を含む縦線集合 `{p | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)}` に言い換える。面積は `NyushiMath/Lib/Area.lean` の `area_between` で求める。
-  - 多角形も、「K の周で囲まれた図形」「3本の接線によって囲まれる三角形」のように囲まれた部分として与えられるなら、上の 3. で書く（頂点の凸包で書くと、囲まれた部分が凸包になること・頂点が直線どうしの交点であることを先取りする）。3直線で囲まれた三角形は、証明では `NyushiMath/Lib/EnclosedTriangle.lean` の `enclosed_three_lines_eq_interior_convexHull`・`volume_closure_enclosed_three_lines` で3交点の凸包に言い換える（例：`NyushiMath/Tokyo/Y2026/Common/CubicTangents`）。問題文が頂点を挙げて三角形・長方形・凸多角形（正多角形を含む）と言う図形（「三角形 PQR」「長方形 EFGH」）は、頂点の凸包（`convexHull`）で書いてよい（例：`NyushiMath/Osaka/Y2026/Science/Problem01`）。面積は凸包の `volume` で書き、辺の長さの積などの公式で定義しない。
-- 問題文にない仮定は足さない。
+  - 問題文が条件で定める関数・数列（漸化式、場合分け、並べ方など）は、条件を述語の `def` にして主定理の仮定にとる（例：`NyushiMath/Osaka/Y2025/Humanities/Problem02` の `Seq`、`NyushiMath/ScienceTokyo/Y2026/MedDent/Problem03` の `IsF`）。条件を満たす関数を床関数・閉じた式などで定義し直さない（条件を満たすことが解答で導く事実になるから）。
+- 問題文にない仮定は足さない。問題文の前提（「r は正の実数」）は仮定にとるが、主張から導ける条件（`0 < a` など）は仮定にしない。図形の言葉に含まれる非退化条件（「三角形」は3点が異なり同一直線上にない、「長方形」は辺の長さが正）は、問題文の条件として書く。
 - 問題文で定義されない点（分母が 0、根号の中が負など）での値に意味を持たせない。Lean ではそこにも値（`x / 0 = 0` など）が入るので、定義域は仮定や集合で制限する。
-- 極限・無限級数は `Tendsto`・`HasSum` で書き、`∑'`（`tsum`）・`limUnder` を使わない。これらは収束しないときにも値（`tsum` なら 0）を持つので、収束することが主張の外に出てしまう。
+- 主定理の仮定で受けるものは、次の場合に、条件を満たすものの存在を補題で示す。仮定が満たせないと主定理は空虚に真になり、`def` の書き損じを Lean が検出しないから。主張の段階では `sorry` でよい。
+  - 図形の配置・形（点のとり方・並び方、正多角形・正多面体など）を、条件を述語の `def`（`Setting`、`IsRegularIcosahedron` など）にして受けるとき（例：`NyushiMath/Osaka/Y2025/Common/PerpendicularFoot` の `exists_setting`、`NyushiMath/ScienceTokyo/Y2025/MedDent/Problem01` の `exists_isRegularIcosahedron`）。
+  - 問題文が途中で導入する対象（「交点を E とする」「2つの解を α，β とする」「極大値をとる x を α とする」）を受けるとき。
+  - 問題文が最大値・最小値・極限・級数の和の存在を前提にその性質を問う（「最小値が 1 以下となる条件を求めよ」）とき（例：`NyushiMath/ScienceTokyo/Y2025/SciEng/Problem03` の `exists_isQ`）。仮定で受けず、主張を `∃ m, IsLeast … m ∧ m ≤ 1` の形にしても、存在しないと左辺が黙って偽になるので、同じく示す。
+  - 問題文が条件で定める関数・数列（上の規則）を受けるときは、その存在が自明でなく、問いの前提になるなら示す。
+
+### 主定理の形
+
 - 「求めよ」型は答えを主張に直接書き、主張だけ読めば答えがわかるようにする（`answer` 定義に分けない）。
   - 範囲：`(∃ …, 条件 ∧ 値 = S) ↔ S ∈ …`
   - 最大値・最小値：`IsGreatest (f '' D) M` / `IsLeast (f '' D) m`
@@ -71,6 +134,25 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 式で答える空欄は `∀ t, 条件 → 値 = f t`、「軌跡の方程式は (オ) = 0」は点集合の等式で書く。
   - 前の空欄の答えを参照する設定（「t が (イ) < t < (ウ) を満たすとき」）は `def` に値を書き込み、docstring に「(イ)(ウ) の値を代入」と添える。
   - 選択肢から選ぶ問いは、正解の選択肢の数学的内容を主張にする（選択肢の番号は書かない）。
+
+### 対象ごとの書き方
+
+- 座標平面・座標空間の点は、問題文の条件や図形の定め方が距離・長さ・角・内積（ベクトルの大きさ、半径、垂直を含む）を使うなら `EuclideanSpace ℝ (Fin 2)`・`EuclideanSpace ℝ (Fin 3)`、座標の式・ベクトルの1次結合・平面や直線・面積や体積だけで定まるなら `ℝ × ℝ`・`ℝ × ℝ × ℝ` で表す（`ℝ × ℝ` の `dist` は max ノルムによるもので、ユークリッド距離ではない）。座標の与えられない点・ベクトルの問題も、距離・角・内積を使わないなら `ℝ × ℝ × ℝ`。距離・垂直などの条件を座標の式（円の方程式、成分で書いた内積など）に直して `ℝ × ℝ` で書かない（解答で導く言い換えだから）。図形の名前（「立方体」など）は、図形が座標や辺のベクトルで定まり、その性質を条件として使わないなら数えない。
+- 円・球面と直線・平面が「接する」は、共有点がただ1つであることで書く（接点 Q を名指すなら `(ℓ : Set _) ∩ C = {Q}`、名指さないなら `((ℓ : Set _) ∩ C).encard = 1`）。Mathlib の `Sphere.IsTangent`・`Sphere.IsTangentAt` は主張に使わない（半径に垂直なことで定義されていて、解答で導く事実を先取りするから）。証明では `NyushiMath/Lib/Circle.lean` の `inter_sphere_eq_singleton_iff`・`encard_inter_sphere_eq_one_iff` で言い換える（例：`NyushiMath/Kyushu/Y2026/LateScience/Problem01`）。
+- 曲線の長さ・道のりは、a ≦ t ≦ b で点 f(t) が描く曲線なら Mathlib の `arcLength f a b`（値は `ℝ≥0∞`）で書き、`toReal` をとらない（長さが ∞ のとき 0 になり、有限であることが主張の外に出るから）。速さの積分で定義しない（解答で使う公式だから）。点の型は上の規則による（長さは距離で定まるので、平面なら `EuclideanSpace ℝ (Fin 2)`）。パラメータで与えられない曲線（図形の周など）の長さは `μH[1]` で書く（例：`NyushiMath/Tohoku/Y2025/Science/Problem06`）。証明では `NyushiMath/Lib/ArcLength.lean` の `arcLength_eq_ofReal_integral_sqrt`・`arcLength_graph_eq_integral_sqrt` などで速さの積分に言い換える（例：`NyushiMath/Kyushu/Y2025/LateScience/Problem04` の `IsTheta1`）。
+- 三角形の内接円・傍接円・外接円は、Mathlib の `Affine.Simplex.insphere`・`incenter`・`exsphere`・`circumsphere` を主張に使わず、条件を述語の `def` にする（内接円なら「3辺のそれぞれに、その辺上の点で接する」、外接円なら「3頂点を通る」）。`insphere`・`exsphere` は中心・半径を内心・傍心の公式（辺の長さを重みにした位置ベクトル、r = 2S/(a+b+c)）で定義していて、解答で導く事実を先取りするから。`circumsphere` も含め、問題文の円であることを確かめるには Mathlib の補題（接すること、接点が辺上にあること、ただ1つであること）をたどる必要があり、`Simplex` を作るにはアフィン独立性の証明も要るので、主張を読むだけで照合できなくなるから。条件を満たす円の存在は補題で示す（例：`NyushiMath/Chiba/Y2025/General/Problem03` の `IsIncircle`）。
+- 「曲線と直線で囲まれた部分」は、次の順に当てはまる読みを決めて書き、どの境界で囲まれるかを docstring に書く。以下、S は境界になる曲線・直線・線分の和集合で、問題文が挙げるものをそのまま入れる（曲線を弧に縮めると問題文の言い換えになる。問題文が「0 ≦ x < π/2 の範囲で」などと範囲を限るときは、曲線をその範囲に限る）。
+  1. 帯：グラフ y = f(x)、y = g(x)（x 軸など y = (定数) を含む）と2直線 x = a、x = b（y 軸を含む）で囲まれるときは、`{p | p.1 ∈ Icc a b ∧ p.2 ∈ uIcc (f p.1) (g p.1)}` と書く。グラフが2直線の間や外で交わると、2直線の間の部分が2直線の一方にしか接しない成分に分かれたり、2直線の外にも有界な成分ができたりして、3. では書けないから（例：筑波大 2025 第6問 (3)、早稲田大 教育 2025 第4問 (3)）。2直線を挙げずに x の範囲 a ≦ x ≦ b を与えるときも、その範囲全体にわたる部分を指すなら同じ形で書く（例：`NyushiMath/Hitotsubashi/Y2026/LateHumanities/Problem05II`）。範囲の一部だけが囲まれるなら（例：電通大 2025 第1問 (5)）3. で書く。
+  2. 部分ごとに扱う問い（「2つの部分の面積が等しい」など）：Sᶜ の有界な連結成分それぞれの `closure` を集めた集合にする（例：`NyushiMath/Tohoku/Y2025/Humanities/Problem04`）。
+  3. それ以外：「S 上にない点 p のうち、p を含む Sᶜ の連結成分が有界なもの全体」の `closure`、つまり `closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)}` と書く（例：`NyushiMath/Tohoku/Y2026/Humanities/Problem04`）。ただし、挙げられた境界すべてで囲まれる1つの図形を指しているのに、境界の一部だけで囲まれる有界な連結成分もできるとき（「垂線、曲線 C、x 軸、y 軸で囲まれる」で、C が垂線の先でも y 軸と交わるなど）は、その `frontier` が境界のどの曲線・直線とも共有点をもつ成分に限る（例：`NyushiMath/Kyushu/Y2025/LateScience/Problem04` の `region`）。境界が3つ以上のときは、そのような成分ができないか確かめる。
+  - 2.・3. で `closure` をとるのは、囲まれた部分が境界を含むから。S との和集合にはしない（囲まれた部分の外にのびる曲線・直線まで入る）。問題文が境界を除くと書いているときは、`closure` をとらない（1. では `Ioo`・`uIoo` にする）。
+  - 2.・3. を `regionBetween` や不等式で直接書かない。どちらが上か・交点の x 座標は解答で導く事実だから。1. でも `uIcc` を使い、上下を決めつけない。成分を内側の点で指定しない（その点が内側にあることは解答で導く事実だから）。
+  - 証明では `NyushiMath/Lib/RegionBetween.lean` の `closure_enclosed_eq_between`（1つの成分なら `connectedComponentIn_eq_regionBetween` と `closure_regionBetween`）などで、境界を含む縦線集合 `{p | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)}` に言い換える。面積は `NyushiMath/Lib/Area.lean` の `area_between` で求める。
+  - 多角形も、「K の周で囲まれた図形」「3本の接線によって囲まれる三角形」のように囲まれた部分として与えられるなら、上の 3. で書く（頂点の凸包で書くと、囲まれた部分が凸包になること・頂点が直線どうしの交点であることを先取りする）。3直線で囲まれた三角形は、証明では `NyushiMath/Lib/EnclosedTriangle.lean` の `enclosed_three_lines_eq_interior_convexHull`・`volume_closure_enclosed_three_lines` で3交点の凸包に言い換える（例：`NyushiMath/Tokyo/Y2026/Common/CubicTangents`）。問題文が頂点を挙げて三角形・長方形・凸多角形（正多角形を含む）と言う図形（「三角形 PQR」「長方形 EFGH」）は、頂点の凸包（`convexHull`）で書いてよい（例：`NyushiMath/Osaka/Y2026/Science/Problem01`）。面積は凸包の `volume` で書き、辺の長さの積などの公式で定義しない。
+- 極限・無限級数は `Tendsto`・`HasSum` で書き、`∑'`（`tsum`）・`limUnder` を使わない。これらは収束しないときにも値（`tsum` なら 0）を持つので、収束することが主張の外に出てしまう。
+
+### 出題ミス・訂正
+
 - 大学が出題ミスを発表した問題（小問）は形式化しない（仮定を足して直すこともしない）。README.md には問題文を起こし、問題として成り立っていないこと（大学の発表内容）を書く。
 - 大学が訂正・補足を出した問題は、README.md に訂正後の問題文だけを書く（訂正前の文は残さない）。補足は問題文の後に別段落で、出所が分かるように書く（例：`補足説明（試験中に配布）：…`）。主張は訂正・補足を反映した問題文に従う。
 
@@ -106,6 +188,16 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 主証明がまだ `sorry` でも、別解を先に置いてよい。
 - 別解にも主証明と同じく `sorry` を残してよい（証明が終わっていないもの、受験で証明なしに使う事実）。ただし「`sorry` の回避」の別解は `sorry` に依存しない。
 
+## 共通問題
+
+同じ大学・同じ年度の複数コースで共通の問題だけが対象。大学や年度をまたいで使う事実は Lib に置く。
+
+- 本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国公立は理系、私立は理工学部）の小問番号に合わせる。
+- Common の README.md と Solution.lean の見出しは `# {題名}（{大学} {年}年度入試 理系 第4問・文系 第3問）`。コースの呼び方は各コースの見出しに合わせ（東大は理科・文科）、番号が同じなら `理系・文系 第2問`、一部の小問だけ共通なら小問のあるコースに共通の小問番号を書く（`理系 第4問 (1)・文系 第5問`、`理科 第4問 (1)(2)・文科 第4問 (2)(3)`）。
+- 各コースの Solution.lean は Common を `public import` し（主張が Common の `def` を使うので `public` を付ける）、Common の namespace を `open` して、自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。モジュール docstring の問題文リンクの後に、どの小問が共通かを自コースから見た文と Common の場所を書く（`(2)(3) は理科 第4問 (1)(2) と共通。設定と証明は \`NyushiMath.Tokyo.Y2026.Common.CubicTangents\` にある。`。問題全体が共通なら `理科 第2問と共通。…`）。
+- 問題全体が共通なら、Common の README.md に問題文と `## 答え` を書き、問題文の後に各コースへのリンク（`- [理系 第4問](../../Science/Problem04/README.md)`）を置く。各コースの README.md は見出しと `[理系・文系共通の問題文（{題名}）](../../Common/{名前}/README.md)` だけにする（例：`NyushiMath/Nagoya/Y2025/Common/CoinFlips`）。
+- 一部の小問だけ共通なら、問題文と `## 答え` は各コースの README.md に書き、問題文の後に、どの小問が共通かを自コースから見た文で書き（`(1)(2) が文系 第2問 (1)(3) と共通。(3) は理系のみの設問。`）、もう一方のコースと Common の Solution.lean へのリンクを書く。Common の README.md は見出しと各コースの問題文へのリンク（`- [理系 第4問の問題文](../../Science/Problem04/README.md)`）だけにする（例：`NyushiMath/Kyoto/Y2025/Common/PlaneFixedPoint`）。
+
 ## Lib
 
 `NyushiMath/Lib/` には、受験で証明なしに使われる事実のうち Mathlib に（その形では）ないものを、問題の主張の書き方に合わせた形の定理で置く。公式として明示されるもの（例：2曲線で挟まれた面積 = ∫(上 - 下)、1/6公式）のほか、答案で暗黙に前提されるもの（例：曲線で囲まれた部分は2曲線の間の領域、円に外接する多角形の周の長さは辺の長さの和）も含む。主張を問題文に忠実に書くと高校範囲を超える言葉（連結成分、Hausdorff 測度など）が要るので、Lib の定理はその言葉を受験での形に橋渡しする形になることが多い（例：`closure_enclosed_eq_between`）。
@@ -131,70 +223,3 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 主張には現れないので、Tau Ceti の `def` は照合しなくてよい。Tau Ceti から使う結果は、Lib の定理（なければ Solution.lean の補題）に Mathlib の言葉で主張を書き直し、証明の中で Tau Ceti の結果に橋渡しする。Solution.lean・Lib の主張には Tau Ceti の `def` を書かない。
 - `rev` は commit hash で固定し、Tau Ceti の `lake-manifest.json` の mathlib の rev がこちらと同じ commit を選ぶ（Tau Ceti は Mathlib の master を追う）。Mathlib を上げるときは Tau Ceti も合う commit に上げ、`lake update TauCeti` で manifest を更新する（素の `lake update` は他の依存も動かす）。
 - 同じ内容が Mathlib に入ったら、Mathlib に乗り換える。
-
-## 対象
-
-2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜（前期日程・後期日程）の数学。共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
-
-- 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`、千葉大学 `Chiba`、神戸大学 `Kobe`、筑波大学 `Tsukuba`、横浜国立大学 `YNU`、電気通信大学 `UEC`（前期・後期）、浜松医科大学 `HamamatsuMed`、滋賀医科大学 `ShigaMed`
-- 公立：京都府立医科大学 `KyotoPrefMed`、奈良県立医科大学 `NaraMed`（後期）、和歌山県立医科大学 `WakayamaMed`
-- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
-
-大学の ID と名前は `scripts/add-year.sh` の `univ_label` と GitHub の大学のラベル（名前が ID、説明が大学名）に揃える（大学を足すときは3つとも直す）。
-
-## 構成
-
-- `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
-- 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。ファイル形式は雛形（`scripts/add-year.sh` が作る）に従う。
-- コースは問題冊子の単位。
-  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、理系の大学（電通大）なら `Science`、医科大学なら `Medicine`。冊子が文理共通なら `General`（千葉・筑波）。
-  - 東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
-  - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
-  - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
-  - 新しいコース名は `scripts/add-year.sh` の `course_label` に追加する。
-- 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。主定理名はそれぞれの中で `part1`, `part2`, …。
-- 同じ大学・同じ年度の複数コースで共通の問題は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置く（「共通問題」節）。
-- `NyushiMath/Lib/`：公式の定理（「Lib」節）。
-- `NyushiMath.lean` は `scripts/update-imports.sh` が生成する。
-
-## README.md
-
-- 見出しは Solution.lean の雛形の見出しと同じ `# {大学名} {年}年度入試 {コース表示} 第{N}問`（例：`# 東京大学 2026年度入試 文科 第1問`、`# 一橋大学 2025年度入試 後期 文系 第5問 [I]`）。`add-year.sh` は README.md を空で作るので、見出しは自分で書く。
-- 問題文の表記（`## 答え` も同じ）：
-  - 句読点は `，`・`。` に揃える（式を並べるときも `$a$，$b$`）。
-  - 問題文中の数は `$…$` に入れる（`$2$ 点`）。点の名前は `\mathrm{P}`、不等号は `\leqq`・`\geqq`、省略は `\ldots`、積分は `\, dx`。ベクトルは原文の記法に従う（`\overrightarrow{\mathrm{OA}}`・`\vec{a}`）。
-  - 分数は `$…$` と `cases` の中では `\dfrac`、`$$…$$` の直下では `\frac`、分数の中・指数の中では `\frac`。
-  - 別行立ては `$$` だけの行で挟み、中身を2字下げする（環境の中はさらに2字下げ）。
-  - 式の並びの区切り（`a_1 = 1, \quad a_2 = 2`）と条件の前（`\quad (n = 1, 2, 3, \ldots)`）は `\quad`。
-  - 小問は行頭に、問題冊子の番号の表記（`(1)`・`(i)`・`(a)`・`問 1` など）と入れ子の仕方のまま書く。全角の括弧は半角に揃え（`（1）` → `(1)`）、`問 1` の後は全角スペースで区切る（例：`NyushiMath/Kyoto/Y2025/Science/Problem01`）。
-- 選択問題は選択の指示の文も書き、問題文の後にもう一方の README.md へのリンクを置く。
-- 問題文の図：問題の設定を与える図（グラフの辺、図形の配置など）は、同じディレクトリに `figure.svg` を描いて README.md に埋め込む。代替テキストは簡潔にし、図の下に「（図：…）」と、図を見なくても内容（点・線の結び方、位置関係など）が分かる説明を書く（例：`NyushiMath/Hitotsubashi/Y2025/Humanities/Problem05`）。例示だけの図は「（図：…）」と1文で内容を添える。
-- 問題文の表：縦罫線や外枠が必要な表（正規分布表など）は、同じディレクトリに罫線と外枠を描いた `table.svg` を置き、簡潔な代替テキストを付けて README.md に埋め込む。
-- 末尾に `## 答え` 節を置き、小問ごとに答えだけを問題文と同じ記法で書く（過程は書かない）。
-  - 問題文を README.md に起こすときに一緒に書く。主張を書いたら、主定理の結論と一致することを確かめる。
-  - 示せ型の小問は `(1) 証明問題（[Solution.lean](Solution.lean) の \`part1\`）` と書く。
-  - 図示・グラフの概形を描く小問は、読めば図やグラフが描ける程度に特徴（増減・極値・漸近の様子、図形の構成など）を文章で書く。その後に図を添える。
-    - 図は同じディレクトリに `answer-2.svg` のように小問番号を付けた名前（小問がなければ `answer.svg`）で描き、文章の後に埋め込む。代替テキストは簡潔にする（例：`NyushiMath/Tokyo/Y2026/Science/Problem03`）。
-    - 含む境界は実線、含まない境界は破線、含む点は塗りつぶした点、含まない点は白抜きの点で描く。漸近線などの補助線は灰色の細い破線にする。
-    - 正本は文章で、図は補助。図にしか現れない情報を作らない（境界を含むか、端点・交点の座標、漸近線なども文章に書く）。
-    - 図は答えの式から描く（既存の図を写さない）。曲線は式から計算した点列で描き、座標を目分量で書かない。
-    - 主張を書いたら、図も主定理の結論と一致することを確かめる（Lean は図を検査しない）。
-    - 対象は、答えそのものが図になる小問だけ。値・式で答える小問に説明用の図は添えない。
-  - 問題文がリンクだけの README.md（共通問題）には書かず、問題文を置いた README.md に書く。
-
-## 共通問題
-
-同じ大学・同じ年度の複数コースで共通の問題だけが対象。大学や年度をまたいで使う事実は Lib に置く。
-
-- 本体は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置き、主定理名は主となるコース（国公立は理系、私立は理工学部）の小問番号に合わせる。
-- Common の README.md と Solution.lean の見出しは `# {題名}（{大学} {年}年度入試 理系 第4問・文系 第3問）`。コースの呼び方は各コースの見出しに合わせ（東大は理科・文科）、番号が同じなら `理系・文系 第2問`、一部の小問だけ共通なら小問のあるコースに共通の小問番号を書く（`理系 第4問 (1)・文系 第5問`、`理科 第4問 (1)(2)・文科 第4問 (2)(3)`）。
-- 各コースの Solution.lean は Common を `public import` し（主張が Common の `def` を使うので `public` を付ける）、Common の namespace を `open` して、自コースの小問番号で `partN` を再掲する（例：`NyushiMath/Tokyo/Y2026/Humanities/Problem04`）。モジュール docstring の問題文リンクの後に、どの小問が共通かを自コースから見た文と Common の場所を書く（`(2)(3) は理科 第4問 (1)(2) と共通。設定と証明は \`NyushiMath.Tokyo.Y2026.Common.CubicTangents\` にある。`。問題全体が共通なら `理科 第2問と共通。…`）。
-- 問題全体が共通なら、Common の README.md に問題文と `## 答え` を書き、問題文の後に各コースへのリンク（`- [理系 第4問](../../Science/Problem04/README.md)`）を置く。各コースの README.md は見出しと `[理系・文系共通の問題文（{題名}）](../../Common/{名前}/README.md)` だけにする（例：`NyushiMath/Nagoya/Y2025/Common/CoinFlips`）。
-- 一部の小問だけ共通なら、問題文と `## 答え` は各コースの README.md に書き、問題文の後に、どの小問が共通かを自コースから見た文で書き（`(1)(2) が文系 第2問 (1)(3) と共通。(3) は理系のみの設問。`）、もう一方のコースと Common の Solution.lean へのリンクを書く。Common の README.md は見出しと各コースの問題文へのリンク（`- [理系 第4問の問題文](../../Science/Problem04/README.md)`）だけにする（例：`NyushiMath/Kyoto/Y2025/Common/PlaneFixedPoint`）。
-
-## コマンド
-
-- `lake exe cache get`：Mathlib のビルド済みキャッシュを取得。
-- `lake build NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution`：1ファイルを確認。全体は `lake build`。
-- `scripts/add-year.sh 大学 年 [コース:問題数 …]`：雛形（`Problem{NN}/README.md`（空）と `Solution.lean`）を作り、最後に `update-imports.sh` を呼ぶ。東大以外は `コース:問題数` が必須（例：`scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5`）。
-- `scripts/update-imports.sh`：`NyushiMath.lean`（全ファイルを import するルート）を生成し直す。Common・Lib のファイルを追加したら実行する。

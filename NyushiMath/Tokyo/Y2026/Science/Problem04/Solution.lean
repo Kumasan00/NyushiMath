@@ -18,11 +18,11 @@ namespace NyushiMath.Tokyo.Y2026.Science.Problem04
 open NyushiMath.Tokyo.Y2026.Common.CubicTangents Real
 
 /-- (1) 条件 (∗) を満たす P, Q が存在する k の範囲は k > √3/3。 -/
-theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) :=
-  Common.CubicTangents.part1 k
+theorem part1 : kRange = Set.Ioi (√3 / 3) :=
+  Common.CubicTangents.part1
 
 /-- (2) S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。 -/
-theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
+theorem part2 (k : ℝ) (hk : k ∈ kRange) :
     MaxEqFourMin k ↔ k = 5 * √3 / 12 :=
   Common.CubicTangents.part2 k hk
 

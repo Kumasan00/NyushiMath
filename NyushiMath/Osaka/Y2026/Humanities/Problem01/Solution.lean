@@ -19,6 +19,29 @@ def Seq (a : ℕ → ℝ) : Prop :=
   (∀ n ≥ 1, 0 < a n) ∧ a 1 = 1 ∧ a 2 = 2 ∧
     ∀ n ≥ 1, a (n + 2) = 3 ^ n * a (n + 1) ^ 2 / a n
 
+/-- 3 の指数の漸化式：ₙ₊₂C₃ + ₙC₃ = 2 · ₙ₊₁C₃ + n。 -/
+theorem choose_three_rec (n : ℕ) :
+    (n + 2).choose 3 + n.choose 3 = 2 * (n + 1).choose 3 + n := by
+  have e1 : (n + 2).choose 3 = (n + 1).choose 2 + (n + 1).choose 3 :=
+    Nat.choose_succ_succ' (n + 1) 2
+  have e2 : (n + 1).choose 2 = n.choose 1 + n.choose 2 := Nat.choose_succ_succ' n 1
+  have e3 : (n + 1).choose 3 = n.choose 2 + n.choose 3 := Nat.choose_succ_succ' n 2
+  rw [Nat.choose_one_right] at e2
+  omega
+
+/-- 条件を満たす数列が存在する。 -/
+theorem exists_seq : ∃ a, Seq a := by
+  -- aₙ = 2^{n-1} · 3^{ₙC₃} が条件を満たす（a₀ の値は条件に現れない）。
+  refine ⟨fun n ↦ 2 ^ n / 2 * 3 ^ n.choose 3, fun n _ ↦ by positivity,
+    by norm_num [Nat.choose_eq_zero_of_lt], by norm_num [Nat.choose_eq_zero_of_lt],
+    fun n _ ↦ ?_⟩
+  rw [eq_div_iff (by positivity)]
+  have h3 : (3 : ℝ) ^ (n + 2).choose 3 * 3 ^ n.choose 3 =
+      3 ^ n * (3 ^ (n + 1).choose 3) ^ 2 := by
+    rw [← pow_add, choose_three_rec, ← pow_mul, ← pow_add]
+    ring_nf
+  linear_combination (2 : ℝ) ^ (n + 2) / 2 * 2 ^ n / 2 * h3
+
 /-- bₙ = log₂ a_{n+1} - log₂ aₙ (n = 1, 2, 3, …)。 -/
 noncomputable def b (a : ℕ → ℝ) (n : ℕ) : ℝ := Real.logb 2 (a (n + 1)) - Real.logb 2 (a n)
 
@@ -164,16 +187,6 @@ theorem part2 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
 end Alt.Telescoping
 
 namespace Alt.PrimeExponents
-
-/-- 3 の指数の漸化式：ₙ₊₂C₃ + ₙC₃ = 2 · ₙ₊₁C₃ + n。 -/
-theorem choose_three_rec (n : ℕ) :
-    (n + 2).choose 3 + n.choose 3 = 2 * (n + 1).choose 3 + n := by
-  have e1 : (n + 2).choose 3 = (n + 1).choose 2 + (n + 1).choose 3 :=
-    Nat.choose_succ_succ' (n + 1) 2
-  have e2 : (n + 1).choose 2 = n.choose 1 + n.choose 2 := Nat.choose_succ_succ' n 1
-  have e3 : (n + 1).choose 3 = n.choose 2 + n.choose 3 := Nat.choose_succ_succ' n 2
-  rw [Nat.choose_one_right] at e2
-  omega
 
 /-- n ≥ 1 のとき aₙ = 2^{n-1} · 3^{ₙC₃}（2 と 3 の指数についての数学的帰納法）。 -/
 theorem eq_pow_mul_pow {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :

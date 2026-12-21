@@ -31,11 +31,11 @@ theorem part1 (θ : ℝ) (h₀ : -(π / 2) < θ) (h₁ : θ < π / 6) :
   field_simp
 
 /-- (2) 条件 (∗) を満たす P, Q が存在する k の範囲は k > √3/3。 -/
-theorem part2 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) :=
-  Common.CubicTangents.part1 k
+theorem part2 : kRange = Set.Ioi (√3 / 3) :=
+  Common.CubicTangents.part1
 
 /-- (3) S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。 -/
-theorem part3 (k : ℝ) (hk : √3 / 3 < k) :
+theorem part3 (k : ℝ) (hk : k ∈ kRange) :
     MaxEqFourMin k ↔ k = 5 * √3 / 12 :=
   Common.CubicTangents.part2 k hk
 

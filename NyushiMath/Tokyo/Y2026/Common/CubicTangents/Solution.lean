@@ -131,6 +131,9 @@ theorem exists_slope_angle (k φ : ℝ)
     ring
   rw [hs, ht]
 
+/-- 理科 (1)・文科 (2) の対象：条件 (∗) を満たす P, Q が存在する k の範囲。 -/
+def kRange : Set ℝ := {k | ∃ p q, Cond k p q}
+
 /-- O, P, Q における3本の接線の和集合。 -/
 def tangents (k p q : ℝ) : Set Plane := tangent k 0 ∪ tangent k p ∪ tangent k q
 
@@ -152,7 +155,8 @@ def MaxEqFourMin (k : ℝ) : Prop :=
   ∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m ∧ M = 4 * m
 
 /-- 理科 (1)・文科 (2)：条件 (∗) を満たす P, Q が存在する k の範囲は k > √3/3。 -/
-theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := by
+theorem part1 : kRange = Set.Ioi (√3 / 3) := by
+  ext k
   have hroot : (√(3 : ℝ))⁻¹ = √3 / 3 := by
     have hsq := sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
     have hne := (sqrt_pos.2 (by norm_num : (0 : ℝ) < 3)).ne'
@@ -217,10 +221,10 @@ theorem finite_areaValues (k : ℝ) : (areaValues k).Finite := by
   rintro S ⟨p, q, ⟨_, _, _, _, _, _, hp, hq, _⟩, rfl⟩
   exact ⟨(p, q), ⟨(lineAngle_dir k 0 p).symm.trans hp, (lineAngle_dir k 0 q).symm.trans hq⟩, rfl⟩
 
-/-- 許容されるすべての k に対し，面積 S は最大値と最小値をとる。 -/
-theorem area_extrema (k : ℝ) (hk : √3 / 3 < k) :
+/-- k が理科 (1)・文科 (2) で定まる範囲にあるとき，面積 S は最大値と最小値をとる。 -/
+theorem area_extrema (k : ℝ) (hk : k ∈ kRange) :
     ∃ M m, IsGreatest (areaValues k) M ∧ IsLeast (areaValues k) m := by
-  obtain ⟨p, q, hpq⟩ := (part1 k).2 hk
+  obtain ⟨p, q, hpq⟩ := hk
   have hne : (areaValues k).Nonempty := ⟨area k p q, p, q, hpq, rfl⟩
   have hc := (finite_areaValues k).isCompact
   obtain ⟨M, hM⟩ := hc.exists_isGreatest hne
@@ -720,11 +724,13 @@ theorem maxEqFourMin_iff_of_cond_iff {k : ℝ} (hk : √3 / 3 < k)
 
 /-- 理科 (2)・文科 (3)：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
 
-条件 (∗) は P, Q での傾きが t₁, t₂（順不同）であることと同値（`cond_iff`）なので，
+`part1` より k > √3/3 で，条件 (∗) は P, Q での傾きが t₁, t₂（順不同）であることと同値
+（`cond_iff`）なので，
 `maxEqFourMin_iff_of_cond_iff` による。 -/
-theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
-    MaxEqFourMin k ↔ k = 5 * √3 / 12 :=
-  maxEqFourMin_iff_of_cond_iff hk (cond_iff hk)
+theorem part2 (k : ℝ) (hk : k ∈ kRange) :
+    MaxEqFourMin k ↔ k = 5 * √3 / 12 := by
+  replace hk : √3 / 3 < k := by rwa [part1] at hk
+  exact maxEqFourMin_iff_of_cond_iff hk (cond_iff hk)
 
 /-! ### 別解（傾斜角）
 
@@ -851,8 +857,9 @@ theorem four_iff {k : ℝ} (hk : √3 / 3 < k) :
 
 S は Kρ と K/ρ（ρ < 1）の2値をとるので M = K/ρ, m = Kρ。
 M = 4m ⟺ b = 9a ⟺ k = 5√3/12。 -/
-theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
+theorem part2 (k : ℝ) (hk : k ∈ kRange) :
     MaxEqFourMin k ↔ k = 5 * √3 / 12 := by
+  replace hk : √3 / 3 < k := by rwa [part1] at hk
   unfold MaxEqFourMin
   obtain ⟨hρ, hρ1⟩ := ratio_pos hk
   obtain ⟨hmem₁, hmem₂⟩ := mem_areaValues hk
@@ -952,8 +959,9 @@ theorem ratio_iff {k : ℝ} (hk : √3 / 3 < k) :
 /-- 理科 (2)・文科 (3) 別解（相似）：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
 
 m, M は1辺 AB, BC の正三角形の面積で，2つは相似。M = 4m ⟺ AB:BC = 1:2 ⟺ β = 3α ⟺ k = 5√3/12。 -/
-theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
+theorem part2 (k : ℝ) (hk : k ∈ kRange) :
     MaxEqFourMin k ↔ k = 5 * √3 / 12 := by
+  replace hk : √3 / 3 < k := by rwa [part1] at hk
   obtain ⟨hm, hM⟩ := mem_areaValues hk
   have hlt := mul_lt_mul_of_pos_left (pow_lt_pow_left₀ (dist_lt hk) dist_nonneg two_ne_zero)
     (by have := sqrt_three_pos; positivity : (0 : ℝ) < √3 / 4)
@@ -1113,7 +1121,8 @@ theorem cond_iff {k : ℝ} (hk : √3 / 3 < k) (p q : ℝ) :
 
 P, Q での接線の傾きは2次方程式 (3k² - 1)m² - 8km + 3 - k² = 0 の -k より大きい相異なる2解なので
 k > √3/3。逆に k > √3/3 なら，傾きが t₁, t₂ となる P, Q が条件 (∗) を満たす。 -/
-theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := by
+theorem part1 : kRange = Set.Ioi (√3 / 3) := by
+  ext k
   change (∃ p q, Cond k p q) ↔ √3 / 3 < k
   constructor
   · rintro ⟨p, q, hp0, hq0, -, -, -, -, hp, hq, hpq⟩
@@ -1127,11 +1136,12 @@ theorem part1 (k : ℝ) : (∃ p q, Cond k p q) ↔ k ∈ Set.Ioi (√3 / 3) := 
 
 /-- 理科 (2)・文科 (3) 別解（内積）：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
 
-条件 (∗) は P, Q での傾きが t₁, t₂（順不同）であることと同値（内積で示した
-`Alt.InnerProduct.cond_iff`）なので，`maxEqFourMin_iff_of_cond_iff` による。 -/
-theorem part2 (k : ℝ) (hk : √3 / 3 < k) :
-    MaxEqFourMin k ↔ k = 5 * √3 / 12 :=
-  maxEqFourMin_iff_of_cond_iff hk (Alt.InnerProduct.cond_iff hk)
+`Alt.InnerProduct.part1` より k > √3/3 で，条件 (∗) は P, Q での傾きが t₁, t₂（順不同）である
+ことと同値（内積で示した `Alt.InnerProduct.cond_iff`）なので，`maxEqFourMin_iff_of_cond_iff` による。 -/
+theorem part2 (k : ℝ) (hk : k ∈ kRange) :
+    MaxEqFourMin k ↔ k = 5 * √3 / 12 := by
+  replace hk : √3 / 3 < k := by rwa [Alt.InnerProduct.part1] at hk
+  exact maxEqFourMin_iff_of_cond_iff hk (Alt.InnerProduct.cond_iff hk)
 
 end Alt.InnerProduct
 

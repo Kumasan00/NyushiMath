@@ -557,16 +557,14 @@ theorem tendsto_mul_exp_sub_one :
   simp only [Function.comp_apply]
   field_simp
 
-/-- (3) (2) で求めた S_n について lim_{n → ∞} S_n = 0 である。 -/
-theorem part3 (S : ℕ → ℝ)
-    (hS : ∀ n, 0 < n → ∃ a t, 0 < a ∧ CommonTangent n a t ∧ S n = area n a) :
-    Tendsto S atTop (𝓝 0) := by
-  -- S_n = -n/(n + 1) e^(1/n) + n(e^(1/n) - 1)。
-  have hS' : ∀ᶠ n : ℕ in atTop,
-      -((n : ℝ) / (n + 1) * exp (1 / n)) + n * (exp (1 / n) - 1) = S n := by
-    refine eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩
-    obtain ⟨a, t, ha, h, hSn⟩ := hS n hn
-    rw [hSn, part2 n hn a ha t h]
+/-- (3) S_n = n²/(n + 1) e^(1/n) - n（(2) の答えを代入）について lim_{n → ∞} S_n = 0 である。 -/
+theorem part3 :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) ^ 2 / ((n : ℝ) + 1) * exp (1 / (n : ℝ)) - n) atTop (𝓝 0) := by
+  -- n ≥ 1 で S_n = -n/(n + 1) e^(1/n) + n(e^(1/n) - 1)。
+  have hS : ∀ᶠ n : ℕ in atTop,
+      -((n : ℝ) / (n + 1) * exp (1 / n)) + n * (exp (1 / n) - 1) =
+        (n : ℝ) ^ 2 / ((n : ℝ) + 1) * exp (1 / (n : ℝ)) - n := by
+    filter_upwards [eventually_ge_atTop 1] with n _
     have : (n : ℝ) + 1 ≠ 0 := by positivity
     field_simp
     ring
@@ -575,7 +573,7 @@ theorem part3 (S : ℕ → ℝ)
       (continuous_exp.tendsto 0).comp tendsto_one_div_atTop_nhds_zero_nat
   have h := ((tendsto_natCast_div_add_atTop (1 : ℝ)).mul hexp).neg.add tendsto_mul_exp_sub_one
   rw [mul_one, neg_add_cancel] at h
-  exact h.congr' hS'
+  exact h.congr' hS
 
 namespace Alt.LogInequality
 
@@ -747,18 +745,18 @@ theorem tendsto_div_sq_sub_one :
   rw [Pi.div_apply, div_eq_div_iff hn4 hn3]
   field_simp
 
-/-- (3) 別解（はさみうちの原理）：(2) で求めた S_n について lim_{n → ∞} S_n = 0 である。 -/
-theorem part3 (S : ℕ → ℝ)
-    (hS : ∀ n, 0 < n → ∃ a t, 0 < a ∧ CommonTangent n a t ∧ S n = area n a) :
-    Tendsto S atTop (𝓝 0) := by
-  -- 面積だから 0 ≤ S_n，n ≥ 2 で S_n ≤ n/(n² - 1)。
+/-- (3) 別解（はさみうちの原理）：S_n = n²/(n + 1) e^(1/n) - n（(2) の答えを代入）について
+lim_{n → ∞} S_n = 0 である。 -/
+theorem part3 :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) ^ 2 / ((n : ℝ) + 1) * exp (1 / (n : ℝ)) - n) atTop (𝓝 0) := by
+  -- n ≥ 1 で S_n は面積だから 0 ≤ S_n，n ≥ 2 で S_n ≤ n/(n² - 1)。
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds tendsto_div_sq_sub_one
-    (eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩) (eventually_atTop.2 ⟨2, fun n hn ↦ ?_⟩)
-  · obtain ⟨a, t, -, -, hSn⟩ := hS n hn
-    rw [hSn]
+    ?_ ?_
+  · filter_upwards [eventually_ge_atTop 1] with n hn
+    rw [← part2 n hn (1 / exp 1) (by positivity) (exp (1 / n))
+      ((commonTangent_iff_eq hn _ _).2 ⟨rfl, rfl⟩)]
     exact ENNReal.toReal_nonneg
-  · obtain ⟨a, t, ha, h, hSn⟩ := hS n (by omega)
-    rw [hSn, part2 n (by omega) a ha t h]
+  · filter_upwards [eventually_ge_atTop 2] with n hn
     exact area_formula_le hn
 
 end Alt.Squeeze

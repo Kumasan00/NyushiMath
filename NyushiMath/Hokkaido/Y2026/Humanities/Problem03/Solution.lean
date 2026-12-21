@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
@@ -73,13 +74,13 @@ theorem perp_iff (H : Space) :
 /-- (1) の H(-t, 1 - t, 2s - 2t) について，OH→ · AB→ = 2(2s - 2t) = 4s - 4t。 -/
 theorem inner_AB (s t : ℝ) :
     inner ℝ (!₂[-t, 1 - t, 2 * s - 2 * t] - O) (B - A) = 4 * s - 4 * t := by
-  simp [O, A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  simp [O, A, B, NyushiMath.inner_eq_fin_three]
   ring
 
 /-- (1) の H(-t, 1 - t, 2s - 2t) について，OH→ · AC→ = t - (1 - t) - 2(2s - 2t) = 6t - 4s - 1。 -/
 theorem inner_AC (s t : ℝ) :
     inner ℝ (!₂[-t, 1 - t, 2 * s - 2 * t] - O) (C - A) = 6 * t - 4 * s - 1 := by
-  simp [O, A, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  simp [O, A, C, NyushiMath.inner_eq_fin_three]
   ring
 
 /-- (2) 平面上の点 H について，平面と直線 OH が直交するのは H = (-1/2, 1/2, 0) のときに限る。 -/
@@ -122,15 +123,13 @@ theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
 theorem area_ABC :
     1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2) = √2 := by
   have hB : ‖B -ᵥ A‖ ^ 2 = 4 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [A, B, Fin.sum_univ_three]
+    simp [A, B, NyushiMath.norm_sq_eq_fin_three]
     norm_num
   have hC : ‖C -ᵥ A‖ ^ 2 = 6 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [A, C, Fin.sum_univ_three]
+    simp [A, C, NyushiMath.norm_sq_eq_fin_three]
     norm_num
   have hBC : inner ℝ (B -ᵥ A) (C -ᵥ A) = -4 := by
-    simp [A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    simp [A, B, C, NyushiMath.inner_eq_fin_three]
     norm_num
   rw [hB, hC, hBC, show (4 * 6 - (-4) ^ 2 : ℝ) = 2 ^ 2 * 2 by norm_num,
     Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
@@ -184,14 +183,12 @@ theorem affineIndependent_OAB : AffineIndependent ℝ ![O, A, B] := by
 theorem area_OAB :
     1 / 2 * √(‖A -ᵥ O‖ ^ 2 * ‖B -ᵥ O‖ ^ 2 - inner ℝ (A -ᵥ O) (B -ᵥ O) ^ 2) = 1 := by
   have hA : ‖A -ᵥ O‖ ^ 2 = 1 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [O, A, Fin.sum_univ_three]
+    simp [O, A, NyushiMath.norm_sq_eq_fin_three]
   have hB : ‖B -ᵥ O‖ ^ 2 = 5 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [O, B, Fin.sum_univ_three]
+    simp [O, B, NyushiMath.norm_sq_eq_fin_three]
     norm_num
   have hAB : inner ℝ (A -ᵥ O) (B -ᵥ O) = 1 := by
-    simp [O, A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    simp [O, A, B, NyushiMath.inner_eq_fin_three]
   rw [hA, hB, hAB, show (1 * 5 - 1 ^ 2 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num
 
@@ -209,7 +206,7 @@ theorem infDist_C_eq_dist :
     fin_cases i <;> simp [O, A, B]
   · rw [NyushiMath.mem_orthogonal_direction_affineSpan_iff]
     constructor <;>
-      simp [O, A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+      simp [O, A, B, C, NyushiMath.inner_eq_fin_three]
 
 /-- C(-1, 0, -2) と (0, 0, -2) の距離は 1。 -/
 theorem dist_C : dist C !₂[0, 0, -2] = 1 := by

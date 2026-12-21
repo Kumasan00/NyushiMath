@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 
@@ -59,39 +61,26 @@ theorem dist_center_midpoint {O A B : Plane} (h : Setting O A B) :
   have hsq : dist O (midpoint ℝ A B) ^ 2 = (1 / 2) ^ 2 := by linarith
   exact (pow_left_inj₀ dist_nonneg (by norm_num) two_ne_zero).1 hsq
 
-/-- P が C 上にあれば，PM ≤ PO + OM = 3/2。 -/
-theorem dist_midpoint_le {O A B P : Plane} (h : Setting O A B) (hP : P ∈ C O) :
-    dist P (midpoint ℝ A B) ≤ 3 / 2 := by
-  rw [C, mem_sphere] at hP
-  have := dist_triangle P O (midpoint ℝ A B)
-  rw [hP, dist_center_midpoint h] at this
-  linarith
-
-/-- 直線 MO 上で O に関して M と反対側にある C 上の点 P₀ = O + 2(O - M) は，P₀M = 3/2 をみたす。 -/
-theorem exists_far {O A B : Plane} (h : Setting O A B) :
-    ∃ P ∈ C O, dist P (midpoint ℝ A B) = 3 / 2 := by
+/-- P が円周 C 上を動くとき，PM の最大値は PO + OM = 1 + 1/2 = 3/2（円周上の点と定点の距離の
+最大値。最大値をとるのは直線 MO 上で O に関して M と反対側にある C 上の点）。 -/
+theorem isGreatest_dist_midpoint {O A B : Plane} (h : Setting O A B) :
+    IsGreatest ((fun P ↦ dist P (midpoint ℝ A B)) '' C O) (3 / 2) := by
   have hOM := dist_center_midpoint h
-  rw [dist_eq_norm] at hOM
-  refine ⟨O + (2 : ℝ) • (O - midpoint ℝ A B), ?_, ?_⟩
-  · rw [C, mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_smul, hOM]
-    norm_num
-  · rw [dist_eq_norm,
-      show O + (2 : ℝ) • (O - midpoint ℝ A B) - midpoint ℝ A B = (3 : ℝ) • (O - midpoint ℝ A B) by
-        module,
-      norm_smul, hOM]
-    norm_num
+  have := NyushiMath.isGreatest_dist_sphere zero_le_one (dist_pos.1 (by rw [hOM]; norm_num))
+  rwa [hOM, show (1 : ℝ) + 1 / 2 = 3 / 2 by norm_num] at this
 
 /-- P が円周 C 上を動くとき，AP² + BP² の最大値は 6。 -/
 theorem main {O A B : Plane} (h : Setting O A B) : IsGreatest (f A B '' C O) 6 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hAB := h.2.2
+  obtain ⟨⟨P₀, hP₀, hP₀M⟩, hle⟩ := isGreatest_dist_midpoint h
   constructor
-  · obtain ⟨P, hP, hPM⟩ := exists_far h
-    refine ⟨P, hP, ?_⟩
-    rw [f_eq_midpoint, hPM, hAB, h3]
+  · refine ⟨P₀, hP₀, ?_⟩
+    dsimp only at hP₀M
+    rw [f_eq_midpoint, hP₀M, hAB, h3]
     norm_num
   · rintro _ ⟨P, hP, rfl⟩
-    have hPM := dist_midpoint_le h hP
+    have hPM : dist P (midpoint ℝ A B) ≤ 3 / 2 := hle ⟨P, hP, rfl⟩
     rw [f_eq_midpoint, hAB, h3]
     nlinarith [dist_nonneg (x := P) (y := midpoint ℝ A B)]
 
@@ -102,12 +91,10 @@ open RealInnerProductSpace
 /-- a = OA，b = OB とすると，|a - b|² = 3 より a・b = -1/2。 -/
 theorem inner_eq {O A B : Plane} (h : Setting O A B) : ⟪A - O, B - O⟫ = -1 / 2 := by
   obtain ⟨hA, hB, hAB⟩ := h
-  rw [C, mem_sphere, dist_eq_norm] at hA hB
-  rw [dist_eq_norm] at hAB
-  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have := norm_sub_sq_real (A - O) (B - O)
-  rw [show A - O - (B - O) = A - B by abel, hAB, hA, hB, h3] at this
-  linarith
+  rw [C, mem_sphere] at hA hB
+  rw [← vsub_eq_sub, ← vsub_eq_sub, NyushiMath.inner_vsub_vsub_eq_dist_sq, dist_comm O A,
+    dist_comm O B, hA, hB, hAB, Real.sq_sqrt (by norm_num)]
+  norm_num
 
 /-- |a + b|² = |a|² + 2a・b + |b|² = 1 より |a + b| = 1。 -/
 theorem norm_add_eq {O A B : Plane} (h : Setting O A B) : ‖(A - O) + (B - O)‖ = 1 := by

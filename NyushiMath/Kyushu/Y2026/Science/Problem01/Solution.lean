@@ -1,6 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Vector
 
 /-!
 # 九州大学 2026年度入試 理系 第1問
@@ -56,18 +59,13 @@ open RealInnerProductSpace
 
 /-- P との内積の成分表示：⟪P, v⟫ =（x 成分）+ √3 ·（z 成分）。 -/
 theorem inner_P (v : Space) : ⟪P, v⟫ = v 0 + √3 * v 2 := by
-  simp [P, PiLp.inner_apply, Fin.sum_univ_three]
-  ring
+  simp [P, NyushiMath.inner_eq_fin_three]
 
 /-- |OP|² = 4。 -/
 theorem inner_P_self : ⟪P, P⟫ = 4 := by
   rw [inner_P]
   simp [P]
   norm_num
-
-/-- 大きさの2乗の成分表示。 -/
-theorem norm_sq_eq_coord (v : Space) : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
 
 /-- ベクトル v が直線 OP と直交する平面の方向にあることは，⟪P, v⟫ = 0 と同値。 -/
 theorem mem_perp_iff (v : Space) : v ∈ (line[ℝ, O, P]).directionᗮ ↔ ⟪P, v⟫ = 0 := by
@@ -79,8 +77,7 @@ OX² = OH² + HX²（OH² = 4k²）。 -/
 theorem norm_smul_P_add_sq (k : ℝ) {v : Space} (hv : ⟪P, v⟫ = 0) :
     ‖k • P + v‖ ^ 2 = 4 * k ^ 2 + ‖v‖ ^ 2 := by
   have hP : ‖P‖ ^ 2 = 4 := by rw [← real_inner_self_eq_norm_sq, inner_P_self]
-  rw [norm_add_sq_real, inner_smul_left, hv, norm_smul, mul_pow, hP]
-  simp
+  rw [NyushiMath.norm_smul_add_sq, hv, hP]
   ring
 
 /-- 直線 OP 上の点 k P（k² = 2）を通り直線 OP と直交する平面と S の共通部分は，
@@ -88,17 +85,19 @@ k P を中心とする半径 1 の円。 -/
 theorem isUnitCircle_mk' {k : ℝ} (hk : k ^ 2 = 2) :
     IsUnitCircle (AffineSubspace.mk' (k • P) (line[ℝ, O, P]).directionᗮ) (k • P) := by
   refine ⟨AffineSubspace.self_mem_mk' _ _, ?_⟩
-  ext X
-  simp only [C, S, Set.mem_inter_iff, SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
-    Metric.mem_sphere, dist_eq_norm]
-  rw [mem_perp_iff]
-  simp only [O, sub_zero]
-  refine and_congr_right fun hX ↦ ?_
-  have h := norm_smul_P_add_sq k hX
-  rw [add_sub_cancel, hk] at h
-  rw [← pow_left_inj₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 3) two_ne_zero,
-    ← pow_left_inj₀ (norm_nonneg _) zero_le_one two_ne_zero, h]
-  constructor <;> intro <;> linarith
+  -- 中心 O と平面の距離は OH = |k| OP = √8（H = k P は O から平面に下ろした垂線の足）
+  have hd : dist O (k • P) ^ 2 = 8 := by
+    rw [dist_comm, dist_eq_norm, O, sub_zero, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, hk,
+      ← real_inner_self_eq_norm_sq, inner_P_self]
+    norm_num
+  -- 平面と S の交わりは，H を中心とする半径 √(3² - OH²) = 1 の円
+  rw [C, S, NyushiMath.inter_sphere_eq_inter_sphere_foot _ (AffineSubspace.self_mem_mk' _ _) ?_
+    (by nlinarith [dist_nonneg (x := O) (y := k • P)]), hd]
+  · norm_num
+  · rw [AffineSubspace.direction_mk', Submodule.orthogonal_orthogonal,
+      show O - k • P = (-k) • (P -ᵥ O) by simp [O]]
+    exact Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction
+      (right_mem_affineSpan_pair ℝ O P) (left_mem_affineSpan_pair ℝ O P))
 
 /-- 条件を満たす平面 T₁，T₂ と円の中心 c₁，c₂ が存在する。 -/
 theorem exists_setting : ∃ T₁ T₂ c₁ c₂, Setting T₁ T₂ c₁ c₂ := by
@@ -146,18 +145,13 @@ theorem center_eq {T : AffineSubspace ℝ Space} {c : Space} (hT : IsPerpOP T)
     (hc : IsUnitCircle T c) : c = !₂[√2, 0, √6] ∨ c = !₂[-√2, 0, -√6] := by
   obtain ⟨he, hn⟩ := inner_center_eq_zero_and_norm_sq hT hc (v := !₂[0, 1, 0])
     (by rw [inner_P]; simp)
-    (by rw [← pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero, norm_sq_eq_coord]; simp)
+    (by simp [NyushiMath.norm_eq_fin_three])
   obtain ⟨hw, -⟩ := inner_center_eq_zero_and_norm_sq hT hc (v := !₂[√3 / 2, 0, -1 / 2])
     (by rw [inner_P]; simp; ring_nf)
-    (by
-      rw [← pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero, norm_sq_eq_coord]
-      simp
-      ring_nf
-      norm_num)
-  simp only [PiLp.inner_apply, RCLike.inner_apply, ringHom_apply, Fin.sum_univ_three, Fin.isValue,
-    Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul, zero_add, Matrix.cons_val,
-    add_zero] at he hw
-  rw [norm_sq_eq_coord, he] at hn
+    (by rw [NyushiMath.norm_eq_fin_three, Real.sqrt_eq_one]; norm_num [div_pow])
+  simp only [NyushiMath.inner_eq_fin_three, Fin.isValue, Matrix.cons_val_zero, mul_zero,
+    Matrix.cons_val_one, mul_one, zero_add, Matrix.cons_val, add_zero] at he hw
+  rw [NyushiMath.norm_sq_eq_fin_three, he] at hn
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hc2 : c 2 = √3 * c 0 := by nlinarith
   have hc0 : c 0 ^ 2 = √2 ^ 2 := by rw [hc2] at hn; rw [Real.sq_sqrt (by norm_num)]; nlinarith
@@ -262,7 +256,7 @@ theorem part2 {T₁ T₂ : AffineSubspace ℝ Space} {c₁ c₂ : Space} (h : Se
   simp only [Set.mem_inter_iff, zPlane, Set.mem_ofPred_eq, mem_lateral_iff h]
   have hd := norm_sub_foot_sq Q
   have hcoord (hz : Q 2 = 0) : ‖Q‖ ^ 2 - ⟪P, Q⟫ ^ 2 / 4 = 3 / 4 * Q 0 ^ 2 + Q 1 ^ 2 := by
-    rw [norm_sq_eq_coord Q, inner_P, hz]
+    rw [NyushiMath.norm_sq_eq_fin_three Q, inner_P, hz]
     ring
   constructor
   · rintro ⟨⟨s, -, hsP, hs₁⟩, hz⟩

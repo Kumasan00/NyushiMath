@@ -73,10 +73,6 @@ theorem image_f : f '' Icc 0 1 = Icc (f 0) (f 1) :=
 theorem exists_isInverse : ∃ g, IsInverse g :=
   NyushiMath.exists_inverse strictMonoOn_f.injOn
 
-/-- g は f(0) ≤ y ≤ f(1) で連続（逆関数の連続性）。 -/
-theorem continuousOn_g {g : ℝ → ℝ} (hg : IsInverse g) : ContinuousOn g (Icc (f 0) (f 1)) :=
-  NyushiMath.continuousOn_inverse_Icc zero_le_one continuousOn_f strictMonoOn_f hg.2.1
-
 /-- 逆関数の微分：f(0) < y < f(1) のとき g'(y) = 1/f'(g(y))。 -/
 theorem hasDerivAt_g {g : ℝ → ℝ} (hg : IsInverse g) {y : ℝ} (hy : y ∈ Ioo (f 0) (f 1)) :
     HasDerivAt g (1 / cos (g y) ^ 2 - g y)⁻¹ y := by
@@ -144,15 +140,8 @@ theorem continuousOn_tan_uIcc : ContinuousOn tan (uIcc 0 1) := fun _ hx ↦
 
 /-- ∫_0^1 tan x dx = [-log(cos x)]_0^1 = -log(cos 1)。 -/
 theorem integral_tan_zero_one : ∫ x in (0 : ℝ)..1, tan x = -log (cos 1) := by
-  have h : ∀ x ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun x ↦ -log (cos x)) (tan x) x := by
-    intro x hx
-    rw [uIcc_of_le zero_le_one] at hx
-    have := ((hasDerivAt_cos x).log (cos_pos_of_mem_Icc hx).ne').neg
-    convert this using 1
-    rw [tan_eq_sin_div_cos]
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h continuousOn_tan_uIcc.intervalIntegrable]
-  simp
+  rw [NyushiMath.integral_tan fun x hx ↦ (cos_pos_of_mem_uIcc hx).ne', cos_zero, abs_one,
+    log_one, abs_of_pos (cos_pos_of_mem_Icc ⟨zero_le_one, le_rfl⟩), add_zero]
 
 /-- 部分積分：∫_0^1 x/cos²x dx = [x tan x]_0^1 - ∫_0^1 tan x dx = tan 1 + log(cos 1)。 -/
 theorem integral_mul_one_div_cos_sq :
@@ -170,17 +159,12 @@ theorem integral_mul_one_div_cos_sq :
 /-- 置換積分（y = f(x)）：∫_{f(0)}^{f(1)} g(y) dy = ∫_0^1 g(f(x)) f'(x) dx = ∫_0^1 x(1/cos²x - x) dx。 -/
 theorem integral_g {g : ℝ → ℝ} (hg : IsInverse g) :
     ∫ y in f 0..f 1, g y = ∫ x in (0 : ℝ)..1, x * (1 / cos x ^ 2 - x) := by
-  have hc {x : ℝ} (hx : x ∈ uIcc (0 : ℝ) 1) : cos x ≠ 0 :=
-    (cos_pos_of_mem_uIcc hx).ne'
   have hd' : ContinuousOn (fun x ↦ 1 / cos x ^ 2 - x) (uIcc 0 1) :=
     (continuousOn_const.div (continuous_cos.pow 2).continuousOn
-      fun x hx ↦ pow_ne_zero 2 (hc hx)).sub continuousOn_id
-  have hgc : ContinuousOn g (f '' uIcc 0 1) := by
-    rw [uIcc_of_le zero_le_one, image_f]
-    exact continuousOn_g hg
-  rw [← intervalIntegral.integral_comp_mul_deriv' (fun x hx ↦ hasDerivAt_f (hc hx)) hd' hgc]
-  refine intervalIntegral.integral_congr fun x hx ↦ ?_
-  rw [Function.comp_apply, hg.2.1 (uIcc_of_le (zero_le_one (α := ℝ)) ▸ hx)]
+      fun x hx ↦ pow_ne_zero 2 (cos_pos_of_mem_uIcc hx).ne').sub continuousOn_id
+  exact NyushiMath.integral_inverse_eq_integral_mul_deriv zero_le_one
+    (fun x hx ↦ hasDerivAt_f (cos_pos_of_mem_Icc hx).ne') hd'.intervalIntegrable
+    (.inl strictMonoOn_f) fun x hx ↦ hg.2.1 hx
 
 /-- (3) ∫_{f(0)}^{f(1)} g(y) dy = tan 1 + log(cos 1) - 1/3。 -/
 theorem part3 (g : ℝ → ℝ) (hg : IsInverse g) :

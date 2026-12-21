@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第6問
@@ -157,14 +158,13 @@ theorem f_θ₀_pos : 0 < f θ₀ := by
 
 /-- -π/2 < θ < π/2，θ ≠ θ₀ ならば f(θ) < f(θ₀)（増減表より，f は θ = θ₀ でのみ最大）。 -/
 theorem f_lt {θ : ℝ} (h₁ : -(π / 2) < θ) (h₂ : θ < π / 2) (hne : θ ≠ θ₀) : f θ < f θ₀ := by
-  rcases lt_or_gt_of_ne hne with h | h
-  · exact strictMonoOn_f ⟨h₁.le, h.le⟩ ⟨θ₀_mem.1.le, le_rfl⟩ h
-  · rcases le_or_gt θ (π / 6) with h' | h'
-    · exact strictAntiOn_f ⟨le_rfl, by linarith [θ₀_mem.2, pi_pos]⟩ ⟨h.le, h'⟩ h
-    · -- π/6 < θ < π/2 では 1 - 2 sin θ ≤ 0，cos θ ≥ 0 より f(θ) ≤ 0
-      have hs : 1 / 2 ≤ sin θ := not_lt.1 (mt (sin_lt_half_iff h₁.le h₂.le).1 (not_lt.2 h'.le))
-      have hc : 0 ≤ cos θ := cos_nonneg_of_neg_pi_div_two_le_of_le h₁.le h₂.le
-      exact (mul_nonpos_of_nonpos_of_nonneg (by linarith) hc).trans_lt f_θ₀_pos
+  rcases le_or_gt θ (π / 6) with h' | h'
+  · exact NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_f strictAntiOn_f
+      ⟨θ₀_mem.1.le, by linarith [θ₀_mem.2, pi_pos]⟩ ⟨h₁.le, h'⟩ hne
+  · -- π/6 < θ < π/2 では 1 - 2 sin θ ≤ 0，cos θ ≥ 0 より f(θ) ≤ 0
+    have hs : 1 / 2 ≤ sin θ := not_lt.1 (mt (sin_lt_half_iff h₁.le h₂.le).1 (not_lt.2 h'.le))
+    have hc : 0 ≤ cos θ := cos_nonneg_of_neg_pi_div_two_le_of_le h₁.le h₂.le
+    exact (mul_nonpos_of_nonpos_of_nonneg (by linarith) hc).trans_lt f_θ₀_pos
 
 /-- x > 0 の点は，r > 0，-π/2 < θ < π/2 を用いて (r cos θ, r sin θ) と表せる（極座標）。 -/
 theorem exists_polar {Q : ℝ × ℝ} (hQ : 0 < Q.1) :

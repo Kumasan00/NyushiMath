@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.NormalVector
 import NyushiMath.Lib.Vector
 
 /-!
@@ -52,25 +54,13 @@ theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
   norm_num at this
 
 /-- α の法線ベクトルは (2, 4, 1)：v が α に垂直であることは，v が (2, 4, 1) の実数倍であることと
-同値。 -/
+同値（(2, 4, 1) は AB→ = (-2, -2, 12)，AC→ = (0, -2, 8) の両方に垂直）。 -/
 theorem mem_orthogonal_direction_iff (v : Space) :
     v ∈ α.directionᗮ ↔ ∃ s : ℝ, v = s • !₂[2, 4, 1] := by
-  rw [α, NyushiMath.mem_orthogonal_direction_affineSpan_iff]
-  have hAB : inner ℝ (B -ᵥ A) v = -2 * v 0 - 2 * v 1 + 12 * v 2 := by
-    simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-    ring
-  have hAC : inner ℝ (C -ᵥ A) v = -2 * v 1 + 8 * v 2 := by
-    simp [A, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-    ring
-  rw [hAB, hAC]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    refine ⟨v 2, ?_⟩
-    ext i
-    fin_cases i <;> simp <;> linarith
-  · rintro ⟨s, rfl⟩
-    simp
-    constructor <;> ring
+  refine NyushiMath.mem_orthogonal_direction_affineSpan_iff_exists_smul finrank_euclideanSpace_fin
+    affineIndependent_ABC (fun h ↦ by simpa using congrArg (· 0) h) ?_ ?_ <;>
+  · simp [A, B, C, NyushiMath.inner_eq_fin_three]
+    norm_num
 
 /-- 点 P を通り α に垂直な直線上の点は，実数 s を用いて P + s(2, 4, 1) と表される点である。 -/
 theorem mem_perpLine_iff (P Q : Space) :

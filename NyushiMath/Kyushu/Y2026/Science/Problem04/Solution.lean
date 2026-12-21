@@ -135,17 +135,11 @@ theorem part3 :
 
 namespace Alt
 
-/-- 自然数 n について √n が無理数ならば，有理数 q で q² = 4n となるものはない（|q/2| = √n と
-なるから）。 -/
-theorem sq_ne_four_mul {n : ℕ} (hn : Irrational √n) (q : ℚ) : q ^ 2 ≠ 4 * n := by
-  intro h
-  have h' : ((q : ℝ) / 2) ^ 2 = n := by
-    have := congrArg (fun x : ℚ ↦ (x : ℝ)) h
-    push_cast at this
-    linear_combination this / 4
-  exact hn ⟨|q / 2|, by
-    push_cast
-    rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by positivity) (abs_nonneg _), sq_abs, h']⟩
+/-- 自然数 n について √n が無理数ならば，有理数 q で q² = 4n となるものはない（q² = n · 2² と
+なり，√n の無理性から 2 = 0 となるから）。 -/
+theorem sq_ne_four_mul {n : ℕ} (hn : Irrational √n) (q : ℚ) : q ^ 2 ≠ 4 * n := fun h ↦
+  two_ne_zero (NyushiMath.eq_zero_of_sq_eq_mul_sq (irrational_sqrt_natCast_iff.1 hn) (p := q)
+    (q := 2) (by exact_mod_cast (by linear_combination h : q ^ 2 = n * 2 ^ 2))).2
 
 /-- a ≠ 0 で割ると，√2 + √3 は有理数 B，C を係数とする x² + Bx + C = 0 の解である
 （B = b/a，C = c/a）。 -/

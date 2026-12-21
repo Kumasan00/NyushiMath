@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 名古屋大学 2026年度入試 文系 第1問
@@ -88,19 +89,7 @@ theorem vsub_eq_smul {p a t : ℝ} (h : !₂[a, a ^ 2] ∈ tangent p t) :
 測った向きの角 arctan m₁，arctan m₂ の差 arctan m₁ - arctan m₂。 -/
 theorem angle_slope {m₁ m₂ : ℝ} (h : m₂ ≤ m₁) :
     InnerProductGeometry.angle !₂[1, m₁] !₂[1, m₂] = arctan m₁ - arctan m₂ := by
-  have h0 : 0 ≤ arctan m₁ - arctan m₂ := sub_nonneg.2 (arctan_strictMono.monotone h)
-  have hπ : arctan m₁ - arctan m₂ ≤ π := by
-    linarith [arctan_lt_pi_div_two m₁, neg_pi_div_two_lt_arctan m₂]
-  have h₁ := Real.sqrt_pos.2 (by positivity : 0 < 1 + m₁ ^ 2)
-  have h₂ := Real.sqrt_pos.2 (by positivity : 0 < 1 + m₂ ^ 2)
-  rw [InnerProductGeometry.angle, ← Real.arccos_cos h0 hπ, cos_sub, cos_arctan, cos_arctan,
-    sin_arctan, sin_arctan]
-  congr 1
-  simp only [EuclideanSpace.norm_eq, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two,
-    dotProduct]
-  simp only [Fin.isValue, Matrix.cons_val_zero, Pi.star_apply, star_trivial, mul_one,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one, norm_one, one_pow, norm_eq_abs, sq_abs, one_div]
-  field_simp
+  rw [NyushiMath.angle_slope_fin_two, abs_of_nonneg (sub_nonneg.2 (arctan_strictMono.monotone h))]
 
 /-- p > 0 のとき，点 A(a, a²) は x = a - √p，x = a + √p における接線上にある（`cond_sqrt` で，
 接点の x 座標の集合が {a - √p, a + √p} であることから）。 -/
@@ -140,8 +129,7 @@ theorem θ_eq_pi_div_two_iff (p a : ℝ) (hp : 0 < p) :
   rw [θ, EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
     vsub_eq_smul hc, vsub_eq_smul hb, add_sub_cancel_left, sub_sub_cancel_left, inner_smul_left,
     inner_smul_right]
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
-  simp only [ringHom_apply, Fin.isValue, Matrix.cons_val_zero, Pi.star_apply, star_trivial,
+  simp only [ringHom_apply, NyushiMath.inner_eq_fin_two, Fin.isValue, Matrix.cons_val_zero,
     mul_one, Matrix.cons_val_one, Matrix.cons_val_fin_one, neg_mul, mul_neg, neg_eq_zero,
     mul_eq_zero, or_self_left]
   rw [or_iff_right hs0.ne']
@@ -293,12 +281,9 @@ theorem cos_θ (p a : ℝ) (hp : 0 < p) : cos (θ p a (a - √p) (a + √p)) =
   have hs : √p ^ 2 = p := Real.sq_sqrt hp.le
   have hs0 : 0 < √p := Real.sqrt_pos.2 hp
   rw [θ, EuclideanGeometry.angle, InnerProductGeometry.cos_angle]
-  simp only [EuclideanSpace.norm_eq, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two,
-    dotProduct]
-  simp only [vsub_eq_sub, Fin.isValue, PiLp.sub_apply, Matrix.cons_val_zero, sub_sub_cancel_left,
-    WithLp.ofLp_sub, Matrix.sub_cons, Matrix.head_cons, add_sub_cancel_left, Matrix.tail_cons,
-    sub_self, Matrix.zero_empty, Pi.star_apply, star_trivial, neg_mul, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one, norm_eq_abs, sq_abs, norm_neg]
+  simp only [vsub_eq_sub, NyushiMath.inner_eq_fin_two, NyushiMath.norm_eq_fin_two, Fin.isValue,
+    PiLp.sub_apply, Matrix.cons_val_zero, add_sub_cancel_left, sub_sub_cancel_left, mul_neg,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, even_two, Even.neg_pow]
   generalize √p = s at hs hs0 ⊢
   subst hs
   rw [← Real.sqrt_mul (by positivity)]

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Quadratic
 
 /-!
 # 九州大学 2025年度入試 文系 第1問
@@ -103,14 +104,11 @@ namespace Alt.Discriminant
 x² - mx - n = 0 が重解をもつとき，つまり判別式 m² + 4n = 0 のときに限る。 -/
 theorem exists_tangent_g_iff (m n : ℝ) :
     (∃ b, {X : ℝ × ℝ | X.2 = m * X.1 + n} = tangent g b) ↔ m ^ 2 + 4 * n = 0 := by
-  simp only [tangent_g, NyushiMath.line_eq_line_iff]
-  constructor
-  · rintro ⟨b, h₁, h₂⟩
-    rw [h₁, h₂]
-    ring
-  · intro h
-    refine ⟨m / 2, by ring, ?_⟩
-    linear_combination h / 4
+  have hg : g = fun x ↦ x ^ 2 + 0 * x + 0 := by
+    funext x
+    simp [g]
+  simp only [tangent, hg, NyushiMath.exists_line_eq_tangent_sq_add_iff]
+  constructor <;> intro h <;> linear_combination h
 
 /-- x = t における接線 y = (3t² + 2t - 1)x - 2t³ - t² - 1 について，x² - (3t² + 2t - 1)x
 + 2t³ + t² + 1 = 0 の判別式は D = 9t⁴ + 4t³ - 6t² - 4t - 3。 -/

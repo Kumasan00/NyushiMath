@@ -15,7 +15,8 @@ Mathlib には多項式どうしの形（無限体上で値が一致する多項
 あるが，係数の列で書いた恒等式の形はない。係数の列から多項式 Σ Aᵢ Xⁱ を作って
 `Polynomial.funext` に渡し，係数を比べて示す。実数でも複素数でも使えるよう，無限体 `K` で述べる。
 
-- 2次式 f は f(x) = ax² + bx + c（a，b，c は f の係数）と書ける。
+- 2次式 f は f(x) = ax² + bx + c，3次式 f は f(x) = ax³ + bx² + cx + d（a，b，c，d は f の係数）と
+  書ける。
 
 n 次以下の多項式の値の展開 f(x) = Σ aᵢxⁱ は Mathlib の `Polynomial.eval_eq_sum_range'`
 （`natDegree` で上から抑えた形）・`Polynomial.eval_eq_sum_range` にある。
@@ -56,6 +57,15 @@ theorem coeffs_eq_zero_of_forall_quartic {A₄ A₃ A₂ A₁ A₀ : K}
 書ける。Mathlib の `Polynomial.eval_eq_sum_range` で次数が 2 の場合。 -/
 theorem eval_eq_of_natDegree_eq_two {R : Type*} [CommSemiring R] {f : R[X]} (hf : f.natDegree = 2)
     (x : R) : f.eval x = f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 := by
+  rw [eval_eq_sum_range, hf]
+  simp [sum_range_succ]
+  ring
+
+/-- 3次式の展開：3次式 f は f(x) = ax³ + bx² + cx + d（a = f の x³ の係数，b = x² の係数，
+c = x の係数，d = 定数項）と書ける。Mathlib の `Polynomial.eval_eq_sum_range` で次数が 3 の場合。 -/
+theorem eval_eq_of_natDegree_eq_three {R : Type*} [CommSemiring R] {f : R[X]}
+    (hf : f.natDegree = 3) (x : R) :
+    f.eval x = f.coeff 3 * x ^ 3 + f.coeff 2 * x ^ 2 + f.coeff 1 * x + f.coeff 0 := by
   rw [eval_eq_sum_range, hf]
   simp [sum_range_succ]
   ring

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -240,25 +241,16 @@ theorem part2 :
     rw [g_eq_mul, hc, hs]
     ring
   -- t ≠ 2π/3 なら増減より g(t) < g(2π/3)
-  have hlt : ∀ t ∈ Set.Icc 0 π, t ≠ 2 * π / 3 → g t < 3 * √3 := by
-    intro t ht hne
-    rw [← hval]
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact strictMonoOn_g ⟨ht.1, h.le⟩ ⟨hmem.1, le_rfl⟩ h
-    · exact strictAntiOn_g ⟨le_rfl, hmem.2⟩ ⟨h.le, ht.2⟩ h
+  have hlt : ∀ t ∈ Set.Icc 0 π, t ≠ 2 * π / 3 → g t < 3 * √3 := fun t ht hne ↦ hval ▸
+    NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_g strictAntiOn_g hmem ht hne
   refine ⟨⟨⟨2 * π / 3, hmem, hval⟩, ?_⟩, ?_⟩
   · rintro _ ⟨t, ht, rfl⟩
     by_cases h : t = 2 * π / 3
     · rw [h, hval]
     · exact (hlt t ht h).le
-  · ext t
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨ht, hgt⟩
-      by_contra h
-      exact (hlt t ht h).ne hgt
-    · rintro rfl
-      exact ⟨hmem, hval⟩
+  · rw [← hval]
+    exact NyushiMath.sep_eq_singleton_of_strictMonoOn_of_strictAntiOn
+      (strictMonoOn_g.mono fun _ h ↦ ⟨h.1.1, h.2⟩) (strictAntiOn_g.mono fun _ h ↦ ⟨h.2, h.1.2⟩) hmem
 
 end Alt.Deriv
 

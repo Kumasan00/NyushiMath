@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import NyushiMath.YNU.Y2026.Common.OctahedronVectors.Solution
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Vector
 
 /-!
 # 横浜国立大学 2026年度入試 後期 理系 第3問
@@ -297,9 +298,8 @@ theorem dist_BH_sq {O A B C D E : Space} (h : IsRegularOctahedron O A B C D E) {
     (hx : 3 - 2 * p ≠ 0) {H : Space}
     (hH : H - O = (1 / (3 - 2 * p)) • ((A - O) + (2 * (1 - p)) • (B - O) + (2 * p) • (C - O))) :
     dist B H ^ 2 = (4 * p ^ 2 - 2 * p + 1) / (3 - 2 * p) ^ 2 := by
-  rw [dist_comm, dist_eq_norm, vec_BH h hx hH, smul_smul, smul_smul, norm_add_sq_real,
-    norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right, norm_BA h, norm_BE h,
-    inner_BA_BE h, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs, sq_abs]
+  rw [dist_comm, dist_eq_norm, vec_BH h hx hH, smul_smul, smul_smul,
+    NyushiMath.norm_smul_add_smul_sq, norm_BA h, norm_BE h, inner_BA_BE h]
   field_simp
   ring
 
@@ -364,8 +364,7 @@ theorem inner_BF_RS {u v : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : i
 /-- BF² = |(2/7)u→ + (1/14)v→|² = 4/49 + 2·(2/7)·(1/14)·(1/2) + 1/196 = 21/196。 -/
 theorem norm_BF_sq {u v : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : inner ℝ u v = 1 / 2) :
     ‖(1 - 1 / 7 : ℝ) • ((1 / 3 : ℝ) • u) + (1 / 7 : ℝ) • ((1 / 2 : ℝ) • v)‖ ^ 2 = 21 / 196 := by
-  simp only [norm_add_sq_real, norm_smul, real_inner_smul_left, real_inner_smul_right,
-    Real.norm_eq_abs, mul_pow, sq_abs, hu, hv, huv]
+  rw [smul_smul, smul_smul, NyushiMath.norm_smul_add_smul_sq, hu, hv, huv]
   norm_num
 
 /-- 三平方の定理：BX→ = BF→ + FX→，FX→ = (θ - 1/7) RS→ ⊥ BF→ より BX² = BF² + FX²

@@ -2,6 +2,9 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Cubic
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -55,9 +58,7 @@ theorem part1 (t : ℝ) : normal t = {P | P 1 = -2 * t * P 0 + 2 * t ^ 3 + t} :=
   -- 法線の条件は (x - t²)・2t + (y - t)・1 = 0
   have h : ⟪P - !₂[t ^ 2, t], !₂[deriv g t, 1]⟫_ℝ = (P 0 - t ^ 2) * (2 * t) + (P 1 - t) := by
     rw [deriv_g]
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct, Matrix.vecHead,
-      Matrix.vecTail]
-    ring
+    simp [NyushiMath.inner_eq_fin_two]
   simp only [normal, Set.mem_ofPred_eq, h]
   constructor <;> intro h' <;> linarith
 
@@ -142,24 +143,9 @@ f(t) = 0 は t ≤ t₀ に実数解をもつ。 -/
 theorem exists_root_of_nonneg {X Y t₀ : ℝ} (ht₀ : t₀ ≤ 0)
     (h : 0 ≤ 2 * t₀ ^ 3 + (1 - 2 * X) * t₀ - Y) :
     ∃ t ≤ 0, 2 * t ^ 3 + (1 - 2 * X) * t - Y = 0 := by
-  -- T = -R（R = 1 + |Y| + |1 - 2X| - t₀）で f(T) ≤ 0
-  set R := 1 + |Y| + |1 - 2 * X| - t₀ with hR
-  have hR1 : 1 ≤ R := by linarith [abs_nonneg Y, abs_nonneg (1 - 2 * X)]
-  have hY := neg_abs_le Y
-  have hX := neg_abs_le (1 - 2 * X)
-  have hX' := le_abs_self (1 - 2 * X)
-  have hRR : R ≤ R ^ 2 := by nlinarith
-  have hRRR : R ^ 2 ≤ R ^ 3 := by nlinarith
-  have hT : 2 * (-R) ^ 3 + (1 - 2 * X) * (-R) - Y ≤ 0 := by
-    have h₁ : |1 - 2 * X| * R ≤ R ^ 3 := by
-      have : |1 - 2 * X| ≤ R ^ 2 := by linarith [abs_nonneg Y]
-      nlinarith
-    have h₂ : (1 - 2 * X) * R ≥ -(|1 - 2 * X| * R) := by nlinarith
-    nlinarith [abs_nonneg Y]
-  have hTt : -R ≤ t₀ := by linarith [abs_nonneg Y, abs_nonneg (1 - 2 * X)]
-  obtain ⟨t, ht, hft⟩ := intermediate_value_Icc hTt
-    (f := fun t ↦ 2 * t ^ 3 + (1 - 2 * X) * t - Y) (by fun_prop) ⟨hT, h⟩
-  exact ⟨t, ht.2.trans ht₀, hft⟩
+  obtain ⟨t, ht, hft⟩ := NyushiMath.exists_le_cubic_eq_zero (a := 2) (b := 0) (c := 1 - 2 * X)
+    (d := -Y) (x₀ := t₀) two_pos (by linarith)
+  exact ⟨t, ht.trans ht₀, by linarith⟩
 
 /-- X ≤ 1/2 のとき，f(t) = 2t³ + (1 - 2X)t - Y は単調増加だから，f(t) = 0 が t ≤ 0 に実数解を
 もつ条件は f(0) ≥ 0，すなわち Y ≤ 0。 -/
@@ -267,11 +253,10 @@ theorem part2 :
 theorem continuous_curve : Continuous fun x : ℝ ↦ √6 / 9 * (2 * x - 1) ^ ((3 : ℝ) / 2) :=
   continuous_const.mul ((Real.continuous_rpow_const (by norm_num)).comp (by fun_prop))
 
-/-- ∫_0^1 √x dx = [(2/3)x^(3/2)]_0^1 = 2/3。 -/
+/-- ∫_0^1 √x dx = [(2/3)x√x]_0^1 = 2/3。 -/
 theorem integral_sqrt : ∫ x in (0 : ℝ)..1, √x = 2 / 3 := by
-  simp_rw [Real.sqrt_eq_rpow]
-  rw [integral_rpow (Or.inl (by norm_num))]
-  norm_num
+  rw [NyushiMath.integral_sqrt le_rfl zero_le_one]
+  simp
 
 /-- ∫_{1/2}^1 (√6/9)(2x - 1)^(3/2) dx = (√6/9)・(1/2)・[(2/5)u^(5/2)]_0^1 = √6/45。 -/
 theorem integral_curve :

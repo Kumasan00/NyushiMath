@@ -2,8 +2,10 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Trigonometric
+import NyushiMath.Lib.Vector
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第8問
@@ -416,20 +418,6 @@ theorem exists_setting {α β γ δ : ℂ} (h : IsConvexQuad α β γ δ) :
     isOuterSquareCenter_of hτ hcd (quad_subset_halfPlane hcd hda h3 h4 (by intro z; tauto)),
     isOuterSquareCenter_of hτ hda (quad_subset_halfPlane hda hab h4 h1 (by intro z; tauto))⟩
 
-/-- P ≠ Q で Im((V - P)/(Q - P)) ≠ 0 ならば，P，Q，V は一直線上にない。 -/
-theorem not_collinear_of_im_ne_zero {P Q V : ℂ} (hPQ : P ≠ Q) (hV : ((V - P) / (Q - P)).im ≠ 0) :
-    ¬ Collinear ℝ {P, Q, V} := by
-  intro hcol
-  obtain ⟨v, hv⟩ := (collinear_iff_of_mem (Set.mem_insert P _)).1 hcol
-  obtain ⟨r₁, hr₁⟩ := hv Q (by simp)
-  obtain ⟨r₂, hr₂⟩ := hv V (by simp)
-  rw [vadd_eq_add, real_smul] at hr₁ hr₂
-  have hQP : (r₁ : ℂ) * v ≠ 0 := by
-    intro h0; apply hPQ; rw [hr₁, h0, zero_add]
-  apply hV
-  rw [hr₁, hr₂, add_sub_cancel_right, add_sub_cancel_right,
-    mul_div_mul_right _ _ (right_ne_zero_of_mul hQP), ← ofReal_div, ofReal_im]
-
 /-- 0 ≤ X ≤ 1，0 ≤ Y ≤ 1 のとき，P + X(Q - P) + Yσi(Q - P) は正方形 P，Q，Q + σi(Q - P)，
 P + σi(Q - P)（周とその内部）に属する。 -/
 theorem mem_square (P Q : ℂ) (σ : ℝ) {X Y : ℝ} (hX₀ : 0 ≤ X) (hX₁ : X ≤ 1) (hY₀ : 0 ≤ Y)
@@ -487,7 +475,7 @@ theorem outerCenter_eq {P Q V x : ℂ} {K : Set ℂ} {τ : ℝ} (hτ : τ = 1 �
       interior (convexHull ℝ {P, Q, V}) := by
     simp only [← real_smul]
     exact (NyushiMath.mem_interior_convexHull_triangle_iff_weights Complex.finrank_real_complex
-      (not_collinear_of_im_ne_zero hPQ hw0)).2
+      (mt (NyushiMath.collinear_iff_im_div_eq_zero hPQ).1 hw0)).2
       ⟨(1 - l) / 2, (1 - l) / 2, l, by linarith, by linarith, hl, by ring, rfl⟩
   have hX₀ : 0 ≤ (1 - l) / 2 + l * s := by
     have : 1 - 2 * s ≤ D := by nlinarith [sq_nonneg (s + 1 / 2), sq_nonneg t]
@@ -579,11 +567,8 @@ theorem conclusion_of_sub_eq {x y z w : ℂ} {τ : ℝ} (hτ : τ = 1 ∨ τ = -
     rw [← sub_eq_zero, hyw] at h
     exact hxz (sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left (by
       rcases hτ with rfl | rfl <;> simp)))
-  · rw [direction_affineSpan, direction_affineSpan, vectorSpan_pair, vectorSpan_pair,
-      Submodule.isOrtho_span]
-    intro u hu v hv
-    simp only [Set.mem_singleton_iff] at hu hv
-    rw [hu, hv, vsub_eq_sub, vsub_eq_sub, Complex.inner, hyw]
+  · rw [NyushiMath.isOrtho_line_line_iff, vsub_eq_sub, vsub_eq_sub, ← neg_sub x z, ← neg_sub y w,
+      inner_neg_neg, Complex.inner, hyw]
     simp
     ring
 

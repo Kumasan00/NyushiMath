@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Order
 
 /-!
 # 北海道大学 2025年度入試 理系 第5問
@@ -26,54 +27,13 @@ noncomputable def L (n : ℕ) : ℕ :=
 /-- (1) の1ステップ：k < a < b < c ≤ k + n を満たす (a, b, c) は，k + 1 から k + n までの
 n 個の整数から異なる 3 個を選ぶ選び方と 1 対 1 に対応するので，その総数は ₙC₃。 -/
 theorem ncard_choices (n : ℕ) (k : ℤ) : (choices n k).ncard = n.choose 3 := by
-  have hT : ((Finset.Ioc k (k + n)).powersetCard 3 : Set (Finset ℤ)).ncard = n.choose 3 := by
-    rw [Set.ncard_coe_finset, Finset.card_powersetCard, Int.card_Ioc]
-    congr 1
+  have h : choices n k = {t : ℤ × ℤ × ℤ | t.1 ∈ Finset.Ioc k (k + n) ∧
+      t.2.1 ∈ Finset.Ioc k (k + n) ∧ t.2.2 ∈ Finset.Ioc k (k + n) ∧
+      t.1 < t.2.1 ∧ t.2.1 < t.2.2} := by
+    ext ⟨a, b, c⟩
+    simp only [choices, Finset.mem_Ioc, Set.mem_ofPred_eq]
     omega
-  rw [← hT]
-  apply Set.ncard_congr (fun p _ => ({p.1, p.2.1, p.2.2} : Finset ℤ))
-  · rintro ⟨a, b, c⟩ ⟨h1, h2, h3, h4⟩
-    simp only [Finset.mem_coe, Finset.mem_powersetCard]
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      simp only [Finset.mem_Ioc]
-      omega
-    · rw [Finset.card_insert_of_notMem, Finset.card_pair (by omega)]
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      omega
-  · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ ⟨h1, h2, h3, h4⟩ ⟨h1', h2', h3', h4'⟩ h
-    simp only at h
-    have ha : a ∈ ({a', b', c'} : Finset ℤ) := h ▸ by simp
-    have hb : b ∈ ({a', b', c'} : Finset ℤ) := h ▸ by simp
-    have hc : c ∈ ({a', b', c'} : Finset ℤ) := h ▸ by simp
-    have ha' : a' ∈ ({a, b, c} : Finset ℤ) := h.symm ▸ by simp
-    have hb' : b' ∈ ({a, b, c} : Finset ℤ) := h.symm ▸ by simp
-    have hc' : c' ∈ ({a, b, c} : Finset ℤ) := h.symm ▸ by simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb hc ha' hb' hc'
-    simp only [Prod.mk.injEq]
-    omega
-  · intro t ht
-    simp only [Finset.mem_coe, Finset.mem_powersetCard] at ht
-    obtain ⟨hsub, hcard⟩ := ht
-    set g := t.orderEmbOfFin hcard
-    have hmem : ∀ i, g i ∈ Finset.Ioc k (k + n) := fun i => hsub (t.orderEmbOfFin_mem hcard i)
-    have h0 := hmem 0
-    have h2 := hmem 2
-    simp only [Finset.mem_Ioc] at h0 h2
-    have h01 : g 0 < g 1 := g.strictMono (by decide)
-    have h12 : g 1 < g 2 := g.strictMono (by decide)
-    refine ⟨(g 0, g 1, g 2), ⟨by omega, h01, h12, by omega⟩, ?_⟩
-    ext x
-    have hr := t.range_orderEmbOfFin hcard
-    constructor
-    · intro hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl <;> exact t.orderEmbOfFin_mem hcard _
-    · intro hx
-      have : x ∈ Set.range g := by rw [hr]; exact hx
-      obtain ⟨i, rfl⟩ := this
-      fin_cases i <;> simp
+  rw [h, NyushiMath.ncard_lt_lt_eq_choose, Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast]
 
 /-- (1) の1ステップ：ₙC₃ = n(n - 1)(n - 2)/6。 -/
 theorem cast_choose_three (n : ℕ) :

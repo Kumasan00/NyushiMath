@@ -3,6 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.Limit
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -261,13 +263,10 @@ theorem f_lt_g {n : ℕ} (hn : 0 < n) {x : ℝ} (hx : 0 < x) (hxt : x ≠ exp (1
     f n x < g n (1 / exp 1) x := by
   have ht : 0 < exp (1 / (n : ℝ)) := exp_pos _
   have h0 := g_sub_f_at_tangent hn
-  rcases lt_or_gt_of_ne hxt with h | h
-  · have hh := g_sub_f_strictAntiOn hn ⟨hx, h.le⟩ ⟨ht, le_rfl⟩ h
-    dsimp only at hh
-    linarith
-  · have hh := g_sub_f_strictMonoOn hn (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 h.le) h
-    dsimp only at hh
-    linarith
+  have hh := NyushiMath.lt_of_strictAntiOn_of_strictMonoOn (D := Set.Ioi 0)
+    ((g_sub_f_strictAntiOn hn).mono fun _ h ↦ ⟨h.1, h.2⟩)
+    ((g_sub_f_strictMonoOn hn).mono fun _ h ↦ h.2) ht hx hxt
+  linarith
 
 /-- f(max(x, 1)) ≥ 0（log(max(x, 1)) ≥ log 1 = 0）。 -/
 theorem f_max_nonneg (n : ℕ) (x : ℝ) : 0 ≤ f n (max x 1) := by
@@ -551,17 +550,17 @@ theorem part2 (n : ℕ) (hn : 0 < n) (a : ℝ) (ha : 0 < a) (t : ℝ) (h : Commo
   field_simp
   ring
 
-/-- n(e^(1/n) - 1) = (e^(1/n) - e⁰)/(1/n - 0) → (eˣ)'(0) = 1（n → ∞）。 -/
+/-- n(e^(1/n) - 1) = (e^(1/n) - 1)/(1/n) → 1（n → ∞）。(eˣ - 1)/x → 1（x → 0）で x = 1/n とおく。 -/
 theorem tendsto_mul_exp_sub_one :
     Tendsto (fun n : ℕ ↦ (n : ℝ) * (exp (1 / n) - 1)) atTop (𝓝 1) := by
-  have hd := (hasDerivAt_exp 0).tendsto_slope_zero_right
-  rw [exp_zero] at hd
-  have hn : Tendsto (fun n : ℕ ↦ 1 / (n : ℝ)) atTop (𝓝[>] 0) := by
+  have hn : Tendsto (fun n : ℕ ↦ 1 / (n : ℝ)) atTop (𝓝[≠] 0) := by
     simpa only [one_div, Function.comp_def] using
-      tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
-  refine (hd.comp hn).congr' (eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩)
+      (tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop).mono_right
+        (nhdsWithin_mono _ fun x hx ↦ ne_of_gt hx)
+  refine (NyushiMath.tendsto_exp_sub_one_div.comp hn).congr'
+    (eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩)
   have : (n : ℝ) ≠ 0 := by positivity
-  simp only [Function.comp_apply, zero_add, smul_eq_mul]
+  simp only [Function.comp_apply]
   field_simp
 
 /-- (3) (2) で求めた S_n について lim_{n → ∞} S_n = 0 である。 -/

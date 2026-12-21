@@ -2,8 +2,10 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
@@ -43,15 +45,6 @@ theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) 
 /-- 点 P が S 上にあることは x² + y² = 1 と同値。 -/
 theorem mem_S_iff (P : Plane) : P ∈ S ↔ P 0 ^ 2 + P 1 ^ 2 = 1 := by
   rw [S, NyushiMath.mem_sphere_zero_iff_fin_two zero_le_one, one_pow]
-
-/-- 点 X が (u, v) であることは，X の x 座標が u，y 座標が v であること。 -/
-theorem eq_iff_coord (X : Plane) (u v : ℝ) : X = !₂[u, v] ↔ X 0 = u ∧ X 1 = v := by
-  constructor
-  · rintro rfl
-    simp
-  · rintro ⟨h0, h1⟩
-    ext i
-    fin_cases i <;> simp [h0, h1]
 
 /-- A，B は S 上にある。 -/
 theorem A_mem : A ∈ S := by
@@ -159,27 +152,20 @@ theorem dist_O_M : dist (0 : Plane) !₂[-√3 / 4, 1 / 4] = 1 / 2 := by
     Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
 
-/-- S 上の点 P に対し PM ≤ PO + OM = 1 + 1/2 = 3/2。 -/
+/-- S 上の点 P に対し PM ≤ PO + OM = 1 + 1/2 = 3/2（円周上の点と定点の距離の最大値）。 -/
 theorem dist_M_le {P : Plane} (hP : P ∈ S) : dist P !₂[-√3 / 4, 1 / 4] ≤ 3 / 2 := by
-  have h := dist_triangle P 0 !₂[-√3 / 4, 1 / 4]
-  rw [Metric.mem_sphere.1 hP, dist_O_M] at h
+  have h := (NyushiMath.isGreatest_dist_sphere zero_le_one
+    (dist_pos.1 (by rw [dist_O_M]; norm_num))).2 ⟨P, hP, rfl⟩
+  rw [dist_O_M] at h
   linarith
 
 /-- S 上の点 P で PM = 3/2 となるのは，M，O，P がこの順に一直線上にあるとき，
-つまり P = (√3/2, -1/2) のときに限る。 -/
+つまり P = O + 2(O - M) = (√3/2, -1/2) のときに限る。 -/
 theorem eq_of_dist_M_eq {P : Plane} (hP : P ∈ S) (h : dist P !₂[-√3 / 4, 1 / 4] = 3 / 2) :
     P = !₂[√3 / 2, -1 / 2] := by
-  have hO := eq_lineMap_of_dist_eq_mul_of_dist_eq_mul (x := (!₂[-√3 / 4, 1 / 4] : Plane))
-    (y := 0) (z := P) (r := 1 / 3)
-    (by rw [dist_comm, dist_O_M, dist_comm, h]; norm_num)
-    (by rw [dist_comm, Metric.mem_sphere.1 hP, dist_comm, h]; norm_num)
-  rw [AffineMap.lineMap_apply_module'] at hO
-  have h0 := congrArg (· 0) hO
-  have h1 := congrArg (· 1) hO
-  simp only [PiLp.zero_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
-    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h0 h1
-  rw [eq_iff_coord]
-  constructor <;> linarith
+  rw [NyushiMath.eq_of_dist_eq_add (dist_pos.1 (by rw [dist_O_M]; norm_num)) hP
+    (by rw [h, dist_O_M]; norm_num), dist_O_M, NyushiMath.eq_vec_iff_fin_two]
+  constructor <;> simp <;> ring
 
 /-- S 上の点 P に対し l ≤ 3。P = A，B のときは l = 0，それ以外では l = 2d ≤ 2PM ≤ 3。 -/
 theorem l_le_three {P : Plane} (hP : P ∈ S) : l P ≤ 3 := by
@@ -295,7 +281,7 @@ theorem eq_of_l_eq_three {P : Plane} (hP : P ∈ S) (hl : l P = 3) :
     have h₃ : P 0 + √3 * P 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h₂
     have hy : P 1 = -1 / 2 := by linear_combination (-1 / 4) * (h₁ - √3 * h₃ + P 1 * h3)
     have hx : P 0 = √3 / 2 := by rw [hy] at h₃; linarith
-    rw [eq_iff_coord]
+    rw [NyushiMath.eq_vec_iff_fin_two]
     exact ⟨hx, hy⟩
   · rw [show √3 * P 0 - P 1 = -4 by linarith] at h
     nlinarith [sq_nonneg (P 0 + √3 * P 1)]
@@ -332,19 +318,14 @@ theorem exists_eq_cos_sin {P : Plane} (hP : P ∈ S) : ∃ θ, P = !₂[cos θ, 
 /-- 弦の長さ：2点 (cos a, sin a)，(cos b, sin b) の距離は 2|sin((a - b)/2)|。 -/
 theorem dist_cos_sin (a b : ℝ) :
     dist (!₂[cos a, sin a] : Plane) !₂[cos b, sin b] = 2 * |sin ((a - b) / 2)| := by
-  rw [NyushiMath.vec_dist_fin_two, ← sqrt_sq (by positivity : 0 ≤ 2 * |sin ((a - b) / 2)|)]
-  congr 1
-  have h1 := cos_sub a b
-  have h2 := cos_two_mul ((a - b) / 2)
-  rw [show 2 * ((a - b) / 2) = a - b by ring] at h2
-  rw [mul_pow, sq_abs]
-  nlinarith [sin_sq_add_cos_sq a, sin_sq_add_cos_sq b, sin_sq_add_cos_sq ((a - b) / 2)]
+  simpa using NyushiMath.dist_of_sub_eq_smul (O := 0) (X := !₂[cos a, sin a])
+    (Y := !₂[cos b, sin b]) zero_le_one (by simp) (by simp)
 
 /-- A = (cos(π/2), sin(π/2))，B = (cos(7π/6), sin(7π/6))。 -/
 theorem A_eq_and_B_eq :
     A = !₂[cos (π / 2), sin (π / 2)] ∧ B = !₂[cos (7 * π / 6), sin (7 * π / 6)] := by
-  rw [cos_pi_div_two, sin_pi_div_two, show 7 * π / 6 = π / 6 + π by ring, cos_add_pi, sin_add_pi,
-    cos_pi_div_six, sin_pi_div_six, eq_iff_coord, eq_iff_coord]
+  rw [cos_pi_div_two, sin_pi_div_two, NyushiMath.cos_seven_pi_div_six,
+    NyushiMath.sin_seven_pi_div_six, NyushiMath.eq_vec_iff_fin_two, NyushiMath.eq_vec_iff_fin_two]
   simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   exact ⟨⟨trivial, trivial⟩, by ring, by ring⟩
 
@@ -380,11 +361,8 @@ theorem eq_of_l_eq_three (θ : ℝ) (hl : l !₂[cos θ, sin θ] = 3) :
     · linarith
     · linarith [cos_le_one φ]
   have hs : sin φ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by nlinarith [sin_sq_add_cos_sq φ])
-  have h5c : cos (5 * π / 6) = -(√3 / 2) := by
-    rw [show 5 * π / 6 = π - π / 6 by ring, cos_pi_sub, cos_pi_div_six]
-  have h5s : sin (5 * π / 6) = 1 / 2 := by
-    rw [show 5 * π / 6 = π - π / 6 by ring, sin_pi_sub, sin_pi_div_six]
-  rw [eq_iff_coord, cos_add, sin_add, hc, hs, h5c, h5s]
+  rw [NyushiMath.eq_vec_iff_fin_two, cos_add, sin_add, hc, hs, NyushiMath.cos_five_pi_div_six,
+    NyushiMath.sin_five_pi_div_six]
   constructor <;>
     simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] <;>
     ring

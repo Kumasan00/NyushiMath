@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -263,12 +264,12 @@ theorem star_eq_iUnion : Star = ⋃ k, rhombus k := by
 /-- 異なる2つのひし形の共通部分は，原点を通る直線 L_k = 0 のどれかに含まれる
 （隣り合うひし形は辺を，そうでないひし形は原点だけを共有する）。 -/
 theorem inter_rhombus_subset {i j : Fin 6} (hij : i ≠ j) :
-    rhombus i ∩ rhombus j ⊆ ⋃ k, (LinearMap.ker (L k) : Set (ℝ × ℝ)) := by
+    rhombus i ∩ rhombus j ⊆ ⋃ k, {p | L k p = 0} := by
   rintro p ⟨hi, hj⟩
   rw [rhombus_eq] at hi hj
   obtain ⟨⟨hi1, hi2⟩, hi3, hi4⟩ := hi
   obtain ⟨⟨hj1, hj2⟩, hj3, hj4⟩ := hj
-  simp only [mem_iUnion, SetLike.mem_coe, LinearMap.mem_ker]
+  simp only [mem_iUnion, mem_ofPred_eq]
   -- L₂, …, L₅ を L₀, L₁ で表し，どの組も L₀(p), L₁(p) の不等式に帰着する。
   have e1 : L 2 p = L 1 p - L 0 p := by simp [L]; ring
   have e2 : L 3 p = -L 0 p := by simp [L]
@@ -283,9 +284,8 @@ theorem inter_rhombus_subset {i j : Fin 6} (hij : i ≠ j) :
     | exact ⟨1, by linarith⟩
     | exact ⟨2, by linarith⟩
 
-/-- 直線 L_k = 0 の面積は 0（L_k(H_{k+1}) = 1 なので L_k ≠ 0）。 -/
-theorem volume_ker_L (k : Fin 6) : volume (LinearMap.ker (L k) : Set (ℝ × ℝ)) = 0 :=
-  NyushiMath.addHaar_setOf_linear_eq volume (fun h ↦ by simpa [h] using L_H_succ k) 0
+/-- L_k ≠ 0（L_k(H_{k+1}) = 1）。 -/
+theorem L_ne_zero (k : Fin 6) : L k ≠ 0 := fun h ↦ by simpa [h] using L_H_succ k
 
 /-- ひし形 k の面積は 2/√3 = 2√3/3（平行四辺形の面積公式）。 -/
 theorem area_rhombus (k : Fin 6) : (volume (rhombus k)).toReal = 2 * √3 / 3 := by
@@ -295,12 +295,9 @@ theorem area_rhombus (k : Fin 6) : (volume (rhombus k)).toReal = 2 * √3 / 3 :=
 
 /-- 六芒星の面積は 4√3。一辺 2/√3 のひし形 6 個に分け（重なりは面積 0），6 × 2/√3 とする。 -/
 theorem volume_star : (volume Star).toReal = 4 * √3 := by
-  have hcpt (k : Fin 6) : IsCompact (rhombus k) := (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
-  have hdisj : Pairwise fun i j ↦ AEDisjoint volume (rhombus i) (rhombus j) := fun i j hij ↦
-    measure_mono_null (inter_rhombus_subset hij) (measure_iUnion_null fun k ↦ volume_ker_L k)
-  rw [star_eq_iUnion,
-    measure_iUnion₀ hdisj fun k ↦ (hcpt k).isClosed.measurableSet.nullMeasurableSet,
-    tsum_fintype, ENNReal.toReal_sum fun k _ ↦ (hcpt k).measure_lt_top.ne]
+  rw [star_eq_iUnion, NyushiMath.volume_iUnion_of_inter_subset_hyperplanes volume (S := rhombus)
+    (fun k ↦ (Set.toFinite _).isCompact_convexHull ℝ) L_ne_zero (fun _ ↦ 0)
+    fun i j hij ↦ inter_rhombus_subset hij]
   simp only [area_rhombus, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
@@ -394,7 +391,8 @@ theorem norm_eq_one_iff (z : ℂ) : ‖z‖ = 1 ↔ z.re ^ 2 + z.im ^ 2 = 1 := b
   constructor <;> intro h <;> linarith
 
 /-- a² + b² = 1 のとき，r の2次方程式 x² + y² + 2rB + r² = 1（B = xa + yb）が正の解をもつ
-⟺ `NearRay`。B² + C² = x² + y²（C = xb - ya）を使う。正の解は r = -B + √(B² + 1 - x² - y²)。 -/
+⟺ `NearRay`。解の配置（x² + y² - 1 < 0，または判別式 B² - (x² + y² - 1) ≥ 0 かつ軸 -B > 0）と
+B² + C² = x² + y²（C = xb - ya）による。 -/
 theorem exists_pos_root_iff {x y a b : ℝ} (hω : a ^ 2 + b ^ 2 = 1) :
     (∃ r : ℝ, 0 < r ∧ x ^ 2 + y ^ 2 + 2 * r * (x * a + y * b) + r ^ 2 = 1) ↔
       NearRay x y a b := by
@@ -403,24 +401,15 @@ theorem exists_pos_root_iff {x y a b : ℝ} (hω : a ^ 2 + b ^ 2 = 1) :
   rw [NearRay]
   set B := x * a + y * b
   set C := x * b - y * a
-  constructor
-  · rintro ⟨r, hr, h⟩
-    by_cases hN : x ^ 2 + y ^ 2 < 1
-    · exact Or.inl hN
-    · push Not at hN
-      have hB : B < 0 := by nlinarith
-      have hC : C ^ 2 ≤ 1 := by nlinarith [sq_nonneg (r + B)]
-      exact Or.inr ⟨hB, by nlinarith, by nlinarith⟩
-  · intro h
-    have hD : 0 ≤ B ^ 2 + 1 - (x ^ 2 + y ^ 2) := by
-      rcases h with h | ⟨_, h1, h2⟩
-      · nlinarith [sq_nonneg B]
-      · nlinarith
-    set e := √(B ^ 2 + 1 - (x ^ 2 + y ^ 2))
-    have he : e ^ 2 = B ^ 2 + 1 - (x ^ 2 + y ^ 2) := Real.sq_sqrt hD
-    have he0 : 0 ≤ e := Real.sqrt_nonneg _
-    refine ⟨-B + e, ?_, by linear_combination he⟩
-    rcases h with h | ⟨h, -, -⟩
+  -- r² + 2Br + (x² + y² - 1) = 0 の解の配置：x² + y² - 1 < 0，または判別式 ≥ 0 かつ軸 -B > 0。
+  rw [show (∃ r : ℝ, 0 < r ∧ x ^ 2 + y ^ 2 + 2 * r * B + r ^ 2 = 1) ↔
+      ∃ r > 0, 1 * r ^ 2 + 2 * B * r + (x ^ 2 + y ^ 2 - 1) = 0 from
+    exists_congr fun r ↦ and_congr_right fun _ ↦ by constructor <;> intro h <;> linarith,
+    NyushiMath.exists_quadratic_eq_zero_Ioi_iff one_pos]
+  refine or_congr (by constructor <;> intro h <;> linarith)
+    ⟨fun ⟨hD, hB⟩ ↦ ?_, fun ⟨hB, h₁, h₂⟩ ↦ ?_⟩
+  · refine ⟨by linarith, ?_, ?_⟩ <;> nlinarith
+  · constructor
     · nlinarith
     · linarith
 

@@ -1,9 +1,11 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Vector
 
 /-!
 # 三角形の面積・成立条件
@@ -37,6 +39,8 @@ import NyushiMath.Lib.Distance
   `dist_lt_dist_add_dist_iff`（等号は3点が一直線上にあるときだけ）から，⇐ は直交する単位ベクトル
   u, v で C = 0，B = xu，A = pu + qv（p = (x² + y² - z²)/(2x)，q = √(y² - p²)）とおいて示す。
   ⇒ は内積空間 `E` で，⇐ は 2 次元以上の内積空間で成り立つ。
+- 2辺の長さとその間の角を与えた三角形の存在：b, c > 0，0 ≤ θ ≤ π なら AB = c，AC = b，∠BAC = θ と
+  なる3点がある（0 < θ < π なら一直線上にない）。A = 0，B = cu，C = b(cos θ u + sin θ v) とおく。
 -/
 
 @[expose] public section
@@ -263,12 +267,8 @@ theorem area_equilateral (A B C : EuclideanSpace ℝ (Fin 2)) {a : ℝ} (hAB : d
   have ha : 0 ≤ a := hAB ▸ dist_nonneg
   have hb : ‖B - A‖ = a := by rw [← dist_eq_norm, dist_comm, hAB]
   have hc : ‖C - A‖ = a := by rw [← dist_eq_norm, hCA]
-  -- AB→·AC→ = (|AB→|² + |AC→|² - |BC→|²)/2 = a²/2。
-  have hi : ⟪B - A, C - A⟫ = a ^ 2 / 2 := by
-    have h := norm_sub_sq_real (B - A) (C - A)
-    rw [show B - A - (C - A) = B - C by abel, ← dist_eq_norm, hBC, hb, hc] at h
-    linarith
-  rw [area_triangle_inner, hb, hc, hi,
+  rw [area_triangle_inner, hb, hc,
+    show ⟪B - A, C - A⟫ = a ^ 2 / 2 from inner_vsub_vsub_of_equilateral hAB hBC hCA,
     show a ^ 2 * a ^ 2 - (a ^ 2 / 2) ^ 2 = (√3 / 2 * a ^ 2) ^ 2 by
       linear_combination -a ^ 4 / 4 * Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num),
     Real.sqrt_sq (by positivity)]
@@ -714,14 +714,6 @@ theorem dist_lt_add_of_affineIndependent {A B C : E} (h : AffineIndependent ℝ 
   exact ⟨by linarith, by linarith, by linarith⟩
 
 open RealInnerProductSpace in
-/-- 直交する単位ベクトル u, v について ‖au + bv‖² = a² + b²。 -/
-theorem norm_smul_add_smul_sq_of_orthonormal {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
-    (huv : ⟪u, v⟫ = 0) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + b ^ 2 := by
-  rw [norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right, huv,
-    hu, hv, Real.norm_eq_abs, Real.norm_eq_abs]
-  simp only [mul_one, mul_zero, add_zero, sq_abs]
-
-open RealInnerProductSpace in
 /-- 三角形の成立条件（⇐）：2 次元以上の内積空間で，x < y + z，y < z + x，z < x + y なら，3辺の長さが
 x, y, z の三角形がある（一直線上にない3点 A, B, C で BC = x，CA = y，AB = z となるものがある）。
 直交する単位ベクトル u, v で C = 0，B = xu，A = pu + qv（p = (x² + y² - z²)/(2x)，
@@ -801,6 +793,54 @@ theorem exists_triangle_iff (hE : 2 ≤ Module.finrank ℝ E) {x y z : ℝ} :
     exact dist_lt_add_of_affineIndependent h
   · rintro ⟨hx, hy, hz⟩
     exact exists_triangle_of_lt_add hE hx hy hz
+
+open RealInnerProductSpace EuclideanGeometry in
+/-- 2辺の長さとその間の角を与えた三角形の存在：2 次元以上の内積空間で，b, c > 0，0 ≤ θ ≤ π なら，
+AB = c，AC = b，∠BAC = θ となる3点 A, B, C がある。直交する単位ベクトル u, v で A = 0，B = cu，
+C = b(cos θ u + sin θ v) とおく。 -/
+theorem exists_dist_dist_angle (hE : 2 ≤ Module.finrank ℝ E) {b c θ : ℝ} (hb : 0 < b)
+    (hc : 0 < c) (hθ : θ ∈ Set.Icc 0 Real.pi) :
+    ∃ A B C : E, dist A B = c ∧ dist A C = b ∧ ∠ B A C = θ := by
+  -- 直交する単位ベクトル u, v。
+  have : FiniteDimensional ℝ E := Module.finite_of_finrank_pos (by omega)
+  set e := stdOrthonormalBasis ℝ E
+  set u := e ⟨0, by omega⟩
+  set v := e ⟨1, by omega⟩
+  have hu : ‖u‖ = 1 := e.orthonormal.1 _
+  have hv : ‖v‖ = 1 := e.orthonormal.1 _
+  have huv : ⟪u, v⟫ = 0 := e.orthonormal.2 (by simp [Fin.ext_iff])
+  -- w = cos θ u + sin θ v は u となす角が θ の単位ベクトル。
+  set w := Real.cos θ • u + Real.sin θ • v
+  have hw : ‖w‖ = 1 := (pow_left_inj₀ (norm_nonneg _) zero_le_one two_ne_zero).1 (by
+    rw [norm_smul_add_smul_sq_of_orthonormal hu hv huv, one_pow, Real.cos_sq_add_sin_sq])
+  refine ⟨0, c • u, b • w, ?_, ?_, ?_⟩
+  · rw [dist_zero_left, norm_smul, hu, Real.norm_eq_abs, abs_of_pos hc, mul_one]
+  · rw [dist_zero_left, norm_smul, hw, Real.norm_eq_abs, abs_of_pos hb, mul_one]
+  · rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, sub_zero, sub_zero,
+      InnerProductGeometry.angle_smul_left_of_pos _ _ hc,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ hb, InnerProductGeometry.angle, hu, hw,
+      inner_add_right, real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+      hu, huv]
+    simp [Real.arccos_cos hθ.1 hθ.2]
+
+open EuclideanGeometry in
+/-- 2辺の長さとその間の角を与えた三角形の存在（一直線上にない形）：2 次元以上の内積空間で，
+b, c > 0，0 < θ < π なら，一直線上にない3点 A, B, C で AB = c，AC = b，∠BAC = θ となるものがある。
+`exists_dist_dist_angle` で 0 < θ < π の場合（∠BAC が 0 でも π でもないので一直線上にない）。 -/
+theorem exists_affineIndependent_dist_dist_angle (hE : 2 ≤ Module.finrank ℝ E) {b c θ : ℝ}
+    (hb : 0 < b) (hc : 0 < c) (hθ : θ ∈ Set.Ioo 0 Real.pi) :
+    ∃ A B C : E, AffineIndependent ℝ ![A, B, C] ∧ dist A B = c ∧ dist A C = b ∧ ∠ B A C = θ := by
+  obtain ⟨A, B, C, h₁, h₂, h₃⟩ := exists_dist_dist_angle hE hb hc (Set.Ioo_subset_Icc_self hθ)
+  refine ⟨A, B, C, ?_, h₁, h₂, h₃⟩
+  rw [affineIndependent_iff_not_collinear_set, Set.insert_comm,
+    collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
+  rintro (h | h | h | h)
+  · rw [h, dist_self] at h₁
+    exact hc.ne h₁
+  · rw [h, dist_self] at h₂
+    exact hb.ne h₂
+  · exact hθ.1.ne (h₃ ▸ h).symm
+  · exact hθ.2.ne (h₃ ▸ h)
 
 end TriangleInequality
 

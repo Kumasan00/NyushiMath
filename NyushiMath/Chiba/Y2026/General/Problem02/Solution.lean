@@ -3,6 +3,9 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第2問
@@ -68,22 +71,16 @@ theorem exists_basis_of_angle {O P Q : Plane} (hP : dist O P = 1) (hQ : dist O Q
       vsub_eq_sub, vsub_eq_sub, ← hu, ← hw, hun, hwn, mul_one, mul_one]
   rw [← hu, ← hw]
   -- OP に垂直な単位ベクトル v をとる。
-  have hu2 : u 0 ^ 2 + u 1 ^ 2 = 1 := by
-    have := EuclideanSpace.norm_sq_eq u
-    rw [hun] at this
-    simpa [Fin.sum_univ_two] using this.symm
+  have hu2 : u 0 ^ 2 + u 1 ^ 2 = 1 := by rw [← NyushiMath.norm_sq_eq_fin_two, hun, one_pow]
   obtain ⟨b₀, hb0, hb1⟩ := exists_basis hun (v := !₂[-u 1, u 0])
-    (by rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]; simp [Fin.sum_univ_two]; linarith)
-    (by simp [PiLp.inner_apply, Fin.sum_univ_two]; ring)
+    (by rw [NyushiMath.norm_eq_fin_two, Real.sqrt_eq_one]; simp; linarith)
+    (by simp [NyushiMath.inner_eq_fin_two]; ring)
   -- OQ→ = cos∠POQ OP→ + s v，s² = sin²∠POQ。
   have hsum := b₀.sum_repr w
   simp only [Fin.sum_univ_two, OrthonormalBasis.repr_apply_apply] at hsum
   have hnorm : ⟪b₀ 0, w⟫ ^ 2 + ⟪b₀ 1, w⟫ ^ 2 = 1 := by
-    have := EuclideanSpace.norm_sq_eq (b₀.repr w)
-    rw [b₀.repr.norm_map, hwn] at this
-    simp only [Fin.sum_univ_two, OrthonormalBasis.repr_apply_apply, Real.norm_eq_abs, sq_abs,
-      one_pow] at this
-    exact this.symm
+    rw [← OrthonormalBasis.repr_apply_apply, ← OrthonormalBasis.repr_apply_apply,
+      ← NyushiMath.norm_sq_eq_fin_two, b₀.repr.norm_map, hwn, one_pow]
   rw [hb0, hcos] at hnorm hsum
   have hsin : 0 ≤ sin (∠ P O Q) :=
     sin_nonneg_of_nonneg_of_le_pi (EuclideanGeometry.angle_nonneg _ _ _)
@@ -126,9 +123,8 @@ theorem dist_coord_sq (b : OrthonormalBasis (Fin 2) ℝ Plane) (O : Plane) (p q 
   rw [dist_add_left, dist_eq_norm,
     show p.1 • b 0 + p.2 • b 1 - (q.1 • b 0 + q.2 • b 1) =
       (p.1 - q.1) • b 0 + (p.2 - q.2) • b 1 by module,
-    norm_add_sq_real, norm_smul, norm_smul, inner_smul_left, inner_smul_right,
-    b.inner_eq_zero (by decide), b.norm_eq_one, b.norm_eq_one]
-  simp
+    NyushiMath.norm_smul_add_smul_sq_of_orthonormal (b.norm_eq_one 0) (b.norm_eq_one 1)
+      (b.inner_eq_zero (by decide))]
 
 /-- 直交座標での距離の比較：座標 p の点について，座標 q₁ の点までの距離が座標 q₂ の点までの
 距離以下であることは，座標の式 (x - x₁)² + (y - y₁)² ≤ (x - x₂)² + (y - y₂)² で表される。 -/
@@ -339,13 +335,13 @@ theorem exists_isUnitSquare : ∃ A B C D : Plane, IsUnitSquare A B C D := by
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
   · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [NyushiMath.inner_eq_fin_two]
   · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [NyushiMath.inner_eq_fin_two]
   · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [NyushiMath.inner_eq_fin_two]
   · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [PiLp.inner_apply, Fin.sum_univ_two]
+    simp [NyushiMath.inner_eq_fin_two]
 
 /-- 正方形 ABCD では，A を原点，AB，AD の向きを x 軸，y 軸の正の向きとする直交座標がとれ，
 B = (1, 0)，D = (0, 1)，C = (1, 1)。 -/
@@ -555,19 +551,10 @@ def polyline (A B C : Plane) : Set Plane := segment ℝ A B ∪ segment ℝ B C
 /-- π/4 < θ < π/2 のとき，AB = BC = 1，∠ABC = 2θ となる 3 点 A，B，C が存在する。 -/
 theorem exists_setting (θ : ℝ) (hθ₁ : π / 4 < θ) (hθ₂ : θ < π / 2) :
     ∃ A B C : Plane, Setting A B C θ := by
-  refine ⟨!₂[1, 0], !₂[0, 0], !₂[cos (2 * θ), sin (2 * θ)], ?_, ?_, ?_⟩
-  · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
-  · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
-  · have hA : ‖(!₂[1, 0] : Plane) - !₂[0, 0]‖ = 1 := by
-      rw [EuclideanSpace.norm_eq]; simp [Fin.sum_univ_two]
-    have hC : ‖(!₂[cos (2 * θ), sin (2 * θ)] : Plane) - !₂[0, 0]‖ = 1 := by
-      rw [EuclideanSpace.norm_eq]; simp [Fin.sum_univ_two]
-    rw [EuclideanGeometry.angle, InnerProductGeometry.angle, vsub_eq_sub, vsub_eq_sub, hA, hC]
-    simp only [PiLp.inner_apply, Fin.sum_univ_two]
-    simp only [PiLp.sub_apply]
-    simp only [Fin.isValue, Matrix.cons_val_zero, sub_zero, RCLike.inner_apply, ringHom_apply,
-      mul_one, Matrix.cons_val_one, Matrix.cons_val_fin_one, sub_self, mul_zero, add_zero, div_one]
-    exact arccos_cos (by linarith [pi_pos]) (by linarith)
+  -- 2辺の長さが 1，その間の角が 2θ（0 < 2θ < π）の折れ線
+  obtain ⟨B, A, C, hA, hC, hB⟩ := NyushiMath.exists_dist_dist_angle (E := Plane) (by simp)
+    one_pos one_pos (θ := 2 * θ) ⟨by linarith [pi_pos], by linarith⟩
+  exact ⟨A, B, C, by rw [dist_comm, hA], hC, hB⟩
 
 /-- 直角三角形の面積：0 < θ < π/2 のとき，0 ≤ x，y ≤ r，x sin θ ≤ y cos θ の部分
 （3点 (0, 0)，(0, r)，(r/tan θ, r) を頂点とする直角三角形）の面積は r²/(2 tan θ)。 -/

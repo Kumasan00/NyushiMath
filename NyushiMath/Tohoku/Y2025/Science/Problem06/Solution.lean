@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Polygon
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Trigonometric
@@ -93,22 +94,14 @@ theorem interior_angle {A : Fin 5 → Plane} (hA : IsRegularPentagon A) (i : Fin
     hang i]
   norm_num
 
-/-- 二等辺三角形の底角：BA = BC のとき，∠BAC = (π - ∠ABC)/2。 -/
-theorem base_angle {A B C : Plane} (h : dist B A = dist B C) (hAB : A ≠ B) :
-    ∠ B A C = (π - ∠ A B C) / 2 := by
-  have h₁ := angle_eq_angle_of_dist_eq h
-  have h₂ := angle_add_angle_add_angle_eq_pi C hAB.symm
-  rw [angle_comm C A B] at h₂
-  linarith
-
 /-- ∠ABC = 3π/5 は鈍角なので，AB = BC = 1 のとき AC > 1（余弦定理で AC² > AB² + BC²）。 -/
 theorem one_lt_dist_of_obtuse {A B C : Plane} (hAB : dist A B = 1) (hBC : dist B C = 1)
     (hB : ∠ A B C = 3 * π / 5) : 1 < dist A C := by
-  have h := law_cos A B C
-  have hcos : cos (∠ A B C) < 0 := by
-    rw [hB]
-    exact cos_neg_of_pi_div_two_lt_of_lt (by linarith [pi_pos]) (by linarith [pi_pos])
-  rw [hAB, dist_comm C B, hBC] at h
+  have hA : A ≠ B := dist_ne_zero.1 (by rw [hAB]; exact one_ne_zero)
+  have hC : C ≠ B := (dist_ne_zero.1 (by rw [hBC]; exact one_ne_zero)).symm
+  have h := (NyushiMath.pi_div_two_lt_angle_iff_dist_sq hA hC).1
+    (show π / 2 < ∠ A B C by rw [hB]; linarith [pi_pos])
+  rw [dist_comm B A, hAB, hBC] at h
   nlinarith [dist_nonneg (x := A) (y := C)]
 
 /-- 対角線 PQ（PQ > 1）上に PD = 1 となる点 D をとると，D は P と Q の間にあり DQ = PQ - 1。 -/
@@ -130,7 +123,8 @@ theorem exists_point_on_diagonal {P Q : Plane} (h : 1 < dist P Q) :
 theorem angle_at_point {B₀ B₁ B₂ D : Plane} (hD : Sbtw ℝ B₀ D B₂) (h₁ : dist B₀ B₁ = 1)
     (h₂ : dist B₀ D = 1) (hA : ∠ B₁ B₀ B₂ = π / 5) : ∠ B₁ D B₂ = 3 * π / 5 := by
   have hray : ∠ B₁ B₀ D = π / 5 := by rw [hD.angle_eq_right B₁, hA]
-  have hbase := base_angle (A := D) (B := B₀) (C := B₁) (by rw [h₁, h₂]) hD.ne_left
+  have hbase := NyushiMath.angle_eq_pi_sub_div_two_of_dist_eq (A := D) (B := B₀) (C := B₁)
+    (by rw [h₁, h₂]) hD.ne_left
   rw [angle_comm D B₀ B₁, hray] at hbase
   have hsupp := angle_add_angle_eq_pi_of_angle_eq_pi B₁ hD.angle₁₂₃_eq_pi
   rw [angle_comm B₁ D B₀, hbase] at hsupp
@@ -170,9 +164,10 @@ theorem part1 (A : Fin 5 → Plane) (hA : IsRegularPentagon A) (i : Fin 5) :
   have hne₀ : A i ≠ A (i + 1) := dist_pos.1 (by rw [h₁]; norm_num)
   have hne₂ : A (i + 2) ≠ A (i + 1) := dist_pos.1 (by rw [dist_comm, h₂]; norm_num)
   have hb₀ : ∠ (A (i + 1)) (A i) (A (i + 2)) = π / 5 := by
-    rw [base_angle (by rw [dist_comm, h₁, h₂]) hne₀, hθ]; ring
+    rw [NyushiMath.angle_eq_pi_sub_div_two_of_dist_eq (by rw [dist_comm, h₁, h₂]) hne₀, hθ]; ring
   have hb₂ : ∠ (A (i + 1)) (A (i + 2)) (A i) = π / 5 := by
-    rw [base_angle (by rw [h₂, dist_comm, h₁]) hne₂, angle_comm, hθ]; ring
+    rw [NyushiMath.angle_eq_pi_sub_div_two_of_dist_eq (by rw [h₂, dist_comm, h₁]) hne₂,
+      angle_comm, hθ]; ring
   -- 対角線 A_iA_{i+2} 上に A_iD = 1 となる点 D をとり，△A_iA_{i+1}A_{i+2} ∽ △A_{i+1}DA_{i+2} を示す
   have hgt := one_lt_dist_of_obtuse h₁ h₂ hθ
   obtain ⟨D, hD, hD₁, hD₂⟩ := exists_point_on_diagonal hgt

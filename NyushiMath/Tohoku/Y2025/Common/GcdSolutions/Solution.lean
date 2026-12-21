@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.LinearDiophantine
 
 /-!
 # 最大公約数と不定方程式の整数解（東北大学 2025年度入試 後期 理系・文系 第1問）
@@ -66,30 +67,21 @@ theorem part1 : d = 199 := by
       _ = 199 := Int.gcd_eq_right (by norm_num) ⟨5, by norm_num⟩
   exact_mod_cast this
 
-/-- 157 と 89 は互いに素（89 × 30 + 157 × (-17) = 1）。 -/
-theorem isCoprime_89_157 : IsCoprime (89 : ℤ) 157 := ⟨30, -17, by norm_num⟩
+/-- 157 と 89 は互いに素（157 × (-17) + 89 × 30 = 1）。 -/
+theorem isCoprime_157_89 : IsCoprime (157 : ℤ) 89 := ⟨-17, 30, by norm_num⟩
 
 /-- ax + by = d の整数解は，整数 k を用いて (x, y) = (-17 + 89k, 30 - 157k) と表される。 -/
 theorem eq_iff (x y : ℤ) :
     a * x + b * y = d ↔ ∃ k : ℤ, x = -17 + 89 * k ∧ y = 30 - 157 * k := by
-  rw [part1, Nat.cast_ofNat]
-  constructor
-  · intro h
-    -- ② - ① より a(x + 17) + b(y - 30) = 0
-    have h₀ : a * (x + 17) + b * (y - 30) = 0 := by linarith [bezout]
-    -- a = 199 × 157，b = 199 × 89 を代入して 199 で割ると 157(x + 17) = 89(30 - y)
-    rw [a_eq, b_eq] at h₀
-    have h' : 157 * (x + 17) = 89 * (30 - y) := by linarith
-    -- 157 と 89 は互いに素なので x + 17 = 89k，30 - y = 157k
-    obtain ⟨k, hk⟩ : (89 : ℤ) ∣ x + 17 :=
-      isCoprime_89_157.dvd_of_dvd_mul_left ⟨30 - y, h'⟩
-    refine ⟨k, by linarith, ?_⟩
-    rw [hk] at h'
-    linarith
-  · rintro ⟨k, rfl, rfl⟩
-    -- a(-17 + 89k) + b(30 - 157k) = (a × (-17) + b × 30) + k(89a - 157b) = 199
-    rw [← bezout, a_eq, b_eq]
-    ring
+  -- a = 199 × 157，b = 199 × 89，d = 199 を代入して 199 で割ると，a × (-17) + b × 30 = 199 より
+  -- 157x + 89y = 157 × (-17) + 89 × 30
+  have h : a * x + b * y = d ↔ 157 * x + 89 * y = 157 * (-17) + 89 * 30 := by
+    have := bezout
+    rw [part1, Nat.cast_ofNat]
+    rw [a_eq, b_eq] at this ⊢
+    constructor <;> intro h <;> linarith
+  -- 157 と 89 は互いに素なので x = -17 + 89k，y = 30 - 157k
+  rw [h, NyushiMath.add_mul_eq_iff_of_isCoprime isCoprime_157_89]
 
 /-- (x, y) = (-17 + 89k, 30 - 157k) のとき 2x + y = 21k - 4 で，|21k - 4| ≤ 400 となるのは
 -18 ≤ k ≤ 19 のとき。 -/

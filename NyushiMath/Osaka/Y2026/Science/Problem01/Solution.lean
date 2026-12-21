@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -193,9 +195,8 @@ theorem S_lt_S_alpha {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) (hne : t ≠ (√
     S t < S ((√5 - 1) / 2) := by
   have hα := mem_Ioo_alpha
   rw [part1 t ht₀ ht₁, part1 _ hα.1 hα.2]
-  rcases hne.lt_or_gt with h | h
-  · exact strictMonoOn_area ⟨ht₀.le, h.le⟩ ⟨hα.1.le, le_rfl⟩ h
-  · exact strictAntiOn_area ⟨le_rfl, hα.2.le⟩ ⟨h.le, ht₁.le⟩ h
+  exact NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_area strictAntiOn_area
+    ⟨hα.1.le, hα.2.le⟩ ⟨ht₀.le, ht₁.le⟩ hne
 
 /-- (2) の対象：0 < t < 1 の範囲で S(t) を最大にする t。 -/
 def IsMaximizer (t : ℝ) : Prop := t ∈ Set.Ioo 0 1 ∧ IsGreatest (S '' Set.Ioo 0 1) (S t)
@@ -244,8 +245,8 @@ theorem radicand_eq (a b : ℝ) :
     ‖a • (!₂[1, 1] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 *
         ‖b • (!₂[1, -2] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 -
       ⟪a • (!₂[1, 1] : EuclideanSpace ℝ (Fin 2)), b • !₂[1, -2]⟫ ^ 2 = (3 * (a * b)) ^ 2 := by
-  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, norm_smul, mul_pow, inner_smul_left,
-    inner_smul_right, PiLp.inner_apply]
+  simp [NyushiMath.norm_sq_eq_fin_two, norm_smul, mul_pow, inner_smul_left, inner_smul_right,
+    NyushiMath.inner_eq_fin_two]
   ring
 
 /-- (1) 別解（内積）：0 < t < 1 のとき，S(t) = ½√(|PQ→|²|PR→|² - (PQ→·PR→)²)

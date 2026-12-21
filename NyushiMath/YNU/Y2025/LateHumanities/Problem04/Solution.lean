@@ -194,8 +194,8 @@ theorem inv_add_inv_eq {A B C D : Plane} (h : Setting A B C D) {P : Plane}
 sin²θ/9 + sin θ cos θ/6 = 1/18 + (1/12) sin 2θ - (1/18) cos 2θ = 1/18 + (√13/36) sin(2θ - γ)。 -/
 theorem exists_sin_sub : ∃ γ, cos γ = 3 / √13 ∧ sin γ = 2 / √13 ∧ 0 < γ ∧ γ < π / 2 ∧
     ∀ θ : ℝ, sin θ ^ 2 / 9 + sin θ * cos θ / 6 = 1 / 18 + √13 / 36 * sin (2 * θ - γ) := by
-  obtain ⟨α, hα1, hα2, hcα, hsα, hα⟩ :=
-    NyushiMath.exists_sin_add (1 / 12) (-1 / 18) (Or.inl (by norm_num))
+  obtain ⟨α, ⟨hα1, hα2⟩, hcα, hsα, hα⟩ :=
+    NyushiMath.exists_sin_add_of_pos (by norm_num : (0 : ℝ) < 1 / 12) (-1 / 18)
   have h13 : 0 < √13 := sqrt_pos.mpr (by norm_num)
   have hr : √((1 / 12) ^ 2 + (-1 / 18) ^ 2) = √13 / 36 := by
     rw [show (1 / 12 : ℝ) ^ 2 + (-1 / 18) ^ 2 = 13 / 36 ^ 2 by norm_num, sqrt_div' _ (by norm_num),
@@ -209,17 +209,13 @@ theorem exists_sin_sub : ∃ γ, cos γ = 3 / √13 ∧ sin γ = 2 / √13 ∧ 0
     rw [sin_neg, hsα]
     field_simp
     norm_num
-  have hs0 : 0 < sin (-α) := by rw [hs]; positivity
-  have hc0 : 0 < cos (-α) := by rw [hc]; positivity
-  -- sin γ > 0，cos γ > 0 と -π ≤ γ < π から 0 < γ < π/2
+  -- sin γ > 0 と -π/2 < γ < π/2 から 0 < γ
   have hγ0 : 0 < -α := by
-    by_contra hle
-    exact absurd (sin_nonpos_of_nonpos_of_neg_pi_le (not_lt.mp hle) (by linarith)) (not_le.mpr hs0)
-  have hγ1 : -α < π / 2 := by
-    by_contra hle
-    exact absurd (cos_nonpos_of_pi_div_two_le_of_le (not_lt.mp hle) (by linarith))
-      (not_le.mpr hc0)
-  refine ⟨-α, hc, hs, hγ0, hγ1, fun θ ↦ ?_⟩
+    by_contra! hle
+    have : sin (-α) ≤ 0 := sin_nonpos_of_nonpos_of_neg_pi_le hle (by linarith)
+    rw [hs] at this
+    linarith [show 0 < 2 / √13 by positivity]
+  refine ⟨-α, hc, hs, hγ0, by linarith, fun θ ↦ ?_⟩
   rw [sub_neg_eq_add, ← hα, sin_two_mul, cos_two_mul]
   linear_combination (1 / 9) * sin_sq_add_cos_sq θ
 

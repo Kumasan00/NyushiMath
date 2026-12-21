@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -54,23 +55,18 @@ theorem mem_C_iff_exists {x y : ℝ} : (x, y) ∈ C ↔ ∃ c, x ^ 2 + c ^ 2 = 1
 x² + c² = 1 のとき c = ±√(1 - x²)。 -/
 theorem mem_C_iff {x y : ℝ} :
     (x, y) ∈ C ↔ x ∈ Set.Icc (-1) 1 ∧ (y = |x| + √(1 - x ^ 2) ∨ y = |x| - √(1 - x ^ 2)) := by
-  rw [mem_C_iff_exists]
+  -- 円 x² + c² = 1 の上半分・下半分は c = ±√(1 - x²)（-1 ≤ x ≤ 1）
+  have h (c : ℝ) := NyushiMath.circle_iff (a := 0) (b := 0) (r := 1) (x := x) (y := c)
+  simp only [sub_zero, one_pow, zero_add, zero_sub] at h
+  rw [mem_C_iff_exists, Set.mem_Icc, ← abs_le, ← sq_le_one_iff_abs_le_one]
   constructor
   · rintro ⟨c, hc, rfl⟩
-    have h : √(1 - x ^ 2) = |c| := by rw [show 1 - x ^ 2 = c ^ 2 by linarith, sqrt_sq_eq_abs]
-    refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
-    rw [h]
-    rcases abs_choice c with h' | h'
-    · exact Or.inl (by rw [h'])
-    · exact Or.inr (by rw [h']; ring)
-  · rintro ⟨⟨hx₁, hx₂⟩, h | h⟩
-    · -- 1 - x² ≥ 0 だから (√(1 - x²))² = 1 - x²
-      refine ⟨√(1 - x ^ 2), ?_, h⟩
-      rw [sq_sqrt (by nlinarith)]
-      ring
-    · refine ⟨-√(1 - x ^ 2), ?_, by rw [h]; ring⟩
-      rw [neg_sq, sq_sqrt (by nlinarith)]
-      ring
+    obtain ⟨hx, rfl | rfl⟩ := (h c).1 hc
+    · exact ⟨hx, Or.inl rfl⟩
+    · exact ⟨hx, Or.inr (by ring)⟩
+  · rintro ⟨hx, rfl | rfl⟩
+    · exact ⟨_, (h _).2 ⟨hx, Or.inl rfl⟩, rfl⟩
+    · exact ⟨_, (h _).2 ⟨hx, Or.inr rfl⟩, by ring⟩
 
 /-- 2曲線 y = |x| ± √(1 - x²)（-1 ≤ x ≤ 1）が一致するのは √(1 - x²) = 0，すなわち x = ±1 のとき。 -/
 theorem upper_eq_lower_iff {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :

@@ -32,11 +32,6 @@ theorem total_eq_sum_count {n : ℕ} (ω : Fin n → Fin 6) :
   refine sum_congr rfl fun v _ ↦ ?_
   rw [sum_congr rfl (fun i hi ↦ by rw [(mem_filter.1 hi).2]), sum_const, smul_eq_mul, mul_comm]
 
-/-- 各目が出た回数の合計は投げた回数 n。 -/
-theorem sum_count {n : ℕ} (ω : Fin n → Fin 6) : ∑ v, #{i | ω i = v} = n := by
-  rw [← card_eq_sum_card_fiberwise (fun i _ ↦ mem_coe.2 (mem_univ (ω i))), card_univ,
-    Fintype.card_fin]
-
 /-- 総和が s となる目の出方の数：総和が s となる目の組（各目の出る回数 c の組）を C に挙げ尽くせば，
 その数は C の各組の並べ方 n! / ∏ (c v)! の和。c v は目 v + 1 の出る回数で，たとえば目の組
 {3, 6, 6, 6} は `![0, 0, 1, 0, 0, 3]` で表す。 -/
@@ -44,24 +39,8 @@ theorem card_total_eq {n s : ℕ} (C : Finset (Fin 6 → ℕ))
     (hC : ∀ c : Fin 6 → ℕ, ∑ v, c v = n → (∑ v, face v * c v = s ↔ c ∈ C))
     (hC' : ∀ c ∈ C, ∑ v, c v = n) :
     #{ω : Fin n → Fin 6 | total ω = s} = ∑ c ∈ C, Nat.multinomial univ c := by
-  rw [card_eq_sum_card_fiberwise (f := fun ω v ↦ #{i | ω i = v}) (t := C)]
-  · refine sum_congr rfl fun c hc ↦ ?_
-    rw [filter_filter]
-    convert NyushiMath.card_eq_multinomial n c (hC' c hc) using 2
-    ext ω
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨-, h⟩ v
-      exact congrFun h v
-    · intro h
-      have h' : (fun v ↦ #{i | ω i = v}) = c := funext h
-      refine ⟨?_, h'⟩
-      simp only [total_eq_sum_count, h]
-      exact (hC c (hC' c hc)).2 hc
-  · intro ω hω
-    have hω := (mem_filter.1 (mem_coe.1 hω)).2
-    rw [total_eq_sum_count] at hω
-    exact mem_coe.2 ((hC _ (sum_count ω)).1 hω)
+  simp only [total_eq_sum_count]
+  exact NyushiMath.card_eq_sum_multinomial (fun c ↦ ∑ v, face v * c v = s) C hC hC'
 
 /-! ### (1) -/
 
@@ -315,13 +294,11 @@ theorem card_total_le_9 : #{ω : Fin 5 → Fin 6 | total ω ≤ 9} = 126 := by
 /-- 余事象の確率：総和が 10 以上になる確率は，1 から総和が 9 以下になる確率を引いたもの。 -/
 theorem prob_ge_10 :
     prob 5 (fun ω ↦ 10 ≤ total ω) = 1 - #{ω : Fin 5 → Fin 6 | total ω ≤ 9} / 6 ^ 5 := by
-  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin 5 → Fin 6)))
-    (fun ω ↦ 10 ≤ total ω)
-  have h' : #{ω : Fin 5 → Fin 6 | ¬10 ≤ total ω} = #{ω : Fin 5 → Fin 6 | total ω ≤ 9} :=
-    congrArg card (filter_congr fun ω _ ↦ by omega)
-  rw [h', card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
-  rw [prob, eq_sub_iff_add_eq, ← add_div, ← Nat.cast_add, h]
-  norm_num
+  have h := NyushiMath.prob_compl (K := ℚ) fun ω : Fin 5 → Fin 6 ↦ total ω ≤ 9
+  simp only [not_le, Nat.lt_iff_add_one_le, Nat.reduceAdd, Fintype.card_fun,
+    Fintype.card_fin] at h
+  rw [prob]
+  exact_mod_cast h
 
 /-- (2) 1 個のさいころを 5 回投げるとき，出る目の総和が 10 以上になる確率は 425/432。 -/
 theorem part2 : prob 5 (fun ω ↦ 10 ≤ total ω) = 425 / 432 := by

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Volume
@@ -624,26 +625,16 @@ theorem volume_lower {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc 0 (π / 2)) :
 /-- 領域 (∗) は x 軸について対称なので，面積は x 軸より下の部分の2倍。 -/
 theorem volume_region_eq (r c : ℝ) :
     (volume (region r c)).toReal = 2 * (volume (lower r c)).toReal := by
-  have hmp : MeasurePreserving (fun p : ℝ × ℝ ↦ (p.1, -p.2)) :=
-    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
-  have hm := (measurableSet_lower r c).preimage hmp.measurable
-  have hunion : region r c = lower r c ∪ (fun p : ℝ × ℝ ↦ (p.1, -p.2)) ⁻¹' lower r c := by
-    ext ⟨x, y⟩
-    simp only [lower, region, mem_union, mem_preimage, mem_ofPred_eq]
-    rw [show (-y - c) ^ 2 = (y + c) ^ 2 by ring, show (-y + c) ^ 2 = (y - c) ^ 2 by ring]
-    constructor
-    · intro h
-      rcases le_total y 0 with hy | hy
-      · exact Or.inl ⟨h, hy⟩
-      · exact Or.inr ⟨h.symm, by linarith⟩
-    · rintro (h | h)
-      exacts [h.1, h.1.symm]
-  have hdisj : AEDisjoint volume (lower r c) ((fun p : ℝ × ℝ ↦ (p.1, -p.2)) ⁻¹' lower r c) :=
-    measure_mono_null (fun p hp ↦ le_antisymm hp.1.2 (neg_nonpos.1 hp.2.2))
-      NyushiMath.volume_xAxis
-  rw [hunion, measure_union₀ hm.nullMeasurableSet hdisj,
-    hmp.measure_preimage (measurableSet_lower r c).nullMeasurableSet, ← two_mul,
+  have hm : MeasurableSet (region r c) := by
+    simp only [region, ofPred_and]
+    exact (measurableSet_le (by fun_prop) (by fun_prop)).inter
+      (measurableSet_le (by fun_prop) (by fun_prop))
+  rw [NyushiMath.volume_eq_two_mul_of_symm_xAxis (fun p hp ↦ ?_) hm.nullMeasurableSet,
     ENNReal.toReal_mul, ENNReal.toReal_ofNat]
+  · rfl
+  · simp only [region, mem_ofPred_eq] at hp ⊢
+    rw [show (-p.2 - c) ^ 2 = (p.2 + c) ^ 2 by ring, show (-p.2 + c) ^ 2 = (p.2 - c) ^ 2 by ring]
+    exact hp.symm
 
 /-- (1) 別解（扇形から三角形を引く）：0 ≤ c < r のとき，cos θ = c/r (0 < θ ≤ π/2) とすると
 S = 2r²(θ - sin θ cos θ)。 -/
@@ -880,10 +871,9 @@ theorem strictAntiOn_V :
 
 /-- 増減表より，0 < r < 1，r ≠ 4/5 のとき V は r = 4/5 のときの値より小さい。 -/
 theorem V_lt {r : ℝ} (hr₀ : 0 < r) (hr₁ : r < 1) (hr : r ≠ 4 / 5) :
-    16 / 3 * (1 - r) * r ^ 4 < 16 / 3 * (1 - 4 / 5) * (4 / 5) ^ 4 := by
-  rcases lt_or_gt_of_ne hr with h | h
-  · exact strictMonoOn_V ⟨hr₀.le, h.le⟩ ⟨by norm_num, le_rfl⟩ h
-  · exact strictAntiOn_V ⟨le_rfl, by norm_num⟩ ⟨h.le, hr₁.le⟩ h
+    16 / 3 * (1 - r) * r ^ 4 < 16 / 3 * (1 - 4 / 5) * (4 / 5) ^ 4 :=
+  NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_V strictAntiOn_V
+    ⟨by norm_num, by norm_num⟩ ⟨hr₀.le, hr₁.le⟩ hr
 
 /-- (4) 別解（微分）：a + r = 1 のとき，V を最大とするのは a = 1/5，r = 4/5 である。 -/
 theorem part4 (a r : ℝ) (ha : 0 < a) (hr : 0 < r) (hsum : a + r = 1) :

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 一橋大学 2025年度入試 文系 第3問
@@ -28,22 +29,11 @@ theorem integral_of_nonpos {a : ℝ} (ha : a ≤ 0) :
 /-- 0 ≤ t ≤ 2 のとき，x = t で分けて ∫₀² |x² - t²| dx = (4/3)t³ - 2t² + 8/3。 -/
 theorem integral_of_sq {t : ℝ} (h0 : 0 ≤ t) (h2 : t ≤ 2) :
     ∫ x in (0 : ℝ)..2, |x ^ 2 - t ^ 2| = 4 / 3 * t ^ 3 - 2 * t ^ 2 + 8 / 3 := by
-  have hc : Continuous fun x : ℝ ↦ |x ^ 2 - t ^ 2| := by fun_prop
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := t) (hc.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _),
-    intervalIntegral.integral_congr (a := 0) (b := t) (g := fun x ↦ t ^ 2 - x ^ 2),
-    intervalIntegral.integral_congr (a := t) (b := 2) (g := fun x ↦ x ^ 2 - t ^ 2)]
-  · simp
-    ring
-  · intro x hx
-    rw [Set.uIcc_of_le h2] at hx
-    simp only
-    rw [abs_of_nonneg (by nlinarith [hx.1, hx.2])]
-  · intro x hx
-    rw [Set.uIcc_of_le h0] at hx
-    simp only
-    rw [abs_of_nonpos (by nlinarith [hx.1, hx.2])]
-    ring
+  rw [NyushiMath.integral_abs_of_nonpos_of_nonneg h0 h2
+    ((by fun_prop : Continuous fun x : ℝ ↦ x ^ 2 - t ^ 2).intervalIntegrable _ _)
+    (fun x hx ↦ by nlinarith [hx.1, hx.2]) (fun x hx ↦ by nlinarith [hx.1, hx.2])]
+  simp
+  ring
 
 /-- a ≥ 4 のとき，∫₀² |x² - a| dx = 2a - 8/3。 -/
 theorem integral_of_four_le {a : ℝ} (ha : 4 ≤ a) :

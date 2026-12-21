@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
+import NyushiMath.Lib.Vector
 
 /-!
 # 東京大学 2025年度入試 理科 第3問
@@ -36,27 +37,12 @@ noncomputable def S (a b θ : ℝ) : ℝ :=
   (b * cos θ + a * cos (π / 6 - θ)) * (b * sin θ + a * sin (π / 6 - θ))
 
 /-- a, b > 0 ならば，∠ABC = π/6，AB = a，BC = b の平行四辺形 ABCD が存在する：
-B(0, 0)，C(b, 0)，A(√3a/2, a/2)，D = A + C。 -/
+AB = a，BC = b，∠ABC = π/6 の三角形 ABC をとり，D = A - B + C とする。 -/
 theorem exists_isParallelogram {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∃ A B C D : Plane, IsParallelogram A B C D a b := by
-  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hA : ‖!₂[√3 * a / 2, a / 2]‖ = a := by
-    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_iff_mul_self_eq_of_pos ha]
-    simp [Fin.sum_univ_two]
-    linear_combination (-a ^ 2 / 4) * h3
-  have hC : ‖!₂[b, 0]‖ = b := by
-    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.sqrt_sq hb.le]
-  refine ⟨!₂[√3 * a / 2, a / 2], 0, !₂[b, 0], !₂[√3 * a / 2, a / 2] + !₂[b, 0], ?_, ?_, ?_, ?_⟩
-  · simp
-  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
-    simp only [vsub_eq_sub, sub_zero, hA, hC]
-    have : inner ℝ !₂[√3 * a / 2, a / 2] !₂[b, 0] / (a * b) = cos (π / 6) := by
-      simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct,
-        cos_pi_div_six]
-      field_simp
-    rw [this, arccos_cos (by positivity) (by linarith [pi_pos])]
-  · rw [dist_zero_right, hA]
-  · rw [dist_comm, dist_zero_right, hC]
+  obtain ⟨B, A, C, hA, hC, hB⟩ := NyushiMath.exists_dist_dist_angle (E := Plane) (by simp) hb ha
+    (θ := π / 6) ⟨by positivity, by linarith [pi_pos]⟩
+  exact ⟨A, B, C, A - B + C, by abel, hB, by rw [dist_comm, hA], hC⟩
 
 /-- 長方形 EFGH（F - E = G - H，EF ⊥ FG）の面積は EF · FG。 -/
 theorem area_rect {E F G H : Plane} (hpar : F - E = G - H)
@@ -71,15 +57,13 @@ theorem sqrt_three_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
 /-- 直交するベクトル p, q の1次結合どうしの内積。 -/
 theorem inner_comb (p q : Plane) (hpq : inner ℝ p q = 0) (x₁ y₁ x₂ y₂ : ℝ) :
     inner ℝ (x₁ • p + y₁ • q) (x₂ • p + y₂ • q) = x₁ * x₂ * ‖p‖ ^ 2 + y₁ * y₂ * ‖q‖ ^ 2 := by
-  have hqp : inner ℝ q p = 0 := by rw [real_inner_comm]; exact hpq
-  simp only [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right, hpq, hqp,
-    real_inner_self_eq_norm_sq, RCLike.conj_to_real]
+  rw [NyushiMath.inner_smul_add_smul_smul_add_smul, hpq]
   ring
 
 /-- 直交するベクトル p, q の1次結合の長さの2乗。 -/
 theorem norm_comb_sq (p q : Plane) (hpq : inner ℝ p q = 0) (x y : ℝ) :
     ‖x • p + y • q‖ ^ 2 = x ^ 2 * ‖p‖ ^ 2 + y ^ 2 * ‖q‖ ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_comb p q hpq]
+  rw [NyushiMath.norm_smul_add_smul_sq, hpq]
   ring
 
 /-! ### (1) 面積の式 -/
@@ -268,22 +252,13 @@ theorem exists_S_eq_sin (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) :
   set L := √3 * a ^ 2
   have hK : 0 < K := by simp only [K]; nlinarith
   have hL : 0 < L := by simp only [L]; positivity
-  obtain ⟨α, hα₀, hα₁, hc, hs, h⟩ := NyushiMath.exists_sin_add K L (Or.inr hL.ne')
+  -- K > 0，L > 0 より α は鋭角。
+  obtain ⟨α, ⟨hα0, hαπ⟩, -, hs, h⟩ := NyushiMath.exists_sin_add_of_pos_of_pos hK hL
   -- √(K² + L²) = 2√(a⁴ - a²b² + b⁴)。
   have hR : √(K ^ 2 + L ^ 2) = 2 * √(a ^ 4 - a ^ 2 * b ^ 2 + b ^ 4) := by
     rw [show K ^ 2 + L ^ 2 = 2 ^ 2 * (a ^ 4 - a ^ 2 * b ^ 2 + b ^ 4) by
         simp only [K, L, mul_pow, sqrt_three_sq]; ring,
       Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
-  have hRpos : 0 < √(K ^ 2 + L ^ 2) := Real.sqrt_pos.2 (by positivity)
-  -- sin α > 0，cos α > 0 より α は鋭角。
-  have hsin : 0 < sin α := by rw [hs]; positivity
-  have hcos : 0 < cos α := by rw [hc]; positivity
-  have hα0 : 0 < α := by
-    by_contra! h'
-    linarith [sin_nonpos_of_nonpos_of_neg_pi_le h' hα₀.le]
-  have hαπ : α < π / 2 := by
-    by_contra! h'
-    linarith [cos_nonpos_of_pi_div_two_le_of_le h' (by linarith)]
   refine ⟨α, hα0, hαπ, by rw [hs, hR], fun θ ↦ ?_⟩
   rw [S_eq, h, hR]
   ring

@@ -175,9 +175,7 @@ theorem eq_of_f_eq_zero {w : ℂ} (hw : w ∈ C) (h : f w = 0) :
 /-- w = (-1 + √3 i)/2 = cos(2π/3) + i sin(2π/3) は C 上にあり，|1/w + 1/w² + 1/w³| = 0。 -/
 theorem f_eq_zero_plus : (-1 + √3 * I) / 2 ∈ C ∧ f ((-1 + √3 * I) / 2) = 0 := by
   have h : (-1 + √3 * I) / 2 = Real.cos (2 * π / 3) + I * Real.sin (2 * π / 3) := by
-    rw [NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
-    push_cast
-    ring
+    rw [mul_comm I, NyushiMath.cos_add_sin_mul_I_two_pi_div_three]
   refine ⟨mem_C_of_eq h, ?_⟩
   rw [f_eq_abs h, NyushiMath.cos_two_pi_div_three]
   norm_num

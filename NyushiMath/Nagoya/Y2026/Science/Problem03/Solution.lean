@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Nagoya.Y2026.Common.CoprimeTriples.Solution
+import NyushiMath.Lib.Order
 
 /-!
 # 名古屋大学 2026年度入試 理系 第3問
@@ -134,51 +135,10 @@ theorem encard_distinct (n : ℤ) :
         t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2}.encard =
       6 * {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
         t.1 < t.2.1 ∧ t.2.1 < t.2.2}.encard := by
-  set U := {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
-    t.1 < t.2.1 ∧ t.2.1 < t.2.2} with hU
-  have heq : {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
-        t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2} =
-      ((((U ∪ (fun t ↦ (t.1, t.2.2, t.2.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.1, t.1, t.2.2)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.2, t.1, t.2.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.1, t.2.2, t.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.2, t.2.1, t.1)) ⁻¹' U := by
-    ext ⟨a, b, c⟩
-    simp only [hU, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq]
-    obtain ⟨e₁, e₂, e₃, e₄, e₅⟩ := cond_perm a b c
-    rw [e₁, e₂, e₃, e₄, e₅, show a * c * b = a * b * c by ring, show b * a * c = a * b * c by ring,
-      show c * a * b = a * b * c by ring, show b * c * a = a * b * c by ring,
-      show c * b * a = a * b * c by ring]
-    by_cases h : Cond a b c ∧ a * b * c = n
-    · simp only [h, true_and]
-      omega
-    · tauto
-  have key (f : ℤ × ℤ × ℤ → ℤ × ℤ × ℤ) (hi : f.Injective) (hs : f.Surjective) :
-      (f ⁻¹' U).encard = U.encard :=
-    Set.encard_preimage_of_injective_subset_range hi fun x _ ↦ hs x
-  rw [heq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq,
-    Set.encard_union_eq,
-    key (fun t ↦ (t.1, t.2.2, t.2.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(a, c, b), rfl⟩,
-    key (fun t ↦ (t.2.1, t.1, t.2.2))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(b, a, c), rfl⟩,
-    key (fun t ↦ (t.2.2, t.1, t.2.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(b, c, a), rfl⟩,
-    key (fun t ↦ (t.2.1, t.2.2, t.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(c, a, b), rfl⟩,
-    key (fun t ↦ (t.2.2, t.2.1, t.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(c, b, a), rfl⟩]
-  · ring
-  all_goals
-    refine Set.disjoint_left.2 ?_
-    rintro ⟨a, b, c⟩ h₁ h₂
-    simp only [hU, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq] at h₁ h₂
-    omega
+  have h := NyushiMath.encard_distinct_eq_six_mul (fun a b c : ℤ ↦ Cond a b c ∧ a * b * c = n)
+    (fun a b c h ↦ ⟨cond_swap₁₂ h.1, by rw [← h.2]; ring⟩)
+    (fun a b c h ↦ ⟨cond_swap₂₃ h.1, by rw [← h.2]; ring⟩)
+  simpa only [and_assoc] using h
 
 /-- n > 1 のとき，条件 (∗) かつ abc = n をみたす組の個数は，a < b < c をみたす組の個数の
 6倍に 3 を足したもの。 -/
@@ -445,60 +405,30 @@ theorem encard_abc_eq (n : ℤ) :
         1 < t.1 ∧ 1 < t.2.1 ∧ 1 < t.2.2}.encard =
       6 * {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
         1 < t.1 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2}.encard := by
-  set U := {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
-    1 < t.1 ∧ t.1 < t.2.1 ∧ t.2.1 < t.2.2} with hU
-  have heq : {t : ℤ × ℤ × ℤ | Cond t.1 t.2.1 t.2.2 ∧ t.1 * t.2.1 * t.2.2 = n ∧
-        1 < t.1 ∧ 1 < t.2.1 ∧ 1 < t.2.2} =
-      ((((U ∪ (fun t ↦ (t.1, t.2.2, t.2.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.1, t.1, t.2.2)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.2, t.1, t.2.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.1, t.2.2, t.1)) ⁻¹' U) ∪
-          (fun t ↦ (t.2.2, t.2.1, t.1)) ⁻¹' U := by
-    ext ⟨a, b, c⟩
-    simp only [hU, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq]
-    obtain ⟨e₁, e₂, e₃, e₄, e₅⟩ := cond_perm a b c
-    rw [e₁, e₂, e₃, e₄, e₅, show a * c * b = a * b * c by ring, show b * a * c = a * b * c by ring,
-      show c * a * b = a * b * c by ring, show b * c * a = a * b * c by ring,
-      show c * b * a = a * b * c by ring]
-    by_cases h : Cond a b c ∧ a * b * c = n
-    · simp only [h, true_and]
-      have d₁ : a = b → a = 1 := eq_one_of_cond_of_eq h.1
-      have d₂ : a = c → a = 1 := eq_one_of_cond_of_eq (cond_swap₂₃ h.1)
-      have d₃ : b = c → b = 1 := eq_one_of_cond_of_eq (cond_swap₂₃ (cond_swap₁₂ h.1))
-      constructor
-      · rintro ⟨ha, hb, hc⟩
-        have : a ≠ b := fun e ↦ by have := d₁ e; omega
-        have : a ≠ c := fun e ↦ by have := d₂ e; omega
-        have : b ≠ c := fun e ↦ by have := d₃ e; omega
-        omega
-      · omega
-    · tauto
-  have key (f : ℤ × ℤ × ℤ → ℤ × ℤ × ℤ) (hi : f.Injective) (hs : f.Surjective) :
-      (f ⁻¹' U).encard = U.encard :=
-    Set.encard_preimage_of_injective_subset_range hi fun x _ ↦ hs x
-  rw [heq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq,
-    Set.encard_union_eq,
-    key (fun t ↦ (t.1, t.2.2, t.2.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(a, c, b), rfl⟩,
-    key (fun t ↦ (t.2.1, t.1, t.2.2))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(b, a, c), rfl⟩,
-    key (fun t ↦ (t.2.2, t.1, t.2.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(b, c, a), rfl⟩,
-    key (fun t ↦ (t.2.1, t.2.2, t.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(c, a, b), rfl⟩,
-    key (fun t ↦ (t.2.2, t.2.1, t.1))
-      (by rintro ⟨a, b, c⟩ ⟨d, e, f⟩ h; simp only [Prod.mk.injEq] at h ⊢; tauto)
-      fun ⟨a, b, c⟩ ↦ ⟨(c, b, a), rfl⟩]
-  · ring
-  all_goals
-    refine Set.disjoint_left.2 ?_
-    rintro ⟨a, b, c⟩ h₁ h₂
-    simp only [hU, Set.mem_union, Set.mem_preimage, Set.mem_ofPred_eq] at h₁ h₂
-    omega
+  have h := NyushiMath.encard_distinct_eq_six_mul
+    (fun a b c : ℤ ↦ (Cond a b c ∧ a * b * c = n) ∧ 1 < a ∧ 1 < b ∧ 1 < c)
+    (fun a b c h ↦ ⟨⟨cond_swap₁₂ h.1.1, by rw [← h.1.2]; ring⟩, h.2.2.1, h.2.1, h.2.2.2⟩)
+    (fun a b c h ↦ ⟨⟨cond_swap₂₃ h.1.1, by rw [← h.1.2]; ring⟩, h.2.1, h.2.2.2, h.2.2.1⟩)
+  convert h using 3
+  · ext ⟨a, b, c⟩
+    dsimp only
+    constructor
+    · rintro ⟨h, hp, ha, hb, hc⟩
+      -- 2つが等しければ，その2つは 1
+      have d₁ : a = b → a = 1 := eq_one_of_cond_of_eq h
+      have d₂ : a = c → a = 1 := eq_one_of_cond_of_eq (cond_swap₂₃ h)
+      have d₃ : b = c → b = 1 := eq_one_of_cond_of_eq (cond_swap₂₃ (cond_swap₁₂ h))
+      exact ⟨⟨⟨h, hp⟩, ha, hb, hc⟩, fun e ↦ by have := d₁ e; omega,
+        fun e ↦ by have := d₂ e; omega, fun e ↦ by have := d₃ e; omega⟩
+    · rintro ⟨⟨⟨h, hp⟩, ha, hb, hc⟩, -⟩
+      exact ⟨h, hp, ha, hb, hc⟩
+  · ext ⟨a, b, c⟩
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨h, hp, ha, hab, hbc⟩
+      exact ⟨⟨⟨h, hp⟩, ha, by omega, by omega⟩, hab, hbc⟩
+    · rintro ⟨⟨⟨h, hp⟩, ha, -, -⟩, hab, hbc⟩
+      exact ⟨h, hp, ha, hab, hbc⟩
 
 /-- b と c が分け合う組：1 < n のとき，条件 (∗) かつ abc = n，1 = a < b < c をみたす組の個数を
 2倍して 2 を足すと 2^k（k は n の素因数の個数）。つまりその個数は 2^(k−1) − 1。 -/

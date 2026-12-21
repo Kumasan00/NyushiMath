@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.LinearDiophantine
 
 /-!
 # 東京科学大学 2025年度入試 医学科 第2問
@@ -37,15 +39,6 @@ def Cond3 (A' B' : Plane) : Prop :=
 /-- M：任意の L の要素 P に対して内積 OP→ · OQ→ が整数となるような点 Q 全体の集合。 -/
 def M : Set Plane := {Q | ∀ P ∈ L, ∃ k : ℤ, inner ℝ (P - O) (Q - O) = k}
 
-/-- 平面の点は x 座標と y 座標で決まる。 -/
-theorem eq_iff {P : Plane} {x y : ℝ} : P = !₂[x, y] ↔ P 0 = x ∧ P 1 = y := by
-  constructor
-  · rintro rfl
-    simp
-  · rintro ⟨h₀, h₁⟩
-    ext i
-    fin_cases i <;> simp [h₀, h₁]
-
 /-- O は原点なので OP→ は P の位置ベクトルそのもの。 -/
 theorem sub_O (P : Plane) : P - O = P := by
   ext i
@@ -57,7 +50,7 @@ theorem sub_O_eq_iff (P : Plane) (m n : ℝ) :
   have hv : m • (A - O) + n • (B - O) = !₂[2 * m + 3 * n, 4 * m + 7 * n] := by
     ext i
     fin_cases i <;> simp [O, A, B] <;> ring
-  rw [sub_O, hv, eq_iff]
+  rw [sub_O, hv, NyushiMath.eq_vec_iff_fin_two]
 
 /-- L は，整数 a, b を用いて (a + b, a - b) と表せる点全体（OA→ = 3(1, 1) - (1, -1)，
 OB→ = 5(1, 1) - 2(1, -1) で，逆に (1, 1) = 7OA→ - 4OB→，(1, -1) = 5OA→ - 3OB→）。 -/
@@ -83,7 +76,7 @@ theorem part1 : P₁ ∈ L ∧ P₂ ∉ L ∧ P₃ ∈ L := by
 /-- (2) L に属する点のうち x 軸上にあるものは (2k, 0)（k は整数）の全体。 -/
 theorem part2 : {P | P ∈ L ∧ P 1 = 0} = {P | ∃ k : ℤ, P = !₂[2 * (k : ℝ), 0]} := by
   ext P
-  simp only [Set.mem_ofPred_eq, mem_L_iff, eq_iff]
+  simp only [Set.mem_ofPred_eq, mem_L_iff, NyushiMath.eq_vec_iff_fin_two]
   constructor
   · rintro ⟨⟨a, b, h₀, h₁⟩, h⟩
     exact ⟨a, by linarith, h⟩
@@ -93,7 +86,7 @@ theorem part2 : {P | P ∈ L ∧ P 1 = 0} = {P | ∃ k : ℤ, P = !₂[2 * (k : 
 /-- L の要素 P = (a + b, a - b) について |OP→|² = 2(a² + b²)。 -/
 theorem norm_sq_of_mem_L {P : Plane} {a b : ℤ} (h₀ : P 0 = a + b) (h₁ : P 1 = a - b) :
     ‖P - O‖ ^ 2 = 2 * ((a : ℝ) ^ 2 + (b : ℝ) ^ 2) := by
-  rw [sub_O, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, h₀, h₁]
+  rw [sub_O, NyushiMath.norm_sq_eq_fin_two, h₀, h₁]
   ring
 
 /-- O と異なる L の要素 P について |OP→| ≥ √2。 -/
@@ -102,7 +95,8 @@ theorem sqrt_two_le_norm {P : Plane} (hP : P ∈ L) (hne : P ≠ O) : √2 ≤ �
   have hab : a ≠ 0 ∨ b ≠ 0 := by
     by_contra! h
     obtain ⟨rfl, rfl⟩ := h
-    exact hne (eq_iff.2 ⟨by simpa using h₀, by simpa using h₁⟩ |>.trans (by simp [O]))
+    exact hne (NyushiMath.eq_vec_iff_fin_two.2 ⟨by simpa using h₀, by simpa using h₁⟩
+      |>.trans (by simp [O]))
   have h1 : (1 : ℝ) ≤ (a : ℝ) ^ 2 + (b : ℝ) ^ 2 := by
     have : (1 : ℤ) ≤ a ^ 2 + b ^ 2 := by
       rcases hab with h | h
@@ -174,11 +168,7 @@ theorem part3 :
 /-- M は x + y，x - y がともに整数となる点 (x, y) 全体。 -/
 theorem mem_M_iff (Q : Plane) :
     Q ∈ M ↔ (∃ k : ℤ, Q 0 + Q 1 = k) ∧ ∃ k : ℤ, Q 0 - Q 1 = k := by
-  have hin (P : Plane) : inner ℝ (P - O) (Q - O) = P 0 * Q 0 + P 1 * Q 1 := by
-    rw [sub_O, sub_O, EuclideanSpace.inner_eq_star_dotProduct]
-    simp [dotProduct, Fin.sum_univ_two]
-    ring
-  simp only [M, Set.mem_ofPred_eq, hin]
+  simp only [M, Set.mem_ofPred_eq, sub_O, NyushiMath.inner_eq_fin_two]
   constructor
   · intro h
     obtain ⟨k₁, e₁⟩ := h !₂[1, 1] ((mem_L_iff _).2 ⟨1, 0, by simp, by simp⟩)
@@ -199,7 +189,8 @@ theorem part4 :
         !₂[1, 1], !₂[1, -1], !₂[-1, 1], !₂[-1, -1],
         !₂[1 / 2, 1 / 2], !₂[1 / 2, -1 / 2], !₂[-1 / 2, 1 / 2], !₂[-1 / 2, -1 / 2]} := by
   ext Q
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, eq_iff, mem_M_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff,
+    NyushiMath.eq_vec_iff_fin_two, mem_M_iff]
   constructor
   · rintro ⟨⟨⟨k₁, e₁⟩, ⟨k₂, e₂⟩⟩, hx, hy⟩
     have hx' : Q 0 = (k₁ + k₂) / 2 := by linarith
@@ -259,21 +250,14 @@ theorem part1 : P₁ ∈ L ∧ P₂ ∉ L ∧ P₃ ∈ L := by
 /-- 4m + 7n = 0 の整数解は (m, n) = (7k, -4k)（k は整数）。4 と 7 は互いに素なので，
 4m = -7n から m は 7 の倍数になる。 -/
 theorem four_mul_add_seven_mul_eq_zero_iff (m n : ℤ) :
-    4 * m + 7 * n = 0 ↔ ∃ k : ℤ, m = 7 * k ∧ n = -4 * k := by
-  constructor
-  · intro h
-    have hcop : IsCoprime (7 : ℤ) 4 := by norm_num
-    have hdvd : (7 : ℤ) ∣ 4 * m := ⟨-n, by linarith⟩
-    obtain ⟨k, rfl⟩ := hcop.dvd_of_dvd_mul_left hdvd
-    exact ⟨k, rfl, by linarith⟩
-  · rintro ⟨k, rfl, rfl⟩
-    ring
+    4 * m + 7 * n = 0 ↔ ∃ k : ℤ, m = 7 * k ∧ n = -4 * k :=
+  NyushiMath.add_mul_eq_zero_iff_of_isCoprime (by norm_num)
 
 /-- (2) 別解（連立方程式を解く）：L に属する点のうち x 軸上にあるものは
 (2k, 0)（k は整数）の全体。 -/
 theorem part2 : {P | P ∈ L ∧ P 1 = 0} = {P | ∃ k : ℤ, P = !₂[2 * (k : ℝ), 0]} := by
   ext P
-  simp only [L, Set.mem_ofPred_eq, sub_O_eq_iff, eq_iff]
+  simp only [L, Set.mem_ofPred_eq, sub_O_eq_iff, NyushiMath.eq_vec_iff_fin_two]
   constructor
   · rintro ⟨⟨m, n, h₀, h₁⟩, h⟩
     have hmn : 4 * m + 7 * n = 0 := by

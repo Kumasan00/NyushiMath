@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 大阪大学 2026年度入試 理系 第4問
@@ -80,19 +81,15 @@ noncomputable def I (a : ℝ) : ℝ := ∫ x in 0..a, (x + a) * f x / (x ^ 2 + a
 /-- 0 < a のとき ∫_0^a x/(x² + a²) dx = [(1/2) log(x² + a²)]_0^a = (1/2) log 2。 -/
 theorem integral_div_sq_add_sq {a : ℝ} (ha : 0 < a) :
     ∫ x in (0 : ℝ)..a, x / (x ^ 2 + a ^ 2) = 1 / 2 * log 2 := by
-  have ha2 : a ^ 2 ≠ 0 := by positivity
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (f := fun x ↦ 1 / 2 * log (x ^ 2 + a ^ 2))]
-  · have : a ^ 2 + a ^ 2 = 2 * a ^ 2 := by ring
-    rw [this, log_mul two_ne_zero ha2, zero_pow two_ne_zero, zero_add]
-    ring
-  · intro x _
-    have : x ^ 2 + a ^ 2 ≠ 0 := by positivity
-    convert (((hasDerivAt_pow 2 x).add_const (a ^ 2)).log this).const_mul (1 / 2) using 1
-    field_simp
-    ring
-  · apply Continuous.intervalIntegrable
-    fun_prop (disch := intro; positivity)
+  -- x/(x² + a²) = (1/2)·(x² + a²)'/(x² + a²)
+  rw [intervalIntegral.integral_congr (g := fun x ↦ 1 / 2 * (2 * x / (x ^ 2 + a ^ 2)))
+      fun x _ ↦ by ring,
+    intervalIntegral.integral_const_mul, NyushiMath.integral_deriv_div_self
+      (f := fun x ↦ x ^ 2 + a ^ 2) (fun x _ ↦ by simpa using (hasDerivAt_pow 2 x).add_const (a ^ 2))
+      (by fun_prop) fun x _ ↦ by positivity,
+    abs_of_pos (by positivity), abs_of_pos (by positivity), zero_pow two_ne_zero, zero_add,
+    ← two_mul, log_mul two_ne_zero (by positivity)]
+  ring
 
 /-- 0 < a のとき，x = a tan θ と置換して ∫_0^a a/(x² + a²) dx = ∫_0^{π/4} dθ = π/4。 -/
 theorem integral_const_div_sq_add_sq {a : ℝ} (ha : 0 < a) :

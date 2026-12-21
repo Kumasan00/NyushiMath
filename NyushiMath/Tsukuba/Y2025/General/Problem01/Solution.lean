@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Recurrence
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第1問
@@ -71,14 +72,6 @@ theorem part1 (a r : ℝ) (h : CondA a r) :
   simp only [zero_add, pow_one, pow_zero, mul_one] at h₀ h₁
   exact ⟨h₀, by rw [h₁, mul_assoc]⟩
 
-/-- cos x ≠ 0，cos y ≠ 0 で tan x = tan y ならば，x = y + lπ となる整数 l がある。 -/
-theorem exists_int_of_tan_eq_tan {x y : ℝ} (hx : cos x ≠ 0) (hy : cos y ≠ 0)
-    (h : tan x = tan y) : ∃ l : ℤ, x = y + l * π := by
-  rw [Real.tan_eq_sin_div_cos, Real.tan_eq_sin_div_cos, div_eq_div_iff hx hy] at h
-  have : sin (x - y) = 0 := by rw [Real.sin_sub]; linarith
-  obtain ⟨l, hl⟩ := Real.sin_eq_zero_iff.1 this
-  exact ⟨l, by linarith⟩
-
 /-- 条件 (A) のもとで，ar = 3a + ℓ₁π，ar² = 3ar + ℓ₂π となる整数 ℓ₁，ℓ₂ がある。 -/
 theorem CondA.exists_int {a r : ℝ} (h : CondA a r) :
     ∃ l₁ l₂ : ℤ, a * r = 3 * a + l₁ * π ∧ a * r ^ 2 = 3 * a * r + l₂ * π := by
@@ -87,8 +80,8 @@ theorem CondA.exists_int {a r : ℝ} (h : CondA a r) :
   have c₁ := h.cos_ne_zero 1
   have c₂ := h.cos_ne_zero 2
   simp only [pow_zero, pow_one, mul_one] at c₀ c₁
-  obtain ⟨l₁, hl₁⟩ := exists_int_of_tan_eq_tan c₁.1 c₀.2 h₁
-  obtain ⟨l₂, hl₂⟩ := exists_int_of_tan_eq_tan c₂.1 (by rw [mul_assoc]; exact c₁.2) h₂
+  obtain ⟨l₁, hl₁⟩ := (NyushiMath.tan_eq_tan_iff c₁.1 c₀.2).1 h₁
+  obtain ⟨l₂, hl₂⟩ := (NyushiMath.tan_eq_tan_iff c₂.1 (by rw [mul_assoc]; exact c₁.2)).1 h₂
   exact ⟨l₁, l₂, hl₁, hl₂⟩
 
 /-- ar = 3a + ℓ₁π，ar² = 3ar + ℓ₂π ならば ℓ₂ = rℓ₁。 -/

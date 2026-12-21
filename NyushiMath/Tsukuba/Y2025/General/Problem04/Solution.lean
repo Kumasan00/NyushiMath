@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Apollonius
 import NyushiMath.Lib.ComplexPlane
 
 /-!
@@ -25,41 +26,16 @@ def IsArg (z : ℂ) (θ : ℝ) : Prop :=
 /-- w = z - 1/z。 -/
 noncomputable def w (z : ℂ) : ℂ := z - 1 / z
 
-/-- |z - a²i|² - (a|z - i|)² = (1 - a²)(|z|² - a²)。 -/
-theorem sq_norm_sub_sub_sq (a : ℝ) (z : ℂ) :
-    ‖z - a ^ 2 * I‖ ^ 2 - (a * ‖z - I‖) ^ 2 = (1 - a ^ 2) * (‖z‖ ^ 2 - a ^ 2) := by
-  rw [mul_pow, Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, normSq_apply, normSq_apply,
-    normSq_apply]
-  simp [← ofReal_pow]
-  ring
-
-/-- z が C 上にあることは |z|² = a² と同値（a > 0，a ≠ 1）。 -/
-theorem mem_C_iff {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} :
-    z ∈ C a ↔ ‖z‖ ^ 2 = a ^ 2 := by
-  have h1 : 1 - a ^ 2 ≠ 0 := by
-    intro h
-    have : (a - 1) * (a + 1) = 0 := by linear_combination -h
-    rcases mul_eq_zero.1 this with h' | h'
-    · exact ha1 (by linarith)
-    · linarith
-  have hsq := sq_norm_sub_sub_sq a z
-  have hnn : 0 ≤ a * ‖z - I‖ := mul_nonneg ha.le (norm_nonneg _)
-  unfold C
-  rw [Set.mem_ofPred_eq]
-  constructor
-  · intro h
-    rw [h, sub_self] at hsq
-    have := (mul_eq_zero.1 hsq.symm).resolve_left h1
-    linarith
-  · intro h
-    rw [h, sub_self, mul_zero, sub_eq_zero] at hsq
-    exact (pow_left_inj₀ (norm_nonneg _) hnn two_ne_zero).1 hsq
-
 /-- (1) C は原点 O を中心とする半径 a の円である。 -/
 theorem part1 {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) : C a = Metric.sphere 0 a := by
+  -- アポロニウスの円：中心 (a²i - a²·i)/(1 - a²) = 0，半径 a|a²i - i|/|1 - a²| = a
+  have hr : a * ‖(a : ℂ) ^ 2 * I - I‖ / |1 - a ^ 2| = a := by
+    rw [← sub_one_mul, norm_mul, Complex.norm_I, mul_one, ← Complex.ofReal_pow,
+      ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+      abs_sub_comm, mul_div_assoc, div_self (abs_pos.2 fun h ↦ ha1 (by nlinarith)).ne', mul_one]
+  rw [C, NyushiMath.setOf_norm_sub_eq_mul_norm_sub ha ha1]
   ext z
-  rw [mem_C_iff ha ha1, mem_sphere_zero_iff_norm]
-  exact pow_left_inj₀ (norm_nonneg _) ha.le two_ne_zero
+  simp only [Set.mem_ofPred_eq, sub_self, zero_div, sub_zero, hr, mem_sphere_zero_iff_norm]
 
 /-- C 上の点 z は |z| = a を満たす。 -/
 theorem norm_eq_of_mem_C {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} (hz : z ∈ C a) :

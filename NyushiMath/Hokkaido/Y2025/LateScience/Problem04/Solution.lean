@@ -3,9 +3,12 @@ module
 public import Mathlib
 import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
 
@@ -95,12 +98,12 @@ theorem exists_setting : ∃ O O' A B C D : Space, Setting O O' A B C D := by
     ext i
     fin_cases i <;> simp [AffineMap.lineMap_apply]; ring
   have hOC : ⟪(0 : Space) - !₂[-h, 0, 0], !₂[-h, -h, 0] - !₂[-h, h, 0]⟫ = 0 := by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    simp [NyushiMath.inner_eq_fin_three]
   refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, hC, hOC, ⟨?_, ?_⟩, ?_, ?_⟩
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_three]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_three, h2]; norm_num
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_three, h2]; norm_num
   · intro hAB
     have := congrArg (fun p : Space ↦ p 1) hAB
@@ -110,12 +113,12 @@ theorem exists_setting : ∃ O O' A B C D : Space, Setting O O' A B C D := by
     simp [Fin.sum_univ_three, h2]
     field_simp
     rw [sq_sqrt (by norm_num)]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_three]
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_three]
   · rw [EuclideanGeometry.angle, ← not_le,
       ← InnerProductGeometry.inner_nonpos_iff_pi_div_two_le_angle]
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    simp [NyushiMath.inner_eq_fin_three]
     nlinarith
 
 /-- 正規直交基底 b₀, b₁, b₂ の内積：⟪bᵢ, bⱼ⟫ は i = j なら 1，そうでなければ 0。 -/
@@ -263,41 +266,30 @@ theorem mem_S_iff {O O' : Space} {b : OrthonormalBasis (Fin 3) ℝ Space} (hb2 :
     P ∈ S O O' ↔ ⟪b 0, P - O⟫ ^ 2 + ⟪b 1, P - O⟫ ^ 2 ≤ 1 ∧ 0 ≤ ⟪b 2, P - O⟫ ∧
       ⟪b 2, P - O⟫ ≤ 1 := by
   have hin := inner_basis b
-  constructor
-  · rintro ⟨X, ⟨hX1, hX2⟩, Y, -, hXY, hP⟩
-    rw [segment_eq_image'] at hP
-    obtain ⟨θ, hθ, rfl⟩ := hP
-    rw [hXY, ← hb2] at *
-    have hX3 : ⟪b 2, X - O⟫ = 0 := by rw [real_inner_comm]; exact hX1
-    have hXn := norm_sq_eq_basis b (X - O)
-    rw [← dist_eq_norm, hX3] at hXn
-    have : X + θ • b 2 - O = (X - O) + θ • b 2 := by abel
-    simp only [this, inner_add_right, inner_smul_right, hin, hX3]
-    simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, add_zero, mul_one, zero_add]
-    refine ⟨?_, hθ.1, hθ.2⟩
-    nlinarith [dist_nonneg (x := X) (y := O)]
-  · rintro ⟨h1, h2, h3⟩
-    set z := ⟪b 2, P - O⟫
-    have hX : P - z • b 2 - O = (P - O) - z • b 2 := by abel
-    have hY : P - z • b 2 + b 2 - O' = (P - O) - z • b 2 := by
-      rw [show O' = O + b 2 by rw [hb2]; abel]; abel
-    have hi0 : ⟪b 0, (P - O) - z • b 2⟫ = ⟪b 0, P - O⟫ := by
-      simp [inner_sub_right, inner_smul_right, hin]
-    have hi1 : ⟪b 1, (P - O) - z • b 2⟫ = ⟪b 1, P - O⟫ := by
-      simp [inner_sub_right, inner_smul_right, hin]
-    have hi2 : ⟪b 2, (P - O) - z • b 2⟫ = 0 := by
-      simp [inner_sub_right, inner_smul_right, z]
-    have hn : ‖(P - O) - z • b 2‖ ≤ 1 := by
-      rw [← sq_le_one_iff₀ (norm_nonneg _), norm_sq_eq_basis b, hi0, hi1, hi2]
-      linarith
-    refine ⟨P - z • b 2, ⟨?_, ?_⟩, P - z • b 2 + b 2, ⟨?_, ?_⟩, ?_, ?_⟩
-    · rw [hX, ← hb2, real_inner_comm, hi2]
-    · rw [dist_eq_norm, hX]; exact hn
-    · rw [hY, ← hb2, real_inner_comm, hi2]
-    · rw [dist_eq_norm, hY]; exact hn
-    · rw [← hb2]; abel
-    · rw [segment_eq_image']
-      exact ⟨z, ⟨h2, h3⟩, by module⟩
+  -- 上底面の端点 Y は X + (O' - O) で決まるので，S は T 上の点 X と X + b₂ を結ぶ母線の和集合
+  have hS : P ∈ S O O' ↔ ∃ X ∈ T O O', P ∈ segment ℝ X (X + b 2) := by
+    rw [hb2]
+    constructor
+    · rintro ⟨X, hX, Y, -, hXY, hP⟩
+      exact ⟨X, hX, by rwa [← hXY, add_sub_cancel]⟩
+    · rintro ⟨X, hX, hP⟩
+      have hY : X + (O' - O) - O' = X - O := by abel
+      exact ⟨X, hX, X + (O' - O), ⟨by rw [hY]; exact hX.1, by rw [dist_eq_norm, hY]; exact hX.2⟩,
+        add_sub_cancel_left _ _, hP⟩
+  rw [hS, NyushiMath.exists_mem_segment_add_iff (O := O) (b.orthonormal.ne_zero 2)
+    (fun X hX ↦ by rw [hb2]; exact hX.1), b.orthonormal.1 2, one_pow, div_one,
+    real_inner_comm (b 2)]
+  -- P を底面に正射影した点 P - z b₂ が T 上にあることは x² + y² ≤ 1
+  have hi2 : ⟪b 2, (P - O) - ⟪b 2, P - O⟫ • b 2⟫ = 0 := by
+    simp [inner_sub_right, inner_smul_right]
+  have hT : P - ⟪b 2, P - O⟫ • b 2 ∈ T O O' ↔ ⟪b 0, P - O⟫ ^ 2 + ⟪b 1, P - O⟫ ^ 2 ≤ 1 := by
+    simp only [T, disk, Set.mem_ofPred_eq, dist_eq_norm, ← hb2,
+      show P - ⟪b 2, P - O⟫ • b 2 - O = (P - O) - ⟪b 2, P - O⟫ • b 2 by abel,
+      real_inner_comm (b 2), hi2, true_and]
+    rw [← sq_le_one_iff₀ (norm_nonneg _), norm_sq_eq_basis b, hi2]
+    simp [inner_sub_right, inner_smul_right, hin]
+  rw [hT]
+  tauto
 
 /-- 平面 α は (1 + √2/2)z = x + √2/2（座標は `exists_frame` の基底による）。 -/
 theorem mem_α_iff {O O' A B C D : Space} {b : OrthonormalBasis (Fin 3) ℝ Space}
@@ -357,73 +349,43 @@ theorem V_eq {O O' A B C D : Space} {b : OrthonormalBasis (Fin 3) ℝ Space}
     V O O' A B D = {P | ⟪b 0, P - O⟫ ^ 2 + ⟪b 1, P - O⟫ ^ 2 ≤ 1 ∧ 0 ≤ ⟪b 2, P - O⟫ ∧
       (1 + √2 / 2) * ⟪b 2, P - O⟫ ≤ ⟪b 0, P - O⟫ + √2 / 2} := by
   have hh : (0 : ℝ) < √2 / 2 := by positivity
-  have hh1 : √2 / 2 < 1 := by
-    have : √2 < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
-    linarith
-  -- O を中心に縮小した点の成分
-  have hsc : ∀ (P : Space) (θ : ℝ) (i : Fin 3),
-      ⟪b i, (1 - θ) • O + θ • P - O⟫ = θ * ⟪b i, P - O⟫ := by
-    intro P θ i
-    rw [show (1 - θ) • O + θ • P - O = θ • (P - O) by module, inner_smul_right]
-  set K : Set Space := {P | ⟪b 0, P - O⟫ ^ 2 + ⟪b 1, P - O⟫ ^ 2 ≤ 1 ∧ 0 ≤ ⟪b 2, P - O⟫ ∧
-      ⟪b 2, P - O⟫ ≤ 1 ∧ (1 + √2 / 2) * ⟪b 2, P - O⟫ < ⟪b 0, P - O⟫ + √2 / 2} with hK
-  have hOK : O ∈ K := by simp [hK, hh]
-  have hKS : K ⊆ S O O' \ (α A B D : Set Space) := by
-    rintro P ⟨h1, h2, h3, h4⟩
-    refine ⟨(mem_S_iff hb2 P).2 ⟨h1, h2, h3⟩, fun hP ↦ ?_⟩
-    rw [mem_α_iff hb2 hOC hBC hAC hD] at hP
-    linarith
-  have hKc : IsPreconnected K := by
-    refine (StarConvex.isPathConnected ?_ hOK).isConnected.isPreconnected
-    rintro P ⟨h1, h2, h3, h4⟩ a θ ha hθ hab
-    rw [show a = 1 - θ by linarith]
-    simp only [hK, Set.mem_ofPred_eq, hsc]
+  have hS := mem_S_iff hb2
+  -- 平面 α は φ(P) = φ(O) + √2/2（φ(P) = (1 + √2/2)⟪b₂, P⟫ - ⟪b₀, P⟫）
+  set φ : Space →L[ℝ] ℝ := (1 + √2 / 2) • innerSL ℝ (b 2) - innerSL ℝ (b 0) with hφ
+  have hφP (P : Space) : φ P = (1 + √2 / 2) * ⟪b 2, P - O⟫ - ⟪b 0, P - O⟫ + φ O := by
+    simp [hφ, inner_sub_right]
+    ring
+  have hα : (α A B D : Set Space) = {P | φ P = φ O + √2 / 2} := by
+    ext P
+    rw [mem_α_iff hb2 hOC hBC hAC hD, Set.mem_ofPred_eq, hφP]
+    constructor <;> intro h <;> linarith
+  -- S は O に関して星形（S は凸）で閉じている
+  have hK : StarConvex ℝ O (S O O') := by
+    intro P hP a θ ha hθ hab
+    rw [hS] at hP ⊢
+    obtain ⟨h1, h2, h3⟩ := hP
+    rw [show a • O + θ • P - O = θ • (P - O) by rw [show a = 1 - θ by linarith]; module]
+    simp only [inner_smul_right]
     have hθ1 : θ ≤ 1 := by linarith
-    refine ⟨?_, by positivity, by nlinarith, ?_⟩
-    · nlinarith [sq_nonneg θ, sq_nonneg ⟪b 0, P - O⟫, sq_nonneg ⟪b 1, P - O⟫,
-        mul_le_mul_of_nonneg_left hθ1 hθ]
-    · rcases eq_or_lt_of_le hθ1 with rfl | hlt
-      · linarith
-      · nlinarith [mul_le_mul_of_nonneg_left h4.le hθ]
-  have hcomp : connectedComponentIn (S O O' \ (α A B D : Set Space)) O = K := by
-    refine Set.Subset.antisymm ?_ (hKc.subset_connectedComponentIn hOK hKS)
-    have hu : IsOpen {P : Space | (1 + √2 / 2) * ⟪b 2, P - O⟫ < ⟪b 0, P - O⟫ + √2 / 2} :=
-      isOpen_lt (by fun_prop) (by fun_prop)
-    have hv : IsOpen {P : Space | ⟪b 0, P - O⟫ + √2 / 2 < (1 + √2 / 2) * ⟪b 2, P - O⟫} :=
-      isOpen_lt (by fun_prop) (by fun_prop)
-    have hsub := isPreconnected_connectedComponentIn.subset_left_of_subset_union hu hv
-      (Set.disjoint_left.2 fun P h1 h2 ↦ by simp only [Set.mem_ofPred_eq] at h1 h2; linarith)
-      (fun P hP ↦ by
-        have hP' := connectedComponentIn_subset _ _ hP
-        have hne : ¬ (1 + √2 / 2) * ⟪b 2, P - O⟫ = ⟪b 0, P - O⟫ + √2 / 2 := by
-          rw [← mem_α_iff hb2 hOC hBC hAC hD]; exact hP'.2
-        rcases lt_or_gt_of_ne hne with h | h
-        · exact Or.inl h
-        · exact Or.inr h)
-      ⟨O, mem_connectedComponentIn (hKS hOK), by simp [hh]⟩
-    intro P hP
-    have hPS := (mem_S_iff hb2 P).1 (connectedComponentIn_subset _ _ hP).1
-    exact ⟨hPS.1, hPS.2.1, hPS.2.2, hsub hP⟩
-  rw [V, hcomp]
-  apply Set.Subset.antisymm
-  · refine closure_minimal (fun P hP ↦ ⟨hP.1, hP.2.1, hP.2.2.2.le⟩) ?_
-    simp only [Set.ofPred_and]
+    refine ⟨?_, by positivity, by nlinarith⟩
+    nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg θ), mul_le_mul_of_nonneg_left hθ1 hθ]
+  have hKc : IsClosed (S O O') := by
+    rw [show S O O' = {P | ⟪b 0, P - O⟫ ^ 2 + ⟪b 1, P - O⟫ ^ 2 ≤ 1 ∧ 0 ≤ ⟪b 2, P - O⟫ ∧
+        ⟪b 2, P - O⟫ ≤ 1} from Set.ext hS, Set.ofPred_and, Set.ofPred_and]
     exact (isClosed_le (by fun_prop) (by fun_prop)).inter
       ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
-  · rintro P ⟨h1, h2, h3⟩
+  have hO : O ∈ S O O' := by simp [hS]
+  -- V は S のうち平面 α の O の側（φ(P) ≤ φ(O) + √2/2）の部分
+  rw [V, hα, NyushiMath.closure_connectedComponentIn_diff_hyperplane hK hKc hO φ (by linarith)]
+  ext P
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, hS]
+  rw [hφP P]
+  constructor
+  · rintro ⟨⟨h1, h2, -⟩, h4⟩
+    exact ⟨h1, h2, by linarith⟩
+  · rintro ⟨h1, h2, h3⟩
     have hx1 : ⟪b 0, P - O⟫ ≤ 1 := by nlinarith [sq_nonneg ⟪b 1, P - O⟫]
-    refine mem_closure_of_tendsto (f := fun θ : ℝ ↦ (1 - θ) • O + θ • P)
-      (b := nhdsWithin 1 (Set.Iio 1))
-      ?_ ?_
-    · have : Continuous fun θ : ℝ ↦ (1 - θ) • O + θ • P := by fun_prop
-      simpa using (this.tendsto 1).mono_left nhdsWithin_le_nhds
-    · filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with θ hθ
-      simp only [hK, Set.mem_ofPred_eq, hsc]
-      obtain ⟨hθ0, hθ1⟩ := hθ
-      refine ⟨?_, by positivity, ?_, ?_⟩
-      · nlinarith [sq_nonneg ⟪b 0, P - O⟫, sq_nonneg ⟪b 1, P - O⟫, mul_pos hθ0 hθ0]
-      · nlinarith
-      · nlinarith
+    exact ⟨⟨h1, h2, by nlinarith⟩, by linarith⟩
 
 /-- 直線 OC は x 軸：E が直線 OC 上にあることと E - O = ⟪b₀, E - O⟫b₀ は同値。 -/
 theorem mem_line_OC_iff {O C : Space} {b : OrthonormalBasis (Fin 3) ℝ Space}
@@ -615,8 +577,8 @@ theorem integral_sqrt :
     ∫ t in -(√2 / 2)..1, √(1 - t ^ 2) = 3 * π / 8 + 1 / 4 := by
   have h := NyushiMath.integral_sqrt_one_sub_sq_cos (φ := 3 * π / 4)
     ⟨by positivity, by linarith [Real.pi_pos]⟩
-  rw [show 3 * π / 4 = π - π / 4 by ring, Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_pi_div_four,
-    Real.sin_pi_div_four, intervalIntegral.integral_const_mul] at h
+  rw [NyushiMath.cos_three_pi_div_four, NyushiMath.sin_three_pi_div_four,
+    intervalIntegral.integral_const_mul] at h
   have : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
   linear_combination h / 2 + this / 8
 
@@ -747,12 +709,9 @@ theorem integral_segment_sin :
     ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (by apply Continuous.intervalIntegrable; fun_prop)]
-  have h1 : cos (3 * π / 4) = -(√2 / 2) := by
-    rw [show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four]
-  have h2 : sin (3 * π / 4) = √2 / 2 := by
-    rw [show 3 * π / 4 = π - π / 4 by ring, sin_pi_sub, sin_pi_div_four]
   have hs : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
-  simp only [h1, h2, sin_zero, cos_zero]
+  simp only [NyushiMath.cos_three_pi_div_four, NyushiMath.sin_three_pi_div_four, sin_zero,
+    cos_zero]
   linear_combination (-(√2 / 24)) * hs
 
 /-- (3) 別解（水平な断面）：V の体積は (√2 - 1)(3π/4 + 5/6)。 -/
@@ -798,7 +757,7 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
     (f := fun φ ↦ (cos φ + √2 / 2) / (1 + √2 / 2)) (f' := fun φ ↦ -sin φ / (1 + √2 / 2)) (g := g)
     (fun φ _ ↦ ((hasDerivAt_cos φ).add_const _).div_const _) (by fun_prop) hgc
   have hz0 : (cos (3 * π / 4) + √2 / 2) / (1 + √2 / 2) = 0 := by
-    rw [show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four]; simp
+    rw [NyushiMath.cos_three_pi_div_four]; simp
   have hz1 : (cos 0 + √2 / 2) / (1 + √2 / 2) = 1 := by rw [cos_zero]; field_simp
   simp only [hz0, hz1] at hsub
   rw [← hsub]

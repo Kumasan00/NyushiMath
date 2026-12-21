@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Cubic
 
 /-!
 # 千葉大学 2025年度入試 後期 理系 第3問
@@ -44,14 +46,6 @@ theorem deriv_f (x : ℝ) : deriv f x = x := by
   rw [show f = fun x ↦ x ^ 2 / 2 from rfl, h.deriv]
   ring
 
-/-- 平面ベクトルの内積を成分で表すと u₀v₀ + u₁v₁。 -/
-theorem inner_eq (u v : Plane) : inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
-
-/-- 平面ベクトルの大きさの2乗を成分で表すと u₀² + u₁²。 -/
-theorem norm_sq_eq (u : Plane) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
-  simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-
 /-- 点 B における C の接線の方向は (1, t)（t は B の x 座標）。 -/
 theorem tangent_direction (B : Plane) : (tangent B).direction = ℝ ∙ !₂[1, B 0] := by
   rw [tangent, AffineSubspace.direction_mk', deriv_f]
@@ -61,7 +55,7 @@ t³/2 + (1 - b)t - a = 0 のとき。 -/
 theorem inner_tangent_eq_zero_iff {A B : Plane} (hB : B ∈ C) :
     inner ℝ (A -ᵥ B) !₂[1, B 0] = 0 ↔ B 0 ^ 3 / 2 + (1 - A 1) * B 0 - A 0 = 0 := by
   change B 1 = B 0 ^ 2 / 2 at hB
-  rw [inner_eq]
+  rw [NyushiMath.inner_eq_fin_two]
   simp only [vsub_eq_sub, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, hB]
   constructor <;> intro h <;> linear_combination -h
@@ -100,7 +94,7 @@ theorem eq_normal {ℓ : AffineSubspace ℝ Plane} {B : Plane}
     exact hperp
   have h₂ : ℝ ∙ (!₂[-B 0, 1] : Plane) ≤ (ℝ ∙ (!₂[1, B 0] : Plane))ᗮ := by
     rw [Submodule.span_singleton_le_iff_mem, Submodule.mem_orthogonal_singleton_iff_inner_right,
-      inner_eq]
+      NyushiMath.inner_eq_fin_two]
     simp
   rw [← AffineSubspace.mk'_eq hBℓ, Submodule.eq_of_le_of_finrank_eq h₁ (hℓ.trans hf.symm),
     Submodule.eq_of_le_of_finrank_eq h₂ (by rw [finrank_span_singleton (normalDir_ne_zero _), hf])]
@@ -124,21 +118,17 @@ theorem normal_spec {A : Plane} {t : ℝ} (ht : t ^ 3 / 2 + (1 - A 1) * t - A 0 
   · simp [C, f]
   · rw [AffineSubspace.direction_mk', tangent_direction, Submodule.isOrtho_span]
     simp only [Set.mem_singleton_iff, forall_eq]
-    rw [inner_eq]
+    rw [NyushiMath.inner_eq_fin_two]
     simp
 
 /-- b ≤ 1 のとき，t の3次方程式 t³/2 + (1 - b)t - a = 0 の実数解はただ1つ
 （左辺は連続で単調増加，t → ±∞ のとき ±∞）。 -/
 theorem existsUnique_cubic (a b : ℝ) (hb : b ≤ 1) :
     ∃! t : ℝ, t ^ 3 / 2 + (1 - b) * t - a = 0 := by
-  obtain ⟨t, ht, ht'⟩ : ∃ t ∈ Set.Icc (-(2 * |a| + 2)) (2 * |a| + 2),
-      t ^ 3 / 2 + (1 - b) * t - a = 0 := by
-    have hT : 1 ≤ 2 * |a| + 2 := by linarith [abs_nonneg a]
-    have hT3 : 2 * |a| + 2 ≤ (2 * |a| + 2) ^ 3 := by
-      nlinarith [one_le_pow₀ (n := 2) hT]
-    refine intermediate_value_Icc (by linarith) (by fun_prop) ⟨?_, ?_⟩
-    · nlinarith [neg_abs_le a, le_abs_self a]
-    · nlinarith [neg_abs_le a, le_abs_self a]
+  obtain ⟨t, ht'⟩ : ∃ t : ℝ, t ^ 3 / 2 + (1 - b) * t - a = 0 := by
+    obtain ⟨t, ht⟩ := NyushiMath.exists_cubic_eq_zero (a := 1 / 2) (b := 0) (c := 1 - b) (d := -a)
+      (by norm_num)
+    exact ⟨t, by linear_combination ht⟩
   refine ⟨t, ht', fun s hs ↦ ?_⟩
   have h : (s - t) * ((s ^ 2 + s * t + t ^ 2) / 2 + (1 - b)) = 0 := by
     linear_combination hs - ht'
@@ -210,8 +200,9 @@ theorem lineAngle_normal_iff {p q k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0) :
     lineAngle (k • !₂[-p, 1]) (l • !₂[-q, 1]) = π / 4 ↔
       2 * (p * q + 1) ^ 2 = (p ^ 2 + 1) * (q ^ 2 + 1) := by
   rw [lineAngle, NyushiMath.lineAngle_smul_smul hk hl,
-    NyushiMath.lineAngle_eq_pi_div_four_iff (normalDir_ne_zero p) (normalDir_ne_zero q), inner_eq,
-    norm_sq_eq, norm_sq_eq]
+    NyushiMath.lineAngle_eq_pi_div_four_iff (normalDir_ne_zero p) (normalDir_ne_zero q),
+    NyushiMath.inner_eq_fin_two,
+    NyushiMath.norm_sq_eq_fin_two, NyushiMath.norm_sq_eq_fin_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   constructor <;> intro h <;> linear_combination h
 

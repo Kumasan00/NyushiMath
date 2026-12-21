@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.LocalExtremum
+import NyushiMath.Lib.Series
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第5問
@@ -49,16 +51,10 @@ theorem part1 (x : ℝ) (hx : 1 < x) :
   have hx0 : 0 < x := one_pos.trans hx
   exact ⟨(hasDerivAt_f hx0).deriv, (hasDerivAt_deriv_f hx0).deriv⟩
 
-/-- 三角関数の合成：cos θ - sin θ = √2 cos(θ + π/4)。 -/
-theorem cos_sub_sin (θ : ℝ) : cos θ - sin θ = √2 * cos (θ + π / 4) := by
-  rw [cos_add, cos_pi_div_four, sin_pi_div_four]
-  have h : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
-  linear_combination (-(cos θ - sin θ) / 2) * h
-
 /-- x > 0 で f'(x) = √2 cos(log x + π/4)/x²。 -/
 theorem deriv_f_eq {x : ℝ} (hx : 0 < x) :
     deriv f x = √2 * cos (log x + π / 4) / x ^ 2 := by
-  rw [(hasDerivAt_f hx).deriv, cos_sub_sin]
+  rw [(hasDerivAt_f hx).deriv, NyushiMath.cos_sub_sin]
 
 /-- cos の周期性：cos(2(n - 1)π + s) = cos s。 -/
 theorem cos_two_mul_pi_add (n : ℕ) (s : ℝ) : cos (2 * ((n : ℝ) - 1) * π + s) = cos s := by
@@ -248,29 +244,16 @@ theorem deriv_deriv_f_alpha (n : ℕ) :
 theorem deriv_deriv_f_beta (n : ℕ) :
     deriv (deriv f) (exp (2 * ((n : ℝ) - 1) * π + 5 * π / 4)) =
       √2 * exp (9 * π / 4) * exp (-(6 * π)) ^ n := by
-  have e : 5 * π / 4 = π / 4 + π := by ring
   rw [(hasDerivAt_deriv_f (exp_pos _)).deriv, log_exp, sin_two_mul_pi_add, cos_two_mul_pi_add,
-    e, sin_add_pi, cos_add_pi, sin_pi_div_four, cos_pi_div_four]
+    NyushiMath.sin_five_pi_div_four, NyushiMath.cos_five_pi_div_four]
   have key : exp (9 * π / 4) * exp (-(6 * π)) ^ n *
-      exp (2 * ((n : ℝ) - 1) * π + (π / 4 + π)) ^ 3 = 1 := by
+      exp (2 * ((n : ℝ) - 1) * π + 5 * π / 4) ^ 3 = 1 := by
     rw [← exp_natCast_mul, ← exp_natCast_mul, ← exp_add, ← exp_add, exp_eq_one_iff]
     push_cast
     ring
-  have h3 : exp (2 * ((n : ℝ) - 1) * π + (π / 4 + π)) ^ 3 ≠ 0 := by positivity
+  have h3 : exp (2 * ((n : ℝ) - 1) * π + 5 * π / 4) ^ 3 ≠ 0 := by positivity
   rw [div_eq_iff h3]
   linear_combination (-√2) * key
-
-/-- 無限等比級数：0 ≤ r < 1 のとき ∑_{n=1}^∞ c rⁿ = c · r/(1 - r)。 -/
-theorem tendsto_sum_Icc_geometric (c r : ℝ) (h0 : 0 ≤ r) (h1 : r < 1) :
-    Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, c * r ^ n) atTop (𝓝 (c * (r / (1 - r)))) := by
-  have hs : HasSum (fun k : ℕ ↦ c * r ^ (k + 1)) (c * (r / (1 - r))) := by
-    convert (hasSum_geometric_of_lt_one h0 h1).mul_left (c * r) using 1
-    · ext k
-      ring
-    · ring
-  convert hs.tendsto_sum_nat using 2 with N
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-  simp [add_comm]
 
 /-- (3) S = ∑_{n=1}^∞ f''(αₙ)，T = ∑_{n=1}^∞ f''(βₙ) はともに収束して 0 でなく，
 (1/π){log|S| - log|T|} = 3。 -/
@@ -283,6 +266,7 @@ theorem part3 (α β : ℕ → ℝ) (hα : ∀ n, 1 ≤ n → IsMaxPoint n (α n
   -- 公比 e^{-6π} の無限等比級数 σ = ∑_{n=1}^∞ (e^{-6π})ⁿ > 0
   have hr0 : 0 < exp (-(6 * π)) := exp_pos _
   have hr1 : exp (-(6 * π)) < 1 := exp_lt_one_iff.2 (by linarith [pi_pos])
+  have hr : ‖exp (-(6 * π))‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_pos hr0]
   have hσ : 0 < exp (-(6 * π)) / (1 - exp (-(6 * π))) := div_pos hr0 (by linarith)
   set σ := exp (-(6 * π)) / (1 - exp (-(6 * π)))
   have hS : -√2 * exp (21 * π / 4) * σ < 0 := by
@@ -290,10 +274,10 @@ theorem part3 (α β : ℕ → ℝ) (hα : ∀ n, 1 ≤ n → IsMaxPoint n (α n
     linarith
   have hT : 0 < √2 * exp (9 * π / 4) * σ := by positivity
   refine ⟨-√2 * exp (21 * π / 4) * σ, √2 * exp (9 * π / 4) * σ, ?_, ?_, hS.ne, hT.ne', ?_⟩
-  · have := tendsto_sum_Icc_geometric (-√2 * exp (21 * π / 4)) _ hr0.le hr1
+  · have := NyushiMath.tendsto_sum_Icc_mul_pow (-√2 * exp (21 * π / 4)) hr
     refine this.congr fun N ↦ Finset.sum_congr rfl fun n hn ↦ ?_
     rw [(isMaxPoint_iff n _).1 (hα n (Finset.mem_Icc.1 hn).1), deriv_deriv_f_alpha]
-  · have := tendsto_sum_Icc_geometric (√2 * exp (9 * π / 4)) _ hr0.le hr1
+  · have := NyushiMath.tendsto_sum_Icc_mul_pow (√2 * exp (9 * π / 4)) hr
     refine this.congr fun N ↦ Finset.sum_congr rfl fun n hn ↦ ?_
     rw [(isMinPoint_iff n _).1 (hβ n (Finset.mem_Icc.1 hn).1), deriv_deriv_f_beta]
   · -- log|S| - log|T| = log(|S|/|T|) = log e^{3π} = 3π
@@ -349,7 +333,8 @@ theorem part3 (α β : ℕ → ℝ) (hα : ∀ n, 1 ≤ n → IsMaxPoint n (α n
     have : 0 < 1 - exp (-(6 * π)) := by linarith
     positivity
   have hTt : Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, deriv (deriv f) (β n)) atTop (𝓝 T) := by
-    have := tendsto_sum_Icc_geometric (√2 * exp (9 * π / 4)) _ hr0.le hr1
+    have := NyushiMath.tendsto_sum_Icc_mul_pow (√2 * exp (9 * π / 4))
+      (by rwa [Real.norm_eq_abs, abs_of_pos hr0] : ‖exp (-(6 * π))‖ < 1)
     refine this.congr fun N ↦ Finset.sum_congr rfl fun n hn ↦ ?_
     rw [(isMinPoint_iff n _).1 (hβ n (Finset.mem_Icc.1 hn).1), deriv_deriv_f_beta]
   -- S = -e^{3π} T

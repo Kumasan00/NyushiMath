@@ -161,20 +161,13 @@ theorem eq_two_log_three {g : ℝ → ℝ} (hg : IsInverse g f) {b : ℝ} (hb : 
 /-- x = f(t) と置換して，I = ∫₁² t f'(t) dt。 -/
 theorem integral_g_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
     ∫ x in f 1..f 2, g x = ∫ t in (1 : ℝ)..2, t * (Real.log (1 + t) + t / (1 + t)) := by
-  have hderiv : ∀ t ∈ Set.uIcc (1 : ℝ) 2, HasDerivAt f (Real.log (1 + t) + t / (1 + t)) t :=
-    fun t ht ↦ hasDerivAt_f (by rw [Set.uIcc_of_le (by norm_num)] at ht; linarith [ht.1])
-  rw [← intervalIntegral.integral_comp_mul_deriv' hderiv ?_ ?_]
-  · refine intervalIntegral.integral_congr fun t ht ↦ ?_
-    rw [Set.uIcc_of_le (by norm_num)] at ht
-    simp only [Function.comp_apply]
-    rw [hg.2.1 (show (0 : ℝ) ≤ t by linarith [ht.1])]
-  · rw [Set.uIcc_of_le (by norm_num)]
-    refine ContinuousOn.add (ContinuousOn.log (by fun_prop) fun t ht ↦ ?_)
-      (ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht ↦ ?_) <;> linarith [ht.1]
-  · refine (continuousOn_of_isInverse continuousOn_f_Ici strictMonoOn_f f_zero hg).mono ?_
-    rintro _ ⟨t, ht, rfl⟩
-    rw [Set.uIcc_of_le (by norm_num)] at ht
-    exact f_nonneg (by linarith [ht.1])
+  have h0 : Set.Icc (1 : ℝ) 2 ⊆ Set.Ici 0 := fun t ht ↦ Set.mem_Ici.2 (by linarith [ht.1])
+  refine NyushiMath.integral_inverse_eq_integral_mul_deriv one_le_two
+    (fun t ht ↦ hasDerivAt_f (by linarith [ht.1])) (ContinuousOn.intervalIntegrable ?_)
+    (.inl (strictMonoOn_f.mono h0)) fun t ht ↦ hg.2.1 (h0 ht)
+  rw [Set.uIcc_of_le (by norm_num)]
+  refine ContinuousOn.add (ContinuousOn.log (by fun_prop) fun t ht ↦ ?_)
+    (ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht ↦ ?_) <;> linarith [ht.1]
 
 /-- 部分積分により，∫₁² t f'(t) dt = [t f(t)]₁² - ∫₁² f(t) dt。 -/
 theorem integral_mul_deriv_f :

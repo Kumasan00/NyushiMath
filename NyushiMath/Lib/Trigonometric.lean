@@ -16,10 +16,21 @@ public import Mathlib
   Mathlib には `Real.Angle` での等式 `Real.Angle.cos_sin_inj` までしかなく，実数の範囲の中で
   ずれが 0 であることを示す部分はない。
 - 三角関数の合成：(a, b) ≠ (0, 0) のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²) となる α で
-  a sin θ + b cos θ = √(a² + b²) sin(θ + α)。
+  a sin θ + b cos θ = √(a² + b²) sin(θ + α)（a cos θ - b sin θ = √(a² + b²) cos(θ + α)）。
+  a > 0 なら α は -π/2 < α < π/2，a > 0，b > 0 なら 0 < α < π/2 にとれる。
+  a sin θ + b cos θ のとる値の範囲は -√(a² + b²) 以上 √(a² + b²) 以下。
+  とくに sin θ + cos θ = √2 sin(θ + π/4)，cos θ - sin θ = √2 cos(θ + π/4)，
+  sin θ + √3 cos θ = 2 sin(θ + π/3)。
   Mathlib には加法定理 `Real.sin_add` はあるが，合成の形はない。
-- 2π/3 の三角関数の値：cos(2π/3) = -1/2，sin(2π/3) = √3/2。
-  Mathlib には π/3 の値 `Real.cos_pi_div_three`・`Real.sin_pi_div_three` はあるが，2π/3 の値はない。
+- 範囲を限った三角方程式・不等式の解：0 ≤ θ ≤ 2π，0 ≤ α ≤ π のとき cos θ = cos α ⟺ θ = α または
+  θ = 2π - α（cos θ = c なら α = arccos c）。-π/2 ≤ θ ≤ 3π/2，-π/2 ≤ α ≤ π/2 のとき
+  sin θ = sin α ⟺ θ = α または θ = π - α（sin θ = k なら α = arcsin k）。
+  cos x ≠ 0，cos y ≠ 0 のとき tan x = tan y ⟺ x = y + kπ（k は整数）。
+  0 ≤ θ ≤ π，0 ≤ α ≤ π/2 のとき sin θ ≤ sin α ⟺ θ ≤ α または π - α ≤ θ。
+  Mathlib には整数 k を使う形 `Real.cos_eq_cos_iff`・`Real.sin_eq_sin_iff` と，[0, π]・[-π/2, π/2] での
+  単射性 `Real.injOn_cos`・`Real.injOn_sin` があるが，範囲を限った解の形はない。
+- 有名角の三角関数の値：2π/3，3π/4，5π/6，7π/6，5π/4，4π/3，3π/2，5π/3，7π/4，11π/6 の
+  cos・sin。Mathlib には π/6・π/4・π/3・π/2・π の値はあるが，それ以外の値はない。
 -/
 
 @[expose] public section
@@ -27,6 +38,22 @@ public import Mathlib
 namespace NyushiMath
 
 open Real
+
+/-- 三角関数の合成（角を与えた形）：r = √(a² + b²) として r cos α = a，r sin α = b のとき，
+すべての θ で a sin θ + b cos θ = r sin(θ + α)。 -/
+theorem mul_sin_add_mul_cos_eq {a b α : ℝ} (hc : √(a ^ 2 + b ^ 2) * cos α = a)
+    (hs : √(a ^ 2 + b ^ 2) * sin α = b) (θ : ℝ) :
+    a * sin θ + b * cos θ = √(a ^ 2 + b ^ 2) * sin (θ + α) := by
+  rw [sin_add]
+  linear_combination (-sin θ) * hc - cos θ * hs
+
+/-- 三角関数の合成（cos での形）：r = √(a² + b²) として r cos α = a，r sin α = b のとき，
+すべての θ で a cos θ - b sin θ = r cos(θ + α)。 -/
+theorem mul_cos_sub_mul_sin_eq {a b α : ℝ} (hc : √(a ^ 2 + b ^ 2) * cos α = a)
+    (hs : √(a ^ 2 + b ^ 2) * sin α = b) (θ : ℝ) :
+    a * cos θ - b * sin θ = √(a ^ 2 + b ^ 2) * cos (θ + α) := by
+  rw [cos_add]
+  linear_combination (-cos θ) * hc + sin θ * hs
 
 /-- 三角関数の合成：a ≠ 0 または b ≠ 0 のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²)，
 -π < α ≤ π となる α があり，すべての θ で a sin θ + b cos θ = √(a² + b²) sin(θ + α)。 -/
@@ -50,9 +77,104 @@ theorem exists_sin_add (a b : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) :
     rw [Complex.cos_arg hz, hnorm]
   have hs : sin (Complex.arg z) = b / √(a ^ 2 + b ^ 2) := by
     rw [Complex.sin_arg, hnorm]
-  refine ⟨Complex.arg z, Complex.neg_pi_lt_arg z, Complex.arg_le_pi z, hc, hs, fun θ ↦ ?_⟩
-  rw [sin_add, hc, hs]
-  field_simp
+  refine ⟨Complex.arg z, Complex.neg_pi_lt_arg z, Complex.arg_le_pi z, hc, hs,
+    mul_sin_add_mul_cos_eq ?_ ?_⟩
+  · rw [hc, mul_div_cancel₀ _ hr]
+  · rw [hs, mul_div_cancel₀ _ hr]
+
+/-- 三角関数の合成（角の範囲）：a > 0 のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²)，
+-π/2 < α < π/2 となる α があり，すべての θ で a sin θ + b cos θ = √(a² + b²) sin(θ + α)
+（`exists_sin_add` の α は cos α > 0 なので -π/2 < α < π/2）。 -/
+theorem exists_sin_add_of_pos {a : ℝ} (ha : 0 < a) (b : ℝ) :
+    ∃ α ∈ Set.Ioo (-(π / 2)) (π / 2), cos α = a / √(a ^ 2 + b ^ 2) ∧
+      sin α = b / √(a ^ 2 + b ^ 2) ∧
+      ∀ θ, a * sin θ + b * cos θ = √(a ^ 2 + b ^ 2) * sin (θ + α) := by
+  obtain ⟨α, h₁, h₂, hc, hs, h⟩ := exists_sin_add a b (Or.inl ha.ne')
+  have hc0 : 0 < cos α := by rw [hc]; exact div_pos ha (sqrt_pos.2 (by positivity))
+  refine ⟨α, ⟨?_, ?_⟩, hc, hs, h⟩
+  · by_contra! h'
+    have := cos_nonpos_of_pi_div_two_le_of_le (x := -α) (by linarith) (by linarith)
+    rw [cos_neg] at this
+    linarith
+  · by_contra! h'
+    linarith [cos_nonpos_of_pi_div_two_le_of_le h' (by linarith)]
+
+/-- 三角関数の合成（角の範囲）：a > 0，b > 0 のとき，cos α = a/√(a² + b²)，sin α = b/√(a² + b²)，
+0 < α < π/2 となる α があり，すべての θ で a sin θ + b cos θ = √(a² + b²) sin(θ + α)
+（`exists_sin_add_of_pos` の α は sin α > 0 なので 0 < α）。 -/
+theorem exists_sin_add_of_pos_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ∃ α ∈ Set.Ioo 0 (π / 2), cos α = a / √(a ^ 2 + b ^ 2) ∧ sin α = b / √(a ^ 2 + b ^ 2) ∧
+      ∀ θ, a * sin θ + b * cos θ = √(a ^ 2 + b ^ 2) * sin (θ + α) := by
+  obtain ⟨α, ⟨h₁, h₂⟩, hc, hs, h⟩ := exists_sin_add_of_pos ha b
+  have hs0 : 0 < sin α := by rw [hs]; exact div_pos hb (sqrt_pos.2 (by positivity))
+  refine ⟨α, ⟨?_, h₂⟩, hc, hs, h⟩
+  by_contra! h'
+  linarith [sin_nonpos_of_nonpos_of_neg_pi_le h' (by linarith)]
+
+/-- 三角関数の合成（値の範囲）：a sin θ + b cos θ = D を満たす θ があるのは D² ≤ a² + b² のとき
+（a = b = 0 なら D = 0 のときに限る。そうでなければ合成して sin(θ + α) = D/√(a² + b²) とし，
+右辺の絶対値が 1 以下である条件を見る）。 -/
+theorem exists_mul_sin_add_mul_cos_eq_iff (a b D : ℝ) :
+    (∃ θ, a * sin θ + b * cos θ = D) ↔ D ^ 2 ≤ a ^ 2 + b ^ 2 := by
+  by_cases hab : a = 0 ∧ b = 0
+  · obtain ⟨rfl, rfl⟩ := hab
+    constructor
+    · rintro ⟨θ, rfl⟩
+      simp
+    · intro hD
+      have : D ^ 2 = 0 := le_antisymm (by simpa using hD) (sq_nonneg D)
+      exact ⟨0, by simp [pow_eq_zero_iff two_ne_zero |>.1 this]⟩
+  obtain ⟨α, -, -, -, -, hα⟩ := exists_sin_add a b (not_and_or.1 hab)
+  set r := √(a ^ 2 + b ^ 2) with hr
+  have hr0 : 0 < r := sqrt_pos.2 (by
+    rcases not_and_or.1 hab with h | h <;> positivity)
+  have hr2 : r ^ 2 = a ^ 2 + b ^ 2 := sq_sqrt (by positivity)
+  simp only [hα]
+  constructor
+  · rintro ⟨θ, rfl⟩
+    rw [← hr2, mul_pow]
+    nlinarith [sin_sq_le_one (θ + α), sq_nonneg r]
+  · intro hD
+    obtain ⟨h1, h2⟩ := (Real.sq_le (by positivity)).1 hD
+    have h1' : -1 ≤ D / r := by rw [le_div_iff₀ hr0]; linarith
+    have h2' : D / r ≤ 1 := by rw [div_le_iff₀ hr0]; linarith
+    refine ⟨arcsin (D / r) - α, ?_⟩
+    rw [sub_add_cancel, sin_arcsin h1' h2']
+    field_simp
+
+/-- 三角関数の合成（値域）：θ が実数全体を動くとき，a sin θ + b cos θ のとる値の範囲は
+-√(a² + b²) 以上 √(a² + b²) 以下（`exists_mul_sin_add_mul_cos_eq_iff` を区間で書いた形）。 -/
+theorem range_mul_sin_add_mul_cos (a b : ℝ) :
+    Set.range (fun θ ↦ a * sin θ + b * cos θ) = Set.Icc (-√(a ^ 2 + b ^ 2)) √(a ^ 2 + b ^ 2) := by
+  ext D
+  rw [Set.mem_range, exists_mul_sin_add_mul_cos_eq_iff, Real.sq_le (by positivity), Set.mem_Icc]
+
+/-- 三角関数の合成：sin θ + cos θ = √2 sin(θ + π/4)（`mul_sin_add_mul_cos_eq` で a = b = 1，
+α = π/4 の場合）。 -/
+theorem sin_add_cos (θ : ℝ) : sin θ + cos θ = √2 * sin (θ + π / 4) := by
+  have h : √(1 ^ 2 + 1 ^ 2) = √2 := by norm_num
+  have h2 : √2 * (√2 / 2) = 1 := by rw [← mul_div_assoc, mul_self_sqrt zero_le_two]; norm_num
+  have := mul_sin_add_mul_cos_eq (a := 1) (b := 1) (α := π / 4)
+    (by rw [h, cos_pi_div_four, h2]) (by rw [h, sin_pi_div_four, h2]) θ
+  rwa [h, one_mul, one_mul] at this
+
+/-- 三角関数の合成：cos θ - sin θ = √2 cos(θ + π/4)（`mul_cos_sub_mul_sin_eq` で a = b = 1，
+α = π/4 の場合）。 -/
+theorem cos_sub_sin (θ : ℝ) : cos θ - sin θ = √2 * cos (θ + π / 4) := by
+  have h : √(1 ^ 2 + 1 ^ 2) = √2 := by norm_num
+  have h2 : √2 * (√2 / 2) = 1 := by rw [← mul_div_assoc, mul_self_sqrt zero_le_two]; norm_num
+  have := mul_cos_sub_mul_sin_eq (a := 1) (b := 1) (α := π / 4)
+    (by rw [h, cos_pi_div_four, h2]) (by rw [h, sin_pi_div_four, h2]) θ
+  rwa [h, one_mul, one_mul] at this
+
+/-- 三角関数の合成：sin θ + √3 cos θ = 2 sin(θ + π/3)（`mul_sin_add_mul_cos_eq` で a = 1，b = √3，
+α = π/3 の場合）。 -/
+theorem sin_add_sqrt_three_mul_cos (θ : ℝ) : sin θ + √3 * cos θ = 2 * sin (θ + π / 3) := by
+  have h : √(1 ^ 2 + √3 ^ 2) = 2 := by
+    rw [sq_sqrt (by norm_num), show (1 : ℝ) ^ 2 + 3 = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
+  have := mul_sin_add_mul_cos_eq (a := 1) (b := √3) (α := π / 3)
+    (by rw [h, cos_pi_div_three]; norm_num) (by rw [h, sin_pi_div_three]; ring) θ
+  rwa [h, one_mul] at this
 
 /-- 極形式：x² + y² = t² ならば，ある θ で (x, y) = (t cos θ, t sin θ) と書ける。 -/
 theorem exists_polar {x y t : ℝ} (h : x ^ 2 + y ^ 2 = t ^ 2) :
@@ -84,6 +206,78 @@ theorem cos_two_pi_div_three : cos (2 * π / 3) = -1 / 2 := by
 /-- 2π/3 の正弦：sin(2π/3) = √3/2（2π/3 = π - π/3 より sin(2π/3) = sin(π/3)）。 -/
 theorem sin_two_pi_div_three : sin (2 * π / 3) = √3 / 2 := by
   rw [show 2 * π / 3 = π - π / 3 by ring, sin_pi_sub, sin_pi_div_three]
+
+/-- 3π/4 の余弦：cos(3π/4) = -√2/2（3π/4 = π - π/4）。 -/
+theorem cos_three_pi_div_four : cos (3 * π / 4) = -(√2 / 2) := by
+  rw [show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four]
+
+/-- 3π/4 の正弦：sin(3π/4) = √2/2（3π/4 = π - π/4）。 -/
+theorem sin_three_pi_div_four : sin (3 * π / 4) = √2 / 2 := by
+  rw [show 3 * π / 4 = π - π / 4 by ring, sin_pi_sub, sin_pi_div_four]
+
+/-- 5π/6 の余弦：cos(5π/6) = -√3/2（5π/6 = π - π/6）。 -/
+theorem cos_five_pi_div_six : cos (5 * π / 6) = -(√3 / 2) := by
+  rw [show 5 * π / 6 = π - π / 6 by ring, cos_pi_sub, cos_pi_div_six]
+
+/-- 5π/6 の正弦：sin(5π/6) = 1/2（5π/6 = π - π/6）。 -/
+theorem sin_five_pi_div_six : sin (5 * π / 6) = 1 / 2 := by
+  rw [show 5 * π / 6 = π - π / 6 by ring, sin_pi_sub, sin_pi_div_six]
+
+/-- 7π/6 の余弦：cos(7π/6) = -√3/2（7π/6 = π/6 + π）。 -/
+theorem cos_seven_pi_div_six : cos (7 * π / 6) = -(√3 / 2) := by
+  rw [show 7 * π / 6 = π / 6 + π by ring, cos_add_pi, cos_pi_div_six]
+
+/-- 7π/6 の正弦：sin(7π/6) = -1/2（7π/6 = π/6 + π）。 -/
+theorem sin_seven_pi_div_six : sin (7 * π / 6) = -(1 / 2) := by
+  rw [show 7 * π / 6 = π / 6 + π by ring, sin_add_pi, sin_pi_div_six]
+
+/-- 5π/4 の余弦：cos(5π/4) = -√2/2（5π/4 = π/4 + π）。 -/
+theorem cos_five_pi_div_four : cos (5 * π / 4) = -(√2 / 2) := by
+  rw [show 5 * π / 4 = π / 4 + π by ring, cos_add_pi, cos_pi_div_four]
+
+/-- 5π/4 の正弦：sin(5π/4) = -√2/2（5π/4 = π/4 + π）。 -/
+theorem sin_five_pi_div_four : sin (5 * π / 4) = -(√2 / 2) := by
+  rw [show 5 * π / 4 = π / 4 + π by ring, sin_add_pi, sin_pi_div_four]
+
+/-- 4π/3 の余弦：cos(4π/3) = -1/2（4π/3 = π/3 + π）。 -/
+theorem cos_four_pi_div_three : cos (4 * π / 3) = -(1 / 2) := by
+  rw [show 4 * π / 3 = π / 3 + π by ring, cos_add_pi, cos_pi_div_three]
+
+/-- 4π/3 の正弦：sin(4π/3) = -√3/2（4π/3 = π/3 + π）。 -/
+theorem sin_four_pi_div_three : sin (4 * π / 3) = -(√3 / 2) := by
+  rw [show 4 * π / 3 = π / 3 + π by ring, sin_add_pi, sin_pi_div_three]
+
+/-- 3π/2 の余弦：cos(3π/2) = 0（3π/2 = π/2 + π）。 -/
+theorem cos_three_pi_div_two : cos (3 * π / 2) = 0 := by
+  rw [show 3 * π / 2 = π / 2 + π by ring, cos_add_pi, cos_pi_div_two, neg_zero]
+
+/-- 3π/2 の正弦：sin(3π/2) = -1（3π/2 = π/2 + π）。 -/
+theorem sin_three_pi_div_two : sin (3 * π / 2) = -1 := by
+  rw [show 3 * π / 2 = π / 2 + π by ring, sin_add_pi, sin_pi_div_two]
+
+/-- 5π/3 の余弦：cos(5π/3) = 1/2（5π/3 = 2π - π/3）。 -/
+theorem cos_five_pi_div_three : cos (5 * π / 3) = 1 / 2 := by
+  rw [show 5 * π / 3 = 2 * π - π / 3 by ring, cos_two_pi_sub, cos_pi_div_three]
+
+/-- 5π/3 の正弦：sin(5π/3) = -√3/2（5π/3 = 2π - π/3）。 -/
+theorem sin_five_pi_div_three : sin (5 * π / 3) = -(√3 / 2) := by
+  rw [show 5 * π / 3 = 2 * π - π / 3 by ring, sin_two_pi_sub, sin_pi_div_three]
+
+/-- 7π/4 の余弦：cos(7π/4) = √2/2（7π/4 = 2π - π/4）。 -/
+theorem cos_seven_pi_div_four : cos (7 * π / 4) = √2 / 2 := by
+  rw [show 7 * π / 4 = 2 * π - π / 4 by ring, cos_two_pi_sub, cos_pi_div_four]
+
+/-- 7π/4 の正弦：sin(7π/4) = -√2/2（7π/4 = 2π - π/4）。 -/
+theorem sin_seven_pi_div_four : sin (7 * π / 4) = -(√2 / 2) := by
+  rw [show 7 * π / 4 = 2 * π - π / 4 by ring, sin_two_pi_sub, sin_pi_div_four]
+
+/-- 11π/6 の余弦：cos(11π/6) = √3/2（11π/6 = 2π - π/6）。 -/
+theorem cos_eleven_pi_div_six : cos (11 * π / 6) = √3 / 2 := by
+  rw [show 11 * π / 6 = 2 * π - π / 6 by ring, cos_two_pi_sub, cos_pi_div_six]
+
+/-- 11π/6 の正弦：sin(11π/6) = -1/2（11π/6 = 2π - π/6）。 -/
+theorem sin_eleven_pi_div_six : sin (11 * π / 6) = -(1 / 2) := by
+  rw [show 11 * π / 6 = 2 * π - π / 6 by ring, sin_two_pi_sub, sin_pi_div_six]
 
 /-! ### 偏角の範囲と一意性 -/
 
@@ -205,6 +399,94 @@ theorem exists_cos_sin_mem_Icc_of_cos_nonneg {x y α β : ℝ} (h : x ^ 2 + y ^ 
   · calc arcsin y ≤ arcsin (sin β) := arcsin_le_arcsin h₂
       _ = β := arcsin_sin (hα.trans hαβ) hβ
   · rw [cos_arcsin, show 1 - y ^ 2 = x ^ 2 by linarith, sqrt_sq hx]
+
+end
+
+/-! ### 範囲を限った三角方程式・不等式 -/
+
+section
+
+open Set
+
+/-- 三角方程式 cos θ = cos α の解：0 ≤ θ ≤ 2π，0 ≤ α ≤ π のとき，cos θ = cos α となるのは
+θ = α または θ = 2π - α のとき（θ ≤ π なら cos の [0, π] での単射性，θ > π なら 2π - θ に移す）。 -/
+theorem cos_eq_cos_iff_Icc {θ α : ℝ} (hθ : θ ∈ Icc 0 (2 * π)) (hα : α ∈ Icc 0 π) :
+    cos θ = cos α ↔ θ = α ∨ θ = 2 * π - α := by
+  constructor
+  · intro h
+    rcases le_or_gt θ π with hθπ | hθπ
+    · exact Or.inl (injOn_cos ⟨hθ.1, hθπ⟩ hα h)
+    · right
+      have : 2 * π - θ = α :=
+        injOn_cos ⟨by linarith [hθ.2], by linarith⟩ hα (by rw [cos_two_pi_sub, h])
+      linarith
+  · rintro (rfl | rfl)
+    · rfl
+    · exact cos_two_pi_sub α
+
+/-- 三角方程式 cos θ = c の解：0 ≤ θ ≤ 2π，-1 ≤ c ≤ 1 のとき，cos θ = c となるのは
+θ = arccos c または θ = 2π - arccos c のとき（`cos_eq_cos_iff_Icc` で α = arccos c の場合）。 -/
+theorem cos_eq_iff_arccos_Icc {θ c : ℝ} (hθ : θ ∈ Icc 0 (2 * π)) (hc : c ∈ Icc (-1) 1) :
+    cos θ = c ↔ θ = arccos c ∨ θ = 2 * π - arccos c := by
+  conv_lhs => rw [← cos_arccos hc.1 hc.2]
+  exact cos_eq_cos_iff_Icc hθ ⟨arccos_nonneg c, arccos_le_pi c⟩
+
+/-- 三角方程式 sin θ = sin α の解：-π/2 ≤ θ ≤ 3π/2，-π/2 ≤ α ≤ π/2 のとき，sin θ = sin α と
+なるのは θ = α または θ = π - α のとき（θ ≤ π/2 なら sin の [-π/2, π/2] での単射性，θ > π/2 なら
+π - θ に移す）。 -/
+theorem sin_eq_sin_iff_Icc {θ α : ℝ} (hθ : θ ∈ Icc (-(π / 2)) (3 * π / 2))
+    (hα : α ∈ Icc (-(π / 2)) (π / 2)) : sin θ = sin α ↔ θ = α ∨ θ = π - α := by
+  constructor
+  · intro h
+    rcases le_or_gt θ (π / 2) with hθπ | hθπ
+    · exact Or.inl (injOn_sin ⟨hθ.1, hθπ⟩ hα h)
+    · right
+      have : π - θ = α :=
+        injOn_sin ⟨by linarith [hθ.2], by linarith⟩ hα (by rw [sin_pi_sub, h])
+      linarith
+  · rintro (rfl | rfl)
+    · rfl
+    · exact sin_pi_sub α
+
+/-- 三角方程式 sin θ = k の解：-π/2 ≤ θ ≤ 3π/2，-1 ≤ k ≤ 1 のとき，sin θ = k となるのは
+θ = arcsin k または θ = π - arcsin k のとき（`sin_eq_sin_iff_Icc` で α = arcsin k の場合）。 -/
+theorem sin_eq_iff_arcsin_Icc {θ k : ℝ} (hθ : θ ∈ Icc (-(π / 2)) (3 * π / 2))
+    (hk : k ∈ Icc (-1) 1) : sin θ = k ↔ θ = arcsin k ∨ θ = π - arcsin k := by
+  conv_lhs => rw [← sin_arcsin hk.1 hk.2]
+  exact sin_eq_sin_iff_Icc hθ ⟨neg_pi_div_two_le_arcsin k, arcsin_le_pi_div_two k⟩
+
+/-- 三角方程式 tan x = tan y の解：cos x ≠ 0，cos y ≠ 0 のとき，tan x = tan y となるのは
+x = y + kπ（k は整数）のとき（tan x = tan y は sin(x - y) = 0 と同値）。 -/
+theorem tan_eq_tan_iff {x y : ℝ} (hx : cos x ≠ 0) (hy : cos y ≠ 0) :
+    tan x = tan y ↔ ∃ k : ℤ, x = y + k * π := by
+  constructor
+  · intro h
+    rw [tan_eq_sin_div_cos, tan_eq_sin_div_cos, div_eq_div_iff hx hy] at h
+    have : sin (x - y) = 0 := by rw [sin_sub]; linarith
+    obtain ⟨k, hk⟩ := sin_eq_zero_iff.1 this
+    exact ⟨k, by linarith⟩
+  · rintro ⟨k, rfl⟩
+    exact tan_add_int_mul_pi y k
+
+/-- 三角不等式 sin θ ≤ sin α の解：0 ≤ θ ≤ π，0 ≤ α ≤ π/2 のとき，sin θ ≤ sin α となるのは
+θ ≤ α または π - α ≤ θ のとき（sin は [0, π/2] で増加し，sin(π - θ) = sin θ）。 -/
+theorem sin_le_sin_iff_Icc {θ α : ℝ} (hθ : θ ∈ Icc 0 π) (hα : α ∈ Icc 0 (π / 2)) :
+    sin θ ≤ sin α ↔ θ ≤ α ∨ π - α ≤ θ := by
+  obtain ⟨hθ₀, hθπ⟩ := hθ
+  obtain ⟨hα₀, hα₁⟩ := hα
+  constructor
+  · intro h
+    by_contra! hc
+    -- α < θ < π - α なら sin θ > sin α
+    rcases le_total θ (π / 2) with h' | h'
+    · exact absurd h (not_le.2 (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith) h' hc.1))
+    · rw [← sin_pi_sub θ] at h
+      exact absurd h (not_le.2
+        (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith) (by linarith) (by linarith)))
+  · rintro (h | h)
+    · exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) hα₁ h
+    · rw [← sin_pi_sub θ]
+      exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) hα₁ (by linarith)
 
 end
 

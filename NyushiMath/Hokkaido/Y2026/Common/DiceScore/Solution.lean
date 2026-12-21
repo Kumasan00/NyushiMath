@@ -165,16 +165,11 @@ theorem part1 (n : ℕ) (_hn : 2 ≤ n) :
     · rw [Finset.disjoint_filter]
       intro ω _ h₀ h₁
       omega
-  have hsplit := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n → Fin 6))) (fun ω ↦ 4 ∣ score (List.ofFn ω))
-  rw [hnot] at hsplit
-  simp only [Finset.card_univ, Fintype.card_fun, Fintype.card_fin] at hsplit
-  have hcast : (#{ω : Fin n → Fin 6 | 4 ∣ score (List.ofFn ω)} : ℚ) =
-      6 ^ n - (2 ^ n + n * 2 ^ (n + 1)) := by
-    rw [eq_sub_iff_add_eq]
-    exact_mod_cast hsplit
+  have h := NyushiMath.prob_compl (K := ℚ) fun ω : Fin n → Fin 6 ↦ ¬ 4 ∣ score (List.ofFn ω)
+  simp only [not_not, hnot, Fintype.card_fun, Fintype.card_fin] at h
   have h6 : (6 : ℚ) ^ n = 2 ^ n * 3 ^ n := by rw [← mul_pow]; norm_num
-  rw [prob, hcast, h6]
+  push_cast at h
+  rw [prob, h, h6]
   field_simp
   ring
 
@@ -243,16 +238,11 @@ theorem part1 (n : ℕ) (_hn : 2 ≤ n) :
     · rw [Finset.disjoint_filter]
       intro ω _ h₀ h₁
       omega
-  have hsplit := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n → Fin 6))) (fun ω ↦ 4 ∣ score (List.ofFn ω))
-  rw [hnot] at hsplit
-  simp only [Finset.card_univ, Fintype.card_fun, Fintype.card_fin] at hsplit
-  have hcast : (#{ω : Fin n → Fin 6 | 4 ∣ score (List.ofFn ω)} : ℚ) =
-      6 ^ n - (2 ^ n + n * 2 ^ (n + 1)) := by
-    rw [eq_sub_iff_add_eq]
-    exact_mod_cast hsplit
+  have h := NyushiMath.prob_compl (K := ℚ) fun ω : Fin n → Fin 6 ↦ ¬ 4 ∣ score (List.ofFn ω)
+  simp only [not_not, hnot, Fintype.card_fun, Fintype.card_fin] at h
   have h6 : (6 : ℚ) ^ n = 2 ^ n * 3 ^ n := by rw [← mul_pow]; norm_num
-  rw [prob, hcast, h6]
+  push_cast at h
+  rw [prob, h, h6]
   field_simp
   ring
 

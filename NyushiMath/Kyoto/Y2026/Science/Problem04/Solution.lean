@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 京都大学 2026年度入試 理系 第4問
@@ -37,15 +38,11 @@ def Cond (A B C : Plane) : Prop :=
 theorem dist_eq_sqrt (x y : Plane) : dist x y = √((x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs]
 
-/-- 座標による内積。 -/
-theorem inner_eq (x y : Plane) : inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
-
 /-- ∠xyz が直角であることの座標による言い換え。 -/
 theorem angle_eq_pi_div_two_iff (x y z : Plane) :
     ∠ x y z = π / 2 ↔ (x 0 - y 0) * (z 0 - y 0) + (x 1 - y 1) * (z 1 - y 1) = 0 := by
   rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    inner_eq]
+    NyushiMath.inner_eq_fin_two]
   simp
 
 /-- √3 について，(√3)² = 3 かつ 3/2 ≤ √3 ≤ 2。 -/
@@ -131,12 +128,9 @@ theorem inner_nonneg_of_mem_convexHull {A B C X : Plane} {a : ℝ} (h : IsEquila
   obtain ⟨-, hAB, hBC, hCA⟩ := h
   have hb : ‖A - B‖ = a := by rw [← dist_eq_norm, hAB]
   have hc : ‖A - C‖ = a := by rw [← dist_eq_norm, dist_comm, hCA]
-  have hbc : ‖(A - B) - (A - C)‖ = a := by
-    rw [show (A - B) - (A - C) = C - B by abel, ← dist_eq_norm, dist_comm, hBC]
   have hinner : inner ℝ (A - B) (A - C) = a ^ 2 / 2 := by
-    have := norm_sub_sq_real (A - B) (A - C)
-    rw [hbc, hb, hc] at this
-    linarith
+    rw [← neg_sub B A, ← neg_sub C A, inner_neg_neg]
+    exact NyushiMath.inner_vsub_vsub_of_equilateral hAB hBC hCA
   have hw : (2 : ℝ) • A - B - C = (A - B) + (A - C) := by module
   rw [hw]
   change X ∈ {Y : Plane | 0 ≤ inner ℝ (Y - B) ((A - B) + (A - C))}
@@ -203,10 +197,7 @@ theorem gram {A B C P : Plane} {a : ℝ} (h : IsEquilateral A B C a) :
   set y := C - A
   have hx : ‖x‖ = a := by rw [← dist_eq_norm, dist_comm, hAB]
   have hy : ‖y‖ = a := by rw [← dist_eq_norm, hCA]
-  have hxy : inner ℝ x y = a ^ 2 / 2 := by
-    have := norm_sub_sq_real x y
-    rw [show x - y = B - C by simp [x, y], ← dist_eq_norm, hBC, hx, hy] at this
-    linarith
+  have hxy : inner ℝ x y = a ^ 2 / 2 := NyushiMath.inner_vsub_vsub_of_equilateral hAB hBC hCA
   have hA : (2 : ℝ) • A - B - C = -(x + y) := by simp only [x, y]; module
   have hB : (2 : ℝ) • B - C - A = (2 : ℝ) • x - y := by simp only [x, y]; module
   have hC : (2 : ℝ) • C - A - B = (2 : ℝ) • y - x := by simp only [x, y]; module
@@ -415,12 +406,8 @@ theorem inner_sides {A B C : Plane} {a : ℝ} (hT : IsEquilateral A B C a) :
   obtain ⟨-, hAB, hBC, hCA⟩ := hT
   have hx : ‖B - A‖ = a := by rw [← dist_eq_norm, dist_comm, hAB]
   have hy : ‖C - A‖ = a := by rw [← dist_eq_norm, hCA]
-  have hxy : ‖(B - A) - (C - A)‖ = a := by
-    rw [show (B - A) - (C - A) = B - C by abel, ← dist_eq_norm, hBC]
-  have := norm_sub_sq_real (B - A) (C - A)
-  rw [hxy, hx, hy] at this
   exact ⟨by rw [real_inner_self_eq_norm_sq, hx], by rw [real_inner_self_eq_norm_sq, hy],
-    by linarith⟩
+    NyushiMath.inner_vsub_vsub_of_equilateral hAB hBC hCA⟩
 
 /-- 平面のベクトル z が2辺 BC，CA の内向き法線 2A - B - C，2B - C - A の両方に直交すれば z = 0。 -/
 theorem eq_zero_of_inner_eq_zero {A B C z : Plane} {a : ℝ} (hT : IsEquilateral A B C a)
@@ -430,7 +417,7 @@ theorem eq_zero_of_inner_eq_zero {A B C z : Plane} {a : ℝ} (hT : IsEquilateral
   have ha := hT.1
   set u := (2 : ℝ) • A - B - C
   set v := (2 : ℝ) • B - C - A
-  rw [inner_eq] at h₁ h₂ g₁ g₂ g₁₂
+  rw [NyushiMath.inner_eq_fin_two] at h₁ h₂ g₁ g₂ g₁₂
   have hdet : (u 0 * v 1 - u 1 * v 0) ^ 2 = 27 / 4 * a ^ 4 := by
     linear_combination (v 0 ^ 2 + v 1 ^ 2) * g₁ + 3 * a ^ 2 * g₂ -
       (u 0 * v 0 + u 1 * v 1 - 3 * a ^ 2 / 2) * g₁₂
@@ -1076,8 +1063,6 @@ theorem angle_range {A B C P Q R S : Plane} {a : ℝ} (hT : IsEquilateral A B C 
 theorem angle_eq_pi_div_three {A B C X Y : Plane} {a : ℝ} (hT : IsEquilateral A B C a)
     (hX : X ∈ segment ℝ A B) (hXA : X ≠ A) (hY : Y ∈ segment ℝ C A) (hYA : Y ≠ A) :
     ∠ X A Y = π / 3 := by
-  have ha := hT.1
-  obtain ⟨-, -, hxy⟩ := inner_sides hT
   obtain ⟨t, ht0, -, hXt⟩ := eq_add_smul_of_mem_segment hX
   rw [segment_symm] at hY
   obtain ⟨s, hs0, -, hYs⟩ := eq_add_smul_of_mem_segment hY
@@ -1089,16 +1074,12 @@ theorem angle_eq_pi_div_three {A B C X Y : Plane} {a : ℝ} (hT : IsEquilateral 
     rcases hs0.lt_or_eq with h | h
     · exact h
     · exact absurd (by rw [hYs, ← h, zero_smul, add_zero]) hYA
-  have hx : ‖B - A‖ = a := by rw [← dist_eq_norm, dist_comm, hT.2.1]
-  have hy : ‖C - A‖ = a := by rw [← dist_eq_norm, hT.2.2.2]
-  rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
-    show X - A = t • (B - A) by rw [hXt]; abel, show Y - A = s • (C - A) by rw [hYs]; abel,
+  rw [← NyushiMath.angle_eq_pi_div_three_of_equilateral hT.1.ne' hT.2.1 hT.2.2.1 hT.2.2.2,
+    EuclideanGeometry.angle, EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, vsub_eq_sub,
+    vsub_eq_sub, show X - A = t • (B - A) by rw [hXt]; abel,
+    show Y - A = s • (C - A) by rw [hYs]; abel,
     InnerProductGeometry.angle_smul_left_of_pos _ _ ht,
     InnerProductGeometry.angle_smul_right_of_pos _ _ hs]
-  refine Real.injOn_cos ⟨InnerProductGeometry.angle_nonneg _ _,
-    InnerProductGeometry.angle_le_pi _ _⟩ ⟨by positivity, by linarith [pi_pos]⟩ ?_
-  rw [InnerProductGeometry.cos_angle, hx, hy, hxy, Real.cos_pi_div_three]
-  field_simp
 
 /-- △APQ に正弦定理を使う：∠QAP = π/3，∠APQ = 2π/3 - θ，PQ = 1 だから AQ = sin(2π/3 - θ)/sin(π/3)。 -/
 theorem dist_eq_sin_div_sin {A B C P Q : Plane} {a : ℝ} (hT : IsEquilateral A B C a)

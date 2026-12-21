@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.PiecewiseDerivative
 
 /-!
 # 東北大学 2026年度入試 理系 第3問
@@ -54,26 +55,6 @@ theorem f_of_one_lt_abs {a b c d x : ℝ} (hx : 1 < |x|) :
     f a b c d x = 3 * x ^ 4 + a * x ^ 3 + b * x ^ 2 + c * x + d := by
   simp [f, hx.not_ge]
 
-/-- x₀ で微分可能な関数 f が，x₀ の片側 s（(x₀, ∞) または (-∞, x₀)）で微分可能な関数 u に
-一致するならば，u(x₀) = f(x₀)（つなぎ目で連続）かつ u'(x₀) = f'(x₀)。 -/
-theorem eq_of_eventuallyEq {f u : ℝ → ℝ} {u' x₀ : ℝ} {s : Set ℝ} [(𝓝[s] x₀).NeBot]
-    (hs : UniqueDiffWithinAt ℝ s x₀) (hf : DifferentiableAt ℝ f x₀) (hu : HasDerivAt u u' x₀)
-    (h : f =ᶠ[𝓝[s] x₀] u) : u x₀ = f x₀ ∧ u' = deriv f x₀ := by
-  have hval : u x₀ = f x₀ :=
-    tendsto_nhds_unique (hu.continuousAt.continuousWithinAt.tendsto.congr' h.symm)
-      hf.continuousAt.continuousWithinAt.tendsto
-  exact ⟨hval, hs.eq_deriv _ (hu.hasDerivWithinAt.congr_of_eventuallyEq h hval.symm)
-    hf.hasDerivAt.hasDerivWithinAt⟩
-
-/-- 逆に，f が x₀ の左側（x₀ を含む）で u，右側（x₀ を含む）で v に一致し，u'(x₀) = v'(x₀) ならば，
-f は x₀ で微分可能。 -/
-theorem hasDerivAt_of_eventuallyEq {f u v : ℝ → ℝ} {f' x₀ : ℝ} (hu : HasDerivAt u f' x₀)
-    (hv : HasDerivAt v f' x₀) (hl : f =ᶠ[𝓝[≤] x₀] u) (hr : f =ᶠ[𝓝[≥] x₀] v)
-    (hux : f x₀ = u x₀) (hvx : f x₀ = v x₀) : HasDerivAt f f' x₀ := by
-  rw [← hasDerivWithinAt_univ, ← Iic_union_Ici]
-  exact (hu.hasDerivWithinAt.congr_of_eventuallyEq hl hux).union
-    (hv.hasDerivWithinAt.congr_of_eventuallyEq hr hvx)
-
 /-- f が x = ±1 で微分可能ならば，つなぎ目で外側の式 g(x) = 3x⁴ + ax³ + bx² + cx + d と
 内側の式 p(x) = 8x³ - 6x² + 2 の値と微分係数が一致する：g(1) = p(1) = 4，g'(1) = p'(1) = 12，
 g(-1) = p(-1) = -12，g'(-1) = p'(-1) = 36。 -/
@@ -84,26 +65,22 @@ theorem glue {a b c d : ℝ} (hd : Differentiable ℝ (f a b c d)) :
   have hf₁ : f a b c d 1 = 4 := by norm_num [f]
   have hf₂ : f a b c d (-1) = -12 := by norm_num [f]
   -- x = 1 の左側では内側の式，右側では外側の式
-  obtain ⟨h₁, h₁'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio 1) (hd 1) (hasDerivAt_inner 1)
-    (f := f a b c d) (by
-      filter_upwards [Ioo_mem_nhdsLT hlt] with x hx
-      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
-  obtain ⟨h₂, h₂'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi 1) (hd 1)
+  obtain ⟨-, h₁, h₁'⟩ := (NyushiMath.differentiableAt_iff_of_eventuallyEq (hasDerivAt_inner 1)
     (hasDerivAt_outer a b c d 1) (f := f a b c d) (by
+      filter_upwards [Ioo_mem_nhdsLT hlt] with x hx
+      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩)) (by
       filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
-      exact f_of_one_lt_abs (hx.trans_le (le_abs_self x)))
+      exact f_of_one_lt_abs (hx.trans_le (le_abs_self x)))).1 (hd 1)
   -- x = -1 の左側では外側の式，右側では内側の式
-  obtain ⟨h₃, h₃'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Iio (-1)) (hd (-1))
-    (hasDerivAt_outer a b c d (-1)) (f := f a b c d) (by
+  obtain ⟨h₂, -, h₂'⟩ := (NyushiMath.differentiableAt_iff_of_eventuallyEq
+    (hasDerivAt_outer a b c d (-1)) (hasDerivAt_inner (-1)) (f := f a b c d) (by
       filter_upwards [self_mem_nhdsWithin] with x (hx : x < -1)
-      exact f_of_one_lt_abs (by linarith [neg_le_abs x]))
-  obtain ⟨h₄, h₄'⟩ := eq_of_eventuallyEq (uniqueDiffWithinAt_Ioi (-1)) (hd (-1))
-    (hasDerivAt_inner (-1)) (f := f a b c d) (by
+      exact f_of_one_lt_abs (by linarith [neg_le_abs x])) (by
       filter_upwards [Ioo_mem_nhdsGT hlt] with x hx
-      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))
-  rw [hf₁] at h₁ h₂
-  rw [hf₂] at h₃ h₄
-  norm_num at h₁ h₂ h₃ h₄ h₁' h₂' h₃' h₄'
+      exact f_of_abs_le (abs_le.2 ⟨hx.1.le, hx.2.le⟩))).1 (hd (-1))
+  rw [hf₁] at h₁
+  rw [hf₂] at h₂
+  norm_num at h₁ h₂ h₁' h₂'
   refine ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 /-- つなぎ目 x = ±1 での値と微分係数の一致の4条件を解くと a = 8，b = -12，c = 0，d = 5。 -/
@@ -130,25 +107,18 @@ theorem part1 (a b c d : ℝ) :
     · -- つなぎ目 x = ±1：両側の式の値と微分係数が一致する
       have hlt : (-1 : ℝ) < 1 := by norm_num
       rcases (abs_eq zero_le_one).1 hx with rfl | rfl
-      · refine (hasDerivAt_of_eventuallyEq (hasDerivAt_inner 1)
-          ((hasDerivAt_outer 8 (-12) 0 5 1).congr_deriv (by norm_num)) ?_ ?_
-          (f_of_abs_le (by norm_num)) (by norm_num [f])).differentiableAt
-        · filter_upwards [Ioc_mem_nhdsLE hlt] with y hy
-          exact f_of_abs_le (abs_le.2 ⟨hy.1.le, hy.2⟩)
-        · filter_upwards [self_mem_nhdsWithin] with y (hy : 1 ≤ y)
-          rcases hy.lt_or_eq with hy | rfl
-          · exact f_of_one_lt_abs (hy.trans_le (le_abs_self y))
-          · norm_num [f]
-      · refine (hasDerivAt_of_eventuallyEq (f' := 36)
-          ((hasDerivAt_outer 8 (-12) 0 5 (-1)).congr_deriv (by norm_num))
-          ((hasDerivAt_inner (-1)).congr_deriv (by norm_num)) ?_ ?_
-          (by norm_num [f]) (f_of_abs_le (by norm_num))).differentiableAt
-        · filter_upwards [self_mem_nhdsWithin] with y (hy : y ≤ -1)
-          rcases hy.lt_or_eq with hy | rfl
-          · exact f_of_one_lt_abs (by linarith [neg_le_abs y])
-          · norm_num [f]
-        · filter_upwards [Ico_mem_nhdsGE hlt] with y hy
-          exact f_of_abs_le (abs_le.2 ⟨hy.1, hy.2.le⟩)
+      · refine (NyushiMath.differentiableAt_iff_of_eventuallyEq (hasDerivAt_inner 1)
+          (hasDerivAt_outer 8 (-12) 0 5 1) ?_ ?_).2 ⟨by norm_num [f], by norm_num [f], by norm_num⟩
+        · filter_upwards [Ioo_mem_nhdsLT hlt] with y hy
+          exact f_of_abs_le (abs_le.2 ⟨hy.1.le, hy.2.le⟩)
+        · filter_upwards [self_mem_nhdsWithin] with y (hy : 1 < y)
+          exact f_of_one_lt_abs (hy.trans_le (le_abs_self y))
+      · refine (NyushiMath.differentiableAt_iff_of_eventuallyEq (hasDerivAt_outer 8 (-12) 0 5 (-1))
+          (hasDerivAt_inner (-1)) ?_ ?_).2 ⟨by norm_num [f], by norm_num [f], by norm_num⟩
+        · filter_upwards [self_mem_nhdsWithin] with y (hy : y < -1)
+          exact f_of_one_lt_abs (by linarith [neg_le_abs y])
+        · filter_upwards [Ioo_mem_nhdsGT hlt] with y hy
+          exact f_of_abs_le (abs_le.2 ⟨hy.1.le, hy.2.le⟩)
     · -- |x| > 1 の近くでは外側の式
       refine (hasDerivAt_outer 8 (-12) 0 5 x).differentiableAt.congr_of_eventuallyEq ?_
       filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds hx] with y hy

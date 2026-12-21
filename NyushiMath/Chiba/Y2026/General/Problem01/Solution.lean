@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Divisors
 
 /-!
 # 千葉大学 2026年度入試 文理共通 第1問
@@ -23,23 +24,20 @@ theorem factorization_15120 : 15120 = 2 ^ 4 * 3 ^ 3 * 5 * 7 := by norm_num
 /-- 15120 = 2⁴ · 3³ · 5 · 7 の正の約数の個数は (4 + 1)(3 + 1)(1 + 1)(1 + 1)。 -/
 theorem card_divisors_15120 :
     #(Nat.divisors 15120) = (4 + 1) * (3 + 1) * (1 + 1) * (1 + 1) := by
-  rw [factorization_15120, Nat.Coprime.card_divisors_mul (by norm_num),
-    Nat.Coprime.card_divisors_mul (by norm_num), Nat.Coprime.card_divisors_mul (by norm_num),
-    Nat.divisors_prime_pow Nat.prime_two, Nat.divisors_prime_pow Nat.prime_three,
-    Nat.prime_five.divisors, (by norm_num : Nat.Prime 7).divisors, card_map, card_map, card_range,
-    card_range, card_pair (by norm_num), card_pair (by norm_num)]
+  have := NyushiMath.card_divisors_prod_pow (s := univ) (p := ![2, 3, 5, 7])
+    (by intro i _; fin_cases i <;> norm_num) (by decide) ![4, 3, 1, 1]
+  rw [factorization_15120]
+  simpa [Fin.prod_univ_four] using this
 
 /-- 15120 = 2⁴ · 3³ · 5 · 7 の正の約数の総和は
 (1 + 2 + 2² + 2³ + 2⁴)(1 + 3 + 3² + 3³)(1 + 5)(1 + 7)。 -/
 theorem sum_divisors_15120 :
     ∑ d ∈ Nat.divisors 15120, d =
       (1 + 2 + 2 ^ 2 + 2 ^ 3 + 2 ^ 4) * (1 + 3 + 3 ^ 2 + 3 ^ 3) * (1 + 5) * (1 + 7) := by
-  rw [factorization_15120, Nat.Coprime.sum_divisors_mul (by norm_num),
-    Nat.Coprime.sum_divisors_mul (by norm_num), Nat.Coprime.sum_divisors_mul (by norm_num),
-    Nat.sum_divisors_prime_pow Nat.prime_two, Nat.sum_divisors_prime_pow Nat.prime_three,
-    Nat.prime_five.divisors, (by norm_num : Nat.Prime 7).divisors, sum_pair (by norm_num),
-    sum_pair (by norm_num)]
-  simp only [sum_range_succ, sum_range_zero, zero_add, pow_zero, pow_one]
+  have := NyushiMath.sum_divisors_prod_pow (s := univ) (p := ![2, 3, 5, 7])
+    (by intro i _; fin_cases i <;> norm_num) (by decide) ![4, 3, 1, 1]
+  rw [factorization_15120]
+  simpa [Fin.prod_univ_four, sum_range_succ] using this
 
 /-- (1) 15120 の正の約数の個数は 80，正の約数の総和は 59520。 -/
 theorem part1 : #(Nat.divisors 15120) = 80 ∧ ∑ d ∈ Nat.divisors 15120, d = 59520 := by

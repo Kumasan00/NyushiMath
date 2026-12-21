@@ -268,6 +268,24 @@ theorem not_isBounded_connectedComponentIn_of_left {S : Set (ℝ × ℝ)} {p : �
   simp only [mul_neg, mul_one] at this
   linarith
 
+/-- 区間 a ≤ x ≤ b の外では S が1つのグラフ y = w(x) の上にしかないとき，x 座標がその区間の外に
+ある S 上にない点 p を含む Sᶜ の連結成分は有界でない（p の縦線上にある S の点は (p.1, w(p.1)) だけ
+なので，p がそれより下なら下へ，そうでなければ上へ遠くへ行ける）。w の連続性は要らない。 -/
+theorem not_isBounded_connectedComponentIn_of_notMem_Icc {S : Set (ℝ × ℝ)} {w : ℝ → ℝ}
+    {a b : ℝ} (hS : ∀ q ∈ S, q.1 ∉ Set.Icc a b → q.2 = w q.1) {p : ℝ × ℝ} (hp : p ∉ S)
+    (hx : p.1 ∉ Set.Icc a b) : ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  have hq : ∀ q ∈ S, q.1 = p.1 → q.2 = w p.1 := fun q hq h ↦ by
+    rw [← h]
+    exact hS q hq (by rw [h]; exact hx)
+  rcases lt_or_ge p.2 (w p.1) with h | h
+  · exact not_isBounded_connectedComponentIn_of_below fun q hq' h' ↦ (hq q hq' h') ▸ h
+  · refine not_isBounded_connectedComponentIn_of_above fun q hq' h' ↦ ?_
+    rcases h.lt_or_eq with h | h
+    · exact (hq q hq' h') ▸ h
+    · -- p.2 = w(p.1) なら，縦線上の S の点は p 自身になってしまう
+      have hqp : q = p := Prod.ext h' ((hq q hq' h').trans h)
+      exact absurd (hqp ▸ hq') hp
+
 /-- 2つのグラフ y = u(x)，y = v(x)（u，v は連続）の上にある S について，どちらのグラフ上にもない点
 (x, y) から，x 座標が x + td（t ≥ 0，d ≠ 0）の範囲で2つのグラフが交わらなければ，S 上の点を除いた
 集合で (x, y) を含む連結成分は有界でない（2つのグラフとの上下関係を保ったまま，道
@@ -1225,5 +1243,62 @@ theorem volume_closure_enclosed_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ 
     ((Set.toFinite _).isCompact_convexHull ℝ).isClosed)) ?_
   rw [← measure_interior_of_null_frontier ((convex_convexHull ℝ _).addHaar_frontier _)]
   exact MeasureTheory.measure_mono subset_closure
+
+section Hyperplane
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- 立体を平面で切り分けた部分：x₀ に関して星形（x₀ と K の各点を結ぶ線分が K に入る。凸なら
+よい）の立体 K を超平面 φ(x) = d（φ は連続線形写像）で切ると，切り口を除いた K の x₀ を含む
+連結成分は，K のうち φ(x) < d の部分（x₀ の側の開半空間との共通部分）。φ(x) < d の部分は
+x₀ に関して星形なので連結で，φ(x) < d と φ(x) > d の2つの開集合で分かれる。 -/
+theorem connectedComponentIn_diff_hyperplane {K : Set E} {x₀ : E} (hK : StarConvex ℝ x₀ K)
+    (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ} (hφ : φ x₀ < d) :
+    connectedComponentIn (K \ {x | φ x = d}) x₀ = K ∩ {x | φ x < d} := by
+  have hsub : K ∩ {x | φ x < d} ⊆ K \ {x | φ x = d} := fun x hx ↦ ⟨hx.1, hx.2.ne⟩
+  refine Set.Subset.antisymm (fun x hx ↦ ⟨(connectedComponentIn_subset _ _ hx).1, ?_⟩)
+    ((StarConvex.isPathConnected (hK.inter
+      ((convex_halfSpace_lt φ.toLinearMap.isLinear d).starConvex hφ))
+        ⟨hx₀, hφ⟩).isConnected.isPreconnected.subset_connectedComponentIn ⟨hx₀, hφ⟩ hsub)
+  refine isPreconnected_connectedComponentIn.subset_left_of_subset_union
+    (isOpen_lt φ.continuous continuous_const) (isOpen_lt continuous_const φ.continuous)
+    (Set.disjoint_left.2 fun y (h₁ : φ y < d) (h₂ : d < φ y) ↦ lt_asymm h₁ h₂)
+    (fun y hy ↦ Ne.lt_or_gt (connectedComponentIn_subset (K \ {x | φ x = d}) x₀ hy).2)
+    ⟨x₀, mem_connectedComponentIn (hsub ⟨hx₀, hφ⟩), hφ⟩ hx
+
+/-- 立体を平面で切り分けた部分（切り口を含む）：x₀ に関して星形（凸ならよい）な閉集合 K を超平面
+φ(x) = d（φ は連続線形写像）で切ると，切り口を除いた K の x₀ を含む連結成分の閉包は，K と
+閉半空間 φ(x) ≤ d の共通部分（「平面で切った2つの立体」の x₀ の側）。
+`connectedComponentIn_diff_hyperplane` で求めた φ(x) < d の部分の閉包をとる。 -/
+theorem closure_connectedComponentIn_diff_hyperplane {K : Set E} {x₀ : E}
+    (hK : StarConvex ℝ x₀ K) (hKc : IsClosed K) (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ}
+    (hφ : φ x₀ < d) :
+    closure (connectedComponentIn (K \ {x | φ x = d}) x₀) = K ∩ {x | φ x ≤ d} := by
+  rw [connectedComponentIn_diff_hyperplane hK hx₀ φ hφ]
+  refine Set.Subset.antisymm (closure_minimal
+    (fun x (hx : x ∈ K ∩ {x | φ x < d}) ↦ ⟨hx.1, (show φ x < d from hx.2).le⟩)
+    (hKc.inter (isClosed_le φ.continuous continuous_const))) fun x ⟨hx, hxd⟩ ↦ ?_
+  -- x₀ から x へ向かう線分上の点 (1 - θ)x₀ + θx（0 < θ < 1）は K の φ(x) < d の部分にあり，
+  -- θ → 1 で x に近づく
+  refine mem_closure_of_tendsto (f := fun θ : ℝ ↦ (1 - θ) • x₀ + θ • x)
+    (b := nhdsWithin 1 (Set.Iio 1)) ?_ ?_
+  · have : Continuous fun θ : ℝ ↦ (1 - θ) • x₀ + θ • x := by fun_prop
+    simpa using (this.tendsto 1).mono_left nhdsWithin_le_nhds
+  · filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with θ hθ
+    refine ⟨hK hx (by linarith [hθ.2]) hθ.1.le (by ring), ?_⟩
+    simp only [Set.mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
+    nlinarith [mul_lt_mul_of_pos_left hφ (sub_pos.2 hθ.2), mul_le_mul_of_nonneg_left hxd hθ.1.le]
+
+/-- 立体を平面で切り分けた部分（切り口を含む）：`closure_connectedComponentIn_diff_hyperplane` で
+x₀ が φ(x) > d の側にある場合。連結成分の閉包は K と閉半空間 φ(x) ≥ d の共通部分。 -/
+theorem closure_connectedComponentIn_diff_hyperplane_of_lt {K : Set E} {x₀ : E}
+    (hK : StarConvex ℝ x₀ K) (hKc : IsClosed K) (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ}
+    (hφ : d < φ x₀) :
+    closure (connectedComponentIn (K \ {x | φ x = d}) x₀) = K ∩ {x | d ≤ φ x} := by
+  have h := closure_connectedComponentIn_diff_hyperplane hK hKc hx₀ (-φ) (d := -d)
+    (by simpa using hφ)
+  simpa using h
+
+end Hyperplane
 
 end NyushiMath

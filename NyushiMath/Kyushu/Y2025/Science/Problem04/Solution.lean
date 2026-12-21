@@ -5,6 +5,7 @@ import NyushiMath.Lib.Angle
 import NyushiMath.Lib.AngleBisector
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 九州大学 2025年度入試 理系 第4問
@@ -260,13 +261,9 @@ theorem angle_B_O_C {O A B C D : Plane} (h : Setting O A B C D) : ∠ B O C = π
 /-- PX² + PY² ≥ XY² ならば ∠XPY は鈍角でない（余弦定理）。 -/
 theorem two_mul_angle_le_pi {X P Y : Plane} (hX : X ≠ P) (hY : Y ≠ P)
     (h : dist X Y ^ 2 ≤ dist X P ^ 2 + dist Y P ^ 2) : 2 * ∠ X P Y ≤ π := by
-  have hlaw := law_cos X P Y
-  have hXP : 0 < dist X P := dist_pos.2 hX
-  have hYP : 0 < dist Y P := dist_pos.2 hY
-  by_contra hlt
-  have hcos := cos_neg_of_pi_div_two_lt_of_lt (x := ∠ X P Y) (by linarith)
-    (by linarith [angle_le_pi X P Y, pi_pos])
-  nlinarith [mul_pos (mul_pos hXP hYP) (neg_pos.2 hcos)]
+  have := (NyushiMath.angle_le_pi_div_two_iff_dist_sq hX hY).2
+    (by rwa [dist_comm P X, dist_comm P Y] : dist X Y ^ 2 ≤ dist P X ^ 2 + dist P Y ^ 2)
+  linarith
 
 /-- 円周角の定理より ∠ADB = ∠BDC = π/8（弧 AB，弧 BC に対する中心角はともに π/4）。
 すなわち DB は ∠ADC を2等分する。 -/
@@ -449,7 +446,7 @@ theorem part2 {O A B C D : Plane} (h : Setting O A B C D) : dist B C = √(2 - �
   have hr : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
   have hlaw := law_cos A B C
   rw [dist_A_C h, h.2.2.2.2.2.2.2, dist_comm C B, angle_A_B_C h,
-    show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four] at hlaw
+    NyushiMath.cos_three_pi_div_four] at hlaw
   -- BC²(2 + √2) = 2 より BC² = 2 - √2。
   have hk : (dist B C ^ 2 - (2 - √2)) * (2 + √2) = 0 := by
     linear_combination -hlaw + 2 * hr

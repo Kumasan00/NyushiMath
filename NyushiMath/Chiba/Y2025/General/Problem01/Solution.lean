@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Cubic
 import NyushiMath.Lib.Digits
 
 /-!
@@ -39,27 +40,11 @@ theorem one_div_sqrt_two_sq : (1 / √2) ^ 2 = 1 / 2 := by
   rw [div_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
-/-- 方程式 x³ - 3ax + 1/√2 = 0 は実数解をもつ（中間値の定理）。 -/
+/-- 方程式 x³ - 3ax + 1/√2 = 0 は実数解をもつ（実数係数の3次方程式）。 -/
 theorem exists_real_root (a : ℝ) : ∃ r : ℝ, r ^ 3 - 3 * a * r + 1 / √2 = 0 := by
-  have hc := one_div_sqrt_two_sq
-  have hc0 : (0 : ℝ) < 1 / √2 := by positivity
-  set c := 1 / √2
-  set t := 3 * |a| + 1
-  have ht : 1 ≤ t := by have := abs_nonneg a; linarith
-  have hf : Continuous fun x : ℝ ↦ x ^ 3 - 3 * a * x + c := by fun_prop
-  -- x = -(3|a| + 1) で負，x = 0 で正
-  have h₁ : (-t) ^ 3 - 3 * a * (-t) + c ≤ 0 := by
-    have h₃ : a * t ≤ |a| * t := mul_le_mul_of_nonneg_right (le_abs_self a) (by linarith)
-    have h₄ : t ≤ t ^ 2 := by nlinarith
-    have h₅ : t * t ≤ t * t ^ 2 := mul_le_mul_of_nonneg_left h₄ (by linarith)
-    have h₆ : c < 1 := by nlinarith
-    nlinarith
-  have h₂ : 0 ≤ (0 : ℝ) ^ 3 - 3 * a * 0 + c := by
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_self,
-      zero_add]
-    positivity
-  obtain ⟨r, -, hr⟩ := intermediate_value_Icc (by linarith : -t ≤ 0) hf.continuousOn ⟨h₁, h₂⟩
-  exact ⟨r, hr⟩
+  obtain ⟨r, hr⟩ := NyushiMath.exists_cubic_eq_zero (a := 1) (b := 0) (c := -3 * a) (d := 1 / √2)
+    one_ne_zero
+  exact ⟨r, by linear_combination hr⟩
 
 /-- 実数解 r をもつとき，z³ - 3az + 1/√2 = (z - r)(z² + rz + r² - 3a)。 -/
 theorem factor {a r : ℝ} (hr : r ^ 3 - 3 * a * r + 1 / √2 = 0) (z : ℂ) :

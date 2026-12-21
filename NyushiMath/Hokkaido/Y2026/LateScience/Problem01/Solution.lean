@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 北海道大学 2026年度入試 後期 理系 第1問
@@ -74,27 +75,18 @@ theorem integral_f_sub_g {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 theorem integral_abs_eq :
     ∫ x in (1 : ℝ)..4, |f x - g x| =
       (∫ x in (1 : ℝ)..2, (f x - g x)) - ∫ x in (2 : ℝ)..4, (f x - g x) := by
-  have hc : ContinuousOn (fun x ↦ f x - g x) (Set.Icc 1 4) := fun x hx ↦ by
+  have hc : ContinuousOn (fun x ↦ f x - g x) (Set.uIcc 1 4) := fun x hx ↦ by
+    rw [Set.uIcc_of_le (by norm_num)] at hx
     have hx0 : x ≠ 0 := by linarith [hx.1]
     unfold f g
     exact ContinuousAt.continuousWithinAt (by fun_prop (disch := positivity))
-  have hi : ∀ a b, a ∈ Set.Icc (1 : ℝ) 4 → b ∈ Set.Icc (1 : ℝ) 4 →
-      IntervalIntegrable (fun x ↦ |f x - g x|) MeasureTheory.volume a b := fun a b ha hb ↦
-    ((hc.mono (Set.uIcc_subset_Icc ha hb)).abs).intervalIntegrable
-  rw [← intervalIntegral.integral_add_adjacent_intervals
-    (hi 1 2 (by norm_num) (by norm_num)) (hi 2 4 (by norm_num) (by norm_num)),
-    sub_eq_add_neg, ← intervalIntegral.integral_neg]
-  congr 1
-  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    rw [Set.uIcc_of_le (by norm_num)] at hx
-    exact abs_of_nonneg ((f_sub_g_nonneg_iff (by linarith [hx.1])).2 hx.2)
-  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    rw [Set.uIcc_of_le (by norm_num)] at hx
-    refine abs_of_nonpos ?_
-    rw [f_sub_g (by linarith [hx.1])]
-    have : 0 ≤ (x - 2) ^ 3 * (x + 2) := mul_nonneg (pow_nonneg (by linarith [hx.1]) 3)
-      (by linarith [hx.1])
-    exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 this) (by positivity)
+  refine NyushiMath.integral_abs_of_nonneg_of_nonpos (by norm_num) (by norm_num)
+    hc.intervalIntegrable (fun x hx ↦ (f_sub_g_nonneg_iff (by linarith [hx.1])).2 hx.2)
+    fun x hx ↦ ?_
+  rw [f_sub_g (by linarith [hx.1])]
+  have : 0 ≤ (x - 2) ^ 3 * (x + 2) := mul_nonneg (pow_nonneg (by linarith [hx.1]) 3)
+    (by linarith [hx.1])
+  exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 this) (by positivity)
 
 /-- (2) ∫₁⁴ |f(x) - g(x)| dx = 7/6。 -/
 theorem part2 : ∫ x in (1 : ℝ)..4, |f x - g x| = 7 / 6 := by

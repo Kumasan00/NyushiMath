@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegularPolygon
+import NyushiMath.Lib.Vector
 
 /-!
 # 神戸大学 2026年度入試 文系 第3問
@@ -173,9 +175,7 @@ theorem HexForm.sub_eq (h : HexForm H O P Q) (a b : Fin 6) :
 
 /-- 2 頂点の距離の 2 乗は d2。 -/
 theorem HexForm.dist_sq (h : HexForm H O P Q) (a b : Fin 6) : dist (H a) (H b) ^ 2 = d2 a b := by
-  rw [dist_eq_norm', h.sub_eq, norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left,
-    real_inner_smul_right, h.1, h.2.1, h.2.2.1, d2, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow,
-    mul_pow, sq_abs, sq_abs]
+  rw [dist_eq_norm', h.sub_eq, NyushiMath.norm_smul_add_smul_sq, h.1, h.2.1, h.2.2.1, d2]
   push_cast
   ring
 
@@ -873,15 +873,6 @@ end HexForm
 
 /-! ### 正六角形の形 -/
 
-/-- 内積の成分表示。 -/
-theorem inner_eq_coord (x y : Plane) : inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
-  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
-  ring
-
-/-- 長さの 2 乗の成分表示。 -/
-theorem norm_sq_eq_coord (x : Plane) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
-  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
-
 /-- 正六角形の形：中心 O と，長さ 1 でなす角が 60° の 2 つのベクトル P，Q を用いて，頂点は
 H₀ = O - Q，H₁ = O + P - Q，H₂ = O + P，H₃ = O + Q，H₄ = O + Q - P，H₅ = O - P と表される
 （正六角形は中心のまわりの 6 個の正三角形に分かれる）。 -/
@@ -893,7 +884,8 @@ theorem exists_hexForm {H : Fin 6 → Plane} (hH : IsRegularHexagon H) :
   -- 辺のベクトル vᵢ = Hᵢ₊₁ - Hᵢ（長さ 1）
   set v : Fin 6 → Plane := fun i ↦ H (i + 1) - H i with hv
   have hv1 : ∀ i, ‖v i‖ = 1 := fun i ↦ by rw [hv, ← dist_eq_norm', hside]
-  have hN : ∀ i, v i 0 ^ 2 + v i 1 ^ 2 = 1 := fun i ↦ by rw [← norm_sq_eq_coord, hv1, one_pow]
+  have hN : ∀ i, v i 0 ^ 2 + v i 1 ^ 2 = 1 := fun i ↦ by
+    rw [← NyushiMath.norm_sq_eq_fin_two, hv1, one_pow]
   -- 正多角形の頂点は中心のまわりの角 ±2π/6 の回転 z で移り合うので，辺のベクトルも z 倍で移る
   obtain ⟨z, c, hz1, hzre, -, -, hrotH⟩ :=
     NyushiMath.exists_rotation_regularPolygon (by norm_num) hconv hside' hang
@@ -960,7 +952,7 @@ theorem exists_hexForm {H : Fin 6 → Plane} (hH : IsRegularHexagon H) :
     have h1 := congrArg Complex.re hw1
     have h2 := congrArg Complex.im hw1
     simp only [hw, Complex.mul_re, Complex.mul_im] at h1 h2
-    rw [inner_eq_coord, h1, h2]
+    rw [NyushiMath.inner_eq_fin_two, h1, h2]
     linear_combination z.re * hN 0 + hzre
   refine ⟨H 0 + v 1, v 0, v 1, hv1 0, hv1 1, hg, ?_⟩
   intro i

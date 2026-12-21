@@ -6,6 +6,7 @@ import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -167,17 +168,16 @@ theorem sqrt_at_A : √(1 - (1 - √3 / 2 - 1) ^ 2) = 1 / 2 := by
 theorem mem_arcOA_iff (p : ℝ × ℝ) :
     p ∈ arcOA ↔ p.1 ∈ Set.Icc 0 (1 - √3 / 2) ∧ p.2 = √(1 - (p.1 - 1) ^ 2) := by
   obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
-  simp only [arcOA, C₁, circle₁, O, A, Set.mem_ofPred_eq, Set.mem_Icc]
+  -- 円 (x - 1)² + y² = 1 の y ≥ 0 の部分は y = √(1 - (x - 1)²)
+  have h := NyushiMath.circle_upper_iff (a := 1) (b := 0) (r := 1) (x := p.1) (y := p.2)
+  simp only [sub_zero, one_pow, zero_add] at h
+  simp only [arcOA, C₁, circle₁, O, A, Set.mem_ofPred_eq, Set.mem_Icc, h]
   constructor
-  · rintro ⟨⟨hc, hy⟩, hx⟩
-    refine ⟨hx, ?_⟩
-    rw [show 1 - (p.1 - 1) ^ 2 = p.2 ^ 2 by linarith, Real.sqrt_sq hy]
+  · rintro ⟨⟨-, hy⟩, hx⟩
+    exact ⟨hx, hy⟩
   · rintro ⟨hx, hy⟩
-    -- 0 ≤ x ≤ 2 だから根号の中は 0 以上
-    have hr : 0 ≤ 1 - (p.1 - 1) ^ 2 := by nlinarith
-    refine ⟨⟨?_, hy ▸ Real.sqrt_nonneg _⟩, hx⟩
-    rw [hy, Real.sq_sqrt hr]
-    ring
+    -- 0 ≤ x ≤ 2 だから (x - 1)² ≤ 1
+    exact ⟨⟨by nlinarith, hy⟩, hx⟩
 
 /-- 線分 AB は 1 - √3/2 ≤ x ≤ √3/2 で y = (√3 + 1)x/8 + (9 - √3)/16 の部分。 -/
 theorem mem_segment_AB_iff (p : ℝ × ℝ) :

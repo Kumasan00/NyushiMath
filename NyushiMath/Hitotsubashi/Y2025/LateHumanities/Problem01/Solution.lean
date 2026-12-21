@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Remainder
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -123,7 +125,7 @@ theorem exists_triangle :
     rw [NyushiMath.affineIndependent_origin_iff_cross_ne_zero_fin_two]
     norm_num
   · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+    simp [NyushiMath.inner_eq_fin_two]
 
 /-- 頂点を入れ替えても三角形の面積は変わらない：△ABC = △BCA。 -/
 theorem area_rotate (A B C : Plane) : area A B C = area B C A := by
@@ -137,14 +139,8 @@ theorem area_of_angle_eq_pi_div_two {P Q R : Plane} (h : ∠ Q P R = π / 2) :
 /-- a² + b² = c² で c が 3 の倍数ならば，a, b はともに 3 の倍数：一方でも 3 の倍数でないと
 a² + b² を 3 で割った余りは 1 か 2 になる。 -/
 theorem three_dvd_of_sq_add_sq {a b c : ℤ} (h : a ^ 2 + b ^ 2 = c ^ 2) (hc : 3 ∣ c) :
-    3 ∣ a ∧ 3 ∣ b := by
-  have key : ∀ x y : ZMod 3, x ^ 2 + y ^ 2 = 0 → x = 0 ∧ y = 0 := by decide
-  have h3 := congrArg (Int.cast : ℤ → ZMod 3) h
-  push_cast at h3
-  rw [(ZMod.intCast_zmod_eq_zero_iff_dvd c 3).2 hc] at h3
-  obtain ⟨ha, hb⟩ := key _ _ (by simpa using h3)
-  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd a 3).1 ha,
-    (ZMod.intCast_zmod_eq_zero_iff_dvd b 3).1 hb⟩
+    3 ∣ a ∧ 3 ∣ b :=
+  NyushiMath.three_dvd_of_three_dvd_sq_add_sq (h ▸ dvd_pow hc two_ne_zero)
 
 /-- a² + b² = 2025² ならば，a, b はともに 9 の倍数：a = 3a'，b = 3b' とおくと
 a'² + b'² = 675² で，675 も 3 の倍数。 -/

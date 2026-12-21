@@ -380,11 +380,11 @@ namespace Alt.Complement
 
 /-- 余事象：P_n = 1 - (条件 (∗) が成り立たない移動の仕方の数)/3ⁿ。 -/
 theorem P_eq_one_sub (n : ℕ) : P n = 1 - (#{s : Fin n → Move | ¬Cond s} : ℚ) / 3 ^ n := by
-  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n → Move))) Cond
-  rw [card_univ, Fintype.card_fun, Fintype.card_fin, show Fintype.card Move = 3 from rfl] at h
-  have h3 : (3 : ℚ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+  have : Nonempty Move := ⟨.right⟩
+  have h := NyushiMath.prob_compl (K := ℚ) fun s : Fin n → Move ↦ ¬Cond s
+  simp only [not_not, Fintype.card_fun, Fintype.card_fin,
+    show Fintype.card Move = 3 from rfl] at h
   unfold P prob
-  rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq h3]
   exact_mod_cast h
 
 /-- 時刻 1 ではどの移動でも条件 (∗) は成り立つ。 -/

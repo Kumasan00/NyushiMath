@@ -1,6 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Cevian
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
@@ -44,11 +47,11 @@ theorem exists_triangle : ∃ O A B : Plane, Triangle O A B := by
   · -- OA→ × OB→ = 1 · (-1) - 1 · 2 ≠ 0。
     rw [NyushiMath.affineIndependent_origin_iff_cross_ne_zero_fin_two]
     norm_num
-  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  · simp [NyushiMath.norm_eq_fin_two]
     norm_num
-  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  · simp [NyushiMath.norm_eq_fin_two]
     norm_num
-  · simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct]
+  · simp [NyushiMath.inner_eq_fin_two]
     norm_num
 
 /-- 三角形の条件から a→ · a→ = 2，b→ · b→ = 5，a→ · b→ = 1。 -/
@@ -98,21 +101,14 @@ theorem t_mem_iff {s : ℝ} (hs : s ∈ Set.Ioo 0 1) :
   · intro h₁
     constructor <;> linarith [hs.1]
 
-/-- 0 < s < 1，0 < t < 1 のとき，線分 AE と線分 BD は交わる
-（交点は (1 - λ)A + λE，λ = (1 - s)/(1 - st)）。 -/
+/-- 0 < s < 1，0 < t < 1 のとき，線分 AE と線分 BD は交わる（E は辺 OB 上，D は辺 OA 上にあり，
+三角形 OAB の2本のチェバ線 AE，BD は交わる）。 -/
 theorem exists_F {s t : ℝ} {O A B D E : Plane} (hde : IsDE s t O A B D E) :
     ∃ F, F ∈ segment ℝ A E ∧ F ∈ segment ℝ B D := by
   obtain ⟨⟨hs₀, hs₁⟩, ⟨ht₀, ht₁⟩, hD, hE⟩ := hde
-  have hpos : 0 < 1 - s * t := by nlinarith
-  set l := (1 - s) / (1 - s * t) with hl
-  have hl' : l * (1 - s * t) = 1 - s := div_mul_cancel₀ _ hpos.ne'
-  have hl₀ : 0 ≤ l := div_nonneg (by linarith) hpos.le
-  have hl₁ : l ≤ 1 := (div_le_one hpos).2 (by nlinarith)
-  refine ⟨(1 - l) • A + l • E, ⟨1 - l, l, by linarith, hl₀, by ring, rfl⟩,
-    ⟨l * t, 1 - l * t, by positivity, by nlinarith, by ring, ?_⟩⟩
-  rw [hD, hE, AffineMap.lineMap_apply, AffineMap.lineMap_apply, vsub_eq_sub, vsub_eq_sub,
-    vadd_eq_add, vadd_eq_add]
-  linear_combination (norm := module) hl' • (A - O)
+  exact NyushiMath.exists_mem_segment_inter_segment (C := O)
+    (by rw [segment_symm, segment_eq_image_lineMap, hE]; exact ⟨t, ⟨ht₀.le, ht₁.le⟩, rfl⟩)
+    (by rw [segment_symm, segment_eq_image_lineMap, hD]; exact ⟨s, ⟨hs₀.le, hs₁.le⟩, rfl⟩)
 
 /-- F が線分 AE 上にあれば，AF : FE = λ : (1 - λ) とおいて OF→ = (1 - λ)a→ + λt b→。 -/
 theorem exists_of_mem_AE {t : ℝ} {O A B E F : Plane} (hE : E - O = t • (B - O))
@@ -227,10 +223,9 @@ theorem exists_sphere_iff {O A B F : Plane} (h : Triangle O A B) :
   constructor
   · rintro ⟨c, hc⟩
     by_cases hk : 0 ≤ 9 + 2 * ⟪F - O, (B - O) - (A - O)⟫
-    · have hd := congrArg Metric.diam ((locus_eq_sphere h hk).symm.trans hc)
-      rw [Metric.diam_sphere_eq _ (Real.sqrt_nonneg _), Metric.diam_sphere_eq _ (by norm_num)]
-        at hd
-      have h₃ : √(9 + 2 * ⟪F - O, (B - O) - (A - O)⟫) = 3 := by linarith
+    · -- 円の半径は図形から決まるので，√(9 + 2 OF→ · AB→) = 3
+      have h₃ := ((NyushiMath.sphere_eq_sphere_iff (Real.sqrt_nonneg _)).1
+        ((locus_eq_sphere h hk).symm.trans hc)).2
       have := Real.sq_sqrt hk
       rw [h₃] at this
       linarith

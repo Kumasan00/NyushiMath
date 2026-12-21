@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Remainder
 
 /-!
 # 京都大学 2025年度入試 理系 第2問
@@ -18,11 +19,10 @@ def numbers : Set ℕ :=
 
 /-- 平方数を 3 で割った余りは 0 か 1 なので，x⁶ + y⁴ が 3 の倍数ならば x, y はともに 3 の倍数。 -/
 theorem three_dvd_of_three_dvd_add {x y : ℕ} (h : 3 ∣ x ^ 6 + y ^ 4) : 3 ∣ x ∧ 3 ∣ y := by
-  have hx : x % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  have hy : y % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.pow_mod, Nat.pow_mod y] at h
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero]
-  interval_cases x % 3 <;> interval_cases y % 3 <;> simp_all
+  -- x⁶ + y⁴ = (x³)² + (y²)²
+  obtain ⟨hx, hy⟩ := NyushiMath.three_dvd_of_three_dvd_sq_add_sq_nat (x := x ^ 3) (y := y ^ 2)
+    (by rwa [← pow_mul, ← pow_mul])
+  exact ⟨Nat.prime_three.dvd_of_dvd_pow hx, Nat.prime_three.dvd_of_dvd_pow hy⟩
 
 /-- x = 3X，y = 3Y のとき，9z² = x⁶ + y⁴ は z² = 3²(3²X⁶ + Y⁴) となるので z も 3 の倍数。 -/
 theorem three_dvd_of_eq {X Y z : ℕ} (h : 9 * z ^ 2 = (3 * X) ^ 6 + (3 * Y) ^ 4) : 3 ∣ z := by

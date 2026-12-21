@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 横浜国立大学 2025年度入試 文系 第3問
@@ -116,11 +117,9 @@ theorem isPQ_iff (p q r s : ℝ) :
 /-- 条件 (iii) の座標による言い換え：PR→ · QR→ = 0。 -/
 theorem isPerp_iff (p q r s : ℝ) :
     IsPerp p q r s ↔ (p - r) * (q - r) + (f p - s) * (f q - s) = 0 := by
-  rw [IsPerp, direction_affineSpan, direction_affineSpan, vectorSpan_pair, vectorSpan_pair,
-    Submodule.isOrtho_span]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  rw [vsub_eq_sub, vsub_eq_sub, pt, pt, R, NyushiMath.vec_sub_fin_two,
-    NyushiMath.vec_sub_fin_two, NyushiMath.vec_inner_fin_two]
+  rw [IsPerp, NyushiMath.isOrtho_line_line_iff, vsub_eq_sub, vsub_eq_sub, pt, pt, R,
+    NyushiMath.vec_sub_fin_two, NyushiMath.vec_sub_fin_two, NyushiMath.vec_inner_fin_two]
+  constructor <;> intro h <;> linarith
 
 /-- (i)(ii) のとき，P，Q での接線の交点を A((p + q)/2, pq - (p + q)/2 - 2) とすると，四角形 PRQA は
 平行四辺形で，R = P + Q - A（線分 PQ の中点は線分 AR の中点）。 -/

@@ -1,7 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
+import NyushiMath.Lib.NormalVector
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
 
@@ -47,27 +49,23 @@ def IsH (P H : Space) : Prop := H ∈ perpLine P ∧ H ∈ α
 
 /-! ### (1) -/
 
+/-- A，B，C は一直線上にない：AB→ = (1, 1, -1)，AC→ = (3, 1, 1) の外積は 0 でない。 -/
+theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
+  -- AB→ × AC→ = (2, -4, -2) ≠ 0
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
+  intro h
+  have := congrFun h 0
+  simp [cross_apply, A, B, C] at this
+  norm_num at this
+
 /-- α の法線ベクトルは n→ = (1, -2, -1)：v が α に垂直であることは，v が (1, -2, -1) の実数倍で
-あることと同値。 -/
+あることと同値（(1, -2, -1) は AB→ = (1, 1, -1)，AC→ = (3, 1, 1) の両方に垂直）。 -/
 theorem mem_orthogonal_direction_iff (v : Space) :
     v ∈ α.directionᗮ ↔ ∃ k : ℝ, v = k • !₂[1, -2, -1] := by
-  rw [α, NyushiMath.mem_orthogonal_direction_affineSpan_iff]
-  have hAB : inner ℝ (B -ᵥ A) v = v 0 + v 1 - v 2 := by
-    simp [A, B, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-    ring
-  have hAC : inner ℝ (C -ᵥ A) v = 3 * v 0 + v 1 + v 2 := by
-    simp [A, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
-    ring
-  rw [hAB, hAC]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    -- 2 式を足して v₁ = -2v₀，第 1 式から v₂ = -v₀
-    refine ⟨v 0, ?_⟩
-    ext i
-    fin_cases i <;> simp <;> linarith
-  · rintro ⟨k, rfl⟩
-    simp
-    constructor <;> ring
+  refine NyushiMath.mem_orthogonal_direction_affineSpan_iff_exists_smul finrank_euclideanSpace_fin
+    affineIndependent_ABC (fun h ↦ by simpa using congrArg (· 0) h) ?_ ?_ <;>
+  · simp [A, B, C, NyushiMath.inner_eq_fin_three]
+    norm_num
 
 /-- 直線 OP が α と直交することは，OP→ が α の法線ベクトル (1, -2, -1) の実数倍であること，
 すなわち実数 k を用いて OP→ = k(1, -2, -1) と表せることと同値。 -/
@@ -132,7 +130,7 @@ PH→ · AB→ = PA→ · AB→ + s |AB→|² + t AB→ · AC→ = 1 + 3s + 3t�
 theorem inner_AB_PH (s t : ℝ) :
     inner ℝ (B -ᵥ A) ((A -ᵥ !₂[1, -2, -1]) + s • (B -ᵥ A) + t • (C -ᵥ A)) =
       1 + 3 * s + 3 * t := by
-  simp [A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  simp [A, B, C, NyushiMath.inner_eq_fin_three]
   ring
 
 /-- P(1, -2, -1) のとき，PH→ = PA→ + s AB→ + t AC→ について
@@ -140,7 +138,7 @@ PH→ · AC→ = PA→ · AC→ + s AB→ · AC→ + t |AC→|² = 5 + 3s + 11t�
 theorem inner_AC_PH (s t : ℝ) :
     inner ℝ (C -ᵥ A) ((A -ᵥ !₂[1, -2, -1]) + s • (B -ᵥ A) + t • (C -ᵥ A)) =
       5 + 3 * s + 11 * t := by
-  simp [A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+  simp [A, B, C, NyushiMath.inner_eq_fin_three]
   ring
 
 /-- P(1, -2, -1) のとき，AH→ = (1/6) AB→ - (1/2) AC→：AH→ = s AB→ + t AC→ とおくと，PH→ が
@@ -179,28 +177,17 @@ theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
 
 /-! ### (3) -/
 
-/-- A，B，C は一直線上にない：AB→ = (1, 1, -1)，AC→ = (3, 1, 1) の外積は 0 でない。 -/
-theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
-  -- AB→ × AC→ = (2, -4, -2) ≠ 0
-  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
-  intro h
-  have := congrFun h 0
-  simp [cross_apply, A, B, C] at this
-  norm_num at this
-
 /-- △ABC の面積は (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) = (1/2)√(3·11 - 3²) = √6。 -/
 theorem area_ABC :
     1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2) = √6 := by
   have hB : ‖B -ᵥ A‖ ^ 2 = 3 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [A, B, Fin.sum_univ_three]
+    simp [A, B, NyushiMath.norm_sq_eq_fin_three]
     norm_num
   have hC : ‖C -ᵥ A‖ ^ 2 = 11 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [A, C, Fin.sum_univ_three]
+    simp [A, C, NyushiMath.norm_sq_eq_fin_three]
     norm_num
   have hBC : inner ℝ (B -ᵥ A) (C -ᵥ A) = 3 := by
-    simp [A, B, C, EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct]
+    simp [A, B, C, NyushiMath.inner_eq_fin_three]
     norm_num
   rw [hB, hC, hBC, show (3 * 11 - 3 ^ 2 : ℝ) = 2 ^ 2 * 6 by norm_num,
     Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
@@ -225,8 +212,7 @@ theorem dist_PH {H : Space} (hH : IsH !₂[1, -2, -1] H) : dist !₂[1, -2, -1] 
     ext i
     fin_cases i <;> simp <;> norm_num
   have hn : ‖(!₂[1, -2, -1] : Space)‖ = √6 := by
-    rw [EuclideanSpace.norm_eq]
-    simp [Fin.sum_univ_three]
+    simp [NyushiMath.norm_eq_fin_three]
     norm_num
   rw [dist_eq_norm, hPH, norm_smul, hn, Real.norm_eq_abs, abs_of_pos (by norm_num)]
   ring

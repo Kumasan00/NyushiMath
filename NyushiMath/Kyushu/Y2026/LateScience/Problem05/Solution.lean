@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 九州大学 2026年度入試 後期 理系 第5問
@@ -287,47 +288,10 @@ namespace Alt.Rotation
 γ - α = {1/2 + (s√3/2) i}(β - α)。 -/
 theorem exists_rotation {β γ : ℂ} (h : IsEquilateral α β γ) :
     ∃ s : ℝ, s ^ 2 = 1 ∧ γ - α = (1 / 2 + s * √3 / 2 * I) * (β - α) := by
-  obtain ⟨hL, hPQ, hQR⟩ := h
-  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have h3' : √3 ≠ 0 := by positivity
-  -- β - α = x + yi，γ - α = u + vi とおくと，x² + y² = u² + v² = (x - u)² + (y - v)² = L²
-  have hxy : (β.re - α.re) ^ 2 + (β.im - α.im) ^ 2 = dist α β ^ 2 := by rw [dist_sq_eq]; ring
-  have huv : (γ.re - α.re) ^ 2 + (γ.im - α.im) ^ 2 = dist α β ^ 2 := by
-    rw [hPQ, hQR, dist_sq_eq]
-  have hβγ : ((β.re - α.re) - (γ.re - α.re)) ^ 2 + ((β.im - α.im) - (γ.im - α.im)) ^ 2 =
-      dist α β ^ 2 := by
-    rw [hPQ, dist_sq_eq]; ring
-  have hL0 : dist α β ≠ 0 := hL.ne'
-  generalize dist α β = L at hxy huv hβγ hL0
-  have hre : (γ - α).re = γ.re - α.re := Complex.sub_re _ _
-  have him : (γ - α).im = γ.im - α.im := Complex.sub_im _ _
-  have hβre : (β - α).re = β.re - α.re := Complex.sub_re _ _
-  have hβim : (β - α).im = β.im - α.im := Complex.sub_im _ _
-  generalize β.re - α.re = x at hxy hβγ hβre
-  generalize β.im - α.im = y at hxy hβγ hβim
-  generalize γ.re - α.re = u at huv hβγ hre
-  generalize γ.im - α.im = v at huv hβγ him
-  -- 内積は L²/2（なす角が π/3），外積 c = xv - yu の2乗は 3L⁴/4
-  have hdot : x * u + y * v = L ^ 2 / 2 := by linear_combination (hxy + huv - hβγ) / 2
-  have hcross : (x * v - y * u) ^ 2 = 3 * L ^ 4 / 4 := by
-    linear_combination (u ^ 2 + v ^ 2) * hxy + L ^ 2 * huv - (x * u + y * v + L ^ 2 / 2) * hdot
-  refine ⟨2 * (x * v - y * u) / (√3 * L ^ 2), ?_, ?_⟩
-  · field_simp
-    linear_combination 4 * hcross - L ^ 4 * h3
-  · have hs : 2 * (x * v - y * u) / (√3 * L ^ 2) * √3 = 2 * (x * v - y * u) / L ^ 2 := by
-      field_simp
-    have hu : u = x / 2 - 2 * (x * v - y * u) / L ^ 2 / 2 * y := by
-      field_simp
-      linear_combination (-2 * u) * hxy + 2 * x * hdot
-    have hv : v = 2 * (x * v - y * u) / L ^ 2 / 2 * x + y / 2 := by
-      field_simp
-      linear_combination (-2 * v) * hxy + 2 * y * hdot
-    apply Complex.ext <;>
-    simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.one_re, Complex.one_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, hre, him, hβre, hβim]
-    · linear_combination hu + y / 2 * hs
-    · linear_combination hv - x / 2 * hs
+  rcases NyushiMath.equilateral_iff_rotation.1 h.2 with h' | h'
+  · exact ⟨1, one_pow 2, by rw [h', Real.cos_pi_div_three, Real.sin_pi_div_three]; push_cast; ring⟩
+  · exact ⟨-1, by norm_num, by
+      rw [h', Real.cos_pi_div_three, Real.sin_pi_div_three]; push_cast; ring⟩
 
 /-- Q(β) が C 上にあることから，β - α = x + yi，L = PQ として L² + 4 = 4(x + y)。 -/
 theorem sq_add_four_of_mem_C {β : ℂ} (hβ : β ∈ C) :

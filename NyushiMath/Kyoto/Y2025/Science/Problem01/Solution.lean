@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 京都大学 2025年度入試 理系 第1問
@@ -201,35 +202,22 @@ theorem sqrt_eq_tan_half {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
     rw [hx2, cos_two_mul, ← hx2]; ring
   rw [h1, h2, mul_div_mul_left _ _ two_ne_zero, ← div_pow, Real.sqrt_sq (div_nonneg hs hc.le)]
 
-/-- 0 ≤ x ≤ π/2 で，-2 log(cos(x/2)) の導関数は sin(x/2)/cos(x/2)。 -/
-theorem hasDerivAt_primitive2 {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
-    HasDerivAt (fun x ↦ -2 * Real.log (cos (x / 2))) (sin (x / 2) / cos (x / 2)) x := by
-  have hc := cos_half_pos hx
-  have h1 : HasDerivAt (fun x : ℝ ↦ x / 2) (1 / 2) x := by
-    simpa using (hasDerivAt_id x).div_const 2
-  have h2 := h1.cos.log hc.ne'
-  convert h2.const_mul (-2) using 1
-  field_simp
-
 /-- 問2 (2) ∫₀^{π/2} √((1 - cos x)/(1 + cos x)) dx = log 2。 -/
 theorem part2_2 :
     ∫ x in (0 : ℝ)..π / 2, √((1 - cos x) / (1 + cos x)) = Real.log 2 := by
   have hle : (0 : ℝ) ≤ π / 2 := by positivity
-  rw [intervalIntegral.integral_congr (g := fun x ↦ sin (x / 2) / cos (x / 2))
-    (fun x hx ↦ sqrt_eq_tan_half (by rwa [Set.uIcc_of_le hle] at hx))]
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun x hx ↦ hasDerivAt_primitive2 (by rwa [Set.uIcc_of_le hle] at hx))]
-  · rw [show π / 2 / 2 = π / 4 by ring, cos_pi_div_four,
-      Real.log_div (by positivity) two_ne_zero,
+  -- √((1 - cos x)/(1 + cos x)) = tan(x/2) で，x/2 = t と置換して ∫ tan t dt = -log|cos t|
+  rw [intervalIntegral.integral_congr (g := fun x ↦ tan (x / 2)) fun x hx ↦ by
+      rw [sqrt_eq_tan_half (by rwa [Set.uIcc_of_le hle] at hx), ← tan_eq_sin_div_cos],
+    intervalIntegral.integral_comp_div (fun x ↦ tan x) two_ne_zero,
+    NyushiMath.integral_tan fun x hx ↦ ?_]
+  · rw [show π / 2 / 2 = π / 4 by ring, zero_div, cos_pi_div_four, cos_zero, abs_one,
+      abs_of_pos (by positivity), Real.log_div (by positivity) two_ne_zero,
       Real.log_sqrt (by norm_num)]
     simp
     ring
-  · apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le hle]
-    intro x hx
-    have hc := cos_half_pos hx
-    exact ((continuous_sin.comp (continuous_id.div_const 2)).continuousAt.div
-      (continuous_cos.comp (continuous_id.div_const 2)).continuousAt hc.ne').continuousWithinAt
+  · rw [zero_div, Set.uIcc_of_le (by positivity)] at hx
+    exact (cos_pos_of_mem_Ioo ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩).ne'
 
 namespace Alt.TriangleInequality
 
@@ -359,29 +347,18 @@ theorem sqrt_eq_sin_div {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
     ring
   rw [h, Real.sqrt_sq (div_nonneg hs hc.le)]
 
-/-- 0 ≤ x ≤ π/2 で，-log(1 + cos x) の導関数は sin x/(1 + cos x)。 -/
-theorem hasDerivAt_primitive2 {x : ℝ} (hx : x ∈ Set.Icc 0 (π / 2)) :
-    HasDerivAt (fun x ↦ -Real.log (1 + cos x)) (sin x / (1 + cos x)) x := by
-  have hc := one_add_cos_pos hx
-  have h := (((hasDerivAt_cos x).const_add 1).log hc.ne').neg
-  convert h using 1
-  ring
-
 /-- 問2 (2) 別解（有理化）：∫₀^{π/2} √((1 - cos x)/(1 + cos x)) dx = log 2。 -/
 theorem part2_2 :
     ∫ x in (0 : ℝ)..π / 2, √((1 - cos x) / (1 + cos x)) = Real.log 2 := by
   have hle : (0 : ℝ) ≤ π / 2 := by positivity
-  rw [intervalIntegral.integral_congr (g := fun x ↦ sin x / (1 + cos x))
-    (fun x hx ↦ sqrt_eq_sin_div (by rwa [Set.uIcc_of_le hle] at hx))]
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun x hx ↦ hasDerivAt_primitive2 (by rwa [Set.uIcc_of_le hle] at hx))]
-  · rw [cos_pi_div_two, cos_zero, add_zero, Real.log_one]
-    norm_num
-  · apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le hle]
-    intro x hx
-    exact (continuous_sin.continuousAt.div (continuous_const.add continuous_cos).continuousAt
-      (one_add_cos_pos hx).ne').continuousWithinAt
+  -- sin x/(1 + cos x) = -(1 + cos x)'/(1 + cos x) なので，原始関数は -log|1 + cos x|
+  rw [intervalIntegral.integral_congr (g := fun x ↦ -(-sin x / (1 + cos x))) fun x hx ↦ by
+      rw [sqrt_eq_sin_div (by rwa [Set.uIcc_of_le hle] at hx)]; ring,
+    intervalIntegral.integral_neg, NyushiMath.integral_deriv_div_self (f := fun x ↦ 1 + cos x)
+      (fun x _ ↦ (hasDerivAt_cos x).const_add 1) continuous_sin.neg.continuousOn
+      fun x hx ↦ (one_add_cos_pos (by rwa [Set.uIcc_of_le hle] at hx)).ne']
+  rw [cos_pi_div_two, cos_zero, add_zero, abs_one, Real.log_one]
+  norm_num
 
 end Alt.Rationalize
 

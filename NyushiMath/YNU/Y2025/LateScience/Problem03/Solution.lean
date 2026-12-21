@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Apollonius
 
 /-!
 # 横浜国立大学 2025年度入試 後期 理系 第3問
@@ -20,27 +21,17 @@ noncomputable def C : Set ℂ := {z | √2 * ‖z‖ = ‖z + √2 * I‖}
 /-- C 上にある複素数 z に対して w = z + 2/z。 -/
 noncomputable def w (z : ℂ) : ℂ := z + 2 / z
 
-/-- (1) √2|z| = |z + √2 i| は，両辺を2乗して整理すると |z - √2 i| = 2 と同値。 -/
+/-- (1) √2|z| = |z + √2 i| は |z - √2 i| = 2 と同値（アポロニウスの円）。 -/
 theorem mem_C_iff (z : ℂ) : z ∈ C ↔ ‖z - √2 * I‖ = 2 := by
   have hs : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
-  have h1 : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by rw [Complex.sq_norm, normSq_apply]; ring
-  have h2 : ‖z + √2 * I‖ ^ 2 = z.re ^ 2 + (z.im + √2) ^ 2 := by
-    rw [Complex.sq_norm, normSq_apply]; simp; ring
-  have h3 : ‖z - √2 * I‖ ^ 2 = z.re ^ 2 + (z.im - √2) ^ 2 := by
-    rw [Complex.sq_norm, normSq_apply]; simp; ring
-  constructor
-  · intro h
-    have h4 : (√2 * ‖z‖) ^ 2 = ‖z + √2 * I‖ ^ 2 := by
-      rw [show √2 * ‖z‖ = ‖z + √2 * I‖ from h]
-    rw [mul_pow, hs, h1, h2] at h4
-    have h5 : ‖z - √2 * I‖ ^ 2 = 2 ^ 2 := by rw [h3]; nlinarith
-    exact (pow_left_inj₀ (norm_nonneg _) (by norm_num) two_ne_zero).1 h5
-  · intro h
-    change √2 * ‖z‖ = ‖z + √2 * I‖
-    apply (pow_left_inj₀ (by positivity) (norm_nonneg _) two_ne_zero).1
-    rw [h] at h3
-    rw [mul_pow, hs, h1, h2]
-    nlinarith
+  -- |z - (-√2 i)| = √2|z - 0| を満たす点 z 全体はアポロニウスの円：中心 -√2 i/(1 - 2) = √2 i，
+  -- 半径 √2·|-√2 i|/|1 - 2| = 2
+  have h := congrArg (z ∈ ·) (NyushiMath.setOf_norm_sub_eq_mul_norm_sub (k := √2) (by positivity)
+    (by norm_num) (-(√2 * I)) 0)
+  simp only [Set.mem_ofPred_eq, sub_zero, mul_zero, sub_neg_eq_add, ← Complex.ofReal_pow, hs,
+    norm_neg, norm_mul, Complex.norm_I, Complex.norm_real, mul_one] at h
+  norm_num at h
+  rw [C, Set.mem_ofPred_eq, eq_comm, h, abs_of_pos (by positivity), ← sq, hs]
 
 /-- (1) C は中心 √2 i，半径 2 の円である。 -/
 theorem part1 : C = Metric.sphere (√2 * I) 2 := by

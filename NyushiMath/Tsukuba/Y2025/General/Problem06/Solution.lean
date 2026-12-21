@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Volume
 
 /-!
@@ -99,12 +100,8 @@ theorem part1 : IsGreatest (f '' Ici 0) (exp (-1 / 4)) := by
 
 /-- ∫₀⁵ √x dx = (2/3)·5√5。 -/
 theorem integral_sqrt : ∫ x in (0 : ℝ)..5, √x = 2 / 3 * (5 * √5) := by
-  have h : ∫ x in (0 : ℝ)..5, √x = ∫ x in (0 : ℝ)..5, x ^ (1 / 2 : ℝ) :=
-    intervalIntegral.integral_congr fun x _ ↦ sqrt_eq_rpow x
-  rw [h, integral_rpow (Or.inl (by norm_num)), zero_rpow (by norm_num),
-    show (1 / 2 : ℝ) + 1 = 1 + 1 / 2 by norm_num, rpow_add (by norm_num), rpow_one,
-    ← sqrt_eq_rpow]
-  ring
+  rw [NyushiMath.integral_sqrt le_rfl (by norm_num)]
+  simp
 
 /-- f(5) = √5 e^{-25/4}。 -/
 theorem f_five : f 5 = √5 * exp (-25 / 4) := by

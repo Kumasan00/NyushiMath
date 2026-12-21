@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.LocalExtremum
 
 /-!
@@ -135,13 +137,11 @@ theorem part2 (a : ℝ) (ha : 2 < a) : IsGreatest (f '' Set.Icc 0 a) (a ^ 3 - 2 
   refine ⟨⟨a, ⟨by linarith, le_rfl⟩, rfl⟩, ?_⟩
   rintro _ ⟨x, ⟨hx₀, hxa⟩, rfl⟩
   change f x ≤ f a
-  rcases le_total x (4 / 3) with h | h
-  · -- 0 ≤ x ≤ 4/3 では減少するから f(x) ≤ f(0) = 0 < f(a)
-    have : f x ≤ f 0 := strictAntiOn_Icc.antitoneOn ⟨le_rfl, by norm_num⟩ ⟨hx₀, h⟩ hx₀
-    have h0 : f 0 = 0 := by norm_num [f]
-    linarith [f_pos ha]
-  · -- 4/3 ≤ x ≤ a では増加するから f(x) ≤ f(a)
-    exact strictMonoOn_Ici.monotoneOn h (Set.mem_Ici.2 (by linarith)) hxa
+  -- 0 ≤ x ≤ 4/3 で減少，4/3 ≤ x ≤ a で増加するから，f(x) ≤ max(f(0), f(a)) で，f(0) = 0 < f(a)
+  have := NyushiMath.le_max_of_antitoneOn_of_monotoneOn strictAntiOn_Icc.antitoneOn
+    (strictMonoOn_Ici.monotoneOn.mono Set.Icc_subset_Ici_self) ⟨hx₀, hxa⟩
+  have h0 : f 0 = 0 := by norm_num [f]
+  rwa [h0, max_eq_right (f_pos ha).le] at this
 
 /-- f の原始関数 F(x) = x⁴/4 - 2x³/3 による定積分：∫_b^c f(x) dx = F(c) - F(b)。 -/
 theorem integral_f (b c : ℝ) :
@@ -152,31 +152,23 @@ theorem integral_f (b c : ℝ) :
     intervalIntegral.integral_const_mul, integral_pow, integral_pow]
   ring
 
-/-- 0 ≤ x ≤ 2 では f(x) ≤ 0 だから，∫₀² |f(x)| dx = -∫₀² f(x) dx。 -/
-theorem integral_abs_f_zero_two : ∫ x in (0 : ℝ)..2, |f x| = -∫ x in (0 : ℝ)..2, f x := by
-  rw [← intervalIntegral.integral_neg]
-  refine intervalIntegral.integral_congr fun x hx ↦ ?_
-  rw [Set.uIcc_of_le (by norm_num)] at hx
-  refine abs_of_nonpos ?_
+/-- 0 ≤ x ≤ 2 では f(x) = x²(x - 2) ≤ 0。 -/
+theorem f_nonpos {x : ℝ} (hx : x ∈ Set.Icc 0 2) : f x ≤ 0 := by
   rw [f_eq]
   exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith [hx.2])
 
-/-- 2 ≤ x ≤ a では f(x) ≥ 0 だから，∫₂^a |f(x)| dx = ∫₂^a f(x) dx。 -/
-theorem integral_abs_f_two {a : ℝ} (ha : 2 < a) :
-    ∫ x in (2 : ℝ)..a, |f x| = ∫ x in (2 : ℝ)..a, f x := by
-  refine intervalIntegral.integral_congr fun x hx ↦ ?_
-  rw [Set.uIcc_of_le ha.le] at hx
-  refine abs_of_nonneg ?_
+/-- x ≥ 2 では f(x) = x²(x - 2) ≥ 0。 -/
+theorem f_nonneg {x : ℝ} (hx : 2 ≤ x) : 0 ≤ f x := by
   rw [f_eq]
-  exact mul_nonneg (by positivity) (by linarith [hx.1])
+  exact mul_nonneg (by positivity) (by linarith)
 
 /-- (3) a > 2 のとき，∫₀^a |f(x)| dx = a⁴/4 - 2a³/3 + 8/3。 -/
 theorem part3 (a : ℝ) (ha : 2 < a) :
     ∫ x in (0 : ℝ)..a, |f x| = a ^ 4 / 4 - 2 * a ^ 3 / 3 + 8 / 3 := by
-  have hi : ∀ b c : ℝ, IntervalIntegrable (fun x ↦ |f x|) MeasureTheory.volume b c :=
-    fun b c ↦ (continuous_f.abs).intervalIntegrable b c
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 2) (hi 2 a),
-    integral_abs_f_zero_two, integral_abs_f_two ha, integral_f, integral_f]
+  -- f(x) の符号が変わる x = 2 で区間を分けて，∫₀^a |f(x)| dx = -∫₀² f(x) dx + ∫₂^a f(x) dx
+  rw [NyushiMath.integral_abs_of_nonpos_of_nonneg (by norm_num) ha.le
+    (continuous_f.intervalIntegrable _ _) (fun x hx ↦ f_nonpos hx) (fun x hx ↦ f_nonneg hx.1),
+    integral_f, integral_f]
   ring
 
 namespace Alt.Factorization

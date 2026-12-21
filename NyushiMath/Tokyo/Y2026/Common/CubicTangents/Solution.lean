@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 
@@ -52,27 +53,10 @@ def Cond (k p q : ℝ) : Prop :=
 noncomputable def slopeAngle (m₁ m₂ : ℝ) : ℝ :=
   min |arctan m₁ - arctan m₂| (π - |arctan m₁ - arctan m₂|)
 
-/-- 方向ベクトル (1, a), (1, b) のなす角は，傾斜角の差の絶対値 |arctan a - arctan b|：
-cos(arctan a - arctan b) = (1 + ab)/(√(1 + a²)√(1 + b²)) で，差は -π と π の間にある。 -/
-theorem angle_dir (a b : ℝ) :
-    InnerProductGeometry.angle (!₂[1, a] : Plane) !₂[1, b] = |arctan a - arctan b| := by
-  have hin : inner ℝ (!₂[1, a] : Plane) !₂[1, b] = 1 + a * b := by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
-  have hn (c : ℝ) : ‖(!₂[1, c] : Plane)‖ = √(1 + c ^ 2) := by
-    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
-  have hcos : cos (arctan a - arctan b) = (1 + a * b) / (√(1 + a ^ 2) * √(1 + b ^ 2)) := by
-    rw [cos_sub, cos_arctan, cos_arctan, sin_arctan, sin_arctan]
-    field_simp
-  have hπ : |arctan a - arctan b| ≤ π := by
-    rw [abs_le]
-    constructor <;> linarith [neg_pi_div_two_lt_arctan a, arctan_lt_pi_div_two a,
-      neg_pi_div_two_lt_arctan b, arctan_lt_pi_div_two b]
-  rw [InnerProductGeometry.angle, hin, hn, hn, ← hcos, ← cos_abs, arccos_cos (abs_nonneg _) hπ]
-
 /-- 接線のなす角は，傾きで書いたなす角 `slopeAngle` に等しい。 -/
 theorem lineAngle_dir (k s t : ℝ) :
     lineAngle (dir k s) (dir k t) = slopeAngle (slope k s) (slope k t) := by
-  rw [lineAngle, dir, dir, angle_dir, slopeAngle]
+  rw [lineAngle, dir, dir, NyushiMath.angle_slope_fin_two, slopeAngle]
 
 /-- 接線の傾きは 3t² - k。 -/
 theorem slope_eq (k t : ℝ) : slope k t = 3 * t ^ 2 - k := by
@@ -996,10 +980,9 @@ theorem angle_eq_iff (k s t : ℝ) :
   have hne (c : ℝ) : dir k c ≠ 0 := fun h ↦ by
     simpa [dir] using congrArg (fun X : Plane ↦ X 0) h
   have hin : inner ℝ (dir k s) (dir k t) = 1 + slope k s * slope k t := by
-    simp [dir, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+    simp [dir, NyushiMath.inner_eq_fin_two]
   have hn (c : ℝ) : ‖dir k c‖ ^ 2 = 1 + slope k c ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [dir, Fin.sum_univ_two]
+    simp [dir, NyushiMath.norm_sq_eq_fin_two]
   rw [lineAngle, NyushiMath.lineAngle_eq_iff (hne s) (hne t) ⟨by positivity, by linarith [pi_pos]⟩,
     cos_pi_div_three, hin, hn, hn]
   constructor <;> intro h <;> linarith

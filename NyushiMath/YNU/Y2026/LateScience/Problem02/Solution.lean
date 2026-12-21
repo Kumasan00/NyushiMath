@@ -424,12 +424,6 @@ theorem b_even (k : ℕ) : (b (k + k) : ℚ) = ∑ x ∈ Ico 1 k, ((x : ℚ) - 1
     obtain ⟨y', -, h⟩ := hp'
     exact hne (by exact_mod_cast (Prod.mk.inj h).1.symm)
 
-/-- 1 + 2 + ⋯ + m = m(m + 1)/2（`NyushiMath.sum_Icc_id` を ℚ に移したもの）。 -/
-theorem sum_Icc_id_rat (m : ℕ) : ∑ x ∈ Icc 1 m, (x : ℚ) = m * (m + 1) / 2 := by
-  refine Rat.cast_injective (α := ℝ) ?_
-  push_cast
-  exact NyushiMath.sum_Icc_id m
-
 /-- (3) 別解（直接数える）：a_n = (n - 1)(n - 2)/2 で，b_n は，n が奇数のとき (n + 1)(n - 1)/8，
 n が偶数のとき (n - 2)(n - 4)/8。 -/
 theorem part3 (n : ℕ) (hn : 3 ≤ n) :
@@ -442,15 +436,15 @@ theorem part3 (n : ℕ) (hn : 3 ≤ n) :
     ring
   · -- n = 2m + 1 のとき，b_n = 1 + 2 + ⋯ + m = m(m + 1)/2。
     obtain ⟨m, rfl⟩ := hodd
-    rw [b_odd, sum_Icc_id_rat]
+    rw [b_odd, NyushiMath.sum_Icc_id]
     push_cast
     ring
   · -- n = 2(j + 1) のとき，b_n = 0 + 1 + ⋯ + (j - 1) = (1 + 2 + ⋯ + j) - j。
     obtain ⟨k, rfl⟩ := heven
     obtain _ | j := k
     · omega
-    rw [b_even, Ico_add_one_right_eq_Icc, sum_sub_distrib, sum_Icc_id_rat, sum_const, Nat.card_Icc,
-      Nat.add_sub_cancel]
+    rw [b_even, Ico_add_one_right_eq_Icc, sum_sub_distrib, NyushiMath.sum_Icc_id, sum_const,
+      Nat.card_Icc, Nat.add_sub_cancel]
     push_cast
     ring
 

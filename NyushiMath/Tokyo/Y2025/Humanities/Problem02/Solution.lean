@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 東京大学 2025年度入試 文科 第2問
@@ -37,19 +39,11 @@ def SidesCovered (A B C : Plane) (r : ℝ) : Prop :=
 /-- 三角形 ABC（周と内部）が D_r に含まれる。 -/
 def TriangleCovered (A B C : Plane) (r : ℝ) : Prop := convexHull ℝ {A, B, C} ⊆ D A B C r
 
-/-- 0 ≤ θ ≤ π ならば，AB = AC = 1，∠BAC = θ の二等辺三角形 ABC が存在する：A(0, 0)，B(1, 0)，
-C(cos θ, sin θ)。 -/
+/-- 0 ≤ θ ≤ π ならば，AB = AC = 1，∠BAC = θ の二等辺三角形 ABC が存在する（2辺の長さとその間の
+角を与えた三角形）。 -/
 theorem exists_isoTriangle {θ : ℝ} (h₀ : 0 ≤ θ) (h₁ : θ ≤ π) :
-    ∃ A B C : Plane, IsoTriangle A B C θ := by
-  have hC : ‖!₂[cos θ, sin θ]‖ = 1 := by
-    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two]
-  refine ⟨0, !₂[1, 0], !₂[cos θ, sin θ], ?_, ?_, ?_⟩
-  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  · rw [dist_comm, dist_zero_right, hC]
-  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
-    simp only [vsub_eq_sub, sub_zero, hC]
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct,
-      EuclideanSpace.norm_eq, arccos_cos h₀ h₁]
+    ∃ A B C : Plane, IsoTriangle A B C θ :=
+  NyushiMath.exists_dist_dist_angle (by simp) one_pos one_pos ⟨h₀, h₁⟩
 
 /-! ### 斜交座標 -/
 
@@ -78,9 +72,7 @@ theorem dist_pt (h : IsoTriangle A B C θ) (x y x' y' : ℝ) :
   have e : pt A B C x y - pt A B C x' y' = (x - x') • (B - A) + (y - y') • (C - A) := by
     simp only [pt]
     module
-  rw [dist_eq_norm, e, norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left,
-    real_inner_smul_right, hu, hv, huv, Real.norm_eq_abs, Real.norm_eq_abs, Q]
-  simp only [mul_one, sq_abs]
+  rw [dist_eq_norm, e, NyushiMath.norm_smul_add_smul_sq, hu, hv, huv, Q]
   ring
 
 theorem pt_A : pt A B C 0 0 = A := by simp [pt]

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Circle
 
@@ -34,13 +35,11 @@ def TwoCommon (P : Plane) : Prop := (C₁ ∩ C₂ P).ncard = 2
 theorem mem_inter_iff {P X : Plane} (hP : OnLine P) :
     X ∈ C₁ ∩ C₂ P ↔ X 0 ^ 2 + X 1 ^ 2 = 9 ∧ 4 * X 0 + 2 * P 1 * X 1 = 12 + P 1 ^ 2 := by
   unfold OnLine at hP
-  rw [Set.mem_inter_iff, C₁, C₂, NyushiMath.mem_sphere_zero_iff_fin_two (by norm_num),
-    NyushiMath.mem_sphere_iff_fin_two zero_le_one, hP]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    exact ⟨by linear_combination h₁, by linear_combination h₁ - h₂⟩
-  · rintro ⟨h₁, h₂⟩
-    exact ⟨by linear_combination h₁, by linear_combination h₁ - h₂⟩
+  rw [C₁, C₂, NyushiMath.sphere_inter_sphere_eq_inter_radicalAxis_fin_two zero_le_one,
+    Set.mem_inter_iff, NyushiMath.mem_sphere_zero_iff_fin_two (by norm_num), Set.mem_ofPred_eq,
+    hP]
+  simp only [PiLp.zero_apply]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨by linear_combination h₁, by linear_combination h₂⟩
 
 /-- P が直線 x = 2 上にあるとき，C₁ と C₂ が共有点を 2 つ持つことは，相異なる共有点 A, B が
 あることと同値（中心の異なる 2 円の共有点は高々 2 つ）。 -/
@@ -190,7 +189,7 @@ theorem orthogonalProjection_eq {P A B : Plane} (hP : OnLine P) (hAB : A ≠ B)
       field_simp
       ring
   · rw [direction_affineSpan, vectorSpan_pair, Submodule.mem_orthogonal_singleton_iff_inner_right]
-    simp [PiLp.inner_apply, Fin.sum_univ_two, hP]
+    simp [NyushiMath.inner_eq_fin_two, hP]
     field_simp
     linear_combination (P 1 ^ 2 - 4) / 2 * (hA.2 - hB.2)
 

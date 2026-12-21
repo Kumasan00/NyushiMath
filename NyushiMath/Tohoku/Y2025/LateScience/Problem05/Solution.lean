@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.RegularPolygon
 
 /-!
@@ -47,89 +48,25 @@ def thetaValues (A B C D E : ℂ) : Set ℝ :=
   {θ | ∃ P : ℂ, ‖P‖ = 1 ∧ dist P A * dist P B * dist P C * dist P D * dist P E = 1 ∧
     P = Real.cos θ + I * Real.sin θ ∧ θ ∈ Set.Ico 0 (2 * π)}
 
-/-- 凸性より，辺 Vᵢ Vᵢ₊₁ の両端以外の頂点 Vⱼ は Vᵢ と異なる（Vⱼ は直線 Vᵢ Vᵢ₊₁ 上にない）。 -/
-theorem vertex_ne (V : Fin 5 → ℂ)
-    (hconv : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →
-      line[ℝ, V i, V (i + 1)].SSameSide (V j) (V k))
-    (i j : Fin 5) (h₁ : j ≠ i) (h₂ : j ≠ i + 1) : V j ≠ V i := by
-  intro heq
-  have := (hconv i j j h₁ h₂ h₁ h₂).left_notMem
-  rw [heq] at this
-  exact this (left_mem_affineSpan_pair ℝ _ _)
-
-open ComplexConjugate in
-/-- 単位円周上の3点 a，b，c が |bc| = |ab| を満たすならば，c = a または ac = b²。 -/
-theorem eq_or_mul_eq_sq_of_dist_eq {a b c : ℂ} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hc : ‖c‖ = 1)
-    (h : dist b c = dist a b) : c = a ∨ a * c = b ^ 2 := by
-  have ha' : a * conj a = 1 := by rw [mul_conj', ha]; norm_num
-  have hb' : b * conj b = 1 := by rw [mul_conj', hb]; norm_num
-  have hc' : c * conj c = 1 := by rw [mul_conj', hc]; norm_num
-  have hE : (c - b) * conj (c - b) = (a - b) * conj (a - b) := by
-    rw [mul_conj', mul_conj', ← Complex.dist_eq, ← Complex.dist_eq, dist_comm c b, h]
-  simp only [map_sub] at hE
-  have : (c - a) * (a * c - b ^ 2) = 0 := by
-    linear_combination (-a * b * c) * hE + (a * b * c - a * b ^ 2) * hc' -
-      (a * b * c - b ^ 2 * c) * ha' - (a * c ^ 2 - a ^ 2 * c) * hb'
-  rcases mul_eq_zero.1 this with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_zero.1 h)
-
-/-- |B| = 1 のとき，単位円周上の点 c が |Bⁿ⁺¹ c| = |1 B| を満たすならば，c = Bⁿ または
-c = Bⁿ⁺²。 -/
-theorem next_vertex {B c : ℂ} (n : ℕ) (hB : ‖B‖ = 1) (hc : ‖c‖ = 1)
-    (h : dist (B ^ (n + 1)) c = dist 1 B) : c = B ^ n ∨ c = B ^ (n + 2) := by
-  have hBn (m : ℕ) : ‖B ^ m‖ = 1 := by rw [norm_pow, hB, one_pow]
-  have hd : dist (B ^ n) (B ^ (n + 1)) = dist 1 B := by
-    rw [Complex.dist_eq, Complex.dist_eq, show B ^ n - B ^ (n + 1) = B ^ n * (1 - B) by ring,
-      norm_mul, hBn, one_mul]
-  rcases eq_or_mul_eq_sq_of_dist_eq (hBn n) (hBn (n + 1)) hc (h.trans hd.symm) with h' | h'
-  · exact Or.inl h'
-  · right
-    have hB0 : B ^ n ≠ 0 := by rw [← norm_ne_zero_iff, hBn]; norm_num
-    apply mul_left_cancel₀ hB0
-    rw [h']
-    ring
-
 /-- 単位円に内接し A = 1 を頂点とする正五角形 ABCDE の頂点は 1，B，B²，B³，B⁴ で，
-B⁵ = 1，B ≠ 1（受験で証明なしに使われる事実）。 -/
+B は 1 の原始5乗根（B⁵ = 1，B ≠ 1）（受験で証明なしに使われる事実）。 -/
 theorem vertices_eq {A B C D E : ℂ} (h : Setting A B C D E) :
     A = 1 ∧ C = B ^ 2 ∧ D = B ^ 3 ∧ E = B ^ 4 ∧ B ^ 5 = 1 ∧ B ≠ 1 := by
-  obtain ⟨rfl, ⟨hconv, hside, -⟩, -, hB, hC, hD, hE⟩ := h
-  have hne := vertex_ne _ hconv
-  have hd (i : Fin 5) : dist (![1, B, C, D, E] i) (![1, B, C, D, E] (i + 1)) = dist 1 B :=
-    (hside i 0).trans (by simp)
-  have hC1 : C ≠ 1 := by simpa using hne 0 2 (by decide) (by decide)
-  have hDB : D ≠ B := by simpa using hne 1 3 (by decide) (by decide)
-  have hEC : E ≠ C := by simpa using hne 2 4 (by decide) (by decide)
-  have hD1 : 1 ≠ D := by simpa using hne 3 0 (by decide) (by decide)
-  have hB1 : 1 ≠ B := by simpa using hne 1 0 (by decide) (by decide)
-  have hC2 : C = B ^ 2 := by
-    rcases next_vertex 0 hB hC (by simpa using hd 1) with h | h
-    · exact absurd (by simpa using h) hC1
-    · exact h
-  have hD3 : D = B ^ 3 := by
-    rcases next_vertex 1 hB hD (by simpa [hC2] using hd 2) with h | h
-    · exact absurd (by simpa using h) hDB
-    · exact h
-  have hE4 : E = B ^ 4 := by
-    rcases next_vertex 2 hB hE (by simpa [hD3] using hd 3) with h | h
-    · exact absurd (h.trans hC2.symm) hEC
-    · exact h
-  have hB5 : B ^ 5 = 1 := by
-    rcases next_vertex 3 hB norm_one (by simpa [hE4] using hd 4) with h | h
-    · exact absurd (h.trans hD3.symm) hD1
-    · exact h.symm
-  exact ⟨rfl, hC2, hD3, hE4, hB5, Ne.symm hB1⟩
+  obtain ⟨rfl, ⟨hconv, hside, hangle⟩, -, hB, hC, hD, hE⟩ := h
+  obtain ⟨ω, hω, hV⟩ := NyushiMath.exists_isPrimitiveRoot_regularPolygon_unit (by norm_num)
+    hconv hside hangle fun i ↦ by fin_cases i <;> simp [hB, hC, hD, hE]
+  obtain rfl : B = ω := by simpa using hV 1
+  exact ⟨rfl, by simpa using hV 2, by simpa using hV 3, by simpa using hV 4, hω.pow_eq_one,
+    hω.ne_one (by norm_num)⟩
 
-/-- B⁵ = 1，B ≠ 1 のとき，1，B，B²，B³，B⁴ は z⁵ = 1 の5つの解で，
-z⁵ - 1 = (z - 1)(z - B)(z - B²)(z - B³)(z - B⁴)。 -/
+/-- B⁵ = 1，B ≠ 1 のとき，B は 1 の原始5乗根（5 は素数）で，1，B，B²，B³，B⁴ は z⁵ = 1 の5つの解。
+よって z⁵ - 1 = (z - 1)(z - B)(z - B²)(z - B³)(z - B⁴)。 -/
 theorem pow_five_sub_one_eq_prod {B : ℂ} (hB5 : B ^ 5 = 1) (hB1 : B ≠ 1) (z : ℂ) :
     z ^ 5 - 1 = (z - 1) * (z - B) * (z - B ^ 2) * (z - B ^ 3) * (z - B ^ 4) := by
-  have hs : 1 + B + B ^ 2 + B ^ 3 + B ^ 4 = 0 := by
-    have : (B - 1) * (1 + B + B ^ 2 + B ^ 3 + B ^ 4) = 0 := by linear_combination hB5
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hB1)
-  linear_combination (z ^ 4 - (B + B ^ 3) * z ^ 3 + (B ^ 3 + B ^ 5) * z ^ 2 - B ^ 6 * z +
-    (B - 1) * (B ^ 5 + 1)) * hs
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  rw [NyushiMath.pow_sub_one_eq_prod (by norm_num)
+    (IsPrimitiveRoot.iff_orderOf.2 (orderOf_eq_prime hB5 hB1))]
+  simp [Finset.prod_range_succ]
 
 /-- ド・モアブルの定理：(cos θ + i sin θ)⁵ = cos 5θ + i sin 5θ。 -/
 theorem pow_five_eq (θ : ℝ) :
@@ -226,13 +163,8 @@ namespace Alt.SineProduct
 theorem dist_eq_two_mul_abs_sin (θ φ : ℝ) :
     dist ((Real.cos θ : ℂ) + I * Real.sin θ) ((Real.cos φ : ℂ) + I * Real.sin φ) =
       2 * |Real.sin ((θ - φ) / 2)| := by
-  have hexp (x : ℝ) : (Real.cos x : ℂ) + I * Real.sin x = exp (x * I) := by
-    rw [ofReal_cos, ofReal_sin, mul_comm I, exp_mul_I]
-  rw [hexp, hexp, Complex.dist_eq,
-    show exp (θ * I) - exp (φ * I) = exp (φ * I) * (exp (I * ↑(θ - φ)) - 1) by
-      rw [mul_sub, mul_one, ← Complex.exp_add]; push_cast; ring_nf,
-    norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_exp_I_mul_ofReal_sub_one,
-    Real.norm_eq_abs, abs_mul, abs_two]
+  simpa using NyushiMath.dist_of_sub_eq_mul_complex (O := 0) (r := 1) (s := θ) (t := φ)
+    zero_le_one (by simp) (by simp)
 
 /-- sin(x - α) sin(x - (π - α)) = sin²α - sin²x。 -/
 theorem sin_mul_sin_eq (x α : ℝ) :

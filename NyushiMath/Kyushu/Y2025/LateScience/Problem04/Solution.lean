@@ -3,6 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.ArcLength
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
@@ -239,8 +241,7 @@ def IsFoot (A H : Plane) : Prop := H ∈ yAxis ∧ inner ℝ (H - A) (!₂[0, 1]
 /-- 任意の点から y 軸に垂線の足がとれる。 -/
 theorem exists_isFoot (A : Plane) : ∃ H, IsFoot A H :=
   ⟨!₂[0, A 1], by simp [yAxis], by
-    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct,
-      Matrix.vecHead, Matrix.vecTail]⟩
+    simp [NyushiMath.inner_eq_fin_two]⟩
 
 /-- 垂線：P₁ と垂線の足 H を結ぶ線分。 -/
 noncomputable def perp (θ₁ : ℝ) (H : Plane) : Set Plane := segment ℝ (P θ₁) H
@@ -307,7 +308,7 @@ theorem exists_xC_eq_zero {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx
 theorem foot_eq {A H : Plane} (h : IsFoot A H) : H = !₂[0, A 1] := by
   obtain ⟨h₀, h₁⟩ := h
   simp only [yAxis, mem_ofPred_eq] at h₀
-  simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_two, dotProduct] at h₁
+  simp [NyushiMath.inner_eq_fin_two] at h₁
   ext i
   fin_cases i
   · simpa using h₀
@@ -317,20 +318,7 @@ theorem foot_eq {A H : Plane} (h : IsFoot A H) : H = !₂[0, A 1] := by
 x(θ₁) ≤ x ≤ 0 の点。 -/
 theorem mem_perp_iff {θ₁ : ℝ} (hx₁ : xC θ₁ < 0) (Z : Plane) :
     Z ∈ perp θ₁ !₂[0, yC θ₁] ↔ Z 1 = yC θ₁ ∧ Z 0 ∈ Icc (xC θ₁) 0 := by
-  constructor
-  · rintro ⟨a, b, ha, hb, hab, rfl⟩
-    simp only [Fin.isValue, P, PiLp.add_apply, PiLp.smul_apply, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, smul_eq_mul, Matrix.cons_val_zero, mul_zero, add_zero, mem_Icc]
-    refine ⟨by rw [← add_mul, hab, one_mul], ?_, ?_⟩ <;> nlinarith
-  · rintro ⟨h₁, h₀, h₀'⟩
-    refine ⟨Z 0 / xC θ₁, 1 - Z 0 / xC θ₁, div_nonneg_of_nonpos h₀' hx₁.le, ?_, by ring, ?_⟩
-    · rw [sub_nonneg, div_le_one_of_neg hx₁]; exact h₀
-    · ext i
-      fin_cases i
-      · simp only [Fin.isValue, P, Fin.zero_eta, PiLp.add_apply, PiLp.smul_apply,
-          Matrix.cons_val_zero, smul_eq_mul, mul_zero, add_zero]
-        exact div_mul_cancel₀ _ hx₁.ne
-      · simp [P, h₁]; ring
+  rw [perp, P, NyushiMath.segment_horizontal_fin_two, mem_ofPred_eq, uIcc_of_le hx₁.le, and_comm]
 
 /-- 境界（垂線，C，x 軸，y 軸）を，点 (x, y) を (y, x) と並べ替えて `ℝ × ℝ` で表したもの。 -/
 theorem mem_boundary_iff {θ₁ : ℝ} (hx₁ : xC θ₁ < 0) (q : ℝ × ℝ) :

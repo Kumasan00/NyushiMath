@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Quadratic
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 北海道大学 2026年度入試 理系 第3問
@@ -71,14 +73,8 @@ theorem part1 (α : ℂ) :
 def IsBeta (β : ℂ) : Prop := 0 < β.im ∧ β ^ 3 = 1
 
 /-- 虚部が正で β³ = 1 を満たす β が存在する。 -/
-theorem exists_isBeta : ∃ β, IsBeta β := by
-  refine ⟨(-1 + √3 * I) / 2, by simp, ?_⟩
-  have hI : I ^ 2 = -1 := I_sq
-  have hs : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by
-    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  linear_combination (1 / 8) * ((√3 : ℂ) ^ 3 * I - 3 * (√3 : ℂ) ^ 2) * hI +
-    (1 / 8) * (3 - (√3 : ℂ) * I) * hs
+theorem exists_isBeta : ∃ β, IsBeta β :=
+  ⟨(-1 + √3 * I) / 2, by simp, NyushiMath.pow_three_eq_one_of_eq (Or.inl rfl)⟩
 
 /-- β³ = 1 より |β|³ = 1 なので |β| = 1。 -/
 theorem norm_eq_one {β : ℂ} (hβ : IsBeta β) : ‖β‖ = 1 := by
@@ -97,22 +93,12 @@ theorem sq_add_add_one_eq_zero {β : ℂ} (hβ : IsBeta β) : β ^ 2 + β + 1 = 
 
 /-- β² + β + 1 = 0 で虚部が正なので，β = (-1 + √3 i)/2。 -/
 theorem eq_of_isBeta {β : ℂ} (hβ : IsBeta β) : β = (-1 + √3 * I) / 2 := by
-  have h := sq_add_add_one_eq_zero hβ
-  have hre := congrArg re h
-  have him := congrArg im h
-  simp only [sq, add_re, mul_re, one_re, zero_re, add_im, mul_im, one_im, add_zero,
-    zero_im] at hre him
-  have ha : β.re = -1 / 2 := by
-    have : β.im * (2 * β.re + 1) = 0 := by linarith
-    have := (mul_eq_zero.1 this).resolve_left hβ.1.ne'
-    linarith
-  have hb : β.im = √3 / 2 := by
-    have : β.im ^ 2 = (√3 / 2) ^ 2 := by
-      rw [ha] at hre
-      rw [div_pow, Real.sq_sqrt (by norm_num)]
-      nlinarith
-    exact (pow_left_inj₀ hβ.1.le (by positivity) (by norm_num)).1 this
-  apply Complex.ext <;> simp [ha, hb]
+  rcases (NyushiMath.sq_add_add_one_eq_zero_iff β).1 (sq_add_add_one_eq_zero hβ) with h | h
+  · exact h
+  · have him := hβ.1
+    rw [h] at him
+    simp at him
+    linarith [Real.sqrt_nonneg 3]
 
 /-- |β| = 1 で w ≠ 0 のとき，z = β + 1/w が C 上にあることは |w + β̄| = |w|（w が 0 と -β̄ から
 等距離）と同値。|β + 1/w| = 1 の両辺に |w| を掛けて |βw + 1| = |w|，βw + 1 = β(w + β̄) による。 -/
@@ -223,13 +209,11 @@ theorem eq_three_pi_div_four {θ : ℝ} (hθ : θ ∈ Set.Ioo (π / 2) π)
 /-- cos(3π/4) = -1/√2，sin(3π/4) = 1/√2 なので cos(3π/4) + i sin(3π/4) = (-1 + i)/√2。 -/
 theorem cos_add_sin_three_pi_div_four :
     (Real.cos (3 * π / 4) : ℂ) + Real.sin (3 * π / 4) * I = (-1 + I) / √2 := by
-  have h : 3 * π / 4 = π - π / 4 := by ring
   have hs : (√2 : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 two_pos).ne'
   have hs2 : (√2 : ℂ) ^ 2 = 2 := by
     rw [← ofReal_pow, Real.sq_sqrt zero_le_two]
     norm_num
-  rw [h, Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_pi_div_four, Real.sin_pi_div_four,
-    eq_div_iff hs]
+  rw [NyushiMath.cos_three_pi_div_four, NyushiMath.sin_three_pi_div_four, eq_div_iff hs]
   push_cast
   linear_combination (-1 / 2 + I / 2) * hs2
 
@@ -245,13 +229,11 @@ theorem part1 (α : ℂ) :
     rw [hα, eq_three_pi_div_four hθ h, cos_add_sin_three_pi_div_four]
   · rintro rfl
     rw [← cos_add_sin_three_pi_div_four]
-    have h3 : 3 * π / 4 = π - π / 4 := by ring
     refine ⟨?_, (norm_add_conj_eq_iff_abs_cos_eq_abs_sin _).2 ?_, ?_⟩
     · change ‖_‖ = 1
       rw [ofReal_cos, ofReal_sin]
       exact norm_cos_add_sin_mul_I _
-    · rw [h3, Real.cos_pi_sub, Real.sin_pi_sub, abs_neg, Real.cos_pi_div_four,
-        Real.sin_pi_div_four]
+    · rw [NyushiMath.cos_three_pi_div_four, NyushiMath.sin_three_pi_div_four, abs_neg]
     · rw [ofReal_cos, ofReal_sin,
         arg_cos_add_sin_mul_I ⟨by linarith [pi_pos], by linarith [pi_pos]⟩]
       constructor <;> linarith [pi_pos]

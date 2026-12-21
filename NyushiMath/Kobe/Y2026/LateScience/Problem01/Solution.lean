@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Triangle
 
@@ -79,11 +80,6 @@ theorem setting_facts {n : ℕ} {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁
   exact hs.left_notMem (h ▸ left_mem_affineSpan_pair ℝ _ _)
 
 open RealInnerProductSpace in
-/-- 座標平面の内積を成分で書く。 -/
-theorem inner_eq_coord (x y : Plane) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
-
-open RealInnerProductSpace in
 /-- 線分 P₁P₃ の中点 Q は直線 OP₂ 上にあり，OQ = cos θ：OP₁ = OP₂ = OP₃ = 1，P₁P₂ = P₂P₃，
 P₁ ≠ P₃ のとき，(P₁ - O) + (P₃ - O) = 2k(P₂ - O)（k = (P₁ - O)·(P₂ - O) = cos θ）。 -/
 theorem add_eq_smul {O P₁ P₂ P₃ : Plane} (h₁ : dist P₁ O = 1) (h₂ : dist P₂ O = 1)
@@ -98,7 +94,7 @@ theorem add_eq_smul {O P₁ P₂ P₃ : Plane} (h₁ : dist P₁ O = 1) (h₂ : 
   rw [h₂] at e₂
   rw [h₃] at e₃
   rw [h₁₂, e₂₃] at e₁₂
-  rw [inner_eq_coord]
+  rw [NyushiMath.inner_eq_fin_two]
   -- d = P₁ - P₃ は OP₂ にも (P₁ - O) + (P₃ - O) にも垂直なので，後者は OP₂ に平行
   have hdet : ((P₁ 0 - O 0) + (P₃ 0 - O 0)) * (P₂ 1 - O 1) -
       ((P₁ 1 - O 1) + (P₃ 1 - O 1)) * (P₂ 0 - O 0) = 0 := by

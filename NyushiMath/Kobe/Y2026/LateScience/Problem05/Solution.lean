@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.LocalExtremum
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 神戸大学 2026年度入試 後期 理系 第5問
@@ -93,13 +94,9 @@ theorem exists_of_root {a c : ℝ} (hc : 4 * c ^ 2 + a * c - 2 = 0) (hc₁ : -1 
 
 /-- 0 < x < 2π で cos x = c なら，x = arccos c または x = 2π - arccos c。 -/
 theorem eq_arccos_or_of_cos_eq {x c : ℝ} (hx : x ∈ Ioo 0 (2 * π)) (h : cos x = c) :
-    x = arccos c ∨ x = 2 * π - arccos c := by
-  rcases le_or_gt x π with hxπ | hxπ
-  · left
-    rw [← h, arccos_cos hx.1.le hxπ]
-  · right
-    rw [← h, ← cos_two_pi_sub, arccos_cos (by linarith [hx.2]) (by linarith)]
-    ring
+    x = arccos c ∨ x = 2 * π - arccos c :=
+  (NyushiMath.cos_eq_iff_arccos_Icc (Ioo_subset_Icc_self hx)
+    ⟨h ▸ neg_one_le_cos x, h ▸ cos_le_one x⟩).1 h
 
 /-- cos x > (-a + √(a² + 32))/8 なら f'(x) > 0。 -/
 theorem deriv_f_pos_of_gt {a x : ℝ} (ha : 0 ≤ a) (h : (-a + √(a ^ 2 + 32)) / 8 < cos x) :

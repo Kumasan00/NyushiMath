@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.LocalExtremum
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 横浜国立大学 2025年度入試 理系 第1問
@@ -176,20 +177,12 @@ theorem strictConcaveOn_right : StrictConcaveOn ℝ (Set.Ioo (3 * π / 2) (2 * �
 
 /-- f(7π/6) = (-√3/2)/(3/2) = -√3/3。 -/
 theorem f_seven_pi_div_six : f (7 * π / 6) = -(√3 / 3) := by
-  have hc : cos (7 * π / 6) = -(√3 / 2) := by
-    rw [show 7 * π / 6 = π / 6 + π by ring, cos_add_pi, cos_pi_div_six]
-  have hs : sin (7 * π / 6) = -(1 / 2) := by
-    rw [show 7 * π / 6 = π / 6 + π by ring, sin_add_pi, sin_pi_div_six]
-  rw [f, hc, hs]
+  rw [f, NyushiMath.cos_seven_pi_div_six, NyushiMath.sin_seven_pi_div_six]
   ring
 
 /-- f(11π/6) = (√3/2)/(3/2) = √3/3。 -/
 theorem f_eleven_pi_div_six : f (11 * π / 6) = √3 / 3 := by
-  have hc : cos (11 * π / 6) = √3 / 2 := by
-    rw [show 11 * π / 6 = -(π / 6) + 2 * π by ring, cos_add_two_pi, cos_neg, cos_pi_div_six]
-  have hs : sin (11 * π / 6) = -(1 / 2) := by
-    rw [show 11 * π / 6 = -(π / 6) + 2 * π by ring, sin_add_two_pi, sin_neg, sin_pi_div_six]
-  rw [f, hc, hs]
+  rw [f, NyushiMath.cos_eleven_pi_div_six, NyushiMath.sin_eleven_pi_div_six]
   ring
 
 /-- x = 7π/6 で極小：左の区間 [0, 7π/6] で減少，右の区間 [7π/6, 11π/6] で増加。 -/
@@ -247,7 +240,7 @@ theorem inflection_set :
       rcases ha with rfl | rfl
       · exact Or.inl ⟨rfl, by simp [hb, f]⟩
       · refine Or.inr ⟨rfl, ?_⟩
-        rw [hb, f, show 3 * π / 2 = π / 2 + π by ring, cos_add_pi, cos_pi_div_two]
+        rw [hb, f, NyushiMath.cos_three_pi_div_two]
         simp
     by_contra ha
     push Not at ha
@@ -264,7 +257,7 @@ theorem inflection_set :
           (convex_Ioo _ _)
     · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, ?_, π / 2, by
         linarith [pi_pos], Or.inl ⟨?_, ?_⟩⟩
-      · rw [f, show 3 * π / 2 = π / 2 + π by ring, cos_add_pi, cos_pi_div_two]
+      · rw [f, NyushiMath.cos_three_pi_div_two]
         simp
       · exact strictConvexOn_mid.subset (Set.Ioo_subset_Ioo (by linarith [pi_pos]) le_rfl)
           (convex_Ioo _ _)

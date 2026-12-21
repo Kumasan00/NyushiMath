@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 
 /-!
 # 東京大学 2025年度入試 理科 第2問
@@ -305,27 +306,25 @@ theorem mul_integral_g_eq (n : ℕ) (hn : 0 < n) :
 theorem tendsto_two_mul_log :
     Tendsto (fun n : ℕ ↦ 2 * n * Real.log ((1 + (2 : ℝ) ^ ((1 : ℝ) / n)) / 2)) atTop
       (𝓝 (Real.log 2)) := by
-  -- log y/(y - 1) → 1（y → 1）：log の y = 1 での微分係数。
-  have hd := Real.hasDerivAt_log (x := 1) one_ne_zero
-  rw [inv_one, hasDerivAt_iff_tendsto_slope] at hd
   have h2 := Alt.tendsto_two_rpow_one_div
-  have hy : Tendsto (fun n : ℕ ↦ (1 + (2 : ℝ) ^ ((1 : ℝ) / n)) / 2) atTop (𝓝[≠] 1) := by
+  -- k = (2^(1/n) - 1)/2 → 0（k ≠ 0）
+  have hk : Tendsto (fun n : ℕ ↦ ((2 : ℝ) ^ ((1 : ℝ) / n) - 1) / 2) atTop (𝓝[≠] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · simpa using ((h2.const_add 1).div_const 2)
+    · simpa using ((h2.sub_const 1).div_const 2)
     · filter_upwards [eventually_gt_atTop 0] with n hn
       have := Real.one_lt_rpow (x := 2) (z := (1 : ℝ) / n) one_lt_two (by positivity)
       simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
       intro h
       linarith
-  have := tendsto_two_rpow_sub_one_div.mul (hd.comp hy)
+  have := tendsto_two_rpow_sub_one_div.mul (NyushiMath.tendsto_log_one_add_div.comp hk)
   rw [mul_one] at this
   refine this.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn.ne'
   have hk : (2 : ℝ) ^ ((1 : ℝ) / n) - 1 ≠ 0 :=
     (sub_pos.2 (Real.one_lt_rpow (x := 2) (z := (1 : ℝ) / n) one_lt_two (by positivity))).ne'
-  simp only [Function.comp_apply, slope_def_field, Real.log_one, sub_zero]
-  rw [show (1 + (2 : ℝ) ^ ((1 : ℝ) / n)) / 2 - 1 = ((2 : ℝ) ^ ((1 : ℝ) / n) - 1) / 2 by ring]
+  simp only [Function.comp_apply]
+  rw [show 1 + ((2 : ℝ) ^ ((1 : ℝ) / n) - 1) / 2 = (1 + (2 : ℝ) ^ ((1 : ℝ) / n)) / 2 by ring]
   field_simp
 
 /-- t/(1 + t) は t > 0 で増加するので，1 ≤ x ≤ 2 のとき

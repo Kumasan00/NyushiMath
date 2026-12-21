@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Limit
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RiemannSum
@@ -308,27 +309,16 @@ theorem integral_subst :
         rw [intervalIntegral.integral_const_mul, h, intervalIntegral.integral_const_mul]
         ring
 
-/-- ∫₁³ (y - 1)√y dy = [(2/5)y^{5/2} - (2/3)y^{3/2}]₁³ = (8/5)√3 + 4/15。 -/
+/-- ∫₁³ (y - 1)√y dy = [(2/5)y²√y - (2/3)y√y]₁³ = (8/5)√3 + 4/15。 -/
 theorem integral_sub_one_mul_sqrt :
     ∫ y in (1 : ℝ)..3, (y - 1) * √y = 8 / 5 * √3 + 4 / 15 := by
-  have h : ∫ y in (1 : ℝ)..3, (y - 1) * √y =
-      ∫ y in (1 : ℝ)..3, (y ^ (3 / 2 : ℝ) - y ^ (1 / 2 : ℝ)) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [Set.uIcc_of_le (by norm_num)] at hy
-    have hy0 : 0 < y := by linarith [hy.1]
-    rw [sqrt_eq_rpow, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, rpow_add hy0, rpow_one]
-    ring
-  rw [h, intervalIntegral.integral_sub (intervalIntegral.intervalIntegrable_rpow' (by norm_num))
-      (intervalIntegral.intervalIntegrable_rpow' (by norm_num)),
-    integral_rpow (Or.inl (by norm_num)), integral_rpow (Or.inl (by norm_num))]
-  have h52 : (3 : ℝ) ^ (3 / 2 + 1 : ℝ) = 9 * √3 := by
-    rw [show (3 / 2 + 1 : ℝ) = 2 + 1 / 2 by norm_num, rpow_add (by norm_num), rpow_two,
-      ← sqrt_eq_rpow]
-    norm_num
-  have h32 : (3 : ℝ) ^ (1 / 2 + 1 : ℝ) = 3 * √3 := by
-    rw [show (1 / 2 + 1 : ℝ) = 1 + 1 / 2 by norm_num, rpow_add (by norm_num), rpow_one,
-      ← sqrt_eq_rpow]
-  rw [h52, h32, one_rpow, one_rpow]
+  rw [intervalIntegral.integral_congr (g := fun y ↦ y ^ 1 * √y - √y) fun y _ ↦ by ring,
+    intervalIntegral.integral_sub
+      ((by fun_prop : Continuous fun y : ℝ ↦ y ^ 1 * √y).intervalIntegrable _ _)
+      (continuous_sqrt.intervalIntegrable _ _),
+    NyushiMath.integral_pow_mul_sqrt 1 zero_le_one (by norm_num),
+    NyushiMath.integral_sqrt zero_le_one (by norm_num)]
+  norm_num
   ring
 
 /-- ∫₀¹ x√(2x + 1) dx = (1/4)((8/5)√3 + 4/15) = 2√3/5 + 1/15。 -/

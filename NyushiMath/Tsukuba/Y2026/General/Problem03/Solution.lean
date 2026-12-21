@@ -172,19 +172,10 @@ theorem mem_segment_iff {s t : ℝ} (hst : s < t) (Y : ℝ × ℝ) :
 theorem not_isBounded_of_notMem_Icc {a s t : ℝ} {T : Set (ℝ × ℝ)}
     (hT : ∀ q ∈ T, q.1 ∈ Set.Icc s t) {p : ℝ × ℝ} (hp : p ∉ C a ∪ T)
     (hx : p.1 ∉ Set.Icc s t) :
-    ¬ Bornology.IsBounded (connectedComponentIn (C a ∪ T)ᶜ p) := by
-  -- x 座標が p と等しい C ∪ T 上の点は (p.1, f(p.1)) だけ
-  have hq : ∀ q ∈ C a ∪ T, q.1 = p.1 → q.2 = f a p.1 := by
-    rintro q (hq | hq) h
-    · rw [← h]
-      exact hq
-    · exact absurd (h ▸ hT q hq) hx
-  have hpC : p.2 ≠ f a p.1 := fun h ↦ hp (Or.inl h)
-  rcases hpC.lt_or_gt with h | h
-  · exact NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' h' ↦
-      (hq q hq' h') ▸ h
-  · exact NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' h' ↦
-      (hq q hq' h') ▸ h
+    ¬ Bornology.IsBounded (connectedComponentIn (C a ∪ T)ᶜ p) :=
+  -- s ≤ x ≤ t の外では，C ∪ T 上の点は C 上にしかない
+  NyushiMath.not_isBounded_connectedComponentIn_of_notMem_Icc (S := C a ∪ T)
+    (fun q hq hqx ↦ hq.elim id fun hq ↦ absurd (hT q hq) hqx) hp hx
 
 /-- f は連続。 -/
 theorem continuous_f (a : ℝ) : Continuous (f a) := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
@@ -41,13 +42,10 @@ noncomputable def S₂ (ω : Sphere Plane) : ℝ :=
 /-- 0 < θ < π/2 の各 θ に対して，AB = AC = 1，∠CAB = 2θ である三角形 ABC が存在する。 -/
 theorem exists_isTriangle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
     ∃ A B C : Plane, IsTriangle θ A B C := by
-  -- A(0, 0)，B(1, 0)，C(cos 2θ, sin 2θ) とする
-  refine ⟨0, !₂[1, 0], !₂[cos (2 * θ), sin (2 * θ)], ?_, ?_, ?_⟩
-  · simp [EuclideanSpace.dist_eq]
-  · simp [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  · rw [EuclideanGeometry.angle, InnerProductGeometry.angle]
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
-      EuclideanSpace.norm_eq] using arccos_cos (by linarith [hθ.1]) (by linarith [hθ.2])
+  -- 2辺の長さが 1，その間の角が 2θ（0 < 2θ < π）の三角形
+  obtain ⟨A, B, C, hB, hC, hA⟩ := NyushiMath.exists_dist_dist_angle (E := Plane) (by simp)
+    one_pos one_pos (θ := 2 * θ) ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
+  exact ⟨A, B, C, hB, hC, by rw [EuclideanGeometry.angle_comm, hA]⟩
 
 open RealInnerProductSpace
 
@@ -83,10 +81,7 @@ theorem inner_right_smul_add_smul {u v : Plane} {c : ℝ} (hv : ‖v‖ = 1)
 /-- |u→| = |v→| = 1，u→・v→ = c のとき，|au→ + bv→|² = a² + 2abc + b²。 -/
 theorem norm_smul_add_smul_sq {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
     (huv : ⟪u, v⟫ = c) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + 2 * a * b * c + b ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq]
-  simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
-    real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hu, hv,
-    real_inner_comm u v, huv]
+  rw [NyushiMath.norm_smul_add_smul_sq, hu, hv, huv]
   ring
 
 /-- 0 < θ < π/2 のとき，AB = AC = 1，∠CAB = 2θ である三角形 ABC には内接円が存在する。 -/
@@ -302,9 +297,8 @@ theorem strictAntiOn_ratio :
 theorem ratio_lt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) (hne : θ ≠ π / 6) :
     sin θ * cos θ / (1 + sin θ) ^ 2 < √3 / 9 := by
   rw [← ratio_pi_div_six]
-  rcases hne.lt_or_gt with hlt | hlt
-  · exact strictMonoOn_ratio ⟨hθ.1.le, hlt.le⟩ ⟨by positivity, le_rfl⟩ hlt
-  · exact strictAntiOn_ratio ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hlt.le, hθ.2.le⟩ hlt
+  exact NyushiMath.lt_of_strictMonoOn_Icc_of_strictAntiOn_Icc strictMonoOn_ratio strictAntiOn_ratio
+    ⟨by positivity, by linarith [pi_pos]⟩ (Set.Ioo_subset_Icc_self hθ) hne
 
 /-- 0 < θ < π/2 のとき sin θ cos θ/(1 + sin θ)² ≤ √3/9。 -/
 theorem ratio_le {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :

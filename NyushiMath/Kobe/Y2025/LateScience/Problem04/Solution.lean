@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.Recurrence
+import NyushiMath.Lib.RootsOfUnity
 
 /-!
 # 神戸大学 2025年度入試 後期 理系 第4問
@@ -166,32 +167,6 @@ namespace Alt.RootsOfUnity
 /-! 1 の 3 乗根 ζ（ζ³ = 1，ζ ≠ 1）を使い，1 + ζ^S + ζ^{2S} が S ≡ 0 (mod 3) のとき 3，
 そうでないとき 0 となることで x_n を直接求める。 -/
 
-/-- 和の母関数：Σ_ω z^{S_n} = (1 + z + z² + z³ + z⁴)ⁿ。 -/
-theorem sum_pow_S (n : ℕ) (w : ℂ) :
-    ∑ ω : Fin n → Fin 5, w ^ S ω = (1 + w + w ^ 2 + w ^ 3 + w ^ 4) ^ n := by
-  rw [show 1 + w + w ^ 2 + w ^ 3 + w ^ 4 = ∑ c : Fin 5, w ^ (c : ℕ) by
-    simp [Fin.sum_univ_five], Fintype.sum_pow]
-  simp only [S, Finset.prod_pow_eq_pow_sum]
-
-/-- ζ を 1 の原始 3 乗根とすると，1 + ζ^k + (ζ²)^k は k が 3 の倍数なら 3，そうでなければ 0。 -/
-theorem one_add_pow_add_pow {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 3) (k : ℕ) :
-    1 + ζ ^ k + (ζ ^ 2) ^ k = if k % 3 = 0 then 3 else 0 := by
-  have h3 : ζ ^ 3 = 1 := hζ.pow_eq_one
-  have h2 : ζ ^ 2 + ζ + 1 = 0 := by
-    have := hζ.geom_sum_eq_zero (by norm_num)
-    simpa [Finset.sum_range_succ, add_comm, add_left_comm, add_assoc] using this
-  have hk : ∀ m : ℕ, ζ ^ m = ζ ^ (m % 3) := fun m ↦ by
-    conv_lhs => rw [← Nat.div_add_mod m 3, pow_add, pow_mul, h3, one_pow, one_mul]
-  rw [← pow_mul, hk k, hk (2 * k)]
-  have : k % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  interval_cases h : k % 3
-  · simp only [show 2 * k % 3 = 0 by omega, pow_zero, ite_true]
-    norm_num
-  · simp only [show 2 * k % 3 = 2 by omega, pow_one, one_ne_zero, ite_false]
-    linear_combination h2
-  · simp only [show 2 * k % 3 = 1 by omega, pow_one, two_ne_zero, ite_false]
-    linear_combination h2
-
 /-- 3 · 5ⁿ · x_n = 5ⁿ + (-ζ²)ⁿ + (-ζ)ⁿ（ζ は 1 の原始 3 乗根）。 -/
 theorem x_eq {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 3) (n : ℕ) :
     3 * 5 ^ n * (x n : ℂ) = 5 ^ n + (-ζ ^ 2) ^ n + (-ζ) ^ n := by
@@ -199,22 +174,22 @@ theorem x_eq {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 3) (n : ℕ) :
   have h2 : ζ ^ 2 + ζ + 1 = 0 := by
     have := hζ.geom_sum_eq_zero (by norm_num)
     simpa [Finset.sum_range_succ, add_comm, add_left_comm, add_assoc] using this
-  -- 3 · #{S_n ≡ 0} = Σ_ω (1 + ζ^{S_n} + (ζ²)^{S_n})
-  have hcard : (3 : ℂ) * #{ω : Fin n → Fin 5 | S ω % 3 = 0} =
-      ∑ ω : Fin n → Fin 5, (1 + ζ ^ S ω + (ζ ^ 2) ^ S ω) := by
-    simp only [one_add_pow_add_pow hζ, Finset.sum_ite, Finset.sum_const_zero, add_zero,
-      Finset.sum_const, nsmul_eq_mul, mul_comm]
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_pow_S, sum_pow_S] at hcard
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-    nsmul_eq_mul, mul_one, Nat.cast_pow, Nat.cast_ofNat] at hcard
+  -- 3 · #{S_n ≡ 0} = 5ⁿ + (1 + ζ + ⋯ + ζ⁴)ⁿ + (1 + ζ² + ⋯ + (ζ²)⁴)ⁿ
+  have hcard := NyushiMath.card_three_dvd_sum_eq hζ (fun c : Fin 5 ↦ (c : ℕ)) n
+  have hs (w : ℂ) : ∑ c : Fin 5, w ^ (c : ℕ) = 1 + w + w ^ 2 + w ^ 3 + w ^ 4 := by
+    simp [Fin.sum_univ_five]
   have e₁ : 1 + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4 = -ζ ^ 2 := by
     linear_combination (1 + ζ) * h3 + 2 * h2
   have e₂ : 1 + ζ ^ 2 + (ζ ^ 2) ^ 2 + (ζ ^ 2) ^ 3 + (ζ ^ 2) ^ 4 = -ζ := by
     linear_combination (ζ + (ζ ^ 3 + 1) + ζ ^ 2 * (ζ ^ 3 + 1)) * h3 + 2 * h2
-  rw [e₁, e₂] at hcard
+  rw [Fintype.card_fin, hs, hs, e₁, e₂] at hcard
+  have hS : #{ω : Fin n → Fin 5 | S ω % 3 = 0} = #{ω : Fin n → Fin 5 | 3 ∣ ∑ i, (ω i : ℕ)} :=
+    congrArg card (filter_congr fun ω _ ↦ (Nat.dvd_iff_mod_eq_zero ..).symm)
   unfold x prob
+  rw [hS]
   push_cast
   rw [mul_assoc, mul_div_cancel₀ _ (pow_ne_zero n (by norm_num)), hcard]
+  norm_num
 
 /-- (-ζ²)³ = (-ζ)³ = -1（ζ は 1 の原始 3 乗根）。 -/
 theorem neg_pow_three {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 3) :

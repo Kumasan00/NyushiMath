@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Order
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Vieta
 
@@ -160,31 +161,6 @@ theorem exists_isRoots {f : ℝ → ℝ} (hf : IsF f) : ∃ α β γ, IsRoots f 
   exact ⟨a, b, c, by linarith [ha.2, hb.1], by linarith [hb.2, hc.1],
     rootSet_eq hf ha hb hc ha0 hb0 hc0⟩
 
-/-- 小さい順に並べた3数 a < b < c と α < β < γ が集合として等しければ，α = a，β = b，
-γ = c である。 -/
-theorem eq_of_insert_eq {a b c α β γ : ℝ} (hab : a < b) (hbc : b < c) (hαβ : α < β)
-    (hβγ : β < γ) (h : ({a, b, c} : Set ℝ) = {α, β, γ}) : α = a ∧ β = b ∧ γ = c := by
-  have hα : α ∈ ({a, b, c} : Set ℝ) := h ▸ by simp
-  have hβ : β ∈ ({a, b, c} : Set ℝ) := h ▸ by simp
-  have hγ : γ ∈ ({a, b, c} : Set ℝ) := h ▸ by simp
-  have ha : a ∈ ({α, β, γ} : Set ℝ) := h.symm ▸ by simp
-  have hc : c ∈ ({α, β, γ} : Set ℝ) := h.symm ▸ by simp
-  simp only [mem_insert_iff, mem_singleton_iff] at hα hβ hγ ha hc
-  -- 最小のものどうし，最大のものどうしが等しい
-  have hαa : α = a := by
-    apply le_antisymm
-    · rcases ha with h | h | h <;> linarith
-    · rcases hα with h | h | h <;> linarith
-  have hγc : γ = c := by
-    apply le_antisymm
-    · rcases hγ with h | h | h <;> linarith
-    · rcases hc with h | h | h <;> linarith
-  refine ⟨hαa, ?_, hγc⟩
-  rcases hβ with h | h | h
-  · linarith
-  · exact h
-  · linarith
-
 /-- 増減表より，α ∈ (-1, -1/2)，β ∈ (-1/2, 1/2)，γ ∈ (1/2, 1) である。 -/
 theorem mem_Ioo_of_isRoots {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : IsRoots f α β γ) :
     α ∈ Ioo (-1) (-1 / 2) ∧ β ∈ Ioo (-1 / 2) (1 / 2) ∧ γ ∈ Ioo (1 / 2) 1 := by
@@ -192,7 +168,8 @@ theorem mem_Ioo_of_isRoots {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : 
   obtain ⟨hαβ, hβγ, hS⟩ := h
   rw [rootSet_eq hf ha hb hc ha0 hb0 hc0] at hS
   obtain ⟨rfl, rfl, rfl⟩ :=
-    eq_of_insert_eq (by linarith [ha.2, hb.1]) (by linarith [hb.2, hc.1]) hαβ hβγ hS
+    NyushiMath.eq_of_lt_lt_of_set_eq (by linarith [ha.2, hb.1]) (by linarith [hb.2, hc.1]) hαβ hβγ
+      hS
   exact ⟨ha, hb, hc⟩
 
 /-- α，β，γ は f(x) = 0 の解である。 -/
@@ -368,7 +345,8 @@ theorem part4 {f : ℝ → ℝ} {α β γ : ℝ} (hf : IsF f) (h : IsRoots f α 
   obtain ⟨h₁, h₂, h₃, h₄⟩ := cos_bounds
   obtain ⟨hαβ, hβγ, hS⟩ := h
   rw [rootSet_eq hf] at hS
-  obtain ⟨rfl, rfl, rfl⟩ := eq_of_insert_eq (by linarith) (by linarith) hαβ hβγ hS
+  obtain ⟨rfl, rfl, rfl⟩ :=
+    NyushiMath.eq_of_lt_lt_of_set_eq (by linarith) (by linarith) hαβ hβγ hS
   rw [abs_of_neg h₃, abs_of_neg (by linarith), abs_of_pos (by linarith)]
   constructor <;> linarith
 

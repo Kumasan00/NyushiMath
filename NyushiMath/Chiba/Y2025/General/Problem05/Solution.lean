@@ -41,32 +41,17 @@ theorem step_eq (d : Fin 6) :
   revert d
   decide
 
-/-- 目の列 ω のうち，A，B，C の列が s になるものは 2ⁿ 通り（A，B，C はどれも 2 つの目で
-起こる）。 -/
-theorem card_fiber {n : ℕ} (s : Fin n → Fin 3) :
-    #{ω : Fin n → Fin 6 | (fun i ↦ (![0, 0, 1, 1, 2, 2] (ω i) : Fin 3)) = s} = 2 ^ n := by
-  have h2 : ∀ c : Fin 3, #{d : Fin 6 | (![0, 0, 1, 1, 2, 2] d : Fin 3) = c} = 2 := by decide
-  simp only [funext_iff]
-  rw [NyushiMath.card_forall fun i d ↦ (![0, 0, 1, 1, 2, 2] d : Fin 3) = s i]
-  simp [h2]
-
 /-- 各回に A，B，C はそれぞれ確率 1/3 で起こるから，A，B，C の列 s だけで決まる事象の確率は，
-条件を満たす s の個数の (1/3)ⁿ 倍。 -/
+条件を満たす s の個数の (1/3)ⁿ 倍（A，B，C はどれも 2 つの目で起こる）。 -/
 theorem prob_eq {n : ℕ} (P : (Fin n → Fin 6) → Prop) [DecidablePred P]
     (E : (Fin n → Fin 3) → Prop) [DecidablePred E]
     (h : ∀ ω, P ω ↔ E fun i ↦ ![0, 0, 1, 1, 2, 2] (ω i)) :
     prob n P = #{s | E s} / 3 ^ n := by
-  have hc : #{ω | P ω} = ∑ s with E s,
-      #{ω : Fin n → Fin 6 | (fun i ↦ (![0, 0, 1, 1, 2, 2] (ω i) : Fin 3)) = s} := by
-    rw [card_eq_sum_card_fiberwise (f := fun ω i ↦ (![0, 0, 1, 1, 2, 2] (ω i) : Fin 3))
-      (t := {s | E s}) fun ω hω ↦ by simpa using (h ω).1 (by simpa using hω)]
-    refine sum_congr rfl fun s hs ↦ congrArg card (ext fun ω ↦ ?_)
-    simp only [mem_filter, mem_univ, true_and] at hs ⊢
-    constructor
-    · exact fun h' ↦ h'.2
-    · rintro rfl
-      exact ⟨(h ω).2 hs, rfl⟩
-  rw [prob, hc, sum_congr rfl fun s _ ↦ card_fiber s, sum_const, smul_eq_mul]
+  have hc : #{ω | P ω} = #{s | E s} * 2 ^ n := by
+    rw [← NyushiMath.card_comp_eq_mul_pow (fun d : Fin 6 ↦ (![0, 0, 1, 1, 2, 2] d : Fin 3))
+      (by decide) E]
+    exact congrArg card (filter_congr fun ω _ ↦ h ω)
+  rw [prob, hc]
   push_cast
   rw [show (6 : ℚ) ^ n = 3 ^ n * 2 ^ n by rw [← mul_pow]; norm_num]
   field_simp
@@ -148,67 +133,25 @@ theorem snd_pos_eq_zero_iff (ω : Fin 6 → Fin 6) :
   omega
 
 /-- B と C の起こる回数が等しいのは，A，B，C の回数が (0, 3, 3)，(2, 2, 2)，(4, 1, 1)，
-(6, 0, 0) のとき。 -/
+(6, 0, 0) のときで，その列の数はそれぞれの並べ方（同じものを含む順列）の数の和。 -/
 theorem card_eq_sum :
     #{s : Fin 6 → Fin 3 | #{i | s i = 1} = #{i | s i = 2}} =
-      ∑ k ∈ {![0, 3, 3], ![2, 2, 2], ![4, 1, 1], ![6, 0, 0]},
-        #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = k a} := by
-  rw [card_eq_sum_card_fiberwise (f := fun s a ↦ #{i | s i = a})
-    (t := {![0, 3, 3], ![2, 2, 2], ![4, 1, 1], ![6, 0, 0]}) ?_]
-  · refine sum_congr rfl fun k hk ↦ congrArg card (ext fun s ↦ ?_)
-    simp only [mem_insert, mem_singleton] at hk
-    simp only [mem_filter, mem_univ, true_and, funext_iff]
-    constructor
-    · exact fun h ↦ h.2
-    · intro h
-      refine ⟨?_, h⟩
-      rw [h 1, h 2]
-      rcases hk with rfl | rfl | rfl | rfl <;> rfl
-  · intro s hs
-    have ht := card_add_card_add_card s
-    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hs
-    have hf : (fun a ↦ #{i | s i = a}) = ![#{i | s i = 0}, #{i | s i = 1}, #{i | s i = 1}] := by
-      funext a
-      fin_cases a
-      · rfl
-      · rfl
-      · exact hs.symm
-    rw [mem_coe]
-    beta_reduce
-    rw [hf]
-    rw [← hs] at ht
-    generalize #{i | s i = 0} = x at ht ⊢
-    generalize #{i | s i = 1} = y at ht ⊢
-    have : (x = 0 ∧ y = 3) ∨ (x = 2 ∧ y = 2) ∨ (x = 4 ∧ y = 1) ∨ (x = 6 ∧ y = 0) := by omega
-    rcases this with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+      ∑ k ∈ {![0, 3, 3], ![2, 2, 2], ![4, 1, 1], ![6, 0, 0]}, Nat.multinomial univ k := by
+  refine NyushiMath.card_eq_sum_multinomial (fun k ↦ k 1 = k 2) _ (fun k hk ↦ ?_) (by decide)
+  simp only [Fin.sum_univ_three] at hk
+  simp only [mem_insert, mem_singleton, funext_iff, Fin.forall_fin_succ, Fin.isValue,
+    Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+    Matrix.cons_val_fin_one, IsEmpty.forall_iff, and_true]
+  omega
 
 /-- (2) y₆ = 0 となる確率は 47/243。 -/
 theorem part2 : prob 6 (fun ω ↦ (pos ω 6).2 = 0) = 47 / 243 := by
   -- (i) ₆C₃ = 20 通り，(ii) ₆C₂ × ₄C₂ = 90 通り，(iii) ₆C₄ × ₂C₁ = 30 通り，(iv) 1 通り
-  -- （同じものを含む順列）
-  have h₁ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![0, 3, 3] a} = 20 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![0, 3, 3] a} =
-        Nat.multinomial univ ![0, 3, 3] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![0, 3, 3] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  have h₂ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![2, 2, 2] a} = 90 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![2, 2, 2] a} =
-        Nat.multinomial univ ![2, 2, 2] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![2, 2, 2] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  have h₃ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![4, 1, 1] a} = 30 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![4, 1, 1] a} =
-        Nat.multinomial univ ![4, 1, 1] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![4, 1, 1] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  have h₄ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![6, 0, 0] a} = 1 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![6, 0, 0] a} =
-        Nat.multinomial univ ![6, 0, 0] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![6, 0, 0] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  rw [prob_eq _ (fun s ↦ #{i | s i = 1} = #{i | s i = 2}) snd_pos_eq_zero_iff, card_eq_sum,
-    sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton,
-    h₁, h₂, h₃, h₄]
+  -- （同じものを含む順列）で，合わせて 141 通り
+  have h : #{s : Fin 6 → Fin 3 | #{i | s i = 1} = #{i | s i = 2}} = 141 := by
+    rw [card_eq_sum]
+    decide
+  rw [prob_eq _ (fun s ↦ #{i | s i = 1} = #{i | s i = 2}) snd_pos_eq_zero_iff, h]
   norm_num
 
 /-- 動きの列 t の後に c を付け加えた列の，最初の m 回（m ≤ k）についての和は，t の最初の m 回に
@@ -451,57 +394,15 @@ theorem card_sum_eq_zero :
 ₆C₂ + 6!/(2! 1! 3!) + ₆C₂ = 15 + 60 + 15 = 90 通り。 -/
 theorem card_sum_eq_neg_two :
     #{s : Fin 6 → Fin 3 | ∑ i, (![0, 1, -1] : Fin 3 → ℤ) (s i) = -2} = 90 := by
-  have h : #{s : Fin 6 → Fin 3 | ∑ i, (![0, 1, -1] : Fin 3 → ℤ) (s i) = -2} =
-      ∑ k ∈ {![4, 0, 2], ![2, 1, 3], ![0, 2, 4]},
-        #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = k a} := by
-    rw [card_eq_sum_card_fiberwise (f := fun s a ↦ #{i | s i = a})
-      (t := {![4, 0, 2], ![2, 1, 3], ![0, 2, 4]}) ?_]
-    · refine sum_congr rfl fun k hk ↦ congrArg card (ext fun s ↦ ?_)
-      simp only [mem_insert, mem_singleton] at hk
-      simp only [mem_filter, mem_univ, true_and, funext_iff, sum_dy_eq]
-      constructor
-      · exact fun h ↦ h.2
-      · intro h
-        refine ⟨?_, h⟩
-        rw [h 1, h 2]
-        rcases hk with rfl | rfl | rfl <;> rfl
-    · intro s hs
-      have ht := card_add_card_add_card s
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq, sum_dy_eq] at hs
-      have hf : (fun a ↦ #{i | s i = a}) =
-          ![#{i | s i = 0}, #{i | s i = 1}, #{i | s i = 1} + 2] := by
-        funext a
-        fin_cases a
-        · rfl
-        · rfl
-        · change #{i | s i = 2} = #{i | s i = 1} + 2
-          omega
-      rw [mem_coe]
-      beta_reduce
-      rw [hf]
-      have hs' : #{i | s i = 2} = #{i | s i = 1} + 2 := by omega
-      rw [hs'] at ht
-      generalize #{i | s i = 0} = x at ht ⊢
-      generalize #{i | s i = 1} = y at ht ⊢
-      have : (x = 4 ∧ y = 0) ∨ (x = 2 ∧ y = 1) ∨ (x = 0 ∧ y = 2) := by omega
-      rcases this with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
-  have h₁ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![4, 0, 2] a} = 15 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![4, 0, 2] a} =
-        Nat.multinomial univ ![4, 0, 2] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![4, 0, 2] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  have h₂ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![2, 1, 3] a} = 60 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![2, 1, 3] a} =
-        Nat.multinomial univ ![2, 1, 3] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![2, 1, 3] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  have h₃ : #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![0, 2, 4] a} = 15 := by
-    rw [show #{s : Fin 6 → Fin 3 | ∀ a, #{i | s i = a} = ![0, 2, 4] a} =
-        Nat.multinomial univ ![0, 2, 4] by
-      convert NyushiMath.card_eq_multinomial (α := Fin 3) 6 ![0, 2, 4] (by decide)]
-    simp [Nat.multinomial, Fin.sum_univ_three, Fin.prod_univ_three, Nat.factorial]
-  rw [h, sum_insert (by decide), sum_insert (by decide), sum_singleton, h₁, h₂, h₃]
-  norm_num
+  simp only [sum_dy_eq]
+  rw [NyushiMath.card_eq_sum_multinomial (fun k ↦ (k 1 : ℤ) - k 2 = -2)
+    {![4, 0, 2], ![2, 1, 3], ![0, 2, 4]} (fun k hk ↦ ?_) (by decide)]
+  · decide
+  · simp only [Fin.sum_univ_three] at hk
+    simp only [mem_insert, mem_singleton, funext_iff, Fin.forall_fin_succ, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+      Matrix.cons_val_fin_one, IsEmpty.forall_iff, and_true]
+    omega
 
 /-- m < n のとき，最初の m + 1 回の y 成分の和は，最初の m 回の和に m + 1 回目の y 成分を足した
 もの。 -/

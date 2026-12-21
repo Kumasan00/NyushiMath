@@ -10,9 +10,12 @@ public import Mathlib
 - x₁ + x₂ + ⋯ + xₖ = n を満たす0以上の整数の組 (x₁, …, xₖ) の個数は ₙ₊ₖ₋₁Cₙ（= ₖHₙ）。
 - x₁ + x₂ + ⋯ + xₖ = n を満たす正の整数の組の個数は ₙ₋₁Cₖ₋₁。
 - 同じものを含む順列：各 a を k a 個ずつ（合計 n 個）1 列に並べる仕方は n! / ∏ (k a)! 通り。
-  2 種類なら ₙCᵣ 通り。
+  2 種類なら ₙCᵣ 通り。出現回数の組だけで決まる条件を満たす列の個数は，条件を満たす出現回数の組
+  それぞれの並べ方の数の和。
 - 試行の列の積の法則：n 回の独立な試行で各回の結果がそれぞれの条件を満たす確率（各回の確率の積の和）
   は，各回の条件を満たす確率の積（個数なら，各回の条件を満たす結果の数の積）。
+- 等確率な結果を同数ずつの類にまとめた試行への言い換え：各回の結果を k 個ずつの類に分けると，類の列
+  だけで決まる事象が起こる結果の列の個数は，その事象を満たす類の列の個数の kⁿ 倍。
 - 反復試行：n 回の独立な試行で事象 A がちょうど k 回起こる確率は ₙCₖ pᵏ (1 - p)ⁿ⁻ᵏ（p は 1 回で
   A が起こる確率）。重み付きの和の形と，個数の形 ₙCₖ aᵏ bⁿ⁻ᵏ（a，b は A が起こる結果，起こらない
   結果の数）も置く。
@@ -23,7 +26,9 @@ public import Mathlib
   ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。
 - 独立な試行の積の法則：標本空間 Ω₁ × Ω₂ で，Ω₁ だけで決まる事象と Ω₂ だけで決まる事象がともに
   起こる確率はそれぞれの確率の積。また，試行の列の i 回目の結果は，i 回目の結果によらない事象と
-  独立（その事象が起こり i 回目が x である列の個数の |α| 倍は，その事象が起こる列の個数）。
+  独立（その事象が起こり i 回目の結果が条件 P を満たす列の個数の |α| 倍は，その事象が起こる列の個数と
+  P を満たす結果の個数の積）。
+- 余事象の確率：P(E でない) = 1 - P(E)。
 
 重複組合せについて，Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose`
 だけがある。同じものを含む順列について，Mathlib には多項係数 `Nat.multinomial` と多項定理
@@ -34,7 +39,10 @@ public import Mathlib
 反復試行について，Mathlib には二項分布 `ProbabilityTheory.binomial`（回数の分布として定義した測度）と，
 和の積の展開 `Finset.prod_univ_sum` はあるが，結果の列の確率・個数の形はない。
 独立な試行について，Mathlib には直積の個数 `Finset.card_product`・`Finset.filter_product` はあるが，
-確率（個数の比）の形と，列の1回の結果についての形はない。
+確率（個数の比）の形と，列の1回の結果についての形はない。余事象について，Mathlib には個数の形
+`Finset.card_filter_add_card_filter_not` だけがあり，確率（個数の比）の形はない。ファイバーごとに
+数える `Finset.card_eq_sum_card_fiberwise` はあるが，各ファイバーの個数（類の列ごとの kⁿ，出現回数の
+組ごとの多項係数）を与えた形はない。
 -/
 
 @[expose] public section
@@ -138,6 +146,28 @@ theorem card_eq_choose (n r m : ℕ) (h : r + m = n) :
   simp only [mem_filter, mem_univ, true_and, Fin.forall_fin_two, Matrix.cons_val_zero,
     Matrix.cons_val_one]
 
+/-- 出現回数の組で場合分けして同じものを含む順列の数を足す：列 ω : Fin n → α の各値 a の出現回数の組
+c（c a = #{i | ω i = a}）だけで決まる条件 F について，和が n の組 c のうち F を満たすものを C に
+挙げ尽くせば，F を満たす列の個数は C の各組の並べ方 n! / ∏ (c a)! の和（`card_eq_multinomial`）。 -/
+theorem card_eq_sum_multinomial {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
+    (F : (α → ℕ) → Prop) [DecidablePred F] (C : Finset (α → ℕ))
+    (hC : ∀ c : α → ℕ, ∑ a, c a = n → (F c ↔ c ∈ C)) (hC' : ∀ c ∈ C, ∑ a, c a = n) :
+    #{ω : Fin n → α | F fun a ↦ #{i | ω i = a}} = ∑ c ∈ C, Nat.multinomial univ c := by
+  -- 各値の出現回数の和は n。
+  have hsum : ∀ ω : Fin n → α, ∑ a, #{i | ω i = a} = n := fun ω ↦ by
+    rw [← card_eq_sum_card_fiberwise fun i _ ↦ mem_coe.2 (mem_univ (ω i)), card_univ,
+      Fintype.card_fin]
+  rw [card_eq_sum_card_fiberwise (f := fun ω a ↦ #{i | ω i = a}) (t := C)
+    fun ω hω ↦ (hC _ (hsum ω)).1 (by simpa using hω)]
+  refine sum_congr rfl fun c hc ↦ ?_
+  rw [filter_filter, ← card_eq_multinomial n c (hC' c hc)]
+  refine congrArg card (filter_congr fun ω _ ↦ ?_)
+  rw [← funext_iff]
+  constructor
+  · exact fun h ↦ h.2
+  · intro h
+    exact ⟨h ▸ (hC c (hC' c hc)).2 hc, h⟩
+
 /-- 試行の列の積の法則（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，各回 i の結果が
 条件 P i を満たすものについての，各回の結果の重み w（確率など）の積の和は，各回 i の条件を満たす結果の
 重みの和の積。 -/
@@ -156,6 +186,34 @@ theorem card_forall {α : Type*} [Fintype α] {n : ℕ} (P : Fin n → α → Pr
     [∀ i, DecidablePred (P i)] :
     #{ω : Fin n → α | ∀ i, P i (ω i)} = ∏ i, #{a | P i a} := by
   simpa using sum_prod_forall P fun _ ↦ (1 : ℕ)
+
+/-- 等確率な結果を同数ずつの類にまとめた試行（類の列の個数）：各回の結果 a を類 g a に分け，どの類にも
+k 個ずつの結果が属するとき，n 回の試行の結果の列 ω のうち，類の列 (g (ω 0), …, g (ω (n - 1))) が s と
+なるものは kⁿ 個（`card_forall` で各回の条件が g a = s i の場合）。 -/
+theorem card_comp_eq_pow {α β : Type*} [Fintype α] [DecidableEq β] {n k : ℕ} (g : α → β)
+    (hg : ∀ b, #{a | g a = b} = k) (s : Fin n → β) :
+    #{ω : Fin n → α | (fun i ↦ g (ω i)) = s} = k ^ n := by
+  simp only [funext_iff]
+  rw [card_forall fun i a ↦ g a = s i]
+  simp [hg]
+
+/-- 等確率な結果を同数ずつの類にまとめた試行への言い換え：各回の結果 a を類 g a に分け，どの類にも k 個
+ずつの結果が属するとき（さいころの目を A，B，C の類に 2 個ずつ分けるなど），類の列だけで決まる事象 E
+が起こる結果の列 ω の個数は，E を満たす類の列の個数の kⁿ 倍（各回に各類が等確率で起こる試行と
+みなせる）。 -/
+theorem card_comp_eq_mul_pow {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {n k : ℕ}
+    (g : α → β) (hg : ∀ b, #{a | g a = b} = k) (E : (Fin n → β) → Prop) [DecidablePred E] :
+    #{ω : Fin n → α | E fun i ↦ g (ω i)} = #{s | E s} * k ^ n := by
+  rw [card_eq_sum_card_fiberwise (f := fun ω i ↦ g (ω i)) (t := {s | E s})
+    fun ω hω ↦ by simpa using hω]
+  rw [sum_congr rfl fun s hs ↦ ?_, sum_const, smul_eq_mul]
+  rw [filter_filter, ← card_comp_eq_pow g hg s]
+  refine congrArg card (filter_congr fun ω _ ↦ ?_)
+  simp only [mem_filter, mem_univ, true_and] at hs
+  constructor
+  · exact fun h ↦ h.2
+  · rintro rfl
+    exact ⟨hs, rfl⟩
 
 /-- 反復試行で事象の起こる回を決めた列（重み付き，結果を R に制限）：n 回の試行の結果の列
 ω : Fin n → α のうち，どの回の結果も R を満たし，事象 P が起こる回の集合がちょうど S であるものに
@@ -454,33 +512,66 @@ theorem prob_prod_snd {K Ω₁ Ω₂ : Type*} [Field K] [CharZero K] [Fintype Ω
   simp only [true_and, filter_true, card_univ] at h
   rw [h, div_self h₁, one_mul]
 
+/-- 余事象の確率：どの結果も同様に確からしい有限の標本空間 Ω で，事象 E が起こらない確率は
+1 - (E が起こる確率)。確率は（事象が起こる結果の個数）/（全体の個数）で表す。 -/
+theorem prob_compl {Ω K : Type*} [Fintype Ω] [Nonempty Ω] [Field K] [CharZero K] (E : Ω → Prop)
+    [DecidablePred E] :
+    (#{ω | ¬E ω} : K) / Fintype.card Ω = 1 - (#{ω | E ω} : K) / Fintype.card Ω := by
+  have h : (Fintype.card Ω : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq h, ← Nat.cast_add, add_comm,
+    card_filter_add_card_filter_not, card_univ]
+
+/-- 試行の列の1回の結果の独立性：結果の列 ω : ι → α（どの列も同様に確からしい）のうち，i 回目の結果を
+変えても成り立つかどうかが変わらない事象 R について，R が起こり i 回目の結果が条件 P を満たす列の個数の
+|α| 倍は，R が起こる列の個数と P を満たす結果の個数の積（i 回目の結果は R と独立で，P を満たす確率は
+#{x | P x}/|α|）。（i 回目の結果を x と y で入れ替えると，R が起こり i 回目が x である列と y である列が
+1対1に対応する。） -/
+theorem card_filter_and_apply_mem {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (R : (ι → α) → Prop) [DecidablePred R] (i : ι)
+    (hR : ∀ ω y, R (Function.update ω i y) ↔ R ω) (P : α → Prop) [DecidablePred P] :
+    #{ω | R ω ∧ P (ω i)} * Fintype.card α = #{ω | R ω} * #{x | P x} := by
+  classical
+  -- i 回目の結果を x と y で入れ替えると，R が起こり i 回目が x である列と y である列が1対1に対応する。
+  have h : ∀ x y, #{ω ∈ ({ω | R ω} : Finset _) | ω i = y} =
+      #{ω ∈ ({ω | R ω} : Finset _) | ω i = x} := by
+    intro x y
+    apply card_nbij' (fun ω ↦ Function.update ω i x) (fun ω ↦ Function.update ω i y)
+    · intro ω hω
+      simp only [coe_filter, mem_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
+      exact ⟨(hR ω x).2 hω.1, by simp⟩
+    · intro ω hω
+      simp only [coe_filter, mem_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
+      exact ⟨(hR ω y).2 hω.1, by simp⟩
+    · intro ω hω
+      simp only [coe_filter, mem_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
+      simp [← hω.2]
+    · intro ω hω
+      simp only [coe_filter, mem_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
+      simp [← hω.2]
+  -- i 回目の結果ごとに分けて数える。
+  have hP : #{ω | R ω ∧ P (ω i)} = ∑ x with P x, #{ω ∈ ({ω | R ω} : Finset _) | ω i = x} := by
+    rw [card_eq_sum_card_fiberwise (f := fun ω ↦ ω i) (t := {x | P x})
+      fun ω hω ↦ by simpa using (mem_filter.1 hω).2.2]
+    refine sum_congr rfl fun x hx ↦ ?_
+    simp only [filter_filter]
+    refine congrArg card (filter_congr fun ω _ ↦ ?_)
+    simp only [mem_filter, mem_univ, true_and] at hx
+    exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2 ▸ hx⟩, h.2⟩⟩
+  rw [hP, card_eq_sum_card_fiberwise (s := ({ω | R ω} : Finset _)) (f := fun ω ↦ ω i)
+    (t := univ) (by simp)]
+  rcases isEmpty_or_nonempty α with hα | ⟨⟨x₀⟩⟩
+  · simp
+  · simp only [sum_congr rfl fun x _ ↦ h x₀ x, sum_const, smul_eq_mul, card_univ]
+    ring
+
 /-- 試行の列の1回の結果の独立性：結果の列 ω : ι → α（どの列も同様に確からしい）のうち，i 回目の結果を
 変えても成り立つかどうかが変わらない事象 R について，R が起こり i 回目の結果が x である列の個数の
 |α| 倍は，R が起こる列の個数（i 回目の結果は R と独立で，どの結果も確率 1/|α|）。
-（i 回目の結果を x と y で入れ替えると，R が起こり i 回目が x である列と y である列が1対1に
-対応する。） -/
+`card_filter_and_apply_mem` で P が「x に等しい」の場合。 -/
 theorem card_filter_and_apply_eq {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
     [DecidableEq α] (R : (ι → α) → Prop) [DecidablePred R] (i : ι)
     (hR : ∀ ω y, R (Function.update ω i y) ↔ R ω) (x : α) :
     #{ω | R ω ∧ ω i = x} * Fintype.card α = #{ω | R ω} := by
-  have h : ∀ y, #{ω ∈ ({ω | R ω} : Finset _) | ω i = y} = #{ω | R ω ∧ ω i = x} := by
-    intro y
-    rw [filter_filter]
-    apply card_nbij' (fun ω ↦ Function.update ω i x) (fun ω ↦ Function.update ω i y)
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
-      exact ⟨(hR ω x).2 hω.1, by simp⟩
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω ⊢
-      exact ⟨(hR ω y).2 hω.1, by simp⟩
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
-      simp [← hω.2]
-    · intro ω hω
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hω
-      simp [← hω.2]
-  rw [card_eq_sum_card_fiberwise (s := ({ω | R ω} : Finset _)) (f := fun ω ↦ ω i) (t := univ)
-    (by simp)]
-  simp [h, mul_comm]
+  simpa [filter_eq'] using card_filter_and_apply_mem R i hR (· = x)
 
 end NyushiMath

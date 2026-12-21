@@ -1,6 +1,9 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.PowerOfPoint
+import NyushiMath.Lib.Vector
 
 /-!
 # 東北大学 2026年度入試 理系 第6問
@@ -50,7 +53,7 @@ theorem exists_setting : ∃ A B C D O P Q : Space, Setting A B C D O P Q := by
     fin_cases i <;> simp
   · ext i
     fin_cases i <;> norm_num
-  · simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  · simp [NyushiMath.norm_eq_fin_three]
     norm_num
 
 /-- 6 点 A，B，C，D，O，P が相異なることから，A ≠ P かつ C ≠ D。 -/
@@ -64,53 +67,42 @@ theorem ne_one {A O P : Space} {a : ℝ} (hP : P - O = a • (A - O)) (hAP : A �
   rw [one_smul, sub_left_inj] at hP
   exact hAP hP.symm
 
+/-- OP→ = a OA→，a ≠ 1 ならば，O は直線 AP 上にある（O = A + (1/(1 - a)) AP→）。 -/
+theorem mem_line_of_eq_smul {A O P : Space} {a : ℝ} (hP : P - O = a • (A - O)) (ha : a ≠ 1) :
+    O ∈ line[ℝ, A, P] := by
+  have ha' : a - 1 ≠ 0 := sub_ne_zero.2 ha
+  have hO : AffineMap.lineMap A P (-(a - 1)⁻¹) = O := by
+    rw [AffineMap.lineMap_apply_module', show P - A = (a - 1) • (A - O) by
+      rw [show P = a • (A - O) + O by rw [← hP, sub_add_cancel]]; module, smul_smul, neg_mul,
+      inv_mul_cancel₀ ha', neg_one_smul]
+    abel
+  rw [← hO]
+  exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
+
 /-- O は直線 AP 上にあるので，平面 α 上にある。 -/
 theorem mem_α_of_eq_smul {A B O P : Space} {a : ℝ} (hP : P - O = a • (A - O)) (ha : a ≠ 1) :
-    O ∈ α A B P := by
-  have hA : A ∈ α A B P := subset_affineSpan ℝ _ (by simp)
-  have hP' : P ∈ α A B P := subset_affineSpan ℝ _ (by simp)
-  have ha' : a - 1 ≠ 0 := sub_ne_zero.2 ha
-  have hO : O = (a - 1)⁻¹ • (A -ᵥ P) +ᵥ A := by
-    rw [vsub_eq_sub, vadd_eq_add]
-    have : A - P = (a - 1) • (O - A) := by
-      rw [eq_add_of_sub_eq hP]
-      module
-    rw [this, smul_smul, inv_mul_cancel₀ ha', one_smul, sub_add_cancel]
-  rw [hO]
-  exact AffineSubspace.vadd_mem_of_mem_direction
-    (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction hA hP')) hA
-
-/-- 直線上の点と中心との距離の2乗は媒介変数 t の2次式：|t u→ + w→|² = |u→|² t² + 2 (u→・w→) t + |w→|²。 -/
-theorem norm_smul_add_sq (t : ℝ) (u w : Space) :
-    ‖t • u + w‖ ^ 2 = ‖u‖ ^ 2 * t ^ 2 + 2 * inner ℝ u w * t + ‖w‖ ^ 2 := by
-  rw [norm_add_sq_real, norm_smul, inner_smul_left, Real.norm_eq_abs, mul_pow, sq_abs]
-  simp only [conj_trivial]
-  ring
+    O ∈ α A B P :=
+  affineSpan_mono ℝ (by simp [Set.insert_subset_iff]) (mem_line_of_eq_smul hP ha)
 
 /-- 直線 OA に適用：A，P が中心 K，半径 R の球面（または円）上にあり，OP→ = a OA→，a ≠ 1 ならば，
-a|OA→|² = |OK→|² - R²（点 O の方べき）。 -/
+a|OA→|² = OA→・OP→ = OK² - R²（点 O の方べき。方べきの定理）。 -/
 theorem power_eq {A O P K : Space} {a R : ℝ} (hP : P - O = a • (A - O)) (ha : a ≠ 1)
-    (hA : ‖A - K‖ ^ 2 = R ^ 2) (hPK : ‖P - K‖ ^ 2 = R ^ 2) :
-    a * ‖A - O‖ ^ 2 = ‖O - K‖ ^ 2 - R ^ 2 := by
-  have e₁ : A - K = (1 : ℝ) • (A - O) + (O - K) := by module
-  have e₂ : P - K = a • (A - O) + (O - K) := by rw [← hP]; abel
-  rw [e₁, norm_smul_add_sq] at hA
-  rw [e₂, norm_smul_add_sq] at hPK
-  have h : (a - 1) * (‖A - O‖ ^ 2 * (a + 1) + 2 * inner ℝ (A - O) (O - K)) = 0 := by
-    linear_combination hPK - hA
-  have h' := (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 ha)
-  linear_combination h' - hA
+    (hA : dist A K = R) (hPK : dist P K = R) :
+    a * ‖A - O‖ ^ 2 = dist O K ^ 2 - R ^ 2 := by
+  rw [← NyushiMath.inner_sub_sub_eq_of_mem_sphere (s := ⟨K, R⟩) hA hPK (mem_line_of_eq_smul hP ha),
+    hP, real_inner_smul_right, real_inner_self_eq_norm_sq]
 
 /-- 直線 OB に適用：B が中心 K，半径 R の球面（または円）上にあり，OQ→ = b OB→，
-b|OB→|² = |OK→|² - R² ならば，Q も同じ球面（円）上にある。 -/
+b|OB→|² = OK² - R²（OB→・OQ→ が点 O の方べき）ならば，Q も同じ球面（円）上にある
+（方べきの定理の逆）。 -/
 theorem mem_sphere_of_power {B O Q K : Space} {b R : ℝ} (hQ : Q - O = b • (B - O))
-    (hpow : b * ‖B - O‖ ^ 2 = ‖O - K‖ ^ 2 - R ^ 2) (hB : ‖B - K‖ ^ 2 = R ^ 2) :
-    ‖Q - K‖ ^ 2 = R ^ 2 := by
-  have e₁ : B - K = (1 : ℝ) • (B - O) + (O - K) := by module
-  have e₂ : Q - K = b • (B - O) + (O - K) := by rw [← hQ]; abel
-  rw [e₁, norm_smul_add_sq] at hB
-  rw [e₂, norm_smul_add_sq]
-  linear_combination b * hB + (b - 1) * hpow
+    (hpow : b * ‖B - O‖ ^ 2 = dist O K ^ 2 - R ^ 2) (hB : dist B K = R) : dist Q K = R := by
+  have hQ' : Q = AffineMap.lineMap O B b := by
+    rw [AffineMap.lineMap_apply_module', ← hQ, sub_add_cancel]
+  refine NyushiMath.mem_sphere_of_inner_sub_sub_eq (s := ⟨K, R⟩) hB
+    (hQ' ▸ AffineMap.lineMap_mem_affineSpan_pair _ _ _) ?_
+  rw [hQ, real_inner_smul_right, real_inner_self_eq_norm_sq]
+  exact hpow
 
 /-- 直線 CD と球面の共有点は C と D だけ。 -/
 theorem eq_or_eq_of_mem_line {C D Q K : Space} {R : ℝ} (hCD : C ≠ D) (hQ : Q ∈ line[ℝ, C, D])
@@ -121,8 +113,8 @@ theorem eq_or_eq_of_mem_line {C D Q K : Space} {R : ℝ} (hCD : C ≠ D) (hQ : Q
   have e₂ : AffineMap.lineMap C D t - K = t • (D - C) + (C - K) := by
     rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
     abel
-  rw [e₁, norm_smul_add_sq] at hD
-  rw [e₂, norm_smul_add_sq] at hQK
+  rw [e₁, NyushiMath.norm_smul_add_sq] at hD
+  rw [e₂, NyushiMath.norm_smul_add_sq] at hQK
   have hv : ‖D - C‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 (sub_ne_zero.2 hCD.symm))
   have h : ‖D - C‖ ^ 2 * (t * (t - 1)) = 0 := by linear_combination hQK - t * hD + (t - 1) * hC
   rcases mul_eq_zero.1 ((mul_eq_zero.1 h).resolve_left hv) with ht | ht
@@ -177,8 +169,7 @@ theorem concyclic_of_power {A B O P Q : Space} {a b : ℝ} (hind : AffineIndepen
     (hab : a * ‖A - O‖ ^ 2 = b * ‖B - O‖ ^ 2) (ha : a ≠ 1) (hQα : Q ∈ α A B P) :
     Concyclic ({A, B, P, Q} : Set Space) := by
   set t : Affine.Triangle ℝ Space := ⟨![A, B, P], hind⟩
-  have h : ∀ i, ‖t.points i - t.circumcenter‖ ^ 2 = t.circumradius ^ 2 := fun i ↦ by
-    rw [← dist_eq_norm, t.dist_circumcenter_eq_circumradius i]
+  have h := t.dist_circumcenter_eq_circumradius
   -- 三角形 ABP の外接円に関する点 O の方べき
   have hpow := power_eq hP ha (h 0) (h 2)
   rw [hab] at hpow
@@ -186,11 +177,7 @@ theorem concyclic_of_power {A B O P Q : Space} {a b : ℝ} (hind : AffineIndepen
   refine ⟨⟨t.circumcenter, t.circumradius, ?_⟩, ?_⟩
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     rintro X (rfl | rfl | rfl | rfl)
-    · exact t.dist_circumcenter_eq_circumradius 0
-    · exact t.dist_circumcenter_eq_circumradius 1
-    · exact t.dist_circumcenter_eq_circumradius 2
-    · rw [dist_eq_norm]
-      exact (pow_left_inj₀ (norm_nonneg _) t.circumradius_nonneg two_ne_zero).1 hQc
+    exacts [h 0, h 1, h 2, hQc]
   · have e : ({A, B, P, Q} : Set Space) = {Q, A, B, P} := by
       rw [Set.pair_comm P Q, Set.insert_comm B Q, Set.insert_comm A Q]
     rw [e, coplanar_insert_iff_of_mem_affineSpan hQα]
@@ -235,10 +222,10 @@ theorem part2 {A B C D O P Q : Space} (h : Setting A B C D O P Q) : Q = C ∨ Q 
   obtain ⟨hAP, hCD⟩ := ne_of_nodup hnd
   have hK : ∀ X ∈ ({A, B, C, D, P} : Set Space), ‖X - K‖ ^ 2 = R ^ 2 := fun X hX ↦ by
     rw [← dist_eq_norm, hS X hX]
-  have hpow := power_eq hP (ne_one hP hAP) (hK A (by simp)) (hK P (by simp))
+  have hpow := power_eq hP (ne_one hP hAP) (hS A (by simp)) (hS P (by simp))
   rw [hab] at hpow
   exact eq_or_eq_of_mem_line hCD hQ (hK C (by simp)) (hK D (by simp))
-    (mem_sphere_of_power hQO hpow (hK B (by simp)))
+    (by rw [← dist_eq_norm, mem_sphere_of_power hQO hpow (hS B (by simp))])
 
 end Alt.SpherePower
 

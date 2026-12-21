@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Tohoku.Y2026.Common.SphereDotProducts.Solution
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 東北大学 2026年度入試 後期 理系 第1問
@@ -135,7 +136,7 @@ n→ = (1, 1, 1) とおくと，球面 S 上で w = 3 - 2 n→·OP→（`w_eq_in
 
 /-- |n→| = √3。 -/
 theorem norm_one_one_one : ‖(!₂[1, 1, 1] : Space)‖ = √3 := by
-  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+  rw [NyushiMath.norm_eq_fin_three]
   norm_num
 
 /-- 球面 S 上の点 P で |OP→| = 1。 -/

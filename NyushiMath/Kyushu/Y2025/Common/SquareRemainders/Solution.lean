@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Remainder
 
 /-!
 # 平方数の余りと指数方程式（九州大学 2025年度入試 理系・文系 第3問）
@@ -138,14 +139,6 @@ end Alt.Parity
 
 namespace Alt.ModThree
 
-/-- 整数 n について，n² を 3 で割った余りは 0，1 のいずれかである。 -/
-theorem sq_emod_three (n : ℤ) : n ^ 2 % 3 = 0 ∨ n ^ 2 % 3 = 1 := by
-  -- n を 3 で割った余り r（0 ≤ r < 3）で場合分けする（n² ≡ r² (mod 3)）
-  have h0 : 0 ≤ n % 3 := Int.emod_nonneg n (by norm_num)
-  have h3 : n % 3 < 3 := Int.emod_lt_of_pos n (by norm_num)
-  rw [pow_two, Int.mul_emod]
-  interval_cases n % 3 <;> norm_num
-
 /-- m が奇数のとき，2^m を 3 で割った余りは 2 である（2^m = 2 · 4^j で，4^j ≡ 1 (mod 3)）。 -/
 theorem two_pow_emod_three_of_odd {m : ℕ} (hm : Odd m) : (2 : ℤ) ^ m % 3 = 2 := by
   obtain ⟨j, rfl⟩ := hm
@@ -161,7 +154,7 @@ theorem even_of_isSolution {m n : ℕ} (h : IsSolution m n) : Even m := by
   by_contra hm
   have h2 := two_pow_emod_three_of_odd (Nat.not_even_iff_odd.1 hm)
   rw [hz] at h2
-  rcases sq_emod_three n with h1 | h1 <;> omega
+  rcases NyushiMath.sq_emod_three n with h1 | h1 <;> omega
 
 /-- m = 2k のとき，2^m = n² + 3 は (2^k - n)(2^k + n) = 3 と因数分解できる。 -/
 theorem sub_mul_add_eq_three {k n : ℕ} (h : IsSolution (2 * k) n) :

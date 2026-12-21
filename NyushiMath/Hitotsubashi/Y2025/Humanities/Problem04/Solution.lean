@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Vector
 
 /-!
@@ -47,14 +48,12 @@ def centerC : Set Space :=
 /-- 点 P の原点からの距離の2乗は座標の2乗和。 -/
 theorem dist_O_sq (P : Space) : dist P O ^ 2 = P 0 ^ 2 + P 1 ^ 2 + P 2 ^ 2 := by
   have : O = 0 := by ext i; fin_cases i <;> simp [O]
-  rw [this, dist_zero_right, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+  rw [this, dist_zero_right, NyushiMath.norm_sq_eq_fin_three]
 
 /-- ベクトル v の長さが 10√2 であることは，成分の2乗和が 200 であることと同値。 -/
 theorem norm_eq_iff (v : Space) : ‖v‖ = 10 * √2 ↔ v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 = 200 := by
-  have h : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
-  rw [← pow_left_inj₀ (norm_nonneg v) (by positivity) two_ne_zero, h, mul_pow,
-    Real.sq_sqrt (by norm_num)]
+  rw [← pow_left_inj₀ (norm_nonneg v) (by positivity) two_ne_zero, NyushiMath.norm_sq_eq_fin_three,
+    mul_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
 /-- D の点 P は平面 OAB：4x - 5y - 3z = 0 上にあり，半直線 OQ₁，OQ₂（Q₁(1, 2, -2)，Q₂(3, 0, 4)）
@@ -116,7 +115,7 @@ theorem direction_eq {α : AffineSubspace ℝ Space} {c : Space} (h : IsCircleIn
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.neg_apply] at hp hm
     have : k * (4 * v 0 - 5 * v 1 - 3 * v 2) = 0 := by linear_combination (hp - hm) / 2
     have := (mul_eq_zero.1 this).resolve_left hkpos.ne'
-    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+    simp [NyushiMath.inner_eq_fin_three]
     linarith
   · rw [h.1, Submodule.finrank_orthogonal_span_singleton (n := 2)]
     intro h0
@@ -129,7 +128,7 @@ theorem le_of_isCircleInD {α : AffineSubspace ℝ Space} {c : Space} (h : IsCir
   have hmem : ∀ v : Space, 4 * v 0 - 5 * v 1 - 3 * v 2 = 0 → v ∈ α.direction := by
     intro v hv
     rw [direction_eq h, Submodule.mem_orthogonal_singleton_iff_inner_right]
-    simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+    simp [NyushiMath.inner_eq_fin_three]
     linarith
   have hn₁ : ‖!₂[(-32 / 3 : ℝ), -10 / 3, -26 / 3]‖ = 10 * √2 := by
     rw [norm_eq_iff]; simp; norm_num

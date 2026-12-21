@@ -12,8 +12,11 @@ public import Mathlib
   OX = a OL + b OM + c ON，a + b + c = 1 と書ける。
 - 共面条件（逆）：4点 A, D, E, P が同一平面上にあり AD, AE が1次独立ならば AP = s AD + u AE と
   書ける。
-- 4点 O, A, B, C が同一平面上にないとき，OA, OB, OC は1次独立で，
-  OX を OA, OB, OC で表す係数はただ一通り（係数比較）。
+- 4点 O, A, B, C が同一平面上にない ⟺ OA, OB, OC が1次独立。このとき OX を OA, OB, OC で表す
+  係数はただ一通り（係数比較）で，空間（3次元）ではどの OX もそう表せる（空間ベクトルの基本定理）。
+  互いに直交する 0 でない3ベクトルでの係数比較も置く。AP = s AB + t AC なら4点 A, B, C, P は同一平面上
+  にある（共面条件）。Mathlib にあるのは3点の `affineIndependent_iff_not_collinear` で，4点の同一平面と
+  1次独立の同値はない。
 - 3点 A, B, C が一直線上にない（アフィン独立）⇔ AB, AC が1次独立。このとき AX を AB, AC で表す
   係数はただ一通り（係数比較の平面版）。座標空間では ⇔ AB × AC ≠ 0（外積）。
 - 平面 ABC の方向は AB, AC で張られる。ベクトル v が平面 ABC に垂直 ⇔ v ⊥ AB かつ v ⊥ AC。
@@ -21,6 +24,10 @@ public import Mathlib
 - 平面の方程式：一直線上にない3点 A, B, C が平面 ax + by + cz + d = 0 上にあれば，平面 ABC は
   この平面（一般形は0でない線形関数 φ で φ(X) = d，内積空間では n ⊥ AB, AC のとき n · AX = 0）。
   点 P₀ を通り n に垂直な平面の方程式 n₀(x - x₀) + n₁(y - y₀) + n₂(z - z₀) = 0。
+- 1次結合の大きさ・内積の展開：|su + tv|² = s²|u|² + 2st u·v + t²|v|²，
+  (x₁u + y₁v)·(x₂u + y₂v) = x₁x₂|u|² + (x₁y₂ + y₁x₂) u·v + y₁y₂|v|²。Mathlib にあるのは
+  `norm_add_sq_real`（|x + y|² の展開）で，スカラー倍つきの形はない。
+- 2直線が垂直 ⟺ 方向ベクトルの内積が 0（2点で与えた直線どうし，方向ベクトルで与えた直線）。
 
 点は実ベクトル空間 `V` の元とする（座標空間 `EuclideanSpace ℝ (Fin 3)`・`ℝ × ℝ × ℝ` のどちらにも
 使う）。垂直を使うものは内積空間 `E` の元とする。
@@ -109,29 +116,47 @@ theorem exists_eq_add_of_coplanar {A D E P : V}
   obtain ⟨s, u, h⟩ := Submodule.mem_span_pair.1 hP
   exact ⟨s, u, h.symm⟩
 
-/-- 4点 O, A, B, C が同一平面上にないとき，OA→, OB→, OC→ は1次独立：
-x OA→ + y OB→ + z OC→ = 0 ならば x = y = z = 0。 -/
-theorem eq_zero_of_not_coplanar {O A B C : V}
-    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set V))
-    {x y z : ℝ} (hxyz : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) = 0) :
-    x = 0 ∧ y = 0 ∧ z = 0 := by
+/-- 同一平面上にない条件：4点 O, A, B, C が同一平面上にない ⟺ OA→, OB→, OC→ が1次独立。 -/
+theorem not_coplanar_iff_linearIndependent {O A B C : V} :
+    ¬ Coplanar ℝ ({O, A, B, C} : Set V) ↔ LinearIndependent ℝ ![A -ᵥ O, B -ᵥ O, C -ᵥ O] := by
   have hr : Set.range ![O, A, B, C] = {O, A, B, C} := by
     ext
     simp [Matrix.range_cons, Matrix.range_empty]
     tauto
-  have hind : AffineIndependent ℝ ![O, A, B, C] := by
-    rw [affineIndependent_iff_le_finrank_vectorSpan ℝ _ (n := 3) (by simp), hr]
-    by_contra hlt
-    exact h (coplanar_iff_finrank_le_two.2 (by omega))
-  rw [affineIndependent_iff_of_fintype] at hind
-  have hsum : ∑ i, ![-(x + y + z), x, y, z] i = 0 := by
-    simp [Fin.sum_univ_four]
-    ring
-  have hw := hind _ hsum (by
-    rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hsum O,
-      Finset.weightedVSubOfPoint_apply]
-    simpa [Fin.sum_univ_four] using hxyz)
-  exact ⟨hw 1, hw 2, hw 3⟩
+  have := finite_vectorSpan_of_finite ℝ (Set.toFinite ({O, A, B, C} : Set V))
+  have h : ¬ Coplanar ℝ ({O, A, B, C} : Set V) ↔ AffineIndependent ℝ ![O, A, B, C] := by
+    rw [affineIndependent_iff_le_finrank_vectorSpan ℝ _ (n := 3) (by simp), hr,
+      coplanar_iff_finrank_le_two]
+    omega
+  rw [h, affineIndependent_iff_linearIndependent_vsub ℝ _ (0 : Fin 4),
+    ← linearIndependent_equiv (finSuccAboveEquiv (0 : Fin 4))]
+  congr!
+  ext i : 1
+  fin_cases i <;> rfl
+
+/-- 同一平面上にない条件（係数の形）：4点 O, A, B, C が同一平面上にない ⟺
+x OA→ + y OB→ + z OC→ = 0 ならば x = y = z = 0。`not_coplanar_iff_linearIndependent` を
+係数で書いたもの。 -/
+theorem not_coplanar_iff {O A B C : V} :
+    ¬ Coplanar ℝ ({O, A, B, C} : Set V) ↔ ∀ x y z : ℝ,
+      x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) = 0 → x = 0 ∧ y = 0 ∧ z = 0 := by
+  rw [not_coplanar_iff_linearIndependent, Fintype.linearIndependent_iff]
+  constructor
+  · intro h x y z hxyz
+    have := h ![x, y, z] (by simpa [Fin.sum_univ_three] using hxyz)
+    exact ⟨this 0, this 1, this 2⟩
+  · intro h g hg
+    obtain ⟨h₀, h₁, h₂⟩ := h (g 0) (g 1) (g 2) (by simpa [Fin.sum_univ_three] using hg)
+    intro i
+    fin_cases i <;> assumption
+
+/-- 4点 O, A, B, C が同一平面上にないとき，OA→, OB→, OC→ は1次独立：
+x OA→ + y OB→ + z OC→ = 0 ならば x = y = z = 0。`not_coplanar_iff` の ⇒。 -/
+theorem eq_zero_of_not_coplanar {O A B C : V}
+    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set V))
+    {x y z : ℝ} (hxyz : x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) = 0) :
+    x = 0 ∧ y = 0 ∧ z = 0 :=
+  not_coplanar_iff.1 h x y z hxyz
 
 /-- 係数比較：4点 O, A, B, C が同一平面上にないとき，OX→ を OA→, OB→, OC→ で表す係数は
 ただ一通り。 -/
@@ -144,6 +169,44 @@ theorem coeff_eq_of_not_coplanar {O A B C : V}
   obtain ⟨h₁, h₂, h₃⟩ := eq_zero_of_not_coplanar h (x := x - x') (y := y - y') (z := z - z')
     (by linear_combination (norm := module) he)
   exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- 空間ベクトルの基本定理：3次元の空間で，4点 O, A, B, C が同一平面上にないとき，どのベクトル
+OX→ も OX→ = x OA→ + y OB→ + z OC→ と表せる（表し方がただ一通りであることは
+`coeff_eq_of_not_coplanar`）。 -/
+theorem exists_eq_add_of_not_coplanar (hV : Module.finrank ℝ V = 3) {O A B C : V}
+    (h : ¬ Coplanar ℝ ({O, A, B, C} : Set V)) (X : V) :
+    ∃ x y z : ℝ, X -ᵥ O = x • (A -ᵥ O) + y • (B -ᵥ O) + z • (C -ᵥ O) := by
+  have : FiniteDimensional ℝ V := Module.finite_of_finrank_pos (by omega)
+  have hspan := (not_coplanar_iff_linearIndependent.1 h).span_eq_top_of_card_eq_finrank
+    (by simp [hV])
+  have hmem : X -ᵥ O ∈ Submodule.span ℝ (Set.range ![A -ᵥ O, B -ᵥ O, C -ᵥ O]) := by
+    rw [hspan]
+    exact Submodule.mem_top
+  obtain ⟨g, hg⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hmem
+  exact ⟨g 0, g 1, g 2, by rw [← hg, Fin.sum_univ_three]; simp⟩
+
+/-- 共面条件：AP→ = s AB→ + t AC→ ならば，4点 A, B, C, P は同一平面上にある
+（`mem_affineSpan_iff_exists_vsub_eq` で P は平面 ABC 上にある）。逆は `exists_eq_add_of_coplanar`。 -/
+theorem coplanar_of_vsub_eq {A B C P : V} {s t : ℝ}
+    (h : P -ᵥ A = s • (B -ᵥ A) + t • (C -ᵥ A)) : Coplanar ℝ ({A, B, C, P} : Set V) := by
+  have hmem : P ∈ affineSpan ℝ {A, B, C} := mem_affineSpan_iff_exists_vsub_eq.2 ⟨s, t, h⟩
+  rw [show ({A, B, C, P} : Set V) = insert P {A, B, C} by ext; simp; tauto,
+    coplanar_insert_iff_of_mem_affineSpan hmem]
+  exact coplanar_triple ℝ A B C
+
+/-- 係数比較（互いに直交する3ベクトル）：0 でない u, v, w が互いに直交するとき，
+xu + yv + zw = x'u + y'v + z'w ならば x = x'，y = y'，z = z'。`coeff_eq_of_not_coplanar` で
+O = 0，OA→ = u，OB→ = v，OC→ = w の場合（直交する 0 でないベクトルは1次独立）。 -/
+theorem coeff_eq_of_inner_eq_zero {u v w : E} (hu : u ≠ 0) (hv : v ≠ 0) (hw : w ≠ 0)
+    (huv : ⟪u, v⟫ = 0) (huw : ⟪u, w⟫ = 0) (hvw : ⟪v, w⟫ = 0) {x y z x' y' z' : ℝ}
+    (he : x • u + y • v + z • w = x' • u + y' • v + z' • w) : x = x' ∧ y = y' ∧ z = z' := by
+  have hli : LinearIndependent ℝ ![u, v, w] := by
+    refine linearIndependent_of_ne_zero_of_inner_eq_zero (fun i ↦ ?_) (fun i j hij ↦ ?_)
+    · fin_cases i <;> assumption
+    · fin_cases i <;> fin_cases j <;> simp_all [real_inner_comm]
+  have h := (not_coplanar_iff_linearIndependent (O := (0 : E)) (A := u) (B := v) (C := w)).2
+    (by simpa using hli)
+  exact coeff_eq_of_not_coplanar h (by simpa using he)
 
 /-! ### 3点が一直線上にない条件 -/
 
@@ -348,5 +411,56 @@ theorem mem_mk'_orthogonal_singleton_iff_fin_three {P₀ n X : EuclideanSpace �
       n 0 * (X 0 - P₀ 0) + n 1 * (X 1 - P₀ 1) + n 2 * (X 2 - P₀ 2) = 0 := by
   rw [AffineSubspace.mem_mk', Submodule.mem_orthogonal_singleton_iff_inner_right]
   simp [PiLp.inner_apply, Fin.sum_univ_three, mul_comm]
+
+/-! ### 1次結合の大きさ・内積の展開 -/
+
+/-- 1次結合どうしの内積の展開：
+(x₁u + y₁v)·(x₂u + y₂v) = x₁x₂|u|² + (x₁y₂ + y₁x₂) u·v + y₁y₂|v|²。 -/
+theorem inner_smul_add_smul_smul_add_smul (u v : E) (x₁ y₁ x₂ y₂ : ℝ) :
+    ⟪x₁ • u + y₁ • v, x₂ • u + y₂ • v⟫ =
+      x₁ * x₂ * ‖u‖ ^ 2 + (x₁ * y₂ + y₁ * x₂) * ⟪u, v⟫ + y₁ * y₂ * ‖v‖ ^ 2 := by
+  simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, real_inner_comm u v]
+  ring
+
+/-- ベクトルの1次結合の大きさの展開：|su + tv|² = s²|u|² + 2st u·v + t²|v|²。
+`inner_smul_add_smul_smul_add_smul` で x₁ = x₂ = s，y₁ = y₂ = t の場合。 -/
+theorem norm_smul_add_smul_sq (u v : E) (s t : ℝ) :
+    ‖s • u + t • v‖ ^ 2 = s ^ 2 * ‖u‖ ^ 2 + 2 * s * t * ⟪u, v⟫ + t ^ 2 * ‖v‖ ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_smul_add_smul_smul_add_smul]
+  ring
+
+/-- ベクトルの1次結合の大きさの展開（一方の係数が 1 の場合）：|tu + v|² = t²|u|² + 2t u·v + |v|²。
+`norm_smul_add_smul_sq` で s = t，t = 1 の場合（直線 X = tu + v 上の点の大きさを t の2次式で表す）。 -/
+theorem norm_smul_add_sq (u v : E) (t : ℝ) :
+    ‖t • u + v‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 + 2 * t * ⟪u, v⟫ + ‖v‖ ^ 2 := by
+  have h := norm_smul_add_smul_sq u v t 1
+  rw [one_smul] at h
+  rw [h]
+  ring
+
+/-- ベクトルの1次結合の大きさの展開（正規直交の場合）：直交する単位ベクトル u, v について
+|au + bv|² = a² + b²。`norm_smul_add_smul_sq` で |u| = |v| = 1，u·v = 0 の場合。 -/
+theorem norm_smul_add_smul_sq_of_orthonormal {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = 0) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + b ^ 2 := by
+  rw [norm_smul_add_smul_sq, hu, hv, huv]
+  ring
+
+/-! ### 2直線が垂直 -/
+
+/-- 2直線が垂直：2点 P, Q を通る直線と2点 R, S を通る直線が垂直であることは，
+PQ→ · RS→ = 0 と同値。 -/
+theorem isOrtho_line_line_iff {P Q R S : E} :
+    line[ℝ, P, Q].direction ⟂ line[ℝ, R, S].direction ↔ ⟪Q -ᵥ P, S -ᵥ R⟫ = 0 := by
+  rw [direction_affineSpan, direction_affineSpan, vectorSpan_pair_rev, vectorSpan_pair_rev,
+    Submodule.isOrtho_span]
+  simp
+
+/-- 2直線が垂直（方向ベクトルの形）：2点 P, Q を通る直線と方向ベクトル v の直線が垂直である
+ことは，PQ→ · v = 0 と同値。 -/
+theorem isOrtho_line_span_singleton_iff {P Q v : E} :
+    line[ℝ, P, Q].direction ⟂ (ℝ ∙ v) ↔ ⟪Q -ᵥ P, v⟫ = 0 := by
+  rw [direction_affineSpan, vectorSpan_pair_rev, Submodule.isOrtho_span]
+  simp
 
 end NyushiMath

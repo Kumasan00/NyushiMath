@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 東京科学大学 2025年度入試 医学科 第3問
@@ -303,29 +304,19 @@ theorem exp_eq_mul_pair {c : ℝ} (hc : exp 1 < c) :
     rw [interior_Ici] at hx
     rw [(hd x).deriv, sub_pos, ← exp_log hc₀]
     exact exp_lt_exp.2 hx
-  obtain ⟨x₁, hx₁, hgx₁⟩ := intermediate_value_Icc' (by linarith : (0 : ℝ) ≤ m)
-    hcont.continuousOn ⟨hgm.le, by simp [hg]⟩
-  have h2c : m ≤ 2 * c := by linarith [log_le_sub_one_of_pos hc₀]
-  have hg2c : 0 ≤ g (2 * c) := by
+  -- g(0) = 1 > 0，g(2c) > 0 なので，増減表より g(x) = 0 の解は x = log c の左右に1つずつ
+  have h2c : m < 2 * c := by linarith [log_le_sub_one_of_pos hc₀]
+  have hg2c : 0 < g (2 * c) := by
     simp only [hg]
     nlinarith [quadratic_le_exp_of_nonneg (by linarith : 0 ≤ 2 * c)]
-  obtain ⟨x₂, hx₂, hgx₂⟩ := intermediate_value_Icc h2c hcont.continuousOn ⟨hgm.le, hg2c⟩
-  have hmem (x : ℝ) : exp x = c * x ↔ g x = 0 := by simp [hg, sub_eq_zero]
-  refine ⟨x₁, x₂, ?_, ?_⟩
-  · rintro rfl
-    have : x₁ = m := le_antisymm hx₁.2 hx₂.1
-    rw [this] at hgx₁
-    linarith
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, hmem]
-    constructor
-    · intro hx
-      rcases le_total x m with hxm | hxm
-      · exact Or.inl (hanti.injOn hxm hx₁.2 (hx.trans hgx₁.symm))
-      · exact Or.inr (hmono.injOn hxm hx₂.1 (hx.trans hgx₂.symm))
-    · rintro (rfl | rfl)
-      · exact hgx₁
-      · exact hgx₂
+  obtain ⟨x₁, x₂, h₁, h₂, hs⟩ := NyushiMath.eq_pair_of_strictAntiOn_of_strictMonoOn
+    Set.ordConnected_univ (hanti.mono Set.inter_subset_right) (hmono.mono Set.inter_subset_right)
+    hcont.continuousOn trivial hgm trivial (by linarith : (0 : ℝ) < m) (by simp [hg]) trivial h2c
+    hg2c
+  refine ⟨x₁, x₂, (h₁.trans h₂).ne, ?_⟩
+  rw [← hs]
+  ext x
+  simp [hg, sub_eq_zero]
 
 /-- e^x = cx（c > 0）の実数解の個数は，c > e のとき 2，c = e のとき 1，c < e のとき 0。 -/
 theorem encard_exp_eq_mul {c : ℝ} (hc : 0 < c) :

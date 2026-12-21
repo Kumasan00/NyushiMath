@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.MeanInequality
+import NyushiMath.Lib.Quadratic
 
 /-!
 # 東京大学 2025年度入試 文科 第1問
@@ -199,38 +200,31 @@ end Alt.AMGM
 
 namespace Alt.RootLocation
 
-/-- p² ≥ 2 のとき，x = (p + √(p² - 2))/2 は 2次方程式 x² - px + 1/2 = 0 の解。 -/
-theorem larger_root {p : ℝ} (hp : 2 ≤ p ^ 2) :
-    ((p + Real.sqrt (p ^ 2 - 2)) / 2) ^ 2 - p * ((p + Real.sqrt (p ^ 2 - 2)) / 2) + 1 / 2 = 0 := by
-  have h := Real.sq_sqrt (by linarith : (0 : ℝ) ≤ p ^ 2 - 2)
-  linear_combination h / 4
-
 /-- 2次方程式 a² - ca + 1/2 = 0 が正の解をもつ条件：f(a) = a² - ca + 1/2 は f(0) = 1/2 > 0 なので，
-軸 a = c/2 が正で頂点の値 f(c/2) が 0 以下。 -/
-theorem exists_pos_root_iff_vertex (c : ℝ) :
-    (∃ a > 0, a ^ 2 - c * a + 1 / 2 = 0) ↔
-      0 < c / 2 ∧ (c / 2) ^ 2 - c * (c / 2) + 1 / 2 ≤ 0 := by
+判別式 c² - 2 が 0 以上で軸 a = c/2 が正（解の配置）。 -/
+theorem exists_pos_root_iff (c : ℝ) :
+    (∃ a > 0, a ^ 2 - c * a + 1 / 2 = 0) ↔ 0 ≤ c ^ 2 - 2 ∧ 0 < c / 2 := by
+  have h := NyushiMath.exists_quadratic_eq_zero_Ioi_iff (a := 1) (b := -c) (c := 1 / 2) (k := 0)
+    one_pos
+  simp only [one_mul, neg_mul, ← sub_eq_add_neg] at h
+  rw [h]
   constructor
-  · rintro ⟨a, ha, h⟩
-    refine ⟨?_, ?_⟩
-    · nlinarith
-    · nlinarith [sq_nonneg (a - c / 2)]
-  · rintro ⟨hc, hv⟩
-    have := Real.sqrt_nonneg (c ^ 2 - 2)
-    exact ⟨(c + Real.sqrt (c ^ 2 - 2)) / 2, by linarith, larger_root (by nlinarith)⟩
+  · rintro (h | ⟨h₁, h₂⟩)
+    · norm_num at h
+    · constructor <;> linarith
+  · rintro ⟨h₁, h₂⟩
+    exact Or.inr ⟨by linarith, by linarith⟩
 
-/-- 軸 c/2 が正で頂点の値 1/2 - c²/4 が 0 以下となる条件は c ≥ √2。 -/
-theorem vertex_iff (c : ℝ) :
-    (0 < c / 2 ∧ (c / 2) ^ 2 - c * (c / 2) + 1 / 2 ≤ 0) ↔ Real.sqrt 2 ≤ c := by
+/-- 判別式 c² - 2 が 0 以上で軸 c/2 が正となる条件は c ≥ √2。 -/
+theorem vertex_iff (c : ℝ) : (0 ≤ c ^ 2 - 2 ∧ 0 < c / 2) ↔ Real.sqrt 2 ≤ c := by
   have h2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
   have hs : 0 < Real.sqrt 2 := by positivity
   constructor
   · rintro ⟨hc, hv⟩
-    calc Real.sqrt 2 ≤ Real.sqrt (c ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+    calc Real.sqrt 2 ≤ Real.sqrt (c ^ 2) := Real.sqrt_le_sqrt (by linarith)
       _ = c := Real.sqrt_sq (by linarith)
   · intro hc
-    refine ⟨by linarith, ?_⟩
-    nlinarith
+    refine ⟨by nlinarith, by linarith⟩
 
 /-- a > 0 のとき，c = a + 1/(2a) は a² - ca + 1/2 = 0 と同値。 -/
 theorem eq_iff_quadratic {a : ℝ} (ha : 0 < a) (c : ℝ) :
@@ -245,64 +239,33 @@ theorem eq_iff_quadratic {a : ℝ} (ha : 0 < a) (c : ℝ) :
 
 /-- a がすべての正の実数を動くときの c = a + 1/(2a) の値域は c ≥ √2。 -/
 theorem mem_W1 (c : ℝ) : (∃ a > 0, c = a + 1 / (2 * a)) ↔ Real.sqrt 2 ≤ c := by
-  rw [← vertex_iff, ← exists_pos_root_iff_vertex]
+  rw [← vertex_iff, ← exists_pos_root_iff]
   exact exists_congr fun a ↦ ⟨fun ⟨ha, h⟩ ↦ ⟨ha, (eq_iff_quadratic ha c).1 h⟩,
     fun ⟨ha, h⟩ ↦ ⟨ha, (eq_iff_quadratic ha c).2 h⟩⟩
 
 /-- 2次方程式 g(c) = c² - rc + 1/2 = 0 が √2 以上の解をもつ条件：g(√2) ≤ 0，または
-g(√2) ≥ 0 かつ軸 r/2 が √2 以上かつ頂点の値 g(r/2) が 0 以下。 -/
+判別式 r² - 2 が 0 以上で軸 r/2 が √2 より大きい（解の配置）。 -/
 theorem exists_root_ge_iff (r : ℝ) :
     (∃ c ≥ Real.sqrt 2, c ^ 2 - r * c + 1 / 2 = 0) ↔
-      Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0 ∨
-        (0 ≤ Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ∧ Real.sqrt 2 ≤ r / 2 ∧
-          (r / 2) ^ 2 - r * (r / 2) + 1 / 2 ≤ 0) := by
-  have h2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-  have hs : 0 < Real.sqrt 2 := by positivity
-  constructor
-  · rintro ⟨c, hc, h⟩
-    by_cases hg : Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0
-    · exact Or.inl hg
-    · push Not at hg
-      -- g(c) - g(√2) = (c - √2)(c + √2 - r) < 0 より c > √2 かつ c + √2 < r
-      have hc' : Real.sqrt 2 < c := by
-        rcases hc.lt_or_eq with hc' | hc'
-        · exact hc'
-        · rw [← hc'] at h; linarith
-      have hr : c + Real.sqrt 2 < r := by
-        by_contra hr
-        push Not at hr
-        nlinarith [mul_nonneg (sub_nonneg.2 hc'.le) (sub_nonneg.2 hr)]
-      exact Or.inr ⟨hg.le, by linarith, by nlinarith [sq_nonneg (c - r / 2)]⟩
-  · have hr2 : ∀ r : ℝ, 2 ≤ r ^ 2 → Real.sqrt 2 ≤ r / 2 ∨
-        Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0 →
-        Real.sqrt 2 ≤ (r + Real.sqrt (r ^ 2 - 2)) / 2 := by
-      intro r hr hor
-      have hd := Real.sq_sqrt (by linarith : (0 : ℝ) ≤ r ^ 2 - 2)
-      have hd0 := Real.sqrt_nonneg (r ^ 2 - 2)
-      rcases hor with hor | hor
-      · linarith
-      · by_contra hlt
-        push Not at hlt
-        nlinarith [mul_self_lt_mul_self hd0
-          (by linarith : Real.sqrt (r ^ 2 - 2) < 2 * Real.sqrt 2 - r)]
-    rintro (hg | ⟨_, hax, hv⟩)
-    · have hr : 2 ≤ r ^ 2 := by nlinarith
-      exact ⟨_, hr2 r hr (Or.inr hg), larger_root hr⟩
-    · have hr : 2 ≤ r ^ 2 := by nlinarith
-      exact ⟨_, hr2 r hr (Or.inl hax), larger_root hr⟩
+      Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0 ∨ (0 ≤ r ^ 2 - 2 ∧ Real.sqrt 2 < r / 2) := by
+  have h := NyushiMath.exists_quadratic_eq_zero_Ici_iff (a := 1) (b := -r) (c := 1 / 2)
+    (k := Real.sqrt 2) one_pos
+  simp only [one_mul, neg_mul, ← sub_eq_add_neg] at h
+  rw [h]
+  refine or_congr Iff.rfl (and_congr (by constructor <;> intro h <;> linarith) ?_)
+  rw [neg_neg, mul_one]
 
-/-- 上の条件の第2の場合は起こらず，条件は g(√2) = 5/2 - √2 r ≤ 0，すなわち r ≥ 5√2/4。 -/
+/-- 上の条件の第2の場合（軸 r/2 > √2）も r ≥ 5√2/4 を満たし，条件は g(√2) = 5/2 - √2 r ≤ 0，
+すなわち r ≥ 5√2/4。 -/
 theorem root_cond_iff (r : ℝ) :
-    (Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0 ∨
-        (0 ≤ Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ∧ Real.sqrt 2 ≤ r / 2 ∧
-          (r / 2) ^ 2 - r * (r / 2) + 1 / 2 ≤ 0)) ↔ 5 * Real.sqrt 2 / 4 ≤ r := by
+    (Real.sqrt 2 ^ 2 - r * Real.sqrt 2 + 1 / 2 ≤ 0 ∨ (0 ≤ r ^ 2 - 2 ∧ Real.sqrt 2 < r / 2)) ↔
+      5 * Real.sqrt 2 / 4 ≤ r := by
   have h2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
   have hs : 0 < Real.sqrt 2 := by positivity
   constructor
-  · rintro (hg | ⟨hg, hax, _⟩)
+  · rintro (hg | ⟨-, hax⟩)
     · nlinarith
-    · -- g(√2) ≥ 0 から r ≤ 5√2/4 < 2√2 となり，軸 r/2 ≥ √2 と両立しない
-      nlinarith
+    · linarith
   · intro hr
     left
     nlinarith

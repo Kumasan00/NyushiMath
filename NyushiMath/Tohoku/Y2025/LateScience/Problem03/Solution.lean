@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Quadratic
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第3問
@@ -158,55 +159,6 @@ theorem main :
 
 namespace Alt.RootLocation
 
-/-- 端点での値の積が 0 以下なら，h(t) = t² + pt + q = 0 は α ≤ t ≤ β に解をもつ（中間値の定理）。 -/
-theorem exists_root_of_mul_nonpos {p q α β : ℝ} (hαβ : α ≤ β)
-    (h : (α ^ 2 + p * α + q) * (β ^ 2 + p * β + q) ≤ 0) :
-    ∃ t ∈ Set.Icc α β, t ^ 2 + p * t + q = 0 := by
-  have hc : ContinuousOn (fun t : ℝ ↦ t ^ 2 + p * t + q) (Set.Icc α β) :=
-    (by fun_prop : Continuous fun t : ℝ ↦ t ^ 2 + p * t + q).continuousOn
-  rcases mul_nonpos_iff.1 h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-  · exact intermediate_value_Icc' hαβ hc ⟨h₂, h₁⟩
-  · exact intermediate_value_Icc hαβ hc ⟨h₁, h₂⟩
-
-/-- h(α) ≥ 0，判別式が 0 以上，軸 t = -p/2 が α ≤ t ≤ β にあれば，
-h(t) = t² + pt + q = 0 は α ≤ t ≤ β に解をもつ（h(α) ≥ 0 ≥ h(-p/2) と中間値の定理）。 -/
-theorem exists_root_of_axis {p q α β : ℝ} (hα : 0 ≤ α ^ 2 + p * α + q)
-    (hD : 0 ≤ p ^ 2 - 4 * q) (hα' : 2 * α ≤ -p) (hβ' : -p ≤ 2 * β) :
-    ∃ t ∈ Set.Icc α β, t ^ 2 + p * t + q = 0 := by
-  have hc : ContinuousOn (fun t : ℝ ↦ t ^ 2 + p * t + q) (Set.Icc α (-p / 2)) :=
-    (by fun_prop : Continuous fun t : ℝ ↦ t ^ 2 + p * t + q).continuousOn
-  obtain ⟨t, ⟨ht₀, ht₁⟩, ht⟩ :=
-    intermediate_value_Icc' (by linarith) hc ⟨by linarith, hα⟩
-  exact ⟨t, ⟨ht₀, by linarith⟩, ht⟩
-
-/-- h(t) = t² + pt + q = 0 が α ≤ t ≤ β に解をもつならば，h(α)h(β) ≤ 0 であるか，
-h(α) ≥ 0，h(β) ≥ 0，判別式 ≥ 0，軸 t = -p/2 が α ≤ t ≤ β にある。 -/
-theorem cond_of_exists_root {p q α β : ℝ} (h : ∃ t ∈ Set.Icc α β, t ^ 2 + p * t + q = 0) :
-    (α ^ 2 + p * α + q) * (β ^ 2 + p * β + q) ≤ 0 ∨
-      (0 ≤ α ^ 2 + p * α + q ∧ 0 ≤ β ^ 2 + p * β + q ∧ 0 ≤ p ^ 2 - 4 * q ∧
-        2 * α ≤ -p ∧ -p ≤ 2 * β) := by
-  obtain ⟨t, ⟨ht₀, ht₁⟩, ht⟩ := h
-  by_cases hm : (α ^ 2 + p * α + q) * (β ^ 2 + p * β + q) ≤ 0
-  · exact Or.inl hm
-  right
-  push Not at hm
-  rcases pos_and_pos_or_neg_and_neg_of_mul_pos hm with ⟨hα, hβ⟩ | ⟨hα, hβ⟩
-  · refine ⟨hα.le, hβ.le, by nlinarith [sq_nonneg (2 * t + p)], ?_, ?_⟩
-    · by_contra hc
-      push Not at hc
-      nlinarith [mul_nonneg (by linarith : 0 ≤ t - α) (by linarith : 0 ≤ t + α + p)]
-    · by_contra hc
-      push Not at hc
-      nlinarith [mul_nonneg (by linarith : 0 ≤ β - t) (by linarith : 0 ≤ -(t + β + p))]
-  · exfalso
-    have hid : (β - α) * (t ^ 2 + p * t + q) = (β - t) * (α ^ 2 + p * α + q) +
-        (t - α) * (β ^ 2 + p * β + q) + (β - α) * (t - α) * (t - β) := by ring
-    rcases eq_or_lt_of_le ht₀ with rfl | hlt
-    · linarith
-    · nlinarith [mul_nonneg (by linarith : 0 ≤ β - t) (by linarith : 0 ≤ -(α ^ 2 + p * α + q)),
-        mul_nonneg (mul_nonneg (by linarith : 0 ≤ β - α) (by linarith : 0 ≤ t - α))
-          (by linarith : 0 ≤ β - t)]
-
 /-- 放物線が線分 OP と共有点をもつのは，h(t) = t² - (2a + 1)t + a² - b について
 h(0)h(1) ≤ 0 であるか，h(0) ≥ 0，h(1) ≥ 0，判別式 ≥ 0，軸 t = a + 1/2 が 0 ≤ t ≤ 1 に
 あるときである。 -/
@@ -214,20 +166,13 @@ theorem meets_OP_iff_cond (a b : ℝ) :
     (parabola a b ∩ segment ℝ (0, 0) (1, 1)).Nonempty ↔
       (a ^ 2 - b) * (a ^ 2 - 2 * a - b) ≤ 0 ∨
         (0 ≤ a ^ 2 - b ∧ 0 ≤ a ^ 2 - 2 * a - b ∧ 0 ≤ 4 * a + 1 + 4 * b ∧
-          0 ≤ 2 * a + 1 ∧ 2 * a + 1 ≤ 2) := by
-  have hq (t : ℝ) : b = (t - a) ^ 2 - t ↔ t ^ 2 + -(2 * a + 1) * t + (a ^ 2 - b) = 0 := by
+          0 ≤ a + 1 / 2 ∧ a + 1 / 2 ≤ 1) := by
+  have hq (t : ℝ) : b = (t - a) ^ 2 - t ↔ 1 * t ^ 2 + -(2 * a + 1) * t + (a ^ 2 - b) = 0 := by
     constructor <;> intro h <;> linarith
   rw [meets_OP_iff]
   simp only [hq]
-  constructor
-  · intro h
-    have := cond_of_exists_root h
-    ring_nf at this ⊢
-    exact this
-  · intro h
-    rcases h with h | ⟨h₀, -, hD, h₂, h₃⟩
-    · exact exists_root_of_mul_nonpos zero_le_one (by ring_nf at h ⊢; exact h)
-    · exact exists_root_of_axis (by linarith) (by nlinarith) (by linarith) (by linarith)
+  rw [NyushiMath.exists_quadratic_eq_zero_Icc_iff one_pos zero_le_one]
+  ring_nf
 
 /-- 0 ≤ a のとき，放物線が線分 AB と共有点をもつのは，k(x) = x² - (2a + 1)x + a² - 1 - b に
 ついて k(-1)k(0) ≤ 0 のときである（軸 x = a + 1/2 > 0 なので，-1 ≤ x ≤ 0 に2解をもつことはない）。 -/
@@ -235,18 +180,17 @@ theorem meets_AB_iff_cond {a : ℝ} (b : ℝ) (ha : 0 ≤ a) :
     (parabola a b ∩ segment ℝ (-1, 0) (0, 1)).Nonempty ↔
       ((a + 1) ^ 2 - b) * (a ^ 2 - 1 - b) ≤ 0 := by
   have hq (x : ℝ) :
-      b = (x - a) ^ 2 - x - 1 ↔ x ^ 2 + -(2 * a + 1) * x + (a ^ 2 - 1 - b) = 0 := by
+      b = (x - a) ^ 2 - x - 1 ↔ 1 * x ^ 2 + -(2 * a + 1) * x + (a ^ 2 - 1 - b) = 0 := by
     constructor <;> intro h <;> linarith
   rw [meets_AB_iff]
   simp only [hq]
+  rw [NyushiMath.exists_quadratic_eq_zero_Icc_iff one_pos (by norm_num)]
+  ring_nf
   constructor
-  · intro h
-    rcases cond_of_exists_root h with h | ⟨-, -, -, -, h₄⟩
-    · ring_nf at h ⊢
-      exact h
+  · rintro (h | ⟨-, -, -, -, h⟩)
+    · exact h
     · linarith
-  · intro h
-    exact exists_root_of_mul_nonpos (by norm_num) (by ring_nf at h ⊢; exact h)
+  · exact Or.inl
 
 /-- 別解（解の配置）：E は，0 ≤ a ≤ 1/2 で -a - 1/4 ≤ b ≤ a² の部分と，1/2 ≤ a ≤ 1 で
 a² - 1 ≤ b ≤ a² の部分の和集合（境界を含む）である。 -/

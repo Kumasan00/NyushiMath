@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -101,12 +102,8 @@ theorem cos_angle_ACB {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C)
     simpa using hind.injective.ne (show (1 : Fin 3) ≠ 2 by decide)
   have hCA : C ≠ A := by
     simpa using hind.injective.ne (show (2 : Fin 3) ≠ 0 by decide)
-  have ha : dist B C ≠ 0 := dist_ne_zero.2 hBC
-  have hb : dist C A ≠ 0 := dist_ne_zero.2 hCA
-  have hcos := EuclideanGeometry.law_cos A C B
-  rw [dist_comm A C] at hcos
-  field_simp
-  linarith
+  rw [NyushiMath.cos_angle_eq_dist_sq hCA.symm hBC, dist_comm C A, dist_comm C B]
+  ring
 
 /-- (3) (2) の答え (a, b, c) = (3, 4, 5)，(4, 5, 6) を代入：(3, 4, 5) のとき cos∠ACB = 0，
 (4, 5, 6) のとき cos∠ACB = 1/8。 -/

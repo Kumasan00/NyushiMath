@@ -21,6 +21,31 @@ def Seq (x y : ℕ → ℝ) : Prop :=
   (∀ n ≥ 1, 0 < x n ∧ 0 < y n) ∧ x 1 = 2 ∧ y 1 = 1 / 2 ∧
     ∀ n ≥ 1, x (n + 1) = x n ^ 5 * y n ^ 2 ∧ y (n + 1) = x n * y n ^ 6
 
+/-- 条件を満たす正の実数からなる数列 {xₙ}，{yₙ} が存在する。 -/
+theorem exists_seq : ∃ x y : ℕ → ℝ, Seq x y := by
+  -- p n = (xₙ, yₙ)。p 0 は使わないので (1, 1) とし，p 1 = (2, 1/2) から漸化式どおりに作る。
+  let p : ℕ → ℝ × ℝ := fun n ↦ Nat.rec (motive := fun _ ↦ ℝ × ℝ) (1, 1)
+    (fun k q ↦ if k = 0 then (2, 1 / 2) else (q.1 ^ 5 * q.2 ^ 2, q.1 * q.2 ^ 6)) n
+  have hsucc : ∀ k, p (k + 1) =
+      if k = 0 then (2, 1 / 2) else ((p k).1 ^ 5 * (p k).2 ^ 2, (p k).1 * (p k).2 ^ 6) :=
+    fun _ ↦ rfl
+  have hpos : ∀ n, 0 < (p n).1 ∧ 0 < (p n).2 := by
+    intro n
+    induction n with
+    | zero => exact ⟨one_pos, one_pos⟩
+    | succ k ih =>
+      obtain ⟨hx, hy⟩ := ih
+      rw [hsucc]
+      split_ifs
+      · norm_num
+      · exact ⟨by positivity, by positivity⟩
+  refine ⟨fun n ↦ (p n).1, fun n ↦ (p n).2, fun n _ ↦ hpos n, ?_, ?_, fun n hn ↦ ?_⟩
+  · rfl
+  · rfl
+  · beta_reduce
+    rw [hsucc n, ite_eq_right (by omega)]
+    exact ⟨rfl, rfl⟩
+
 /-- 数列 {cₙ} (n = 1, 2, 3, …) が等比数列である：ある r について c_{n+1} = r cₙ (n = 1, 2, 3, …)。 -/
 def IsGeometric (c : ℕ → ℝ) : Prop := ∃ r, ∀ n ≥ 1, c (n + 1) = r * c n
 

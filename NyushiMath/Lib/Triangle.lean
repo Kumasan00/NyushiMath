@@ -235,30 +235,6 @@ theorem area_triangle_infDist (A B C : EuclideanSpace ℝ (Fin 2)) :
       dist B C * Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) / 2 := by
   rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume, area_triangle_infDist_hausdorff]
 
-/-- 三角形の面積 = ½ × 底辺 × 高さ（点と直線の距離の公式）：2点 B, C が直線 ax + by + c = 0
-（(a, b) ≠ (0, 0)）上にあるとき，3点 A(x₀, y₀), B, C を頂点とする三角形の面積は
-½ BC · |ax₀ + by₀ + c|/√(a² + b²)。`area_triangle_infDist` で，高さを点と直線の距離の公式
-`infDist_line` で表した形。 -/
-theorem area_triangle_line (A B C : ℝ × ℝ) {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0)
-    (hB : a * B.1 + b * B.2 + c = 0) (hC : a * C.1 + b * C.2 + c = 0) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
-      √((C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2) * (|a * A.1 + b * A.2 + c| / √(a ^ 2 + b ^ 2)) / 2 := by
-  rcases eq_or_ne B C with rfl | hBC
-  · rw [area_triangle]
-    simp
-  have hBC' : (!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) ≠ !₂[C.1, C.2] := by
-    intro h
-    exact hBC (Prod.ext (by simpa using congrArg (· 0) h) (by simpa using congrArg (· 1) h))
-  rw [volume_convexHull_triangle_toLp_fin_two, area_triangle_infDist,
-    line_eq_setOf_fin_two hab hBC' (by simpa using hB) (by simpa using hC), infDist_line _ hab,
-    EuclideanSpace.dist_eq]
-  have h : ∑ i : Fin 2, dist ((!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) i) (!₂[C.1, C.2] i) ^ 2 =
-      (C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2 := by
-    simp [Fin.sum_univ_two, Real.dist_eq, sq_abs]
-    ring
-  rw [h]
-  simp
-
 open RealInnerProductSpace in
 /-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。
 `area_triangle_inner` で |AB→| = |AC→| = a，AB→·AC→ = a²/2 の場合。 -/

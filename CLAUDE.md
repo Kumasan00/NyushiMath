@@ -113,12 +113,11 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 置くのは定理だけ。`def` は置かない（主張の照合で Lib まで読ませないため）。主張の `def` は Mathlib の言葉だけで書く。
 - 定理は一般形と特殊形の族で置く。
   - 一般形：入試で使う可能性のある最も一般的な形で書く。入試に現れる型・次元・パラメータをすべて覆うところまで一般化し、それより先には進めない（平面と空間 → 内積空間 `E`、ℝ と ℂ → 体 `K`、問題ごとに指数が違う → 任意の `m n`）。新しい `def` が要る一般化はしない。Mathlib にもっと一般的な定理があれば、それをこの形に特殊化して証明する。
-  - 特殊形：受験で公式として定着している形や、よく使う形があれば足す。一般形から証明し、docstring にどの一般形のどの場合かを書く（例：1/6公式は「ベータ積分の公式で m = n = 1 の場合」）。
+  - 特殊形：使う問題が出てから足す（一般形は先に置いてよい）。使う問題がなくても置いてよいのは、受験で公式として名前が定着している形（1/6公式、ヘロンの公式、点と平面の距離の公式など）と、使われている定理と対になる形（sin と cos、平面と空間、増加と減少、≦ と < など）だけ。一般形から証明し、docstring にどの一般形のどの場合かを書く（例：1/6公式は「ベータ積分の公式で m = n = 1 の場合」）。
   - 例：`integral_sub_pow_mul_sub_pow`（ベータ積分）→ `integral_sub_mul_sub`（1/6公式）、`infDist_hyperplane` → `infDist_line`・`infDist_plane`、`volume_annularSector` → `volume_sector`。
 - 2問以上で使うもの、または受験で一般に証明なしに使われる事実（公式・暗黙の前提）に限る。1問だけで使う、その問題に固有の事実は置かない。判定は族で行い、族のどれかが満たせば一般形も置く。
-- Mathlib にある形は置かない。Mathlib の定理に引数を渡すだけで得られる形（証明が1行の具体化）は、一般形でも特殊形でも置かない。座標への書き換え・副条件の処理・受験の記法への変換など、実質的な証明が要るものだけ置く。
-  - ベクトルの成分表示（内積・大きさ・距離の2乗・和・差・実数倍など。`NyushiMath/Lib/Coordinate.lean`）は、Mathlib の n 次元の形（`PiLp.inner_apply`・`EuclideanSpace.real_norm_sq_eq`・`EuclideanSpace.dist_sq_eq` など）を平面・空間の成分に展開した特殊形として置く。展開した形は次元ごとにしか書けず、多くの問題で同じ書き換えをくり返すことになるから。
-  - 例外：特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）は、証明が1行でも置く。0 から 2π までの角で族をなし、多くの問題で使うから。
+- Mathlib にある形は置かない。Mathlib の定理1つに引数を渡すだけで使える形は、一般形でも特殊形でも置かない。置くのは、使う側で2段以上の書き換え（座標への展開・副条件の処理・受験の記法への変換など）が要り、同じ書き換えが2問以上でくり返される形。判定は Lib での証明の長さでなく、使う側の手間で行う（Lib での証明が1行でも置いてよい）。
+  - 例：ベクトルの成分表示（内積・大きさ・距離の2乗・和・差・実数倍など。`NyushiMath/Lib/Coordinate.lean`）は、Mathlib の n 次元の形（`PiLp.inner_apply`・`EuclideanSpace.real_norm_sq_eq`・`EuclideanSpace.dist_sq_eq` など）を平面・空間の成分に展開した特殊形として置く（展開した形は次元ごとにしか書けない）。特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）も、0 から 2π までの角の族として置く。
 - 記法は一般形・特殊形とも、問題の主張で使う言葉（点集合の `volume`、`connectedComponentIn`、`μH[1]`、`Metric.infDist` など）と受験での形（`∫ x in a..b`、`Set.Icc` など）で書く。高校範囲を超える言葉は、問題の主張で使うものに限る。docstring には公式名（名前がなければ、受験でどう使われる事実か）を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
 - 座標平面・座標空間の型は、その定理を使う問題の主張の型に合わせる（「主張の書き方」）。`EuclideanSpace ℝ (Fin n)` の図形に `ℝ × ℝ`・`ℝ × ℝ × ℝ` の定理を使うときは、`volume_preimage_toLp_fin_two`・`volume_preimage_toLp_fin_three` で言い換える。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。

@@ -839,16 +839,6 @@ theorem closure_connectedComponentIn_diff_hyperplane {K : Set E} {x₀ : E}
     simp only [Set.mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
     nlinarith [mul_lt_mul_of_pos_left hφ (sub_pos.2 hθ.2), mul_le_mul_of_nonneg_left hxd hθ.1.le]
 
-/-- 立体を平面で切り分けた部分（切り口を含む）：`closure_connectedComponentIn_diff_hyperplane` で
-x₀ が φ(x) > d の側にある場合。連結成分の閉包は K と閉半空間 φ(x) ≥ d の共通部分。 -/
-theorem closure_connectedComponentIn_diff_hyperplane_of_lt {K : Set E} {x₀ : E}
-    (hK : StarConvex ℝ x₀ K) (hKc : IsClosed K) (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ}
-    (hφ : d < φ x₀) :
-    closure (connectedComponentIn (K \ {x | φ x = d}) x₀) = K ∩ {x | d ≤ φ x} := by
-  have h := closure_connectedComponentIn_diff_hyperplane hK hKc hx₀ (-φ) (d := -d)
-    (by simpa using hφ)
-  simpa using h
-
 end Hyperplane
 
 section Cylinder

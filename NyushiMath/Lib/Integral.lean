@@ -13,8 +13,7 @@ import NyushiMath.Lib.InverseFunction
 - 奇関数・偶関数の定積分：∫_{-a}^a (奇関数) dx = 0，∫_{-a}^a (偶関数) dx = 2∫_0^a (偶関数) dx。
   Mathlib には置換 x ↦ -x の `intervalIntegral.integral_comp_neg` だけがある。
 - 円の一部の面積としての ∫√(r² - x²) dx：∫_{-r sin θ}^{r sin θ} = r²(θ + sin θ cos θ)，
-  半円 ∫_{-r}^r = πr²/2，四分円 ∫_0^r = πr²/4（Mathlib には r = 1 の
-  `integral_sqrt_one_sub_sq` だけがある）。
+  半円 ∫_{-r}^r = πr²/2（Mathlib には r = 1 の `integral_sqrt_one_sub_sq` だけがある）。
 - 弓形の面積としての ∫_{r cos φ}^r 2√(r² - x²) dx = r²(φ - sin φ cos φ)（扇形 - 三角形）。
 - 逆関数の積分 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = b f(b) - a f(a) - ∫_a^b f(x) dx（長方形の面積から引く）。
   f の微分可能性は仮定しない。
@@ -183,15 +182,6 @@ theorem integral_sqrt_sq_sub_sq_neg_self {r : ℝ} (hr : 0 ≤ r) :
   rw [sin_pi_div_two, cos_pi_div_two, mul_one] at h
   rw [h]
   ring
-
-open Real in
-/-- 四分円の面積：0 ≤ r のとき ∫_0^r √(r² - x²) dx = πr²/4。半円の面積を偶関数の定積分で半分にする。 -/
-theorem integral_sqrt_sq_sub_sq_zero {r : ℝ} (hr : 0 ≤ r) :
-    ∫ x in (0 : ℝ)..r, √(r ^ 2 - x ^ 2) = π * r ^ 2 / 4 := by
-  have h := integral_of_even (f := fun x ↦ √(r ^ 2 - x ^ 2)) (fun x ↦ by simp)
-    ((by fun_prop : Continuous fun x ↦ √(r ^ 2 - x ^ 2)).intervalIntegrable 0 r)
-  rw [integral_sqrt_sq_sub_sq_neg_self hr] at h
-  linarith
 
 open Real in
 /-- 弓形の面積：0 ≤ r，0 ≤ φ ≤ π のとき，半径 r の円の，中心からの距離 r cos φ の弦で切り取られる

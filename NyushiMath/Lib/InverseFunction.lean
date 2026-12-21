@@ -102,14 +102,6 @@ theorem strictMonoOn_inverse_Icc {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   rw [← hf.image_Icc_of_monotoneOn hab hmono.monotoneOn]
   exact strictMonoOn_inverse hmono hg
 
-/-- 逆関数の連続性（区間 [a, b]）：f が a ≤ x ≤ b で連続かつ狭義単調増加で，g が [a, b] 上で f の
-逆関数のとき，g は f(a) ≤ y ≤ f(b) で連続。`continuousOn_inverse` で I = [a, b] の場合。 -/
-theorem continuousOn_inverse_Icc {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
-    (hf : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))
-    (hg : ∀ x ∈ Icc a b, g (f x) = x) : ContinuousOn g (Icc (f a) (f b)) := by
-  rw [← hf.image_Icc_of_monotoneOn hab hmono.monotoneOn]
-  exact continuousOn_inverse ordConnected_Icc hf (.inl hmono) hg
-
 /-- 逆関数の微分（区間 [a, b]）：f が a ≤ x ≤ b で連続かつ狭義単調増加で，g が [a, b] 上で f の
 逆関数のとき，f(a) < y < f(b) で f が g(y) で微分可能で f'(g(y)) ≠ 0 ならば g'(y) = 1/f'(g(y))。
 `hasDerivAt_inverse` で I = [a, b] の場合。 -/

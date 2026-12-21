@@ -270,21 +270,6 @@ theorem inter_circle_eq_singleton_iff {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c
   · rintro ⟨hd, rfl⟩
     exact key hd
 
-/-- 円と直線が接する条件（直線を y = mx + k で与えた形）：r ≥ 0 のとき，直線 y = mx + k と
-円 (x - x₀)² + (y - y₀)² = r² の共有点がただ1つであることと，中心 (x₀, y₀) と直線の距離
-|mx₀ - y₀ + k|/√(m² + 1) が半径 r に等しいことは同値。`encard_inter_circle_eq_one_iff` で直線が
-mx - y + k = 0 の場合。 -/
-theorem encard_inter_circle_eq_one_iff_slope (m k x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
-    ({Z : ℝ × ℝ | Z.2 = m * Z.1 + k} ∩
-        {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}).encard = 1 ↔
-      |m * x₀ - y₀ + k| / √(m ^ 2 + 1) = r := by
-  have hs : {Z : ℝ × ℝ | Z.2 = m * Z.1 + k} = {Z : ℝ × ℝ | m * Z.1 + -1 * Z.2 + k = 0} := by
-    ext Z
-    simp only [Set.mem_ofPred_eq]
-    constructor <;> intro h <;> linarith
-  rw [hs, encard_inter_circle_eq_one_iff (Or.inr (by norm_num)) k x₀ y₀ hr]
-  ring_nf
-
 /-- 円と直線の接点（直線を y = mx + k で与えた形）：r ≥ 0 のとき，直線 y = mx + k と
 円 (x - x₀)² + (y - y₀)² = r² の共有点が Q だけであることと，中心 (x₀, y₀) と直線の距離
 |l|/√(m² + 1)（l = mx₀ - y₀ + k）が半径 r に等しく，Q が中心から直線に下ろした垂線の足

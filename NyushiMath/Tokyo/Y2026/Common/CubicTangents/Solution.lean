@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.EnclosedTriangle
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 
@@ -455,7 +456,7 @@ noncomputable def interO (k t : ℝ) : Plane := !₂[2 * t / 3, -k * (2 * t / 3)
 /-- 平面の2点 (x₁, y₁), (x₂, y₂) の距離の2乗は (x₁ - x₂)² + (y₁ - y₂)²。 -/
 theorem dist_sq_mk (x₁ y₁ x₂ y₂ : ℝ) :
     dist (!₂[x₁, y₁] : Plane) !₂[x₂, y₂] ^ 2 = (x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
   simp
 
 /-- 原点での接線上の2交点 (2s/3, -2ks/3), (2t/3, -2kt/3) の距離は (2/3)√(1 + k²)|s - t|：

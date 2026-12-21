@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
@@ -51,9 +52,8 @@ theorem f_sq (t : ℝ) : f t ^ 2 = 3 - 2 * cos (2 * t) := by
   rw [show 2 * t - t = t by ring] at h₁
   rw [show 3 * t - t = 2 * t by ring] at h₂
   rw [show 3 * t - 2 * t = t by ring] at h₃
-  rw [f, EuclideanSpace.dist_sq_eq]
-  simp only [P₁, P₂, Fin.sum_univ_two, Real.dist_eq, sq_abs, x₁, y₁, x₂, y₂,
-    PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [f, NyushiMath.dist_sq_eq_fin_two]
+  simp only [P₁, P₂, x₁, y₁, x₂, y₂, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
   linear_combination (-2) * h₁ + 2 * h₂ + 2 * h₃ + sin_sq_add_cos_sq t +
     sin_sq_add_cos_sq (2 * t) + sin_sq_add_cos_sq (3 * t)
 

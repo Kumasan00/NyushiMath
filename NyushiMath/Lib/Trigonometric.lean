@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 三角関数の合成と極形式
@@ -19,8 +20,7 @@ public import Mathlib
   a sin θ + b cos θ = √(a² + b²) sin(θ + α)（a cos θ - b sin θ = √(a² + b²) cos(θ + α)）。
   a > 0 なら α は -π/2 < α < π/2，a > 0，b > 0 なら 0 < α < π/2 にとれる。
   a sin θ + b cos θ のとる値の範囲は -√(a² + b²) 以上 √(a² + b²) 以下。
-  とくに sin θ + cos θ = √2 sin(θ + π/4)，cos θ - sin θ = √2 cos(θ + π/4)，
-  sin θ + √3 cos θ = 2 sin(θ + π/3)。
+  とくに cos θ - sin θ = √2 cos(θ + π/4)。
   Mathlib には加法定理 `Real.sin_add` はあるが，合成の形はない。
 - 範囲を限った三角方程式・不等式の解：0 ≤ θ ≤ 2π，0 ≤ α ≤ π のとき cos θ = cos α ⟺ θ = α または
   θ = 2π - α（cos θ = c なら α = arccos c）。-π/2 ≤ θ ≤ 3π/2，-π/2 ≤ α ≤ π/2 のとき
@@ -149,15 +149,6 @@ theorem range_mul_sin_add_mul_cos (a b : ℝ) :
   ext D
   rw [Set.mem_range, exists_mul_sin_add_mul_cos_eq_iff, Real.sq_le (by positivity), Set.mem_Icc]
 
-/-- 三角関数の合成：sin θ + cos θ = √2 sin(θ + π/4)（`mul_sin_add_mul_cos_eq` で a = b = 1，
-α = π/4 の場合）。 -/
-theorem sin_add_cos (θ : ℝ) : sin θ + cos θ = √2 * sin (θ + π / 4) := by
-  have h : √(1 ^ 2 + 1 ^ 2) = √2 := by norm_num
-  have h2 : √2 * (√2 / 2) = 1 := by rw [← mul_div_assoc, mul_self_sqrt zero_le_two]; norm_num
-  have := mul_sin_add_mul_cos_eq (a := 1) (b := 1) (α := π / 4)
-    (by rw [h, cos_pi_div_four, h2]) (by rw [h, sin_pi_div_four, h2]) θ
-  rwa [h, one_mul, one_mul] at this
-
 /-- 三角関数の合成：cos θ - sin θ = √2 cos(θ + π/4)（`mul_cos_sub_mul_sin_eq` で a = b = 1，
 α = π/4 の場合）。 -/
 theorem cos_sub_sin (θ : ℝ) : cos θ - sin θ = √2 * cos (θ + π / 4) := by
@@ -166,15 +157,6 @@ theorem cos_sub_sin (θ : ℝ) : cos θ - sin θ = √2 * cos (θ + π / 4) := b
   have := mul_cos_sub_mul_sin_eq (a := 1) (b := 1) (α := π / 4)
     (by rw [h, cos_pi_div_four, h2]) (by rw [h, sin_pi_div_four, h2]) θ
   rwa [h, one_mul, one_mul] at this
-
-/-- 三角関数の合成：sin θ + √3 cos θ = 2 sin(θ + π/3)（`mul_sin_add_mul_cos_eq` で a = 1，b = √3，
-α = π/3 の場合）。 -/
-theorem sin_add_sqrt_three_mul_cos (θ : ℝ) : sin θ + √3 * cos θ = 2 * sin (θ + π / 3) := by
-  have h : √(1 ^ 2 + √3 ^ 2) = 2 := by
-    rw [sq_sqrt (by norm_num), show (1 : ℝ) ^ 2 + 3 = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
-  have := mul_sin_add_mul_cos_eq (a := 1) (b := √3) (α := π / 3)
-    (by rw [h, cos_pi_div_three]; norm_num) (by rw [h, sin_pi_div_three]; ring) θ
-  rwa [h, one_mul] at this
 
 /-- 極形式：x² + y² = t² ならば，ある θ で (x, y) = (t cos θ, t sin θ) と書ける。 -/
 theorem exists_polar {x y t : ℝ} (h : x ^ 2 + y ^ 2 = t ^ 2) :
@@ -357,8 +339,7 @@ X - O = r(cos θ, sin θ) と書ける。 -/
 theorem exists_sub_eq_polar_fin_two {O X : EuclideanSpace ℝ (Fin 2)} {r : ℝ} (h : dist X O = r)
     (α : ℝ) : ∃ θ ∈ Ico α (α + 2 * π), X - O = r • !₂[cos θ, sin θ] := by
   have h2 : (X 0 - O 0) ^ 2 + (X 1 - O 1) ^ 2 = r ^ 2 := by
-    rw [← h, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs,
-      sq_abs]
+    rw [← h, dist_sq_eq_fin_two]
   obtain ⟨θ, hθ, hx, hy⟩ := exists_polar_Ico h2 α
   refine ⟨θ, hθ, ?_⟩
   ext i

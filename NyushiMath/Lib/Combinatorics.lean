@@ -264,16 +264,6 @@ theorem sum_prod_forall_and_card_eq {α K : Type*} [Fintype α] [CommSemiring K]
   rw [sum_congr rfl h, sum_const, card_powersetCard, card_univ, Fintype.card_fin, nsmul_eq_mul,
     mul_assoc]
 
-/-- 反復試行で事象の起こる回を決めた列（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，
-事象 P が起こる回の集合がちょうど S であるものについての，各回の結果の重み w の積の和は
-(P である結果の重みの和)^|S| (P でない結果の重みの和)^(n - |S|)。
-`sum_prod_forall_and_filter_eq` で R が常に成り立つ場合。 -/
-theorem sum_prod_filter_eq_finset {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ}
-    (P : α → Prop) [DecidablePred P] (w : α → K) (S : Finset (Fin n)) :
-    ∑ ω : Fin n → α with ({i | P (ω i)} : Finset (Fin n)) = S, ∏ i, w (ω i) =
-      (∑ a with P a, w a) ^ #S * (∑ a with ¬P a, w a) ^ (n - #S) := by
-  simpa using sum_prod_forall_and_filter_eq (fun _ ↦ True) P w S
-
 /-- 反復試行（重み付き）：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P がちょうど k 回起こる
 ものについての，各回の結果の重み w の積の和は ₙCₖ (P である結果の重みの和)ᵏ
 (P でない結果の重みの和)ⁿ⁻ᵏ。`sum_prod_forall_and_card_eq` で R が常に成り立つ場合。 -/
@@ -282,15 +272,6 @@ theorem sum_prod_card_filter_eq {α K : Type*} [Fintype α] [CommSemiring K] {n 
     ∑ ω : Fin n → α with #{i | P (ω i)} = k, ∏ i, w (ω i) =
       n.choose k * (∑ a with P a, w a) ^ k * (∑ a with ¬P a, w a) ^ (n - k) := by
   simpa using sum_prod_forall_and_card_eq (fun _ ↦ True) P w k
-
-/-- 反復試行で事象の起こる回を決めた列の数：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P が
-起こる回の集合がちょうど S であるものの個数は (P である結果の数)^|S| (P でない結果の数)^(n - |S|)。
-`sum_prod_filter_eq_finset` で w = 1 の場合。 -/
-theorem card_filter_eq_finset {α : Type*} [Fintype α] {n : ℕ} (P : α → Prop) [DecidablePred P]
-    (S : Finset (Fin n)) :
-    #{ω : Fin n → α | ({i | P (ω i)} : Finset (Fin n)) = S} =
-      #{a | P a} ^ #S * #{a | ¬P a} ^ (n - #S) := by
-  simpa using sum_prod_filter_eq_finset P (fun _ ↦ (1 : ℕ)) S
 
 /-- 反復試行の数え上げ：n 回の試行の結果の列 ω : Fin n → α のうち，事象 P がちょうど k 回起こる
 ものの個数は ₙCₖ (P である結果の数)ᵏ (P でない結果の数)ⁿ⁻ᵏ。

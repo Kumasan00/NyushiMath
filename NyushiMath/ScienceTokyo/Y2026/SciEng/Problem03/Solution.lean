@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.Distance
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第3問
@@ -49,7 +48,7 @@ def Cond3 (a b : ℝ) (Q R : Plane) : Prop :=
 
 /-- 座標平面の 2 点間の距離の 2 乗は，座標の差の 2 乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- C(a/2, b/2)。 -/
 theorem C_eq (a b : ℝ) : C a b = !₂[a / 2, b / 2] := by
@@ -98,7 +97,7 @@ theorem mem_line_OA_iff {a : ℝ} (ha : a ≠ 0) (R : Plane) :
     R ∈ line[ℝ, O, A a] ↔ R 1 = 0 := by
   -- O ≠ A は x 座標 0 ≠ a から。O, A は直線 y = 0 上にあるので，直線 OA は y = 0。
   have hOA : O ≠ A a := fun h ↦ ha (by simpa [O, A] using (congrArg (· 0) h).symm)
-  rw [← SetLike.mem_coe, NyushiMath.line_eq_setOf (a := 0) (b := 1) (c := 0)
+  rw [← SetLike.mem_coe, NyushiMath.line_eq_setOf_fin_two (a := 0) (b := 1) (c := 0)
     (Or.inr one_ne_zero) hOA (by simp [O]) (by simp [A])]
   simp
 

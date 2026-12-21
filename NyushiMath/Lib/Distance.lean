@@ -12,9 +12,9 @@ public import Mathlib
   |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²)。
 - 点と直線・平面の距離は垂線の長さ：点 P から直線・平面に下ろした垂線の足を H とすると，
   P と直線・平面の距離は PH。
-- 2点を通る直線の方程式：相異なる2点 B, C が直線 ax + by + c = 0 上にあれば，直線 BC はこの直線。
 
-円と直線・2円の位置関係は `NyushiMath/Lib/Circle.lean` にある。
+円と直線・2円の位置関係は `NyushiMath/Lib/Circle.lean`，2点を通る直線の方程式は
+`NyushiMath/Lib/Coordinate.lean` にある。
 
 距離は `Metric.infDist`（点と集合の距離）で書く。`ℝ × ℝ` の距離は max 距離なので，
 座標平面・座標空間は `EuclideanSpace ℝ (Fin 2)`・`EuclideanSpace ℝ (Fin 3)` で書く。
@@ -122,42 +122,5 @@ theorem infDist_line_eq_dist {A B p h : E} (hh : h ∈ line[ℝ, A, B])
   refine infDist_affineSubspace_eq_dist hh ?_
   rw [direction_affineSpan, vectorSpan_pair_rev, Submodule.mem_orthogonal_singleton_iff_inner_right,
     vsub_eq_sub, real_inner_comm, hp]
-
-/-- 2点を通る直線の方程式：相異なる2点 B, C が直線 ax + by + c = 0（(a, b) ≠ (0, 0)）上にあれば，
-直線 BC はこの直線。 -/
-theorem line_eq_setOf {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) {B C : EuclideanSpace ℝ (Fin 2)}
-    (hBC : B ≠ C) (hB : a * B 0 + b * B 1 + c = 0) (hC : a * C 0 + b * C 1 + c = 0) :
-    (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) = {X | a * X 0 + b * X 1 + c = 0} := by
-  ext X
-  simp only [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
-  constructor
-  · -- X = B + t BC→ なら，aX₀ + bX₁ + c = (1 - t)(aB₀ + bB₁ + c) + t(aC₀ + bC₁ + c) = 0。
-    rintro ⟨t, rfl⟩
-    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    linear_combination (1 - t) * hB + t * hC
-  · -- BX→，BC→ はともに (a, b) に垂直なので平行で，BX→ = t BC→（t = BX→·BC→/|BC→|²）。
-    intro hX
-    have hu : (C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2 ≠ 0 := by
-      intro h
-      refine hBC (PiLp.ext fun i ↦ ?_)
-      fin_cases i <;> simp <;> nlinarith [sq_nonneg (C 0 - B 0), sq_nonneg (C 1 - B 1)]
-    have hcross : (X 0 - B 0) * (C 1 - B 1) - (X 1 - B 1) * (C 0 - B 0) = 0 := by
-      rcases hab with ha | hb
-      · refine (mul_eq_zero.1 ?_).resolve_left ha
-        linear_combination (C 1 - B 1) * hX - (X 1 - B 1) * hC + (X 1 - C 1) * hB
-      · refine (mul_eq_zero.1 ?_).resolve_left hb
-        linear_combination -(C 0 - B 0) * hX + (X 0 - B 0) * hC - (X 0 - C 0) * hB
-    set t := ((X 0 - B 0) * (C 0 - B 0) + (X 1 - B 1) * (C 1 - B 1)) /
-      ((C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2)
-    have h0 : t * (C 0 - B 0) = X 0 - B 0 := by
-      rw [div_mul_eq_mul_div, div_eq_iff hu]
-      linear_combination (-(C 1 - B 1)) * hcross
-    have h1 : t * (C 1 - B 1) = X 1 - B 1 := by
-      rw [div_mul_eq_mul_div, div_eq_iff hu]
-      linear_combination (C 0 - B 0) * hcross
-    refine ⟨t, PiLp.ext fun i ↦ ?_⟩
-    fin_cases i <;> simp [AffineMap.lineMap_apply_module]
-    · linear_combination h0
-    · linear_combination h1
 
 end NyushiMath

@@ -41,7 +41,7 @@ def IsC₁ (C₁ : Sphere Plane) : Prop :=
 
 /-- 座標平面の2点の距離の2乗は，座標の差の2乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- A ≠ B。 -/
 theorem A_ne_B : A ≠ B :=
@@ -57,7 +57,7 @@ theorem origin_ne_zero_one : (!₂[0, 0] : Plane) ≠ !₂[0, 1] :=
 
 /-- 直線 AB の方程式は 3x + 4y - 12 = 0。 -/
 theorem mem_lineAB_iff {X : Plane} : X ∈ line[ℝ, A, B] ↔ 3 * X 0 + 4 * X 1 - 12 = 0 := by
-  rw [← SetLike.mem_coe, NyushiMath.coe_affineSpan_pair_eq A_ne_B, Set.mem_ofPred_eq]
+  rw [← SetLike.mem_coe, NyushiMath.coe_affineSpan_pair_eq_fin_two A_ne_B, Set.mem_ofPred_eq]
   simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   constructor <;> intro h <;> linarith

@@ -4,7 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.Distance
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -40,7 +39,7 @@ def maximizers : Set Plane := {C | C ∈ S ∧ IsGreatest (l '' S) (l C)}
 
 /-- 座標平面の 2 点間の距離の 2 乗は，座標の差の 2 乗の和。 -/
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_two]
 
 /-- 点 P が S 上にあることは x² + y² = 1 と同値。 -/
 theorem mem_S_iff (P : Plane) : P ∈ S ↔ P 0 ^ 2 + P 1 ^ 2 = 1 := by
@@ -123,7 +122,7 @@ theorem area_PAB_eq_height (P : Plane) :
     simp only [B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
   rw [NyushiMath.area_triangle_infDist P A B,
-    NyushiMath.line_eq_setOf (Or.inl (by positivity)) hAB hA hB, ← hset]
+    NyushiMath.line_eq_setOf_fin_two (Or.inl (by positivity)) hAB hA hB, ← hset]
   ring
 
 /-- P が S 上の A，B と異なる点のとき，T を2通りに表した式から l = 2d

@@ -33,6 +33,9 @@ import NyushiMath.Lib.Trigonometric
 - 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
 - 平面で切り分けた立体の体積は，分けた部分の体積の和（共通部分が座標空間の平面 ax + by + cz = d，
   3点を通る平面に含まれるとき）。一般形は `NyushiMath/Lib/Area.lean` にある。
+- 立体を平面で切り分けた部分：凸な（一般に，ある点に関して星形の）立体 K を平面で切ると，切り口を
+  除いた K の連結成分（の閉包）は，K と半空間の共通部分（「平面で切った2つの立体」をそれぞれ
+  不等式で書いてよいこと）。平面と空間によらない形（超平面 φ(x) = d）で置く。
 -/
 
 @[expose] public section
@@ -788,6 +791,55 @@ theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCom
   have h2 := coplanar_iff_finrank_le_two.1 (coplanar_triple ℝ P Q R)
   rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h2
   omega
+
+/-! ### 平面で切り分けた立体 -/
+
+section Hyperplane
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- 立体を平面で切り分けた部分：x₀ に関して星形（x₀ と K の各点を結ぶ線分が K に入る。凸なら
+よい）の立体 K を超平面 φ(x) = d（φ は連続線形写像）で切ると，切り口を除いた K の x₀ を含む
+連結成分は，K のうち φ(x) < d の部分（x₀ の側の開半空間との共通部分）。φ(x) < d の部分は
+x₀ に関して星形なので連結で，φ(x) < d と φ(x) > d の2つの開集合で分かれる。 -/
+theorem connectedComponentIn_diff_hyperplane {K : Set E} {x₀ : E} (hK : StarConvex ℝ x₀ K)
+    (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ} (hφ : φ x₀ < d) :
+    connectedComponentIn (K \ {x | φ x = d}) x₀ = K ∩ {x | φ x < d} := by
+  have hsub : K ∩ {x | φ x < d} ⊆ K \ {x | φ x = d} := fun x hx ↦ ⟨hx.1, hx.2.ne⟩
+  refine Set.Subset.antisymm (fun x hx ↦ ⟨(connectedComponentIn_subset _ _ hx).1, ?_⟩)
+    ((StarConvex.isPathConnected (hK.inter
+      ((convex_halfSpace_lt φ.toLinearMap.isLinear d).starConvex hφ))
+        ⟨hx₀, hφ⟩).isConnected.isPreconnected.subset_connectedComponentIn ⟨hx₀, hφ⟩ hsub)
+  refine isPreconnected_connectedComponentIn.subset_left_of_subset_union
+    (isOpen_lt φ.continuous continuous_const) (isOpen_lt continuous_const φ.continuous)
+    (Set.disjoint_left.2 fun y (h₁ : φ y < d) (h₂ : d < φ y) ↦ lt_asymm h₁ h₂)
+    (fun y hy ↦ Ne.lt_or_gt (connectedComponentIn_subset (K \ {x | φ x = d}) x₀ hy).2)
+    ⟨x₀, mem_connectedComponentIn (hsub ⟨hx₀, hφ⟩), hφ⟩ hx
+
+/-- 立体を平面で切り分けた部分（切り口を含む）：x₀ に関して星形（凸ならよい）な閉集合 K を超平面
+φ(x) = d（φ は連続線形写像）で切ると，切り口を除いた K の x₀ を含む連結成分の閉包は，K と
+閉半空間 φ(x) ≤ d の共通部分（「平面で切った2つの立体」の x₀ の側）。
+`connectedComponentIn_diff_hyperplane` で求めた φ(x) < d の部分の閉包をとる。 -/
+theorem closure_connectedComponentIn_diff_hyperplane {K : Set E} {x₀ : E}
+    (hK : StarConvex ℝ x₀ K) (hKc : IsClosed K) (hx₀ : x₀ ∈ K) (φ : E →L[ℝ] ℝ) {d : ℝ}
+    (hφ : φ x₀ < d) :
+    closure (connectedComponentIn (K \ {x | φ x = d}) x₀) = K ∩ {x | φ x ≤ d} := by
+  rw [connectedComponentIn_diff_hyperplane hK hx₀ φ hφ]
+  refine Set.Subset.antisymm (closure_minimal
+    (fun x (hx : x ∈ K ∩ {x | φ x < d}) ↦ ⟨hx.1, (show φ x < d from hx.2).le⟩)
+    (hKc.inter (isClosed_le φ.continuous continuous_const))) fun x ⟨hx, hxd⟩ ↦ ?_
+  -- x₀ から x へ向かう線分上の点 (1 - θ)x₀ + θx（0 < θ < 1）は K の φ(x) < d の部分にあり，
+  -- θ → 1 で x に近づく
+  refine mem_closure_of_tendsto (f := fun θ : ℝ ↦ (1 - θ) • x₀ + θ • x)
+    (b := nhdsWithin 1 (Set.Iio 1)) ?_ ?_
+  · have : Continuous fun θ : ℝ ↦ (1 - θ) • x₀ + θ • x := by fun_prop
+    simpa using (this.tendsto 1).mono_left nhdsWithin_le_nhds
+  · filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with θ hθ
+    refine ⟨hK hx (by linarith [hθ.2]) hθ.1.le (by ring), ?_⟩
+    simp only [Set.mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
+    nlinarith [mul_lt_mul_of_pos_left hφ (sub_pos.2 hθ.2), mul_le_mul_of_nonneg_left hxd hθ.1.le]
+
+end Hyperplane
 
 section Cylinder
 

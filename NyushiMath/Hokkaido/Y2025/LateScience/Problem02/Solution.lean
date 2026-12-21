@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
@@ -206,8 +207,8 @@ def line : Set Plane := {X | X 1 = 1 / 2}
 
 /-- PQ² = a² + b²。 -/
 theorem dist_P_Q_sq (a b : ℝ) : dist (P a) (Q b) ^ 2 = a ^ 2 + b ^ 2 := by
-  rw [EuclideanSpace.dist_sq_eq]
-  simp [P, Q, Fin.sum_univ_two]
+  rw [NyushiMath.dist_sq_eq_fin_two]
+  simp [P, Q]
   ring
 
 /-- 条件は a = sin θ，b = cos θ（π/6 ≤ θ ≤ π/2）と置けることと同値。 -/

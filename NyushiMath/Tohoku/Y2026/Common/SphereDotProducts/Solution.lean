@@ -111,7 +111,7 @@ theorem finrank_orthogonal_one_one_one :
 /-- 平面 x + y + z = 1 上の点 X について，GX² = OX² - OG² = |OX→|² - 1/3（三平方の定理）。 -/
 theorem dist_center_sq {X : Space} (hX : X 0 + X 1 + X 2 = 1) :
     dist X !₂[1 / 3, 1 / 3, 1 / 3] ^ 2 = X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 - 1 / 3 := by
-  simp only [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs]
+  rw [NyushiMath.dist_sq_eq_fin_three]
   simp
   linear_combination (-2 / 3 : ℝ) * hX
 
@@ -471,9 +471,9 @@ theorem center_mem_affineSpan :
 /-- G から A，B，C までの距離はいずれも √(2/3)（△ABC は 1 辺 √2 の正三角形で，重心 G は外心）。 -/
 theorem dist_vertex_center (i : Fin 3) :
     dist (![A, B, C] i) !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3) := by
-  rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) dist_nonneg, EuclideanSpace.dist_sq_eq,
-    Fin.sum_univ_three]
-  fin_cases i <;> simp [A, B, C, Real.dist_eq] <;> norm_num
+  rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) dist_nonneg,
+    NyushiMath.dist_sq_eq_fin_three]
+  fin_cases i <;> simp [A, B, C] <;> norm_num
 
 /-- A，B，C は球面 S 上にある。 -/
 theorem vertex_mem_S (i : Fin 3) : ![A, B, C] i ∈ S := by

@@ -3,14 +3,18 @@ module
 public import Mathlib
 
 /-!
-# 1 の冪根による数え上げ
+# 1 の冪根
 
-和が d の倍数になる列の個数を，1 の原始 d 乗根 ζ を使って求める方法（高校範囲外の手法。別解で使う）。
+1 の冪根による因数分解と，和が d の倍数になる列の個数を 1 の原始 d 乗根 ζ を使って求める方法
+（数え上げは高校範囲外の手法。別解で使う）。
 
 - 1 の原始 d 乗根 ζ について，Σ_{k=0}^{d-1} (ζᵏ)ᵃ は d ∣ a なら d，そうでなければ 0。
 - 各回の結果 x に整数 f(x) を対応させる n 回の試行で，c + (f の値の和) が d で割り切れる結果の列の
   個数を N とすると，d·N = Σ_{k=0}^{d-1} (ζᵏ)ᶜ (Σ_x (ζᵏ)^{f(x)})ⁿ。
   c = 0（和が d の倍数），d = 2（ζ = -1），d = 3 の場合も置く。
+- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根なら zᴺ - 1 = (z - 1)(z - ω)⋯(z - ω^{N-1})。
+  Mathlib には多項式の等式 `X_pow_sub_C_eq_prod`・`IsPrimitiveRoot.X_pow_sub_one_eq_prod` はあるが，
+  複素数 z での値の等式の形はない。
 
 Mathlib には `IsPrimitiveRoot.pow_eq_one_iff_dvd`・`IsPrimitiveRoot.geom_sum_eq_zero` と
 和の積の展開 `Finset.prod_univ_sum` があるが，これらを組み合わせた個数の形はない。
@@ -80,5 +84,12 @@ theorem card_three_dvd_sum_eq {K α : Type*} [Field K] [Fintype α] {ζ : K}
   simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, one_pow, sum_const,
     card_univ, nsmul_eq_mul, mul_one, pow_one] at h
   exact_mod_cast h
+
+/-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根（N ≥ 1）のとき，
+zᴺ - 1 = (z - 1)(z - ω)(z - ω²)⋯(z - ω^{N-1})（1，ω，…，ω^{N-1} は zᴺ = 1 の N 個の解）。 -/
+theorem pow_sub_one_eq_prod {N : ℕ} (hN : 0 < N) {ω : ℂ} (hω : IsPrimitiveRoot ω N) (z : ℂ) :
+    z ^ N - 1 = ∏ k ∈ Finset.range N, (z - ω ^ k) := by
+  have h := congrArg (Polynomial.eval z) (X_pow_sub_C_eq_prod hω hN (one_pow N))
+  simpa [Polynomial.eval_prod] using h
 
 end NyushiMath

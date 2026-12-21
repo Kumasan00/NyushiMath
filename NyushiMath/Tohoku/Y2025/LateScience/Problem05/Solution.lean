@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.RegularPolygon
+import NyushiMath.Lib.RootsOfUnity
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第5問

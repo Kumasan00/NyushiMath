@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Vector
 
@@ -40,7 +41,7 @@ import NyushiMath.Lib.Vector
   u, v で C = 0，B = xu，A = pu + qv（p = (x² + y² - z²)/(2x)，q = √(y² - p²)）とおいて示す。
   ⇒ は内積空間 `E` で，⇐ は 2 次元以上の内積空間で成り立つ。
 - 2辺の長さとその間の角を与えた三角形の存在：b, c > 0，0 ≤ θ ≤ π なら AB = c，AC = b，∠BAC = θ と
-  なる3点がある（0 < θ < π なら一直線上にない）。A = 0，B = cu，C = b(cos θ u + sin θ v) とおく。
+  なる3点がある。A = 0，B = cu，C = b(cos θ u + sin θ v) とおく。
 -/
 
 @[expose] public section
@@ -233,30 +234,6 @@ theorem area_triangle_infDist (A B C : EuclideanSpace ℝ (Fin 2)) :
     (volume (convexHull ℝ {A, B, C})).toReal =
       dist B C * Metric.infDist A (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) / 2 := by
   rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume, area_triangle_infDist_hausdorff]
-
-/-- 三角形の面積 = ½ × 底辺 × 高さ（点と直線の距離の公式）：2点 B, C が直線 ax + by + c = 0
-（(a, b) ≠ (0, 0)）上にあるとき，3点 A(x₀, y₀), B, C を頂点とする三角形の面積は
-½ BC · |ax₀ + by₀ + c|/√(a² + b²)。`area_triangle_infDist` で，高さを点と直線の距離の公式
-`infDist_line` で表した形。 -/
-theorem area_triangle_line (A B C : ℝ × ℝ) {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0)
-    (hB : a * B.1 + b * B.2 + c = 0) (hC : a * C.1 + b * C.2 + c = 0) :
-    (volume (convexHull ℝ {A, B, C})).toReal =
-      √((C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2) * (|a * A.1 + b * A.2 + c| / √(a ^ 2 + b ^ 2)) / 2 := by
-  rcases eq_or_ne B C with rfl | hBC
-  · rw [area_triangle]
-    simp
-  have hBC' : (!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) ≠ !₂[C.1, C.2] := by
-    intro h
-    exact hBC (Prod.ext (by simpa using congrArg (· 0) h) (by simpa using congrArg (· 1) h))
-  rw [volume_convexHull_triangle_toLp_fin_two, area_triangle_infDist,
-    line_eq_setOf hab hBC' (by simpa using hB) (by simpa using hC), infDist_line _ hab,
-    EuclideanSpace.dist_eq]
-  have h : ∑ i : Fin 2, dist ((!₂[B.1, B.2] : EuclideanSpace ℝ (Fin 2)) i) (!₂[C.1, C.2] i) ^ 2 =
-      (C.1 - B.1) ^ 2 + (C.2 - B.2) ^ 2 := by
-    simp [Fin.sum_univ_two, Real.dist_eq, sq_abs]
-    ring
-  rw [h]
-  simp
 
 open RealInnerProductSpace in
 /-- 正三角形の面積：座標平面上の1辺 a の正三角形 ABC の面積は (√3/4)a²。
@@ -822,25 +799,6 @@ theorem exists_dist_dist_angle (hE : 2 ≤ Module.finrank ℝ E) {b c θ : ℝ} 
       inner_add_right, real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
       hu, huv]
     simp [Real.arccos_cos hθ.1 hθ.2]
-
-open EuclideanGeometry in
-/-- 2辺の長さとその間の角を与えた三角形の存在（一直線上にない形）：2 次元以上の内積空間で，
-b, c > 0，0 < θ < π なら，一直線上にない3点 A, B, C で AB = c，AC = b，∠BAC = θ となるものがある。
-`exists_dist_dist_angle` で 0 < θ < π の場合（∠BAC が 0 でも π でもないので一直線上にない）。 -/
-theorem exists_affineIndependent_dist_dist_angle (hE : 2 ≤ Module.finrank ℝ E) {b c θ : ℝ}
-    (hb : 0 < b) (hc : 0 < c) (hθ : θ ∈ Set.Ioo 0 Real.pi) :
-    ∃ A B C : E, AffineIndependent ℝ ![A, B, C] ∧ dist A B = c ∧ dist A C = b ∧ ∠ B A C = θ := by
-  obtain ⟨A, B, C, h₁, h₂, h₃⟩ := exists_dist_dist_angle hE hb hc (Set.Ioo_subset_Icc_self hθ)
-  refine ⟨A, B, C, ?_, h₁, h₂, h₃⟩
-  rw [affineIndependent_iff_not_collinear_set, Set.insert_comm,
-    collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
-  rintro (h | h | h | h)
-  · rw [h, dist_self] at h₁
-    exact hc.ne h₁
-  · rw [h, dist_self] at h₂
-    exact hb.ne h₂
-  · exact hθ.1.ne (h₃ ▸ h).symm
-  · exact hθ.2.ne (h₃ ▸ h)
 
 end TriangleInequality
 

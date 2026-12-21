@@ -6,7 +6,6 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
-import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Vector

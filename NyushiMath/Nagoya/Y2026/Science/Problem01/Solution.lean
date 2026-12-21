@@ -3,8 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
 
@@ -55,7 +55,7 @@ noncomputable def S (a b : ℝ) : ℝ := (volume (region a b)).toReal
 theorem mem_line_iff {c : ℝ} (hc : 0 < c) (x y : ℝ) :
     !₂[x, y] ∈ (line[ℝ, O, pt c] : Set Plane) ↔ y = x / c ^ 2 := by
   have hO : O ≠ pt c := fun h ↦ hc.ne (by simpa [O, pt] using congrArg (· 0) h)
-  rw [NyushiMath.coe_affineSpan_pair_eq hO, Set.mem_ofPred_eq]
+  rw [NyushiMath.coe_affineSpan_pair_eq_fin_two hO, Set.mem_ofPred_eq]
   simp only [Fin.isValue, pt, one_div, Matrix.cons_val_one, Matrix.cons_val_fin_one, O,
     PiLp.zero_apply, sub_zero, Matrix.cons_val_zero]
   rw [sub_eq_zero, eq_div_iff (by positivity)]

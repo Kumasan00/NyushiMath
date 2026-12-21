@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Trigonometric
 
@@ -225,8 +226,8 @@ theorem mem_C_zero_iff (P : Plane) : P ∈ C 0 ↔ ∃ θ, P = !₂[cos θ, sin 
 theorem f_eq (θ : ℝ) :
     f !₂[-√3 / 2, -1 / 2] !₂[√3 / 2, -1 / 2] !₂[cos θ, sin θ] = 2 * sin θ + 4 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  simp only [f, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs, Fin.isValue,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  simp only [f, NyushiMath.dist_sq_eq_fin_two, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one]
   linear_combination (1 / 2) * h3 + 2 * sin_sq_add_cos_sq θ
 
 /-- 別解（座標）：P が円周 C 上を動くとき，AP² + BP² の最大値は 6。 -/

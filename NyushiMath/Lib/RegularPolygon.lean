@@ -17,9 +17,6 @@ import NyushiMath.Lib.Coordinate
   移る。内角は (N - 2)π/N。
 - 円に内接する正 N 角形の頂点は 1 の N 乗根の回転（複素数平面）：頂点 V₀，…，V_{N-1} が点 O から
   等距離にあれば，1 の原始 N 乗根 ω で Vₖ - O = ωᵏ(V₀ - O)。とくに単位円に内接するなら Vₖ = V₀ωᵏ。
-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根なら zᴺ - 1 = (z - 1)(z - ω)⋯(z - ω^{N-1})。
-  Mathlib には多項式の等式 `X_pow_sub_C_eq_prod`・`IsPrimitiveRoot.X_pow_sub_one_eq_prod` はあるが，
-  複素数 z での値の等式の形はない。
 - 直線に関して同じ側にある2点では外積が同符号：座標平面の直線 AB に関して X，Y が同じ側にあれば
   (B - A) × (X - A) と (B - A) × (Y - A) の積は正，反対側にあれば負（へこみのない多角形の条件を
   座標の符号に直すのに使う）。
@@ -528,7 +525,7 @@ theorem angle_center_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
     rwa [Fin.val_natCast, Fin.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this)
   have hdist : ∀ X Y : EuclideanSpace ℝ (Fin 2), dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 :=
     fun X Y ↦ by
-      rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+      rw [dist_sq_eq_fin_two]
   -- 頂点 Vⱼ を複素数 zⱼ = (Vⱼ - O の x 成分)/r + (y 成分)/r · i（|zⱼ| = 1）で表す
   set z : Fin N → ℂ := fun j ↦ ⟨(V j 0 - O 0) / r, (V j 1 - O 1) / r⟩
   have hz : ∀ j, Complex.normSq (z j) = 1 := fun j ↦ by
@@ -630,7 +627,7 @@ theorem exists_rotation_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   have h2 : (2 : Fin N) ≠ 0 := by simpa using hne 2 0 (by omega) (by omega) (by omega)
   have hdist : ∀ X Y : EuclideanSpace ℝ (Fin 2), dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 :=
     fun X Y ↦ by
-      rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+      rw [dist_sq_eq_fin_two]
   -- 辺の長さ s は 0 でない
   set s := dist (V 0) (V (0 + 1)) with hs
   have hsj : ∀ j, dist (V j) (V (j + 1)) = s := fun j ↦ hside j 0
@@ -767,8 +764,7 @@ theorem exists_rotation_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   have hnorm : ∀ A B : EuclideanSpace ℝ (Fin 2), ‖A -ᵥ B‖ = ‖(⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩‖ :=
     fun A B ↦ by
       refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
-      rw [← dist_eq_norm_vsub, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
-        Real.dist_eq, sq_abs, sq_abs, Complex.sq_norm, Complex.normSq_apply]
+      rw [← dist_eq_norm_vsub, dist_sq_eq_fin_two, Complex.sq_norm, Complex.normSq_apply]
       simp
       ring
   have hreC : ∀ x : ℂ, (conj x * (z * x)).re = z.re * ‖x‖ ^ 2 := fun x ↦ by
@@ -810,8 +806,7 @@ theorem exists_center_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   set w : Fin N → ℂ := fun j ↦ ⟨V j 0, V j 1⟩ with hw
   have hd : ∀ j, dist (V j) !₂[c.re, c.im] = ‖w j - c‖ := fun j ↦ by
     refine (pow_left_inj₀ dist_nonneg (norm_nonneg _) two_ne_zero).1 ?_
-    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs,
-      Complex.sq_norm, Complex.normSq_apply]
+    rw [dist_sq_eq_fin_two, Complex.sq_norm, Complex.normSq_apply]
     simp [w]
     ring
   have hn : ∀ n : ℕ, ‖w n - c‖ = ‖w 0 - c‖ := by
@@ -846,8 +841,7 @@ theorem angle_regularPolygon {N : ℕ} [NeZero N] (hN : 3 ≤ N)
   have hnorm : ∀ A B : EuclideanSpace ℝ (Fin 2), ‖A -ᵥ B‖ = ‖(⟨A 0, A 1⟩ : ℂ) - ⟨B 0, B 1⟩‖ :=
     fun A B ↦ by
       refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
-      rw [← dist_eq_norm_vsub, EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq,
-        Real.dist_eq, sq_abs, sq_abs, Complex.sq_norm, Complex.normSq_apply]
+      rw [← dist_eq_norm_vsub, dist_sq_eq_fin_two, Complex.sq_norm, Complex.normSq_apply]
       simp
       ring
   have hre : ∀ x : ℂ, (conj x * (z * x)).re = z.re * ‖x‖ ^ 2 := fun x ↦ by
@@ -999,13 +993,6 @@ theorem exists_isPrimitiveRoot_regularPolygon_unit {N : ℕ} [NeZero N] (hN : 3 
   obtain ⟨ω, hω, h⟩ := exists_isPrimitiveRoot_regularPolygon hN hconv hside hangle
     (O := 0) (r := 1) fun i ↦ by rw [dist_zero_right, hV]
   exact ⟨ω, hω, fun k ↦ by simpa [mul_comm] using h k⟩
-
-/-- 1 の N 乗根による因数分解：ω が 1 の原始 N 乗根（N ≥ 1）のとき，
-zᴺ - 1 = (z - 1)(z - ω)(z - ω²)⋯(z - ω^{N-1})（1，ω，…，ω^{N-1} は zᴺ = 1 の N 個の解）。 -/
-theorem pow_sub_one_eq_prod {N : ℕ} (hN : 0 < N) {ω : ℂ} (hω : IsPrimitiveRoot ω N) (z : ℂ) :
-    z ^ N - 1 = ∏ k ∈ Finset.range N, (z - ω ^ k) := by
-  have h := congrArg (Polynomial.eval z) (X_pow_sub_C_eq_prod hω hN (one_pow N))
-  simpa [Polynomial.eval_prod] using h
 
 end Complex
 

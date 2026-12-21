@@ -147,11 +147,7 @@ theorem p_ge {t : ℝ} (ht : t ∈ Set.Ioc (1 / Real.sqrt (Real.exp 1)) (Real.ex
     -1 / (9 * Real.sqrt (Real.exp 1)) ≤ t ^ 3 * Real.log t * (1 + 2 * Real.log t) := by
   rw [← p_exp_neg_one_sixth]
   rw [one_div_sqrt_exp_one] at ht
-  have h₁ : Real.exp (-1 / 2) ≤ Real.exp (-1 / 6) := Real.exp_le_exp.2 (by norm_num)
-  have h₂ : Real.exp (-1 / 6) ≤ Real.exp 1 := Real.exp_le_exp.2 (by norm_num)
-  rcases le_total t (Real.exp (-1 / 6)) with h | h
-  · exact antitoneOn_p ⟨ht.1.le, h⟩ ⟨h₁, le_rfl⟩ h
-  · exact monotoneOn_p ⟨le_rfl, h₂⟩ ⟨h, ht.2⟩ h
+  exact isMinOn_Icc_of_anti_mono antitoneOn_p monotoneOn_p ⟨ht.1.le, ht.2⟩
 
 /-- 1/√e < t ≤ e において p(t) ≤ 3e³（等号は t = e）。 -/
 theorem p_le {t : ℝ} (ht : t ∈ Set.Ioc (1 / Real.sqrt (Real.exp 1)) (Real.exp 1)) :

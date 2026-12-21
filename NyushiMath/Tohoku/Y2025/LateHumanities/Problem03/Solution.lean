@@ -117,17 +117,13 @@ theorem area_PAB_eq_height (P : Plane) :
   have hset : {X : Plane | √3 * X 0 - X 1 + 1 = 0} = {X | √3 * X 0 + (-1) * X 1 + 1 = 0} := by
     ext X
     simp only [Set.mem_ofPred_eq, neg_one_mul, ← sub_eq_add_neg]
-  have h3 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-  rw [NyushiMath.area_triangle_sin, mul_comm (dist P A * dist P B),
-    NyushiMath.sin_angle_mul_dist_mul_dist, dist_A_B, hset,
-    NyushiMath.infDist_line P (Or.inl (by positivity)) 1,
-    show √3 ^ 2 + (-1) ^ 2 = (2 : ℝ) ^ 2 by rw [h3]; norm_num, sqrt_sq (by norm_num)]
-  have hc : (A 0 - P 0) * (B 1 - P 1) - (B 0 - P 0) * (A 1 - P 1) =
-      √3 / 2 * (√3 * P 0 + -1 * P 1 + 1) := by
-    simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one]
-    linear_combination (-1 / 2 : ℝ) * P 0 * h3
-  rw [hc, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < √3 / 2)]
+  have hAB : A ≠ B := dist_pos.1 (by rw [dist_A_B]; positivity)
+  have hA : √3 * A 0 + (-1) * A 1 + 1 = 0 := by simp [A]
+  have hB : √3 * B 0 + (-1) * B 1 + 1 = 0 := by
+    simp only [B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  rw [NyushiMath.area_triangle_infDist P A B,
+    NyushiMath.line_eq_setOf (Or.inl (by positivity)) hAB hA hB, ← hset]
   ring
 
 /-- P が S 上の A，B と異なる点のとき，T を2通りに表した式から l = 2d

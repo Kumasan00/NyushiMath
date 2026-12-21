@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Quadratic
 
@@ -37,8 +38,7 @@ theorem deriv_C (p : ℝ) : deriv C p = 2 * p := by
 /-- 内積を成分で書くと，法線上にある条件は (x - p)·1 + (x² - p²)·C'(p) = 0。 -/
 theorem onNormal_iff_coord (p x : ℝ) :
     OnNormal p x ↔ (x - p) * 1 + (C x - C p) * deriv C p = 0 := by
-  rw [OnNormal, EuclideanSpace.inner_eq_star_dotProduct]
-  simp [dotProduct, Fin.sum_univ_two, mul_comm]
+  rw [OnNormal, NyushiMath.vec_sub_fin_two, NyushiMath.vec_inner_fin_two]
 
 /-- 法線上にある条件を因数分解すると (x - p)(1 + 2p(x + p)) = 0。 -/
 theorem onNormal_iff (p x : ℝ) : OnNormal p x ↔ (x - p) * (1 + 2 * p * (x + p)) = 0 := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
+import NyushiMath.Lib.Distance
 
 /-!
 # 正四面体の辺上を動く球面（京都大学 2026年度入試 理系・文系 第2問）
@@ -136,22 +137,15 @@ theorem dist_le_of_mem_segment {X B C Q : Space} (h : dist X B = dist X C)
 /-- 二等辺三角形 XBC（XB = XC）の底辺 BC 上の点 Q について，BC の中点を M とすると XM ≤ XQ。 -/
 theorem dist_midpoint_le {X B C Q : Space} (h : dist X B = dist X C)
     (hQ : Q ∈ segment ℝ B C) : dist X (midpoint ℝ B C) ≤ dist X Q := by
-  obtain ⟨t, -, rfl⟩ := (segment_eq_image' ℝ B C).subset hQ
   set M := midpoint ℝ B C
   have hperp : inner ℝ (X - M) (C - B) = 0 :=
     EuclideanGeometry.inner_vsub_vsub_of_dist_eq_of_dist_eq
       (dist_left_midpoint_eq_dist_right_midpoint B C) (by rw [dist_comm B, dist_comm C, h])
-  have hMQ : M - (B + t • (C - B)) = (1 / 2 - t) • (C - B) := by
-    simp only [M, midpoint_eq_smul_add, invOf_eq_inv]
-    module
-  have hsplit : X - (B + t • (C - B)) = (X - M) + (1 / 2 - t) • (C - B) := by
-    rw [← hMQ]; abel
-  have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_real
-    (show inner ℝ (X - M) ((1 / 2 - t) • (C - B)) = 0 by rw [inner_smul_right, hperp, mul_zero])
-  rw [dist_eq_norm, dist_eq_norm, hsplit]
-  refine (mul_self_le_mul_self_iff (norm_nonneg _) (norm_nonneg _)).2 ?_
-  rw [hpy]
-  nlinarith [mul_self_nonneg ‖(1 / 2 - t) • (C - B)‖]
+  have hM : M ∈ line[ℝ, B, C] := AffineMap.lineMap_mem_affineSpan_pair _ _ _
+  have hQl : Q ∈ line[ℝ, B, C] := (AffineSubspace.convex _).segment_subset
+    (left_mem_affineSpan_pair ℝ B C) (right_mem_affineSpan_pair ℝ B C) hQ
+  rw [← NyushiMath.infDist_line_eq_dist hM hperp]
+  exact infDist_le_dist_of_mem hQl
 
 /-- 1辺の長さが1の正三角形 XYZ で，YZ の中点を M とすると XM² = 3/4（中線定理）。 -/
 theorem dist_midpoint_sq {X Y Z : Space} (hXY : dist X Y = 1) (hXZ : dist X Z = 1)

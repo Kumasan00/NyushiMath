@@ -153,14 +153,6 @@ theorem vsub_A_of_isH {H : Space} (hH : IsH !₂[1, -2, -1] H) :
   obtain rfl : s = 1 / 6 := by linarith [hPH.1, hPH.2]
   exact hst
 
-/-- AB→，AC→ は1次独立：s AB→ + t AC→ = s' AB→ + t' AC→ ならば s = s'，t = t'。 -/
-theorem coeff_eq {s t s' t' : ℝ}
-    (h : s • (B -ᵥ A) + t • (C -ᵥ A) = s' • (B -ᵥ A) + t' • (C -ᵥ A)) : s = s' ∧ t = t' := by
-  have h1 := congrArg (· 1) h
-  have h2 := congrArg (· 2) h
-  simp [A, B, C] at h1 h2
-  constructor <;> linarith
-
 /-- (2) OH→ = OA→ + s AB→ + t AC→ をみたす実数 s，t は s = 1/6，t = -1/2。 -/
 theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
     H -ᵥ O = (A -ᵥ O) + s • (B -ᵥ A) + t • (C -ᵥ A) ↔ s = 1 / 6 ∧ t = -1 / 2 := by
@@ -169,8 +161,9 @@ theorem part2 {P H : Space} (hP : IsP P) (hH : IsH P H) (s t : ℝ) :
   rw [← vsub_add_vsub_cancel H A O, add_assoc, add_comm (H -ᵥ A), add_right_inj,
     vsub_A_of_isH hH]
   constructor
-  · intro h
-    obtain ⟨hs, ht⟩ := coeff_eq h
+  · -- A，B，C は一直線上にないので係数を比較できる
+    intro h
+    obtain ⟨hs, ht⟩ := NyushiMath.coeff_eq_of_affineIndependent affineIndependent_ABC h
     exact ⟨hs.symm, ht.symm⟩
   · rintro ⟨rfl, rfl⟩
     rfl

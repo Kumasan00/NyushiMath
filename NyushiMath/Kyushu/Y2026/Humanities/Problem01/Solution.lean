@@ -177,11 +177,10 @@ theorem abs_lt_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo 0 2) : |x ^ 2 - 1| < x +
 theorem continuous_abs_sq_sub_one : Continuous fun x : ℝ ↦ |x ^ 2 - 1| := by
   fun_prop
 
-/-- C と l で囲まれる領域は，-1 ≤ x ≤ 0 で x + 1 ≤ y ≤ |x² - 1| の部分と，0 ≤ x ≤ 2 で
-|x² - 1| ≤ y ≤ x + 1 の部分の和（C と l の交点は (-1, 0)，(0, 1)，(2, 3)）。 -/
+/-- C と l で囲まれる領域は，-1 ≤ x ≤ 2 で y が x + 1 と |x² - 1| の間にある部分
+（C と l の交点は (-1, 0)，(0, 1)，(2, 3)）。 -/
 theorem enclosed_eq :
-    enclosed = {p | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (p.1 + 1) |p.1 ^ 2 - 1|} ∪
-      {p | p.1 ∈ Set.Icc 0 2 ∧ p.2 ∈ Set.Icc |p.1 ^ 2 - 1| (p.1 + 1)} := by
+    enclosed = {p | p.1 ∈ Set.Icc (-1) 2 ∧ p.2 ∈ Set.uIcc (p.1 + 1) |p.1 ^ 2 - 1|} := by
   -- -1 < x < 2 で C と l が交わるのは x = 0 だけ
   have hfin : {x | x ∈ Set.Ioo (-1 : ℝ) 2 ∧ x + 1 = |x ^ 2 - 1|}.Finite :=
     (Set.finite_singleton (0 : ℝ)).subset fun x ⟨hx, he⟩ ↦ by
@@ -201,19 +200,6 @@ theorem enclosed_eq :
     (v := fun x ↦ |x ^ 2 - 1|) (by fun_prop) continuous_abs_sq_sub_one
     (fun q ↦ by rw [Set.mem_union, mem_l]; exact Or.comm) (by norm_num) (by norm_num)
     (by norm_num) hfin hne]
-  -- x = 0 で区間を分けると，-1 ≤ x ≤ 0 では C が上，0 ≤ x ≤ 2 では l が上
-  ext ⟨x, y⟩
-  constructor
-  · rintro ⟨hx, hy⟩
-    dsimp only at hx hy
-    rcases le_total x 0 with h | h
-    · rw [Set.uIcc_of_le (le_abs_of_mem_Icc ⟨hx.1, h⟩)] at hy
-      exact Or.inl ⟨⟨hx.1, h⟩, hy⟩
-    · rw [Set.uIcc_of_ge (abs_le_of_mem_Icc ⟨h, hx.2⟩)] at hy
-      exact Or.inr ⟨⟨h, hx.2⟩, hy⟩
-  · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩)
-    · exact ⟨⟨hx.1, by linarith [hx.2]⟩, Set.Icc_subset_uIcc hy⟩
-    · exact ⟨⟨by linarith [hx.1], hx.2⟩, Set.Icc_subset_uIcc' hy⟩
 
 /-- 面積 S₁ = ∫_{-1}^{0} {(1 - x²) - (x + 1)} dx = 1/6。 -/
 theorem integral_S₁ : ∫ x in (-1 : ℝ)..0, (|x ^ 2 - 1| - (x + 1)) = 1 / 6 := by
@@ -259,28 +245,20 @@ theorem integral_S₂ : ∫ x in (0 : ℝ)..2, (x + 1 - |x ^ 2 - 1|) = 2 := by
       (Continuous.intervalIntegrable (by fun_prop) _ _), integral_S₂_left, integral_S₂_right]
   norm_num
 
-/-- 面積は2つの部分の面積の和 ∫_{-1}^{0} {|x² - 1| - (x + 1)} dx + ∫_{0}^{2} {(x + 1) - |x² - 1|} dx。 -/
+/-- 面積は ∫_{-1}^{2} |(x + 1) - |x² - 1|| dx で，x = 0 で区間を分けると
+∫_{-1}^{0} {|x² - 1| - (x + 1)} dx + ∫_{0}^{2} {(x + 1) - |x² - 1|} dx
+（-1 ≤ x ≤ 0 では C が上，0 ≤ x ≤ 2 では l が上）。 -/
 theorem area_eq_add : (volume enclosed).toReal =
     (∫ x in (-1 : ℝ)..0, (|x ^ 2 - 1| - (x + 1))) + ∫ x in (0 : ℝ)..2, (x + 1 - |x ^ 2 - 1|) := by
-  have hc₁ : Continuous fun x : ℝ ↦ x + 1 := by fun_prop
-  have hc₂ := continuous_abs_sq_sub_one
-  -- 2つの部分は点 (0, 1) だけを共有する
-  have hdisj : AEDisjoint volume
-      {p : ℝ × ℝ | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (p.1 + 1) |p.1 ^ 2 - 1|}
-      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 2 ∧ p.2 ∈ Set.Icc |p.1 ^ 2 - 1| (p.1 + 1)} := by
-    refine measure_mono_null (t := {((0 : ℝ), (1 : ℝ))}) ?_ (measure_singleton _)
-    rintro ⟨x, y⟩ ⟨⟨hx, hy⟩, ⟨hx', -⟩⟩
-    obtain rfl : x = 0 := le_antisymm hx.2 hx'.1
-    have hy₁ : y = 1 := by norm_num at hy; exact hy
-    exact Prod.ext rfl hy₁
-  rw [enclosed_eq, measure_union₀ (measurableSet_region_between_cc hc₂.measurable
-      hc₁.measurable measurableSet_Icc).nullMeasurableSet hdisj,
-    ENNReal.toReal_add (NyushiMath.isBounded_between hc₁ hc₂ _ _).measure_lt_top.ne
-      (NyushiMath.isBounded_between hc₂ hc₁ _ _).measure_lt_top.ne,
-    NyushiMath.area_between hc₁.measurable hc₂.measurable (by norm_num) hc₁.integrableOn_Icc
-      hc₂.integrableOn_Icc (fun x hx ↦ le_abs_of_mem_Icc hx),
-    NyushiMath.area_between hc₂.measurable hc₁.measurable (by norm_num) hc₂.integrableOn_Icc
-      hc₁.integrableOn_Icc (fun x hx ↦ abs_le_of_mem_Icc hx)]
+  rw [enclosed_eq, NyushiMath.area_between_uIcc (u := fun x ↦ x + 1) (by norm_num)
+      (by fun_prop) continuous_abs_sq_sub_one.continuousOn,
+    ← intervalIntegral.integral_add_adjacent_intervals (b := 0)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  congr 1 <;> refine intervalIntegral.integral_congr fun x hx ↦ ?_ <;>
+    rw [Set.uIcc_of_le (by norm_num)] at hx
+  · rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (le_abs_of_mem_Icc hx))]
+  · rw [abs_of_nonneg (sub_nonneg.2 (abs_le_of_mem_Icc hx))]
 
 /-- (2) C と l で囲まれる領域の面積は 13/6。 -/
 theorem part2 : (volume enclosed).toReal = 13 / 6 := by

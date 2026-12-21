@@ -139,27 +139,20 @@ theorem m_le_half_of_nonneg {k : ℝ} (hk : 0 ≤ k) : m k ≤ 1 / 2 := by
   have : 0 ≤ k / (3 * k ^ 2 + 1) := by positivity
   linarith
 
-/-- k < 0 なら m = 1/2 + 1/{(-3k) + (-1/k)}。 -/
-theorem m_eq_of_neg {k : ℝ} (hk : k < 0) : m k = 1 / 2 + 1 / (-3 * k + -1 / k) := by
+/-- k < 0 なら m = 1/2 + 1/{3·(-k) + 1/(-k)}。 -/
+theorem m_eq_of_neg {k : ℝ} (hk : k < 0) : m k = 1 / 2 + 1 / (3 * -k + 1 / -k) := by
   have hk0 : k ≠ 0 := hk.ne
-  have hsum : -3 * k + -1 / k = (3 * k ^ 2 + 1) / -k := by
+  have hsum : 3 * -k + 1 / -k = (3 * k ^ 2 + 1) / -k := by
     field_simp
     ring
   rw [m_eq, hsum, one_div_div]
   ring
 
-/-- k < 0 なら -3k ≥ 0，-1/k ≥ 0 で (-3k)(-1/k) = 3。 -/
-theorem mul_eq_three {k : ℝ} (hk : k < 0) :
-    0 ≤ -3 * k ∧ 0 ≤ -1 / k ∧ -3 * k * (-1 / k) = 3 := by
-  have hk0 : k ≠ 0 := hk.ne
-  refine ⟨by linarith, div_nonneg_of_nonpos (by norm_num) hk.le, ?_⟩
-  field_simp
-
-/-- k < 0 なら (-3k) + (-1/k) ≥ 2√((-3k)(-1/k)) = 2√3。 -/
-theorem two_sqrt_three_le {k : ℝ} (hk : k < 0) : 2 * √3 ≤ -3 * k + -1 / k := by
-  obtain ⟨hu, hv, h3⟩ := mul_eq_three hk
-  have := two_mul_le_add_of_sq_le_mul hu hv (Real.sq_sqrt (mul_nonneg hu hv)).le
-  rwa [h3] at this
+/-- k < 0 なら 3·(-k) + 1/(-k) ≥ 2√(3·1) = 2√3。 -/
+theorem two_sqrt_three_le {k : ℝ} (hk : k < 0) : 2 * √3 ≤ 3 * -k + 1 / -k := by
+  have := NyushiMath.two_mul_sqrt_mul_le_mul_add_div (a := 3) (b := 1) (by norm_num) zero_le_one
+    (neg_pos.2 hk)
+  rwa [mul_one] at this
 
 /-- 1/2 + 1/(2√3) = (3 + √3)/6。 -/
 theorem half_add_inv_eq : 1 / 2 + 1 / (2 * √3) = (3 + √3) / 6 := by
@@ -175,41 +168,38 @@ theorem m_le_of_neg {k : ℝ} (hk : k < 0) : m k ≤ (3 + √3) / 6 := by
   have := one_div_le_one_div_of_le hs (two_sqrt_three_le hk)
   linarith
 
-/-- k = -√3/3 で m = (3 + √3)/6（(-3k) + (-1/k) = √3 + √3 = 2√3）。 -/
+/-- k = -√3/3 で m = (3 + √3)/6（3·(√3/3) + 1/(√3/3) = √3 + √3 = 2√3）。 -/
 theorem m_neg_sqrt_three : m (-√3 / 3) = (3 + √3) / 6 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hs : 0 < √3 := by positivity
-  have hsum : -3 * (-√3 / 3) + -1 / (-√3 / 3) = 2 * √3 := by
+  have hsum : 3 * -(-√3 / 3) + 1 / -(-√3 / 3) = 2 * √3 := by
     field_simp
     linear_combination -h3
   rw [m_eq_of_neg (by linarith), hsum, half_add_inv_eq]
 
 /-- m = (3 + √3)/6 なら k = -√3/3：k ≥ 0 では m ≤ 1/2 < (3 + √3)/6。k < 0 では相加平均と
-相乗平均の関係の等号が成り立つので -3k = -1/k，すなわち 3k² = 1。 -/
+相乗平均の関係の等号が成り立つので -k = √(1/3) = √3/3。 -/
 theorem eq_of_m_eq {k : ℝ} (h : m k = (3 + √3) / 6) : k = -√3 / 3 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hs : 0 < √3 := by positivity
   rcases le_or_gt 0 k with hk | hk
   · have := m_le_half_of_nonneg hk
     linarith
-  · obtain ⟨hu, hv, hmul⟩ := mul_eq_three hk
-    have hpos : 0 < -3 * k + -1 / k := lt_of_lt_of_le (by positivity) (two_sqrt_three_le hk)
-    have h1 : 1 / (-3 * k + -1 / k) = 1 / (2 * √3) := by
+  · have hpos : 0 < 3 * -k + 1 / -k := lt_of_lt_of_le (by positivity) (two_sqrt_three_le hk)
+    have h1 : 1 / (3 * -k + 1 / -k) = 1 / (2 * √3) := by
       rw [m_eq_of_neg hk, ← half_add_inv_eq] at h
       linarith
-    have h2 : -3 * k + -1 / k = 2 * √(-3 * k * (-1 / k)) := by
-      rw [hmul]
+    have h2 : 3 * -k + 1 / -k = 2 * √(3 * 1) := by
+      rw [mul_one]
       rw [div_eq_div_iff hpos.ne' (by positivity)] at h1
       linarith
-    have h4 := (NyushiMath.add_eq_two_mul_sqrt_mul_iff hu hv).1 h2
-    have hk0 : k ≠ 0 := hk.ne
-    have h5 : 3 * k ^ 2 = 1 := by
-      field_simp at h4
-      linarith
-    have h6 : (k - -√3 / 3) * (k + -√3 / 3) = 0 := by linear_combination h5 / 3 - h3 / 9
-    rcases mul_eq_zero.1 h6 with h7 | h7
-    · linarith
-    · linarith
+    have h4 := (NyushiMath.mul_add_div_eq_two_mul_sqrt_mul_iff (by norm_num) zero_le_one
+      (neg_pos.2 hk)).1 h2
+    have h5 : √(1 / 3) = √3 / 3 := by
+      rw [Real.sqrt_div' _ (by norm_num), Real.sqrt_one]
+      field_simp
+      linear_combination -h3
+    linarith
 
 /-- 別解（相加平均と相乗平均の関係）：m の最大値は (3 + √3)/6 で，そのときの k の値は -√3/3。 -/
 theorem main :

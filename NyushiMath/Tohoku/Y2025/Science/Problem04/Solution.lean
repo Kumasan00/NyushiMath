@@ -199,15 +199,9 @@ theorem g_sub_f_at_tangent {n : ℕ} (hn : 0 < n) :
 
 /-- a = 1/e のとき，x > 0 で h(x) = g(x) - f(x) ≥ h(e^(1/n)) = 0，すなわち f(x) ≤ g(x)。 -/
 theorem f_le_g (n : ℕ) (hn : 0 < n) {x : ℝ} (hx : 0 < x) : f n x ≤ g n (1 / exp 1) x := by
-  have ht : 0 < exp (1 / (n : ℝ)) := exp_pos _
-  have h0 := g_sub_f_at_tangent hn
-  rcases le_total x (exp (1 / n)) with h | h
-  · have hh := g_sub_f_antitoneOn hn ⟨hx, h⟩ ⟨ht, le_rfl⟩ h
-    dsimp only at hh
-    linarith
-  · have hh := g_sub_f_monotoneOn hn (Set.mem_Ici.2 le_rfl) h h
-    dsimp only at hh
-    linarith
+  have hh : g n (1 / exp 1) (exp (1 / n)) - f n (exp (1 / n)) ≤ g n (1 / exp 1) x - f n x :=
+    isMinOn_Ioi_of_anti_mono (g_sub_f_antitoneOn hn) (g_sub_f_monotoneOn hn) hx
+  linarith [g_sub_f_at_tangent hn]
 
 /-- y = f(max(x, 1)) は連続。 -/
 theorem continuous_f_max (n : ℕ) : Continuous fun x ↦ f n (max x 1) := by

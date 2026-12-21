@@ -69,103 +69,47 @@ theorem part1 : prob 2 (fun ω ↦ X ω 0 * X ω 1 ≤ 6) = 35 / 36 := by
 theorem X_lt_four {n : ℕ} (ω : Fin n → Fin 6) (k : Fin n) : X ω k < 4 :=
   Nat.mod_lt _ (by norm_num)
 
-/-- 積 X₁X₂⋯Xₙ が 4 の倍数でないのは，すべての X_k が奇数であるか，ちょうど 1 つの X_k が 2 で
-残りがすべて奇数であるとき。 -/
+/-- 積 X₁X₂⋯Xₙ が 4 の倍数でないのは，どの X_k も 0 でなく，X_k = 2 となる k が 0 個か 1 個のとき
+（積は 2 の (X_k = 2 となる k の個数) 乗と奇数の積）。 -/
 theorem not_four_dvd_prod_iff {n : ℕ} (ω : Fin n → Fin 6) :
     ¬ 4 ∣ ∏ k, X ω k ↔
-      (∀ k, Odd (X ω k)) ∨ ∃ k, X ω k = 2 ∧ ∀ j, j ≠ k → Odd (X ω j) := by
-  constructor
-  · -- 対偶：偶数の X_k があり，それが 0 であるか，偶数の X_j がもう 1 つあれば，積は 4 の倍数
-    intro h
-    by_contra hc
-    push Not at hc
-    obtain ⟨⟨k, hk⟩, hc⟩ := hc
-    have hk4 := X_lt_four ω k
-    rw [Nat.even_iff] at hk
-    have hk' : X ω k = 0 ∨ X ω k = 2 := by omega
-    rcases hk' with hk' | hk'
-    · exact h (prod_eq_zero (mem_univ k) hk' ▸ dvd_zero 4)
-    · obtain ⟨j, hj, hjo⟩ := hc k hk'
-      rw [even_iff_two_dvd] at hjo
-      have h₁ : ∏ i ∈ {k, j}, X ω i ∣ ∏ i, X ω i :=
-        prod_dvd_prod_of_subset _ _ _ (subset_univ _)
-      rw [prod_pair hj.symm, hk'] at h₁
-      exact h ((mul_dvd_mul_left 2 hjo).trans h₁)
-  · rintro (h | ⟨k, hk, h⟩) ⟨c, hc⟩
-    · -- 奇数の積は奇数
-      obtain ⟨m, hm⟩ := prod_induction _ Odd (fun _ _ ↦ Odd.mul) odd_one fun k _ ↦ h k
-      rw [hm] at hc
-      omega
-    · -- 2 と奇数の積は 4 の倍数でない
-      obtain ⟨m, hm⟩ := prod_induction (s := univ.erase k) _ Odd (fun _ _ ↦ Odd.mul) odd_one
-        fun j hj ↦ h j (ne_of_mem_erase hj)
-      rw [← mul_prod_erase univ _ (mem_univ k), hk, hm] at hc
-      omega
+      (∀ k, X ω k ≠ 0) ∧ (#{k | X ω k = 2} = 0 ∨ #{k | X ω k = 2} = 1) := by
+  by_cases h0 : ∀ k, X ω k ≠ 0
+  · -- 積を X_k = 2 の部分 2ᵐ と残りの部分（奇数の積）に分ける
+    obtain ⟨c, hc⟩ : Odd (∏ k ∈ {k | ¬ X ω k = 2}, X ω k) :=
+      prod_induction _ Odd (fun _ _ ↦ Odd.mul) odd_one fun k hk ↦ by
+        have := X_lt_four ω k
+        have := h0 k
+        have := (mem_filter.1 hk).2
+        rw [Nat.odd_iff]
+        omega
+    rw [← prod_filter_mul_prod_filter_not univ (fun k ↦ X ω k = 2),
+      prod_congr rfl fun k hk ↦ (mem_filter.1 hk).2, prod_const, hc]
+    simp only [h0, ne_eq, not_false_eq_true, implies_true, true_and]
+    rcases #{k | X ω k = 2} with _ | _ | m
+    · omega
+    · omega
+    · exact iff_of_false (fun h ↦ h (Dvd.intro (2 ^ m * (2 * c + 1)) (by ring))) (by omega)
+  · push Not at h0
+    obtain ⟨k, hk⟩ := h0
+    simp only [prod_eq_zero (mem_univ k) hk, dvd_zero, not_true_eq_false, false_iff, not_and]
+    exact fun h ↦ absurd hk (h k)
 
-/-- さいころの目のうち，4 で割った余りが奇数（1 か 3）のものは 1，3，5 の 3 通り。 -/
-theorem card_odd : #{d : Fin 6 | Odd (face d % 4)} = 3 := by
-  decide
-
-/-- さいころの目のうち，4 で割った余りが 2 のものは 2，6 の 2 通り。 -/
-theorem card_two : #{d : Fin 6 | face d % 4 = 2} = 2 := by
-  decide
-
-/-- すべての X_k が奇数である目の出方は 3ⁿ 通り。 -/
-theorem card_all_odd (n : ℕ) : #{ω : Fin n → Fin 6 | ∀ k, Odd (X ω k)} = 3 ^ n := by
-  refine (NyushiMath.card_forall fun _ d ↦ Odd (face d % 4)).trans ?_
-  rw [prod_const, card_odd, card_univ, Fintype.card_fin]
-
-/-- X_k = 2 で，残りの n 個がすべて奇数である目の出方は 2 · 3ⁿ 通り。 -/
-theorem card_two_and_odd {n : ℕ} (k : Fin (n + 1)) :
-    #{ω : Fin (n + 1) → Fin 6 | X ω k = 2 ∧ ∀ j, j ≠ k → Odd (X ω j)} = 2 * 3 ^ n := by
-  have h : ({ω : Fin (n + 1) → Fin 6 | X ω k = 2 ∧ ∀ j, j ≠ k → Odd (X ω j)} : Finset _) =
-      Fintype.piFinset fun j ↦
-        if j = k then ({d : Fin 6 | face d % 4 = 2} : Finset (Fin 6))
-        else ({d : Fin 6 | Odd (face d % 4)} : Finset (Fin 6)) := by
-    ext ω
-    rw [mem_filter, Fintype.mem_piFinset]
-    simp only [mem_univ, true_and, X]
-    constructor
-    · rintro ⟨h₁, h₂⟩ j
-      by_cases hj : j = k
-      · subst hj
-        simpa using h₁
-      · simpa [hj] using h₂ j hj
-    · intro h
-      exact ⟨by simpa using h k, fun j hj ↦ by simpa [hj] using h j⟩
-  rw [h, Fintype.card_piFinset, ← mul_prod_erase univ _ (mem_univ k), ite_eq_left rfl, card_two,
-    prod_congr rfl fun j hj ↦ by rw [ite_eq_right (ne_of_mem_erase hj), card_odd], prod_const,
-    card_erase_of_mem (mem_univ k), card_univ, Fintype.card_fin, Nat.add_sub_cancel]
-
-/-- 積 X₁X₂⋯Xₙ₊₁ が 4 の倍数でない目の出方は，すべて奇数の 3ⁿ⁺¹ 通りと，2 になる X_k の選び方
-n + 1 通りそれぞれについての 2 · 3ⁿ 通りを合わせた 3ⁿ⁺¹ + (n + 1) · 2 · 3ⁿ 通り。 -/
+/-- 積 X₁X₂⋯Xₙ₊₁ が 4 の倍数でない目の出方は，どの回も余りが 0 でない目（1，2，3，5，6）が出て，
+余りが 2 の目（2，6）が出る回が 0 回の ₙ₊₁C₀ · 3ⁿ⁺¹ 通りと，1 回の ₙ₊₁C₁ · 2 · 3ⁿ 通りを合わせた
+3ⁿ⁺¹ + (n + 1) · 2 · 3ⁿ 通り。 -/
 theorem card_not_four_dvd (n : ℕ) :
     #{ω : Fin (n + 1) → Fin 6 | ¬ 4 ∣ ∏ k, X ω k} = 3 ^ (n + 1) + (n + 1) * (2 * 3 ^ n) := by
-  have h : ({ω : Fin (n + 1) → Fin 6 | ¬ 4 ∣ ∏ k, X ω k} : Finset _) =
-      ({ω | ∀ k, Odd (X ω k)} : Finset (Fin (n + 1) → Fin 6)) ∪
-        univ.biUnion fun k ↦
-          ({ω | X ω k = 2 ∧ ∀ j, j ≠ k → Odd (X ω j)} : Finset (Fin (n + 1) → Fin 6)) := by
-    ext ω
-    simp [not_four_dvd_prod_iff]
-  rw [h, card_union_of_disjoint, card_biUnion, card_all_odd,
-    sum_congr rfl fun k _ ↦ card_two_and_odd k, sum_const, card_univ, Fintype.card_fin,
-    smul_eq_mul]
-  · -- 2 になる X_k が異なれば排反
-    intro k _ k' _ hkk'
-    rw [Function.onFun, disjoint_left]
-    intro ω hω hω'
-    simp only [mem_filter, mem_univ, true_and] at hω hω'
-    have := hω'.2 k hkk'
-    rw [hω.1] at this
-    exact absurd this (by decide)
-  · -- すべて奇数の場合と 2 がある場合は排反
-    rw [disjoint_left]
-    intro ω hω hω'
-    simp only [mem_filter, mem_univ, true_and, mem_biUnion] at hω hω'
-    obtain ⟨k, hk, -⟩ := hω'
-    have := hω k
-    rw [hk] at this
-    exact absurd this (by decide)
+  simp only [not_four_dvd_prod_iff, and_or_left]
+  rw [filter_or, card_union_of_disjoint (disjoint_filter.2 fun _ _ h₀ h₁ ↦ by omega)]
+  have h (k : ℕ) : #{ω : Fin (n + 1) → Fin 6 | (∀ i, X ω i ≠ 0) ∧ #{i | X ω i = 2} = k} =
+      (n + 1).choose k * #{d : Fin 6 | face d % 4 ≠ 0 ∧ face d % 4 = 2} ^ k *
+        #{d : Fin 6 | face d % 4 ≠ 0 ∧ ¬ face d % 4 = 2} ^ (n + 1 - k) :=
+    NyushiMath.card_forall_and_card_filter_eq (fun d ↦ face d % 4 ≠ 0) (fun d ↦ face d % 4 = 2) k
+  rw [h, h, show #{d : Fin 6 | face d % 4 ≠ 0 ∧ face d % 4 = 2} = 2 by decide,
+    show #{d : Fin 6 | face d % 4 ≠ 0 ∧ ¬ face d % 4 = 2} = 3 by decide]
+  simp only [Nat.choose_zero_right, Nat.choose_one_right, Nat.sub_zero, Nat.add_sub_cancel]
+  ring
 
 /-- (2) 積 X₁X₂⋯Xₙ が 4 の倍数（0 を含む）である確率は 1 - (2n + 3)/(3·2ⁿ)。 -/
 theorem part2 (n : ℕ) :

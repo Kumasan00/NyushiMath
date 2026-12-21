@@ -145,12 +145,9 @@ theorem infDist_O_eq_dist : Metric.infDist O plane = dist O !₂[-1 / 2, 1 / 2, 
 
 /-- OH = √((-1/2)² + (1/2)² + 0²) = √2/2。 -/
 theorem dist_OH : dist O !₂[-1 / 2, 1 / 2, 0] = √2 / 2 := by
-  rw [EuclideanSpace.dist_eq]
-  simp only [O, one_div, Fin.sum_univ_three, Fin.isValue, Matrix.cons_val_zero, dist_zero, norm_div,
-    norm_neg, norm_one, Real.norm_ofNat, inv_pow, Matrix.cons_val_one, norm_inv, Matrix.cons_val,
-    dist_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
-  rw [show ((2 ^ 2)⁻¹ + (2 ^ 2)⁻¹ : ℝ) = (√2 / 2) ^ 2 by
-    rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num]
+  rw [O, NyushiMath.vec_dist_fin_three,
+    show ((0 - -1 / 2) ^ 2 + (0 - 1 / 2) ^ 2 + (0 - 0) ^ 2 : ℝ) = (√2 / 2) ^ 2 by
+      rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num]
   exact Real.sqrt_sq (by positivity)
 
 /-- (3) 四面体 OABC（4 点 O, A, B, C の凸包）の体積は 1/3。 -/

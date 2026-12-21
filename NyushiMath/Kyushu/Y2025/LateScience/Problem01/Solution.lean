@@ -27,24 +27,21 @@ noncomputable def α : AffineSubspace ℝ Space :=
 （z 座標が 0）にある。 -/
 def IsQ (P Q : Space) : Prop := Q ∈ line[ℝ, A, P] ∧ Q.2.2 = 0
 
-/-- 平面 α 上の点 p は z = x + y + 2 を満たす（3 点 (0, 0, 2)，(1, 0, 3)，(0, 1, 3) はこの式を
-満たし，その点を通る直線上の点もこの式を満たす）。 -/
-theorem eq_of_mem_α {p : Space} (hp : p ∈ α) : p.2.2 = p.1 + p.2.1 + 2 := by
-  refine affineSpan_induction hp ?_ ?_
-  · intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl | rfl <;> norm_num
-  · rintro c ⟨u₁, u₂, u₃⟩ ⟨v₁, v₂, v₃⟩ ⟨w₁, w₂, w₃⟩ hu hv hw
-    simp only [vsub_eq_sub, vadd_eq_add, Prod.mk_sub_mk, Prod.smul_mk, Prod.mk_add_mk,
-      smul_eq_mul] at hu hv hw ⊢
-    linear_combination c * hu - c * hv + hw
+/-- 3 点 (0, 0, 2)，(1, 0, 3)，(0, 1, 3) は一直線上にない：
+(1, 0, 1) × (0, 1, 1) = (-1, -1, 1) ≠ 0。 -/
+theorem affineIndependent_α :
+    AffineIndependent ℝ ![((0, 0, 2) : Space), (1, 0, 3), (0, 1, 3)] := by
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero]
+  intro h
+  have := congrFun h 2
+  simp [cross_apply] at this
 
-/-- z = s + t + 2 を満たす点 (s, t, s + t + 2) は平面 α 上にある：
-(0, 0, 2) + s((1, 0, 3) - (0, 0, 2)) + t((0, 1, 3) - (0, 0, 2)) と書ける。 -/
-theorem mem_α (s t : ℝ) : ((s, t, s + t + 2) : Space) ∈ α := by
-  refine NyushiMath.mem_affineSpan_iff_exists_vsub_eq.2 ⟨s, t, ?_⟩
-  ext <;> simp
-  ring
+/-- 平面 α の方程式は z = x + y + 2（3 点 (0, 0, 2)，(1, 0, 3)，(0, 1, 3) はこの式を満たす）。 -/
+theorem mem_α_iff {p : Space} : p ∈ α ↔ p.2.2 = p.1 + p.2.1 + 2 := by
+  rw [α, ← SetLike.mem_coe, NyushiMath.affineSpan_eq_setOf (a := 1) (b := 1) (c := -1) (d := 2)
+    (Or.inl one_ne_zero) affineIndependent_α (by norm_num) (by norm_num) (by norm_num),
+    Set.mem_ofPred_eq]
+  constructor <;> intro h <;> linarith
 
 /-- 直線 AP 上の点は，実数 r を用いて A + r(P - A) = (1/2 + r(s - 1/2), rt, 4 + r(u - 4))
 と書ける。 -/
@@ -62,7 +59,7 @@ theorem mem_line_of_coords (s t u r : ℝ) :
 /-- P(s, t, u) が α 上の点で s + t ≠ 2 のとき，直線 AP と平面 z = 0 との交点 Q が存在する。 -/
 theorem exists_isQ {s t u : ℝ} (hP : (s, t, u) ∈ α) (hst : s + t ≠ 2) :
     ∃ Q, IsQ (s, t, u) Q := by
-  have hu : u = s + t + 2 := eq_of_mem_α hP
+  have hu : u = s + t + 2 := mem_α_iff.1 hP
   have hd : s + t - 2 ≠ 0 := sub_ne_zero.2 hst
   set r := -4 / (s + t - 2) with hr
   refine ⟨_, mem_line_of_coords s t u r, ?_⟩
@@ -72,8 +69,8 @@ theorem exists_isQ {s t u : ℝ} (hP : (s, t, u) ∈ α) (hst : s + t ≠ 2) :
   ring
 
 /-- (1) P(s, t, u) が平面 α 上にあるとき，u = s + t + 2。 -/
-theorem part1 {s t u : ℝ} (hP : (s, t, u) ∈ α) : u = s + t + 2 := by
-  exact eq_of_mem_α hP
+theorem part1 {s t u : ℝ} (hP : (s, t, u) ∈ α) : u = s + t + 2 :=
+  mem_α_iff.1 hP
 
 /-- Q = A + r(P - A) の z 座標が 0 であることから，r = -4/(s + t - 2)。 -/
 theorem ratio_eq {s t u r : ℝ} (hu : u = s + t + 2) (hst : s + t ≠ 2)
@@ -148,7 +145,7 @@ theorem part3 :
     set s := (4 * x + y + 2) / (2 * x + 2 * y + 7) with hs
     set t := 3 * y / (2 * x + 2 * y + 7) with ht
     have h1 : s ^ 2 + t ^ 2 = 1 := sq_add_sq_of_ellipse h
-    refine ⟨s, t, s + t + 2, h1, mem_α s t, add_ne_two h1, ?_, rfl⟩
+    refine ⟨s, t, s + t + 2, h1, mem_α_iff.2 rfl, add_ne_two h1, ?_, rfl⟩
     convert mem_line_of_coords s t (s + t + 2) ((2 * x + 2 * y + 7) / 3) using 1
     rw [hs, ht]
     ext <;> simp only <;> field_simp <;> ring

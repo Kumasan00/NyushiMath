@@ -29,18 +29,6 @@ theorem part1 (a b : ℚ) (h : (a : ℝ) + b * √2 = 0) : a = 0 ∧ b = 0 := by
     field_simp
     linear_combination h
 
-/-- √3 は無理数である。 -/
-theorem irrational_sqrt_three : Irrational √3 := by
-  simpa using Nat.prime_three.irrational_sqrt
-
-/-- √6 は無理数である。 -/
-theorem irrational_sqrt_six : Irrational √6 := by
-  have := (irrational_sqrt_natCast_iff (n := 6)).2 (by
-    rintro ⟨r, hr⟩
-    have : r ≤ 3 := by nlinarith
-    interval_cases r <;> omega)
-  simpa using this
-
 /-- √6 = √2 √3。 -/
 theorem sqrt_six_eq : √6 = √2 * √3 := by
   rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
@@ -63,12 +51,13 @@ theorem eq_zero_of_add_sqrt_two_add_sqrt_three {p q r : ℚ}
       push_cast
       rw [sqrt_six_eq]
       linear_combination √2 * h - q * h2
-    obtain ⟨hq, hr⟩ := NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_six h6
+    obtain ⟨hq, hr⟩ :=
+      NyushiMath.eq_zero_of_add_mul_sqrt (n := 6) (by decide +kernel) (by rwa [Nat.cast_ofNat])
     exact ⟨rfl, by linarith, hr⟩
   · -- q = 0 のとき，p + r√3 = 0
     subst hq
     obtain ⟨hp, hr⟩ :=
-      NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_three (by simpa using h)
+      NyushiMath.eq_zero_of_add_mul_sqrt (n := 3) (by decide +kernel) (by simpa using h)
     exact ⟨hp, rfl, hr⟩
 
 /-- 有理数 c，d について，c² - 2d² = 0 ならば c = d = 0（(c - d√2)(c + d√2) = 0 と (1)）。 -/
@@ -213,17 +202,10 @@ theorem part3 :
 
 namespace Alt.Squaring
 
-/-- 有理数 p，q について，p² = 6q² ならば p = q = 0（(p - q√6)(p + q√6) = 0 と √6 が無理数で
-あること）。 -/
-theorem eq_zero_of_sq_eq_six_mul_sq {p q : ℚ} (h : p ^ 2 = 6 * q ^ 2) : p = 0 ∧ q = 0 := by
-  have h6 := Real.sq_sqrt (show (0 : ℝ) ≤ 6 by norm_num)
-  have h' : ((p : ℝ) - q * √6) * (p + q * √6) = 0 := by
-    have : (p : ℝ) ^ 2 = 6 * (q : ℝ) ^ 2 := by exact_mod_cast h
-    linear_combination this - q ^ 2 * h6
-  rcases mul_eq_zero.1 h' with h' | h'
-  · exact NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_six
-      (q := -q) (by push_cast; linear_combination h') |>.imp_right neg_eq_zero.1
-  · exact NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_six h'
+/-- 有理数 p，q について，p² = 6q² ならば p = q = 0（q ≠ 0 なら 6 = (p/q)² が有理数の平方に
+なり，6 が平方数でないことに反する）。 -/
+theorem eq_zero_of_sq_eq_six_mul_sq {p q : ℚ} (h : p ^ 2 = 6 * q ^ 2) : p = 0 ∧ q = 0 :=
+  NyushiMath.eq_zero_of_sq_eq_mul_sq (n := 6) (by decide +kernel) (by exact_mod_cast h)
 
 /-- a + b√2 = -(c + d√2)√3 の両辺を2乗して (1) を使うと，a² + 2b² = 3c² + 6d²。 -/
 theorem sq_add_two_mul_sq_eq {a b c d : ℚ} (h : (a : ℝ) + b * √2 + c * √3 + d * √6 = 0) :
@@ -250,7 +232,8 @@ theorem sq_add_three_mul_sq_eq {a b c d : ℚ} (h : (a : ℝ) + b * √2 + c * �
     push_cast
     linear_combination (a + c * √3 - (b + d * √3) * √2) * h + (-c ^ 2 + d ^ 2 * √2 ^ 2) * h3 +
       (b ^ 2 + 2 * b * d * √3 + 3 * d ^ 2) * h2
-  linarith [(NyushiMath.eq_zero_of_add_mul_irrational irrational_sqrt_three h').1]
+  linarith [(NyushiMath.eq_zero_of_add_mul_sqrt (n := 3) (by decide +kernel)
+    (by rwa [Nat.cast_ofNat])).1]
 
 /-- (2) 別解（2通りに分けて2乗）：有理数 a，b，c，d について，a + b√2 + c√3 + d√6 = 0 ならば
 a = b = c = d = 0 である。 -/

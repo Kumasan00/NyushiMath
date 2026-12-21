@@ -217,14 +217,11 @@ theorem exists_setting {t : ℝ} (ht : 0 < t) : ∃ O A B C P R : Plane, Setting
     ext i
     fin_cases i <;> simp
     field_simp
-  · simp only [AffineMap.lineMap_apply_module, sub_zero, EuclideanSpace.inner_eq_star_dotProduct,
-      dotProduct, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_sub, Matrix.sub_cons,
-      Matrix.head_cons, Matrix.tail_cons, zero_sub, sub_self, Matrix.zero_empty, Pi.star_apply,
-      star_trivial, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, mul_one,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_zero, add_zero, mul_neg]
-    rw [show (1 - 2 / 3 : ℝ) * (2 * √2) * (2 * √2) = 8 / 3 by linear_combination (4 / 3) * h2]
+  · rw [AffineMap.lineMap_apply_module, sub_zero, NyushiMath.vec_smul_fin_two,
+      NyushiMath.vec_smul_fin_two, NyushiMath.vec_add_fin_two, NyushiMath.vec_sub_fin_two,
+      NyushiMath.vec_inner_fin_two]
     field_simp
-    ring
+    linear_combination (-8 * t - 4) * h2
 
 /-- (3) 点 R が線分 OB の中点 M と B を結ぶ線分 MB 上にあるような t の範囲は
 (1 + √73)/4 ≤ t ≤ (3 + 3√17)/4。 -/

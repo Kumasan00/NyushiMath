@@ -128,11 +128,8 @@ theorem θ_eq_pi_div_two_iff (p a : ℝ) (hp : 0 < p) :
   obtain ⟨hb, hc⟩ := mem_tangent_sqrt p a hp
   rw [θ, EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
     vsub_eq_smul hc, vsub_eq_smul hb, add_sub_cancel_left, sub_sub_cancel_left, inner_smul_left,
-    inner_smul_right]
-  simp only [ringHom_apply, NyushiMath.inner_eq_fin_two, Fin.isValue, Matrix.cons_val_zero,
-    mul_one, Matrix.cons_val_one, Matrix.cons_val_fin_one, neg_mul, mul_neg, neg_eq_zero,
-    mul_eq_zero, or_self_left]
-  rw [or_iff_right hs0.ne']
+    inner_smul_right, NyushiMath.vec_inner_fin_two, conj_trivial]
+  simp only [mul_eq_zero, neg_eq_zero, hs0.ne', false_or]
   constructor <;> intro h <;> linarith
 
 /-- p > 0，1 + 2b · 2c ≠ 0 のとき，tan θ₁ = 2b，tan θ₂ = 2c と加法定理より

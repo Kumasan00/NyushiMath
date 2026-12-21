@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Vector
 
@@ -206,8 +207,8 @@ theorem circle_of_mem_α {p q : ℝ}
 theorem exists_isP_mem_α : ∃ P, IsP P ∧ P ∈ α := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   refine ⟨!₂[2 * √3 / 5, -3 * √3 / 10, 1 / 2], ⟨?_, ?_⟩, ?_⟩
-  · rw [S, mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq, Real.sqrt_eq_one]
-    simp [Fin.sum_univ_three]
+  · rw [mem_S_iff]
+    simp
     linear_combination h3 / 4
   · intro h
     have := congrArg (fun X : Space ↦ X 2) h
@@ -236,10 +237,9 @@ theorem part3 :
     Matrix.head_cons, Matrix.tail_cons] at hα
   have hc := circle_of_mem_α hα
   refine ⟨hz, ?_⟩
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three]
-  simp [Real.dist_eq, sq_abs, hz]
+  rw [hQ, NyushiMath.vec_dist_fin_three]
   congr 1
-  linarith
+  linear_combination hc
 
 namespace Alt.LineParametrization
 
@@ -348,10 +348,9 @@ theorem part3 :
   rw [ha, hb] at hs hα
   have hcirc := circle_of_eliminate hα (sphere_div hc1 hs)
   refine ⟨hz, ?_⟩
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_three]
-  simp [Real.dist_eq, sq_abs, hz]
+  rw [eq_coord Q, hz, NyushiMath.vec_dist_fin_three]
   congr 1
-  linarith
+  linear_combination hcirc
 
 end Alt.Elimination
 

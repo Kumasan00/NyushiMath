@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Limit
 
 /-!
 # 九州大学 2026年度入試 後期 理系 第2問
@@ -285,34 +286,13 @@ end Alt.SinLimit
 
 namespace Alt.LHopital
 
-/-- sin x / (6x) → 1/6（x → +0）：三角関数の基本極限から。 -/
-theorem tendsto_sin_div_six_mul :
-    Tendsto (fun x : ℝ ↦ sin x / (6 * x)) (𝓝[>] 0) (𝓝 (1 / 6)) := by
-  have h := (tendsto_sin_div_nhdsNE_zero.mono_left
-    (nhdsWithin_mono 0 fun (x : ℝ) (hx : x ∈ Ioi 0) ↦ (mem_Ioi.1 hx).ne')).div_const 6
-  convert h using 2 with x
-  ring
-
-/-- ロピタルの定理より (1 - cos x)/(3x²) → 1/6（x → +0）。 -/
+/-- 基本極限 (1 - cos x)/x² → 1/2 から (1 - cos x)/(3x²) → 1/6（x → +0）。 -/
 theorem tendsto_one_sub_cos_div :
     Tendsto (fun x : ℝ ↦ (1 - cos x) / (3 * x ^ 2)) (𝓝[>] 0) (𝓝 (1 / 6)) := by
-  refine HasDerivAt.lhopital_zero_nhdsGT (f' := sin) (g' := fun x ↦ 6 * x) ?_ ?_ ?_ ?_ ?_
-    tendsto_sin_div_six_mul
-  · exact Eventually.of_forall fun x ↦ by simpa using (hasDerivAt_cos x).const_sub 1
-  · refine Eventually.of_forall fun x ↦ ?_
-    convert (hasDerivAt_pow 2 x).const_mul 3 using 1
-    push_cast
-    ring
-  · filter_upwards [self_mem_nhdsWithin] with x (hx : 0 < x)
-    positivity
-  · have h : Tendsto (fun x : ℝ ↦ 1 - cos x) (𝓝 0) (𝓝 (1 - cos 0)) :=
-      (continuous_const.sub continuous_cos).tendsto 0
-    rw [cos_zero, sub_self] at h
-    exact h.mono_left nhdsWithin_le_nhds
-  · have h : Tendsto (fun x : ℝ ↦ 3 * x ^ 2) (𝓝 0) (𝓝 (3 * 0 ^ 2)) :=
-      (continuous_const.mul (continuous_pow 2)).tendsto 0
-    rw [show (3 : ℝ) * 0 ^ 2 = 0 by norm_num] at h
-    exact h.mono_left nhdsWithin_le_nhds
+  convert (NyushiMath.tendsto_one_sub_cos_div_sq.mono_left
+    (nhdsWithin_mono 0 fun (x : ℝ) (hx : x ∈ Ioi 0) ↦ (mem_Ioi.1 hx).ne')).div_const 3 using 2
+  · ring
+  · norm_num
 
 /-- ロピタルの定理より (x - sin x)/x³ → 1/6（x → +0）。 -/
 theorem tendsto_sub_sin_div_cube :

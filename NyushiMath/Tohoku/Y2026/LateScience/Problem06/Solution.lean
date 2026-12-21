@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Volume
 
@@ -34,24 +35,12 @@ def solid : Set (ℝ × ℝ × ℝ) :=
 
 /-- C_0 上の点：(x, y) ∈ C_0 ⟺ x = 0 かつ -1 ≤ y ≤ 1。 -/
 theorem mem_C_zero {x y : ℝ} : (x, y) ∈ C 0 ↔ x = 0 ∧ y ∈ Icc (-1) 1 := by
-  rw [C, ite_eq_left rfl, ← Prod.image_mk_segment_right, segment_eq_Icc (by norm_num)]
-  constructor
-  · rintro ⟨t, ht, h⟩
-    rw [Prod.mk.injEq] at h
-    exact ⟨h.1.symm, h.2 ▸ ht⟩
-  · rintro ⟨rfl, hy⟩
-    exact ⟨y, hy, rfl⟩
+  rw [C, ite_eq_left rfl, NyushiMath.segment_vertical, mem_ofPred_eq, uIcc_of_le (by norm_num)]
 
 /-- C_1 上の点：(x, y) ∈ C_1 ⟺ y = 0 かつ -1 ≤ x ≤ 1。 -/
 theorem mem_C_one {x y : ℝ} : (x, y) ∈ C 1 ↔ y = 0 ∧ x ∈ Icc (-1) 1 := by
-  rw [C, ite_eq_right one_ne_zero, ite_eq_left rfl, ← Prod.image_mk_segment_left,
-    segment_eq_Icc (by norm_num)]
-  constructor
-  · rintro ⟨t, ht, h⟩
-    rw [Prod.mk.injEq] at h
-    exact ⟨h.2.symm, h.1 ▸ ht⟩
-  · rintro ⟨rfl, hx⟩
-    exact ⟨x, hx, rfl⟩
+  rw [C, ite_eq_right one_ne_zero, ite_eq_left rfl, NyushiMath.segment_horizontal, mem_ofPred_eq,
+    uIcc_of_le (by norm_num), and_comm]
 
 /-- 0 < a < 1 のとき，(x, y) ∈ C_a ⟺ x²/a² + y²/(1 - a)² = 1。 -/
 theorem mem_C_of_mem_Ioo {a x y : ℝ} (ha : a ∈ Ioo 0 1) :

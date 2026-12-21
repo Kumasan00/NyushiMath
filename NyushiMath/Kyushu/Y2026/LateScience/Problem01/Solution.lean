@@ -44,10 +44,16 @@ theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) 
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
 
 /-- A ≠ B。 -/
-theorem A_ne_B : A ≠ B := by
-  intro h
-  have := congrArg (· 0) h
-  simp [A, B] at this
+theorem A_ne_B : A ≠ B :=
+  NyushiMath.vec_eq_iff_fin_two.not.2 (by norm_num)
+
+/-- x 軸を定める2点 (0, 0)，(1, 0) は異なる。 -/
+theorem origin_ne_one_zero : (!₂[0, 0] : Plane) ≠ !₂[1, 0] :=
+  NyushiMath.vec_eq_iff_fin_two.not.2 (by norm_num)
+
+/-- y 軸を定める2点 (0, 0)，(0, 1) は異なる。 -/
+theorem origin_ne_zero_one : (!₂[0, 0] : Plane) ≠ !₂[0, 1] :=
+  NyushiMath.vec_eq_iff_fin_two.not.2 (by norm_num)
 
 /-- 直線 AB の方程式は 3x + 4y - 12 = 0。 -/
 theorem mem_lineAB_iff {X : Plane} : X ∈ line[ℝ, A, B] ↔ 3 * X 0 + 4 * X 1 - 12 = 0 := by
@@ -62,17 +68,9 @@ theorem abs_eq_radius {C₁ : Sphere Plane} (hAB : ((line[ℝ, A, B] : Set Plane
     (hx : ((xAxis : Set Plane) ∩ C₁).encard = 1) (hy : ((yAxis : Set Plane) ∩ C₁).encard = 1) :
     |3 * C₁.center 0 + 4 * C₁.center 1 - 12| = 5 * C₁.radius ∧ |C₁.center 1| = C₁.radius ∧
       |C₁.center 0| = C₁.radius := by
-  have h₀₁ : (!₂[0, 0] : Plane) ≠ !₂[1, 0] := by
-    intro h
-    have := congrArg (· 0) h
-    simp at this
-  have h₀₂ : (!₂[0, 0] : Plane) ≠ !₂[0, 1] := by
-    intro h
-    have := congrArg (· 1) h
-    simp at this
   rw [NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ A_ne_B] at hAB
-  rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ h₀₁] at hx
-  rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ h₀₂] at hy
+  rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ origin_ne_one_zero] at hx
+  rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff C₁ origin_ne_zero_one] at hy
   simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one] at hAB hx hy
   norm_num at hAB hx hy
@@ -123,31 +121,20 @@ theorem coe_eq {C₁ : Sphere Plane} (hC₁ : IsC₁ C₁) :
 
 /-- 条件を満たす円 C₁ が存在する（中心 (6, 6)，半径 6 の円）。 -/
 theorem exists_isC₁ : ∃ C₁ : Sphere Plane, IsC₁ C₁ := by
-  have h₀₁ : (!₂[0, 0] : Plane) ≠ !₂[1, 0] := by
-    intro h
-    have := congrArg (· 0) h
-    simp at this
-  have h₀₂ : (!₂[0, 0] : Plane) ≠ !₂[0, 1] := by
-    intro h
-    have := congrArg (· 1) h
-    simp at this
   refine ⟨⟨!₂[6, 6], 6⟩, ?_, ?_, ?_, ?_⟩
   · rw [NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ A_ne_B]
     simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]
     norm_num
-  · rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ h₀₁]
+  · rw [xAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ origin_ne_one_zero]
     norm_num
-  · rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ h₀₂]
+  · rw [yAxis, NyushiMath.encard_inter_affineSpan_pair_eq_one_iff _ origin_ne_zero_one]
     norm_num
   · -- O と (6, 6) を結ぶ線分上の点 (12/7, 12/7) が直線 AB 上にある
     refine Sbtw.sOppSide_of_notMem_of_mem (y := AffineMap.lineMap O !₂[6, 6] (2 / 7 : ℝ))
       ?_ ?_ ?_
     · rw [sbtw_lineMap_iff]
-      refine ⟨?_, by norm_num, by norm_num⟩
-      intro h
-      have := congrArg (· 0) h
-      simp [O] at this
+      exact ⟨NyushiMath.vec_eq_iff_fin_two.not.2 (by norm_num), by norm_num, by norm_num⟩
     · rw [mem_lineAB_iff]
       simp [O]
     · rw [mem_lineAB_iff]
@@ -492,10 +479,7 @@ theorem not_isBounded_of_above {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
       ({X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 = 36} ∪ C₂ (-5 / 27) (48 / 5) (54 / 5))ᶜ p) := by
   rcases le_or_gt (p 0) 6 with h6 | h6
   · -- 左向きの半直線
-    have hv : (!₂[-1, 0] : Plane) ≠ 0 := by
-      intro h
-      have := congrArg (· 0) h
-      simp at this
+    have hv : (!₂[-1, 0] : Plane) ≠ 0 := by simp
     refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
@@ -504,10 +488,7 @@ theorem not_isBounded_of_above {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
     · nlinarith [mul_nonneg ht (sub_nonneg.2 h6)]
     · nlinarith [mul_nonneg ht (sub_nonneg.2 h6)]
   · -- 上向きの半直線（y < 6 なら x > 12）
-    have hv : (!₂[0, 1] : Plane) ≠ 0 := by
-      intro h
-      have := congrArg (· 1) h
-      simp at this
+    have hv : (!₂[0, 1] : Plane) ≠ 0 := by simp
     refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
     simp only [Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
@@ -580,10 +561,7 @@ theorem not_isBounded_of_sliver {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6)
       (right_mem_segment ℝ p Y)
   rw [connectedComponentIn_eq hYc]
   -- Y から下向きの半直線
-  have hv : (!₂[0, -1] : Plane) ≠ 0 := by
-    intro h
-    have := congrArg (· 1) h
-    simp at this
+  have hv : (!₂[0, -1] : Plane) ≠ 0 := by simp
   refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
   rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]
   simp only [Y, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
@@ -598,10 +576,7 @@ theorem not_isBounded_of_below {p : Plane} (hp : 36 < (p 0 - 6) ^ 2 + (p 1 - 6) 
     (hf : p 1 < -5 / 27 * (p 0 - 48 / 5) ^ 2 + 54 / 5) :
     ¬ Bornology.IsBounded (connectedComponentIn
       ({X : Plane | (X 0 - 6) ^ 2 + (X 1 - 6) ^ 2 = 36} ∪ C₂ (-5 / 27) (48 / 5) (54 / 5))ᶜ p) := by
-  have hv : (!₂[0, -1] : Plane) ≠ 0 := by
-    intro h
-    have := congrArg (· 1) h
-    simp at this
+  have hv : (!₂[0, -1] : Plane) ≠ 0 := by simp
   by_cases hdown : p 1 ≤ 6 ∨ 12 < p 0
   · refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hv fun t ht ↦ ?_
     rw [Set.notMem_compl_iff.symm.not, not_not, mem_compl_iff]

@@ -3,6 +3,8 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Triangle
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第3問
@@ -42,15 +44,15 @@ def IsIncircle (S : Sphere Plane) : Prop :=
 theorem exists_isIncircle : ∃ S, IsIncircle S := by
   -- 原点 O を中心とする半径 1 の円は，3辺に各辺の中点で接する
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have key (X Y : Plane) (hd : dist (AffineMap.lineMap X Y (1 / 2 : ℝ)) O = 1)
+  have key (X Y : Plane)
+      (hd : (AffineMap.lineMap X Y (1 / 2 : ℝ) 0 - O 0) ^ 2 +
+        (AffineMap.lineMap X Y (1 / 2 : ℝ) 1 - O 1) ^ 2 = 1 ^ 2)
       (hi : ⟪Y - X, AffineMap.lineMap X Y (1 / 2 : ℝ) - O⟫ = 0) :
       ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ (⟨O, 1⟩ : Sphere Plane) = {Q} := by
     exact (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
-      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, hd, hi⟩
+      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, (NyushiMath.mem_sphere_iff_fin_two zero_le_one).2 hd, hi⟩
   refine ⟨⟨O, 1⟩, key A B ?_ ?_, key B C ?_ ?_, key C A ?_ ?_⟩ <;>
-    simp [EuclideanSpace.dist_eq, Real.sqrt_eq_one, Fin.sum_univ_two, A, B, C, O,
-      AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
-      Real.dist_eq, sq_abs]
+    simp [A, B, C, O, AffineMap.lineMap_apply_module, NyushiMath.inner_eq_fin_two]
   · linear_combination (1 / 4) * hs
   · linear_combination (1 / 2) * hs
   · ring
@@ -62,14 +64,12 @@ theorem exists_isIncircle : ∃ S, IsIncircle S := by
 theorem side_BC {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set Plane) ∩ S = {Q}) :
     (S.center 1 + 1) ^ 2 = S.radius ^ 2 ∧ 0 ≤ S.radius := by
-  obtain ⟨t, -, hd, hp⟩ :=
-    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
-  have hr : 0 ≤ S.radius := hd ▸ dist_nonneg
+  obtain ⟨hr, h₁, -, -⟩ := NyushiMath.tangent_segment_coords h
+  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  simp [B, C] at h₁
+  -- 12r² = 12(y₀ + 1)²
   refine ⟨?_, hr⟩
-  rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
-  simp [Fin.sum_univ_two, B, C, AffineMap.lineMap_apply_module,
-    EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Real.dist_eq, sq_abs] at hp ⊢
-  linear_combination (-(-((1 - t) * √3) + t * √3 - S.center 0)) * hp
+  linear_combination -(1 / 12) * h₁ - (1 / 3) * ((S.center 1 + 1) ^ 2 - S.radius ^ 2) * hs
 
 /-- 内接円が辺 AB に接することから，中心 (x₀, y₀) と半径 r について (√3x₀ - y₀ + 2)² = 4r²，
 接点が辺上にあることから -6 ≤ √3x₀ + 3y₀ ≤ 6。 -/
@@ -77,22 +77,13 @@ theorem side_AB {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set Plane) ∩ S = {Q}) :
     (√3 * S.center 0 - S.center 1 + 2) ^ 2 = 4 * S.radius ^ 2 ∧
       -6 ≤ √3 * S.center 0 + 3 * S.center 1 ∧ √3 * S.center 0 + 3 * S.center 1 ≤ 6 := by
-  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ :=
-    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
+  obtain ⟨-, h₁, h₂, h₃⟩ := NyushiMath.tangent_segment_coords h
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
-  simp only [B, A, AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct,
-    dotProduct, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_sub,
-    Matrix.sub_cons, Matrix.head_cons, sub_zero, Matrix.tail_cons, sub_self, Matrix.zero_empty,
-    Pi.star_apply, star_trivial, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, mul_zero,
-    mul_neg, zero_add, Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_one, Real.dist_eq,
-    sq_abs] at hp ⊢
-  have h12 : 12 * t + √3 * S.center 0 + 3 * S.center 1 - 6 = 0 := by
-    linear_combination hp - t * hs
-  have hy : S.center 1 = (6 - 12 * t - √3 * S.center 0) / 3 := by linarith
-  refine ⟨?_, by linarith, by linarith⟩
-  rw [hy]
-  linear_combination (-4 * t ^ 2 + 4 / 3 * S.center 0 ^ 2) * hs
+  simp only [A, B, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₁ h₂ h₃
+  -- 12r² = 3(√3x₀ - y₀ + 2)²，0 ≤ -√3x₀ - 3y₀ + 6，0 ≤ √3x₀ + 3y₀ + 6
+  refine ⟨?_, by linear_combination h₃ + hs, by linarith⟩
+  linear_combination -(1 / 3) * h₁ - (1 / 3) * ((S.center 1 - 2) ^ 2 - 3 * S.center 0 ^ 2) * hs
+    + (1 / 3) * S.radius ^ 2 * hs
 
 /-- 内接円が辺 CA に接することから，中心 (x₀, y₀) と半径 r について (-√3x₀ - y₀ + 2)² = 4r²，
 接点が辺上にあることから -6 ≤ -√3x₀ + 3y₀ ≤ 6。 -/
@@ -100,23 +91,13 @@ theorem side_CA {S : Sphere Plane}
     (h : ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set Plane) ∩ S = {Q}) :
     (-√3 * S.center 0 - S.center 1 + 2) ^ 2 = 4 * S.radius ^ 2 ∧
       -6 ≤ -√3 * S.center 0 + 3 * S.center 1 ∧ -√3 * S.center 0 + 3 * S.center 1 ≤ 6 := by
-  obtain ⟨t, ⟨ht₀, ht₁⟩, hd, hp⟩ :=
-    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 h
+  obtain ⟨-, h₁, h₂, h₃⟩ := NyushiMath.tangent_segment_coords h
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [← hd, EuclideanSpace.dist_eq, Real.sq_sqrt (by positivity)]
-  simp only [A, C, AffineMap.lineMap_apply_module, EuclideanSpace.inner_eq_star_dotProduct,
-    dotProduct, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_sub,
-    Matrix.sub_cons, Matrix.head_cons, zero_sub, Matrix.tail_cons, sub_neg_eq_add, sub_self,
-    Matrix.zero_empty, Pi.star_apply, star_trivial, Fin.sum_univ_two, Fin.isValue,
-    Matrix.cons_val_zero, mul_zero, add_zero, mul_neg, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one, mul_one, neg_sub, neg_mul, Real.dist_eq, sq_abs,
-    le_neg_add_iff_add_le, add_neg_le_iff_le_add, neg_add_le_iff_le_add] at hp ⊢
-  have h12 : 12 * t + √3 * S.center 0 - 3 * S.center 1 - 6 = 0 := by
-    linear_combination hp + (1 - t) * hs
-  have hy : S.center 1 = (12 * t - 6 + √3 * S.center 0) / 3 := by linarith
-  refine ⟨?_, by linarith, by linarith⟩
-  rw [hy]
-  linear_combination (-4 * (1 - t) ^ 2 + 4 / 3 * S.center 0 ^ 2) * hs
+  simp only [A, C, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₁ h₂ h₃
+  -- 12r² = 3(-√3x₀ - y₀ + 2)²，0 ≤ √3x₀ - 3y₀ + 6，0 ≤ -√3x₀ + 3y₀ + 6
+  refine ⟨?_, by linear_combination h₂ + hs, by linarith⟩
+  linear_combination -(1 / 3) * h₁ - (1 / 3) * ((S.center 1 - 2) ^ 2 - 3 * S.center 0 ^ 2) * hs
+    + (1 / 3) * S.radius ^ 2 * hs
 
 /-- 三角形 ABC の内接円は，原点 O を中心とする半径 1 の円である。 -/
 theorem center_radius_of_isIncircle {S : Sphere Plane} (hS : IsIncircle S) :
@@ -162,8 +143,8 @@ theorem exists_setting {S : Sphere Plane} {P : Plane} (hP : P ∈ S) : ∃ D E, 
 theorem mem_iff {S : Sphere Plane} (hS : IsIncircle S) {P : Plane} :
     P ∈ S ↔ P 0 ^ 2 + P 1 ^ 2 = 1 := by
   obtain ⟨hc, hr⟩ := center_radius_of_isIncircle hS
-  rw [mem_sphere, hc, hr, EuclideanSpace.dist_eq, Real.sqrt_eq_one]
-  simp [Fin.sum_univ_two, O, Real.dist_eq, sq_abs]
+  rw [mem_sphere, hc, hr, ← Metric.mem_sphere, NyushiMath.mem_sphere_iff_fin_two zero_le_one]
+  simp [O]
 
 /-- P(p, q) のとき，PD→ = AD→ - AP→ = PB→ - OP→ + OA→ = OB→ - 2OP→ + OA→ = (-√3 - 2p, 1 - 2q)。 -/
 theorem PD_eq {S : Sphere Plane} {P D E : Plane} (h : Setting S P D E) :
@@ -210,9 +191,9 @@ theorem OM_eq {S : Sphere Plane} {P D E : Plane} (h : Setting S P D E) :
 である。 -/
 theorem part2 {S : Sphere Plane} (hS : IsIncircle S) : locus S = Metric.sphere O 1 := by
   ext M
-  rw [Metric.mem_sphere, EuclideanSpace.dist_eq, Real.sqrt_eq_one]
-  simp only [O, Real.dist_eq, sq_abs, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
-    sub_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  rw [NyushiMath.mem_sphere_iff_fin_two zero_le_one]
+  simp only [O, Fin.isValue, Matrix.cons_val_zero, sub_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, one_pow]
   constructor
   · rintro ⟨P, D, E, h, rfl⟩
     have hP := (mem_iff hS).1 h.1

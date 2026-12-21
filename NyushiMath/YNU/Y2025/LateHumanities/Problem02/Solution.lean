@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Cubic
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Order
 
 /-!
@@ -135,12 +136,16 @@ theorem isTangentThrough_of_root {a p : ℝ} (hp : f a p = 0) (hp1 : p ≠ 1) :
     simp only at this
     linarith
 
-/-- S における接線 y = f'(s)(x - s) + f(s) の傾きは f'(s)。 -/
-theorem hasSlope_tangent (a s : ℝ) : HasSlope (tangent a s) (deriv (f a) s) := by
-  refine ⟨f a s - deriv (f a) s * s, ?_⟩
+/-- S における接線 y = f'(s)(x - s) + f(s) は直線 y = f'(s)x + (f(s) - f'(s)s)。 -/
+theorem tangent_eq (a s : ℝ) :
+    tangent a s = {X | X.2 = deriv (f a) s * X.1 + (f a s - deriv (f a) s * s)} := by
   ext X
   simp only [tangent, mem_ofPred_eq]
   constructor <;> intro h <;> rw [h] <;> ring
+
+/-- S における接線 y = f'(s)(x - s) + f(s) の傾きは f'(s)。 -/
+theorem hasSlope_tangent (a s : ℝ) : HasSlope (tangent a s) (deriv (f a) s) :=
+  ⟨_, tangent_eq a s⟩
 
 /-- 最小の解 p について，P(p, 0) を通り P 以外の点 S で C と接する直線 ℓ があり，その傾き k が
 定まる。 -/
@@ -220,11 +225,8 @@ theorem s_eq {a p s : ℝ} {ℓ : Set (ℝ × ℝ)} (hp : f a p = 0) (h : IsTang
 /-- S における接線の傾きは k = f'(s)。 -/
 theorem slope_eq {a s k : ℝ} (h : HasSlope (tangent a s) k) : k = deriv (f a) s := by
   obtain ⟨c, hc⟩ := h
-  have h0 : ((0 : ℝ), deriv (f a) s * (0 - s) + f a s) ∈ tangent a s := rfl
-  have h1 : ((1 : ℝ), deriv (f a) s * (1 - s) + f a s) ∈ tangent a s := rfl
-  rw [hc] at h0 h1
-  simp only [mem_ofPred_eq] at h0 h1
-  linear_combination h0 - h1
+  rw [tangent_eq] at hc
+  exact (NyushiMath.line_eq_line_iff.1 hc).1.symm
 
 /-- (3) の前半：s = (3 - p)/2，k = f'(s) = 3s² - 6s = 3p²/4 - 3p/2 - 9/4。 -/
 theorem k_eq_and_s_eq {a p q r s : ℝ} {ℓ : Set (ℝ × ℝ)} {k : ℝ} (h : IsRoots a p q r)

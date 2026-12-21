@@ -393,10 +393,7 @@ theorem exists_G_le {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
       rw [interior_Icc] at ha
       rw [(hasDerivAt_G k a).deriv]
       linarith [hpos a ha]
-  refine ⟨α, hα, fun a ha ↦ ?_⟩
-  rcases le_total a α with h | h
-  · exact hmono ⟨ha.1.le, h⟩ ⟨hα.1.le, le_rfl⟩ h
-  · exact hanti ⟨le_rfl, hα.2.le⟩ ⟨h, ha.2.le⟩ h
+  exact ⟨α, hα, fun a ha ↦ isMaxOn_Icc_of_mono_anti hmono hanti ⟨ha.1.le, ha.2.le⟩⟩
 
 /-- (3) k ≥ 0 を定数とし b - a = k AA' のとき，a が 0 < a < 1 で変化すると V は最大値を持つ。 -/
 theorem part3 (k : ℝ) (hk : 0 ≤ k) (hex : ∃ a b h, Cond a b h ∧ Slant k a b h) :

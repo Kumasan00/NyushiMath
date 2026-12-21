@@ -165,12 +165,12 @@ theorem exists_isSetting {a : ℝ} (ha : 0 < a) : ∃ r, ∃ C : Sphere Plane, I
     simp [abs_of_pos hr0]
   · rw [tangentD_eq ha, NyushiMath.inter_affineSpan_pair_eq_singleton_iff]
     refine ⟨?_, left_mem_affineSpan_pair _ _ _, ?_⟩
-    · rw [EuclideanGeometry.mem_sphere, EuclideanSpace.dist_eq, Fin.sum_univ_two]
-      simp only [A, Real.dist_eq, sq_abs]
-      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one, sub_add_cancel_left, even_two, Even.neg_pow]
-      rw [show (a - r) ^ 2 + ((a - r) * a) ^ 2 = (a - r) ^ 2 * (1 + a ^ 2) by ring,
-        Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith), hrs]
+    · rw [EuclideanGeometry.mem_sphere, ← Metric.mem_sphere,
+        NyushiMath.mem_sphere_iff_fin_two hr0.le]
+      simp [A]
+      -- (a - r)² + ((a - r)a)² = (a - r)²(1 + a²) = ((a - r)s)² = r²
+      linear_combination -(a - r) ^ 2 * Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + a ^ 2)
+        + ((a - r) * s + r) * hrs
     · simp [A, NyushiMath.inner_eq_fin_two]
       ring
 

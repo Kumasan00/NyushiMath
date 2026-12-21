@@ -89,19 +89,16 @@ theorem b_one {a : ℕ → ℝ} (ha : Seq a) : 1 / (a 1 + 2) = -1 / 6 := by
   rw [ha.1]
   norm_num
 
-/-- (2) の漸化式を b_{n+1} - 1/3 = -1/2 (bₙ - 1/3) と変形する。 -/
-theorem b_sub_third {a : ℕ → ℝ} (ha : Seq a) :
-    ∀ n ≥ 1, 1 / (a (n + 1) + 2) - 1 / 3 = -1 / 2 * (1 / (a n + 2) - 1 / 3) := by
-  intro n hn
-  rw [part2 ha (fun n ↦ 1 / (a n + 2)) (fun _ _ ↦ rfl) n hn]
-  ring
-
-/-- {bₙ - 1/3} は初項 -1/2，公比 -1/2 の等比数列なので bₙ = 1/3 + (-1/2)ⁿ。 -/
+/-- (2) の漸化式 b_{n+1} = -1/2 bₙ + 1/2 の特性方程式の解は 1/3 で，b₁ = -1/6 なので
+bₙ = (-1/6 - 1/3)(-1/2)ⁿ⁻¹ + 1/3 = 1/3 + (-1/2)ⁿ。 -/
 theorem b_eq {a : ℕ → ℝ} (ha : Seq a) :
     ∀ n ≥ 1, 1 / (a n + 2) = 1 / 3 + (-1 / 2) ^ n := by
   intro n hn
-  have h := NyushiMath.eq_mul_pow_of_succ_of_one_le (a := fun m ↦ 1 / (a m + 2) - 1 / 3)
-    (b_sub_third ha) hn
+  have h := NyushiMath.eq_of_succ_eq_mul_add_of_one_le (a := fun m ↦ 1 / (a m + 2))
+    (p := -1 / 2) (q := 1 / 2) (by norm_num)
+    (fun k hk ↦ by
+      rw [part2 ha (fun n ↦ 1 / (a n + 2)) (fun _ _ ↦ rfl) k hk]
+      ring) hn
   simp only [b_one ha] at h
   rw [← pow_sub_one_mul (by omega : n ≠ 0)]
   linear_combination h

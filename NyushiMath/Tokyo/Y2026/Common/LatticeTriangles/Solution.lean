@@ -143,7 +143,7 @@ theorem collinearTriples_subset (n : ℕ) :
   -- 縦に並ばないなら，x 座標は 1, 2, 3 の並べ替えである
   have : x₁ = 1 ∧ x₂ = 2 ∧ x₃ = 3 ∨ x₁ = 1 ∧ x₂ = 3 ∧ x₃ = 2 ∨ x₁ = 2 ∧ x₂ = 1 ∧ x₃ = 3 ∨
       x₁ = 2 ∧ x₂ = 3 ∧ x₃ = 1 ∨ x₁ = 3 ∧ x₂ = 1 ∧ x₃ = 2 ∨ x₁ = 3 ∧ x₂ = 2 ∧ x₃ = 1 := by
-    interval_cases x₁ <;> interval_cases x₂ <;> interval_cases x₃ <;> omega
+    interval_cases x₁ <;> interval_cases x₂ <;> interval_cases x₃ <;> simp_all <;> omega
   rcases this with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
   · diagonal_tac y₁ y₂ y₃

@@ -200,6 +200,7 @@ theorem v_antipode {φ : ℝ} {v : Fin 3 × Bool × Bool → Space}
   ext c
   obtain ⟨k, s, t⟩ := x
   simp only [hv, PiLp.neg_apply]
+  clear hv
   cases s <;> cases t <;> split_ifs <;> simp_all
 
 /-- 頂点 v x の長さの 2 乗は φ + 2。 -/
@@ -256,13 +257,22 @@ theorem exists_common_adj {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
       rfl | rfl | rfl
     · -- y = (k, s, ¬t)：共通の隣接頂点は (k + 2, ±1, s)
       refine ⟨(k + 2, true, s), (k + 2, false, s), ?_⟩
-      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
+      simp only [ne_eq, f3, f4, n1, n2, n3, Prod.mk.injEq, false_and, true_and, and_true, or_false,
+        false_or] at h1 h2 h3 ⊢
+      revert h1 h2 h3
+      cases s <;> cases t <;> cases s' <;> cases t' <;> decide
     · -- y = (k + 1, ¬t, t')：共通の隣接頂点は (k + 1, t, t')，(k + 2, t', s)
       refine ⟨(k + 1, t, t'), (k + 2, t', s), ?_⟩
-      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
+      simp only [ne_eq, f1, f2, f3, f4, n1, n2, n3, Prod.mk.injEq, false_and, true_and, and_true,
+        or_false, false_or, not_false_eq_true] at h1 h2 h3 ⊢
+      revert h1 h2 h3
+      cases s <;> cases t <;> cases s' <;> cases t' <;> decide
     · -- y = (k + 2, s', ¬s)：共通の隣接頂点は (k, ¬s, t)，(k + 1, t, s')
       refine ⟨(k, !s, t), (k + 1, t, s'), ?_⟩
-      cases s <;> cases t <;> cases s' <;> cases t' <;> simp_all
+      simp only [ne_eq, f1, f2, n1, n2, n3, Prod.mk.injEq, false_and, true_and, and_true, or_false,
+        false_or, not_false_eq_true] at h1 h2 h3 ⊢
+      revert h1 h2 h3
+      cases s <;> cases t <;> cases s' <;> cases t' <;> decide
 
 /-- 内積が -φ の 2 頂点 x, y に対し，ある 2 頂点 a, b で v a + v b = φ (v x + v y)。 -/
 theorem exists_add_eq_smul {φ : ℝ} (hφ : φ ^ 2 = φ + 1) (hφ0 : 0 < φ)
@@ -888,13 +898,15 @@ def perm : Fin 3 → Fin 3 × Bool × Bool → Fin 3 × Bool × Bool
 theorem reflection_axis_ico (g : Fin 3) (x : Fin 3 × Bool × Bool) :
     (ℝ ∙ (ico (axisPair g).1 - ico (axisPair g).2)).reflection (ico x) = ico (perm g x) := by
   have hφ := goldenRatio_sq
+  obtain ⟨k, s, t⟩ := x
   fin_cases g <;>
   · rw [reflection_ico (by simp [axisPair, inner_v goldenRatio_sq ico_apply])]
     simp only [inner_v goldenRatio_sq ico_apply]
-    ext c
-    obtain ⟨k, s, t⟩ := x
-    fin_cases k <;> fin_cases c <;> cases s <;> cases t <;>
-      simp [ico_apply, axisPair, perm, perm0, perm1, perm2] <;> grind
+    -- 頂点の番号ごとに，内積と置換先の番号を先に計算してから座標を比べる
+    fin_cases k <;> cases s <;> cases t <;>
+    · simp +decide only [axisPair, perm, perm0, perm1, perm2, ↓reduceIte]
+      ext c
+      fin_cases c <;> simp [ico_apply] <;> grind
 
 /-- 軸のまわりの回転の列（先に適用するものから並べる）による頂点の番号の置換。 -/
 def permW : List (Fin 3) → Fin 3 × Bool × Bool → Fin 3 × Bool × Bool

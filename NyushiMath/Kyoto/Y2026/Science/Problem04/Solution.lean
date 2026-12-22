@@ -354,8 +354,10 @@ theorem lower_bound {A B C : Plane} {a : ℝ} (hT : IsEquilateral A B C a) (hC :
   have ht : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have key := sum_abs_ge (r := √3 * a) (by positivity) (by rw [mul_pow, ht]; linarith)
     (by rw [mul_pow, ht]; linarith) (by rw [mul_pow, ht]; linarith) su sv
-  have h3 : (2 * √3 + 3) * a ≤ 3 * a ^ 2 := by nlinarith
-  have : 2 * √3 + 3 ≤ 3 * a := by nlinarith
+  -- 左辺は (2 + √3)√3 a = (2√3 + 3) a，右辺は c₁，c₂，c₃，su，sv，gP から 3a² 以下
+  have e : (2 + √3) * (√3 * a) = (2 * √3 + 3) * a := by linear_combination a * ht
+  have h3 : (2 * √3 + 3) * a ≤ 3 * a ^ 2 := by linarith
+  have : 2 * √3 + 3 ≤ 3 * a := le_of_mul_le_mul_right (by linarith) ha
   linarith
 
 /-- 条件 (∗) を満たす正三角形の1辺の長さの最小値は 1 + 2√3/3 である。 -/
@@ -746,13 +748,13 @@ theorem exists_right_angle_on_sides {A B C P Q R S : Plane} {a : ℝ} (hT : IsEq
     | exact ((hv _ (by simp)).2.1 ⟨h₂, h₃⟩).elim
     | exact ((hv _ (by simp)).2.2 ⟨h₃, h₁⟩).elim
     | (refine config_of_middle hT hsq hS ?_
-       solve_by_elim (maxDepth := 10) only [Or.inl, Or.inr, And.intro, h₁, h₂, h₃])
+       · simp only [h₁, h₂, h₃, true_and, and_true, true_or, or_true])
     | (refine config_of_middle hT hsq₁ hP ?_
-       solve_by_elim (maxDepth := 10) only [Or.inl, Or.inr, And.intro, h₁, h₂, h₃])
+       · simp only [h₁, h₂, h₃, true_and, and_true, true_or, or_true])
     | (refine config_of_middle hT hsq₂ hQ ?_
-       solve_by_elim (maxDepth := 10) only [Or.inl, Or.inr, And.intro, h₁, h₂, h₃])
+       · simp only [h₁, h₂, h₃, true_and, and_true, true_or, or_true])
     | (refine config_of_middle hT hsq₃ hR ?_
-       solve_by_elim (maxDepth := 10) only [Or.inl, Or.inr, And.intro, h₁, h₂, h₃])
+       · simp only [h₁, h₂, h₃, true_and, and_true, true_or, or_true])
 
 /-- Q を通り正方形の辺 QP，QR の向きに座標軸をとる。AB の向きの成分を d₁ = ⟨P - Q, B - A⟩，
 d₂ = ⟨R - Q, B - A⟩ とおくと，d₁ ≤ 0 ≤ d₂，d₁² + d₂² = a² で，辺 AB の内向き法線 2C - A - B の成分は
@@ -850,7 +852,7 @@ theorem components {A B C P Q R S : Plane} {a : ℝ} (hT : IsEquilateral A B C a
     rw [mul_pow, ht]
     linear_combination (d₁ ^ 2 + d₂ ^ 2) * E₂ + 3 * a ^ 2 * E₁ - (p * d₁ + q * d₂) * E₃
   have hk0 : 0 ≤ p * d₂ - q * d₁ := by
-    nlinarith [mul_nonneg hp0 hd₂0, mul_nonneg hq0 (neg_nonneg.2 hd₁0)]
+    linarith [mul_nonneg hp0 hd₂0, mul_nonneg hq0 (neg_nonneg.2 hd₁0)]
   have hk := (pow_left_inj₀ hk0 (by positivity) two_ne_zero).1 hk2
   refine ⟨hd₁0, hd₂0, E₁, ?_, ?_⟩
   · have : (p - √3 * d₂) * a ^ 2 = 0 := by
@@ -1039,7 +1041,7 @@ theorem angle_range {A B C P Q R S : Plane} {a : ℝ} (hT : IsEquilateral A B C 
       have e3 : (√3 / 2) ^ 2 = 3 / 4 := by rw [div_pow, ht]; norm_num
       norm_num at this
       linarith
-    nlinarith [mul_pos ht0 (sub_pos.2 hs2)]
+    linarith [mul_pos ht0 (sub_pos.2 hs2)]
   · -- θ > π/3 なら cos θ < 1/2，sin θ > √3/2 となり √3 cos θ < sin θ
     by_contra h
     push Not at h
@@ -1053,7 +1055,7 @@ theorem angle_range {A B C P Q R S : Plane} {a : ℝ} (hT : IsEquilateral A B C 
       have e3 : (√3 / 2) ^ 2 = 3 / 4 := by rw [div_pow, ht]; norm_num
       norm_num at hc2
       linarith
-    nlinarith [mul_pos ht0 (sub_pos.2 hc3)]
+    linarith [mul_pos ht0 (sub_pos.2 hc3)]
 
 /-- 辺 AB 上の点 X（X ≠ A）と辺 CA 上の点 Y（Y ≠ A）について ∠XAY = ∠BAC = π/3。 -/
 theorem angle_eq_pi_div_three {A B C X Y : Plane} {a : ℝ} (hT : IsEquilateral A B C a)

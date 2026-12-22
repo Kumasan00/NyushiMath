@@ -964,7 +964,7 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
       have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
       refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
-        simp only [Nat.cast_zero, zero_mul, add_zero, hcβ, hsβ] <;> nlinarith
+        simp only [Nat.cast_zero, zero_mul, add_zero, hcβ, hsβ] <;> linarith
     · -- x ≥ 0，y ≤ 0。
       by_cases hA : cos θ * x ≤ sin θ * -y
       · obtain ⟨a, b, ha, hb, hab, hye, rfl⟩ :=
@@ -989,7 +989,7 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
       have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
       refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
-        simp only [e3 θ, e3 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+        simp only [e3 θ, e3 (π / 2 - θ), hcβ, hsβ] <;> linarith
     · -- x ≤ 0，y ≥ 0。
       by_cases hA : cos θ * -x ≤ sin θ * y
       · obtain ⟨a, b, ha, hb, hab, rfl, rfl⟩ :=
@@ -1014,7 +1014,7 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
       have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
       refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
-        simp only [e1 θ, e1 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+        simp only [e1 θ, e1 (π / 2 - θ), hcβ, hsβ] <;> linarith
     · -- x ≤ 0，y ≤ 0。
       by_cases hA : cos θ * -y ≤ sin θ * -x
       · obtain ⟨a, b, ha, hb, hab, hxe, rfl⟩ :=
@@ -1042,7 +1042,7 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
       -- θ = π/4 なら sin θ = cos θ で，¬hA，¬hB が矛盾するので θ < π/4（扇形の中心角が正）。
       have hlt : θ < π / 4 := hθ1.lt_of_ne fun h ↦ by rw [hθ4 h] at hA hB; linarith
       refine mem_sector_of (by linarith) (by linarith) h1 ?_ ?_ <;>
-        simp only [e2 θ, e2 (π / 2 - θ), hcβ, hsβ] <;> nlinarith
+        simp only [e2 θ, e2 (π / 2 - θ), hcβ, hsβ] <;> linarith
   · -- 各扇形・三角形は図形に含まれる。
     have hmem : ∀ a b : ℝ, |a| ≤ cos θ → |b| ≤ cos θ → a ^ 2 + b ^ 2 ≤ 1 →
         (a, b) ∈ {w : ℝ × ℝ | |w.1| ≤ cos θ ∧ |w.2| ≤ cos θ ∧ w.1 ^ 2 + w.2 ^ 2 ≤ 1} :=
@@ -1063,11 +1063,11 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
         rw [Set.insert_subset_iff, Set.insert_subset_iff, Set.singleton_subset_iff]
         exact ⟨h0, hP, hQ⟩) (convex_slice _)
     refine Set.union_subset (Set.iUnion_subset fun k ↦ ?_) (Set.union_subset (Set.union_subset
-      (Set.union_subset (hT _ _ (hmem _ _ hc hs' (by nlinarith))
-        (hmem _ _ hc hs (by nlinarith)))
-      (hT _ _ (hmem _ _ hs hc (by nlinarith)) (hmem _ _ hs' hc (by nlinarith))))
-      (hT _ _ (hmem _ _ hc' hs (by nlinarith)) (hmem _ _ hc' hs' (by nlinarith))))
-      (hT _ _ (hmem _ _ hs' hc' (by nlinarith)) (hmem _ _ hs hc' (by nlinarith))))
+      (Set.union_subset (hT _ _ (hmem _ _ hc hs' (by linarith))
+        (hmem _ _ hc hs (by linarith)))
+      (hT _ _ (hmem _ _ hs hc (by linarith)) (hmem _ _ hs' hc (by linarith))))
+      (hT _ _ (hmem _ _ hc' hs (by linarith)) (hmem _ _ hc' hs' (by linarith))))
+      (hT _ _ (hmem _ _ hs' hc' (by linarith)) (hmem _ _ hs hc' (by linarith))))
     -- 扇形の点 (ρ cos φ, ρ sin φ) は，ψ = φ - kπ/2（θ ≤ ψ ≤ π/2 - θ）として
     -- |cos φ|，|sin φ| ≤ cos θ を満たす。
     rintro _ ⟨ρ, ⟨hρ0, hρ1⟩, φ, ⟨hφ1, hφ2⟩, rfl⟩
@@ -1081,11 +1081,11 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
     rw [sub_add_cancel] at h1 h2
     have hρ : (ρ * cos φ) ^ 2 + (ρ * sin φ) ^ 2 = ρ ^ 2 := by
       rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
-    refine hmem _ _ ?_ ?_ (by rw [hρ]; nlinarith)
+    refine hmem _ _ ?_ ?_ (by rw [hρ]; exact pow_le_one₀ hρ0 hρ1)
     · rw [abs_mul, abs_of_nonneg hρ0]
-      nlinarith [abs_nonneg (cos φ)]
+      exact (mul_le_of_le_one_left (abs_nonneg _) hρ1).trans h1
     · rw [abs_mul, abs_of_nonneg hρ0]
-      nlinarith [abs_nonneg (sin φ)]
+      exact (mul_le_of_le_one_left (abs_nonneg _) hρ1).trans h2
 
 /-- (2)(ii) の別解で使う：`slice_eq_union` の 8 つの部分は，境界の線分（原点からの半直線上）でしか
 重ならないので，和集合の面積は各部分の面積の和。 -/

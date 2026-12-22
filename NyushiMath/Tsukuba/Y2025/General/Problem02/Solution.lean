@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Cubic
 import NyushiMath.Lib.Remainder
+import NyushiMath.Lib.Vieta
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第2問
@@ -138,29 +139,21 @@ theorem f_eq_mul_of_roots {p u v w : ℂ} (hu : f p u = 0) (hv : f p v = 0) (hw 
     exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hvw.symm)
   linear_combination (x ^ 2 - x * (u + v) + u * v) * hr + (x - u) * hq + hu
 
+/-- c > 0 なら，3つの数 a，b + ci，b - ci は相異なる（虚部が 0，c，-c）。 -/
+theorem roots_ne {a b c : ℝ} (hc : 0 < c) :
+    (a : ℂ) ≠ b + c * Complex.I ∧ (a : ℂ) ≠ b - c * Complex.I ∧
+      (b : ℂ) + c * Complex.I ≠ b - c * Complex.I := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩ <;>
+  · have := congrArg Complex.im h
+    simp at this
+    linarith
+
 /-- (2) の設定のもとで，x³ - x + p = (x - a){x - (b + ci)}{x - (b - ci)}
 = (x - a){(x - b)² + c²}（実数 x についての恒等式）。 -/
 theorem factor {p a b c : ℝ} (h : Setting p a b c) (x : ℝ) :
     x ^ 3 - x + p = (x - a) * ((x - b) ^ 2 + c ^ 2) := by
   obtain ⟨-, hc, ha, hb₁, hb₂⟩ := h
-  have hcI : (c : ℂ) * Complex.I ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.2 hc.ne') Complex.I_ne_zero
-  -- 3つの解は相異なる（虚部が 0，c，-c）
-  have h₁ : (a : ℂ) ≠ b + c * Complex.I := by
-    intro h
-    have := congrArg Complex.im h
-    simp at this
-    linarith
-  have h₂ : (a : ℂ) ≠ b - c * Complex.I := by
-    intro h
-    have := congrArg Complex.im h
-    simp at this
-    linarith
-  have h₃ : (b : ℂ) + c * Complex.I ≠ b - c * Complex.I := by
-    intro h
-    have := congrArg Complex.im h
-    simp at this
-    linarith
+  obtain ⟨h₁, h₂, h₃⟩ := roots_ne (a := a) (b := b) hc
   have key := f_eq_mul_of_roots ha hb₁ hb₂ h₁ h₂ h₃ x
   unfold f at key
   have : ((x ^ 3 - x + p : ℝ) : ℂ) = ((x - a) * ((x - b) ^ 2 + c ^ 2) : ℝ) := by
@@ -271,6 +264,69 @@ theorem part3 {p a b c : ℝ} (h : Setting p a b c) : (¬∃ m : ℤ, b = m) ∨
   have key : (3 * m ^ 2 : ℤ) = n ^ 2 + 1 := by exact_mod_cast three_mul_sq h
   exact not_three_dvd_sq_add_one n ⟨m ^ 2, key.symm⟩
 
+namespace Alt.ExtremeValues
+
+/-- f'(x) = 3x² - 1 は x = -√3/3，√3/3 で 0 になる。 -/
+theorem critical_points : 3 * 1 * (-√3 / 3) ^ 2 + 2 * 0 * (-√3 / 3) + -1 = 0 ∧
+    3 * 1 * (√3 / 3) ^ 2 + 2 * 0 * (√3 / 3) + -1 = 0 := by
+  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  constructor <;> linear_combination (1 / 3) * hs
+
+/-- 極大値 f(-√3/3) = p + 2√3/9。 -/
+theorem f_neg_sqrt_three_div_three (p : ℝ) : f p (-√3 / 3) = p + 2 * √3 / 9 := by
+  unfold f
+  linarith [g_neg_sqrt_three_div_three]
+
+/-- 極小値 f(√3/3) = p - 2√3/9。 -/
+theorem f_sqrt_three_div_three (p : ℝ) : f p (√3 / 3) = p - 2 * √3 / 9 := by
+  unfold f
+  linarith [g_sqrt_three_div_three]
+
+/-- p > 0 のとき，極値の積 (p + 2√3/9)(p - 2√3/9) が正 ⟺ p > 2√3/9。 -/
+theorem extremum_mul_pos_iff {p : ℝ} (hp : 0 < p) :
+    0 < (p + 2 * √3 / 9) * (p - 2 * √3 / 9) ↔ 2 * √3 / 9 < p := by
+  have hs0 : 0 < √3 := by positivity
+  constructor
+  · intro h
+    by_contra hn
+    have : (p + 2 * √3 / 9) * (p - 2 * √3 / 9) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith [not_lt.1 hn])
+    linarith
+  · intro h
+    exact mul_pos (by linarith) (by linarith)
+
+/-- (1) 別解（極値の積）：正の実数 p について，方程式 f(x) = 0 がただ1つの実数解をもつのは
+p > 2√3/9 のときである。 -/
+theorem part1 (p : ℝ) (hp : 0 < p) : {x : ℝ | f p x = 0}.encard = 1 ↔ 2 * √3 / 9 < p := by
+  have hs0 : 0 < √3 := by positivity
+  have hS : {x : ℝ | f p x = 0} = {x : ℝ | 1 * x ^ 3 + 0 * x ^ 2 + -1 * x + p = 0} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, f]
+    ring_nf
+  -- 解の個数は極値の積 f(-√3/3)f(√3/3) の符号で決まる
+  have hα : 1 * (-√3 / 3) ^ 3 + 0 * (-√3 / 3) ^ 2 + -1 * (-√3 / 3) + p = p + 2 * √3 / 9 := by
+    rw [← f_neg_sqrt_three_div_three]
+    unfold f
+    ring
+  have hβ : 1 * (√3 / 3) ^ 3 + 0 * (√3 / 3) ^ 2 + -1 * (√3 / 3) + p = p - 2 * √3 / 9 := by
+    rw [← f_sqrt_three_div_three]
+    unfold f
+    ring
+  rw [hS, NyushiMath.encard_cubic_eq_zero one_ne_zero (by linarith) critical_points.1
+    critical_points.2, hα, hβ, ← extremum_mul_pos_iff hp]
+  split_ifs with hneg hzero
+  · -- 極値の積が負なら解は3個
+    simp only [OfNat.ofNat_ne_one, false_iff]
+    linarith
+  · -- 極値の積が 0 なら解は2個
+    simp only [OfNat.ofNat_ne_one, false_iff]
+    linarith
+  · -- 極値の積が正なら解は1個
+    simp only [true_iff]
+    exact lt_of_le_of_ne (not_lt.1 hneg) (Ne.symm hzero)
+
+end Alt.ExtremeValues
+
 namespace Alt.RealImag
 
 /-- f(b + ci) の実部は b³ - 3bc² - b + p，虚部は 3b²c - c³ - c。 -/
@@ -336,5 +392,72 @@ theorem part2 :
     nlinarith [mul_pos hb hs0]
 
 end Alt.RealImag
+
+namespace Alt.Vieta
+
+/-- 解と係数の関係：3解 a，b + ci，b - ci について，a + 2b = 0，2ab + b² + c² = -1，
+-a(b² + c²) = p。 -/
+theorem vieta {p a b c : ℝ} (h : Setting p a b c) :
+    a + 2 * b = 0 ∧ 2 * a * b + b ^ 2 + c ^ 2 = -1 ∧ -a * (b ^ 2 + c ^ 2) = p := by
+  obtain ⟨-, hc, ha, hb₁, hb₂⟩ := h
+  obtain ⟨h₁, h₂, h₃⟩ := roots_ne (a := a) (b := b) hc
+  unfold f at ha hb₁ hb₂
+  obtain ⟨e₁, e₂, e₃⟩ := NyushiMath.vieta_cubic (a := (1 : ℂ)) (b := 0) (c := -1) (d := p)
+    one_ne_zero h₁ h₃ h₂.symm (by linear_combination ha) (by linear_combination hb₁)
+    (by linear_combination hb₂)
+  refine ⟨?_, ?_, ?_⟩
+  · have : ((a + 2 * b : ℝ) : ℂ) = 0 := by
+      push_cast
+      linear_combination e₁
+    exact_mod_cast this
+  · have : ((2 * a * b + b ^ 2 + c ^ 2 : ℝ) : ℂ) = -1 := by
+      push_cast
+      linear_combination e₂ + c ^ 2 * Complex.I_sq
+    exact_mod_cast this
+  · have : ((-a * (b ^ 2 + c ^ 2) : ℝ) : ℂ) = p := by
+      push_cast
+      linear_combination -e₃ - a * c ^ 2 * Complex.I_sq
+    exact_mod_cast this
+
+/-- (2) 別解（解と係数の関係）：a = -2b，c = √(3b² - 1)，p = 2b(4b² - 1) であり，b のとりうる
+値の範囲は b > 1/√3 である。 -/
+theorem part2 :
+    (∀ p a b c : ℝ, Setting p a b c →
+      a = -2 * b ∧ c = √(3 * b ^ 2 - 1) ∧ p = 2 * b * (4 * b ^ 2 - 1)) ∧
+    ∀ b : ℝ, (∃ p a c : ℝ, Setting p a b c) ↔ 1 / √3 < b := by
+  refine ⟨fun p a b c h ↦ ?_, fun b ↦ ⟨?_, fun hb ↦ ⟨_, _, _, setting_of_lt hb⟩⟩⟩
+  · obtain ⟨h₁, h₂, h₃⟩ := vieta h
+    have ha : a = -2 * b := by linarith
+    subst ha
+    refine ⟨rfl, ?_, by linear_combination -h₃ + 2 * b * h₂⟩
+    rw [← Real.sqrt_sq h.2.1.le]
+    congr 1
+    linarith
+  · -- (1) より p > 2√3/9
+    rintro ⟨p, a, c, h⟩
+    have hp := (Problem02.part1 p h.1).1 (by rw [real_roots_eq h]; exact Set.encard_singleton a)
+    obtain ⟨h₁, h₂, h₃⟩ := vieta h
+    have ha : a = -2 * b := by linarith
+    subst ha
+    have hp' : p = 2 * b * (4 * b ^ 2 - 1) := by linear_combination -h₃ + 2 * b * h₂
+    exact lt_iff.1 (hp' ▸ hp)
+
+/-- (2) より 3b² = c² + 1。 -/
+theorem three_mul_sq {p a b c : ℝ} (h : Setting p a b c) : 3 * b ^ 2 = c ^ 2 + 1 := by
+  obtain ⟨h₁, h₂, -⟩ := vieta h
+  have ha : a = -2 * b := by linarith
+  subst ha
+  linarith
+
+/-- (3) 別解（解と係数の関係）：(2) の b，c について，少なくともどちらか一方は整数でない。 -/
+theorem part3 {p a b c : ℝ} (h : Setting p a b c) : (¬∃ m : ℤ, b = m) ∨ ¬∃ n : ℤ, c = n := by
+  -- b，c がともに整数なら c² + 1 = 3b² が 3 の倍数になる
+  by_contra hn
+  push Not at hn
+  obtain ⟨⟨m, rfl⟩, ⟨n, rfl⟩⟩ := hn
+  have key : (3 * m ^ 2 : ℤ) = n ^ 2 + 1 := by exact_mod_cast three_mul_sq h
+  exact not_three_dvd_sq_add_one n ⟨m ^ 2, key.symm⟩
+
+end Alt.Vieta
 
 end NyushiMath.Tsukuba.Y2025.General.Problem02

@@ -46,6 +46,110 @@ theorem exists_setting (n : ℕ) (_hn : 0 < n) : ∃ O P₁ P₂ P₃ : Plane, S
   exact ⟨0, V (0 - 1), V 0, V (0 + 1), V,
     ⟨hconv, fun i j ↦ by rw [hside, hside], hangle⟩, hO, 0, rfl, rfl, rfl⟩
 
+/-- θₙ = 2π/(3·2ⁿ)。 -/
+theorem angle_eq {n : ℕ} {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
+    ∠ P₁ O P₂ = 2 * π / (3 * 2 ^ n) := by
+  obtain ⟨V, ⟨hconv, hside, -⟩, hO, i, rfl, rfl, -⟩ := h
+  have hN : 3 ≤ 3 * 2 ^ n := by have := Nat.one_le_two_pow (n := n); omega
+  rw [NyushiMath.angle_center_regularPolygon hN one_pos hO hconv hside i]
+  push_cast
+  ring
+
+/-- 正 3·2ⁿ 角形の1辺の長さ：P₂P₁ = P₂P₃ = 2 sin(π/(3·2ⁿ))。 -/
+theorem dist_eq {n : ℕ} {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
+    dist P₂ P₁ = 2 * sin (π / (3 * 2 ^ n)) ∧ dist P₂ P₃ = 2 * sin (π / (3 * 2 ^ n)) := by
+  obtain ⟨V, ⟨hconv, hside, -⟩, hO, i, rfl, rfl, rfl⟩ := h
+  have hN : 3 ≤ 3 * 2 ^ n := by have := Nat.one_le_two_pow (n := n); omega
+  have hd : ∀ j, dist (V j) (V (j + 1)) = 2 * sin (π / (3 * 2 ^ n)) := fun j ↦ by
+    rw [NyushiMath.dist_regularPolygon hN one_pos hO hconv hside j]
+    push_cast
+    ring
+  refine ⟨?_, hd i⟩
+  have := hd (i - 1)
+  rwa [sub_add_cancel, dist_comm] at this
+
+/-- 正 3·2ⁿ 角形の内角：∠P₁P₂P₃ = (3·2ⁿ - 2)π/(3·2ⁿ)。 -/
+theorem angle_P₂_eq {n : ℕ} {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
+    ∠ P₁ P₂ P₃ = (3 * 2 ^ n - 2) * π / (3 * 2 ^ n) := by
+  obtain ⟨V, ⟨hconv, hside, hangle⟩, -, i, rfl, rfl, rfl⟩ := h
+  have hN : 3 ≤ 3 * 2 ^ n := by have := Nat.one_le_two_pow (n := n); omega
+  rw [NyushiMath.angle_regularPolygon hN hconv hside hangle i]
+  push_cast
+  ring
+
+/-- △P₁P₂P₃ の面積：3頂点の凸包の面積。 -/
+noncomputable def area (P₁ P₂ P₃ : Plane) : ℝ := (volume (convexHull ℝ {P₁, P₂, P₃})).toReal
+
+/-- (1) θₙ = ∠P₁OP₂ として，Sₙ = (1 - cos θₙ) sin θₙ。 -/
+theorem part1 {n : ℕ} (_hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
+    area P₁ P₂ P₃ = (1 - cos (∠ P₁ O P₂)) * sin (∠ P₁ O P₂) := by
+  -- θₙ = 2x，Sₙ = ½ P₂P₁ · P₂P₃ sin∠P₁P₂P₃（x = π/(3·2ⁿ)）
+  obtain ⟨h₁, h₃⟩ := dist_eq h
+  rw [angle_eq h, area, Set.insert_comm, NyushiMath.area_triangle_sin, h₁, h₃, angle_P₂_eq h]
+  have h2x : 2 * π / (3 * 2 ^ n) = 2 * (π / (3 * 2 ^ n)) := by ring
+  have hpx : (3 * 2 ^ n - 2) * π / (3 * 2 ^ n) = π - 2 * (π / (3 * 2 ^ n)) := by
+    field_simp
+  -- sin∠P₁P₂P₃ = sin(π - 2x) = sin 2x，4 sin²x = 2(1 - cos 2x)
+  rw [h2x, hpx, sin_pi_sub, cos_two_mul]
+  linear_combination 2 * sin (2 * (π / (3 * 2 ^ n))) * sin_sq_add_cos_sq (π / (3 * 2 ^ n))
+
+/-- Sₙ = (1 - cos θₙ) sin θₙ，θₙ = 2π/(3·2ⁿ)。 -/
+theorem area_eq {n : ℕ} (hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
+    area P₁ P₂ P₃ = (1 - cos (2 * π / (3 * 2 ^ n))) * sin (2 * π / (3 * 2 ^ n)) := by
+  rw [part1 hn h, angle_eq h]
+
+/-- 0 < θₙ₊₁。 -/
+theorem t_pos (n : ℕ) : 0 < 2 * π / (3 * 2 ^ (n + 1)) := by positivity
+
+/-- θₙ₊₁ < π/2。 -/
+theorem t_lt (n : ℕ) : 2 * π / (3 * 2 ^ (n + 1)) < π / 2 := by
+  have : (2 : ℝ) ≤ 2 ^ (n + 1) := by
+    calc (2 : ℝ) = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ (n + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
+  rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith [pi_pos]
+
+/-- θₙ₊₁ = t（0 < t < π/2）とおくと θₙ = 2t で，
+Sₙ₊₁/Sₙ = (1 - cos t) sin t/((1 - cos 2t) sin 2t) = 1/(4(cos t + 1) cos t)。 -/
+theorem ratio_eq {t : ℝ} (h0 : 0 < t) (h1 : t < π / 2) :
+    (1 - cos t) * sin t / ((1 - cos (2 * t)) * sin (2 * t)) = 1 / (4 * (cos t + 1) * cos t) := by
+  have hs : 0 < sin t := sin_pos_of_pos_of_lt_pi h0 (by linarith [pi_pos])
+  have hc : 0 < cos t := cos_pos_of_mem_Ioo ⟨by linarith, h1⟩
+  have hc1 : cos t < 1 := by
+    rw [← cos_zero]
+    exact cos_lt_cos_of_nonneg_of_le_pi le_rfl (by linarith) h0
+  rw [cos_two_mul, sin_two_mul,
+    div_eq_div_iff (mul_pos (by nlinarith) (by positivity)).ne' (by positivity)]
+  ring
+
+/-- n ≥ 1 のとき 0 < θₙ₊₁ ≤ θ₂ = π/6 なので，cos θₙ₊₁ ≥ √3/2。 -/
+theorem cos_t_ge {n : ℕ} (hn : 0 < n) : √3 / 2 ≤ cos (2 * π / (3 * 2 ^ (n + 1))) := by
+  have : (4 : ℝ) ≤ 2 ^ (n + 1) := by
+    calc (4 : ℝ) = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ (n + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
+  rw [← cos_pi_div_six]
+  apply cos_le_cos_of_nonneg_of_le_pi (t_pos n).le (by linarith [pi_pos])
+  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith [pi_pos]
+
+/-- (2) すべての正の整数 n に対して，Sₙ₊₁/Sₙ < 1/4：正 3·2ⁿ 角形での Sₙ と正 3·2ⁿ⁺¹ 角形での
+Sₙ₊₁ を，それぞれ任意の配置でとる。 -/
+theorem part2 {n : ℕ} (hn : 0 < n) {O P₁ P₂ P₃ O' Q₁ Q₂ Q₃ : Plane}
+    (h : Setting n O P₁ P₂ P₃) (h' : Setting (n + 1) O' Q₁ Q₂ Q₃) :
+    area Q₁ Q₂ Q₃ / area P₁ P₂ P₃ < 1 / 4 := by
+  set t := 2 * π / (3 * 2 ^ (n + 1)) with ht
+  have h2t : 2 * π / (3 * 2 ^ n) = 2 * t := by rw [ht, pow_succ]; field_simp
+  rw [area_eq hn h, area_eq n.succ_pos h', h2t, ← ht, ratio_eq (t_pos n) (t_lt n)]
+  have hc := cos_t_ge hn
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h3' : 0 ≤ √3 := Real.sqrt_nonneg 3
+  -- f(c) = (c + 1)c は √3/2 ≤ c で増加し，f(√3/2) = 3/4 + √3/2 > 1
+  have hc2 := mul_le_mul hc hc (by positivity) (by linarith)
+  rw [div_lt_div_iff₀ (by nlinarith) (by norm_num)]
+  nlinarith
+
+namespace Alt.Vector
+
 open Fin.CommRing in
 /-- 0 ≤ a, b < N，a ≠ b のとき，`Fin N` で a ≠ b。 -/
 theorem natCast_ne_natCast {N a b : ℕ} [NeZero N] (ha : a < N) (hb : b < N) (hab : a ≠ b) :
@@ -118,11 +222,8 @@ theorem add_eq_smul {O P₁ P₂ P₃ : Plane} (h₁ : dist P₁ O = 1) (h₂ : 
     linear_combination ((P₁ 1 - O 1) + (P₃ 1 - O 1)) * e₂ - (P₂ 0 - O 0) * hdet -
       (P₂ 1 - O 1) * (-e₁ + e₃ + e₁₂) / 2
 
-/-- △P₁P₂P₃ の面積：3頂点の凸包の面積。 -/
-noncomputable def area (P₁ P₂ P₃ : Plane) : ℝ := (volume (convexHull ℝ {P₁, P₂, P₃})).toReal
-
 open RealInnerProductSpace in
-/-- (1) θₙ = ∠P₁OP₂ として，Sₙ = (1 - cos θₙ) sin θₙ。 -/
+/-- (1) 別解（座標とベクトル）：θₙ = ∠P₁OP₂ として，Sₙ = (1 - cos θₙ) sin θₙ。 -/
 theorem part1 {n : ℕ} (_hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
     area P₁ P₂ P₃ = (1 - cos (∠ P₁ O P₂)) * sin (∠ P₁ O P₂) := by
   obtain ⟨h₁, h₂, h₃, h₁₂, h₁₃⟩ := setting_facts h
@@ -159,68 +260,6 @@ theorem part1 {n : ℕ} (_hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n 
   rw [hrad, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
   ring
 
-/-- θₙ = 2π/(3·2ⁿ)。 -/
-theorem angle_eq {n : ℕ} {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
-    ∠ P₁ O P₂ = 2 * π / (3 * 2 ^ n) := by
-  obtain ⟨V, ⟨hconv, hside, -⟩, hO, i, rfl, rfl, -⟩ := h
-  have hN : 3 ≤ 3 * 2 ^ n := by have := Nat.one_le_two_pow (n := n); omega
-  rw [NyushiMath.angle_center_regularPolygon hN one_pos hO hconv hside i]
-  push_cast
-  ring
-
-/-- Sₙ = (1 - cos θₙ) sin θₙ，θₙ = 2π/(3·2ⁿ)。 -/
-theorem area_eq {n : ℕ} (hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n O P₁ P₂ P₃) :
-    area P₁ P₂ P₃ = (1 - cos (2 * π / (3 * 2 ^ n))) * sin (2 * π / (3 * 2 ^ n)) := by
-  rw [part1 hn h, angle_eq h]
-
-/-- 0 < θₙ₊₁。 -/
-theorem t_pos (n : ℕ) : 0 < 2 * π / (3 * 2 ^ (n + 1)) := by positivity
-
-/-- θₙ₊₁ < π/2。 -/
-theorem t_lt (n : ℕ) : 2 * π / (3 * 2 ^ (n + 1)) < π / 2 := by
-  have : (2 : ℝ) ≤ 2 ^ (n + 1) := by
-    calc (2 : ℝ) = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (n + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
-  rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith [pi_pos]
-
-/-- θₙ₊₁ = t（0 < t < π/2）とおくと θₙ = 2t で，
-Sₙ₊₁/Sₙ = (1 - cos t) sin t/((1 - cos 2t) sin 2t) = 1/(4(cos t + 1) cos t)。 -/
-theorem ratio_eq {t : ℝ} (h0 : 0 < t) (h1 : t < π / 2) :
-    (1 - cos t) * sin t / ((1 - cos (2 * t)) * sin (2 * t)) = 1 / (4 * (cos t + 1) * cos t) := by
-  have hs : 0 < sin t := sin_pos_of_pos_of_lt_pi h0 (by linarith [pi_pos])
-  have hc : 0 < cos t := cos_pos_of_mem_Ioo ⟨by linarith, h1⟩
-  have hc1 : cos t < 1 := by
-    rw [← cos_zero]
-    exact cos_lt_cos_of_nonneg_of_le_pi le_rfl (by linarith) h0
-  rw [cos_two_mul, sin_two_mul,
-    div_eq_div_iff (mul_pos (by nlinarith) (by positivity)).ne' (by positivity)]
-  ring
-
-/-- n ≥ 1 のとき 0 < θₙ₊₁ ≤ θ₂ = π/6 なので，cos θₙ₊₁ ≥ √3/2。 -/
-theorem cos_t_ge {n : ℕ} (hn : 0 < n) : √3 / 2 ≤ cos (2 * π / (3 * 2 ^ (n + 1))) := by
-  have : (4 : ℝ) ≤ 2 ^ (n + 1) := by
-    calc (4 : ℝ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
-  rw [← cos_pi_div_six]
-  apply cos_le_cos_of_nonneg_of_le_pi (t_pos n).le (by linarith [pi_pos])
-  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith [pi_pos]
-
-/-- (2) すべての正の整数 n に対して，Sₙ₊₁/Sₙ < 1/4：正 3·2ⁿ 角形での Sₙ と正 3·2ⁿ⁺¹ 角形での
-Sₙ₊₁ を，それぞれ任意の配置でとる。 -/
-theorem part2 {n : ℕ} (hn : 0 < n) {O P₁ P₂ P₃ O' Q₁ Q₂ Q₃ : Plane}
-    (h : Setting n O P₁ P₂ P₃) (h' : Setting (n + 1) O' Q₁ Q₂ Q₃) :
-    area Q₁ Q₂ Q₃ / area P₁ P₂ P₃ < 1 / 4 := by
-  set t := 2 * π / (3 * 2 ^ (n + 1)) with ht
-  have h2t : 2 * π / (3 * 2 ^ n) = 2 * t := by rw [ht, pow_succ]; field_simp
-  rw [area_eq hn h, area_eq n.succ_pos h', h2t, ← ht, ratio_eq (t_pos n) (t_lt n)]
-  have hc := cos_t_ge hn
-  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have h3' : 0 ≤ √3 := Real.sqrt_nonneg 3
-  -- f(c) = (c + 1)c は √3/2 ≤ c で増加し，f(√3/2) = 3/4 + √3/2 > 1
-  have hc2 := mul_le_mul hc hc (by positivity) (by linarith)
-  rw [div_lt_div_iff₀ (by nlinarith) (by norm_num)]
-  nlinarith
+end Alt.Vector
 
 end NyushiMath.Kobe.Y2026.LateScience.Problem01

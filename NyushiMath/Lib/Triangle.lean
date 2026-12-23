@@ -81,7 +81,7 @@ theorem area_triangle_origin (P Q : ℝ × ℝ) :
           (by simp [Fin.forall_fin_succ, subset_convexHull ℝ _ _])
         simpa [Fin.sum_univ_three] using this
     rw [hT, area_between (f := fun _ ↦ 0) (g := fun x ↦ 1 - x)
-      measurable_const (by fun_prop) zero_le_one continuous_const.integrableOn_Icc
+      zero_le_one continuous_const.integrableOn_Icc
       (by fun_prop : Continuous fun x : ℝ ↦ 1 - x).integrableOn_Icc (fun x hx ↦ by simp [hx.2])]
     simp only [sub_zero]
     rw [intervalIntegral.integral_sub intervalIntegrable_const

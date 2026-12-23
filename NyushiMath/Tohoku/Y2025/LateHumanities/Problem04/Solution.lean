@@ -425,8 +425,8 @@ theorem area_cap :
       exact ⟨h1, lt_of_le_of_ne h2 fun h ↦ h4 ⟨h1, h.symm⟩, h3⟩
   rw [hset, measure_sdiff_null (NyushiMath.volume_graph_on (g := fun x ↦ x ^ 2 + 2)
       (by fun_prop) measurableSet_Icc),
-    NyushiMath.area_between (f := fun x ↦ x ^ 2 + 2) (g := fun _ ↦ 3) (by fun_prop)
-      measurable_const (by norm_num) (Continuous.integrableOn_Icc (by fun_prop))
+    NyushiMath.area_between (f := fun x ↦ x ^ 2 + 2) (g := fun _ ↦ 3) (by norm_num)
+      (Continuous.integrableOn_Icc (by fun_prop))
       (Continuous.integrableOn_Icc (by fun_prop)) fun x hx ↦ by nlinarith [hx.1, hx.2]]
   have h : (fun x : ℝ ↦ 3 - (x ^ 2 + 2)) = fun x ↦ -((x - (-1)) * (x - 1)) := by
     funext x
@@ -497,7 +497,8 @@ theorem area_trapezoid :
     · rintro ⟨h, h1, h2⟩
       exact ⟨h, by linarith, by linarith⟩
   rw [hpre, measurePreserving_shear.measure_preimage hT.nullMeasurableSet,
-    NyushiMath.area_between_y hf hg (by norm_num) (Continuous.integrableOn_Icc (by fun_prop))
+    NyushiMath.area_between_y (f := fun t : ℝ ↦ (t - 3) / 2) (g := fun t : ℝ ↦ 2 * (t + 1) / 5)
+      (by norm_num) (Continuous.integrableOn_Icc (by fun_prop))
       (Continuous.integrableOn_Icc (by fun_prop)) (fun t ht ↦ by linarith [ht.2])]
   have h : (fun t : ℝ ↦ 2 * (t + 1) / 5 - (t - 3) / 2) = fun t ↦ -(1 / 10) * t + 19 / 10 := by
     funext t
@@ -560,7 +561,7 @@ theorem integral_width :
 t で積分すると，線分 PQ が通過してできる図形の面積は 76/15。 -/
 theorem part2 : (volume swept).toReal = 76 / 15 := by
   rw [area_swept_eq_slice, NyushiMath.area_between_y (f := fun t : ℝ ↦ -1 + √(t - 1))
-      (g := fun t : ℝ ↦ 2 * (t + 1) / 5) (by fun_prop) (by fun_prop) (by norm_num)
+      (g := fun t : ℝ ↦ 2 * (t + 1) / 5) (by norm_num)
       (Continuous.integrableOn_Icc (by fun_prop)) (Continuous.integrableOn_Icc (by fun_prop))
       fun t ht ↦ ?_, integral_width]
   -- 切り口の左端 Q は右端 P より左にある。

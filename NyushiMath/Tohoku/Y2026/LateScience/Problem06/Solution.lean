@@ -332,8 +332,8 @@ theorem volume_D_eq :
     · rwa [astroid_eq_max hx]
   rw [hD]
   refine (NyushiMath.area_between (f := fun x ↦ -(max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-    (g := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2))
-    hc.measurable.neg hc.measurable (by norm_num) hc.neg.integrableOn_Icc hc.integrableOn_Icc
+    (g := fun x ↦ (max 0 (1 - |x| ^ ((2 : ℝ) / 3))) ^ ((3 : ℝ) / 2)) (by norm_num)
+    hc.neg.integrableOn_Icc hc.integrableOn_Icc
     fun x _ ↦ neg_le_self (rpow_nonneg (le_max_left _ _) _)).trans ?_
   simp_rw [sub_neg_eq_add, ← two_mul]
   rw [intervalIntegral.integral_const_mul,

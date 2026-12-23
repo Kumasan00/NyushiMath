@@ -189,7 +189,7 @@ theorem integral_eq :
 theorem main : (volume enclosed).toReal = 64 := by
   have hc₁ : Continuous fun x : ℝ ↦ (1 + x / 2) ^ 3 - 12 * (1 + x / 2) := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ (1 - x / 2) ^ 3 - 12 * (1 - x / 2) := by fun_prop
-  rw [enclosed_eq, NyushiMath.area_between hc₁.measurable hc₂.measurable (by norm_num)
+  rw [enclosed_eq, NyushiMath.area_between (by norm_num)
     hc₁.integrableOn_Icc hc₂.integrableOn_Icc (fun x hx ↦ by
       have := left_sub_right_eq x
       nlinarith [mul_nonneg (mul_nonneg (by linarith [hx.1] : (0 : ℝ) ≤ x) (sub_nonneg.2 hx.2))

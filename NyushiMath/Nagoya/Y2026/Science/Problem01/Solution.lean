@@ -188,7 +188,7 @@ theorem region_eq {a b : ℝ} (ha : 0 < a) (hab : a < b) :
       exact ⟨hx, h₁, by rwa [min_one_div_max ha hx.1]⟩
   rw [region, NyushiMath.preimage_toLp_fin_two_closure_enclosed]
   refine NyushiMath.closure_enclosed_eq_between (u := fun x ↦ x / b ^ 2) (by fun_prop)
-    (continuous_upper ha) hb ?_ ?_ ?_ ?_
+    (continuous_upper ha).continuousOn hb ?_ ?_ ?_ ?_
   · -- 0 < x < b で x/b² < min(x/a², 1/x)
     intro x hx
     simp only [min_one_div_max ha hx.1]
@@ -285,8 +285,7 @@ theorem part1 {a b : ℝ} (h : Admissible a b) : S a b = log b - log a := by
   obtain ⟨ha, -, hab⟩ := h
   -- 平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。
   rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, region_eq ha hab,
-    NyushiMath.area_between (f := fun x ↦ x / b ^ 2) (by fun_prop)
-      (continuous_upper ha).measurable (ha.trans hab).le
+    NyushiMath.area_between (f := fun x ↦ x / b ^ 2) (ha.trans hab).le
       (Continuous.integrableOn_Icc (by fun_prop)) (continuous_upper ha).integrableOn_Icc ?_,
     integral_upper_sub_lower ha hab]
   intro x hx
@@ -535,8 +534,8 @@ theorem area_segment {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   have hb : 0 < b := ha.trans hab
   have hi : ContinuousOn (fun x : ℝ ↦ 1 / x) (Set.Icc a b) :=
     continuousOn_const.div continuousOn_id fun x hx ↦ (ha.trans_le hx.1).ne'
-  rw [NyushiMath.area_between (f := fun x ↦ 1 / x) (g := fun x ↦ (a + b - x) / (a * b))
-    (by fun_prop) (by fun_prop) hab.le hi.integrableOn_Icc
+  rw [NyushiMath.area_between (f := fun x ↦ 1 / x) (g := fun x ↦ (a + b - x) / (a * b)) hab.le
+    hi.integrableOn_Icc
     (by fun_prop : Continuous fun x : ℝ ↦ (a + b - x) / (a * b)).integrableOn_Icc
     fun x hx ↦ one_div_le_chord ha hx]
   have hi' : IntervalIntegrable (fun x : ℝ ↦ 1 / x) volume a b := by

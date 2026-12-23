@@ -576,8 +576,8 @@ theorem volume_cutTriangle {r θ : ℝ} (hr : 0 ≤ r) (hθ₀ : 0 < θ) (hθ₁
       exact ⟨⟨nonneg_of_mul_nonneg_left (le_trans (mul_nonneg h1 hsin.le) h3) hcos, h2⟩, h1, h3⟩
     · rintro ⟨⟨h1, h2⟩, h3, h4⟩
       exact ⟨h3, h2, h4⟩
-  have harea := NyushiMath.area_between_y (f := fun _ ↦ (0 : ℝ)) (g := fun y ↦ y / tan θ)
-    measurable_const (by fun_prop) hr continuous_const.integrableOn_Icc
+  have harea := NyushiMath.area_between_y (f := fun _ ↦ (0 : ℝ)) (g := fun y ↦ y / tan θ) hr
+    continuous_const.integrableOn_Icc
     (continuous_id.div_const _).integrableOn_Icc (fun y hy ↦ div_nonneg hy.1 htan.le)
   -- 三角形は縦 r 横 r/tan θ の長方形に含まれるので，面積は有限。
   have hfin : volume {p : ℝ × ℝ | p.2 ∈ Set.Icc 0 r ∧

@@ -473,8 +473,8 @@ theorem region_eq {n : ℕ} (hn : 0 < n) :
     region n (1 / exp 1) = {p | p.1 ∈ Set.Icc 0 (exp (1 / n)) ∧
       p.2 ∈ Set.Icc (f n (max p.1 1)) (g n (1 / exp 1) p.1)} := by
   have hgc : Continuous (g n (1 / exp 1)) := by unfold g; fun_prop
-  refine NyushiMath.closure_enclosed_eq_between (continuous_f_max n) hgc (exp_pos _) (fun x hx ↦ ?_)
-    regionBetween_subset (mem_regionBetween hn) (not_isBounded hn)
+  refine NyushiMath.closure_enclosed_eq_between (continuous_f_max n).continuousOn hgc.continuousOn
+    (exp_pos _) (fun x hx ↦ ?_) regionBetween_subset (mem_regionBetween hn) (not_isBounded hn)
   rcases le_total x 1 with hx1 | hx1
   · rw [max_eq_right hx1, show f n 1 = 0 by simp [f]]
     unfold g
@@ -493,8 +493,7 @@ theorem area_eq_integral (n : ℕ) {a t : ℝ} (ha : 0 ≤ a) (ht : 1 ≤ t)
   have hgc : Continuous (g n a) := by unfold g; fun_prop
   have hfc := continuous_f_max n
   have hf1 : f n 1 = 0 := by simp [f]
-  rw [NyushiMath.area_between hfc.measurable hgc.measurable (zero_le_one.trans ht)
-    hfc.integrableOn_Icc hgc.integrableOn_Icc ?_,
+  rw [NyushiMath.area_between (zero_le_one.trans ht) hfc.integrableOn_Icc hgc.integrableOn_Icc ?_,
     intervalIntegral.integral_sub (hgc.intervalIntegrable 0 t) (hfc.intervalIntegrable 0 t),
     ← intervalIntegral.integral_add_adjacent_intervals
     (hfc.intervalIntegrable 0 1) (hfc.intervalIntegrable 1 t)]
@@ -664,7 +663,7 @@ theorem area_eq_integral {n : ℕ} (hn : 0 < n) :
     (continuous_const.mul continuous_id).rpow_const fun _ ↦ Or.inr (inv_pos.2 hn').le
   have hgc : Continuous fun y : ℝ ↦ exp (y / n) := by fun_prop
   rw [area, region_eq hn, between_eq_between_y hn,
-    NyushiMath.area_between_y hfc.measurable hgc.measurable zero_le_one hfc.integrableOn_Icc
+    NyushiMath.area_between_y zero_le_one hfc.integrableOn_Icc
       hgc.integrableOn_Icc fun y hy ↦ rpow_le_exp hn hy.1,
     intervalIntegral.integral_sub (hgc.intervalIntegrable 0 1) (hfc.intervalIntegrable 0 1)]
 

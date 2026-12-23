@@ -244,34 +244,49 @@ theorem volume_eq_two_mul_of_symm_yAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S
     hswap.measure_preimage (hm.inter (measurableSet_le measurable_const
       measurable_fst).nullMeasurableSet)] at h
 
-/-- a ≤ b で，a ≤ x ≤ b において f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
+/-- a ≤ b で，f，g が a ≤ x ≤ b で積分可能で f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
 2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。
 縦線集合の面積 `volume_between_cc` で s = [a, b] の場合。 -/
-theorem area_between {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) {a b : ℝ}
+theorem area_between {f g : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hfi : IntegrableOn f (Icc a b)) (hgi : IntegrableOn g (Icc a b))
     (hfg : ∀ x ∈ Icc a b, f x ≤ g x) :
     (volume {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (f p.1) (g p.1)}).toReal =
       ∫ x in a..b, (g x - f x) := by
   have hnn : 0 ≤ᵐ[volume.restrict (Icc a b)] fun x ↦ g x - f x :=
     ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ sub_nonneg.2 (hfg x hx)
-  rw [volume_between_cc hf hg measurableSet_Icc,
+  -- f，g を，a ≤ x ≤ b でほとんど至るところ等しい可測関数 f'，g' に取り替える
+  obtain ⟨f', hf', hff'⟩ := hfi.aemeasurable
+  obtain ⟨g', hg', hgg'⟩ := hgi.aemeasurable
+  have hset : {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (f p.1) (g p.1)} =ᵐ[volume]
+      {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (f' p.1) (g' p.1)} := by
+    have h := Measure.quasiMeasurePreserving_fst (μ := (volume : Measure ℝ))
+      (ν := (volume : Measure ℝ)) |>.ae
+        (((ae_restrict_iff' measurableSet_Icc).1 hff').and
+          ((ae_restrict_iff' measurableSet_Icc).1 hgg'))
+    filter_upwards [h] with p hp
+    exact and_congr_right fun hx ↦ by rw [hp.1 hx, hp.2 hx]
+  have hint : ∫⁻ x in Icc a b, ENNReal.ofReal (g' x - f' x) =
+      ∫⁻ x in Icc a b, ENNReal.ofReal (g x - f x) := by
+    refine lintegral_congr_ae ?_
+    filter_upwards [hff', hgg'] with x h₁ h₂
+    rw [h₁, h₂]
+  rw [measure_congr hset, volume_between_cc hf' hg' measurableSet_Icc, hint,
     ← ofReal_integral_eq_lintegral_ofReal (f := fun x ↦ g x - f x) (hgi.sub hfi) hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
 
-/-- c ≤ d で，c ≤ y ≤ d において f(y) ≤ g(y) のとき，2曲線 x = f(y), x = g(y) と
+/-- c ≤ d で，f，g が c ≤ y ≤ d で積分可能で f(y) ≤ g(y) のとき，2曲線 x = f(y), x = g(y) と
 2直線 y = c, y = d で囲まれた図形の面積は ∫_c^d (g(y) - f(y)) dy（y で積分する面積）。
 `area_between` で x と y を入れ替えた場合。 -/
-theorem area_between_y {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) {c d : ℝ}
+theorem area_between_y {f g : ℝ → ℝ} {c d : ℝ}
     (hcd : c ≤ d) (hfi : IntegrableOn f (Icc c d)) (hgi : IntegrableOn g (Icc c d))
     (hfg : ∀ y ∈ Icc c d, f y ≤ g y) :
     (volume {p : ℝ × ℝ | p.2 ∈ Icc c d ∧ p.1 ∈ Icc (f p.2) (g p.2)}).toReal =
       ∫ y in c..d, (g y - f y) := by
-  have hswap : {p : ℝ × ℝ | p.2 ∈ Icc c d ∧ p.1 ∈ Icc (f p.2) (g p.2)} =
-      Prod.swap ⁻¹' {p : ℝ × ℝ | p.1 ∈ Icc c d ∧ p.2 ∈ Icc (f p.1) (g p.1)} := rfl
-  rw [hswap, ← area_between hf hg hcd hfi hgi hfg, Measure.volume_eq_prod,
-    (Measure.measurePreserving_swap).measure_preimage
-      (measurableSet_region_between_cc hf hg measurableSet_Icc).nullMeasurableSet]
+  have hswap : MeasurePreserving (MeasurableEquiv.prodComm : ℝ × ℝ ≃ᵐ ℝ × ℝ) :=
+    Measure.measurePreserving_swap
+  rw [← area_between hcd hfi hgi hfg, ← hswap.measure_preimage_equiv]
+  rfl
 
 /-- 2曲線で挟まれた図形の面積（上下を決めない形）：a ≤ b で，u，v が a ≤ x ≤ b で連続のとき，
 2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で囲まれた図形（a ≤ x ≤ b で y が u(x) と v(x) の
@@ -444,7 +459,7 @@ theorem area_param {x x' y : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hx : Cont
     · rintro ⟨hu, h₀, h₁⟩
       obtain ⟨t, ht, rfl⟩ := hsurj u hu
       exact ⟨t, ht, rfl, h₀, by rwa [← hgx t ht]⟩
-  rw [hregion, area_between measurable_const hg.measurable hX continuous_const.integrableOn_Icc
+  rw [hregion, area_between hX continuous_const.integrableOn_Icc
     hg.integrableOn_Icc hg0]
   simp only [sub_zero]
   -- 置換積分 u = x(t)。

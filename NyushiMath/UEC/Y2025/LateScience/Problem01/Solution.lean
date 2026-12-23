@@ -390,153 +390,133 @@ theorem region_eq :
   set α := arcsin (1 / 4) with hα
   have hα0 : 0 < α := arcsin_mem.1
   have hαπ : α < π / 2 := arcsin_mem.2
-  -- 0 ≤ x ≤ α で f に一致する連続関数 v
-  set v := fun x ↦ f (max 0 (min x α)) with hv_def
-  have hv : Continuous v :=
-    (continuousOn_f (s := Set.Icc 0 α) fun x hx ↦
-      (cos_pos_of_mem (by linarith [hx.1, pi_pos]) (by linarith [hx.2])).ne').comp_continuous
-      (by fun_prop) fun x ↦ ⟨le_max_left _ _, max_le hα0.le (min_le_right _ _)⟩
-  have hvx : ∀ x ∈ Set.Icc 0 α, v x = f x := fun x hx ↦ by
-    simp only [hv_def, min_eq_left hx.2, max_eq_right hx.1]
+  have hfc : ContinuousOn f (Set.Icc 0 α) := continuousOn_f fun x hx ↦
+    (cos_pos_of_mem (by linarith [hx.1, pi_pos]) (by linarith [hx.2])).ne'
   have hS := mem_boundary_iff
-  have key : region = {p | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc ((fun _ ↦ (0 : ℝ)) p.1) (v p.1)} := by
-    refine NyushiMath.closure_enclosed_eq_between continuous_const hv hα0 ?_ ?_ ?_ ?_
-    · intro x hx
-      rw [hvx x (Set.Ioo_subset_Icc_self hx)]
-      exact f_pos_of_lt hx.1.le hx.2
-    · -- 0 < x < α，0 < y < f(x) の点は曲線・x 軸・y 軸のどれの上にもない
-      rintro ⟨x, y⟩ ⟨hx, hy⟩ hq
-      simp only at hx hy
-      rw [hvx x (Set.Ioo_subset_Icc_self hx)] at hy
-      rcases (hS _).1 hq with h | h | h
-      · exact hy.2.ne h.2.2
-      · exact hy.1.ne' h
-      · exact hx.1.ne' h
-    · -- 境界を含めた部分のうち曲線・x 軸・y 軸の上にない点は，0 < x < α，0 < y < f(x) にある
-      rintro ⟨x, y⟩ hx hy hq
-      simp only at hx hy
-      rw [hvx x hx] at hy
-      have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
-      have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
-      have hxdom : x ∈ domain :=
-        ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos],
-          (by linarith [hx.2] : x < π / 2).ne,
-          (by linarith [hx.1, pi_pos] : -(π / 2) < x).ne'⟩
-      have hyf : y ≠ f x := fun h ↦ hq ((hS _).2 (Or.inl ⟨hxdom, hx.1, h⟩))
-      have hxα : x ≠ α := by
-        rintro rfl
-        rw [f_arcsin] at hy
-        exact hy0 (le_antisymm hy.2 hy.1)
-      refine ⟨⟨lt_of_le_of_ne hx.1 (Ne.symm hx0), lt_of_le_of_ne hx.2 hxα⟩,
-        lt_of_le_of_ne hy.1 (Ne.symm hy0), ?_⟩
-      rw [hvx x hx]
-      exact lt_of_le_of_ne hy.2 hyf
-    · -- それ以外の点からは，曲線・x 軸・y 軸と交わらずに遠くへ行ける
-      rintro ⟨x, y⟩ hq hR
-      have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
-      have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
-      have hc : ¬ (x ∈ domain ∧ 0 ≤ x ∧ y = f x) := fun h ↦ hq ((hS _).2 (Or.inl h))
-      rcases lt_or_gt_of_ne hx0 with hxn | hxp
-      · -- x < 0：左へ
-        refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq' hqy ↦ ?_
-        simp only at hqy ⊢
-        rcases (hS q).1 hq' with h | h | h
-        · linarith [h.2.1]
-        · exact absurd (hqy ▸ h) hy0
-        · linarith
-      -- 縦の直線 x = π/2，x = π の上にある点は (π/2, 0)，(π, 0) だけ
-      have hvert : ∀ x' : ℝ, (x' = π / 2 ∨ x' = π) → ∀ q ∈ curve ∪ xAxis ∪ yAxis, q.1 = x' →
-          q.2 = 0 := by
-        intro x' hx' q hq' hqx
-        rcases (hS q).1 hq' with h | h | h
-        · exfalso
-          rcases hx' with rfl | rfl
-          · exact h.1.2.2.1 hqx
-          · exact h.1.2.1.ne hqx
-        · exact h
-        · rcases hx' with rfl | rfl <;> linarith [pi_pos]
-      rcases lt_or_gt_of_ne hy0 with hyn | hyp
-      · by_cases hb : x ∈ domain ∧ f x < y
-        · -- 曲線より上で x 軸より下：x = π/2（または π）まで右へ進んでから下へ
-          obtain ⟨hxd, hfx⟩ := hb
-          have hright : ∀ x' : ℝ, x ≤ x' → (x' = π / 2 ∨ x' = π) →
-              (∀ t ∈ Set.Icc x x', t ∈ domain → f t ≤ f x) →
-              ¬ Bornology.IsBounded (connectedComponentIn (curve ∪ xAxis ∪ yAxis)ᶜ (x, y)) := by
-            intro x' hxx' hx' hmono
-            rw [connectedComponentIn_eq_of_horizontal (x' := x') ?_]
-            · refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
-              rw [hvert x' hx' q hq' hqx]
-              exact hyn
-            · intro t ht hq'
-              rw [Set.uIcc_of_le hxx'] at ht
-              rcases (hS _).1 hq' with h | h | h
-              · simp only at h
-                linarith [hmono t ht h.1, h.2.2]
-              · exact hy0 h
-              · simp only at h
-                linarith [ht.1]
-          rcases lt_or_gt_of_ne hxd.2.2.1 with hlt | hgt
-          · exact hright (π / 2) hlt.le (Or.inl rfl) fun t ht htd ↦
-              strictAntiOn_f₄.antitoneOn ⟨by linarith [pi_pos], hlt⟩
-                ⟨by linarith [ht.1, pi_pos], lt_of_le_of_ne ht.2 htd.2.2.1⟩ ht.1
-          · exact hright π hxd.2.1.le (Or.inr rfl) fun t ht htd ↦
-              strictAntiOn_f₅.antitoneOn ⟨hgt, hxd.2.1.le⟩ ⟨by linarith [ht.1], ht.2⟩ ht.1
-        · -- 曲線より下（または真下に曲線がない）：下へ
-          refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
-          simp only at hqx ⊢
-          rcases (hS q).1 hq' with h | h | h
-          · rw [hqx] at h
-            rw [h.2.2]
-            exact lt_of_le_of_ne (not_lt.1 fun h' ↦ hb ⟨h.1, h'⟩)
-              fun h' ↦ hc ⟨h.1, h.2.1, h'⟩
-          · rw [h]
+  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const hfc hα0
+    ?_ ?_ ?_ ?_
+  · intro x hx
+    exact f_pos_of_lt hx.1.le hx.2
+  · -- 0 < x < α，0 < y < f(x) の点は曲線・x 軸・y 軸のどれの上にもない
+    rintro ⟨x, y⟩ ⟨hx, hy⟩ hq
+    simp only at hx hy
+    rcases (hS _).1 hq with h | h | h
+    · exact hy.2.ne h.2.2
+    · exact hy.1.ne' h
+    · exact hx.1.ne' h
+  · -- 境界を含めた部分のうち曲線・x 軸・y 軸の上にない点は，0 < x < α，0 < y < f(x) にある
+    rintro ⟨x, y⟩ hx hy hq
+    simp only at hx hy
+    have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
+    have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
+    have hxdom : x ∈ domain :=
+      ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos],
+        (by linarith [hx.2] : x < π / 2).ne,
+        (by linarith [hx.1, pi_pos] : -(π / 2) < x).ne'⟩
+    have hyf : y ≠ f x := fun h ↦ hq ((hS _).2 (Or.inl ⟨hxdom, hx.1, h⟩))
+    have hxα : x ≠ α := by
+      rintro rfl
+      rw [f_arcsin] at hy
+      exact hy0 (le_antisymm hy.2 hy.1)
+    refine ⟨⟨lt_of_le_of_ne hx.1 (Ne.symm hx0), lt_of_le_of_ne hx.2 hxα⟩,
+      lt_of_le_of_ne hy.1 (Ne.symm hy0), ?_⟩
+    exact lt_of_le_of_ne hy.2 hyf
+  · -- それ以外の点からは，曲線・x 軸・y 軸と交わらずに遠くへ行ける
+    rintro ⟨x, y⟩ hq hR
+    have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
+    have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
+    have hc : ¬ (x ∈ domain ∧ 0 ≤ x ∧ y = f x) := fun h ↦ hq ((hS _).2 (Or.inl h))
+    rcases lt_or_gt_of_ne hx0 with hxn | hxp
+    · -- x < 0：左へ
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq' hqy ↦ ?_
+      simp only at hqy ⊢
+      rcases (hS q).1 hq' with h | h | h
+      · linarith [h.2.1]
+      · exact absurd (hqy ▸ h) hy0
+      · linarith
+    -- 縦の直線 x = π/2，x = π の上にある点は (π/2, 0)，(π, 0) だけ
+    have hvert : ∀ x' : ℝ, (x' = π / 2 ∨ x' = π) → ∀ q ∈ curve ∪ xAxis ∪ yAxis, q.1 = x' →
+        q.2 = 0 := by
+      intro x' hx' q hq' hqx
+      rcases (hS q).1 hq' with h | h | h
+      · exfalso
+        rcases hx' with rfl | rfl
+        · exact h.1.2.2.1 hqx
+        · exact h.1.2.1.ne hqx
+      · exact h
+      · rcases hx' with rfl | rfl <;> linarith [pi_pos]
+    rcases lt_or_gt_of_ne hy0 with hyn | hyp
+    · by_cases hb : x ∈ domain ∧ f x < y
+      · -- 曲線より上で x 軸より下：x = π/2（または π）まで右へ進んでから下へ
+        obtain ⟨hxd, hfx⟩ := hb
+        have hright : ∀ x' : ℝ, x ≤ x' → (x' = π / 2 ∨ x' = π) →
+            (∀ t ∈ Set.Icc x x', t ∈ domain → f t ≤ f x) →
+            ¬ Bornology.IsBounded (connectedComponentIn (curve ∪ xAxis ∪ yAxis)ᶜ (x, y)) := by
+          intro x' hxx' hx' hmono
+          rw [connectedComponentIn_eq_of_horizontal (x' := x') ?_]
+          · refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
+            rw [hvert x' hx' q hq' hqx]
             exact hyn
-          · exact absurd (hqx ▸ h) hx0
-      · by_cases hb : x ∈ domain ∧ y < f x
-        · obtain ⟨hxd, hfx⟩ := hb
-          rcases lt_or_gt_of_ne hxd.2.2.1 with hlt | hgt
-          · -- 0 < x < π/2 なら x < α となり，囲まれた部分の点
-            exfalso
-            have hxα : x < α := by
-              by_contra h
-              linarith [f_nonpos_of_le (not_lt.1 h) hlt]
-            refine hR ⟨⟨hxp, hxα⟩, hyp, ?_⟩
-            rw [hvx x ⟨hxp.le, hxα.le⟩]
-            exact hfx
-          · -- π/2 < x < π：x = π/2 まで左へ進んでから上へ
-            rw [connectedComponentIn_eq_of_horizontal (x' := π / 2) ?_]
-            · refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
-              rw [hvert (π / 2) (Or.inl rfl) q hq' hqx]
-              exact hyp
-            · intro t ht hq'
-              rw [Set.uIcc_of_ge hgt.le] at ht
-              rcases (hS _).1 hq' with h | h | h
-              · simp only at h
-                have ht' : π / 2 < t := lt_of_le_of_ne ht.1 (Ne.symm h.1.2.2.1)
-                linarith [strictAntiOn_f₅.antitoneOn ⟨ht', by linarith [ht.2, hxd.2.1]⟩
-                  ⟨hgt, hxd.2.1.le⟩ ht.2, h.2.2]
-              · exact hy0 h
-              · simp only at h
-                linarith [ht.1, pi_pos]
-        · -- 曲線より上（または真上に曲線がない）：上へ
-          refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
-          simp only at hqx ⊢
-          rcases (hS q).1 hq' with h | h | h
-          · rw [hqx] at h
-            rw [h.2.2]
-            exact lt_of_le_of_ne (not_lt.1 fun h' ↦ hb ⟨h.1, h'⟩)
-              fun h' ↦ hc ⟨h.1, h.2.1, h'.symm⟩
-          · rw [h]
+          · intro t ht hq'
+            rw [Set.uIcc_of_le hxx'] at ht
+            rcases (hS _).1 hq' with h | h | h
+            · simp only at h
+              linarith [hmono t ht h.1, h.2.2]
+            · exact hy0 h
+            · simp only at h
+              linarith [ht.1]
+        rcases lt_or_gt_of_ne hxd.2.2.1 with hlt | hgt
+        · exact hright (π / 2) hlt.le (Or.inl rfl) fun t ht htd ↦
+            strictAntiOn_f₄.antitoneOn ⟨by linarith [pi_pos], hlt⟩
+              ⟨by linarith [ht.1, pi_pos], lt_of_le_of_ne ht.2 htd.2.2.1⟩ ht.1
+        · exact hright π hxd.2.1.le (Or.inr rfl) fun t ht htd ↦
+            strictAntiOn_f₅.antitoneOn ⟨hgt, hxd.2.1.le⟩ ⟨by linarith [ht.1], ht.2⟩ ht.1
+      · -- 曲線より下（または真下に曲線がない）：下へ
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
+        simp only at hqx ⊢
+        rcases (hS q).1 hq' with h | h | h
+        · rw [hqx] at h
+          rw [h.2.2]
+          exact lt_of_le_of_ne (not_lt.1 fun h' ↦ hb ⟨h.1, h'⟩)
+            fun h' ↦ hc ⟨h.1, h.2.1, h'⟩
+        · rw [h]
+          exact hyn
+        · exact absurd (hqx ▸ h) hx0
+    · by_cases hb : x ∈ domain ∧ y < f x
+      · obtain ⟨hxd, hfx⟩ := hb
+        rcases lt_or_gt_of_ne hxd.2.2.1 with hlt | hgt
+        · -- 0 < x < π/2 なら x < α となり，囲まれた部分の点
+          exfalso
+          have hxα : x < α := by
+            by_contra h
+            linarith [f_nonpos_of_le (not_lt.1 h) hlt]
+          exact hR ⟨⟨hxp, hxα⟩, hyp, hfx⟩
+        · -- π/2 < x < π：x = π/2 まで左へ進んでから上へ
+          rw [connectedComponentIn_eq_of_horizontal (x' := π / 2) ?_]
+          · refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
+            rw [hvert (π / 2) (Or.inl rfl) q hq' hqx]
             exact hyp
-          · exact absurd (hqx ▸ h) hx0
-  rw [key]
-  ext ⟨x, y⟩
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hx, hy⟩
-    exact ⟨hx, by rwa [← hvx x hx]⟩
-  · rintro ⟨hx, hy⟩
-    exact ⟨hx, by rwa [hvx x hx]⟩
+          · intro t ht hq'
+            rw [Set.uIcc_of_ge hgt.le] at ht
+            rcases (hS _).1 hq' with h | h | h
+            · simp only at h
+              have ht' : π / 2 < t := lt_of_le_of_ne ht.1 (Ne.symm h.1.2.2.1)
+              linarith [strictAntiOn_f₅.antitoneOn ⟨ht', by linarith [ht.2, hxd.2.1]⟩
+                ⟨hgt, hxd.2.1.le⟩ ht.2, h.2.2]
+            · exact hy0 h
+            · simp only at h
+              linarith [ht.1, pi_pos]
+      · -- 曲線より上（または真上に曲線がない）：上へ
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
+        simp only at hqx ⊢
+        rcases (hS q).1 hq' with h | h | h
+        · rw [hqx] at h
+          rw [h.2.2]
+          exact lt_of_le_of_ne (not_lt.1 fun h' ↦ hb ⟨h.1, h'⟩)
+            fun h' ↦ hc ⟨h.1, h.2.1, h'.symm⟩
+        · rw [h]
+          exact hyp
+        · exact absurd (hqx ▸ h) hx0
 
 /-- ∫_0^α f(x) dx = [4sin x + 3log(1 - sin x)]_0^α = 4·(1/4) + 3log(3/4) = 1 + 3log(3/4)
 （f(x) = 4cos x + 3(1 - sin x)'/(1 - sin x)）。 -/
@@ -563,8 +543,7 @@ theorem part5 : (volume region).toReal = 1 + 3 * log (3 / 4) := by
   have hα := arcsin_mem
   have hcos : ∀ x ∈ Set.Icc 0 (arcsin (1 / 4)), cos x ≠ 0 := fun x hx ↦
     (cos_pos_of_mem (by linarith [hx.1, pi_pos]) (by linarith [hx.2, hα.2])).ne'
-  have hfm : Measurable f := by unfold f; fun_prop
-  rw [region_eq, NyushiMath.area_between measurable_const hfm hα.1.le integrableOn_const
+  rw [region_eq, NyushiMath.area_between hα.1.le integrableOn_const
     ((continuousOn_f hcos).integrableOn_Icc) fun x hx ↦ ?_]
   · simp only [sub_zero]
     exact integral_f

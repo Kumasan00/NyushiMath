@@ -219,7 +219,7 @@ theorem part3 (a b : ℝ) (hab : IsEqOfℓ a b) : (volume (region a b)).toReal =
   have hf : Continuous f := by unfold f; fun_prop
   have hc : Continuous fun x ↦ min (8 * x - 15) (g x) := by unfold g; fun_prop
   rw [region_eq]
-  exact (NyushiMath.area_between hf.measurable hc.measurable zero_le_one hf.integrableOn_Icc
+  exact (NyushiMath.area_between zero_le_one hf.integrableOn_Icc
     hc.integrableOn_Icc fun x hx ↦ le_min (f_le_ℓ (by linarith [hx.2])) (f_le_g hx.2)).trans
     integral_min_sub_f
 
@@ -289,7 +289,7 @@ theorem part3 (a b : ℝ) (hab : IsEqOfℓ a b) : (volume (region a b)).toReal =
   have hf : Continuous f := by unfold f; fun_prop
   have hc : Continuous fun x ↦ min (8 * x - 15) (g x) := by unfold g; fun_prop
   rw [region_eq]
-  exact (NyushiMath.area_between hf.measurable hc.measurable zero_le_one hf.integrableOn_Icc
+  exact (NyushiMath.area_between zero_le_one hf.integrableOn_Icc
     hc.integrableOn_Icc fun x hx ↦ le_min (f_le_ℓ (by linarith [hx.2])) (f_le_g hx.2)).trans
     integral_min_sub_f_eq_sub
 

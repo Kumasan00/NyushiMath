@@ -92,7 +92,7 @@ theorem volume_unit_tetrahedron :
         exact ⟨⟨h₁, by linarith⟩, h₂, by linarith⟩
       · rintro ⟨⟨h₁, -⟩, h₂, h⟩
         exact ⟨ht.1, h₁, h₂, by linarith⟩
-    rw [hset, area_between measurable_const (by fun_prop) (by linarith [ht.2])
+    rw [hset, area_between (by linarith [ht.2])
       continuous_const.integrableOn_Icc
       (by fun_prop : Continuous fun y : ℝ ↦ 1 - t - y).integrableOn_Icc
       (fun y hy ↦ show (0 : ℝ) ≤ 1 - t - y by linarith [hy.2])]

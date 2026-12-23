@@ -76,9 +76,8 @@ theorem S_eq (k : ℝ) : S k = 4 * (3 * k ^ 2 + 1) := by
 /-- T = ∫_{k-1}^{k+1} (f(x) - f(k - 1)) dx = 6k² - 4k + 2。 -/
 theorem T_eq (k : ℝ) : T k = 6 * k ^ 2 - 4 * k + 2 := by
   have hc : Continuous f := by unfold f; fun_prop
-  rw [T, below_eq, NyushiMath.area_between (f := fun _ ↦ f (k - 1)) measurable_const
-    hc.measurable (by linarith) continuous_const.integrableOn_Icc hc.integrableOn_Icc
-    (fun x hx ↦ f_mono hx.1)]
+  rw [T, below_eq, NyushiMath.area_between (f := fun _ ↦ f (k - 1)) (by linarith)
+    continuous_const.integrableOn_Icc hc.integrableOn_Icc (fun x hx ↦ f_mono hx.1)]
   rw [intervalIntegral.integral_sub (hc.intervalIntegrable _ _) intervalIntegrable_const]
   simp only [f, integral_pow, intervalIntegral.integral_const, smul_eq_mul]
   ring

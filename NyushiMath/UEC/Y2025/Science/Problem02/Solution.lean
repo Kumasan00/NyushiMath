@@ -250,8 +250,9 @@ theorem region_eq : region = {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (f 2 p
   have h0 : f 2 0 = 8 := by rw [f_zero]; norm_num
   have h1 : f 2 1 = 8 := by linarith [f_sub_eight 1]
   unfold region
-  exact NyushiMath.closure_enclosed_eq_between_of_graphs (v := fun _ ↦ (8 : ℝ)) (continuous_f 2)
-    continuous_const zero_lt_one (fun x hx ↦ f_lt_eight hx) h0 h1 (fun q hq ↦ (hS q).1 hq)
+  exact NyushiMath.closure_enclosed_eq_between_of_graphs (v := fun _ ↦ (8 : ℝ))
+    (continuous_f 2).continuousOn continuousOn_const zero_lt_one (fun x hx ↦ f_lt_eight hx) h0 h1
+    (fun q hq ↦ (hS q).1 hq)
     (fun x _ ↦ (hS _).2 (Or.inl rfl)) (fun x _ ↦ (hS _).2 (Or.inr rfl))
     fun p hp hx ↦ NyushiMath.not_isBounded_connectedComponentIn_graph_union_graph
       (continuous_f 2) continuous_const hS (fun x hx ↦ f_ne_eight hx) hp hx
@@ -274,7 +275,7 @@ theorem integral_area : ∫ x in (0 : ℝ)..1, (8 - f 2 x) = 2 * exp 1 - 16 / 3 
 
 /-- (4) 曲線 y = f(x) と接線 ℓ で囲まれた領域の面積は S = 2e - 16/3。 -/
 theorem part4 : (volume region).toReal = 2 * exp 1 - 16 / 3 := by
-  rw [region_eq, NyushiMath.area_between (continuous_f 2).measurable measurable_const zero_le_one
+  rw [region_eq, NyushiMath.area_between zero_le_one
     (continuous_f 2).integrableOn_Icc (integrableOn_const (by simp))
     fun x hx ↦ ?_, integral_area]
   rcases eq_or_lt_of_le hx.1 with rfl | h₀

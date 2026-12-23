@@ -364,13 +364,6 @@ theorem X_neg' {θ₁ θs : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hθs : θ
   rw [← hxs]
   exact xC_strictMonoOn ⟨by linarith [hθ₁.1], hθ.2⟩ ⟨by linarith [hθ₁.1], hθs.2.le⟩ h₂
 
-/-- C と y 軸に挟まれた部分 X(y) < x < 0（a < y < b）は開集合。 -/
-theorem isOpen_regionBetween {X : ℝ → ℝ} (hX : Continuous X) (a b : ℝ) :
-    IsOpen (regionBetween X (fun _ ↦ 0) (Ioo a b)) :=
-  (isOpen_Ioo.preimage continuous_fst).inter
-    ((isOpen_lt (hX.comp continuous_fst) continuous_snd).inter
-      (isOpen_lt continuous_snd continuous_const))
-
 /-- C と y 軸に挟まれた部分 X(y) < x < 0（a < y < b，0 ≤ a，y(θ₁) ∉ (a, b)）は境界と交わらない。
 （点 (x, y) を (y, x) と並べ替えて `ℝ × ℝ` で表す。） -/
 theorem regionBetween_subset_compl {θ₁ : ℝ} {X : ℝ → ℝ} {S : Set (ℝ × ℝ)}
@@ -396,7 +389,7 @@ theorem connectedComponentIn_eq_of_mem {θ₁ : ℝ} {X : ℝ → ℝ} {S : Set 
     (hend : ∀ q : ℝ × ℝ, (q.1 = a ∨ q.1 = b) → q.2 ∈ Icc (X q.1) 0 → q ∈ S)
     {q : ℝ × ℝ} (hq : q ∈ regionBetween X (fun _ ↦ 0) (Ioo a b)) :
     connectedComponentIn Sᶜ q = regionBetween X (fun _ ↦ 0) (Ioo a b) := by
-  refine NyushiMath.connectedComponentIn_eq_regionBetween hX continuous_const hneg
+  refine NyushiMath.connectedComponentIn_eq_regionBetween hX.continuousOn continuousOn_const hneg
     (regionBetween_subset_compl hS hXC ha hy₁) (fun p h₁ h₂ hpS ↦ ?_) hq
   have h1a : p.1 ≠ a := fun e ↦ hpS (hend p (Or.inl e) h₂)
   have h1b : p.1 ≠ b := fun e ↦ hpS (hend p (Or.inr e) h₂)
@@ -523,7 +516,8 @@ theorem frontier_inter_nonempty {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) �
   have hπ := pi_pos
   have hθ₁' : θ₁ ∈ Icc 0 π := ⟨by linarith [hθ₁.1], hθ₁.2⟩
   obtain ⟨hy₁, hy₁π⟩ := yC_pos hθ₁
-  have hR := isOpen_regionBetween hX 0 (yC θ₁)
+  have hR := NyushiMath.isOpen_regionBetween (v := fun _ ↦ 0) (a := 0) (b := yC θ₁)
+    hX.continuousOn continuousOn_const
   have hneg := fun a ha ↦ X_neg hθ₁ hx₁ hXC a (Ioo_subset_Icc_self ha)
   set m := yC θ₁ / 2 with hm_def
   have hm : m ∈ Ioo 0 (yC θ₁) := ⟨by positivity, by rw [hm_def]; linarith⟩
@@ -608,7 +602,7 @@ theorem preimage_region {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
     (e.toHomeomorph.image_frontier s).symm
   -- 境界を除いた部分が縦線集合 0 < y < y(θ₁)，X(y) < x < 0 であることを示せばよい
   have hneg := fun a ha ↦ X_neg hθ₁ hx₁ hXC a (Ioo_subset_Icc_self ha)
-  rw [← NyushiMath.closure_regionBetween hX continuous_const hy₁ hneg, hfun, region,
+  rw [← NyushiMath.closure_regionBetween hX.continuousOn continuousOn_const hy₁ hneg, hfun, region,
     ← ContinuousLinearEquiv.coe_toHomeomorph, e.toHomeomorph.preimage_closure,
     ContinuousLinearEquiv.coe_toHomeomorph]
   congr 1
@@ -643,7 +637,7 @@ theorem preimage_region {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
     refine ⟨hqS, ?_, ?_⟩
     · rw [hcc q hqS, hcca]
       exact e.lipschitzWith.isBounded_image
-        (NyushiMath.isBounded_regionBetween hX continuous_const _ _)
+        (NyushiMath.isBounded_regionBetween hX.continuousOn continuousOn_const)
     · intro T hT
       rw [hcc q hqS, hcca, hfront]
       obtain ⟨⟨z₁, hz₁, h₁⟩, ⟨z₂, hz₂, θ, hθ, h₂, h₂'⟩, ⟨z₃, hz₃, h₃⟩, ⟨z₄, hz₄, h₄⟩⟩ :=
@@ -672,7 +666,7 @@ theorem area_eq_integral {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx�
       {p | p.2 ∈ Icc 0 (yC θ₁) ∧ p.1 ∈ Icc (X p.2) 0} :=
     congrArg (Prod.swap ⁻¹' ·) (preimage_region hθ₁ hx₁ hX hXC)
   rw [area, ← NyushiMath.volume_preimage_toLp_fin_two, hregion,
-    NyushiMath.area_between_y (g := fun _ ↦ 0) hX.measurable measurable_const hy₁.le
+    NyushiMath.area_between_y (g := fun _ ↦ 0) hy₁.le
       hX.integrableOn_Icc continuous_const.integrableOn_Icc
       fun a ha ↦ (X_neg hθ₁ hx₁ hXC a ha).le]
   -- 置換積分 y = y(θ)

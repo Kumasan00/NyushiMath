@@ -410,54 +410,37 @@ theorem three_halves_lt_f {x : ℝ} (hx : x ∈ Ico (π / 3) (π / 2)) : 3 / 2 <
   unfold f
   nlinarith [mul_nonneg h3'.le hc]
 
-/-- f を 0 ≤ x ≤ π/6 に制限して両側に定数でのばした関数（D を2つの連続なグラフで挟むのに使う）は
-連続。 -/
-theorem continuous_f_clamp : Continuous fun x ↦ f (max 0 (min x (π / 6))) := by
-  refine (continuousOn_f.mono fun y (hy : y ∈ Icc 0 (π / 6)) ↦ ?_).comp_continuous
-    (by fun_prop) fun x ↦ ⟨le_max_left _ _, max_le (by positivity) (min_le_right _ _)⟩
-  exact ⟨by linarith [hy.1, pi_pos], by linarith [hy.2, pi_pos]⟩
-
-/-- 0 ≤ x ≤ π/6 では，のばした関数の値は f(x)。 -/
-theorem f_clamp_eq {x : ℝ} (hx : x ∈ Icc 0 (π / 6)) : f (max 0 (min x (π / 6))) = f x := by
-  rw [min_eq_left hx.2, max_eq_right hx.1]
-
 /-- D は 0 ≤ x ≤ π/6，f(x) ≤ y ≤ g(x) の表す図形（2曲線は x = 0，π/6 で交わり，その間で f < g。
 π/6 < x < π/2 の2曲線の間の部分は x = π/2 の先へ抜けられるので有界でない）。 -/
 theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} := by
-  set u : ℝ → ℝ := fun x ↦ f (max 0 (min x (π / 6))) with hu_def
-  have hu : Continuous u := continuous_f_clamp
   have hg : Continuous g := by unfold g; fun_prop
   have hpi := pi_pos
-  have hIcc {x : ℝ} (hx : x ∈ Icc 0 (π / 6)) : u x = f x := f_clamp_eq hx
-  have hIoo {x : ℝ} (hx : x ∈ Ioo 0 (π / 6)) : u x = f x := hIcc (Ioo_subset_Icc_self hx)
+  have hfc : ContinuousOn f (Icc 0 (π / 6)) :=
+    continuousOn_f.mono fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   -- x 座標が 0 ≤ x < π/2 の点は，2曲線のいずれかの上にあることと y = f(x) または y = g(x) が同じ
   have hmemS {q : ℝ × ℝ} : q ∈ curveF ∪ curveG ↔ q.1 ∈ Ico 0 (π / 2) ∧
       (q.2 = f q.1 ∨ q.2 = g q.1) := by
     simp only [curveF, curveG, mem_union, mem_ofPred_eq]
     tauto
-  have huv : ∀ x ∈ Ioo 0 (π / 6), u x < g x := fun x hx ↦ (hIoo hx) ▸ f_lt_g hx
   have hS : ∀ q : ℝ × ℝ, q ∈ (curveF ∪ curveG)ᶜ → q.1 ∈ Ico 0 (π / 2) →
       q.2 ≠ f q.1 ∧ q.2 ≠ g q.1 := fun q hq hx ↦
     ⟨fun h ↦ hq (hmemS.2 ⟨hx, Or.inl h⟩), fun h ↦ hq (hmemS.2 ⟨hx, Or.inr h⟩)⟩
-  have hb := closure_enclosed_eq_between (S := curveF ∪ curveG) hu hg
-    (by positivity : (0 : ℝ) < π / 6)
-    huv ?hRS ?hKS ?hout
+  refine closure_enclosed_eq_between (S := curveF ∪ curveG) hfc hg.continuousOn
+    (by positivity) (fun x hx ↦ f_lt_g hx) ?hRS ?hKS ?hout
   case hRS =>
     rintro q ⟨hx, h₁, h₂⟩ hq
-    rw [hIoo hx] at h₁
     rcases (hmemS.1 hq).2 with h | h <;> rw [h] at h₁ h₂ <;> linarith
   case hKS =>
     rintro q hx ⟨h₁, h₂⟩ hq
     have hx' : q.1 ∈ Ico 0 (π / 2) := ⟨hx.1, by linarith [hx.2]⟩
     obtain ⟨hf, hg'⟩ := hS q hq hx'
-    rw [hIcc hx] at h₁
     have h₁' := lt_of_le_of_ne h₁ (Ne.symm hf)
     have h₂' := lt_of_le_of_ne h₂ hg'
     have h0 : q.1 ≠ 0 := fun h ↦ by rw [h, f_zero_eq_g_zero] at h₁'; rw [h] at h₂'; linarith
     have h6 : q.1 ≠ π / 6 := fun h ↦ by
       rw [h, f_pi_div_six_eq_g] at h₁'; rw [h] at h₂'; linarith
     have hxo : q.1 ∈ Ioo 0 (π / 6) := ⟨lt_of_le_of_ne hx.1 (Ne.symm h0), lt_of_le_of_ne hx.2 h6⟩
-    exact ⟨hxo, by rw [hIoo hxo]; exact h₁', h₂'⟩
+    exact ⟨hxo, h₁', h₂'⟩
   case hout =>
     intro p hp hpR
     by_cases hx : p.1 ∈ Ico 0 (π / 2)
@@ -485,7 +468,7 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
                 rw [h, f_pi_div_six_eq_g] at h₁; rw [h] at h₂; linarith
               have hxo : p.1 ∈ Ioo 0 (π / 6) :=
                 ⟨lt_of_le_of_ne hxI.1 (Ne.symm h0), lt_of_le_of_ne hxI.2 h6⟩
-              exact ⟨hxo, by rw [hIoo hxo]; exact h₁, h₂⟩)
+              exact ⟨hxo, h₁, h₂⟩)
           exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ by
             rcases hvert q hq hqp with h | h <;> rw [h] <;> linarith
       · push Not at hle
@@ -524,14 +507,6 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
     · -- 0 ≤ x < π/2 の外では，縦の直線は S と交わらない
       exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦
         absurd (hqp ▸ (hmemS.1 hq).1) hx
-  rw [D, hb]
-  ext p
-  simp only [mem_ofPred_eq]
-  constructor
-  · rintro ⟨hx, hy⟩
-    exact ⟨hx, by rw [← hIcc hx]; exact hy⟩
-  · rintro ⟨hx, hy⟩
-    exact ⟨hx, by rw [hIcc hx]; exact hy⟩
 
 /-- g(x)² - f(x)² = sin 2x + 2/3 - (2/3)cos 2x - tan² x - √3 sin x（cos x ≠ 0）。 -/
 theorem g_sq_sub_f_sq {x : ℝ} (hc : cos x ≠ 0) :

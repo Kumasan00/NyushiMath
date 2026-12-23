@@ -5,6 +5,7 @@ import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.InverseFunction
+import NyushiMath.Lib.RegionBetween
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第1問
@@ -338,19 +339,10 @@ theorem measurable_f : Measurable f := by
   unfold f
   fun_prop
 
-/-- g の x ≥ 0 の部分を x < 0 に g(0) で延長した関数は連続。 -/
-theorem continuous_g_max {g : ℝ → ℝ} (hg : IsInverse g f) : Continuous fun x ↦ g (max x 0) :=
-  (continuousOn_of_isInverse continuousOn_f_Ici strictMonoOn_f f_zero hg).comp_continuous
-    (by fun_prop) fun x ↦ le_max_right x 0
-
-/-- 曲線 y = g(x) の下の部分（f(1) ≤ x ≤ f(2)，0 ≤ y ≤ g(x)）は，g を x < 0 に g(0) で延長しても
-変わらない。 -/
-theorem under_g_eq (g : ℝ → ℝ) :
-    {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} =
-      {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g (max p.1 0))} := by
-  ext p
-  refine and_congr_right fun hp ↦ ?_
-  rw [max_eq_left ((f_nonneg zero_le_one).trans hp.1)]
+/-- g は f(1) ≤ x ≤ f(2) で連続。 -/
+theorem continuousOn_g {g : ℝ → ℝ} (hg : IsInverse g f) : ContinuousOn g (Set.Icc (f 1) (f 2)) :=
+  (continuousOn_of_isInverse continuousOn_f_Ici strictMonoOn_f f_zero hg).mono fun _ hx ↦
+    (f_nonneg zero_le_one).trans hx.1
 
 /-- I = ∫ g(x) dx（f(1) ≤ x ≤ f(2)）は，曲線 y = g(x) の下の部分の面積。 -/
 theorem area_under_g {g : ℝ → ℝ} (hg : IsInverse g f) :
@@ -358,13 +350,9 @@ theorem area_under_g {g : ℝ → ℝ} (hg : IsInverse g f) :
       ∫ x in f 1..f 2, g x := by
   have h12 : f 1 ≤ f 2 := strictMonoOn_f.monotoneOn (Set.mem_Ici.2 zero_le_one)
     (Set.mem_Ici.2 zero_le_two) one_le_two
-  rw [under_g_eq, NyushiMath.area_between (f := fun _ ↦ 0) measurable_const
-    (continuous_g_max hg).measurable h12 continuous_const.integrableOn_Icc
-    (continuous_g_max hg).integrableOn_Icc
-    fun x _ ↦ hg.1 (Set.mem_Ici.2 (le_max_right x 0))]
-  refine intervalIntegral.integral_congr fun x hx ↦ ?_
-  rw [Set.uIcc_of_le h12] at hx
-  simp only [sub_zero, max_eq_left ((f_nonneg zero_le_one).trans hx.1)]
+  rw [NyushiMath.area_between (f := fun _ ↦ 0) h12 continuous_const.integrableOn_Icc
+    (continuousOn_g hg).integrableOn_Icc fun x hx ↦ hg.1 ((f_nonneg zero_le_one).trans hx.1)]
+  simp only [sub_zero]
 
 /-- 曲線 x = f(y)（y = g(x) と同じ曲線）と y 軸の間の部分（1 ≤ y ≤ 2，0 ≤ x ≤ f(y)）は，
 直線 y = x で折り返すと曲線 y = f(x) (1 ≤ x ≤ 2) の下の部分になり，面積は ∫₁² f(t) dt。 -/
@@ -373,7 +361,7 @@ theorem area_left_f :
       ∫ t in (1 : ℝ)..2, f t := by
   have hf : ContinuousOn f (Set.Icc 1 2) :=
     continuousOn_f.mono fun t ht ↦ show (-1 : ℝ) < t by linarith [ht.1]
-  rw [NyushiMath.area_between_y (f := fun _ ↦ 0) measurable_const measurable_f one_le_two
+  rw [NyushiMath.area_between_y (f := fun _ ↦ 0) one_le_two
     continuous_const.integrableOn_Icc hf.integrableOn_Icc
     fun t ht ↦ f_nonneg (zero_le_one.trans ht.1)]
   simp only [sub_zero]
@@ -408,18 +396,16 @@ theorem rectangle_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
       · exact Or.inr (Or.inr ⟨⟨h1, hy⟩, hx0, h⟩)
       · exact Or.inl ⟨⟨hx0, h.trans ((hmono hy0 zero_le_one).2 h1)⟩, hy0, h1⟩
 
-/-- 曲線 y = g(x) の下の部分と，曲線と y 軸の間の部分の重なりは曲線 y = g(x) 上にあり，
+/-- 曲線 y = g(x) の下の部分と，曲線と y 軸の間の部分の重なりは曲線 x = f(y) 上にあり，
 面積は 0。 -/
 theorem aedisjoint_under_left {g : ℝ → ℝ} (hg : IsInverse g f) :
     AEDisjoint volume {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)}
       {p : ℝ × ℝ | p.2 ∈ Set.Icc 1 2 ∧ p.1 ∈ Set.Icc 0 (f p.2)} := by
   refine measure_mono_null ?_
-    (NyushiMath.volume_graph_on (continuous_g_max hg).measurable
-      (measurableSet_Icc (a := f 1) (b := f 2)))
-  rintro ⟨x, y⟩ ⟨⟨hx, hy0, hy⟩, -, hx0, hxy⟩
-  refine ⟨hx, ?_⟩
-  simp only at hx0 hy0 hy hxy ⊢
-  rw [max_eq_left hx0, ← hg.2.1 hy0, le_antisymm ((le_g_iff hg hx0 hy0).1 hy) hxy]
+    (Measure.measurePreserving_swap.quasiMeasurePreserving.preimage_null
+      (NyushiMath.volume_graph_on measurable_f (measurableSet_Icc (a := 1) (b := 2))))
+  rintro ⟨x, y⟩ ⟨⟨-, hy0, hy⟩, hy12, hx0, hxy⟩
+  exact ⟨hy12, le_antisymm hxy ((le_g_iff hg hx0 hy0).1 hy)⟩
 
 /-- 長方形 [0, f(1)] × [0, 1] と残りの2つの部分の重なりは，直線 x = f(1)，y = 1 上にあり，
 面積は 0。 -/
@@ -448,10 +434,9 @@ theorem two_mul_f_two_eq {g : ℝ → ℝ} (hg : IsInverse g f) :
     (measurableSet_region_between_cc (f := fun _ ↦ 0) measurable_const measurable_f
       measurableSet_Icc).preimage measurable_swap
   have hunder :
-      MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} := by
-    rw [under_g_eq]
-    exact measurableSet_region_between_cc (f := fun _ ↦ 0) measurable_const
-      (continuous_g_max hg).measurable measurableSet_Icc
+      MeasurableSet {p : ℝ × ℝ | p.1 ∈ Set.Icc (f 1) (f 2) ∧ p.2 ∈ Set.Icc 0 (g p.1)} :=
+    (NyushiMath.isClosed_between (u := fun _ ↦ 0) continuousOn_const
+      (continuousOn_g hg)).measurableSet
   -- 3つの部分は長方形 [0, f(2)] × [0, 2] に含まれるので，面積は有限。
   have hfin : volume (Set.Icc 0 (f 2) ×ˢ Set.Icc (0 : ℝ) 2) ≠ ⊤ :=
     (isCompact_Icc.prod isCompact_Icc).measure_lt_top.ne

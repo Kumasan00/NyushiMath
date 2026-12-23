@@ -154,7 +154,7 @@ theorem volume_left {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
   have hc₁ : Continuous fun x : ℝ ↦ k * x ^ 2 := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ x * (x - 2) ^ 2 := by fun_prop
   rw [← ENNReal.ofReal_toReal (NyushiMath.isBounded_between hc₁ hc₂ 0 α).measure_lt_top.ne,
-    NyushiMath.area_between hc₁.measurable hc₂.measurable hα.le hc₁.integrableOn_Icc
+    NyushiMath.area_between hα.le hc₁.integrableOn_Icc
       hc₂.integrableOn_Icc fun x hx ↦ parabola_le_curve hαβ hsum hprod hx]
   simp only [sub_eq hsum hprod]
 
@@ -166,7 +166,7 @@ theorem volume_right {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
   have hc₁ : Continuous fun x : ℝ ↦ k * x ^ 2 := by fun_prop
   have hc₂ : Continuous fun x : ℝ ↦ x * (x - 2) ^ 2 := by fun_prop
   rw [← ENNReal.ofReal_toReal (NyushiMath.isBounded_between hc₂ hc₁ α β).measure_lt_top.ne,
-    NyushiMath.area_between hc₂.measurable hc₁.measurable hαβ.le hc₂.integrableOn_Icc
+    NyushiMath.area_between hαβ.le hc₂.integrableOn_Icc
       hc₁.integrableOn_Icc fun x hx ↦ curve_le_parabola hα hsum hprod hx]
   congr 2
   funext x

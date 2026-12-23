@@ -261,6 +261,10 @@ theorem mem_boundary {p : ℝ × ℝ} :
     p ∈ curve ∪ xAxis ∪ lineE ↔ (0 < p.1 ∧ p.2 = f p.1) ∨ p.2 = 0 ∨ p.1 = exp 1 := by
   simp only [Set.mem_union, curve, xAxis, lineE, Set.mem_ofPred_eq, or_assoc]
 
+/-- f は 1 ≦ x ≦ e で連続。 -/
+theorem continuousOn_f_Icc : ContinuousOn f (Set.Icc 1 (exp 1)) :=
+  continuousOn_f.mono fun _ hx ↦ one_pos.trans_le hx.1
+
 /-- 曲線の x ≧ 1 の部分を，x < 1 では値 f(1) = 0 で延長した関数は連続。 -/
 theorem continuous_f_max : Continuous fun x ↦ f (max 1 x) :=
   continuousOn_f.comp_continuous (by fun_prop) fun x ↦ lt_max_of_lt_left one_pos
@@ -352,7 +356,7 @@ theorem not_isBounded_of_exp_lt {p : ℝ × ℝ} (he : exp 1 < p.1) (hp : 0 < p.
 /-- 1 < x < e で x 軸と曲線の間にある点のほかは，3つの境界のいずれの上にもない点を含む連結成分は
 有界でない。 -/
 theorem not_isBounded_of_notMem {p : ℝ × ℝ} (hp : p ∉ curve ∪ xAxis ∪ lineE)
-    (hR : p ∉ regionBetween (fun _ ↦ 0) (fun x ↦ f (max 1 x)) (Set.Ioo 1 (exp 1))) :
+    (hR : p ∉ regionBetween (fun _ ↦ 0) f (Set.Ioo 1 (exp 1))) :
     ¬ Bornology.IsBounded (connectedComponentIn (curve ∪ xAxis ∪ lineE)ᶜ p) := by
   have hp' := hp
   rw [mem_boundary] at hp'
@@ -398,18 +402,16 @@ theorem not_isBounded_of_notMem {p : ℝ × ℝ} (hp : p ∉ curve ∪ xAxis ∪
       · have h1' : 1 < p.1 := lt_of_le_of_ne h1 fun h1e ↦ by
           rw [← h1e, f, log_one, zero_div, zero_pow three_ne_zero] at h'
           exact lt_asymm h h'
-        exact absurd ⟨⟨h1', h''⟩, h, by simpa only [max_eq_right h1] using h'⟩ hR
+        exact absurd ⟨⟨h1', h''⟩, h, h'⟩ hR
       · exact not_isBounded_of_exp_lt h'' h h'
     · exact habove h fun _ ↦ h'
 
 /-- D は 1 ≦ x ≦ e で x 軸と曲線の間にある部分（境界を含む）。 -/
-theorem D_eq : D = {p | p.1 ∈ Set.Icc 1 (exp 1) ∧ p.2 ∈ Set.Icc 0 (f (max 1 p.1))} := by
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) (v := fun x ↦ f (max 1 x))
-    continuous_const continuous_f_max (one_lt_exp_iff.2 one_pos) (fun x hx ↦ ?_) ?_ ?_
+theorem D_eq : D = {p | p.1 ∈ Set.Icc 1 (exp 1) ∧ p.2 ∈ Set.Icc 0 (f p.1)} := by
+  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const
+    continuousOn_f_Icc (one_lt_exp_iff.2 one_pos) (fun x hx ↦ f_pos hx.1) ?_ ?_
     fun p hp hR ↦ not_isBounded_of_notMem hp hR
-  · simpa only [max_eq_right hx.1.le] using f_pos hx.1
   · rintro q ⟨hq, h₁, h₂⟩ hmem
-    simp only [max_eq_right hq.1.le] at h₁ h₂
     rcases mem_boundary.1 hmem with ⟨-, h⟩ | h | h
     · exact h₂.ne h
     · exact h₁.ne' h
@@ -419,26 +421,19 @@ theorem D_eq : D = {p | p.1 ∈ Set.Icc 1 (exp 1) ∧ p.2 ∈ Set.Icc 0 (f (max 
     push Not at hmem
     obtain ⟨hc, hx, he⟩ := hmem
     have hc := hc (by linarith [hq.1])
-    simp only [max_eq_right hq.1] at h
     have hlt : q.2 < f q.1 := lt_of_le_of_ne h.2 hc
     have hpos : 0 < q.2 := lt_of_le_of_ne h.1 (Ne.symm hx)
-    refine ⟨⟨lt_of_le_of_ne hq.1 fun h1 ↦ ?_, lt_of_le_of_ne hq.2 he⟩, hpos, ?_⟩
-    · rw [← h1, f, log_one, zero_div, zero_pow three_ne_zero] at hlt
-      exact lt_asymm hpos hlt
-    · simpa only [max_eq_right hq.1] using hlt
+    refine ⟨⟨lt_of_le_of_ne hq.1 fun h1 ↦ ?_, lt_of_le_of_ne hq.2 he⟩, hpos, hlt⟩
+    rw [← h1, f, log_one, zero_div, zero_pow three_ne_zero] at hlt
+    exact lt_asymm hpos hlt
 
 /-- D の面積は ∫_1^e f(x) dx。 -/
 theorem volume_D : (volume D).toReal = ∫ x in (1 : ℝ)..exp 1, f x := by
   have h1e : 1 ≤ exp 1 := one_le_exp zero_le_one
-  rw [D_eq, NyushiMath.area_between (f := fun _ ↦ 0) (g := fun x ↦ f (max 1 x)) measurable_const
-    continuous_f_max.measurable h1e continuous_const.integrableOn_Icc
-    continuous_f_max.integrableOn_Icc]
-  · refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    rw [Set.uIcc_of_le h1e] at hx
-    simp only [max_eq_right hx.1, sub_zero]
-  · intro x _
-    exact pow_nonneg (div_nonneg (log_nonneg (le_max_left _ _))
-      (zero_le_one.trans (le_max_left _ _))) 3
+  rw [D_eq, NyushiMath.area_between (f := fun _ ↦ 0) h1e
+    continuous_const.integrableOn_Icc continuousOn_f_Icc.integrableOn_Icc fun x hx ↦
+      pow_nonneg (div_nonneg (log_nonneg hx.1) (zero_le_one.trans hx.1)) 3]
+  simp only [sub_zero]
 
 /-- (4) の置換 log x = t：∫_1^e f(x) dx = ∫_0^1 t³ e^{-2t} dt。 -/
 theorem integral_f_eq : ∫ x in (1 : ℝ)..exp 1, f x = ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) := by

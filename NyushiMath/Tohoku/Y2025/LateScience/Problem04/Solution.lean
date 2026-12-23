@@ -420,7 +420,7 @@ theorem integral_f : ∫ x in (0 : ℝ)..1, f (exp 1) x = 2 * exp 1 - 5 := by
 theorem part3 (k : ℝ) (hk : 0 < k) (h : IsTangent k) : area k = 11 / 2 - 2 * exp 1 := by
   obtain rfl := (part1 k hk).1 h
   have hc := continuous_f (exp 1)
-  rw [area, enclosed_eq, NyushiMath.area_between hc.measurable measurable_id' zero_le_one
+  rw [area, enclosed_eq, NyushiMath.area_between zero_le_one
     hc.integrableOn_Icc continuous_id'.integrableOn_Icc (fun x hx ↦ f_le_self hx.1)]
   -- S = △OAB - ∫_0^1 x²e^(1-x) dx = 1/2 - (2e - 5)
   rw [intervalIntegral.integral_sub (continuous_id'.intervalIntegrable _ _)
@@ -531,7 +531,7 @@ theorem integral_f : ∫ x in (0 : ℝ)..1, f (exp 1) x = 2 * exp 1 - 5 := by
 theorem part3 (k : ℝ) (hk : 0 < k) (h : IsTangent k) : area k = 11 / 2 - 2 * exp 1 := by
   obtain rfl := (part1 k hk).1 h
   have hc := continuous_f (exp 1)
-  rw [area, enclosed_eq, NyushiMath.area_between hc.measurable measurable_id' zero_le_one
+  rw [area, enclosed_eq, NyushiMath.area_between zero_le_one
     hc.integrableOn_Icc continuous_id'.integrableOn_Icc (fun x hx ↦ f_le_self hx.1)]
   -- S = △OAB - ∫_0^1 x²e^(1-x) dx = 1/2 - (2e - 5)
   rw [intervalIntegral.integral_sub (continuous_id'.intervalIntegrable _ _)

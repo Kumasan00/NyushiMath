@@ -73,7 +73,7 @@ theorem S_eq {τ : ℝ} (h₀ : 0 ≤ τ) (h₁ : τ ≤ 1) : S (-τ ^ 2) = 3 + 
     linarith
   have hS : S (-τ ^ 2) = ∫ x in (-1)..1, h x := by
     rw [S, region_eq]
-    exact NyushiMath.area_between (by fun_prop) (by fun_prop) (by norm_num)
+    exact NyushiMath.area_between (by norm_num)
       (by fun_prop : Continuous fun x : ℝ ↦ |x ^ 2 + -τ ^ 2|).integrableOn_Icc
       (by fun_prop : Continuous fun x : ℝ ↦ -x ^ 2 / 2 + 2).integrableOn_Icc hle
   rw [hS,
@@ -141,7 +141,7 @@ theorem S_eq_integral {τ : ℝ} (h₀ : 0 ≤ τ) (h₁ : τ ≤ 1) :
     have : |x ^ 2 + -τ ^ 2| ≤ 1 := abs_le.2 ⟨by nlinarith, by nlinarith⟩
     linarith
   rw [S, region_eq]
-  exact NyushiMath.area_between (by fun_prop) (by fun_prop) (by norm_num)
+  exact NyushiMath.area_between (by norm_num)
     (by fun_prop : Continuous fun x : ℝ ↦ |x ^ 2 + -τ ^ 2|).integrableOn_Icc
     (by fun_prop : Continuous fun x : ℝ ↦ -x ^ 2 / 2 + 2).integrableOn_Icc hle
 

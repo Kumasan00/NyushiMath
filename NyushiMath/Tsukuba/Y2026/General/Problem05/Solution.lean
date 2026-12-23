@@ -78,8 +78,8 @@ theorem part1 {t : ℝ} (ht₁ : 1 < t) (ht₂ : t < exp 1) : A t = (1 - log t ^
   have hcont : ContinuousOn (fun x ↦ log x / x) (Icc t (exp 1)) :=
     ContinuousOn.div (continuousOn_log.mono fun x hx ↦ (hpos x hx).ne') continuousOn_id
       fun x hx ↦ (hpos x hx).ne'
-  rw [A, regionA_eq ht₁, NyushiMath.area_between (g := fun x ↦ log x / x) measurable_const
-    (measurable_log.div measurable_id) ht₂.le (integrableOn_const (by simp))
+  rw [A, regionA_eq ht₁, NyushiMath.area_between (g := fun x ↦ log x / x) ht₂.le
+    (integrableOn_const (by simp))
     (hcont.integrableOn_Icc) fun x hx ↦ div_nonneg (log_nonneg (by linarith [hx.1]))
       (hpos x hx).le]
   simp only [sub_zero]
@@ -202,9 +202,7 @@ theorem B_eq {t : ℝ} (ht₁ : 1 < t) (ht₂ : t < exp 1) :
         div_le_div_iff_of_pos_right (hpos x hx)]
       exact (log_le_iff_le_exp (hpos x hx)).2 (by simpa using hx.2)
   have hle : t / 2 ≤ exp 1 := by linarith
-  rw [B, regionB_eq ht₁, NyushiMath.area_between (f := f) (g := g)
-    (measurable_const.max (measurable_log.div measurable_id))
-    (measurable_const.min (measurable_const.div measurable_id)) hle hfc.integrableOn_Icc
+  rw [B, regionB_eq ht₁, NyushiMath.area_between (f := f) (g := g) hle hfc.integrableOn_Icc
     hgc.integrableOn_Icc hfg]
   have hint : IntervalIntegrable (fun x ↦ g x - f x) volume (t / 2) (exp 1) :=
     ((hgc.sub hfc).mono (by rw [uIcc_of_le hle])).intervalIntegrable

@@ -251,8 +251,8 @@ theorem region_eq : region = {p | p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 ∈ Set.I
     (if p.1 ≤ 1 - √3 / 2 then √(1 - (p.1 - 1) ^ 2) else (√3 + 1) / 8 * p.1 + (9 - √3) / 16)} := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
-  refine NyushiMath.closure_enclosed_arcs (u := fun x ↦ x ^ 2) (by fun_prop) continuous_upper
-    mem_boundary_iff (by positivity) (fun x hx ↦ sq_lt_upper hx) ?_ ?_
+  refine NyushiMath.closure_enclosed_arcs (u := fun x ↦ x ^ 2) (by fun_prop)
+    continuous_upper.continuousOn mem_boundary_iff (by positivity) (fun x hx ↦ sq_lt_upper hx) ?_ ?_
   · -- O で一致
     simp only [ite_eq_left (show (0 : ℝ) ≤ 1 - √3 / 2 by linarith)]
     norm_num
@@ -314,7 +314,7 @@ theorem part3 : (volume region).toReal = π / 12 + (3 * √3 - 5) / 8 := by
   have hsq : Continuous fun x : ℝ ↦ x ^ 2 := by fun_prop
   -- 面積は ∫_0^{√3/2} (v(x) - x²) dx
   have harea := NyushiMath.area_between (f := fun x ↦ x ^ 2) (g := v) (a := 0) (b := √3 / 2)
-    hsq.measurable hv.measurable (by positivity) hsq.integrableOn_Icc hv.integrableOn_Icc hle
+      (by positivity) hsq.integrableOn_Icc hv.integrableOn_Icc hle
   rw [region_eq]
   refine harea.trans ?_
   -- ∫_0^{√3/2} v(x) dx を x = 1 - √3/2 で弧 OA の部分と線分 AB の部分に分ける
@@ -394,7 +394,7 @@ theorem volume_D :
       fun p hp ↦ by
         simp only [Set.mem_ofPred_eq, one_mul, zero_mul, add_zero]
         exact le_antisymm hp.1.1.2 (hT hp.2),
-    NyushiMath.area_between measurable_const hsq.measurable (by positivity)
+    NyushiMath.area_between (by positivity)
       (integrableOn_const (by simp)) hsq.integrableOn_Icc fun x _ ↦ sq_nonneg x,
     NyushiMath.area_triangle]
   simp only [B]

@@ -222,7 +222,8 @@ theorem region_eq :
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hf : f₁ (3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_pos]
   have hf' : f₁ (-3 / 2) = -3 / 4 := by norm_num [f₁, abs_of_neg]
-  refine NyushiMath.closure_enclosed_arcs_segments (u := fun x ↦ -x - 9 / 4) (by fun_prop) hc
+  refine NyushiMath.closure_enclosed_arcs_segments (u := fun x ↦ -x - 9 / 4) (by fun_prop)
+    hc.continuousOn
     (by norm_num) (fun x hx ↦ l₂_lt_f₁ hx) (by rw [hf']; norm_num) (by rw [hf]; norm_num)
     fun q ↦ ?_
   obtain ⟨x, y⟩ := q
@@ -250,7 +251,7 @@ theorem area_eq_integral :
       (∫ x in (-3 / 2 : ℝ)..0, (x + 3 / 2) ^ 2) + ∫ x in (0 : ℝ)..3 / 2, (x ^ 2 - x + 9 / 4) := by
   have hc : Continuous f₁ := by unfold f₁; fun_prop
   have hg : Continuous fun x : ℝ ↦ -x - 9 / 4 := by fun_prop
-  rw [area, region_eq, NyushiMath.area_between hg.measurable hc.measurable (by norm_num)
+  rw [area, region_eq, NyushiMath.area_between (by norm_num)
     hg.integrableOn_Icc hc.integrableOn_Icc (fun x _ ↦ l₂_le_f₁ x)]
   have hi : Continuous fun x ↦ f₁ x - (-x - 9 / 4) := by fun_prop
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)

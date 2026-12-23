@@ -685,8 +685,8 @@ theorem area_slice {z : ℝ} (hz : z ∈ Set.Icc 0 1) :
       have := (Real.sq_le h0).2 h3
       exact ⟨by linarith, hz.1, by linarith⟩
   have hc : Continuous fun x : ℝ ↦ √(1 - x ^ 2) := by fun_prop
-  have := NyushiMath.area_between (f := fun x ↦ -√(1 - x ^ 2)) (g := fun x ↦ √(1 - x ^ 2))
-    (by fun_prop) (by fun_prop) hc1 (hc.neg.integrableOn_Icc) hc.integrableOn_Icc
+  have := NyushiMath.area_between (f := fun x ↦ -√(1 - x ^ 2)) (g := fun x ↦ √(1 - x ^ 2)) hc1
+    (hc.neg.integrableOn_Icc) hc.integrableOn_Icc
     (fun x _ ↦ by linarith [Real.sqrt_nonneg (1 - x ^ 2)])
   rw [hset, this]
   congr 1

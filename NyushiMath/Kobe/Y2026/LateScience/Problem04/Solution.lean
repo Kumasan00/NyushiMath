@@ -225,7 +225,7 @@ theorem integral_sin_sub : ∫ x in 0..π / 2, (sin x - 2 / π * x) = 1 - π / 4
 
 /-- (2) C₁ と C₂ で囲まれた部分の面積は 2 - π/2。 -/
 theorem part2 : (volume region).toReal = 2 - π / 2 := by
-  rw [region_eq, NyushiMath.area_between continuous_f.measurable continuous_sin.measurable
+  rw [region_eq, NyushiMath.area_between
     pi_pos.le continuous_f.integrableOn_Icc continuous_sin.integrableOn_Icc
     fun x hx ↦ f_le_sin hx, integral_eq_two_mul, integral_sin_sub]
   ring

@@ -67,6 +67,7 @@ course_label() {
         ScienceTokyo:SciEng) echo 理工学系 ;;
         ScienceTokyo:Medicine) echo 医学科 ;;
         Waseda:SciEng) echo 基幹・創造・先進理工学部 ;;
+        Jikei:Medicine) echo 医学科 ;;
         TUS:SciCommon) echo 理学部第一部 学部共通 ;;
         TUS:Math) echo 理学部第一部 数学科・応用数学科指定 ;;
         UEC:InfoEng) echo 情報理工学域 ;;

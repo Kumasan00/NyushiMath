@@ -9,6 +9,8 @@ public import Mathlib
 
 - x₁ + x₂ + ⋯ + xₖ = n を満たす0以上の整数の組 (x₁, …, xₖ) の個数は ₙ₊ₖ₋₁Cₙ（= ₖHₙ）。
 - x₁ + x₂ + ⋯ + xₖ = n を満たす正の整数の組の個数は ₙ₋₁Cₖ₋₁。
+- x₁ + x₂ + ⋯ + xₖ ≤ n を満たす0以上の整数の組の個数は ₙ₊ₖCₙ。
+- 有限個のものを，ある量の値ごとに分けて数えて足す（格子点を平面 z = k ごとに数えるなど）。
 - 同じものを含む順列：各 a を k a 個ずつ（合計 n 個）1 列に並べる仕方は n! / ∏ (k a)! 通り。
   2 種類なら ₙCᵣ 通り。出現回数の組だけで決まる条件を満たす列の個数は，条件を満たす出現回数の組
   それぞれの並べ方の数の和。
@@ -23,7 +25,8 @@ public import Mathlib
   1 回の結果ごとに，残りの n 回の結果で条件を満たすものの確率・個数を足したもの（確率の漸化式を
   立てるときに使う）。
 - 重複組合せを整数の組 `ℤ × ℤ`・`ℤ × ℤ × ℤ` の点集合で数えた形：x + y + z = n の正の整数解は
-  ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。
+  ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。x + y + z ≤ n の0以上の
+  整数解は ₙ₊₃C₃ 個（2変数なら ₙ₊₂C₂ 個）。
 - 独立な試行の積の法則：標本空間 Ω₁ × Ω₂ で，Ω₁ だけで決まる事象と Ω₂ だけで決まる事象がともに
   起こる確率はそれぞれの確率の積。また，試行の列の i 回目の結果は，i 回目の結果によらない事象と
   独立（その事象が起こり i 回目の結果が条件 P を満たす列の個数の |α| 倍は，その事象が起こる列の個数と
@@ -42,7 +45,7 @@ public import Mathlib
 確率（個数の比）の形と，列の1回の結果についての形はない。余事象について，Mathlib には個数の形
 `Finset.card_filter_add_card_filter_not` だけがあり，確率（個数の比）の形はない。ファイバーごとに
 数える `Finset.card_eq_sum_card_fiberwise` はあるが，各ファイバーの個数（類の列ごとの kⁿ，出現回数の
-組ごとの多項係数）を与えた形はない。
+組ごとの多項係数）を与えた形と，点集合の個数 `Set.ncard` の形はない。
 -/
 
 @[expose] public section
@@ -66,6 +69,29 @@ theorem ncard_sum_eq (k n : ℕ) :
       simpa using hf
   rw [h, Set.ncard_image_of_injective _ Finsupp.equivFunOnFinite.injective, Set.ncard_coe_finset,
     card_finsuppAntidiag_nat_eq_choose, card_univ, Fintype.card_fin, add_comm]
+
+/-- 重複組合せ（不等式の形）：x₁ + ⋯ + xₖ ≤ n を満たす0以上の整数の組 (x₁, …, xₖ) の個数は ₙ₊ₖCₙ。
+余り xₖ₊₁ = n - (x₁ + ⋯ + xₖ) を加えると，x₁ + ⋯ + xₖ₊₁ = n の0以上の整数解と1対1に対応する。 -/
+theorem ncard_sum_le (k n : ℕ) :
+    {x : Fin k → ℕ | ∑ i, x i ≤ n}.ncard = (n + k).choose n := by
+  have h : {x : Fin k → ℕ | ∑ i, x i ≤ n} = Fin.init '' {y : Fin (k + 1) → ℕ | ∑ i, y i = n} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_image]
+    constructor
+    · intro hx
+      refine ⟨Fin.snoc x (n - ∑ i, x i), ?_, Fin.init_snoc _ _⟩
+      simp only [Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
+      omega
+    · rintro ⟨y, hy, rfl⟩
+      rw [Fin.sum_univ_castSucc] at hy
+      simp only [Fin.init]
+      omega
+  rw [h, Set.InjOn.ncard_image fun y hy z hz hyz ↦ ?_, ncard_sum_eq]
+  · rfl
+  · simp only [Set.mem_ofPred_eq, Fin.sum_univ_castSucc] at hy hz
+    have hi (i : Fin k) : y i.castSucc = z i.castSucc := congrFun hyz i
+    simp only [hi] at hy
+    exact funext (Fin.lastCases (by omega) hi)
 
 /-- 重複組合せ（正の整数解）：k ≥ 1，n ≥ 1 のとき，x₁ + ⋯ + xₖ = n を満たす正の整数の組
 (x₁, …, xₖ) の個数は ₙ₋₁Cₖ₋₁。 -/
@@ -456,6 +482,82 @@ theorem ncard_nonneg_pair_sum_eq (n : ℕ) :
     exacts [h.1, h.2]
   rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_eq,
     show n + 2 - 1 = n + 1 by omega, Nat.choose_symm_of_eq_add rfl, Nat.choose_one_right]
+
+/-- 重複組合せ（3変数の不等式の0以上の整数解）：x + y + z ≤ n を満たす0以上の整数の組 (x, y, z) の
+個数は ₙ₊₃C₃。`ncard_sum_le` で k = 3 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_nonneg_triple_sum_le (n : ℕ) :
+    {(x, y, z) : ℤ × ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z ≤ n}.ncard =
+      (n + 3).choose 3 := by
+  have h : {(x, y, z) : ℤ × ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z ≤ n} =
+      (fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ))) '' {v | ∑ i, v i ≤ n} := by
+    ext ⟨x, y, z⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_three]
+    constructor
+    · rintro ⟨hx, hy, hz, h⟩
+      lift x to ℕ using hx
+      lift y to ℕ using hy
+      lift z to ℕ using hz
+      refine ⟨![x, y, z], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, h, rfl, rfl, rfl⟩
+      omega
+  have hinj : Function.Injective fun v : Fin 3 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ), (v 2 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2.1, h.2.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_le, Nat.choose_symm_add]
+
+/-- 重複組合せ（2変数の不等式の0以上の整数解）：x + y ≤ n を満たす0以上の整数の組 (x, y) の個数は
+ₙ₊₂C₂。`ncard_sum_le` で k = 2 の場合を整数の組の点集合に移したもの。 -/
+theorem ncard_nonneg_pair_sum_le (n : ℕ) :
+    {(x, y) : ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ n}.ncard = (n + 2).choose 2 := by
+  have h : {(x, y) : ℤ × ℤ | 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ n} =
+      (fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ))) '' {v | ∑ i, v i ≤ n} := by
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq, Fin.sum_univ_two]
+    constructor
+    · rintro ⟨hx, hy, h⟩
+      lift x to ℕ using hx
+      lift y to ℕ using hy
+      refine ⟨![x, y], ?_⟩
+      simp
+      omega
+    · rintro ⟨v, h, rfl, rfl⟩
+      omega
+  have hinj : Function.Injective fun v : Fin 2 → ℕ ↦ ((v 0 : ℤ), (v 1 : ℤ)) := by
+    intro v w h
+    simp only [Prod.mk.injEq, Nat.cast_inj] at h
+    ext i
+    fin_cases i
+    exacts [h.1, h.2]
+  rw [h, Set.ncard_image_of_injective _ hinj, ncard_sum_le, Nat.choose_symm_add]
+
+/-- 値ごとに分けて数える：有限集合 A の要素 a を f a の値 k（k ∈ t）で分けて，それぞれの個数を足す。 -/
+theorem ncard_eq_sum_ncard_fiber {α κ : Type*} {A : Set α} (hA : A.Finite) (f : α → κ)
+    (t : Finset κ) (h : ∀ a ∈ A, f a ∈ t) :
+    A.ncard = ∑ k ∈ t, {a ∈ A | f a = k}.ncard := by
+  classical
+  rw [Set.ncard_eq_toFinset_card A hA, card_eq_sum_card_fiberwise (f := f) (t := t)
+    fun a ha ↦ h a (by simpa using ha)]
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext a
+  simp
+
+/-- 切り口ごとに数える：有限集合 A の要素 a を，整数の値をとる量 f a の値 k（k は自然数の有限集合 t の
+要素）で分けて，それぞれの個数を足す。格子点を平面 z = k（k = 0, 1, …, n）ごとに数えるときなどに
+使う。`ncard_eq_sum_ncard_fiber` で f の値が整数，値の範囲が自然数の場合。 -/
+theorem ncard_eq_sum_ncard_slice {α : Type*} {A : Set α} (hA : A.Finite) (f : α → ℤ)
+    (t : Finset ℕ) (h : ∀ a ∈ A, ∃ k ∈ t, f a = k) :
+    A.ncard = ∑ k ∈ t, {a ∈ A | f a = k}.ncard := by
+  rw [ncard_eq_sum_ncard_fiber hA f (t.map Nat.castEmbedding) fun a ha ↦ ?_, sum_map]
+  · rfl
+  · obtain ⟨k, hk, hf⟩ := h a ha
+    exact mem_map.2 ⟨k, hk, hf.symm⟩
 
 /-- 独立な試行の積の法則：標本空間が Ω₁ × Ω₂（どの結果も同様に確からしい）のとき，Ω₁ の結果だけで
 決まる事象 E₁ と Ω₂ の結果だけで決まる事象 E₂ がともに起こる確率は，それぞれの確率の積。

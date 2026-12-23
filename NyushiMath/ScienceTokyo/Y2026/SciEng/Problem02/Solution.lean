@@ -34,24 +34,6 @@ theorem part1 (n : ℕ) (_hn : 4 ≤ n) (r : ℕ) (hr₁ : 1 ≤ r) (hr₂ : r <
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
   rw [Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.choose_succ_succ, add_comm]
 
-/-- 有限個の点を，f の値 k ごとに分けて数える。 -/
-theorem ncard_eq_sum_ncard {S : Set (ℤ × ℤ × ℤ)} (hS : S.Finite) (f : ℤ × ℤ × ℤ → ℤ)
-    (t : Finset ℕ) (h : ∀ p ∈ S, ∃ k ∈ t, f p = k) :
-    S.ncard = ∑ k ∈ t, {p ∈ S | f p = k}.ncard := by
-  rw [Set.ncard_eq_toFinset_card S hS,
-    Finset.card_eq_sum_card_fiberwise (f := fun p ↦ (f p).toNat) (t := t)]
-  · refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [← Set.ncard_coe_finset]
-    congr 1
-    ext p
-    simp only [Finset.coe_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
-    refine and_congr_right fun hp ↦ ?_
-    obtain ⟨l, -, hl⟩ := h p hp
-    omega
-  · intro p hp
-    obtain ⟨l, hlt, hl⟩ := h p (by simpa using hp)
-    simpa [hl] using hlt
-
 /-- (2) の点は有限個。 -/
 theorem pointsLt_finite (n : ℕ) : (pointsLt n).Finite := by
   refine ((Set.finite_Icc (0 : ℤ) n).prod ((Set.finite_Icc (0 : ℤ) n).prod
@@ -80,7 +62,8 @@ theorem ncard_pointsLt_sum_eq (n k : ℕ) (hk : 3 ≤ k) (hkn : k < n) :
 Σ_{k=3}^{n-1} ₖ₋₁C₂ = Σ_{j=2}^{n-2} ⱼC₂。 -/
 theorem ncard_pointsLt_eq_sum (n : ℕ) :
     (pointsLt n).ncard = ∑ j ∈ Finset.Icc 2 (n - 2), j.choose 2 := by
-  rw [ncard_eq_sum_ncard (pointsLt_finite n) (fun p ↦ p.1 + p.2.1 + p.2.2) (Finset.Icc 3 (n - 1))]
+  rw [NyushiMath.ncard_eq_sum_ncard_slice (pointsLt_finite n) (fun p ↦ p.1 + p.2.1 + p.2.2)
+    (Finset.Icc 3 (n - 1))]
   · refine Finset.sum_nbij' (· - 1) (· + 1) ?_ ?_ ?_ ?_ ?_
     all_goals
       intro k hk
@@ -175,8 +158,9 @@ theorem ncard_pointsEq_eq_sum (n l : ℕ) (hl : 2 * l + 2 ≤ n) (hl' : n < 2 * 
     intro k h₁ h₂
     rw [Finset.mem_Icc] at h₁ h₂
     omega
-  rw [ncard_eq_sum_ncard (pointsEq_finite n) (fun p ↦ p.2.1) (Finset.Icc 1 (n + l)), hunion,
-    Finset.sum_union hdisj, Nat.cast_add, Nat.cast_sum, Nat.cast_sum]
+  rw [NyushiMath.ncard_eq_sum_ncard_slice (pointsEq_finite n) (fun p ↦ p.2.1)
+    (Finset.Icc 1 (n + l)), hunion, Finset.sum_union hdisj, Nat.cast_add, Nat.cast_sum,
+    Nat.cast_sum]
   · congr 1
     · refine Finset.sum_congr rfl fun k hk ↦ ?_
       rw [Finset.mem_Icc] at hk

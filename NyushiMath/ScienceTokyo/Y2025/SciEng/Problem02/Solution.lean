@@ -262,23 +262,6 @@ theorem Q_mem (t : ℝ) : (!₂[1, 7 / 9, 13 / 9] : Space) ∈ line[ℝ, C t, D 
   fin_cases i <;> simp [C]
   ring
 
-/-- P は直線 CD 上になく，P, C, D は一直線上にない。 -/
-theorem affineIndependent_PCD (t : ℝ) :
-    AffineIndependent ℝ ![(!₂[1 / 9, -1 / 9, 1] : Space), C t, D t] := by
-  rw [affineIndependent_iff_not_collinear_set]
-  intro hcol
-  have hne : C t ≠ D t := by
-    rw [← dist_pos, dist_C_D]
-    have := two_add_cos_pos t
-    positivity
-  obtain ⟨r, hr⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1
-    (hcol.mem_affineSpan_of_mem_of_ne (p₃ := !₂[1 / 9, -1 / 9, 1]) (by simp) (by simp) (by simp)
-      hne)
-  -- 直線 CD 上の点の x 座標は 1。
-  have := congrArg (· 0) hr
-  rw [AffineMap.lineMap_apply, vsub_eq_sub, D_sub_C] at this
-  simp [C] at this
-
 /-- B から平面 PCD に下ろした垂線の足 H は，P を通り m に平行な直線上にあり，直角三角形 BPH で
 ∠BPH は ℓ と m のなす角 θ（cos θ = 1/√10）。よって B と平面 PCD の距離は
 BH = PB sin θ = (3/√10)PB。 -/
@@ -324,8 +307,7 @@ theorem volume_BPCD {t : ℝ} (ht : 0 ≤ t) :
     (volume (convexHull ℝ {(!₂[1 / 9, -1 / 9, 1] : Space), C t, D t, B t})).toReal =
       1 / 3 * (1 / 2 * (dist (C t) (D t) * (4 / 3))) *
         (3 / √10 * dist (!₂[1 / 9, -1 / 9, 1] : Space) (B t)) := by
-  rw [NyushiMath.volume_tetrahedron_base_height _ _ _ _ (affineIndependent_PCD t),
-    area_PCD (Q_mem t), dist_P_Q, infDist_B ht]
+  rw [NyushiMath.volume_tetrahedron_base_height, area_PCD (Q_mem t), dist_P_Q, infDist_B ht]
   -- PQ ⊥ CD
   rw [D_sub_C, real_inner_smul_right]
   simp [NyushiMath.inner_eq_fin_three]

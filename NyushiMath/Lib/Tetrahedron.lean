@@ -145,23 +145,20 @@ theorem volume_tetrahedron (A B C D : EuclideanSpace ℝ (Fin 3)) :
   rw [h, measure_vadd, volume_tetrahedron_origin]
   simp
 
-/-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3：4点 A, B, C, D（A, B, C は一直線上にない）を
+/-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3：4点 A, B, C, D を
 頂点とする四面体の体積は，底面 △ABC の面積 S = (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) と，
 D から平面 ABC までの距離 h を用いて (1/3)Sh。
 法線ベクトル n = AB→ × AC→ について，|n| = √(|AB→|²|AC→|² - (AB→ · AC→)²)（ラグランジュの恒等式），
 平面 ABC は n · (X - A) = 0 で h = |n · AD→|/|n|（点と平面の距離），n · AD→ = det(AB→, AC→, AD→)
-なので，`volume_tetrahedron` の (1/6)|det(AB→, AC→, AD→)| に等しい。 -/
-theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
-    (h : AffineIndependent ℝ ![A, B, C]) :
+なので，`volume_tetrahedron` の (1/6)|det(AB→, AC→, AD→)| に等しい。
+A, B, C が一直線上にあってもよい（n = 0 なので，体積も底面積も 0）。 -/
+theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3)) :
     (volume (convexHull ℝ {A, B, C, D})).toReal =
       1 / 3 * (1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - ⟪B -ᵥ A, C -ᵥ A⟫ ^ 2)) *
         Metric.infDist D (affineSpan ℝ {A, B, C}) := by
   -- 法線ベクトル n = AB→ × AC→。
   set n : EuclideanSpace ℝ (Fin 3) :=
     WithLp.toLp 2 (crossProduct (WithLp.ofLp (B -ᵥ A)) (WithLp.ofLp (C -ᵥ A)))
-  -- A, B, C が一直線上にないので AB→, AC→ は1次独立で，n ≠ 0。
-  have hn0 : n ≠ 0 := fun h0 ↦
-    (affineIndependent_iff_cross_ne_zero_fin_three.1 h) (congrArg WithLp.ofLp h0)
   have hn₀ : n 0 = (B 1 - A 1) * (C 2 - A 2) - (B 2 - A 2) * (C 1 - A 1) := by
     simp [n, cross_apply]
     ring
@@ -193,6 +190,17 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
       inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
+  rw [volume_tetrahedron, ← hdet, ← hlag, Real.sqrt_sq (norm_nonneg _)]
+  by_cases h : AffineIndependent ℝ ![A, B, C]
+  -- A, B, C が一直線上にあるとき，n = 0 で両辺とも 0。
+  swap
+  · have hn0 : n = 0 := by
+      rw [affineIndependent_iff_cross_ne_zero_fin_three, not_not] at h
+      exact congrArg (WithLp.toLp 2) h
+    simp [hn0]
+  -- A, B, C が一直線上にないとき，AB→, AC→ は1次独立で，n ≠ 0。
+  have hn0 : n ≠ 0 := fun h0 ↦
+    (affineIndependent_iff_cross_ne_zero_fin_three.1 h) (congrArg WithLp.ofLp h0)
   -- 平面 ABC は n · (X - A) = 0，すなわち n · X - n · A = 0。
   have hplane : (affineSpan ℝ {A, B, C} : Set (EuclideanSpace ℝ (Fin 3))) =
       {X | ⟪n, X⟫ + -⟪n, A⟫ = 0} := by
@@ -201,8 +209,7 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
     simp only [Set.mem_ofPred_eq, vsub_eq_sub, inner_sub_right, ← sub_eq_add_neg]
   have hh : ⟪n, D⟫ + -⟪n, A⟫ = ⟪n, D -ᵥ A⟫ := by
     rw [vsub_eq_sub, inner_sub_right, sub_eq_add_neg]
-  rw [hplane, NyushiMath.infDist_hyperplane hn0, hh, hdet, ← hlag,
-    Real.sqrt_sq (norm_nonneg _), volume_tetrahedron]
+  rw [hplane, NyushiMath.infDist_hyperplane hn0, hh]
   have : ‖n‖ ≠ 0 := norm_ne_zero_iff.2 hn0
   field_simp
   ring

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ArcLength
+import NyushiMath.Lib.Integral
 
 /-!
 # 神戸大学 2025年度入試 理系 第5問
@@ -130,12 +131,8 @@ theorem add_mul_deriv_eq {f : ℝ → ℝ} (hf : IsF f)
     ((continuousOn_const.add (hf.2.2.2.pow 2))).sqrt
   have hR : HasDerivAt (fun s ↦ (∫ x in 1..s, √(1 + deriv f x ^ 2)) + 2)
       (√(1 + deriv f t ^ 2)) t := by
-    refine (intervalIntegral.integral_hasDerivAt_right ?_
-      (hcont.stronglyMeasurableAtFilter isOpen_Ioi t ht0)
-      (hcont.continuousAt (Ioi_mem_nhds ht0))).add_const 2
-    refine (hcont.mono ?_).intervalIntegrable
-    rw [uIcc_of_le ht.le]
-    exact fun x hx ↦ lt_of_lt_of_le one_pos hx.1
+    simpa using (NyushiMath.hasDerivAt_integral_comp_of_continuousOn isOpen_Ioi ordConnected_Ioi
+      hcont (hasDerivAt_const t 1) (hasDerivAt_id' t) (mem_Ioi.2 one_pos) ht0).add_const 2
   have hR' : HasDerivAt (fun s ↦ √(s ^ 2 + f s ^ 2)) (√(1 + deriv f t ^ 2)) t :=
     hR.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds ht)
       fun s hs ↦ sqrt_eq_integral_add_two hf hgh (le_of_lt hs))

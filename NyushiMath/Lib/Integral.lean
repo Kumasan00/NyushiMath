@@ -27,7 +27,8 @@ import NyushiMath.Lib.InverseFunction
 - ∫_a^b xⁿ√x dx = 2/(2n + 3) · (b^{n+1}√b - a^{n+1}√a) と，その特別な場合の
   ∫_a^b √x dx = (2/3)(b√b - a√a)。Mathlib には rpow の形の `integral_rpow` だけがある。
 - 定積分で表された関数の微分 d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。
-  Mathlib には端点の一方が定数の場合（`intervalIntegral.integral_hasDerivAt_right` など）だけがある。
+  f は端点を含む開区間で連続ならよい（log t，1/t など）。Mathlib には端点の一方が定数の場合
+  （`intervalIntegral.integral_hasDerivAt_right` など）だけがある。
 -/
 
 @[expose] public section
@@ -450,20 +451,35 @@ theorem integral_inverse_eq_integral_mul_deriv {f f' g : ℝ → ℝ} {a b : ℝ
   rw [integral_inverse hab (fun x hx ↦ (hd x hx).continuousAt.continuousWithinAt) hmono hg, h]
   simp
 
-/-- 定積分で表された関数の微分：f が連続で，g, h が x で微分可能なとき
-d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。 -/
+/-- 定積分で表された関数の微分：f が開区間 s で連続で，g, h が x で微分可能，g(x), h(x) が s に
+入るとき d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。s は半直線・ℝ 全体でもよい
+（log t なら t > 0）。 -/
+theorem hasDerivAt_integral_comp_of_continuousOn {f : ℝ → ℝ} {s : Set ℝ} (hs : IsOpen s)
+    (hs' : s.OrdConnected) (hf : ContinuousOn f s) {g h : ℝ → ℝ} {g' h' x : ℝ}
+    (hg : HasDerivAt g g' x) (hh : HasDerivAt h h' x) (hgx : g x ∈ s) (hhx : h x ∈ s) :
+    HasDerivAt (fun x ↦ ∫ t in g x..h x, f t) (f (h x) * h' - f (g x) * g') x := by
+  -- s の2点の間で f は積分可能
+  have hint {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) : IntervalIntegrable f volume a b :=
+    (hf.mono (hs'.uIcc_subset ha hb)).intervalIntegrable
+  -- c = g(x)，F(y) = ∫_c^y f(t) dt とおくと，s 上で F'(y) = f(y)
+  have hF {y : ℝ} (hy : y ∈ s) : HasDerivAt (fun y ↦ ∫ t in g x..y, f t) (f y) y :=
+    intervalIntegral.integral_hasDerivAt_right (hint hgx hy)
+      (hf.stronglyMeasurableAtFilter hs y hy) (hf.continuousAt (hs.mem_nhds hy))
+  -- x の近くの y では g(y), h(y) ∈ s で，∫_{g(y)}^{h(y)} f(t) dt = F(h(y)) - F(g(y))
+  have e : (fun y ↦ ∫ t in g y..h y, f t) =ᶠ[nhds x]
+      fun y ↦ (∫ t in g x..h y, f t) - ∫ t in g x..g y, f t := by
+    filter_upwards [hg.continuousAt.eventually_mem (hs.mem_nhds hgx),
+      hh.continuousAt.eventually_mem (hs.mem_nhds hhx)] with y hgy hhy
+    rw [intervalIntegral.integral_interval_sub_left (hint hgx hhy) (hint hgx hgy)]
+  exact (((hF hhx).comp x hh).sub ((hF hgx).comp x hg)).congr_of_eventuallyEq e
+
+/-- 定積分で表された関数の微分（f が ℝ 全体で連続な場合）：g, h が x で微分可能なとき
+d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。
+`hasDerivAt_integral_comp_of_continuousOn` で s = ℝ の場合。 -/
 theorem hasDerivAt_integral_comp {f : ℝ → ℝ} (hf : Continuous f) {g h : ℝ → ℝ} {g' h' x : ℝ}
     (hg : HasDerivAt g g' x) (hh : HasDerivAt h h' x) :
-    HasDerivAt (fun x ↦ ∫ t in g x..h x, f t) (f (h x) * h' - f (g x) * g') x := by
-  -- F(y) = ∫_0^y f(t) dt とおくと ∫_{g(x)}^{h(x)} f(t) dt = F(h(x)) - F(g(x))
-  have hF (y : ℝ) : HasDerivAt (fun y ↦ ∫ t in (0 : ℝ)..y, f t) (f y) y :=
-    (hf.integral_hasStrictDerivAt 0 y).hasDerivAt
-  have e : (fun x ↦ ∫ t in g x..h x, f t) =
-      fun x ↦ (∫ t in (0 : ℝ)..h x, f t) - ∫ t in (0 : ℝ)..g x, f t := by
-    funext y
-    rw [intervalIntegral.integral_interval_sub_left (hf.intervalIntegrable _ _)
-      (hf.intervalIntegrable _ _)]
-  rw [e]
-  exact ((hF (h x)).comp x hh).sub ((hF (g x)).comp x hg)
+    HasDerivAt (fun x ↦ ∫ t in g x..h x, f t) (f (h x) * h' - f (g x) * g') x :=
+  hasDerivAt_integral_comp_of_continuousOn isOpen_univ ordConnected_univ hf.continuousOn hg hh
+    (mem_univ _) (mem_univ _)
 
 end NyushiMath

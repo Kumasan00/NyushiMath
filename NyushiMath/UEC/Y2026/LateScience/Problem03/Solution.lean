@@ -140,18 +140,6 @@ theorem part2 (n : ℕ) (hn : 0 < n) (k : ℕ) (hk : k ≤ 2 * n) :
     (S n k : ℚ) = ((k : ℚ) + 1) * ((k : ℚ) + 2) / 2 := by
   rw [S_eq_L hn hk, part1]
 
-/-- 切り口ごとに数える：有限集合 A の要素 a を f a = k（k = 0, 1, …, N - 1）で分けて数えて足す。 -/
-theorem ncard_eq_sum_slice {α : Type*} {A : Set α} (hA : A.Finite) (f : α → ℕ) {N : ℕ}
-    (hf : ∀ a ∈ A, f a < N) : A.ncard = ∑ k ∈ Finset.range N, {a ∈ A | f a = k}.ncard := by
-  classical
-  rw [Set.ncard_eq_toFinset_card A hA, Finset.card_eq_sum_card_fiberwise (f := f)
-    (t := Finset.range N) fun a ha ↦ by simpa using hf a (by simpa using ha)]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext a
-  simp
-
 /-- x ≥ 0，y ≥ 0，z ≥ 0，x + y + z ≤ N を満たす格子点は有限個。 -/
 theorem finite_tetrahedron (N : ℕ) :
     {p : ℤ × ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ N}.Finite := by
@@ -165,12 +153,15 @@ k = 0, 1, …, N について足したもの。 -/
 theorem ncard_tetrahedron_eq_sum (N : ℕ) :
     {p : ℤ × ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ N}.ncard =
       ∑ k ∈ Finset.range (N + 1), L k := by
-  rw [ncard_eq_sum_slice (finite_tetrahedron N) (fun p ↦ ((N : ℤ) - p.2.2).toNat) (N := N + 1)
-    fun p hp ↦ by simp only [Set.mem_ofPred_eq] at hp; omega]
+  rw [NyushiMath.ncard_eq_sum_ncard_slice (finite_tetrahedron N) (fun p ↦ (N : ℤ) - p.2.2)
+    (Finset.range (N + 1)) fun p hp ↦ ⟨((N : ℤ) - p.2.2).toNat, by
+      simp only [Set.mem_ofPred_eq] at hp
+      rw [Finset.mem_range]
+      omega⟩]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [Finset.mem_range] at hk
   have h : {p ∈ {p : ℤ × ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ N} |
-      ((N : ℤ) - p.2.2).toNat = k} =
+      (N : ℤ) - p.2.2 = k} =
       (fun p : ℤ × ℤ ↦ (p.1, p.2, (N : ℤ) - k)) '' {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ k} := by
     ext ⟨x, y, z⟩
     simp only [Set.mem_ofPred_eq, Set.mem_image, Prod.exists, Prod.mk.injEq]
@@ -332,9 +323,9 @@ namespace Alt.Slice
 /-- W と平面 z = l の交わりにおいて，直線 x = b（0 ≤ b ≤ n - l - 1）上の格子点は
 b + l + 1 ≤ y ≤ 2n - l - b の 2(n - l - b) 個。 -/
 theorem ncard_line {n : ℕ} (hn : 0 < n) {l b : ℕ} (h : l + b < n) :
-    {p ∈ {p ∈ latticePoints (W n) | p.2.2.toNat = l} | p.1.toNat = b}.ncard =
+    {p ∈ {p ∈ latticePoints (W n) | p.2.2 = l} | p.1 = b}.ncard =
       2 * (n - l - b) := by
-  have hs : {p ∈ {p ∈ latticePoints (W n) | p.2.2.toNat = l} | p.1.toNat = b} =
+  have hs : {p ∈ {p ∈ latticePoints (W n) | p.2.2 = l} | p.1 = b} =
       (fun y : ℤ ↦ ((b : ℤ), y, (l : ℤ))) ''
         ↑(Finset.Icc ((b : ℤ) + l + 1) (2 * n - l - b)) := by
     ext ⟨x, y, z⟩
@@ -360,11 +351,14 @@ theorem sum_two_mul_sub (m : ℕ) : ∑ b ∈ Finset.range m, 2 * (m - b) = m * 
 
 /-- W の平面 z = l（0 ≤ l ≤ n - 1）上の格子点は (n - l)(n - l + 1) 個。 -/
 theorem ncard_plane {n : ℕ} (hn : 0 < n) {l : ℕ} (hl : l < n) :
-    {p ∈ latticePoints (W n) | p.2.2.toNat = l}.ncard = (n - l) * (n - l + 1) := by
-  have hfin : {p ∈ latticePoints (W n) | p.2.2.toNat = l}.Finite :=
+    {p ∈ latticePoints (W n) | p.2.2 = l}.ncard = (n - l) * (n - l + 1) := by
+  have hfin : {p ∈ latticePoints (W n) | p.2.2 = l}.Finite :=
     (finite_latticePoints_W hn).subset fun p hp ↦ hp.1
-  rw [ncard_eq_sum_slice hfin (fun p ↦ p.1.toNat) (N := n - l) fun p hp ↦ by
-      simp only [Set.mem_ofPred_eq, mem_latticePoints_W hn] at hp; omega,
+  rw [NyushiMath.ncard_eq_sum_ncard_slice hfin (fun p ↦ p.1) (Finset.range (n - l))
+      fun p hp ↦ ⟨p.1.toNat, by
+        simp only [Set.mem_ofPred_eq, mem_latticePoints_W hn] at hp
+        rw [Finset.mem_range]
+        omega⟩,
     ← sum_two_mul_sub]
   refine Finset.sum_congr rfl fun b hb ↦ ncard_line hn ?_
   rw [Finset.mem_range] at hb
@@ -386,8 +380,11 @@ theorem sum_sub_mul (n : ℕ) :
 /-- (5) 別解（平面 z = l と直線 x = b で切って数える）：α(n) = n(n + 1)(n + 2)/3。 -/
 theorem part5 (n : ℕ) (hn : 0 < n) :
     (α n : ℚ) = (n : ℚ) * ((n : ℚ) + 1) * ((n : ℚ) + 2) / 3 := by
-  rw [← sum_sub_mul, α, ncard_eq_sum_slice (finite_latticePoints_W hn) (fun p ↦ p.2.2.toNat)
-    (N := n) fun p hp ↦ by rw [mem_latticePoints_W hn] at hp; omega]
+  rw [← sum_sub_mul, α, NyushiMath.ncard_eq_sum_ncard_slice (finite_latticePoints_W hn)
+    (fun p ↦ p.2.2) (Finset.range n) fun p hp ↦ ⟨p.2.2.toNat, by
+      rw [mem_latticePoints_W hn] at hp
+      rw [Finset.mem_range]
+      omega⟩]
   congr 1
   exact Finset.sum_congr rfl fun l hl ↦ ncard_plane hn (Finset.mem_range.1 hl)
 
@@ -396,58 +393,28 @@ end Alt.Slice
 namespace Alt.StarsAndBars
 
 /-- x ≥ 0，y ≥ 0，x + y ≤ m を満たす整数の組 (x, y) は，w = m - x - y とおくと x + y + w = m を満たす
-0以上の整数の組 (x, y, w) と1対1に対応し，その個数は重複組合せの ₘ₊₂Cₘ。 -/
-theorem L_eq_choose (m : ℕ) : L m = (m + 2).choose m := by
-  have h : {p : ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ m} =
-      (fun x : Fin 3 → ℕ ↦ ((x 0 : ℤ), (x 1 : ℤ))) '' {x | ∑ i, x i = m} := by
-    ext ⟨x, y⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_image, Fin.sum_univ_three, Prod.mk.injEq]
-    constructor
-    · intro h
-      refine ⟨![x.toNat, y.toNat, (m - x - y).toNat], ?_⟩
-      simp only [Matrix.cons_val]
-      omega
-    · rintro ⟨a, h, rfl, rfl⟩
-      omega
-  rw [L, h, Set.InjOn.ncard_image fun a ha b hb hab ↦ ?_, NyushiMath.ncard_sum_eq 3 m]
-  · rfl
-  · simp only [Set.mem_ofPred_eq, Fin.sum_univ_three, Prod.mk.injEq] at ha hb hab
-    ext i
-    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;> omega
+0以上の整数の組 (x, y, w) と1対1に対応し，その個数は重複組合せの ₘ₊₂C₂。 -/
+theorem L_eq_choose (m : ℕ) : L m = (m + 2).choose 2 :=
+  NyushiMath.ncard_nonneg_pair_sum_le m
 
 /-- x ≥ 0，y ≥ 0，z ≥ 0，x + y + z ≤ N を満たす格子点 (x, y, z) は，w = N - x - y - z とおくと
 x + y + z + w = N を満たす0以上の整数の組 (x, y, z, w) と1対1に対応し，その個数は重複組合せの
-ₙ₊₃Cₙ（n = N）。 -/
+ₙ₊₃C₃（n = N）。 -/
 theorem ncard_tetrahedron_eq_choose (N : ℕ) :
     {p : ℤ × ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ N}.ncard =
-      (N + 3).choose N := by
-  have h : {p : ℤ × ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ p.1 + p.2.1 + p.2.2 ≤ N} =
-      (fun x : Fin 4 → ℕ ↦ ((x 0 : ℤ), (x 1 : ℤ), (x 2 : ℤ))) '' {x | ∑ i, x i = N} := by
-    ext ⟨x, y, z⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_image, Fin.sum_univ_four, Prod.mk.injEq]
-    constructor
-    · intro h
-      refine ⟨![x.toNat, y.toNat, z.toNat, (N - x - y - z).toNat], ?_⟩
-      simp only [Matrix.cons_val]
-      omega
-    · rintro ⟨a, h, rfl, rfl, rfl⟩
-      omega
-  rw [h, Set.InjOn.ncard_image fun a ha b hb hab ↦ ?_, NyushiMath.ncard_sum_eq 4 N]
-  · rfl
-  · simp only [Set.mem_ofPred_eq, Fin.sum_univ_four, Prod.mk.injEq] at ha hb hab
-    ext i
-    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;> omega
+      (N + 3).choose 3 :=
+  NyushiMath.ncard_nonneg_triple_sum_le N
 
-/-- ₙ₊₃Cₙ = ₙ₊₃C₃ = (n + 1)(n + 2)(n + 3)/6（n = N）。 -/
+/-- ₙ₊₃C₃ = (n + 1)(n + 2)(n + 3)/6（n = N）。 -/
 theorem cast_choose_three (N : ℕ) :
-    ((N + 3).choose N : ℚ) = ((N : ℚ) + 1) * ((N : ℚ) + 2) * ((N : ℚ) + 3) / 6 := by
-  rw [Nat.choose_symm_add, Nat.cast_choose_eq_descPochhammer_div]
+    ((N + 3).choose 3 : ℚ) = ((N : ℚ) + 1) * ((N : ℚ) + 2) * ((N : ℚ) + 3) / 6 := by
+  rw [Nat.cast_choose_eq_descPochhammer_div]
   simp [descPochhammer_succ_right, Nat.factorial]
   ring
 
 /-- (1) 別解（重複組合せ）：L(m) = (m + 1)(m + 2)/2。 -/
 theorem part1 (m : ℕ) : (L m : ℚ) = ((m : ℚ) + 1) * ((m : ℚ) + 2) / 2 := by
-  rw [L_eq_choose, Nat.choose_symm_add, Nat.cast_choose_two]
+  rw [L_eq_choose, Nat.cast_choose_two]
   push_cast
   ring
 

@@ -312,38 +312,19 @@ y_{k+1} = r - (y₁ + … + y_k) を加えた y₁ + … + y_{k+1} = r の 0 以
 ₖ₊₁Hᵣ = ₖ₊ᵣCᵣ に等しい（r ≤ 5 なので，各 y_i ≤ 5 は自動的に満たされる）。 -/
 theorem card_sum_le {k r : ℕ} (hr : r ≤ 5) :
     #{y : Fin k → Fin 6 | ∑ i, (y i : ℕ) ≤ r} = (k + r).choose r := by
-  have hle (P : {P : Fin (k + 1) → ℕ // ∑ i, P i = r}) :
-      ∑ i : Fin k, P.val i.castSucc + P.val (Fin.last k) = r := by
-    rw [← Fin.sum_univ_castSucc]
-    exact P.property
-  let e : {y : Fin k → Fin 6 // ∑ i, (y i : ℕ) ≤ r} ≃ {P : Fin (k + 1) → ℕ // ∑ i, P i = r} :=
-    { toFun y := ⟨Fin.snoc (fun i ↦ (y.val i : ℕ)) (r - ∑ i, (y.val i : ℕ)), by
-        rw [Fin.sum_univ_castSucc]
-        simp only [Fin.snoc_castSucc, Fin.snoc_last]
-        have := y.property
-        omega⟩
-      invFun P := ⟨fun i ↦ ⟨P.val i.castSucc, by
-          have := single_le_sum (f := fun j ↦ P.val (Fin.castSucc j)) (fun _ _ ↦ Nat.zero_le _)
-            (mem_univ i)
-          have := hle P
-          omega⟩, by
-        simp only
-        have := hle P
-        omega⟩
-      left_inv y := by
-        ext i
-        simp
-      right_inv P := by
-        ext i
-        refine Fin.lastCases ?_ (fun j ↦ ?_) i
-        · simp only [Fin.snoc_last]
-          have := hle P
-          omega
-        · simp }
-  rw [← Fintype.card_subtype, Fintype.card_congr (e.trans (Sym.equivNatSumOfFintype _ _).symm),
-    Sym.card_sym_eq_choose, Fintype.card_fin]
+  have hinj : Function.Injective fun (y : Fin k → Fin 6) i ↦ (y i : ℕ) := fun y z h ↦
+    funext fun i ↦ Fin.ext (congrFun h i)
+  rw [add_comm, ← NyushiMath.ncard_sum_le, ← Set.ncard_coe_finset,
+    ← Set.ncard_image_of_injective _ hinj]
   congr 1
-  omega
+  ext x
+  simp only [coe_filter, mem_univ, true_and, Set.mem_image, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    exact hy
+  · intro hx
+    have hi (i : Fin k) : x i ≤ ∑ j, x j := single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
+    exact ⟨fun i ↦ ⟨x i, by have := hi i; omega⟩, hx, rfl⟩
 
 /-- (1) y_i = 6 - x_i と置き換えると，x₁ + … + x₄ ≥ 21 は y₁ + … + y₄ ≤ 3（0 ≤ y_i ≤ 5）になる。 -/
 theorem card_total_ge_21_eq :

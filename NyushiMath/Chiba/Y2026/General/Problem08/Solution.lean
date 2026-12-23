@@ -141,7 +141,7 @@ theorem V_eq_integral {t : ℝ} (ht : 0 ≤ t) : V t = π * ∫ y in (0 : ℝ)..
   have hg : Continuous fun y : ℝ ↦ max 0 (t - arcsin y) :=
     continuous_const.max (continuous_const.sub continuous_arcsin)
   rw [V, solid_eq ht]
-  exact NyushiMath.volume_solid_of_revolution_x_eq hf hg t zero_le_one
+  exact NyushiMath.volume_solid_of_revolution_x_eq hf.continuousOn hg.continuousOn t zero_le_one
     (fun y _ ↦ le_max_left _ _)
     (fun y hy ↦ max_le (ht.trans (le_max_left _ _))
       ((le_max_left _ _).trans' (by linarith [arcsin_nonneg.2 hy.1])))
@@ -496,7 +496,7 @@ theorem V_eq_add {t : ℝ} (ht : t ∈ Icc 0 (π / 2)) :
         q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} :=
       fun q ⟨(hqA : q ∈ A), (hqB : q ∈ B)⟩ ↦ ⟨⟨hqB.1.1, hqA.1.2⟩, hqB.2⟩
     have h0 := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
-      continuous_const (by fun_prop) t ht.1 le_rfl (fun r _ ↦ sin_le_one _)
+      continuousOn_const (by fun_prop) t ht.1 le_rfl (fun r _ ↦ sin_le_one _)
     rw [intervalIntegral.integral_same, mul_zero] at h0
     have hfin : volume {q : ℝ × ℝ × ℝ | √((q.1 - t) ^ 2 + q.2.2 ^ 2) ∈ Icc t t ∧
         q.2.1 ∈ Icc (sin (t + √((q.1 - t) ^ 2 + q.2.2 ^ 2))) 1} ≠ ⊤ :=
@@ -548,12 +548,12 @@ theorem part1 (t : ℝ) (ht : t ∈ Icc 0 (π / 2)) :
       else t ^ 2 / 2 - t + sin t) := by
   -- 0 ≤ r ≤ t の部分：高さ 1 - sin(t - r) の円筒を集めて 2π∫_0^t r(1 - sin(t - r)) dr
   have hA := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t - r))
-    continuous_const (by fun_prop) t le_rfl ht.1 (fun r _ ↦ sin_le_one _)
+    continuousOn_const (by fun_prop) t le_rfl ht.1 (fun r _ ↦ sin_le_one _)
   rw [V_eq_add ht, hA, integral_left]
   split_ifs with h
   · -- t ≤ r ≤ π/2 - t の部分：高さ 1 - sin(t + r) の円筒を集めて 2π∫_t^{π/2 - t} r(1 - sin(t + r)) dr
     have hB := NyushiMath.volume_shell_x_eq (f := fun _ ↦ 1) (g := fun r ↦ sin (t + r))
-      continuous_const (by fun_prop) t ht.1 (by linarith : t ≤ π / 2 - t)
+      continuousOn_const (by fun_prop) t ht.1 (by linarith : t ≤ π / 2 - t)
       (fun r _ ↦ sin_le_one _)
     rw [hB, integral_right]
     ring

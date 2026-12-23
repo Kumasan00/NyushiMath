@@ -413,8 +413,9 @@ theorem volume_solid {g : ℝ → ℝ} (hgc : Continuous g)
     (volume (solid {X | X.1 = xC (π / 4)})).toReal =
       ∫ x in 1..xC (π / 4), π * g x ^ 2 := by
   have hπ := pi_pos
-  rw [solid_eq hgc hg, NyushiMath.volume_solid_of_revolution (g := fun _ ↦ 0) hgc continuous_const
-    (one_le_xC ⟨by positivity, le_rfl⟩) (fun _ _ ↦ le_rfl) fun x hx ↦ (g_bound hg hx).1,
+  rw [solid_eq hgc hg, NyushiMath.volume_solid_of_revolution (g := fun _ ↦ 0) hgc.continuousOn
+    continuousOn_const (one_le_xC ⟨by positivity, le_rfl⟩) (fun _ _ ↦ le_rfl)
+    fun x hx ↦ (g_bound hg hx).1,
     ← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun x _ ↦ ?_
   ring

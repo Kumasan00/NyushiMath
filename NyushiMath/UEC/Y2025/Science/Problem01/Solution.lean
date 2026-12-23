@@ -567,21 +567,13 @@ theorem part5 : (volume solid).toReal = π * (7 / 4 + 5 * π / 18 - 3 * √3 / 2
     rw [uIcc_of_le (by positivity)]
     exact fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   -- V = π∫_0^{π/6} (g(x)² - f(x)²) dx
-  have hsolid : solid = {q : ℝ × ℝ × ℝ | q.1 ∈ Icc 0 (π / 6) ∧
-      f (max 0 (min q.1 (π / 6))) ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
-      q.2.1 ^ 2 + q.2.2 ^ 2 ≤ g q.1 ^ 2} := by
-    rw [solid, D_eq, NyushiMath.solid_of_revolution_Icc_eq_of_nonneg (fun _ hx ↦ f_nonneg hx)
-      fun _ hx ↦ f_le_g hx]
-    ext q
-    simp only [mem_ofPred_eq]
-    exact and_congr_right fun hx ↦ by rw [f_clamp_eq hx]
   have hg : Continuous g := by unfold g; fun_prop
-  rw [hsolid, NyushiMath.volume_solid_of_revolution hg continuous_f_clamp (by positivity)
-    (fun _ hx ↦ by rw [f_clamp_eq hx]; exact f_nonneg hx)
-    (fun _ hx ↦ by rw [f_clamp_eq hx]; exact f_le_g hx)]
-  rw [intervalIntegral.integral_congr (g := fun x ↦ g x ^ 2 - f x ^ 2) fun x hx ↦ by
-    rw [uIcc_of_le (by positivity)] at hx
-    simp only [f_clamp_eq hx]]
+  have hf : ContinuousOn f (Icc 0 (π / 6)) :=
+    continuousOn_f.mono fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  rw [solid, D_eq, NyushiMath.solid_of_revolution_Icc_eq_of_nonneg (fun _ hx ↦ f_nonneg hx)
+      fun _ hx ↦ f_le_g hx,
+    NyushiMath.volume_solid_of_revolution hg.continuousOn hf (by positivity)
+      (fun _ hx ↦ f_nonneg hx) fun _ hx ↦ f_le_g hx]
   -- 原始関数で計算する
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx ↦ hasDerivAt_antideriv (hsub hx))
     (ContinuousOn.intervalIntegrable ((hg.continuousOn.pow 2).sub

@@ -194,8 +194,8 @@ theorem volume_solid_eq_integral :
     (g := fun x ↦ 3 * sin (2 * x)) (a := 0) (b := π / 3)
     (fun _ ↦ three_mul_sin_nonneg) (fun _ ↦ three_mul_sin_le_f)
   rw [solid, D_eq, h]
-  exact NyushiMath.volume_solid_of_revolution continuous_f (by fun_prop) (by positivity)
-    (fun _ ↦ three_mul_sin_nonneg) (fun _ ↦ three_mul_sin_le_f)
+  exact NyushiMath.volume_solid_of_revolution continuous_f.continuousOn (by fun_prop)
+    (by positivity) (fun _ ↦ three_mul_sin_nonneg) (fun _ ↦ three_mul_sin_le_f)
 
 /-- 半角の公式より ∫₀^{π/3} sin² 3x dx = ∫₀^{π/3} (1 - cos 6x)/2 dx = π/6。 -/
 theorem integral_sin_three_mul_sq : ∫ x in 0..π / 3, sin (3 * x) ^ 2 = π / 6 := by

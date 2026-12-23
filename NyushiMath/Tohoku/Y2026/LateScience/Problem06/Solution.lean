@@ -415,7 +415,7 @@ theorem part3 : (volume solid).toReal = 32 * π / 105 := by
     · rwa [← astroid_eq_max hx]
     · rwa [astroid_eq_max hx]
   rw [hS]
-  refine (NyushiMath.volume_solid_of_revolution (g := fun _ ↦ 0) hc continuous_const
+  refine (NyushiMath.volume_solid_of_revolution (g := fun _ ↦ 0) hc.continuousOn continuousOn_const
     (by norm_num) (fun _ _ ↦ le_rfl) fun _ _ ↦ rpow_nonneg (le_max_left _ _) _).trans ?_
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]
   rw [NyushiMath.integral_of_even

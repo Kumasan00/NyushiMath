@@ -347,7 +347,7 @@ theorem volume_solid_eq :
     ext ⟨X, Y, Z⟩
     exact mem_iff_washer
   rw [hwasher,
-    NyushiMath.volume_solid_of_revolution_x_eq hf hg (π / 2) zero_le_one
+    NyushiMath.volume_solid_of_revolution_x_eq hf.continuousOn hg.continuousOn (π / 2) zero_le_one
       (fun y hy ↦ mul_nonneg (by linarith [hy.2]) (by linarith [pi_pos]))
       (fun y hy ↦ ?_),
     intervalIntegral.integral_sub
@@ -427,8 +427,9 @@ theorem integral_shell :
 立体の体積は π² - 2π - π³/12。 -/
 theorem part3 : (volume solid).toReal = π ^ 2 - 2 * π - π ^ 3 / 12 := by
   rw [solid_eq, ← integral_shell]
-  exact NyushiMath.volume_shell_x_eq (f := cos) (g := fun x ↦ 1 - 2 / π * x) continuous_cos
-    (by fun_prop) (π / 2) le_rfl (by linarith [pi_pos]) fun x hx ↦ one_sub_le_cos hx
+  exact NyushiMath.volume_shell_x_eq (f := cos) (g := fun x ↦ 1 - 2 / π * x)
+    continuous_cos.continuousOn (by fun_prop) (π / 2) le_rfl (by linarith [pi_pos])
+    fun x hx ↦ one_sub_le_cos hx
 
 end Alt.Shell
 

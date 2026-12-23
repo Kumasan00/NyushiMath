@@ -46,31 +46,40 @@ namespace NyushiMath
 
 open MeasureTheory Set Real RealInnerProductSpace
 
-/-- 回転体の体積：a ≤ b で，a ≤ x ≤ b において 0 ≤ g(x) ≤ f(x) のとき，
+/-- x 軸のまわりの回転体（x 軸からの距離が g(x) 以上 f(x) 以下の点全体）は，f，g が a ≤ x ≤ b で
+連続なら可測（閉集合）。 -/
+theorem measurableSet_solid_of_revolution {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hg : ContinuousOn g (Icc a b)) :
+    MeasurableSet {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
+      g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
+  have hc : IsClosed {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b} := isClosed_Icc.preimage continuous_fst
+  have hs : ContinuousOn (fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2) {q | q.1 ∈ Icc a b} := by
+    fun_prop
+  have h₁ := hc.isClosed_le ((hg.comp continuousOn_fst fun _ h ↦ h).pow 2) hs
+  have h₂ := hc.isClosed_le hs ((hf.comp continuousOn_fst fun _ h ↦ h).pow 2)
+  convert (h₁.inter h₂).measurableSet using 1
+  ext q
+  exact ⟨fun h ↦ ⟨⟨h.1, h.2.1⟩, h.1, h.2.2⟩, fun h ↦ ⟨h.1.1, h.1.2, h.2.2⟩⟩
+
+/-- 回転体の体積：a ≤ b で，f，g が a ≤ x ≤ b で連続で 0 ≤ g(x) ≤ f(x) のとき，
 a ≤ x ≤ b で x 軸からの距離が g(x) 以上 f(x) 以下の点全体（2曲線 y = f(x), y = g(x) の間を
 x 軸のまわりに1回転してできる立体）の体積は π∫_a^b (f(x)² - g(x)²) dx。 -/
-theorem volume_solid_of_revolution {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
-    {a b : ℝ} (hab : a ≤ b) (hg₀ : ∀ x ∈ Icc a b, 0 ≤ g x) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
+theorem volume_solid_of_revolution {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hg : ContinuousOn g (Icc a b)) (hab : a ≤ b) (hg₀ : ∀ x ∈ Icc a b, 0 ≤ g x)
+    (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
     (volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
         g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2}).toReal =
       π * ∫ x in a..b, (f x ^ 2 - g x ^ 2) := by
   set F : ℝ → ℝ := fun x ↦ π * (f x ^ 2 - g x ^ 2)
-  have hF : Continuous F := by fun_prop
+  have hF : ContinuousOn F (Icc a b) := ((hf.pow 2).sub (hg.pow 2)).const_mul π
   have hnn : 0 ≤ᵐ[volume.restrict (Icc a b)] F :=
     ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦
       mul_nonneg pi_pos.le (sub_nonneg.2 (pow_le_pow_left₀ (hg₀ x hx) (hgf x hx) 2))
-  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hr₁ : Continuous fun q : ℝ × ℝ × ℝ ↦ g q.1 ^ 2 := by fun_prop
-  have hr₂ : Continuous fun q : ℝ × ℝ × ℝ ↦ f q.1 ^ 2 := by fun_prop
-  have hmeas : MeasurableSet {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
-      g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} :=
-    (measurableSet_Icc.preimage measurable_fst).inter
-      ((measurableSet_le hr₁.measurable hs.measurable).inter
-        (measurableSet_le hs.measurable hr₂.measurable))
   have hvol : volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
       g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} =
       ∫⁻ x in Icc a b, ENNReal.ofReal (F x) := by
-    rw [Measure.volume_eq_prod, Measure.prod_apply hmeas, ← lintegral_indicator measurableSet_Icc]
+    rw [Measure.volume_eq_prod, Measure.prod_apply (measurableSet_solid_of_revolution hf hg),
+      ← lintegral_indicator measurableSet_Icc]
     congr 1
     funext x
     by_cases hx : x ∈ Icc a b
@@ -219,23 +228,19 @@ theorem volume_preserving_swap_xy :
       (MeasurePreserving.id (volume : Measure ℝ)))).comp
     (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)).symm
 
-/-- y 軸のまわりの回転体の体積：a ≤ b で，a ≤ y ≤ b において 0 ≤ g(y) ≤ f(y) のとき，
+/-- y 軸のまわりの回転体の体積：a ≤ b で，f，g が a ≤ y ≤ b で連続で 0 ≤ g(y) ≤ f(y) のとき，
 a ≤ y ≤ b で y 軸からの距離が g(y) 以上 f(y) 以下の点全体（2曲線 x = f(y), x = g(y) の間を
 y 軸のまわりに1回転してできる立体）の体積は π∫_a^b (f(y)² - g(y)²) dy
 （`volume_solid_of_revolution` で x 座標と y 座標を入れ替えた場合）。 -/
-theorem volume_solid_of_revolution_y {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
-    {a b : ℝ} (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y) (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
+theorem volume_solid_of_revolution_y {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hg : ContinuousOn g (Icc a b)) (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y)
+    (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
     (volume {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc a b ∧
         g q.2.1 ^ 2 ≤ q.1 ^ 2 + q.2.2 ^ 2 ∧ q.1 ^ 2 + q.2.2 ^ 2 ≤ f q.2.1 ^ 2}).toReal =
       π * ∫ y in a..b, (f y ^ 2 - g y ^ 2) := by
-  have hs : Continuous fun q : ℝ × ℝ × ℝ ↦ q.2.1 ^ 2 + q.2.2 ^ 2 := by fun_prop
-  have hmeas : MeasurableSet {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
-      g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} :=
-    (measurableSet_Icc.preimage measurable_fst).inter
-      ((measurableSet_le (by fun_prop) hs.measurable).inter
-        (measurableSet_le hs.measurable (by fun_prop)))
   rw [← volume_solid_of_revolution hf hg hab hg₀ hgf,
-    ← volume_preserving_swap_xy.measure_preimage hmeas.nullMeasurableSet]
+    ← volume_preserving_swap_xy.measure_preimage
+      (measurableSet_solid_of_revolution hf hg).nullMeasurableSet]
   rfl
 
 /-- 体積 = 断面積の積分：有界な立体 S が a ≤ x ≤ b の範囲にあるとき，S の体積は
@@ -422,12 +427,12 @@ theorem volume_eq_integral_slice_axis {O u : EuclideanSpace ℝ (Fin 3)} (hu : �
     inner_smul_right, real_inner_self_eq_norm_sq, hu]
   ring
 
-/-- バウムクーヘン積分：0 ≤ a ≤ b で，a ≤ x ≤ b において g(x) ≤ f(x) のとき，
+/-- バウムクーヘン積分：0 ≤ a ≤ b で，f，g が a ≤ x ≤ b で連続で g(x) ≤ f(x) のとき，
 領域 a ≤ x ≤ b，g(x) ≤ y ≤ f(x) を y 軸のまわりに1回転してできる立体（y 軸からの距離
 r = √(x² + z²) が a ≤ r ≤ b で，g(r) ≤ y ≤ f(r) である点 (x, y, z) 全体）の体積は
 2π∫_a^b x(f(x) - g(x)) dx。 -/
-theorem volume_shell {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ}
-    (ha : 0 ≤ a) (hab : a ≤ b) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
+theorem volume_shell {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hg : ContinuousOn g (Icc a b)) (ha : 0 ≤ a) (hab : a ≤ b) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
     (volume {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc a b ∧
         q.2.1 ∈ Icc (g √(q.1 ^ 2 + q.2.2 ^ 2)) (f √(q.1 ^ 2 + q.2.2 ^ 2))}).toReal =
       2 * π * ∫ x in a..b, x * (f x - g x) := by
@@ -435,13 +440,22 @@ theorem volume_shell {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     q.2.1 ∈ Icc (g √(q.1 ^ 2 + q.2.2 ^ 2)) (f √(q.1 ^ 2 + q.2.2 ^ 2))} with hSdef
   -- 軸からの距離が r の円筒面上での高さ f(r) - g(r)（a ≤ r ≤ b の外では 0）
   set H : ℝ → ENNReal := (Icc a b).indicator fun r ↦ ENNReal.ofReal (f r - g r) with hH
-  have hHm : Measurable H := (hf.sub hg).measurable.ennreal_ofReal.indicator measurableSet_Icc
+  have hHm : Measurable H := by
+    rw [hH, ← piecewise_eq_indicator]
+    exact (ENNReal.continuous_ofReal.comp_continuousOn (hf.sub hg)).measurable_piecewise
+      continuousOn_const measurableSet_Icc
   have hr : Continuous fun p : ℝ × ℝ ↦ √(p.1 ^ 2 + p.2 ^ 2) := by fun_prop
   have hS : MeasurableSet S := by
     have hr₃ : Continuous fun q : ℝ × ℝ × ℝ ↦ √(q.1 ^ 2 + q.2.2 ^ 2) := by fun_prop
-    exact (measurableSet_Icc.preimage hr₃.measurable).inter
-      ((measurableSet_le (hg.comp hr₃).measurable measurable_snd.fst).inter
-        (measurableSet_le measurable_snd.fst (hf.comp hr₃).measurable))
+    have hc : IsClosed {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc a b} :=
+      isClosed_Icc.preimage hr₃
+    have hy : ContinuousOn (fun q : ℝ × ℝ × ℝ ↦ q.2.1) {q | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc a b} := by
+      fun_prop
+    have h₁ := hc.isClosed_le (hg.comp hr₃.continuousOn fun _ h ↦ h) hy
+    have h₂ := hc.isClosed_le hy (hf.comp hr₃.continuousOn fun _ h ↦ h)
+    convert (h₁.inter h₂).measurableSet using 1
+    ext q
+    exact ⟨fun h ↦ ⟨⟨h.1, h.2.1⟩, h.1, h.2.2⟩, fun h ↦ ⟨h.1.1, h.1.2, h.2.2⟩⟩
   -- (x, z) を固定したときの y 方向の断面は区間 [g(r), f(r)]
   have hslice (x z : ℝ) : volume {y : ℝ | (x, y, z) ∈ S} = H √(x ^ 2 + z ^ 2) := by
     by_cases hx : √(x ^ 2 + z ^ 2) ∈ Icc a b
@@ -500,7 +514,7 @@ theorem volume_shell {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     ae_restrict_of_forall_mem measurableSet_Icc fun r hr ↦
       mul_nonneg (ha.trans hr.1) (sub_nonneg.2 (hgf r hr))
   have hint : IntegrableOn (fun r ↦ r * (f r - g r)) (Icc a b) :=
-    (by fun_prop : Continuous fun r ↦ r * (f r - g r)).integrableOn_Icc
+    (continuousOn_id.mul (hf.sub hg)).integrableOn_Icc
   rw [hvol, hpolar, hrad, ← ofReal_integral_eq_lintegral_ofReal hint hnn, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn), ENNReal.toReal_ofReal (by positivity),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
@@ -575,23 +589,24 @@ theorem solid_of_revolution_x_eq_Icc_eq {u v : ℝ → ℝ} {a b : ℝ} (c : ℝ
     obtain ⟨t, ht, hs⟩ := (key _ hy).2 h
     exact ⟨t, ⟨hy, by linarith [ht.1], by linarith [ht.2]⟩, hs⟩
 
-/-- 直線 x = c のまわりの回転体の体積：a ≤ b で，a ≤ y ≤ b において 0 ≤ g(y) ≤ f(y) のとき，
+/-- 直線 x = c のまわりの回転体の体積：a ≤ b で，f，g が a ≤ y ≤ b で連続で 0 ≤ g(y) ≤ f(y) のとき，
 a ≤ y ≤ b で直線 x = c（z = 0）からの距離が g(y) 以上 f(y) 以下の点全体の体積は
 π∫_a^b (f(y)² - g(y)²) dy（`volume_solid_of_revolution_y` を x 軸方向に平行移動したもの）。 -/
-theorem volume_solid_of_revolution_x_eq {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
-    {a b : ℝ} (c : ℝ) (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y)
-    (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
+theorem volume_solid_of_revolution_x_eq {f g : ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b)) (c : ℝ)
+    (hab : a ≤ b) (hg₀ : ∀ y ∈ Icc a b, 0 ≤ g y) (hgf : ∀ y ∈ Icc a b, g y ≤ f y) :
     (volume {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc a b ∧
         g q.2.1 ^ 2 ≤ (q.1 - c) ^ 2 + q.2.2 ^ 2 ∧ (q.1 - c) ^ 2 + q.2.2 ^ 2 ≤ f q.2.1 ^ 2}).toReal =
       π * ∫ y in a..b, (f y ^ 2 - g y ^ 2) :=
   (congrArg ENNReal.toReal (volume_preimage_sub_fst c _)).trans
     (volume_solid_of_revolution_y hf hg hab hg₀ hgf)
 
-/-- 直線 x = c のまわりのバウムクーヘン積分：0 ≤ a ≤ b で，a ≤ r ≤ b において g(r) ≤ f(r) のとき，
-直線 x = c（z = 0）からの距離 r = √((x - c)² + z²) が a ≤ r ≤ b で，g(r) ≤ y ≤ f(r) である
-点 (x, y, z) 全体の体積は 2π∫_a^b r(f(r) - g(r)) dr（`volume_shell` を x 軸方向に平行移動したもの）。 -/
-theorem volume_shell_x_eq {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ}
-    (c : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
+/-- 直線 x = c のまわりのバウムクーヘン積分：0 ≤ a ≤ b で，f，g が a ≤ r ≤ b で連続で
+g(r) ≤ f(r) のとき，直線 x = c（z = 0）からの距離 r = √((x - c)² + z²) が a ≤ r ≤ b で，
+g(r) ≤ y ≤ f(r) である点 (x, y, z) 全体の体積は 2π∫_a^b r(f(r) - g(r)) dr（`volume_shell` を x 軸方向に平行移動したもの）。 -/
+theorem volume_shell_x_eq {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
+    (hg : ContinuousOn g (Icc a b)) (c : ℝ) (ha : 0 ≤ a) (hab : a ≤ b)
+    (hgf : ∀ x ∈ Icc a b, g x ≤ f x) :
     (volume {q : ℝ × ℝ × ℝ | √((q.1 - c) ^ 2 + q.2.2 ^ 2) ∈ Icc a b ∧
         q.2.1 ∈ Icc (g √((q.1 - c) ^ 2 + q.2.2 ^ 2)) (f √((q.1 - c) ^ 2 + q.2.2 ^ 2))}).toReal =
       2 * π * ∫ x in a..b, x * (f x - g x) :=
@@ -599,12 +614,12 @@ theorem volume_shell_x_eq {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuo
 
 /-- 斜めの軸のまわりの回転体の体積：点 O を通り単位ベクトル u の向きの直線を軸 l とし，
 点 q から l へ下ろした垂線の足を H = O + t u（t = ⟪u, q - O⟫ は l 上の座標 OH）とする。
-a ≤ b で，a ≤ t ≤ b において 0 ≤ g(t) ≤ f(t) のとき，a ≤ t ≤ b で l からの距離 qH が g(t) 以上
+a ≤ b で，f，g が a ≤ t ≤ b で連続で 0 ≤ g(t) ≤ f(t) のとき，a ≤ t ≤ b で l からの距離 qH が g(t) 以上
 f(t) 以下の点全体（l を含む平面上で l からの距離が g(t) 以上 f(t) 以下の領域を l のまわりに
 1回転してできる立体）の体積は π∫_a^b (f(t)² - g(t)²) dt。 -/
 theorem volume_solid_of_revolution_axis {O u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1)
-    {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ} (hab : a ≤ b)
-    (hg₀ : ∀ t ∈ Icc a b, 0 ≤ g t) (hgf : ∀ t ∈ Icc a b, g t ≤ f t) :
+    {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
+    (hab : a ≤ b) (hg₀ : ∀ t ∈ Icc a b, 0 ≤ g t) (hgf : ∀ t ∈ Icc a b, g t ≤ f t) :
     (volume {q : EuclideanSpace ℝ (Fin 3) | ⟪u, q - O⟫ ∈ Icc a b ∧
         g ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧
         dist q (O + ⟪u, q - O⟫ • u) ≤ f ⟪u, q - O⟫}).toReal =
@@ -704,7 +719,8 @@ theorem volume_solid_of_revolution_axis_param {O u : EuclideanSpace ℝ (Fin 3)}
       rw [← hF x hx, hxt]
       exact hd
   have hφab : φ a ≤ φ b := hmono.monotoneOn ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
-  rw [hset, volume_solid_of_revolution_axis hu hFc continuous_const hφab (fun _ _ ↦ le_rfl) hF₀]
+  rw [hset, volume_solid_of_revolution_axis hu hFc.continuousOn continuousOn_const hφab
+    (fun _ _ ↦ le_rfl) hF₀]
   congr 1
   -- t = φ(x) と置換する。
   rw [← intervalIntegral.integral_comp_mul_deriv'' (f := φ) (f' := φ')

@@ -136,7 +136,8 @@ theorem solid_eq (t : ℝ) :
 /-- 回転体の体積の公式より V(t) = π∫₀⁵ (f(x) - t)² dx。 -/
 theorem V_eq_integral (t : ℝ) : V t = π * ∫ x in (0 : ℝ)..5, (f x - t) ^ 2 := by
   rw [V, solid_eq, NyushiMath.volume_solid_of_revolution (f := fun x ↦ |f x - t|)
-    (g := fun _ ↦ 0) (continuous_f.sub continuous_const).abs continuous_const (by norm_num)
+    (g := fun _ ↦ 0) (continuous_f.sub continuous_const).abs.continuousOn continuousOn_const
+    (by norm_num)
     (fun _ _ ↦ le_rfl) (fun _ _ ↦ abs_nonneg _)]
   congr 1
   refine intervalIntegral.integral_congr fun x _ ↦ ?_

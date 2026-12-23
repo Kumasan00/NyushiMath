@@ -52,7 +52,7 @@ theorem V_eq_integral (n : ℕ) :
     V n = π * ∫ x in ((n : ℝ) - 1) * π..n * π, sin x ^ 2 * exp (-2 * x) := by
   have hf : Continuous f := continuous_sin.div continuous_exp fun x ↦ (exp_pos x).ne'
   rw [V, solid_eq, NyushiMath.volume_solid_of_revolution (f := fun x ↦ |f x|) (g := fun _ ↦ 0)
-    hf.abs continuous_const (by nlinarith [pi_pos]) (fun _ _ ↦ le_rfl)
+    hf.abs.continuousOn continuousOn_const (by nlinarith [pi_pos]) (fun _ _ ↦ le_rfl)
     (fun _ _ ↦ abs_nonneg _)]
   congr 1
   refine intervalIntegral.integral_congr fun x _ ↦ ?_

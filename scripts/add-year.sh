@@ -65,9 +65,11 @@ course_label() {
         Tokyo:Science) echo 理科 ;;
         Tokyo:Humanities) echo 文科 ;;
         ScienceTokyo:SciEng) echo 理工学系 ;;
-        ScienceTokyo:MedDent) echo 医学科 ;;
+        ScienceTokyo:Medicine) echo 医学科 ;;
+        Waseda:SciEng) echo 基幹・創造・先進理工学部 ;;
         TUS:SciCommon) echo 理学部第一部 学部共通 ;;
         TUS:Math) echo 理学部第一部 数学科・応用数学科指定 ;;
+        UEC:InfoEng) echo 情報理工学域 ;;
         *:Science) echo 理系 ;;
         *:Humanities) echo 文系 ;;
         *:General) echo 文理共通 ;;

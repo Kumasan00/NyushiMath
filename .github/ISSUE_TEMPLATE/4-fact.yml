@@ -27,7 +27,7 @@ body:
     id: uses
     attributes:
       label: 使っている主定理
-      placeholder: NyushiMath/ScienceTokyo/Y2025/MedDent/Problem01 の part1〜part5
+      placeholder: NyushiMath/ScienceTokyo/Y2025/Medicine/Problem01 の part1〜part5
     validations:
       required: true
   - type: checkboxes

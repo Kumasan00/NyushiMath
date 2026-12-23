@@ -350,7 +350,7 @@ theorem region_eq {C : Sphere Plane} (hr : C.radius = 2 * √3 / 3)
     (continuous_const.max continuous_id).log fun x ↦ (lt_max_of_lt_left one_pos).ne'
   have hu0 (x : ℝ) : 0 ≤ Real.log (max 1 x) := Real.log_nonneg (le_max_left 1 x)
   rw [region, NyushiMath.preimage_toLp_fin_two_closure_enclosed]
-  refine NyushiMath.closure_enclosed_eq_between hu (by fun_prop) hs0
+  refine NyushiMath.closure_enclosed_eq_between hu.continuousOn (by fun_prop) hs0
     (fun x hx ↦ lower_lt_upper hx.1.le hx.2) ?_ ?_ ?_
   · -- 領域は境界と交わらない
     rintro ⟨x, y⟩ ⟨hx, h₁', h₂'⟩ hq
@@ -562,8 +562,7 @@ theorem part3 (r : ℝ) (C : Sphere Plane) (h : IsSetting √3 r C) :
       Real.log √3 + 1 - √((2 * √3 / 3) ^ 2 - (x - 2 * √3 / 3) ^ 2) := by fun_prop
   -- 面積は ∫_0^√3 {(円 C の下半分) - (x 軸または曲線 D)} dx
   rw [← NyushiMath.volume_preimage_toLp_fin_two, region_eq hr h₀ h₁,
-    NyushiMath.area_between hu.measurable hv.measurable hs0 hu.integrableOn_Icc
-      hv.integrableOn_Icc fun x hx ↦ ?_]
+    NyushiMath.area_between hs0 hu.integrableOn_Icc hv.integrableOn_Icc fun x hx ↦ ?_]
   · rw [intervalIntegral.integral_sub (hv.intervalIntegrable _ _) (hu.intervalIntegrable _ _),
       intervalIntegral.integral_sub intervalIntegrable_const (hw.intervalIntegrable _ _),
       intervalIntegral.integral_const, integral_upper, integral_lower, smul_eq_mul]

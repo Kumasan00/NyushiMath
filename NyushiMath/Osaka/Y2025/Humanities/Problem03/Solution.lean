@@ -129,7 +129,7 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
     rw [mem_compl_iff, hS]
     exact ⟨h₁.ne', fun h ↦ h₂.ne h.2, ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
-  refine NyushiMath.closure_enclosed_eq_between hf (by fun_prop) (inf_lt_sup.2 ha.symm)
+  refine NyushiMath.closure_enclosed_eq_between hf.continuousOn (by fun_prop) (inf_lt_sup.2 ha.symm)
     (fun x hx ↦ f_lt_line ha hx) hRS ?_ ?_
   · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
     rw [mem_compl_iff, hS] at hq
@@ -169,7 +169,7 @@ theorem regionS_eq {a : ℝ} (ha : a ≠ 0) :
 theorem S_eq {a : ℝ} (ha : a ≠ 0) : S (a, f a) = |a| ^ 3 / 6 + |a| / 2 := by
   have hg : Continuous fun x : ℝ ↦ (a - 1 / a) * x := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [S, regionS_eq ha, uIcc, NyushiMath.area_between hf.measurable hg.measurable inf_le_sup
+  rw [S, regionS_eq ha, uIcc, NyushiMath.area_between inf_le_sup
     hf.integrableOn_Icc hg.integrableOn_Icc (fun x hx ↦ f_le_line ha hx)]
   simp only [f]
   rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub,
@@ -215,7 +215,7 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
     rw [mem_compl_iff, hS]
     exact ⟨h₂.ne, h₁.ne', ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hf (inf_lt_sup.2 ha.symm)
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hf.continuousOn (inf_lt_sup.2 ha.symm)
     (fun x hx ↦ tangent_lt_f (ne_of_mem_of_not_mem hx right_notMem_uIoo)) hRS ?_ ?_
   · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
     rw [mem_compl_iff, hS] at hq
@@ -273,7 +273,7 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
 theorem T_eq {a : ℝ} (ha : a ≠ 0) : T (a, f a) = |a| ^ 3 / 3 := by
   have hg : Continuous fun x : ℝ ↦ 2 * a * (x - a) + f a := by fun_prop
   have hf : Continuous f := by unfold f; fun_prop
-  rw [T, regionT_eq ha, uIcc, NyushiMath.area_between hg.measurable hf.measurable inf_le_sup
+  rw [T, regionT_eq ha, uIcc, NyushiMath.area_between inf_le_sup
     hg.integrableOn_Icc hf.integrableOn_Icc (fun x _ ↦ tangent_le_f a x)]
   have : (fun x ↦ f x - (2 * a * (x - a) + f a)) = fun x ↦ (x - a) ^ 2 := by
     funext x

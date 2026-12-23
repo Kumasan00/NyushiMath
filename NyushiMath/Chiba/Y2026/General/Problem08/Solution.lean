@@ -49,7 +49,7 @@ theorem sin_lt_one {x : ℝ} (hx : x ∈ Ioo 0 (π / 2)) : sin x < 1 := by
 
 /-- D は 0 ≤ x ≤ π/2，sin x ≤ y ≤ 1 の表す図形。 -/
 theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 2) ∧ p.2 ∈ Icc (sin p.1) 1} := by
-  refine NyushiMath.closure_enclosed_eq_between continuous_sin continuous_const
+  refine NyushiMath.closure_enclosed_eq_between continuous_sin.continuousOn continuousOn_const
     (by positivity) (fun x hx ↦ sin_lt_one hx) ?_ ?_ ?_
   · rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ ((h | h) | h)
     · exact absurd h.2 h₁.ne'

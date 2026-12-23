@@ -422,8 +422,8 @@ theorem not_isBounded_of_left {x y : ℝ} (hx : x < -1) (h₁ : f x < y)
 x > -1 で C は ℓ の上側，x < -1 で下側にある）。 -/
 theorem region_eq : region =
     {p | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (-2 * p.1 + 5 * log 2 - 5) (f p.1)} := by
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) continuous_f (by norm_num)
-    (fun x hx ↦ ell_lt_f hx.1) ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) continuous_f.continuousOn
+    (by norm_num) (fun x hx ↦ ell_lt_f hx.1) ?_ ?_ ?_
   · -- -1 < x < 0 で C と ℓ の間の点は C，ℓ，y 軸のどれの上にもない
     rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
     rcases (mem_boundary_iff _).1 hq with h | h | h <;> simp only at h hx h₁ h₂
@@ -533,7 +533,7 @@ theorem integral_sub_ell :
 
 /-- (3) C，ℓ および y 軸で囲まれた部分の面積は 5(π - 3)/2。 -/
 theorem part3 : area = 5 / 2 * (π - 3) := by
-  rw [area, region_eq, NyushiMath.area_between (by fun_prop) continuous_f.measurable (by norm_num)
+  rw [area, region_eq, NyushiMath.area_between (by norm_num)
     (Continuous.integrableOn_Icc (by fun_prop)) continuous_f.integrableOn_Icc
     (fun x hx ↦ ell_le_f hx.1), integral_sub_ell]
 

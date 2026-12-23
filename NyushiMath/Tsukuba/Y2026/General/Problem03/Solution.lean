@@ -215,8 +215,8 @@ theorem enclosed_PQ {a : ℝ} (ha : 2 < a) :
   have hfg₂ : g 0 = f a 0 := ((f_eq_g_iff ha _).2 (Or.inl rfl)).symm
   unfold enclosed
   rw [hseg]
-  refine NyushiMath.closure_enclosed_eq_between_of_graphs continuous_g (continuous_f a) hst
-    (fun x hx ↦ g_lt_f_of_mem hx) hfg₁ hfg₂ ?_ ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs continuous_g.continuousOn
+    (continuous_f a).continuousOn hst (fun x hx ↦ g_lt_f_of_mem hx) hfg₁ hfg₂ ?_ ?_ ?_ ?_
   · rintro q (hq | hq)
     · exact Or.inr hq
     · exact Or.inl ((mem_segment_iff hst q).1 hq).2
@@ -240,8 +240,8 @@ theorem enclosed_QR {a : ℝ} (ha : 2 < a) :
   have hfg₂ : f a (2 - a) = g (2 - a) := (f_eq_g_iff ha _).2 (Or.inr (Or.inl rfl))
   unfold enclosed
   rw [hseg]
-  refine NyushiMath.closure_enclosed_eq_between_of_graphs (continuous_f a) continuous_g hst
-    (fun x hx ↦ f_lt_g_of_mem ha hx) hfg₁ hfg₂ ?_ ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs (continuous_f a).continuousOn
+    continuous_g.continuousOn hst (fun x hx ↦ f_lt_g_of_mem ha hx) hfg₁ hfg₂ ?_ ?_ ?_ ?_
   · rintro q (hq | hq)
     · exact Or.inl hq
     · exact Or.inr ((mem_segment_iff hst q).1 hq).2
@@ -305,9 +305,8 @@ theorem part2 {a : ℝ} (ha : 2 < a) {P Q R : ℝ × ℝ} (h : IsPQR a P Q R) :
         rw [f_of_mem_Icc ⟨by linarith [hx.1], hx.2⟩, g]
         ring]
     ring
-  · rw [area, enclosed_QR ha, NyushiMath.area_between (continuous_f a).measurable
-      continuous_g.measurable (by linarith) (continuous_f a).integrableOn_Icc
-      continuous_g.integrableOn_Icc, integral_S₂ ha]
+  · rw [area, enclosed_QR ha, NyushiMath.area_between (by linarith)
+      (continuous_f a).integrableOn_Icc continuous_g.integrableOn_Icc, integral_S₂ ha]
     intro x hx
     rcases le_total x (-a) with h | h
     · rw [f_of_le_or_ge (by linarith) (Or.inl h), g]

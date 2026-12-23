@@ -232,7 +232,7 @@ theorem area_eq_integral : (volume region).toReal =
   have hu : Continuous fun x : ℝ ↦ |x| + √(1 - x ^ 2) := by fun_prop
   have hl : Continuous fun x : ℝ ↦ |x| - √(1 - x ^ 2) := by fun_prop
   rw [region_eq]
-  exact NyushiMath.area_between hl.measurable hu.measurable (by norm_num)
+  exact NyushiMath.area_between (by norm_num)
     hl.integrableOn_Icc hu.integrableOn_Icc (fun x _ ↦ by linarith [sqrt_nonneg (1 - x ^ 2)])
 
 /-- C の y 軸対称性から，S = 2(∫_0^1 (|x| + √(1 - x²)) dx - ∫_0^1 (|x| - √(1 - x²)) dx)。 -/

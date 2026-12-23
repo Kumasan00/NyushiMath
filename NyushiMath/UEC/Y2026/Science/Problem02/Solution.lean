@@ -248,8 +248,8 @@ theorem not_isBounded_of_lt {M : ℝ} {p : ℝ × ℝ} (hp : p ∉ curve M ∪ x
 /-- M > -log 3 のとき，囲まれた領域は -log 3 ≤ x ≤ M，0 ≤ y ≤ f(x) の部分。 -/
 theorem region_eq {M : ℝ} (hM : -log 3 < M) :
     region M = {p | p.1 ∈ Icc (-log 3) M ∧ p.2 ∈ Icc 0 (f p.1)} := by
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuous_const continuous_f hM
-    (fun x hx ↦ (f_pos_iff x).2 hx.1) ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const
+    continuous_f.continuousOn hM (fun x hx ↦ (f_pos_iff x).2 hx.1) ?_ ?_ ?_
   · rintro p ⟨hx, hy⟩ ((h | h) | h)
     · exact hy.2.ne h.2
     · exact hy.1.ne' h
@@ -274,7 +274,7 @@ theorem region_eq {M : ℝ} (hM : -log 3 < M) :
 
 /-- 領域の面積は S(M) = ∫_{-log 3}^M f(x) dx。 -/
 theorem S_eq_integral {M : ℝ} (hM : -log 3 < M) : S M = ∫ x in (-log 3)..M, f x := by
-  rw [S, region_eq hM, NyushiMath.area_between measurable_const continuous_f.measurable hM.le
+  rw [S, region_eq hM, NyushiMath.area_between hM.le
     (integrableOn_const (by simp)) continuous_f.integrableOn_Icc fun x hx ↦ f_nonneg hx.1]
   simp
 

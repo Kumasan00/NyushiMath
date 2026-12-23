@@ -314,7 +314,8 @@ theorem D_eq {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ t ∈ Icc 0 (π / 
       exact hy (le_antisymm hy₂ hy₁)
     exact ⟨⟨lt_of_le_of_ne hx₁ hx1.symm, lt_of_le_of_ne hx₂ hl⟩, lt_of_le_of_ne hy₁ hy.symm,
       lt_of_le_of_ne hy₂ hyg⟩
-  refine NyushiMath.closure_enclosed_eq_between continuous_const hgc ha1 huv hRS hKS ?_
+  refine NyushiMath.closure_enclosed_eq_between continuousOn_const hgc.continuousOn ha1 huv hRS
+    hKS ?_
   rintro ⟨x, y⟩ hpS hR
   have hc : (x, y) ∉ curve := fun h ↦ hpS (Or.inl (Or.inl h))
   have hl : x ≠ a := fun h ↦ hpS (Or.inl (Or.inr h))

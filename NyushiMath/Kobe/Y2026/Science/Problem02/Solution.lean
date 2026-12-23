@@ -261,8 +261,7 @@ theorem area_eq_integral :
     (measure_mono region_inter_subset).trans
       ((measure_union_le _ _).trans (by rw [xAxis, NyushiMath.volume_xAxis, add_zero]))
   rw [le_antisymm hle (measure_mono subset_region_inter),
-    NyushiMath.area_between measurable_const (by unfold f; fun_prop) h₁
-      (integrableOn_const (by simp))
+    NyushiMath.area_between h₁ (integrableOn_const (by simp))
       ((continuousOn_f.mono fun x (hx : x ∈ Set.Icc 1 (exp (π / 2))) ↦
         one_pos.trans_le hx.1).integrableOn_Icc)
       fun x hx ↦ f_nonneg hx]

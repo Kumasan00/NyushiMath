@@ -382,8 +382,7 @@ theorem area_slice {t : ℝ} (ht : 0 ≤ t) :
       refine ⟨h₀, h₂, by linarith, by linarith, by linarith, by linarith⟩
   have hf : Continuous fun a : ℝ ↦ max 0 (t / 10 - a) := by fun_prop
   have hg : Continuous fun a : ℝ ↦ min (t / 5) (t / 4 - a) := by fun_prop
-  rw [hset, NyushiMath.area_between hf.measurable hg.measurable (by positivity)
-    hf.integrableOn_Icc hg.integrableOn_Icc
+  rw [hset, NyushiMath.area_between (by positivity) hf.integrableOn_Icc hg.integrableOn_Icc
     (fun a ha ↦ max_le (le_min (by positivity) (by linarith [ha.2]))
       (le_min (by linarith [ha.1]) (by linarith)))]
   have hi : ∀ a b : ℝ, IntervalIntegrable

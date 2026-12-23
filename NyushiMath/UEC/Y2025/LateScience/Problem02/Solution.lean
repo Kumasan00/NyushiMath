@@ -299,7 +299,8 @@ theorem enclosed_graph_union_axes {Y : ℝ → ℝ} (hY : Continuous Y) {b : ℝ
       (q.1 ∈ Icc 0 b ∧ q.2 = Y q.1) ∨ q.2 = 0 ∨ q.1 = 0 := by
     rw [Set.mem_union, Set.mem_union, hΓ, or_assoc]
     rfl
-  refine closure_enclosed_eq_between (u := fun _ ↦ 0) continuous_const hY hb hpos ?_ ?_ ?_
+  refine closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const hY.continuousOn hb hpos
+    ?_ ?_ ?_
   · -- 0 < x < b，0 < y < Y(x) の部分は C₁ とも座標軸とも交わらない
     rintro ⟨x, y⟩ ⟨hx, h₀, h₁⟩ hq
     rcases (hS _).1 hq with ⟨-, h⟩ | h | h
@@ -465,15 +466,14 @@ theorem integral_g_exp :
 /-- (4) D₁ の面積は S₁ = (4√2/3) log(1 + √2) - 10/9。 -/
 theorem part4 :
     (volume D₁).toReal = 4 * √2 / 3 * Real.log (1 + √2) - 10 / 9 := by
-  rw [D₁_eq, area_between measurable_const continuous_g_sqrt.measurable
-    (Real.log_pos one_lt_two).le continuous_const.integrableOn_Icc
+  rw [D₁_eq, area_between (Real.log_pos one_lt_two).le continuous_const.integrableOn_Icc
     (continuous_g_sqrt.integrableOn_Icc) (fun x hx ↦ g_sqrt_nonneg hx.1)]
   simp only [sub_zero]
   rw [integral_g_sqrt, integral_g_mul_div]
 
 /-- (5) D₂ の面積は S₂ = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by
-  rw [D₂_eq, area_between measurable_const continuous_g_exp.measurable
+  rw [D₂_eq, area_between
     (mul_pos two_pos (Real.log_pos one_lt_two)).le continuous_const.integrableOn_Icc
     (continuous_g_exp.integrableOn_Icc) fun _ hx ↦ g_exp_nonneg hx]
   simp only [sub_zero]
@@ -725,10 +725,11 @@ theorem E_eq : E = {p : ℝ × ℝ | p.1 ∈ Icc 0 (2 * Real.log 2) ∧
     · rw [g_sqrt_eq_zero h.le]
       exact abs_nonneg y
   · -- y ≥ 0 の部分は C₁ と C₂ の間の部分の閉包，y ≤ 0 の部分はその対称移動の閉包
-    have hU := closure_regionBetween continuous_g_sqrt continuous_g_exp
+    have hU := closure_regionBetween continuous_g_sqrt.continuousOn continuous_g_exp.continuousOn
       (mul_pos two_pos hl2) fun x hx ↦ g_sqrt_lt_g_exp hx
     have hL := closure_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
-      (v := fun x ↦ -g √(max (2 - Real.exp x) 0)) continuous_g_exp.neg continuous_g_sqrt.neg
+      (v := fun x ↦ -g √(max (2 - Real.exp x) 0)) continuous_g_exp.neg.continuousOn
+      continuous_g_sqrt.neg.continuousOn
       (mul_pos two_pos hl2) fun x hx ↦ neg_lt_neg (g_sqrt_lt_g_exp hx)
     rintro ⟨x, y⟩ ⟨hx, hy₁, hy₂⟩
     rcases le_or_gt 0 y with hy | hy
@@ -783,8 +784,7 @@ theorem part6 :
       rw [abs_of_nonneg hy]
       exact ⟨⟨hx, hy₁, hy₂⟩, hy⟩
   rw [volume_eq_two_mul_of_symm_xAxis' hsymm hm, hupper, ENNReal.toReal_mul,
-    area_between continuous_g_sqrt.measurable continuous_g_exp.measurable
-      (mul_pos two_pos hl2).le continuous_g_sqrt.integrableOn_Icc
+    area_between (mul_pos two_pos hl2).le continuous_g_sqrt.integrableOn_Icc
       continuous_g_exp.integrableOn_Icc fun x hx ↦ g_sqrt_le_g_exp hx,
     intervalIntegral.integral_sub (continuous_g_exp.intervalIntegrable _ _)
       (continuous_g_sqrt.intervalIntegrable _ _), integral_g_exp,
@@ -807,7 +807,7 @@ namespace Alt.DirectIntegral
 S₂ = ∫₀^{2 log 2} {(4/3)e^{x/2} - (1/3)e^{3x/2}} dx
 = [(8/3)e^{x/2} - (2/9)e^{3x/2}]₀^{2 log 2} = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by
-  rw [D₂_eq, area_between measurable_const continuous_g_exp.measurable
+  rw [D₂_eq, area_between
     (mul_pos two_pos (Real.log_pos one_lt_two)).le continuous_const.integrableOn_Icc
     (continuous_g_exp.integrableOn_Icc) fun _ hx ↦ g_exp_nonneg hx]
   simp only [sub_zero]

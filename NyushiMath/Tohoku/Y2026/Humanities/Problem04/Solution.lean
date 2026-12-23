@@ -436,11 +436,11 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   have hr := sqrt_two_div_two_pos
   -- S = 2√2/15，T = (4/15)α³(6α² - 5)
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, NyushiMath.area_between measurable_const continuous_f.measurable
+    rw [area, enclosed_ℓ, NyushiMath.area_between
       (by linarith) continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   have hT : area {X | X.2 = f α} = 4 / 15 * α ^ 3 * (6 * α ^ 2 - 5) := by
-    rw [area, enclosed_m hα, NyushiMath.area_between continuous_f.measurable measurable_const
+    rw [area, enclosed_m hα, NyushiMath.area_between
       (by linarith) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
       (fun x hx ↦ f_le_of_mem hα hx), integral_T]
   -- T/S = √2 α³(6α² - 5) > √2（α > 1 より α³ > 1，6α² - 5 > 1）
@@ -474,9 +474,8 @@ theorem lower_le_area {α : ℝ} (hα : 1 < α) :
     rw [show f 1 = 0 by norm_num [f], sub_zero] at h
     rw [h]
     exact mul_pos (by nlinarith) (by nlinarith)
-  rw [area, enclosed_m hα, ← integral_lower, NyushiMath.area_between continuous_f.measurable
-    measurable_const (by linarith) continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc
-    fun x hx ↦ f_le_of_mem hα hx]
+  rw [area, enclosed_m hα, ← integral_lower, NyushiMath.area_between (by linarith)
+    continuous_f.integrableOn_Icc continuous_const.integrableOn_Icc fun x hx ↦ f_le_of_mem hα hx]
   exact intervalIntegral.integral_mono_interval (by linarith) (by norm_num) hα.le
     ((ae_restrict_mem measurableSet_Ioc).mono fun x hx ↦
       sub_nonneg.2 (f_le_of_mem hα ⟨hx.1.le, hx.2⟩))
@@ -492,7 +491,7 @@ theorem part3 (ℓ m : Set (ℝ × ℝ)) (hℓ : IsDoubleTangent ℓ) (hm : IsSe
   obtain ⟨α, hα, rfl⟩ := exists_gt_one_f_eq hc
   have hr := sqrt_two_div_two_pos
   have hS : area {X | X.2 = -1 / 4} = 2 * √2 / 15 := by
-    rw [area, enclosed_ℓ, NyushiMath.area_between measurable_const continuous_f.measurable
+    rw [area, enclosed_ℓ, NyushiMath.area_between
       (by linarith) continuous_const.integrableOn_Icc continuous_f.integrableOn_Icc
       (fun x _ ↦ neg_quarter_le_f x), integral_S]
   -- T ≥ 2c + 4/15 > 4/15 = √2 S

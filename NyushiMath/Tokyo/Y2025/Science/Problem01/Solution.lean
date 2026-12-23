@@ -177,7 +177,7 @@ theorem enclosed_eq {g : ℝ → ℝ} (hg : Continuous g)
     (hgx : ∀ t ∈ Icc (0 : ℝ) 1, g (xU t) = yU t) :
     enclosed = {p | p.1 ∈ Icc 0 1 ∧ p.2 ∈ Icc 0 (g p.1)} := by
   -- 境界は曲線 y = g(x) と線分 AD（y = 0）の 0 ≤ x ≤ 1 の部分で，x = 0，1 でつながる
-  exact NyushiMath.closure_enclosed_arcs continuous_const hg
+  exact NyushiMath.closure_enclosed_arcs continuousOn_const hg.continuousOn
     (fun q ↦ by rw [mem_boundary hgx, or_comm]) zero_lt_one (g_pos hgx) (g_zero hgx).symm
     (g_one hgx).symm
 

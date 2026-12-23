@@ -743,9 +743,7 @@ theorem volume_star : (volume Star).toReal = 4 * √3 := by
     have : 0 ≤ h y := by simp only [h]; split_ifs <;> linarith [abs_nonneg y]
     linarith [div_nonneg this hs.le]
   rw [star_eq, NyushiMath.area_between_y (f := fun y ↦ -(h y / √3)) (g := fun y ↦ h y / √3)
-    (measurable_h.div_const _).neg
-    (measurable_h.div_const _) (by norm_num) (integrableOn_h.div_const _).neg
-    (integrableOn_h.div_const _) hle,
+    (by norm_num) (integrableOn_h.div_const _).neg (integrableOn_h.div_const _) hle,
     show (fun y ↦ h y / √3 - -(h y / √3)) = fun y ↦ 2 / √3 * h y by funext y; ring,
     intervalIntegral.integral_const_mul, integral_h]
   field_simp

@@ -82,7 +82,7 @@ theorem part1 (r c θ : ℝ) (hr : 0 < r) (hc₀ : 0 ≤ c) (_hc₁ : c < r)
   have hw₂ : (r * sin θ) ^ 2 = r ^ 2 - c ^ 2 := by rw [hc]; nlinarith [sin_sq_add_cos_sq θ]
   have hρ : Continuous fun x : ℝ ↦ √(r ^ 2 - x ^ 2) := by fun_prop
   rw [region_eq hc₀ hw hw₂, NyushiMath.area_between (f := fun x ↦ c - √(r ^ 2 - x ^ 2))
-    (g := fun x ↦ √(r ^ 2 - x ^ 2) - c) (by fun_prop) (by fun_prop) (by linarith)
+    (g := fun x ↦ √(r ^ 2 - x ^ 2) - c) (by linarith)
     (by fun_prop : Continuous fun x : ℝ ↦ c - √(r ^ 2 - x ^ 2)).integrableOn_Icc
     (by fun_prop : Continuous fun x : ℝ ↦ √(r ^ 2 - x ^ 2) - c).integrableOn_Icc ?_]
   · have : (fun x ↦ √(r ^ 2 - x ^ 2) - c - (c - √(r ^ 2 - x ^ 2))) =

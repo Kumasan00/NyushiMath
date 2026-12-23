@@ -73,8 +73,8 @@ theorem preimage_D :
     (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' D =
       {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (-√p.1) (√p.1)} := by
   rw [D, NyushiMath.preimage_toLp_fin_two_closure_enclosed, preimage_C_union_lineX1]
-  refine NyushiMath.closure_enclosed_eq_between continuous_sqrt.neg continuous_sqrt
-    zero_lt_one (fun x hx ↦ ?_) ?_ ?_ ?_
+  refine NyushiMath.closure_enclosed_eq_between continuous_sqrt.neg.continuousOn
+    continuous_sqrt.continuousOn zero_lt_one (fun x hx ↦ ?_) ?_ ?_ ?_
   · -- 0 < x < 1 で -√x < √x
     have := Real.sqrt_pos.2 hx.1
     change -√x < √x
@@ -292,11 +292,10 @@ theorem part3 : (volume (D ∩ E)).toReal = 2 / 3 + √6 / 45 := by
         continuous_sqrt.neg.continuousOn continuous_curve.continuousOn)
       (Or.inl one_ne_zero) (1 / 2) hinter]
   -- 面積は ∫_0^{1/2} {0 - (-√x)} dx + ∫_{1/2}^1 {(√6/9)(2x - 1)^(3/2) - (-√x)} dx
-  rw [NyushiMath.area_between (f := fun x ↦ -√x) continuous_sqrt.neg.measurable measurable_const
+  rw [NyushiMath.area_between (f := fun x ↦ -√x)
       (by norm_num) continuous_sqrt.neg.integrableOn_Icc continuous_const.integrableOn_Icc
       fun x _ ↦ neg_nonpos.2 (Real.sqrt_nonneg x),
-    NyushiMath.area_between (f := fun x ↦ -√x) continuous_sqrt.neg.measurable
-      continuous_curve.measurable (by norm_num) continuous_sqrt.neg.integrableOn_Icc
+    NyushiMath.area_between (f := fun x ↦ -√x) (by norm_num) continuous_sqrt.neg.integrableOn_Icc
       continuous_curve.integrableOn_Icc fun x hx ↦ ?_]
   · -- = ∫_0^1 √x dx + ∫_{1/2}^1 (√6/9)(2x - 1)^(3/2) dx
     have h := intervalIntegral.integral_add_adjacent_intervals

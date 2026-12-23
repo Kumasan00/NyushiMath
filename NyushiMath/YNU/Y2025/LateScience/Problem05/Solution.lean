@@ -533,7 +533,7 @@ theorem volume_slice {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
     rw [Measure.volume_eq_prod, Measure.prod_prod]
     exact ENNReal.mul_ne_top (by simp) (by simp)
   rw [← ENNReal.ofReal_toReal hfin, hset, NyushiMath.area_between (f := fun x ↦ -g x) (g := g)
-    hgc.measurable.neg hgc.measurable (by linarith) hgc.neg.integrableOn_Icc hgc.integrableOn_Icc
+    (by linarith) hgc.neg.integrableOn_Icc hgc.integrableOn_Icc
     (fun x _ ↦ by have : 0 ≤ g x := le_min hc0 (Real.sqrt_nonneg _); linarith)]
   congr 1
   -- |x| ≤ r では g(x) = c，r ≤ |x| ≤ c では g(x) = √(1 - x²)。

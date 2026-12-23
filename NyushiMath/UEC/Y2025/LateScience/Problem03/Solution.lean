@@ -386,60 +386,6 @@ theorem cut_eq_convexHull {A B C D E F : Space} (h : Setting A B C D E F) {t : �
   · rintro ⟨β, hβ, γ, hγ, rfl⟩
     exact ⟨1 - γ, ⟨by linarith [hγ.2], by linarith [hγ.1]⟩, β, hβ, by module⟩
 
-/-- (3) 平行四辺形 RSUT は対角線 ST で2つの三角形 SUT，STR に分かれる。 -/
-theorem cut_eq_union {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
-    (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
-    cut A B C D R S T = convexHull ℝ {S, S + (T - R), T} ∪ convexHull ℝ {S, T, R} := by
-  rw [cut_eq_convexHull h ht hRST]
-  refine NyushiMath.convexHull_quadrilateral_eq_union
-    ⟨S + (1 / 2 : ℝ) • (T - S), mem_segment_of_eq ⟨by norm_num, by norm_num⟩, ?_⟩
-  have := mem_segment_of_eq (P := S + (T - R)) (Q := R) (k := 1 / 2) ⟨by norm_num, by norm_num⟩
-  convert this using 1
-  module
-
-/-- (3) 2つの三角形 SUT，STR の共通部分は対角線 ST に含まれる（a→，b→ が1次独立なので，
-係数を比べる）。 -/
-theorem inter_subset_segment {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
-    (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
-    convexHull ℝ {S, S + (T - R), T} ∩ convexHull ℝ {S, T, R} ⊆ segment ℝ S T := by
-  obtain ⟨hS, hT⟩ := sub_eq_of_isRST h hRST
-  rintro X ⟨hX₁, hX₂⟩
-  obtain ⟨p, q, hp, hq, hpq, rfl⟩ := NyushiMath.mem_convexHull_triangle_iff.1 hX₁
-  obtain ⟨p', q', hp', hq', -, he⟩ := NyushiMath.mem_convexHull_triangle_iff.1 hX₂
-  have hU : S + (T - R) - S = t • (C - B) := by rw [← hT]; abel
-  have hTS : T - S = t • (C - B) - (1 - t) • (D - A) := by rw [← hS, ← hT]; abel
-  have hRS : R - S = -((1 - t) • (D - A)) := by rw [← hS]; abel
-  rw [hU, hTS, hRS] at he
-  obtain ⟨h₁, h₂⟩ := eq_zero_of_smul_add_smul h (x := (1 - t) * (p' + q' - q))
-    (y := t * (p + q - p')) (by linear_combination (norm := module) he)
-  have h₁' := (mul_eq_zero.1 h₁).resolve_left (sub_ne_zero.2 ht.2.ne')
-  have h₂' := (mul_eq_zero.1 h₂).resolve_left ht.1.ne'
-  obtain rfl : p = 0 := by linarith
-  rw [hU, hTS, zero_smul, add_zero, ← hTS]
-  exact mem_segment_of_eq ⟨hq, by linarith⟩
-
-/-- (3) 面積の和：共通部分が線分に含まれる2つの閉集合の和集合の面積は，それぞれの面積の和
-（線分の面積は 0）。 -/
-theorem area_union {P Q : Set Space} (hQ : IsClosed Q) {X Y : Space}
-    (hPQ : P ∩ Q ⊆ segment ℝ X Y) (hP : μHE[2] P ≠ ⊤) (hQ' : μHE[2] Q ≠ ⊤) :
-    (μHE[2] (P ∪ Q)).toReal = (μHE[2] P).toReal + (μHE[2] Q).toReal := by
-  -- 線分の Hausdorff 次元は 1 以下なので，面積 0。
-  have hseg : μHE[2] (segment ℝ X Y) = 0 := by
-    rw [← convexHull_pair]
-    have hdim : dimH (convexHull ℝ {X, Y} : Set Space) < (2 : NNReal) := by
-      rw [Real.Convex.dimH_eq_finrank_vectorSpan (convex_convexHull ℝ _)
-          ⟨X, subset_convexHull ℝ _ (by simp)⟩,
-        ← direction_affineSpan, affineSpan_convexHull, direction_affineSpan]
-      have h1 := collinear_iff_finrank_le_one.mp (collinear_pair ℝ X Y)
-      exact_mod_cast (show Module.finrank ℝ (vectorSpan ℝ ({X, Y} : Set Space)) < 2 by omega)
-    have h0 : (μH[(2 : ℕ)] : Measure Space) (convexHull ℝ {X, Y}) = 0 := by
-      exact_mod_cast hausdorffMeasure_of_dimH_lt hdim
-    rw [Measure.euclideanHausdorffMeasure_def, smul_apply, h0, smul_zero]
-  have h0 : μHE[2] (P ∩ Q) = 0 := measure_mono_null hPQ hseg
-  have := measure_union_add_inter P hQ.measurableSet (μ := μHE[2])
-  rw [h0, add_zero] at this
-  rw [this, ENNReal.toReal_add hP hQ']
-
 /-- (3) |RS→|² = 25(1 - t)²，|RT→|² = 36t²，RS→ · RT→ = 6t(1 - t)（RS→ = (1 - t) a→，RT→ = t b→）。 -/
 theorem norm_sq_RS_RT {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
     {t : ℝ} {R S T : Space} (hRST : IsRST t A B C D R S T) :
@@ -450,50 +396,20 @@ theorem norm_sq_RS_RT {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norm
     Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left, real_inner_smul_right, part2 h hn]
   exact ⟨by ring, by ring, by ring⟩
 
-/-- (3) 三角形の面積の計算：½√(25(1 - t)² · 36t² - (6t(1 - t))²) = 6√6 t(1 - t)。 -/
-theorem sqrt_div_two_eq {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
-    √(25 * (1 - t) ^ 2 * (36 * t ^ 2) - (6 * t * (1 - t)) ^ 2) / 2 = 6 * √6 * t * (1 - t) := by
-  have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
-  rw [show 25 * (1 - t) ^ 2 * (36 * t ^ 2) - (6 * t * (1 - t)) ^ 2 =
-      (12 * √6 * t * (1 - t)) ^ 2 by linear_combination (-144 * t ^ 2 * (1 - t) ^ 2) * h6,
-    Real.sqrt_sq (mul_nonneg (mul_nonneg (by positivity) ht.1.le) (by linarith [ht.2]))]
-  ring
-
-/-- (3) 三角形 STR の面積は ½√(|RS→|²|RT→|² - (RS→ · RT→)²) = 6√6 t(1 - t)。 -/
-theorem area_STR {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
-    {t : ℝ} (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
-    (μHE[2] (convexHull ℝ {S, T, R})).toReal = 6 * √6 * t * (1 - t) := by
-  obtain ⟨h₁, h₂, h₃⟩ := norm_sq_RS_RT h hn hRST
-  rw [show ({S, T, R} : Set Space) = {R, S, T} by ext; simp; tauto,
-    NyushiMath.area_triangle_inner_hausdorff, h₁, h₂, h₃, sqrt_div_two_eq ht]
-
-/-- (3) 三角形 SUT の面積も 6√6 t(1 - t)（US→ = -RT→，UT→ = -RS→）。 -/
-theorem area_SUT {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
-    {t : ℝ} (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
-    (μHE[2] (convexHull ℝ {S, S + (T - R), T})).toReal = 6 * √6 * t * (1 - t) := by
-  obtain ⟨h₁, h₂, h₃⟩ := norm_sq_RS_RT h hn hRST
-  rw [show ({S, S + (T - R), T} : Set Space) = {S + (T - R), S, T} by ext; simp; tauto,
-    NyushiMath.area_triangle_inner_hausdorff, show S - (S + (T - R)) = -(T - R) by abel,
-    show T - (S + (T - R)) = -(S - R) by abel, norm_neg, norm_neg, inner_neg_neg,
-    real_inner_comm (S - R) (T - R), h₁, h₂, h₃, mul_comm (36 * t ^ 2), sqrt_div_two_eq ht]
-
-/-- 面積が正なら有限：`toReal` が正の値なら測度は ∞ でない。 -/
-theorem ne_top_of_toReal_pos {K : Set Space} (hK : 0 < (μHE[2] K).toReal) : μHE[2] K ≠ ⊤ :=
-  fun htop ↦ by rw [htop, ENNReal.toReal_top] at hK; exact lt_irrefl _ hK
-
 /-- (3) 切り口（平行四辺形）の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は
 u(t) = 12√6 t(1 - t)。 -/
 theorem part3 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
     (μHE[2] (cut A B C D R S T)).toReal = 12 * √6 * t * (1 - t) := by
-  have hpos : 0 < 6 * √6 * t * (1 - t) :=
-    mul_pos (mul_pos (by positivity) ht.1) (by linarith [ht.2])
-  have h₁ := area_SUT h hn ht hRST
-  have h₂ := area_STR h hn ht hRST
-  rw [cut_eq_union h ht hRST,
-    area_union ((Set.toFinite _).isClosed_convexHull ℝ) (inter_subset_segment h ht hRST)
-      (ne_top_of_toReal_pos (h₁ ▸ hpos)) (ne_top_of_toReal_pos (h₂ ▸ hpos)), h₁, h₂]
-  ring
+  -- 平行四辺形 RSUT の面積は √(|RS→|²|RT→|² - (RS→ · RT→)²)（SU→ = RT→，SR→ = -RS→）。
+  obtain ⟨h₁, h₂, h₃⟩ := norm_sq_RS_RT h hn hRST
+  have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  rw [cut_eq_convexHull h ht hRST, NyushiMath.area_parallelogram_inner_hausdorff _ _ _ _ (by abel),
+    add_sub_cancel_left, ← neg_sub S R, norm_neg, inner_neg_right, neg_sq, h₂, h₁,
+    real_inner_comm, h₃,
+    show 36 * t ^ 2 * (25 * (1 - t) ^ 2) - (6 * t * (1 - t)) ^ 2 =
+      (12 * √6 * t * (1 - t)) ^ 2 by linear_combination (-144 * t ^ 2 * (1 - t) ^ 2) * h6,
+    Real.sqrt_sq (mul_nonneg (mul_nonneg (by positivity) ht.1.le) (by linarith [ht.2]))]
 
 /-- c→ · AE→ = 0（AE→ = e a→）。 -/
 theorem inner_E_sub_A {A B C D E F : Space} (h : Setting A B C D E F) : ⟪F - E, E - A⟫ = 0 := by
@@ -650,43 +566,20 @@ theorem part4 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C 
 
 end Alt.Height
 
-namespace Alt.Determinant
+namespace Alt.CommonPerpendicular
 
-/-- (5) 別解（行列式）の1ステップ：AB→，AC→，AD→ を並べた行列式の2乗は a→，b→，c→ の
-グラム行列式 |a→|²|b→|²|c→|² + 2(a→·b→)(b→·c→)(c→·a→) - |a→|²(b→·c→)² - |b→|²(c→·a→)²
-- |c→|²(a→·b→)² に等しい（AB→ = c→ + e a→ - f b→，AC→ = AB→ + b→，AD→ = a→ で，
-行列式は det(c→, b→, a→) になる）。 -/
-theorem det_sq_eq {A B C D E F : Space} (h : Setting A B C D E F) :
-    Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2; C 0 - A 0, C 1 - A 1, C 2 - A 2;
-        D 0 - A 0, D 1 - A 1, D 2 - A 2] ^ 2 =
-      ‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 * ‖F - E‖ ^ 2 +
-        2 * ⟪D - A, C - B⟫ * ⟪C - B, F - E⟫ * ⟪F - E, D - A⟫ -
-        ‖D - A‖ ^ 2 * ⟪C - B, F - E⟫ ^ 2 - ‖C - B‖ ^ 2 * ⟪F - E, D - A⟫ ^ 2 -
-        ‖F - E‖ ^ 2 * ⟪D - A, C - B⟫ ^ 2 := by
-  obtain ⟨e, -, f, -, hE, hF⟩ := exists_E_F h
-  have hE' (i : Fin 3) : E i = A i + e * (D i - A i) := by rw [hE]; simp
-  have hF' (i : Fin 3) : F i = B i + f * (C i - B i) := by rw [hF]; simp
-  rw [Matrix.det_fin_three]
-  simp only [NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three, PiLp.sub_apply,
-    hE', hF']
-  simp
-  ring
-
-/-- (5) 別解（行列式）：四面体 ABCD の体積は (1/6)|det(AB→, AC→, AD→)| で，行列式の2乗は
-グラム行列式 |c→|²(|a→|²|b→|² - (a→·b→)²) = 25(25 · 36 - 6²) = (60√6)²。 -/
+/-- (5) 別解（向かい合う2辺と共通垂線）：EF は直線 AD，BC の共通垂線なので，四面体 ABCD の体積は
+(1/6)√(|a→|²|b→|² - (a→·b→)²)|c→| = (1/6)√(25 · 36 - 6²) · 5 = 10√6。 -/
 theorem part5 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) :
     (volume (convexHull ℝ ({A, B, C, D} : Set Space))).toReal = 10 * √6 := by
   have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
-  have hd := det_sq_eq h
-  rw [hn.1, hn.2.1, hn.2.2.1, part2 h hn, real_inner_comm, h.2.2.2.2, h.2.2.2.1] at hd
-  rw [NyushiMath.volume_tetrahedron]
-  have habs : |Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2; C 0 - A 0, C 1 - A 1, C 2 - A 2;
-      D 0 - A 0, D 1 - A 1, D 2 - A 2]| = 60 * √6 := by
-    rw [← pow_left_inj₀ (abs_nonneg _) (by positivity) two_ne_zero, sq_abs, hd]
-    linear_combination (-3600 : ℝ) * h6
-  rw [habs]
+  rw [NyushiMath.volume_tetrahedron_common_perpendicular
+      (mem_segment_iff_wbtw.1 h.2.1).mem_affineSpan (mem_segment_iff_wbtw.1 h.2.2.1).mem_affineSpan
+      h.2.2.2.1 h.2.2.2.2, hn.1, hn.2.1, hn.2.2.1, part2 h hn,
+    show (5 : ℝ) ^ 2 * 6 ^ 2 - 6 ^ 2 = (12 * √6) ^ 2 by linear_combination -144 * h6,
+    Real.sqrt_sq (by positivity)]
   ring
 
-end Alt.Determinant
+end Alt.CommonPerpendicular
 
 end NyushiMath.UEC.Y2025.LateScience.Problem03

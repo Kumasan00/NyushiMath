@@ -30,6 +30,8 @@ import NyushiMath.Lib.Trigonometric
 - y 軸に平行な直線 x = c のまわりの回転体：所属条件（軸からの距離で表す），2曲線 x = u(y), x = v(y) の
   間の図形を回した立体，体積 π∫_a^b (f(y)² - g(y)²) dy とバウムクーヘン積分（y 軸のまわりの場合を
   x 軸方向に平行移動する）。
+- 錐体の体積 = 底面積 × 高さ ÷ 3。底面は平面上の点集合の凸包（多角形，円板など），底面積は `μHE[2]`，
+  高さは頂点と底面を含む平面の距離 `Metric.infDist` で表す。
 - 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
 - 平面で切り分けた立体の体積は，分けた部分の体積の和（共通部分が座標空間の平面 ax + by + cz = d，
   3点を通る平面に含まれるとき）。一般形は `NyushiMath/Lib/Area.lean` にある。
@@ -791,6 +793,110 @@ theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCom
   have h2 := coplanar_iff_finrank_le_two.1 (coplanar_triple ℝ P Q R)
   rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h2
   omega
+
+/-! ### 錐体の体積 -/
+
+open EuclideanGeometry in
+/-- 錐体の体積 = 底面積 × 高さ ÷ 3：空間の平面 H（2 次元のアフィン部分空間）上の点集合 s の凸包
+（多角形，円板など）を底面，点 P を頂点とする錐体（P と s の凸包）の体積は，底面積 S
+（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）と，P と平面 H の距離 h を用いて (1/3)Sh。
+P からの距離が t の平面による断面は底面を t/h 倍に縮小したもので，面積は (t/h)²S。これを 0 から h まで
+積分する（`volume_eq_integral_slice_axis`）。P が H 上にある場合（体積 0）も含む。 -/
+theorem volume_convexHull_insert_eq_area_mul_infDist {P : EuclideanSpace ℝ (Fin 3)}
+    {s : Set (EuclideanSpace ℝ (Fin 3))} (hs : IsCompact (convexHull ℝ s))
+    {H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))} (hH : Module.finrank ℝ H.direction = 2)
+    (hsH : s ⊆ H) :
+    (volume (convexHull ℝ (insert P s))).toReal =
+      1 / 3 * (μHE[2] (convexHull ℝ s)).toReal * Metric.infDist P H := by
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · simp
+  have hKH : convexHull ℝ s ⊆ H := convexHull_min hsH H.convex
+  have : Nonempty H := ⟨⟨_, hsH hne.some_mem⟩⟩
+  set Q : EuclideanSpace ℝ (Fin 3) := (orthogonalProjection H P : EuclideanSpace ℝ (Fin 3))
+  have hQ : Q ∈ H := orthogonalProjection_mem P
+  have hd : Metric.infDist P H = ‖Q - P‖ := by
+    rw [← dist_orthogonalProjection_eq_infDist, dist_comm, dist_eq_norm]
+  rw [hd]
+  rcases eq_or_ne Q P with hQP | hQP
+  -- P が平面 H 上にあれば，錐体は H に含まれて体積 0
+  · have htop : H ≠ ⊤ := by
+      rintro rfl
+      rw [AffineSubspace.direction_top, finrank_top, finrank_euclideanSpace_fin] at hH
+      omega
+    have h0 : volume (convexHull ℝ (insert P s)) = 0 :=
+      measure_mono_null (convexHull_min (insert_subset (hQP ▸ hQ) hsH) H.convex)
+        (Measure.addHaar_affineSubspace volume H htop)
+    simp [h0, hQP]
+  set h := ‖Q - P‖ with hh
+  have hpos : 0 < h := norm_pos_iff.2 (sub_ne_zero.2 hQP)
+  -- u は P から H に下ろした垂線の向きの単位ベクトルで，H の点 q は ⟪u, q - P⟫ = h
+  set u := h⁻¹ • (Q - P) with hu_def
+  have hu : ‖u‖ = 1 := by
+    rw [hu_def, norm_smul, ← hh, norm_inv, Real.norm_of_nonneg hpos.le, inv_mul_cancel₀ hpos.ne']
+  have hinner {q} (hq : q ∈ H) : ⟪u, q - P⟫ = h := by
+    have h0 : ⟪Q - P, q - Q⟫ = 0 := by
+      have := vsub_orthogonalProjection_mem_direction_orthogonal H P
+      have := (Submodule.mem_orthogonal' _ _).1 this _ (AffineSubspace.vsub_mem_direction hq hQ)
+      rw [← neg_sub, inner_neg_left]
+      simpa using this
+    rw [show q - P = (q - Q) + (Q - P) by abel, hu_def, real_inner_smul_left, inner_add_right, h0,
+      real_inner_self_eq_norm_sq, ← hh]
+    field_simp
+    ring
+  -- 錐体の点は P + r(q - P)（q は底面の点，0 ≤ r ≤ 1）
+  have hmem (p) : p ∈ convexHull ℝ (insert P s) ↔
+      ∃ q ∈ convexHull ℝ s, ∃ r ∈ Icc (0 : ℝ) 1, AffineMap.homothety P r q = p := by
+    rw [convexHull_insert hne, convexJoin_singleton_left]
+    simp only [mem_iUnion, segment_eq_image_lineMap, mem_image, exists_prop,
+      AffineMap.homothety_eq_lineMap]
+  have hhom (r : ℝ) (q) : AffineMap.homothety P r q - P = r • (q - P) := by
+    simp [AffineMap.homothety_apply]
+  -- 錐体は [0, 1] × (底面) の連続写像 (r, q) ↦ P + r(q - P) による像なのでコンパクト
+  have hcpt : IsCompact (convexHull ℝ (insert P s)) := by
+    have hc : Continuous fun x : ℝ × EuclideanSpace ℝ (Fin 3) ↦ AffineMap.homothety P x.1 x.2 := by
+      simp only [AffineMap.homothety_apply]
+      fun_prop
+    have himg : convexHull ℝ (insert P s) =
+        (fun x : ℝ × EuclideanSpace ℝ (Fin 3) ↦ AffineMap.homothety P x.1 x.2) ''
+          (Icc 0 1 ×ˢ convexHull ℝ s) := by
+      ext p
+      rw [hmem]
+      simp only [mem_image, mem_prod, Prod.exists]
+      tauto
+    exact himg ▸ (isCompact_Icc.prod hs).image hc
+  rw [volume_eq_integral_slice_axis (O := P) hu hcpt.measurableSet hcpt.isBounded hpos.le ?_]
+  swap
+  · intro p hp
+    obtain ⟨q, hq, r, hr, rfl⟩ := (hmem p).1 hp
+    rw [hhom, inner_smul_right, hinner (hKH hq)]
+    exact ⟨mul_nonneg hr.1 hpos.le, mul_le_of_le_one_left hpos.le hr.2⟩
+  -- P からの距離が t の断面は，底面を P を中心に t/h 倍に縮小したもの
+  have hslice : ∀ t ∈ Ioc 0 h,
+      (μHE[2] (convexHull ℝ (insert P s) ∩ AffineSubspace.mk' (P + t • u) (ℝ ∙ u)ᗮ)).toReal =
+        (μHE[2] (convexHull ℝ s)).toReal / h ^ 2 * t ^ 2 := by
+    intro t ht
+    have hset : convexHull ℝ (insert P s) ∩ AffineSubspace.mk' (P + t • u) (ℝ ∙ u)ᗮ =
+        AffineMap.homothety P (t / h) '' convexHull ℝ s := by
+      ext p
+      have hpl : p ∈ AffineSubspace.mk' (P + t • u) (ℝ ∙ u)ᗮ ↔ ⟪u, p - P⟫ = t := by
+        rw [AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_orthogonal_singleton_iff_inner_right,
+          ← sub_sub, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq, hu, one_pow,
+          mul_one, sub_eq_zero]
+      rw [mem_inter_iff, hmem, SetLike.mem_coe, hpl]
+      constructor
+      · rintro ⟨⟨q, hq, r, -, rfl⟩, hp⟩
+        rw [hhom, inner_smul_right, hinner (hKH hq)] at hp
+        exact ⟨q, hq, by rw [← hp, mul_div_cancel_right₀ _ hpos.ne']⟩
+      · rintro ⟨q, hq, rfl⟩
+        refine ⟨⟨q, hq, t / h, ⟨div_nonneg ht.1.le hpos.le, (div_le_one hpos).2 ht.2⟩, rfl⟩, ?_⟩
+        rw [hhom, inner_smul_right, hinner (hKH hq), div_mul_cancel₀ _ hpos.ne']
+    rw [hset, euclideanHausdorffMeasure_homothety_image 2 P (div_pos ht.1 hpos).ne']
+    simp [ENNReal.smul_def, div_pow]
+    ring
+  rw [intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun t ht ↦
+    hslice t (uIoc_of_le hpos.le ▸ ht)), intervalIntegral.integral_const_mul, integral_pow]
+  field_simp
+  norm_num
 
 /-! ### 平面で切り分けた立体 -/
 

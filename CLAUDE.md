@@ -12,7 +12,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 - 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`、千葉大学 `Chiba`、神戸大学 `Kobe`、筑波大学 `Tsukuba`、横浜国立大学 `YNU`、電気通信大学 `UEC`、浜松医科大学 `HamamatsuMed`、滋賀医科大学 `ShigaMed`
 - 公立：京都府立医科大学 `KyotoPrefMed`、奈良県立医科大学 `NaraMed`（後期）、和歌山県立医科大学 `WakayamaMed`
-- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
+- 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・基幹理工学部・創造理工学部・先進理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`（医学部医学科）、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
 
 大学の ID と名前は `scripts/add-year.sh` の `univ_label` と GitHub の大学のラベル（名前が ID、説明が大学名）に揃える。大学を足すときは、この3つとリポジトリ直下の README.md の「対象」を直す。
 
@@ -21,8 +21,8 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。ファイル形式は雛形（`scripts/add-year.sh` が作る）に従う。モジュール docstring には、雛形の見出しと問題文へのリンクのほか、記法・表し方の注記（「さいころを n 回投げた結果を `ω : Fin n → Fin 6` で表す」など）と共通問題の注記（「共通問題」節）だけを書き、解法の方針は書かない。
 - コースは問題冊子の単位。
-  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、理系の大学（電通大）なら `Science`、医科大学なら `Medicine`。冊子が文理共通なら `General`（千葉・筑波）。
-  - 東京科学大は `SciEng`（理工学系）/ `MedDent`（医歯学系。医学科の冊子を使い、歯学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
+  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、医科大学なら `Medicine`。電通大は学域が1つなので `InfoEng`（情報理工学域）。冊子が文理共通なら `General`（千葉・筑波）。
+  - 東京科学大は `SciEng`（理工学系）/ `Medicine`（医歯学系の医学科。歯学科の冊子は扱わない）。早稲田大の `SciEng` は基幹・創造・先進理工学部（3学部で冊子が共通）。慈恵医大の `Medicine` は医学科（看護学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
   - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
   - 新しいコース名は `scripts/add-year.sh` の `course_label` に追加する。
@@ -111,11 +111,11 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 - 問題の設定は `def` に切り出し、docstring に問題文のどの条件かを1行で書く。
 - `def` には問題文の条件を字面どおりに書く。解答の途中で導く事実（言い換え・計算結果）は入れず、補題として証明する。
   - 例：「頂点が (-3, 1)」は `∃ a, ∀ x, f x = a * (x + 3) ^ 2 + 1` と書く（「2根の中点が -3」とは書かない）。「囲まれる図形の面積」は点集合の `volume` で書く（定積分では書かない）。
-  - 問題文が条件で定める関数・数列（漸化式、場合分け、並べ方など）は、条件を述語の `def` にして主定理の仮定にとる（例：`NyushiMath/Osaka/Y2025/Humanities/Problem02` の `Seq`、`NyushiMath/ScienceTokyo/Y2026/MedDent/Problem03` の `IsF`）。条件を満たす関数を床関数・閉じた式などで定義し直さない（条件を満たすことが解答で導く事実になるから）。
+  - 問題文が条件で定める関数・数列（漸化式、場合分け、並べ方など）は、条件を述語の `def` にして主定理の仮定にとる（例：`NyushiMath/Osaka/Y2025/Humanities/Problem02` の `Seq`、`NyushiMath/ScienceTokyo/Y2026/Medicine/Problem03` の `IsF`）。条件を満たす関数を床関数・閉じた式などで定義し直さない（条件を満たすことが解答で導く事実になるから）。
 - 問題文にない仮定は足さない。問題文の前提（「r は正の実数」）は仮定にとるが、主張から導ける条件（`0 < a` など）は仮定にしない。図形の言葉に含まれる非退化条件（「三角形」は3点が異なり同一直線上にない、「長方形」は辺の長さが正）は、問題文の条件として書く。
 - 問題文で定義されない点（分母が 0、根号の中が負など）での値に意味を持たせない。Lean ではそこにも値（`x / 0 = 0` など）が入るので、定義域は仮定や集合で制限する。
 - 主定理の仮定で受けるものは、次の場合に、条件を満たすものの存在を補題で示す。仮定が満たせないと主定理は空虚に真になり、`def` の書き損じを Lean が検出しないから。主張の段階では `sorry` でよい。
-  - 図形の配置・形（点のとり方・並び方、正多角形・正多面体など）を、条件を述語の `def`（`Setting`、`IsRegularIcosahedron` など）にして受けるとき（例：`NyushiMath/Osaka/Y2025/Common/PerpendicularFoot` の `exists_setting`、`NyushiMath/ScienceTokyo/Y2025/MedDent/Problem01` の `exists_isRegularIcosahedron`）。
+  - 図形の配置・形（点のとり方・並び方、正多角形・正多面体など）を、条件を述語の `def`（`Setting`、`IsRegularIcosahedron` など）にして受けるとき（例：`NyushiMath/Osaka/Y2025/Common/PerpendicularFoot` の `exists_setting`、`NyushiMath/ScienceTokyo/Y2025/Medicine/Problem01` の `exists_isRegularIcosahedron`）。
   - 問題文が途中で導入する対象（「交点を E とする」「2つの解を α，β とする」「極大値をとる x を α とする」）を受けるとき。
   - 問題文が最大値・最小値・極限・級数の和の存在を前提にその性質を問う（「最小値が 1 以下となる条件を求めよ」）とき（例：`NyushiMath/ScienceTokyo/Y2025/SciEng/Problem03` の `exists_isQ`）。仮定で受けず、主張を `∃ m, IsLeast … m ∧ m ≤ 1` の形にしても、存在しないと左辺が黙って偽になるので、同じく示す。
   - 問題文が条件で定める関数・数列（上の規則）を受けるときは、その存在が自明でなく、問いの前提になるなら示す。

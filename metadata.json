@@ -1,0 +1,41 @@
+{
+  "universities": [
+    { "id": "Tokyo", "name": "東京大学", "courses": { "Science": "理科", "Humanities": "文科" } },
+    { "id": "Kyoto", "name": "京都大学" },
+    { "id": "Osaka", "name": "大阪大学" },
+    { "id": "Nagoya", "name": "名古屋大学" },
+    { "id": "Tohoku", "name": "東北大学" },
+    { "id": "Kyushu", "name": "九州大学" },
+    { "id": "Hokkaido", "name": "北海道大学" },
+    { "id": "ScienceTokyo", "name": "東京科学大学", "courses": { "SciEng": "理工学系", "Medicine": "医学科" } },
+    { "id": "Hitotsubashi", "name": "一橋大学" },
+    { "id": "Chiba", "name": "千葉大学" },
+    { "id": "Kobe", "name": "神戸大学" },
+    { "id": "Tsukuba", "name": "筑波大学" },
+    { "id": "YNU", "name": "横浜国立大学" },
+    { "id": "UEC", "name": "電気通信大学", "courses": { "InfoEng": "情報理工学域" } },
+    { "id": "HamamatsuMed", "name": "浜松医科大学" },
+    { "id": "ShigaMed", "name": "滋賀医科大学" },
+    { "id": "KyotoPrefMed", "name": "京都府立医科大学" },
+    { "id": "NaraMed", "name": "奈良県立医科大学" },
+    { "id": "WakayamaMed", "name": "和歌山県立医科大学" },
+    { "id": "Waseda", "name": "早稲田大学", "courses": { "SciEng": "基幹・創造・先進理工学部" } },
+    { "id": "Keio", "name": "慶應義塾大学" },
+    { "id": "TUS", "name": "東京理科大学", "courses": { "SciCommon": "理学部第一部 学部共通", "Math": "理学部第一部 数学科・応用数学科指定" } },
+    { "id": "Jikei", "name": "東京慈恵会医科大学", "courses": { "Medicine": "医学科" } },
+    { "id": "NMS", "name": "日本医科大学" },
+    { "id": "OMPU", "name": "大阪医科薬科大学" }
+  ],
+  "courses": [
+    { "id": "Science", "name": "理系" },
+    { "id": "Humanities", "name": "文系" },
+    { "id": "General", "name": "文理共通" },
+    { "id": "SciEng", "name": "理工学部" },
+    { "id": "Medicine", "name": "医学部" },
+    { "id": "Economics", "name": "経済学部" },
+    { "id": "Commerce", "name": "商学部" },
+    { "id": "SocialSciences", "name": "社会科学部" },
+    { "id": "Education", "name": "教育学部" },
+    { "id": "Pharmacy", "name": "薬学部" }
+  ]
+}

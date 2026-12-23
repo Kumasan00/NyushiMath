@@ -14,7 +14,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - 公立：京都府立医科大学 `KyotoPrefMed`、奈良県立医科大学 `NaraMed`（後期）、和歌山県立医科大学 `WakayamaMed`
 - 私立：早稲田大学 `Waseda`（商学部・社会科学部・教育学部・基幹理工学部・創造理工学部・先進理工学部）、慶應義塾大学 `Keio`（経済学部・商学部・医学部・薬学部・理工学部）、東京理科大学 `TUS`（理学部第一部。冊子は「学部共通」と「数学科・応用数学科指定」の2つ）、東京慈恵会医科大学 `Jikei`（医学部医学科）、日本医科大学 `NMS`（医学部 前期・後期）、大阪医科薬科大学 `OMPU`（医学部 前期・後期）
 
-大学の ID と名前は `scripts/add-year.sh` の `univ_label` と GitHub の大学のラベル（名前が ID、説明が大学名）に揃える。大学を足すときは、この3つとリポジトリ直下の README.md の「対象」を直す。
+大学の ID と名前は `metadata.json` の `universities` と GitHub の大学のラベル（名前が ID、説明が大学名）に揃える。大学を足すときは、この3つとリポジトリ直下の README.md の「対象」を直す。
 
 ## 構成
 
@@ -25,7 +25,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
   - 東京科学大は `SciEng`（理工学系）/ `Medicine`（医歯学系の医学科。歯学科の冊子は扱わない）。早稲田大の `SciEng` は基幹・創造・先進理工学部（3学部で冊子が共通）。慈恵医大の `Medicine` は医学科（看護学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
   - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
-  - 新しいコース名は `scripts/add-year.sh` の `course_label` に追加する。
+  - コースの表示名は `metadata.json` で管理する。新しいコース名は `courses` に、その大学だけのコース名・表示名は `universities` の大学の `courses` に追加する（`Late` を前置した名前は書かない）。
 - 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。主定理名はそれぞれの中で `part1`, `part2`, …。
 - 同じ大学・同じ年度の複数コースで共通の問題は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置く（「共通問題」節）。
 - `NyushiMath/Lib/`：公式の定理（「Lib」節）。

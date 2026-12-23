@@ -29,6 +29,8 @@ import NyushiMath.Lib.Vector
   書き直して示す（3点が一直線上にある場合も含める）。
 - 平行四辺形の面積公式 S = |x₁y₂ - x₂y₁|，S = √(|AB→|²|AD→|² - (AB→·AD→)²) と，
   長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
+  ベクトルの形は，平面・空間の平行四辺形をまとめて扱うため，内積空間 `E` で面積を `μHE[2]` として
+  示し（`area_parallelogram_inner_hausdorff`），座標平面の `volume` の形はその場合として導く。
 - 3点が一直線上にある条件：座標平面の3点 A, B, C が一直線上にある ⟺ AB→ × AC→ = 0
   （(a, b) × (c, d) = ad - bc）。三角形をなす（アフィン独立）⟺ AB→ × AC→ ≠ 0。A = O の形，`ℝ × ℝ` の形，
   点集合 S のどの3点も外積が 0 の形。Mathlib にあるのは `Fin 3 → F` の外積と1次独立の関係
@@ -315,36 +317,57 @@ theorem area_parallelogram (A B C D : ℝ × ℝ) (h : B - A = C - D) :
   simp
 
 open RealInnerProductSpace in
+/-- 平行四辺形の面積公式（ベクトル）：平面・空間で AB→ = DC→ である 4点 A, B, C, D を頂点とする
+平行四辺形 ABCD の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は
+√(|AB→|²|AD→|² - (AB→·AD→)²)。基準の正方形（面積 1）を (x, y) ↦ A + x AB→ + y AD→ で移した像で，
+面積の倍率の2乗は AB→, AD→ のグラム行列式。A, B, D が一直線上にある場合（面積 0）も含む。 -/
+theorem area_parallelogram_inner_hausdorff {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (A B C D : E) (h : B - A = C - D) :
+    (μHE[2] (convexHull ℝ {A, B, C, D})).toReal =
+      √(‖B - A‖ ^ 2 * ‖D - A‖ ^ 2 - ⟪B - A, D - A⟫ ^ 2) := by
+  -- 座標平面の点 (x, y) を A + x AB→ + y AD→ に移すアフィン写像 f で，基準の正方形の像になる。
+  set L : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] E :=
+    (EuclideanSpace.proj 0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).toLinearMap.smulRight (B - A) +
+      (EuclideanSpace.proj 1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).toLinearMap.smulRight (D - A)
+    with hL
+  set f : EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] E := L.toAffineMap + AffineMap.const ℝ _ A with hf
+  have himg : convexHull ℝ {A, B, C, D} =
+      f '' convexHull ℝ {!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]} := by
+    have hC : C = B - A + (D - A) + A := by rw [h]; abel
+    rw [AffineMap.image_convexHull]
+    simp [Set.image_insert_eq, hf, hL, ← hC]
+  have hunit : volume (convexHull ℝ
+      {(!₂[0, 0] : EuclideanSpace ℝ (Fin 2)), !₂[1, 0], !₂[1, 1], !₂[0, 1]}) = 1 := by
+    have h1 := area_parallelogram (0, 0) (1, 0) (1, 1) (0, 1) (by simp)
+    rw [volume_convexHull_toLp_fin_two] at h1
+    simpa [Set.image_insert_eq, ENNReal.toReal_eq_one_iff] using h1
+  -- f による面積の倍率 k は，k² = |AB→|²|AD→|² - (AB→·AD→)²（AB→, AD→ のグラム行列式）。
+  have hdet : L.normDet ^ 2 = ‖B - A‖ ^ 2 * ‖D - A‖ ^ 2 - ⟪B - A, D - A⟫ ^ 2 := by
+    have h0 : L (EuclideanSpace.basisFun (Fin 2) ℝ 0) = B - A := by simp [hL]
+    have h1 : L (EuclideanSpace.basisFun (Fin 2) ℝ 1) = D - A := by simp [hL]
+    have hgram := L.normDet_sq_eq_det_gram (EuclideanSpace.basisFun (Fin 2) ℝ)
+    rw [Matrix.det_fin_two] at hgram
+    simp only [Matrix.gram_apply, h0, h1, real_inner_self_eq_norm_sq,
+      real_inner_comm (B - A) (D - A), RCLike.ofReal_real_eq_id, id_eq] at hgram
+    rw [hgram]
+    ring
+  have hlin : f.linear = L := by simp [hf]
+  have key := f.euclideanHausdorffMeasure_image
+    (convexHull ℝ {!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]})
+  rw [finrank_euclideanSpace_fin, EuclideanSpace.euclideanHausdorffMeasure_eq_volume, hunit,
+    mul_one, hlin] at key
+  rw [himg, key, ENNReal.toReal_ofReal L.normDet_nonneg, ← hdet, Real.sqrt_sq L.normDet_nonneg]
+
+open RealInnerProductSpace in
 /-- 平行四辺形の面積公式（ベクトル）：座標平面上で AB→ = DC→ である 4点 A, B, C, D を頂点とする
-平行四辺形 ABCD の面積は √(|AB→|²|AD→|² - (AB→·AD→)²)。`area_parallelogram` を
-|x₁y₂ - x₂y₁|² = (x₁² + y₁²)(x₂² + y₂²) - (x₁x₂ + y₁y₂)² で書き直した形。 -/
+平行四辺形 ABCD の面積は √(|AB→|²|AD→|² - (AB→·AD→)²)。`area_parallelogram_inner_hausdorff` で
+E が座標平面の場合（座標平面では `μHE[2]` は `volume`）。 -/
 theorem area_parallelogram_inner (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D) :
     (volume (convexHull ℝ {A, B, C, D})).toReal =
       √(‖B - A‖ ^ 2 * ‖D - A‖ ^ 2 - ⟪B - A, D - A⟫ ^ 2) := by
-  -- 座標 (x, y) ↦ !₂[x, y] による逆像として，`ℝ × ℝ` の平行四辺形に移す。
-  set φ : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p ↦ !₂[p.1, p.2]
-  set e : (ℝ × ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
-    (LinearEquiv.finTwoArrow ℝ ℝ).symm.trans (EuclideanSpace.equiv (Fin 2) ℝ).symm.toLinearEquiv
-  have he : ∀ p, e p = φ p := fun p ↦ by
-    ext i; fin_cases i <;> rfl
-  set c : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ := fun X ↦ (X 0, X 1) with hc
-  have hφc : ∀ X, φ (c X) = X := fun X ↦ by
-    ext i; fin_cases i <;> rfl
-  have hpre : φ ⁻¹' convexHull ℝ {A, B, C, D} = convexHull ℝ {c A, c B, c C, c D} := by
-    have : convexHull ℝ {A, B, C, D} = e '' convexHull ℝ {c A, c B, c C, c D} := by
-      rw [show (e : ℝ × ℝ → EuclideanSpace ℝ (Fin 2)) = e.toLinearMap from rfl,
-        LinearMap.image_convexHull]
-      simp [Set.image_insert_eq, he, hφc]
-    rw [this, show φ = e from funext fun p ↦ (he p).symm]
-    exact Set.preimage_image_eq _ e.injective
-  have hc' : c B - c A = c C - c D := by
-    simp only [hc, Prod.mk_sub_mk, ← PiLp.sub_apply, h]
-  rw [← volume_preimage_toLp_fin_two, hpre, area_parallelogram _ _ _ _ hc',
-    EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, ← Real.sqrt_sq_eq_abs]
-  congr 1
-  simp only [hc, Fin.sum_univ_two, PiLp.inner_apply, PiLp.sub_apply, Real.norm_eq_abs, sq_abs,
-    RCLike.inner_apply, conj_trivial]
-  ring
+  rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume,
+    area_parallelogram_inner_hausdorff A B C D h]
 
 open RealInnerProductSpace in
 /-- 長方形の面積：座標平面上で AB→ = DC→，AB→ ⊥ BC→ である 4点 A, B, C, D を頂点とする

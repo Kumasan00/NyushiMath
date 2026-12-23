@@ -23,6 +23,8 @@ import NyushiMath.Lib.Volume
   底面が平面 H 上の3点 X, Y, Z の形では，底面積を `μHE[2]`（2 次元のユークリッド Hausdorff 測度），
   高さを頂点と平面 H の距離で書く（3点が一直線上にあっても成り立つ）。高さが共通な四面体の体積比は
   底面積の比。
+- 向かい合う2辺 AD, BC と共通垂線 EF による体積公式 (1/6) AD · BC · EF sin θ（θ は2辺のなす角。
+  AD · BC sin θ は √(|AD→|²|BC→|² - (AD→·BC→)²) と書く）。
 - 座標空間を `ℝ × ℝ × ℝ` で表す問題のための体積公式 (1/6)|det(AB→, AC→, AD→)|。平面
   x/a + y/b + z/c = 1 と3つの座標平面で囲まれた四面体の体積は abc/6。
 
@@ -205,59 +207,18 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3))
   field_simp
   ring
 
-open EuclideanGeometry in
 /-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3（底面が平面 H 上にある形）：空間の平面 H
 （2 次元のアフィン部分空間）上の3点 X, Y, Z と点 O を頂点とする四面体の体積は，底面 △XYZ の面積 S
 （2 次元のユークリッド Hausdorff 測度 `μHE[2]`）と，O と平面 H の距離 h を用いて (1/3)Sh。
-X, Y, Z が一直線上になければ平面 XYZ は H で，`volume_tetrahedron_base_height` と
-`area_triangle_inner_hausdorff`。一直線上にあれば，四面体は平面に含まれて体積 0，底面積も 0。 -/
+錐体の体積 `volume_convexHull_insert_eq_area_mul_infDist` で底面が三角形の場合
+（X, Y, Z が一直線上にあってもよい）。 -/
 theorem volume_tetrahedron_eq_area_mul_infDist {O X Y Z : EuclideanSpace ℝ (Fin 3)}
     {H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3))} (hH : Module.finrank ℝ H.direction = 2)
     (hX : X ∈ H) (hY : Y ∈ H) (hZ : Z ∈ H) :
     (volume (convexHull ℝ {O, X, Y, Z})).toReal =
       1 / 3 * (μHE[2] (convexHull ℝ {X, Y, Z})).toReal * Metric.infDist O H := by
-  have hset : ({O, X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3))) = {X, Y, Z, O} := by
-    ext
-    simp only [mem_insert_iff, mem_singleton_iff]
-    tauto
-  have hle : affineSpan ℝ {X, Y, Z} ≤ H := affineSpan_le.2 (by simp [insert_subset_iff, hX, hY, hZ])
-  have hrank : Module.finrank ℝ (vectorSpan ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))) ≤ 2 :=
-    hH ▸ Submodule.finrank_mono
-      (by rw [← direction_affineSpan]; exact AffineSubspace.direction_le hle)
-  by_cases hcol : Collinear ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))
-  -- 一直線上にあれば，両辺とも 0
-  · have h1 := collinear_iff_finrank_le_one.mp hcol
-    have h2 := finrank_vectorSpan_insert_le_set ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3))) O
-    have htop : affineSpan ℝ {O, X, Y, Z} ≠ ⊤ := fun htop ↦ by
-      have h3 : Module.finrank ℝ (vectorSpan ℝ ({O, X, Y, Z} : Set (EuclideanSpace ℝ (Fin 3)))) =
-          3 := by
-        rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top,
-          finrank_euclideanSpace_fin]
-      omega
-    have hV : volume (convexHull ℝ {O, X, Y, Z}) = 0 :=
-      measure_mono_null (convexHull_subset_affineSpan _)
-        (Measure.addHaar_affineSubspace volume _ htop)
-    have hS : (μHE[2] (convexHull ℝ {X, Y, Z})).toReal = 0 := by
-      rw [area_triangle_sin_hausdorff]
-      rcases collinear_iff_eq_or_eq_or_sin_eq_zero.mp
-        (show Collinear ℝ ({Y, X, Z} : Set (EuclideanSpace ℝ (Fin 3))) by
-          rwa [insert_comm]) with h | h | h
-      · simp [h]
-      · simp [h]
-      · simp [h]
-    rw [hV, hS]
-    simp
-  -- 一直線上になければ，平面 XYZ は H
-  · have hind := affineIndependent_iff_not_collinear_set.mpr hcol
-    have hspan : affineSpan ℝ {X, Y, Z} = H := by
-      refine AffineSubspace.ext_of_direction_eq (Submodule.eq_of_le_of_finrank_eq
-        (AffineSubspace.direction_le hle) ?_) ⟨X, mem_affineSpan ℝ (by simp), hX⟩
-      rw [direction_affineSpan, hH]
-      have := collinear_iff_finrank_le_one.not.mp hcol
-      omega
-    rw [hset, volume_tetrahedron_base_height X Y Z O hind, hspan, area_triangle_inner_hausdorff]
-    simp only [vsub_eq_sub]
-    ring
+  exact volume_convexHull_insert_eq_area_mul_infDist ((Set.toFinite _).isCompact_convexHull ℝ) hH
+    (by simp [insert_subset_iff, hX, hY, hZ])
 
 /-- 高さが共通な四面体の体積比は底面積の比：点 O と，同じ平面 H 上にある3点 X, Y, Z および
 3点 X', Y', Z' について，四面体 OXYZ と OX'Y'Z' の体積の比は，底面 △XYZ と △X'Y'Z' の面積
@@ -271,6 +232,47 @@ theorem volume_tetrahedron_mul_area_eq {O X Y Z X' Y' Z' : EuclideanSpace ℝ (F
   rw [volume_tetrahedron_eq_area_mul_infDist hH hX hY hZ,
     volume_tetrahedron_eq_area_mul_infDist hH hX' hY' hZ']
   ring
+
+/-- 向かい合う2辺と共通垂線による四面体の体積：四面体 ABCD の向かい合う2辺を含む直線 AD, BC 上に
+それぞれ点 E, F があり，EF が AD, BC の両方と垂直（EF は共通垂線）なら，体積は
+(1/6)√(|AD→|²|BC→|² - (AD→·BC→)²)・EF。2辺のなす角を θ とすれば (1/6) AD · BC · EF sin θ。
+行列式 det(AB→, AC→, AD→) の2乗は AD→, BC→, EF→ のグラム行列式に等しく，垂直の条件から
+(|AD→|²|BC→|² - (AD→·BC→)²)|EF→|² になる。 -/
+theorem volume_tetrahedron_common_perpendicular {A B C D E F : EuclideanSpace ℝ (Fin 3)}
+    (hE : E ∈ line[ℝ, A, D]) (hF : F ∈ line[ℝ, B, C])
+    (hAD : ⟪F - E, D - A⟫ = 0) (hBC : ⟪F - E, C - B⟫ = 0) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      √(‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 - ⟪D - A, C - B⟫ ^ 2) * ‖F - E‖ / 6 := by
+  -- AE→ = e AD→，BF→ = f BC→ を成分で書く。
+  obtain ⟨e, he⟩ := vadd_left_mem_affineSpan_pair.1
+    (show (E - A) +ᵥ A ∈ line[ℝ, A, D] by simpa using hE)
+  obtain ⟨f, hf⟩ := vadd_left_mem_affineSpan_pair.1
+    (show (F - B) +ᵥ B ∈ line[ℝ, B, C] by simpa using hF)
+  have hE' (i : Fin 3) : E i = A i + e * (D i - A i) := by
+    have := congrArg (· i) he
+    simp at this
+    linarith
+  have hF' (i : Fin 3) : F i = B i + f * (C i - B i) := by
+    have := congrArg (· i) hf
+    simp at this
+    linarith
+  -- 行列式の2乗は AD→，BC→，EF→ のグラム行列式。
+  have hgram : Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2;
+      C 0 - A 0, C 1 - A 1, C 2 - A 2; D 0 - A 0, D 1 - A 1, D 2 - A 2] ^ 2 =
+      (‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 - ⟪D - A, C - B⟫ ^ 2) * ‖F - E‖ ^ 2 +
+        2 * ⟪D - A, C - B⟫ * ⟪F - E, C - B⟫ * ⟪F - E, D - A⟫ -
+        ‖D - A‖ ^ 2 * ⟪F - E, C - B⟫ ^ 2 - ‖C - B‖ ^ 2 * ⟪F - E, D - A⟫ ^ 2 := by
+    rw [Matrix.det_fin_three]
+    simp only [norm_sq_eq_fin_three, inner_eq_fin_three, PiLp.sub_apply, hE', hF']
+    simp
+    ring
+  have hdet : Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2; C 0 - A 0, C 1 - A 1, C 2 - A 2;
+      D 0 - A 0, D 1 - A 1, D 2 - A 2] ^ 2 =
+      (‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 - ⟪D - A, C - B⟫ ^ 2) * ‖F - E‖ ^ 2 := by
+    rw [hgram, hAD, hBC]
+    ring
+  rw [volume_tetrahedron, ← Real.sqrt_sq_eq_abs, hdet, Real.sqrt_mul' _ (sq_nonneg _),
+    Real.sqrt_sq (norm_nonneg _)]
 
 /-- 四面体の体積公式（座標空間 `ℝ × ℝ × ℝ` の形）：4点 A, B, C, D を頂点とする四面体の体積は
 (1/6)|det(AB→, AC→, AD→)|。`volume_tetrahedron` を，点を `ℝ × ℝ × ℝ` で表す問題のために

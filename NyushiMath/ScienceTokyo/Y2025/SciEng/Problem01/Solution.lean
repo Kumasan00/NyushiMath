@@ -221,10 +221,9 @@ theorem uIcc_zero_subset_Ioi {x : ℝ} (hx : -1 < x) : Set.uIcc 0 x ⊆ Set.Ioi 
 /-- 微分積分学の基本定理より，P'(u) = √(1 + f(u))。 -/
 theorem hasDerivAt_P {u : ℝ} (hu : -1 < u) : HasDerivAt P (√(1 + f u)) u := by
   unfold P
-  exact intervalIntegral.integral_hasDerivAt_right
-    ((continuousOn_sqrt_one_add_f.mono (uIcc_zero_subset_Ioi hu)).intervalIntegrable)
-    (continuousOn_sqrt_one_add_f.stronglyMeasurableAtFilter isOpen_Ioi u hu)
-    (continuousOn_sqrt_one_add_f.continuousAt (Ioi_mem_nhds hu))
+  simpa using NyushiMath.hasDerivAt_integral_comp_of_continuousOn isOpen_Ioi Set.ordConnected_Ioi
+    continuousOn_sqrt_one_add_f (hasDerivAt_const u 0) (hasDerivAt_id' u)
+    (show (-1 : ℝ) < 0 by norm_num) hu
 
 /-- P(0) = 0。 -/
 theorem P_zero : P 0 = 0 := by simp [P]

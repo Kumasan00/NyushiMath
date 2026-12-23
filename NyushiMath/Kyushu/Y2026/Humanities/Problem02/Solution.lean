@@ -216,7 +216,7 @@ theorem part3 {P : Space} (hP : IsP P) :
     (volume (convexHull ℝ ({A, B, C, P} : Set Space))).toReal = 8 / 3 := by
   obtain ⟨H, hH⟩ := exists_isH P
   rw [(part1 P).1 hP] at hH ⊢
-  rw [NyushiMath.volume_tetrahedron_base_height A B C _ affineIndependent_ABC]
+  rw [NyushiMath.volume_tetrahedron_base_height A B C]
   change 1 / 3 * (1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2)) *
     Metric.infDist _ (α : Set Space) = 8 / 3
   rw [area_ABC, infDist_α_eq_dist hH, dist_PH hH]

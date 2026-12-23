@@ -111,14 +111,6 @@ theorem part2 (H : Space) :
 
 /-! ### (3) -/
 
-/-- A，B，C は一直線上にない：AB→ = (0, 0, 2)，AC→ = (-1, -1, -2) の外積は 0 でない。 -/
-theorem affineIndependent_ABC : AffineIndependent ℝ ![A, B, C] := by
-  -- AB→ × AC→ = (2, -2, 0) ≠ 0
-  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
-  intro h
-  have := congrFun h 0
-  simp [cross_apply, A, B, C] at this
-
 /-- △ABC の面積は (1/2)√(|AB→|²|AC→|² - (AB→ · AC→)²) = (1/2)√(4·6 - (-4)²) = √2。 -/
 theorem area_ABC :
     1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2) = √2 := by
@@ -157,7 +149,7 @@ theorem part3 : (volume (convexHull ℝ ({O, A, B, C} : Set Space))).toReal = 1 
       ext X
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto,
-    NyushiMath.volume_tetrahedron_base_height A B C O affineIndependent_ABC]
+    NyushiMath.volume_tetrahedron_base_height A B C O]
   change 1 / 3 * (1 / 2 * √(‖B -ᵥ A‖ ^ 2 * ‖C -ᵥ A‖ ^ 2 - inner ℝ (B -ᵥ A) (C -ᵥ A) ^ 2)) *
     Metric.infDist O (plane : Set Space) = 1 / 3
   rw [area_ABC, infDist_O_eq_dist, dist_OH]
@@ -166,14 +158,6 @@ theorem part3 : (volume (convexHull ℝ ({O, A, B, C} : Set Space))).toReal = 1 
 /-! ### 別解 -/
 
 namespace Alt.BaseOAB
-
-/-- O，A，B は一直線上にない：OA→ = (0, 1, 0)，OB→ = (0, 1, 2) の外積は 0 でない。 -/
-theorem affineIndependent_OAB : AffineIndependent ℝ ![O, A, B] := by
-  -- OA→ × OB→ = (2, 0, 0) ≠ 0
-  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_three]
-  intro h
-  have := congrFun h 0
-  simp [cross_apply, O, A, B] at this
 
 /-- △OAB の面積は (1/2)√(|OA→|²|OB→|² - (OA→ · OB→)²) = (1/2)√(1·5 - 1²) = 1
 （OA = 1，AB = 2，OA ⟂ AB の直角三角形）。 -/
@@ -213,7 +197,7 @@ theorem dist_C : dist C !₂[0, 0, -2] = 1 := by
 /-- (3) 別解（底面 △OAB）：四面体 OABC の体積は 1/3。底面 △OAB の面積 1，高さ（C と平面 x = 0 の
 距離）1 として (1/3)·1·1 = 1/3。 -/
 theorem part3 : (volume (convexHull ℝ ({O, A, B, C} : Set Space))).toReal = 1 / 3 := by
-  rw [NyushiMath.volume_tetrahedron_base_height O A B C affineIndependent_OAB]
+  rw [NyushiMath.volume_tetrahedron_base_height O A B C]
   change 1 / 3 * (1 / 2 * √(‖A -ᵥ O‖ ^ 2 * ‖B -ᵥ O‖ ^ 2 - inner ℝ (A -ᵥ O) (B -ᵥ O) ^ 2)) *
     Metric.infDist C (affineSpan ℝ {O, A, B} : Set Space) = 1 / 3
   rw [area_OAB, infDist_C_eq_dist, dist_C]

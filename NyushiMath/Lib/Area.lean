@@ -26,6 +26,7 @@ import NyushiMath.Lib.Trigonometric
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
   中心 (a, b) の円板 (x - a)² + (y - b)² ≤ r²（境界を含まないものも）の面積 πr²。
+- 極方程式の面積の公式 ∫_a^b ½r² dθ（2曲線 r = ρ₁(θ)，r = ρ₂(θ) の間の部分の形も）。
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)（中心が原点の場合と一般の点 c の場合）。
   中心角が π 以下の扇形は，円板と2つの半平面の共通部分。半円（円板と，中心を通る直線の片側の
   共通部分）の面積 πr²/2。
@@ -530,107 +531,107 @@ theorem volume_openDisk (a b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
   rw [hset, Complex.volume_ball, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
     NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
 
-/-- `volume_annularSector` で使う特別な場合：0 ≤ r₁ ≤ r₂，0 ≤ φ ≤ 2π のとき，原点からの距離が
-r₁ 以上 r₂ 以下で偏角が -π 以上 -π + φ 以下の点全体の面積は ½(r₂² - r₁²)φ。
+/-- `volume_polar_between` で使う特別な場合：-π ≤ a ≤ b ≤ π のとき。
 偏角がほぼ極座標 `polarCoord` の範囲 -π < θ < π に収まるので，極座標で積分する。 -/
-theorem volume_annularSector_neg_pi {r₁ r₂ φ : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂) (hφ₀ : 0 ≤ φ)
-    (hφ : φ ≤ 2 * π) :
-    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc (-π) (-π + φ), p = (ρ * cos θ, ρ * sin θ)} =
-      ENNReal.ofReal ((r₂ ^ 2 - r₁ ^ 2) * φ / 2) := by
-  set S := {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc (-π) (-π + φ), p = (ρ * cos θ, ρ * sin θ)}
-  set R : Set (ℝ × ℝ) := Icc r₁ r₂ ×ˢ Icc (-π) (-π + φ)
-  -- S は長方形 R の極座標による像で，コンパクトなので可測。
-  have hSR : S = (fun q : ℝ × ℝ ↦ (q.1 * cos q.2, q.1 * sin q.2)) '' R := by
+theorem volume_polar_between_neg_pi_pi {ρ₁ ρ₂ : ℝ → ℝ} {a b : ℝ} (ha : -π ≤ a) (hab : a ≤ b)
+    (hb : b ≤ π) (hρ₁ : ContinuousOn ρ₁ (Icc a b)) (hρ₂ : ContinuousOn ρ₂ (Icc a b))
+    (h₀ : ∀ θ ∈ Icc a b, 0 ≤ ρ₁ θ) (h₁ : ∀ θ ∈ Icc a b, ρ₁ θ ≤ ρ₂ θ) :
+    volume {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc (ρ₁ θ) (ρ₂ θ), p = (r * cos θ, r * sin θ)} =
+      ENNReal.ofReal (∫ θ in a..b, 1 / 2 * (ρ₂ θ ^ 2 - ρ₁ θ ^ 2)) := by
+  set S := {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc (ρ₁ θ) (ρ₂ θ), p = (r * cos θ, r * sin θ)}
+  set K : Set (ℝ × ℝ) := {p | p.2 ∈ Icc a b ∧ p.1 ∈ Icc (ρ₁ p.2) (ρ₂ p.2)}
+  -- S は rθ 平面の縦線集合 K の極座標による像で，コンパクトなので可測。
+  have hKc : IsCompact K := by
+    have : K = Prod.swap '' {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (ρ₁ p.1) (ρ₂ p.1)} := by
+      rw [image_swap_eq_preimage_swap]
+      rfl
+    rw [this]
+    exact (isCompact_between hρ₁ hρ₂).image continuous_swap
+  have hK : MeasurableSet K := hKc.isClosed.measurableSet
+  have hSK : S = (fun q : ℝ × ℝ ↦ (q.1 * cos q.2, q.1 * sin q.2)) '' K := by
     ext p
-    simp only [S, R, mem_ofPred_eq, mem_image, mem_prod, Prod.exists]
     constructor
-    · rintro ⟨ρ, hρ, θ, hθ, rfl⟩
-      exact ⟨ρ, θ, ⟨hρ, hθ⟩, rfl⟩
-    · rintro ⟨ρ, θ, ⟨hρ, hθ⟩, rfl⟩
-      exact ⟨ρ, hρ, θ, hθ, rfl⟩
+    · rintro ⟨θ, hθ, r, hr, rfl⟩
+      exact ⟨(r, θ), ⟨hθ, hr⟩, rfl⟩
+    · rintro ⟨⟨r, θ⟩, ⟨hθ, hr⟩, rfl⟩
+      exact ⟨θ, hθ, r, hr, rfl⟩
   have hS : MeasurableSet S := by
-    rw [hSR]
-    exact ((isCompact_Icc.prod isCompact_Icc).image (by fun_prop)).isClosed.measurableSet
-  -- 極座標の範囲（ρ > 0，-π < θ < π）では，(ρ cos θ, ρ sin θ) ∈ S ⇔ (ρ, θ) ∈ R。
-  have hmem : ∀ p ∈ polarCoord.target, polarCoord.symm p ∈ S ↔ p ∈ R := by
-    rintro ⟨ρ, θ⟩ ⟨hρ, hθ⟩
-    simp only [mem_Ioi] at hρ
+    rw [hSK]
+    exact (hKc.image (by fun_prop)).isClosed.measurableSet
+  -- 極座標の範囲（r > 0，-π < θ < π）では，(r cos θ, r sin θ) ∈ S ⇔ (r, θ) ∈ K。
+  have hmem : ∀ p ∈ polarCoord.target, polarCoord.symm p ∈ S ↔ p ∈ K := by
+    rintro ⟨r, θ⟩ ⟨hr, hθ⟩
+    simp only [mem_Ioi] at hr
     simp only [mem_Ioo] at hθ
-    change (ρ * cos θ, ρ * sin θ) ∈ S ↔ _
+    change (r * cos θ, r * sin θ) ∈ S ↔ _
     constructor
-    · rintro ⟨ρ', hρ', θ', hθ', heq⟩
+    · rintro ⟨θ', hθ', r', hr', heq⟩
       simp only [Prod.mk.injEq] at heq
       obtain ⟨hc, hs⟩ := heq
-      have hρρ : ρ = ρ' := by
+      have hrr : r = r' := by
         have e (r t : ℝ) : r ^ 2 = (r * cos t) ^ 2 + (r * sin t) ^ 2 := by
           rw [mul_pow, mul_pow, ← mul_add, cos_sq_add_sin_sq, mul_one]
-        have h2 : ρ ^ 2 = ρ' ^ 2 := by rw [e ρ θ, e ρ' θ', hc, hs]
-        exact (pow_left_inj₀ hρ.le (h₀.trans hρ'.1) two_ne_zero).1 h2
-      subst hρρ
-      have hcos : cos θ = cos θ' := mul_left_cancel₀ hρ.ne' hc
-      have hsin : sin θ = sin θ' := mul_left_cancel₀ hρ.ne' hs
+        have h2 : r ^ 2 = r' ^ 2 := by rw [e r θ, e r' θ', hc, hs]
+        exact (pow_left_inj₀ hr.le ((h₀ θ' hθ').trans hr'.1) two_ne_zero).1 h2
+      subst hrr
+      have hcos : cos θ = cos θ' := mul_left_cancel₀ hr.ne' hc
+      have hsin : sin θ = sin θ' := mul_left_cancel₀ hr.ne' hs
       obtain rfl : θ = θ' := eq_of_cos_eq_of_sin_eq
-        (abs_sub_lt_iff.2 ⟨by linarith [hθ.2, hθ'.1], by linarith [hθ.1, hθ'.2, hφ]⟩) hcos hsin
-      exact ⟨hρ', hθ'⟩
-    · rintro ⟨hρ', hθ'⟩
-      exact ⟨ρ, hρ', θ, hθ', rfl⟩
-  -- 各成分の範囲は，端点を除いても測度が変わらない。
-  have hA : Ioi (0 : ℝ) ∩ Icc r₁ r₂ =ᵐ[volume] Icc r₁ r₂ := by
-    refine ae_eq_of_subset_of_measure_ge inter_subset_right ?_
-      (measurableSet_Ioi.inter measurableSet_Icc).nullMeasurableSet (by simp)
-    calc volume (Icc r₁ r₂) = volume (Ioo r₁ r₂) := by simp
-      _ ≤ volume (Ioi (0 : ℝ) ∩ Icc r₁ r₂) :=
-        measure_mono fun x hx ↦ ⟨h₀.trans_lt hx.1, Ioo_subset_Icc_self hx⟩
-  have hB : Ioo (-π) π ∩ Icc (-π) (-π + φ) =ᵐ[volume] Icc (-π) (-π + φ) := by
-    refine ae_eq_of_subset_of_measure_ge inter_subset_right ?_
-      (measurableSet_Ioo.inter measurableSet_Icc).nullMeasurableSet (by simp)
-    calc volume (Icc (-π) (-π + φ)) = volume (Ioo (-π) (-π + φ)) := by simp
-      _ ≤ volume (Ioo (-π) π ∩ Icc (-π) (-π + φ)) :=
-        measure_mono fun x hx ↦ ⟨⟨hx.1, by linarith [hx.2]⟩, Ioo_subset_Icc_self hx⟩
-  rw [← lintegral_indicator_one hS, ← lintegral_comp_polarCoord_symm]
+        (abs_sub_lt_iff.2 ⟨by linarith [hθ.2, hθ'.1], by linarith [hθ.1, hθ'.2]⟩) hcos hsin
+      exact ⟨hθ', hr'⟩
+    · rintro ⟨hθ', hr'⟩
+      exact ⟨θ, hθ', r, hr', rfl⟩
+  -- θ を止めて r で積分すると ∫ r dr = ½(ρ₂(θ)² - ρ₁(θ)²)。
+  have hin (θ : ℝ) : ∫⁻ r in Ioi 0, K.indicator (fun p ↦ ENNReal.ofReal p.1) (r, θ) =
+      (Icc a b).indicator (fun θ ↦ ENNReal.ofReal (1 / 2 * (ρ₂ θ ^ 2 - ρ₁ θ ^ 2))) θ := by
+    by_cases hθ : θ ∈ Icc a b
+    · have : (fun r ↦ K.indicator (fun p ↦ ENNReal.ofReal p.1) (r, θ)) =
+          (Icc (ρ₁ θ) (ρ₂ θ)).indicator fun r ↦ ENNReal.ofReal r := by
+        ext r
+        by_cases hr : r ∈ Icc (ρ₁ θ) (ρ₂ θ)
+        · rw [indicator_of_mem hr, indicator_of_mem (show (r, θ) ∈ K from ⟨hθ, hr⟩)]
+        · rw [indicator_of_notMem hr, indicator_of_notMem fun h : (r, θ) ∈ K ↦ hr h.2]
+      rw [this, setLIntegral_congr Ioi_ae_eq_Ici, setLIntegral_indicator measurableSet_Icc,
+        inter_eq_left.2 (Icc_subset_Ici_self.trans (Ici_subset_Ici.2 (h₀ θ hθ))),
+        indicator_of_mem hθ,
+        ← ofReal_integral_eq_lintegral_ofReal (f := fun x : ℝ ↦ x) continuous_id.integrableOn_Icc
+          (ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ (h₀ θ hθ).trans hx.1),
+        integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (h₁ θ hθ), integral_id]
+      congr 1
+      ring
+    · rw [indicator_of_notMem hθ]
+      simp only [indicator_of_notMem fun h : (_, θ) ∈ K ↦ hθ h.1, lintegral_zero]
   have hcongr : ∫⁻ p in polarCoord.target, ENNReal.ofReal p.1 • S.indicator 1 (polarCoord.symm p) =
-      ∫⁻ p in polarCoord.target, R.indicator (fun p ↦ ENNReal.ofReal p.1) p := by
+      ∫⁻ p in polarCoord.target, K.indicator (fun p ↦ ENNReal.ofReal p.1) p := by
     refine setLIntegral_congr_fun polarCoord.open_target.measurableSet fun p hp ↦ ?_
-    by_cases h : p ∈ R
+    by_cases h : p ∈ K
     · rw [indicator_of_mem ((hmem p hp).2 h), indicator_of_mem h]
       simp
     · rw [indicator_of_notMem (fun h' ↦ h ((hmem p hp).1 h')), indicator_of_notMem h]
       simp
-  rw [hcongr, setLIntegral_indicator (measurableSet_Icc.prod measurableSet_Icc)]
-  have htR : R ∩ polarCoord.target =
-      (Ioi (0 : ℝ) ∩ Icc r₁ r₂) ×ˢ (Ioo (-π) π ∩ Icc (-π) (-π + φ)) := by
-    simp only [R, polarCoord, prod_inter_prod]
-    rw [inter_comm (Icc r₁ r₂), inter_comm (Icc (-π) (-π + φ))]
-  rw [htR, Measure.volume_eq_prod, ← Measure.prod_restrict]
-  have h := lintegral_prod_mul (μ := volume.restrict (Ioi (0 : ℝ) ∩ Icc r₁ r₂))
-    (ν := volume.restrict (Ioo (-π) π ∩ Icc (-π) (-π + φ))) (f := fun x ↦ ENNReal.ofReal x)
-    (g := fun _ ↦ 1) (by fun_prop) (by fun_prop)
-  simp only [mul_one] at h
-  rw [h, setLIntegral_one, setLIntegral_congr hA, measure_congr hB, Real.volume_Icc,
-    ← ofReal_integral_eq_lintegral_ofReal (f := fun x : ℝ ↦ x) (continuous_id.integrableOn_Icc)
-      (ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ h₀.trans hx.1),
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h₁, integral_id,
-    ← ENNReal.ofReal_mul' (by linarith)]
-  congr 1
-  ring
+  rw [← lintegral_indicator_one hS, ← lintegral_comp_polarCoord_symm, hcongr, polarCoord_target,
+    Measure.volume_eq_prod, ← Measure.prod_restrict,
+    lintegral_prod_symm _ (Measurable.indicator (by fun_prop) hK).aemeasurable]
+  simp only [hin]
+  rw [setLIntegral_congr Ioo_ae_eq_Icc, setLIntegral_indicator measurableSet_Icc,
+    inter_eq_left.2 (Icc_subset_Icc ha hb), intervalIntegral.integral_of_le hab,
+    ← integral_Icc_eq_integral_Ioc]
+  refine (ofReal_integral_eq_lintegral_ofReal
+    (((hρ₂.pow 2).sub (hρ₁.pow 2)).integrableOn_Icc.const_mul _)
+    (ae_restrict_of_forall_mem measurableSet_Icc fun θ hθ ↦ ?_)).symm
+  exact mul_nonneg (by norm_num) (sub_nonneg.2 (pow_le_pow_left₀ (h₀ θ hθ) (h₁ θ hθ) 2))
 
-/-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，点 c からの距離が r₁ 以上 r₂ 以下で
-c から見た偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。 -/
-theorem volume_annularSector_center (c : ℝ × ℝ) {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂)
-    (hαβ : α ≤ β) (hβ : β ≤ α + 2 * π) :
-    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
-      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} =
-      ENNReal.ofReal ((r₂ ^ 2 - r₁ ^ 2) * (β - α) / 2) := by
-  -- c を原点に移す平行移動で，原点を中心とする扇形環にうつる。
-  have htr : {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
-      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} = (fun p ↦ p + -c) ⁻¹'
-      {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} := by
-    ext p
-    simp only [mem_ofPred_eq, mem_preimage, Prod.ext_iff, ← sub_eq_add_neg, Prod.fst_sub,
-      Prod.snd_sub, sub_eq_iff_eq_add']
-  rw [htr, measure_preimage_add_right]
-  -- 原点のまわりの角 t = α + π の回転 L で，偏角 -π ～ -π + (β - α) の扇形環にうつる。
-  set t := α + π
+/-- 極方程式の面積の公式（2曲線の間）：a ≤ b ≤ a + 2π で ρ₁，ρ₂ が連続，0 ≤ ρ₁(θ) ≤ ρ₂(θ) の
+とき，2曲線 r = ρ₁(θ)，r = ρ₂(θ) の間の a ≤ θ ≤ b の部分（ρ₁(θ) ≤ r ≤ ρ₂(θ) を満たす点
+(r cos θ, r sin θ) の全体）の面積は ∫_a^b ½(ρ₂(θ)² - ρ₁(θ)²) dθ。
+b = a + 2π（曲線が原点を1周する）でもよい。 -/
+theorem volume_polar_between {ρ₁ ρ₂ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hb : b ≤ a + 2 * π)
+    (hρ₁ : ContinuousOn ρ₁ (Icc a b)) (hρ₂ : ContinuousOn ρ₂ (Icc a b))
+    (h₀ : ∀ θ ∈ Icc a b, 0 ≤ ρ₁ θ) (h₁ : ∀ θ ∈ Icc a b, ρ₁ θ ≤ ρ₂ θ) :
+    volume {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc (ρ₁ θ) (ρ₂ θ), p = (r * cos θ, r * sin θ)} =
+      ENNReal.ofReal (∫ θ in a..b, 1 / 2 * (ρ₂ θ ^ 2 - ρ₁ θ ^ 2)) := by
+  -- 原点のまわりの角 t = a + π の回転 L で，偏角 -π ～ b - t の図形からうつる。
+  set t := a + π with ht
   set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
     (LinearMap.fst ℝ ℝ ℝ).smulRight (cos t, sin t) +
       (LinearMap.snd ℝ ℝ ℝ).smulRight (-sin t, cos t) with hL
@@ -638,24 +639,64 @@ theorem volume_annularSector_center (c : ℝ × ℝ) {r₁ r₂ α β : ℝ} (h�
     rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
     simp [LinearMap.toMatrix_apply, hL]
     nlinarith [sin_sq_add_cos_sq t]
-  have hrot (ρ θ : ℝ) : L (ρ * cos θ, ρ * sin θ) = (ρ * cos (θ + t), ρ * sin (θ + t)) := by
+  have hrot (r θ : ℝ) : L (r * cos θ, r * sin θ) = (r * cos (θ + t), r * sin (θ + t)) := by
     simp only [hL, LinearMap.add_apply, LinearMap.smulRight_apply, LinearMap.fst_apply,
       LinearMap.snd_apply, Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk, cos_add, sin_add]
     congr 1 <;> ring
-  have himage : {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β, p = (ρ * cos θ, ρ * sin θ)} =
-      L '' {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc (-π) (-π + (β - α)),
-        p = (ρ * cos θ, ρ * sin θ)} := by
+  have hmaps : MapsTo (· + t) (Icc (-π) (b - t)) (Icc a b) := fun θ hθ ↦
+    ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
+  have himage : {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc (ρ₁ θ) (ρ₂ θ),
+      p = (r * cos θ, r * sin θ)} =
+      L '' {p : ℝ × ℝ | ∃ θ ∈ Icc (-π) (b - t), ∃ r ∈ Icc (ρ₁ (θ + t)) (ρ₂ (θ + t)),
+        p = (r * cos θ, r * sin θ)} := by
     ext p
     constructor
-    · rintro ⟨ρ, hρ, θ, hθ, rfl⟩
-      refine ⟨(ρ * cos (θ - t), ρ * sin (θ - t)), ⟨ρ, hρ, θ - t, ⟨?_, ?_⟩, rfl⟩, ?_⟩
+    · rintro ⟨θ, hθ, r, hr, rfl⟩
+      refine ⟨(r * cos (θ - t), r * sin (θ - t)), ⟨θ - t, ⟨?_, ?_⟩, r, ?_, rfl⟩, ?_⟩
       · linarith [hθ.1]
       · linarith [hθ.2]
+      · rwa [sub_add_cancel]
       · rw [hrot, sub_add_cancel]
-    · rintro ⟨_, ⟨ρ, hρ, θ, hθ, rfl⟩, rfl⟩
-      exact ⟨ρ, hρ, θ + t, ⟨by linarith [hθ.1], by linarith [hθ.2]⟩, hrot ρ θ⟩
+    · rintro ⟨_, ⟨θ, hθ, r, hr, rfl⟩, rfl⟩
+      exact ⟨θ + t, hmaps hθ, r, hr, hrot r θ⟩
   rw [himage, Measure.addHaar_image_linearMap, hdet, abs_one, ENNReal.ofReal_one, one_mul,
-    volume_annularSector_neg_pi h₀ h₁ (by linarith) (by linarith)]
+    volume_polar_between_neg_pi_pi (ρ₁ := fun θ ↦ ρ₁ (θ + t)) (ρ₂ := fun θ ↦ ρ₂ (θ + t)) le_rfl
+      (by linarith) (by linarith) (hρ₁.comp (by fun_prop) hmaps) (hρ₂.comp (by fun_prop) hmaps)
+      (fun θ hθ ↦ h₀ _ (hmaps hθ)) fun θ hθ ↦ h₁ _ (hmaps hθ),
+    intervalIntegral.integral_comp_add_right (fun θ ↦ 1 / 2 * (ρ₂ θ ^ 2 - ρ₁ θ ^ 2)),
+    sub_add_cancel, ht, neg_add_cancel_comm_assoc]
+
+/-- 極方程式の面積の公式 S = ∫_a^b ½r² dθ：a ≤ b ≤ a + 2π で ρ が連続，ρ(θ) ≥ 0 のとき，
+曲線 r = ρ(θ)（a ≤ θ ≤ b）と2つの半直線 θ = a，θ = b で囲まれた図形（0 ≤ r ≤ ρ(θ) を満たす点
+(r cos θ, r sin θ) の全体）の面積は ∫_a^b ½ρ(θ)² dθ。
+`volume_polar_between` で ρ₁ = 0 の場合。 -/
+theorem area_polar {ρ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hb : b ≤ a + 2 * π)
+    (hρ : ContinuousOn ρ (Icc a b)) (hρ₀ : ∀ θ ∈ Icc a b, 0 ≤ ρ θ) :
+    (volume {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc 0 (ρ θ),
+      p = (r * cos θ, r * sin θ)}).toReal = ∫ θ in a..b, 1 / 2 * ρ θ ^ 2 := by
+  rw [volume_polar_between (ρ₁ := fun _ ↦ 0) hab hb continuousOn_const hρ (fun _ _ ↦ le_rfl) hρ₀]
+  simp only [zero_pow two_ne_zero, sub_zero]
+  exact ENNReal.toReal_ofReal (intervalIntegral.integral_nonneg hab fun θ _ ↦ by positivity)
+
+/-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，点 c からの距離が r₁ 以上 r₂ 以下で
+c から見た偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。
+c を原点に平行移動すると，`volume_polar_between` で ρ₁，ρ₂ が定数の場合になる。 -/
+theorem volume_annularSector_center (c : ℝ × ℝ) {r₁ r₂ α β : ℝ} (h₀ : 0 ≤ r₁) (h₁ : r₁ ≤ r₂)
+    (hαβ : α ≤ β) (hβ : β ≤ α + 2 * π) :
+    volume {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
+      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} =
+      ENNReal.ofReal ((r₂ ^ 2 - r₁ ^ 2) * (β - α) / 2) := by
+  have htr : {p : ℝ × ℝ | ∃ ρ ∈ Icc r₁ r₂, ∃ θ ∈ Icc α β,
+      p = (c.1 + ρ * cos θ, c.2 + ρ * sin θ)} = (fun p ↦ p + -c) ⁻¹'
+      {p : ℝ × ℝ | ∃ θ ∈ Icc α β, ∃ ρ ∈ Icc r₁ r₂, p = (ρ * cos θ, ρ * sin θ)} := by
+    ext p
+    simp only [mem_ofPred_eq, mem_preimage, Prod.ext_iff, ← sub_eq_add_neg, Prod.fst_sub,
+      Prod.snd_sub, sub_eq_iff_eq_add']
+    exact ⟨fun ⟨ρ, hρ, θ, hθ, h⟩ ↦ ⟨θ, hθ, ρ, hρ, h⟩, fun ⟨θ, hθ, ρ, hρ, h⟩ ↦ ⟨ρ, hρ, θ, hθ, h⟩⟩
+  rw [htr, measure_preimage_add_right, volume_polar_between hαβ hβ continuousOn_const
+    continuousOn_const (fun _ _ ↦ h₀) fun _ _ ↦ h₁, intervalIntegral.integral_const, smul_eq_mul]
+  congr 1
+  ring
 
 /-- 扇形環の面積：0 ≤ r₁ ≤ r₂，α ≤ β ≤ α + 2π のとき，原点からの距離が r₁ 以上 r₂ 以下で
 偏角が α 以上 β 以下の点全体の面積は ½(r₂² - r₁²)(β - α)。

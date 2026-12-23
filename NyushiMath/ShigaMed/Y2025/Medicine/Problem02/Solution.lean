@@ -588,104 +588,6 @@ end Alt.AMGM
 
 namespace Alt.Polar
 
-/-- 極方程式の面積の公式：-π < a ≤ b < π で r = ρ(θ) ≥ 0 が連続のとき，曲線 r = ρ(θ)（a ≤ θ ≤ b）と
-2つの半直線 θ = a，θ = b で囲まれた図形の面積は ∫_a^b (1/2)ρ(θ)² dθ。 -/
-theorem area_polar {ρ : ℝ → ℝ} {a b : ℝ} (ha : -π < a) (hab : a ≤ b) (hb : b < π)
-    (hρ : ContinuousOn ρ (Set.Icc a b)) (hρ₀ : ∀ θ ∈ Set.Icc a b, 0 ≤ ρ θ) :
-    (volume {p : ℝ × ℝ | ∃ θ ∈ Set.Icc a b, ∃ r ∈ Set.Icc 0 (ρ θ),
-      p = (r * cos θ, r * sin θ)}).toReal = ∫ θ in a..b, 1 / 2 * ρ θ ^ 2 := by
-  set S := {p : ℝ × ℝ | ∃ θ ∈ Set.Icc a b, ∃ r ∈ Set.Icc 0 (ρ θ), p = (r * cos θ, r * sin θ)}
-  -- S は有界閉集合の連続な像なので可測
-  have hS : MeasurableSet S := by
-    have hK := NyushiMath.isCompact_between (u := fun _ ↦ (0 : ℝ)) (v := ρ)
-      (continuousOn_const (s := Set.Icc a b)) hρ
-    have : S = (fun q : ℝ × ℝ ↦ (q.2 * cos q.1, q.2 * sin q.1)) ''
-        {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc 0 (ρ p.1)} := by
-      ext p
-      constructor
-      · rintro ⟨θ, hθ, r, hr, rfl⟩
-        exact ⟨(θ, r), ⟨hθ, hr⟩, rfl⟩
-      · rintro ⟨⟨θ, r⟩, ⟨hθ, hr⟩, rfl⟩
-        exact ⟨θ, hθ, r, hr, rfl⟩
-    rw [this]
-    exact (hK.image (by fun_prop)).isClosed.measurableSet
-  -- 極座標の範囲（r > 0，-π < θ < π）では，点が S に入るのは a ≤ θ ≤ b，r ≤ ρ(θ) のとき
-  have hmem : ∀ p ∈ polarCoord.target,
-      polarCoord.symm p ∈ S ↔ p.2 ∈ Set.Icc a b ∧ p.1 ≤ ρ p.2 := by
-    rintro ⟨r, θ⟩ hp
-    have hr : 0 < r := hp.1
-    constructor
-    · rintro ⟨θ', hθ', r', hr', h⟩
-      have hr₀ : r' ≠ 0 := by
-        rintro rfl
-        have h₁ : r * cos θ = 0 := by simpa using congrArg Prod.fst h
-        have h₂ : r * sin θ = 0 := by simpa using congrArg Prod.snd h
-        have := sin_sq_add_cos_sq θ
-        rw [(mul_eq_zero.1 h₁).resolve_left hr.ne', (mul_eq_zero.1 h₂).resolve_left hr.ne'] at this
-        norm_num at this
-      have hp' : (r', θ') ∈ polarCoord.target :=
-        ⟨lt_of_le_of_ne hr'.1 hr₀.symm, by linarith [hθ'.1], by linarith [hθ'.2]⟩
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (polarCoord.symm.injOn hp hp' h)
-      exact ⟨hθ', hr'.2⟩
-    · rintro ⟨hθ, hr'⟩
-      exact ⟨θ, hθ, r, ⟨hr.le, hr'⟩, rfl⟩
-  set K : Set (ℝ × ℝ) := {p | p.2 ∈ Set.Icc a b ∧ 0 < p.1 ∧ p.1 ≤ ρ p.2}
-  have hKeq : polarCoord.target ∩ polarCoord.symm ⁻¹' S = K := by
-    ext ⟨r, θ⟩
-    constructor
-    · rintro ⟨hp, h⟩
-      exact ⟨((hmem _ hp).1 h).1, hp.1, ((hmem _ hp).1 h).2⟩
-    · rintro ⟨hθ, hr, h⟩
-      have hp : (r, θ) ∈ polarCoord.target :=
-        ⟨hr, by linarith [hθ.1], by linarith [hθ.2]⟩
-      exact ⟨hp, (hmem _ hp).2 ⟨hθ, h⟩⟩
-  have hK : MeasurableSet K := by
-    rw [← hKeq]
-    exact polarCoord.open_target.measurableSet.inter
-      (hS.preimage continuous_polarCoord_symm.measurable)
-  -- θ を止めて r で積分すると ∫_0^{ρ(θ)} r dr = (1/2)ρ(θ)²
-  have hin (θ : ℝ) : ∫⁻ r, K.indicator (fun p ↦ ENNReal.ofReal p.1) (r, θ) =
-      (Set.Icc a b).indicator (fun θ ↦ ENNReal.ofReal (1 / 2 * ρ θ ^ 2)) θ := by
-    by_cases hθ : θ ∈ Set.Icc a b
-    · have : (fun r ↦ K.indicator (fun p ↦ ENNReal.ofReal p.1) (r, θ)) =
-          (Set.Ioc 0 (ρ θ)).indicator fun r ↦ ENNReal.ofReal r := by
-        ext r
-        by_cases hr : r ∈ Set.Ioc 0 (ρ θ)
-        · rw [Set.indicator_of_mem hr, Set.indicator_of_mem (show (r, θ) ∈ K from ⟨hθ, hr⟩)]
-        · rw [Set.indicator_of_notMem hr, Set.indicator_of_notMem fun h : (r, θ) ∈ K ↦ hr h.2]
-      rw [this, lintegral_indicator measurableSet_Ioc, Set.indicator_of_mem hθ,
-        ← ofReal_integral_eq_lintegral_ofReal (f := fun x : ℝ ↦ x)
-          (continuous_id.integrableOn_Ioc (a := 0) (b := ρ θ))
-          (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ hx.1.le),
-        ← intervalIntegral.integral_of_le (hρ₀ θ hθ), integral_id]
-      congr 1
-      ring
-    · rw [Set.indicator_of_notMem hθ]
-      simp only [Set.indicator_of_notMem fun h : (_, θ) ∈ K ↦ hθ h.1, lintegral_zero]
-  have hint : IntegrableOn (fun θ ↦ 1 / 2 * ρ θ ^ 2) (Set.Icc a b) :=
-    (hρ.pow 2).integrableOn_Icc.const_mul _
-  have hv : volume S = ENNReal.ofReal (∫ θ in a..b, 1 / 2 * ρ θ ^ 2) := by
-    rw [← lintegral_indicator_one hS, ← lintegral_comp_polarCoord_symm]
-    have : ∫⁻ p in polarCoord.target, ENNReal.ofReal p.1 • S.indicator 1 (polarCoord.symm p) =
-        ∫⁻ p, K.indicator (fun p ↦ ENNReal.ofReal p.1) p := by
-      rw [← lintegral_indicator polarCoord.open_target.measurableSet, ← hKeq,
-        ← Set.indicator_indicator]
-      refine lintegral_congr fun p ↦ congrFun (congrArg _ (funext fun q ↦ ?_)) p
-      by_cases h : polarCoord.symm q ∈ S
-      · rw [Set.indicator_of_mem h, Set.indicator_of_mem (Set.mem_preimage.2 h)]
-        simp
-      · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (mt Set.mem_preimage.1 h)]
-        simp
-    rw [this, Measure.volume_eq_prod, lintegral_prod_symm _
-      (Measurable.indicator (by fun_prop) hK).aemeasurable]
-    simp only [hin]
-    rw [lintegral_indicator measurableSet_Icc, intervalIntegral.integral_of_le hab,
-      ← integral_Icc_eq_integral_Ioc,
-      ofReal_integral_eq_lintegral_ofReal hint
-        (Filter.Eventually.of_forall fun θ ↦ mul_nonneg (by norm_num) (sq_nonneg _))]
-  rw [hv, ENNReal.toReal_ofReal]
-  exact intervalIntegral.integral_nonneg hab fun θ _ ↦ by positivity
-
 /-- 囲まれた部分を原点に関して対称に移すと，0 ≤ θ ≤ π/3，0 ≤ r ≤ OQ = 2 - 1/cos θ を満たす点
 (r cos θ, r sin θ) の全体になる。 -/
 theorem between_eq_preimage_neg {Y : ℝ → ℝ}
@@ -793,7 +695,7 @@ theorem part4 (B : Plane) (hB : IsB B) :
   have hπ := pi_pos
   rw [← NyushiMath.volume_preimage_toLp_fin_two, preimage_region hB hY h,
     between_eq_preimage_neg h, Measure.measure_preimage_neg,
-    area_polar (by linarith) (by linarith) (by linarith) ?_ fun θ hθ ↦ ?_, integral_polar]
+    NyushiMath.area_polar (by linarith) (by linarith) ?_ fun θ hθ ↦ ?_, integral_polar]
   · exact continuousOn_const.sub (continuousOn_const.div continuous_cos.continuousOn
       fun θ hθ ↦ (cos_pos_of_mem hθ).ne')
   · -- 0 ≤ θ ≤ π/3 で 1/cos θ ≤ 2

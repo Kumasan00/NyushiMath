@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Limit
 import NyushiMath.Lib.NormalVector
@@ -451,5 +452,58 @@ theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :
     exact ⟨H, hH.1, radius_eq hH.1 rfl hB.symm hC.symm ▸ inter_eq_circle hS hH⟩
 
 end Alt.LawOfSines
+
+namespace Alt.Pythagorean
+
+/-- S の半径は OP = √6。 -/
+theorem radius_eq {S : Sphere Space} (hS : IsS S) : S.radius = √6 := by
+  rw [← mem_sphere.1 hS.1, part4 hS, O, NyushiMath.vec_dist_fin_three]
+  norm_num
+
+/-- (5) より PH² = (4/3)² + (4/3)² + (-4/3)² = 16/3。 -/
+theorem dist_center_foot_sq {S : Sphere Space} (hS : IsS S) {H : Space}
+    (hH : IsFoot S.center H) : dist S.center H ^ 2 = 16 / 3 := by
+  rw [dist_comm, dist_eq_norm, part5 hS hH, NyushiMath.norm_sq_eq_fin_three]
+  simp only [Matrix.cons_val]
+  norm_num
+
+/-- 球面 S と平面 α の交わりは，H を中心とする半径 √(OP² - PH²) = √(6 - 16/3) = √6/3 の α 上の円。 -/
+theorem inter_eq {S : Sphere Space} (hS : IsS S) {H : Space} (hH : IsFoot S.center H) :
+    (S : Set Space) ∩ α = {X | X ∈ α ∧ dist X H = √6 / 3} := by
+  have hperp : S.center - H ∈ α.directionᗮ := by
+    refine (Submodule.mem_orthogonal' _ _).2 fun v hv ↦ ?_
+    -- α に平行なベクトル v は v = HX→（X は α 上の点）と書ける
+    have h := hH.2 (v +ᵥ H) (AffineSubspace.vadd_mem_of_mem_direction hv hH.1)
+    rw [vadd_eq_add, add_sub_cancel_right] at h
+    rw [← neg_sub, inner_neg_left, h, neg_zero]
+  have hsq := dist_center_foot_sq hS hH
+  have hle : dist S.center H ≤ √6 := Real.le_sqrt_of_sq_le (by rw [hsq]; norm_num)
+  have hr : √(√6 ^ 2 - dist S.center H ^ 2) = √6 / 3 := by
+    rw [hsq, Real.sq_sqrt (by norm_num), show (6 - 16 / 3 : ℝ) = 6 / 3 ^ 2 by norm_num,
+      Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
+  have h : (α : Set Space) ∩ Metric.sphere S.center S.radius =
+      (α : Set Space) ∩ Metric.sphere H (√6 / 3) := by
+    rw [radius_eq hS, NyushiMath.inter_sphere_eq_inter_sphere_foot α hH.1 hperp hle, hr]
+  rw [Set.inter_comm]
+  exact h
+
+/-- (6) 別解（三平方の定理）：球面 S と平面 α が交わってできる円の半径は，S の半径 √6 と PH = 4√3/3 から
+√(6 - 16/3) = √6/3。 -/
+theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :
+    (∃ Q ∈ α, (S : Set Space) ∩ α = {X | X ∈ α ∧ dist X Q = r}) ↔ r = √6 / 3 := by
+  obtain ⟨H, hH⟩ := exists_isFoot S.center
+  have hcirc := inter_eq hS hH
+  constructor
+  · rintro ⟨Q, hQ, h⟩
+    -- 円の中心は A，B，C から等距離にある α 上の点なので，Q = H
+    obtain ⟨hA, hB, hC⟩ := dist_eq_of_inter_eq hS h
+    obtain ⟨hA', hB', hC'⟩ := dist_eq_of_inter_eq hS hcirc
+    have hQH : Q = H := (eq_centroid hQ (hA.trans hB.symm) (hA.trans hC.symm)).trans
+      (eq_centroid hH.1 (hA'.trans hB'.symm) (hA'.trans hC'.symm)).symm
+    rw [← hA, hQH, hA']
+  · rintro rfl
+    exact ⟨H, hH.1, hcirc⟩
+
+end Alt.Pythagorean
 
 end NyushiMath.UEC.Y2026.LateScience.Problem05

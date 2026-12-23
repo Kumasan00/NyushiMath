@@ -29,6 +29,8 @@ import NyushiMath.Lib.InverseFunction
 - 定積分で表された関数の微分 d/dx ∫_{g(x)}^{h(x)} f(t) dt = f(h(x)) h'(x) - f(g(x)) g'(x)。
   f は端点を含む開区間で連続ならよい（log t，1/t など）。Mathlib には端点の一方が定数の場合
   （`intervalIntegral.integral_hasDerivAt_right` など）だけがある。
+- 凸な曲線の定積分と台形の面積の比較：下に凸なら ∫_a^b f(x) dx < (f(a) + f(b))(b - a)/2，上に凸なら
+  逆向き。Mathlib の台形公式 `trapezoidal_integral` は誤差の絶対値の評価で，凸性から大小を出す形はない。
 -/
 
 @[expose] public section
@@ -481,5 +483,52 @@ theorem hasDerivAt_integral_comp {f : ℝ → ℝ} (hf : Continuous f) {g h : �
     HasDerivAt (fun x ↦ ∫ t in g x..h x, f t) (f (h x) * h' - f (g x) * g') x :=
   hasDerivAt_integral_comp_of_continuousOn isOpen_univ ordConnected_univ hf.continuousOn hg hh
     (mem_univ _) (mem_univ _)
+
+/-- 凸な曲線の定積分と台形の面積の比較（下に凸）：a < b で f が a ≤ x ≤ b で連続かつ狭義に下に凸のとき，
+a < x < b で曲線 y = f(x) は両端を結ぶ線分（弦）より下にあるので，∫_a^b f(x) dx は台形の面積
+(f(a) + f(b))(b - a)/2 より小さい。 -/
+theorem integral_lt_trapezoid {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : StrictConvexOn ℝ (Icc a b) f) (hc : ContinuousOn f (Icc a b)) :
+    ∫ x in a..b, f x < (f a + f b) * (b - a) / 2 := by
+  have hba : 0 < b - a := sub_pos.2 hab
+  have hchord (x : ℝ) (hx : x ∈ Ioo a b) :
+      f x < (f b - f a) / (b - a) * (x - a) + f a := by
+    have h := hf.2 (left_mem_Icc.2 hab.le) (right_mem_Icc.2 hab.le) hab.ne
+      (div_pos (sub_pos.2 hx.2) hba) (div_pos (sub_pos.2 hx.1) hba)
+      (by field_simp; ring)
+    simp only [smul_eq_mul] at h
+    have hx' : (b - x) / (b - a) * a + (x - a) / (b - a) * b = x := by
+      field_simp
+      ring
+    rw [hx'] at h
+    refine h.trans_eq ?_
+    field_simp
+    ring
+  have hle (x : ℝ) (hx : x ∈ Ioc a b) :
+      f x ≤ (f b - f a) / (b - a) * (x - a) + f a := by
+    rcases hx.2.eq_or_lt with rfl | hxb
+    · rw [div_mul_cancel₀ _ hba.ne']
+      linarith
+    · exact (hchord x ⟨hx.1, hxb⟩).le
+  have hmid : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
+  refine (intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hab hc
+    (by fun_prop) hle ⟨_, Ioo_subset_Icc_self hmid, hchord _ hmid⟩).trans_eq ?_
+  rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _), integral_id,
+    intervalIntegral.integral_const, intervalIntegral.integral_const, smul_eq_mul, smul_eq_mul]
+  field_simp
+  ring
+
+/-- 凸な曲線の定積分と台形の面積の比較（上に凸）：a < b で f が a ≤ x ≤ b で連続かつ狭義に上に凸のとき，
+a < x < b で曲線 y = f(x) は両端を結ぶ線分（弦）より上にあるので，∫_a^b f(x) dx は台形の面積
+(f(a) + f(b))(b - a)/2 より大きい。`integral_lt_trapezoid` を -f に使った場合。 -/
+theorem trapezoid_lt_integral {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : StrictConcaveOn ℝ (Icc a b) f) (hc : ContinuousOn f (Icc a b)) :
+    (f a + f b) * (b - a) / 2 < ∫ x in a..b, f x := by
+  have h := integral_lt_trapezoid hab hf.neg hc.neg
+  simp only [Pi.neg_apply, intervalIntegral.integral_neg] at h
+  linarith
 
 end NyushiMath

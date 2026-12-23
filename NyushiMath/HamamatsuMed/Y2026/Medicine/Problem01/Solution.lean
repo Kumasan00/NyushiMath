@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -370,42 +371,6 @@ theorem part3 {α : ℝ} (hα : Real.exp (-α) = α) :
   rw [area_region hα, integral_exp_part hα, integral_log_part hα]
   ring
 
-/-- 下に凸な曲線 y = f(x) は，a < x < b で両端を結ぶ線分より下にあるので，∫_a^b f(x) dx は
-台形の面積 (f(a) + f(b))(b - a)/2 より小さい。 -/
-theorem integral_lt_trapezoid {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
-    (hf : StrictConvexOn ℝ (Set.Icc a b) f) (hc : ContinuousOn f (Set.Icc a b)) :
-    ∫ x in a..b, f x < (f a + f b) * (b - a) / 2 := by
-  have hba : 0 < b - a := sub_pos.2 hab
-  have hchord (x : ℝ) (hx : x ∈ Set.Ioo a b) :
-      f x < (f b - f a) / (b - a) * (x - a) + f a := by
-    have h := hf.2 (Set.left_mem_Icc.2 hab.le) (Set.right_mem_Icc.2 hab.le) hab.ne
-      (div_pos (sub_pos.2 hx.2) hba) (div_pos (sub_pos.2 hx.1) hba)
-      (by field_simp; ring)
-    simp only [smul_eq_mul] at h
-    have hx' : (b - x) / (b - a) * a + (x - a) / (b - a) * b = x := by
-      field_simp
-      ring
-    rw [hx'] at h
-    refine h.trans_eq ?_
-    field_simp
-    ring
-  have hle (x : ℝ) (hx : x ∈ Set.Ioc a b) :
-      f x ≤ (f b - f a) / (b - a) * (x - a) + f a := by
-    rcases hx.2.eq_or_lt with rfl | hxb
-    · rw [div_mul_cancel₀ _ hba.ne']
-      linarith
-    · exact (hchord x ⟨hx.1, hxb⟩).le
-  have hmid : (a + b) / 2 ∈ Set.Ioo a b := ⟨by linarith, by linarith⟩
-  refine (intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hab hc
-    (by fun_prop) hle ⟨_, Set.Ioo_subset_Icc_self hmid, hchord _ hmid⟩).trans_eq ?_
-  rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
-    (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
-    (Continuous.intervalIntegrable (by fun_prop) _ _), integral_id,
-    intervalIntegral.integral_const, intervalIntegral.integral_const, smul_eq_mul, smul_eq_mul]
-  field_simp
-  ring
-
 /-- 曲線 y = e^(-x) は下に凸。 -/
 theorem strictConvexOn_exp_neg : StrictConvexOn ℝ Set.univ fun x : ℝ ↦ Real.exp (-x) := by
   refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab ↦ ?_⟩
@@ -419,10 +384,10 @@ theorem strictConvexOn_exp_neg : StrictConvexOn ℝ Set.univ fun x : ℝ ↦ Rea
 囲まれた部分の面積は四角形 OPRQ の面積 α より小さい：-α² - 2α + 2 < α。 -/
 theorem area_lt_quadrilateral {α : ℝ} (hα : Real.exp (-α) = α) : -α ^ 2 - 2 * α + 2 < α := by
   obtain ⟨h0, h1⟩ := root_mem_Ioo hα
-  have he := integral_lt_trapezoid h0
+  have he := NyushiMath.integral_lt_trapezoid h0
     (strictConvexOn_exp_neg.subset (Set.subset_univ _) (convex_Icc 0 α)) (by fun_prop)
   have hsub : Set.Icc α 1 ⊆ Set.Ioi 0 := fun x hx ↦ h0.trans_le hx.1
-  have hl := integral_lt_trapezoid h1
+  have hl := NyushiMath.integral_lt_trapezoid h1
     (strictConcaveOn_log_Ioi.neg.subset hsub (convex_Icc α 1))
     (Real.continuousOn_log.mono fun x hx ↦ (hsub hx).ne').neg
   simp only [Pi.neg_apply] at hl

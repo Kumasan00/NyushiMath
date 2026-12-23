@@ -242,51 +242,6 @@ theorem preimage_region :
       continuous_rpow_two_thirds (fun q hq ↦ ((hS q).1 hq).symm.imp_right And.right) one_ne_zero
       (fun t ht ↦ (rpow_lt_g (by linarith)).ne') hp.2 fun h ↦ hp.1 ⟨h₀, h⟩
 
-/-- 2曲線で挟まれた部分の境界：u，v が a ≦ x ≦ b で連続，a < x < b で u(x) < v(x)，x = a，b で
-u(x) = v(x) のとき，a ≦ x ≦ b，u(x) ≦ y ≦ v(x) の部分の境界は，a ≦ x ≦ b の範囲の2曲線。 -/
-theorem frontier_between {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
-    (hv : ContinuousOn v (Set.Icc a b)) (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
-    (ha : u a = v a) (hb : u b = v b) :
-    frontier {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} =
-      {p | p.1 ∈ Set.Icc a b ∧ (p.2 = u p.1 ∨ p.2 = v p.1)} := by
-  set K := {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} with hK
-  have hle : ∀ x ∈ Set.Icc a b, u x ≤ v x := fun x hx ↦ by
-    rcases hx.1.eq_or_lt with rfl | h₁
-    · exact ha.le
-    rcases hx.2.eq_or_lt with rfl | h₂
-    · exact hb.le
-    exact (huv x ⟨h₁, h₂⟩).le
-  rw [(NyushiMath.isClosed_between hu hv).frontier_eq]
-  ext ⟨x, y⟩
-  constructor
-  · rintro ⟨⟨hx, hy⟩, hi⟩
-    refine ⟨hx, ?_⟩
-    by_contra! h
-    dsimp only at hx hy h
-    have hy₁ := lt_of_le_of_ne hy.1 (Ne.symm h.1)
-    have hy₂ := lt_of_le_of_ne hy.2 h.2
-    -- 2曲線の内側の点は，開集合である内側の部分に含まれる
-    refine hi (interior_maximal (s := K) (t := regionBetween u v (Set.Ioo a b))
-      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩)
-      (NyushiMath.isOpen_regionBetween (hu.mono Set.Ioo_subset_Icc_self)
-        (hv.mono Set.Ioo_subset_Icc_self)) ⟨⟨?_, ?_⟩, hy₁, hy₂⟩)
-    · exact lt_of_le_of_ne hx.1 fun h' ↦ by subst h'; linarith
-    · exact lt_of_le_of_ne hx.2 fun h' ↦ by subst h'; linarith
-  · rintro ⟨hx, hy⟩
-    dsimp only at hx hy
-    have hxK := hle x hx
-    refine ⟨⟨hx, by dsimp only; rcases hy with rfl | rfl <;> simp [hxK]⟩, fun hi ↦ ?_⟩
-    -- 曲線上の点は，縦にいくらでも近くに K の外の点がある
-    have hn : (fun t : ℝ ↦ (x, y + t)) ⁻¹' K ∈ nhds 0 :=
-      (by fun_prop : Continuous fun t : ℝ ↦ (x, y + t)).continuousAt.preimage_mem_nhds
-        (by rw [add_zero]; exact mem_interior_iff_mem_nhds.1 hi)
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hn
-    have h₁ := @hball (ε / 2) (by simp [abs_of_pos hε, hε])
-    have h₂ := @hball (-(ε / 2)) (by simp [abs_of_pos hε, hε])
-    have h₁' : y + ε / 2 ≤ v x := h₁.2.2
-    have h₂' : u x ≤ y + -(ε / 2) := h₂.2.1
-    rcases hy with rfl | rfl <;> linarith
-
 /-- 囲まれた領域の境界線は，y = x^{2/3} と y = g(x) の 0 ≦ x ≦ 8 の部分。 -/
 theorem frontier_region :
     frontier region = (fun x ↦ (!₂[x, x ^ (2 / 3 : ℝ)] : Plane)) '' Set.Icc 0 8 ∪
@@ -297,8 +252,9 @@ theorem frontier_region :
   have h : e ⁻¹' frontier region =
       {p | p.1 ∈ Set.Icc 0 8 ∧ (p.2 = g p.1 ∨ p.2 = p.1 ^ (2 / 3 : ℝ))} := by
     rw [e.preimage_frontier, he, preimage_region]
-    exact frontier_between continuous_g.continuousOn continuous_rpow_two_thirds.continuousOn
-      (fun x hx ↦ g_lt_rpow hx.1 hx.2) g_eq_rpow_zero_eight.1 g_eq_rpow_zero_eight.2
+    exact NyushiMath.frontier_between_of_eq continuous_g.continuousOn
+      continuous_rpow_two_thirds.continuousOn (fun x hx ↦ (g_lt_rpow hx.1 hx.2).le)
+      g_eq_rpow_zero_eight.1 g_eq_rpow_zero_eight.2
   refine e.surjective.preimage_injective ?_
   rw [h, he]
   ext ⟨x, y⟩

@@ -28,7 +28,8 @@ public import Mathlib
 斜交座標で考えてよいこと）も置く。
 
 囲まれた部分は境界を含めて（閉包 `closure` で）書くので，それが a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に
-一致することも置く。
+一致することも置く。その図形の境界線（`frontier`。囲まれた図形の周の長さを求めるときに使う）が，2曲線の
+弧と両端の縦の線分を合わせたもの（2曲線が両端で交わるなら，2曲線の弧だけ）であることも置く。
 
 3直線で囲まれた三角形は `NyushiMath/Lib/EnclosedTriangle.lean`，立体を平面で切り分けた部分は
 `NyushiMath/Lib/Volume.lean` に置く。
@@ -394,6 +395,83 @@ theorem closure_regionBetween {u v : ℝ → ℝ} {a b : ℝ}
       dsimp only at ht₀ ht₁
       refine ⟨hx, ?_, ?_⟩ <;> simp only [smul_eq_mul] <;> nlinarith
     exact closure_mono (Set.image_subset_iff.2 hmaps) (hφ.image_closure ⟨_, hxt, rfl⟩)
+
+/-- 2曲線で挟まれた図形の境界線：u，v が a ≤ x ≤ b で連続のとき，a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す
+図形の境界は，そのうち2直線 x = a，x = b と2曲線 y = u(x)，y = v(x) の上にある部分。 -/
+theorem frontier_between {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
+    (hv : ContinuousOn v (Set.Icc a b)) :
+    frontier {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1) ∧
+        (p.1 = a ∨ p.1 = b ∨ p.2 = u p.1 ∨ p.2 = v p.1)} := by
+  set K := {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} with hK
+  rw [(isClosed_between hu hv).frontier_eq]
+  ext ⟨x, y⟩
+  constructor
+  · rintro ⟨⟨hx, hy⟩, hi⟩
+    refine ⟨hx, hy, ?_⟩
+    by_contra! h
+    -- どの直線・曲線の上にもない点は，開集合である内側の部分に含まれる
+    exact hi (interior_maximal (s := K) (t := regionBetween u v (Set.Ioo a b))
+      (fun p hp ↦ ⟨Set.Ioo_subset_Icc_self hp.1, Set.Ioo_subset_Icc_self hp.2⟩)
+      (isOpen_regionBetween (hu.mono Set.Ioo_subset_Icc_self)
+        (hv.mono Set.Ioo_subset_Icc_self))
+      ⟨⟨lt_of_le_of_ne hx.1 h.1.symm, lt_of_le_of_ne hx.2 h.2.1⟩,
+        lt_of_le_of_ne hy.1 h.2.2.1.symm, lt_of_le_of_ne hy.2 h.2.2.2⟩)
+  · rintro ⟨hx, hy, h⟩
+    refine ⟨⟨hx, hy⟩, fun hi ↦ ?_⟩
+    -- 内点なら，どの向き (c, d) にも少し動ける
+    have hmove (c d : ℝ) : ∃ ε > 0, (x + ε * c, y + ε * d) ∈ K := by
+      have hn : (fun t : ℝ ↦ (x + t * c, y + t * d)) ⁻¹' K ∈ nhds 0 :=
+        (by fun_prop : Continuous fun t : ℝ ↦ (x + t * c, y + t * d)).continuousAt.preimage_mem_nhds
+          (by simp only [zero_mul, add_zero]; exact mem_interior_iff_mem_nhds.1 hi)
+      obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hn
+      exact ⟨ε / 2, half_pos hε, hball (by simp [abs_of_pos hε, hε])⟩
+    dsimp only at h
+    rcases h with h | h | h | h
+    · obtain ⟨ε, hε, h'⟩ := hmove (-1) 0
+      linarith [h'.1.1]
+    · obtain ⟨ε, hε, h'⟩ := hmove 1 0
+      linarith [h'.1.2]
+    · obtain ⟨ε, hε, h'⟩ := hmove 0 (-1)
+      have h₁ := h'.2.1
+      simp only [mul_zero, add_zero] at h₁
+      linarith
+    · obtain ⟨ε, hε, h'⟩ := hmove 0 1
+      have h₁ := h'.2.2
+      simp only [mul_zero, add_zero] at h₁
+      linarith
+
+/-- 2曲線で囲まれた図形の境界線は，2曲線の弧を合わせたもの：u，v が a ≤ x ≤ b で連続，a < x < b で
+u(x) ≤ v(x)，x = a，b で u(x) = v(x) のとき，a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形の境界は，
+a ≤ x ≤ b の範囲の2曲線。`frontier_between` で2曲線が両端で交わる（2直線 x = a，x = b 上の部分が
+1点に縮む）場合。 -/
+theorem frontier_between_of_eq {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
+    (hv : ContinuousOn v (Set.Icc a b)) (huv : ∀ x ∈ Set.Ioo a b, u x ≤ v x)
+    (ha : u a = v a) (hb : u b = v b) :
+    frontier {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} =
+      {p | p.1 ∈ Set.Icc a b ∧ (p.2 = u p.1 ∨ p.2 = v p.1)} := by
+  have hle : ∀ x ∈ Set.Icc a b, u x ≤ v x := fun x hx ↦ by
+    rcases hx.1.eq_or_lt with rfl | h₁
+    · exact ha.le
+    rcases hx.2.eq_or_lt with rfl | h₂
+    · exact hb.le
+    exact huv x ⟨h₁, h₂⟩
+  rw [frontier_between hu hv]
+  ext ⟨x, y⟩
+  constructor
+  · rintro ⟨hx, hy, h | h | h⟩
+    · dsimp only at h hy
+      subst h
+      exact ⟨hx, Or.inl (le_antisymm (hy.2.trans_eq ha.symm) hy.1)⟩
+    · dsimp only at h hy
+      subst h
+      exact ⟨hx, Or.inl (le_antisymm (hy.2.trans_eq hb.symm) hy.1)⟩
+    · exact ⟨hx, h⟩
+  · rintro ⟨hx, h⟩
+    refine ⟨hx, ?_, Or.inr (Or.inr h)⟩
+    rcases h with h | h
+    · exact ⟨h.ge, h.trans_le (hle x hx)⟩
+    · exact ⟨(hle x hx).trans_eq h.symm, h.le⟩
 
 /-- 2曲線で囲まれた図形（境界を含む）：u，v が a ≤ x ≤ b で連続のとき，S で囲まれた部分（S 上にない
 点のうち，S を横切らずに行ける範囲（Sᶜ の連結成分）が有界であるもの全体）に境界を含めたものは，

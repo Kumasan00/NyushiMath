@@ -319,86 +319,113 @@ theorem sin_sq_angle {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P)
   field_simp
   ring
 
-/-- △ABP の辺と内部を直線 BP のまわりに 1 回転させてできる立体：直線 BP 上に B を原点とし P の座標が
-p = BP となる座標 x をとり，A から直線 BP に下ろした垂線の足 H の座標を m，AH = h とする。座標 x の
-平面による △ABP の断面は，直線 BP からの距離 d が dm ≦ hx，d(p - m) ≦ h(p - x) を満たす部分
-（直線 AB と直線 AP の間）だから，立体は直線 BP からの距離がこれを満たす点全体。 -/
-theorem solid_eq {A B C P u : Space} {k m h p : ℝ} (hu : ‖u‖ = 1) (hk : k ≠ 0) (hh : 0 < h)
-    (hp : 0 < p) (hC : C - B = k • u) (hP : P - B = p • u) (hm : inner ℝ u (A - B) = m)
-    (hd : ‖A - B - m • u‖ = h) :
-    solid A B C P = {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
-      dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))} := by
-  have huu : inner ℝ u u = 1 := by rw [real_inner_self_eq_norm_sq, hu, one_pow]
-  -- 直線 BC 上の点 H が X から下ろした垂線の足 ⟺ H = B + ⟨u, X - B⟩u。
-  have hfoot (X H : Space) (hH : H ∈ line[ℝ, B, C]) (hX : inner ℝ (X - H) (C - B) = 0) :
-      H = B + inner ℝ u (X - B) • u := by
-    obtain ⟨r, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hH
-    rw [AffineMap.lineMap_apply_module', hC, real_inner_smul_right, mul_eq_zero,
-      or_iff_right hk, real_inner_comm,
-      show X - (r • k • u + B) = X - B - (r * k) • u by module, inner_sub_right,
-      real_inner_smul_right, huu, mul_one, sub_eq_zero] at hX
-    rw [AffineMap.lineMap_apply_module', hC, hX]
-    module
-  have hperp (X : Space) : inner ℝ (X - (B + inner ℝ u (X - B) • u)) (C - B) = 0 := by
-    rw [hC, real_inner_smul_right, real_inner_comm,
-      show X - (B + inner ℝ u (X - B) • u) = X - B - inner ℝ u (X - B) • u by module,
-      inner_sub_right, real_inner_smul_right, huu, mul_one, sub_self, mul_zero]
-  have hline (x : ℝ) : B + x • u ∈ line[ℝ, B, C] := by
-    refine mem_affineSpan_pair_iff_exists_lineMap_eq.2 ⟨x / k, ?_⟩
-    rw [AffineMap.lineMap_apply_module', hC, smul_smul, div_mul_cancel₀ _ hk, add_comm]
-  -- △ABP の点 X = B + α BA→ + β BP→ の座標は αm + βp，直線 BP からの距離は αh。
-  have hx (α β : ℝ) : inner ℝ u (B + α • (A - B) + β • (P - B) - B) = α * m + β * p := by
-    rw [hP, show B + α • (A - B) + β • p • u - B = α • (A - B) + (β * p) • u by module,
-      inner_add_right, real_inner_smul_right, real_inner_smul_right, hm, huu, mul_one]
-  have hdist {α : ℝ} (β : ℝ) (hα : 0 ≤ α) :
-      dist (B + α • (A - B) + β • (P - B)) (B + (α * m + β * p) • u) = α * h := by
-    rw [dist_eq_norm, hP, show B + α • (A - B) + β • p • u - (B + (α * m + β * p) • u) =
-      α • (A - B - m • u) by module, norm_smul, hd, Real.norm_of_nonneg hα]
-  ext Q
-  simp only [solid, Set.mem_ofPred_eq, Set.insert_comm A B {P},
-    NyushiMath.mem_convexHull_triangle_iff]
-  set x := inner ℝ u (Q - B) with hxQ
+/-- C は半直線 BP 上にあるので，直線 BC は直線 BP と同じで，立体は △ABP を直線 BP のまわりに 1 回転
+させてできる立体。 -/
+theorem solid_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
+    solid A B C P = {Q | ∃ X ∈ convexHull ℝ {A, B, P}, ∃ H ∈ line[ℝ, B, P],
+      inner ℝ (X - H) (P - B) = 0 ∧ inner ℝ (Q - H) (P - B) = 0 ∧ dist Q H = dist X H} := by
+  obtain ⟨-, hBPC⟩ := sbtw_of_setting h
+  obtain ⟨-, -, -, -, ⟨ht0, -⟩, -, ht⟩ := h
+  have hP : P - B = t • (C - B) := by
+    rw [ht, AffineMap.lineMap_apply_module', add_sub_cancel_right]
+  have hin (v : Space) : inner ℝ v (P - B) = 0 ↔ inner ℝ v (C - B) = 0 := by
+    rw [hP, real_inner_smul_right, mul_eq_zero, or_iff_right ht0.ne']
+  simp only [solid, hin,
+    affineSpan_pair_eq_of_right_mem_of_ne hBPC.wbtw.mem_affineSpan hBPC.ne_left]
+
+open EuclideanGeometry in
+/-- sin θ > 0（θ = ∠APB は三角形の内角）。 -/
+theorem sin_angle_pos {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
+    0 < sin (∠ A P B) := by
+  refine sin_pos_of_not_collinear fun hcol ↦ ?_
+  have hind := affineIndependent_of_setting h
+  rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B P] at hind
+  exact hind hcol
+
+open EuclideanGeometry in
+/-- 体積の計算：h = 2(1 - t)sin θ，BP = 2t のとき πh²·BP/3 = (8/3)πt(1 - t)²sin²θ
+= π(2 - (2t + 3/(8t)))。 -/
+theorem cone_volume_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
+    π * (2 * (1 - t) * sin (∠ A P B)) ^ 2 * (2 * t) / 3 =
+      π * (2 - (2 * t + 3 / (8 * t))) := by
+  obtain ⟨ht0, ht1⟩ := h.2.2.2.2.1
+  have ht0' : t ≠ 0 := ht0.ne'
+  have ht1' : 1 - t ≠ 0 := by linarith
+  rw [mul_pow _ (sin _), sin_sq_angle h]
+  field_simp
+  ring
+
+open EuclideanGeometry in
+/-- △ABP を直線 BP のまわりに 1 回転させてできる立体の体積は，A と直線 BP の距離を h として πh²·BP/3。
+h = AP sin θ = 2(1 - t)sin θ，BP = 2t より，V = π(2 - (2t + 3/(8t)))。 -/
+theorem volume_solid {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
+    (volume (solid A B C P)).toReal = π * (2 - (2 * t + 3 / (8 * t))) := by
+  obtain ⟨hAP, -, hBP, -⟩ := dists h
+  rw [part1 h] at hAP
+  have hne : B ≠ P := (sbtw_of_setting h).2.ne_left.symm
+  have hd : Metric.infDist A (line[ℝ, B, P] : Set Space) = 2 * (1 - t) * sin (∠ A P B) := by
+    rw [Set.pair_comm, NyushiMath.infDist_line_eq_dist_mul_sin A hne.symm, hAP]
+  rw [solid_eq h, NyushiMath.volume_triangle_revolution hne, hd, hBP, cone_volume_eq h,
+    ENNReal.toReal_ofReal]
+  rw [← cone_volume_eq h]
+  have := h.2.2.2.2.1.1
+  positivity
+
+/-- 相加平均と相乗平均の関係：t > 0 のとき 2t + 3/(8t) ≧ 2√(2t·3/(8t)) = √3。 -/
+theorem sqrt_three_le {t : ℝ} (ht : 0 < t) : √3 ≤ 2 * t + 3 / (8 * t) := by
+  have h1 : 0 < 3 / (8 * t) := by positivity
+  have h2 : 2 * t * (3 / (8 * t)) = 3 / 4 := by
+    field_simp
+    norm_num
+  rw [sqrt_le_left (by positivity)]
+  nlinarith [sq_nonneg (2 * t - 3 / (8 * t))]
+
+/-- 等号は 2t = 3/(8t)，すなわち t = √3/4 のとき成り立ち，これは 1/4 < t < 3/4 を満たす。 -/
+theorem sqrt_three_eq :
+    √3 / 4 ∈ Set.Ioo (1 / 4 : ℝ) (3 / 4) ∧ 2 * (√3 / 4) + 3 / (8 * (√3 / 4)) = √3 := by
+  have h0 : 0 < √3 := by positivity
+  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
+  field_simp
+  linarith
+
+/-- (3) V の最大値は π(2 - √3)。 -/
+theorem part3 : IsGreatest volumes (π * (2 - √3)) := by
   constructor
-  · rintro ⟨X, ⟨α, β, hα, hβ, hαβ, rfl⟩, H, hH, hXH, hQH, hQX⟩
-    have hH1 := hfoot _ _ hH hXH
-    have hH2 := hfoot _ _ hH hQH
-    have hxx := hx α β
-    rw [hx] at hH1
-    have hxe : x = α * m + β * p := by
-      have h1 : (x - (α * m + β * p)) • u = 0 := by
-        linear_combination (norm := module) hH1 - hH2
-      have hu0 : u ≠ 0 := by
-        rintro rfl
-        simp at hu
-      exact sub_eq_zero.1 ((smul_eq_zero.1 h1).resolve_right hu0)
-    rw [← hH2, hQX, hH1, hdist β hα, hxe]
-    have h1 : 0 ≤ h * (β * p) := by positivity
-    have h2 : 0 ≤ h * ((1 - α - β) * p) := by
-      have : 0 ≤ 1 - α - β := by linarith
-      positivity
-    constructor <;> linarith
-  · rintro ⟨h1, h2⟩
-    set d := dist Q (B + x • u) with hdQ
-    have hαm : d / h * m + (x - d / h * m) / p * p = x := by
-      rw [div_mul_cancel₀ _ hp.ne']
-      ring
-    have hd0 : 0 ≤ d / h := div_nonneg dist_nonneg hh.le
-    refine ⟨B + (d / h) • (A - B) + ((x - d / h * m) / p) • (P - B),
-      ⟨d / h, (x - d / h * m) / p, hd0, ?_, ?_, rfl⟩, B + x • u, hline x, ?_, hperp Q, ?_⟩
-    · refine div_nonneg ?_ hp.le
-      rw [sub_nonneg, div_mul_eq_mul_div, div_le_iff₀ hh, mul_comm x]
-      exact h1
-    · rw [← le_sub_iff_add_le', div_le_iff₀ hp, ← sub_nonneg]
-      have : (1 - d / h) * p - (x - d / h * m) = (h * (p - x) - d * (p - m)) / h := by
-        field_simp
-        ring
-      rw [this]
-      exact div_nonneg (by linarith) hh.le
-    · have := hperp (B + (d / h) • (A - B) + ((x - d / h * m) / p) • (P - B))
-      rwa [hx, hαm] at this
-    · have := hdist ((x - d / h * m) / p) hd0
-      rw [hαm, div_mul_cancel₀ _ hh.ne'] at this
-      exact this.symm
+  · obtain ⟨ht, heq⟩ := sqrt_three_eq
+    obtain ⟨A, B, C, D, P, h⟩ := exists_setting_of_mem ht
+    exact ⟨_, _, A, B, C, D, P, h, by rw [volume_solid h, heq]⟩
+  · rintro V ⟨s, t, A, B, C, D, P, h, rfl⟩
+    rw [volume_solid h]
+    exact mul_le_mul_of_nonneg_left (by linarith [sqrt_three_le h.2.2.2.2.1.1]) pi_pos.le
+
+namespace Alt.LawOfCosines
+
+open EuclideanGeometry in
+/-- (1) 別解（余弦定理）：θ = ∠APB = ∠CPD（対頂角）とおき，AB² = CD² を △ABP，△CDP の余弦定理で
+書くと (s + t - 1)(1 - cos θ) = 0。cos θ ≠ 1 だから s = 1 - t。 -/
+theorem part1 {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) : s = 1 - t := by
+  obtain ⟨hAP, hPD, hBP, hPC⟩ := dists h
+  obtain ⟨hPAD, hPBC⟩ := sbtw_of_setting h
+  have hθ : ∠ C P D = ∠ A P B := by
+    rw [angle_eq_angle_of_angle_eq_pi_of_angle_eq_pi hPAD.angle₁₂₃_eq_pi hPBC.angle₁₂₃_eq_pi,
+      angle_comm]
+  have hsin := sin_angle_pos h
+  have h1 := law_cos A P B
+  have h2 := law_cos C P D
+  rw [hAP, hBP, h.2.1.2.2.1] at h1
+  rw [hθ, dist_comm C P, dist_comm D P, hPC, hPD, h.2.1.2.2.2] at h2
+  have hcos : cos (∠ A P B) ≠ 1 := by
+    intro hc
+    rw [cos_eq_one_iff_angle_eq_zero] at hc
+    rw [hc, sin_zero] at hsin
+    exact hsin.false
+  have h3 : (s + t - 1) * (1 - cos (∠ A P B)) = 0 := by linarith
+  linarith [(mul_eq_zero.1 h3).resolve_right (sub_ne_zero.2 hcos.symm)]
+
+end Alt.LawOfCosines
+
+namespace Alt.Cone
 
 /-- 1次式の2乗の積分：∫_a^b (k(x - c))² dx = k²((b - c)³ - (a - c)³)/3。 -/
 theorem integral_sq_linear (k c a b : ℝ) :
@@ -592,15 +619,6 @@ theorem volume_of_foot_outside {B u : Space} {m h p : ℝ} (hu : ‖u‖ = 1) (h
     · exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.2 (by positivity)) (by linarith [hx.2])
 
 open EuclideanGeometry in
-/-- sin θ > 0（θ = ∠APB は三角形の内角）。 -/
-theorem sin_angle_pos {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
-    0 < sin (∠ A P B) := by
-  refine sin_pos_of_not_collinear fun hcol ↦ ?_
-  have hind := affineIndependent_of_setting h
-  rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B P] at hind
-  exact hind hcol
-
-open EuclideanGeometry in
 /-- 直線 BC に，B を原点とし C の向きを正とする座標 x をとる（u はその向きの単位ベクトル）。
 BP = 2t，AP = 2(1 - t)，θ = ∠APB から，A から直線 BC に下ろした垂線の足 H の座標は
 m = 2t - 2(1 - t)cos θ，垂線の長さは h = 2(1 - t)sin θ である。△ABP を 1 回転させてできる立体を，
@@ -611,6 +629,7 @@ theorem exists_solid_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D
         2 * (1 - t) * sin (∠ A P B) * inner ℝ u (Q - B) ∧
       dist Q (B + inner ℝ u (Q - B) • u) * (2 * t - (2 * t - 2 * (1 - t) * cos (∠ A P B))) ≤
         2 * (1 - t) * sin (∠ A P B) * (2 * t - inner ℝ u (Q - B))} := by
+  rw [solid_eq h]
   obtain ⟨hAP, -, hBP, -⟩ := dists h
   have hsin := sin_angle_pos h
   rw [part1 h] at hAP
@@ -634,8 +653,7 @@ theorem exists_solid_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D
       real_inner_smul_right, real_inner_comm] at h1
     have : 2 * t * (inner ℝ u (A - P) + 2 * (1 - t) * cos θ) = 0 := by linarith
     linarith [(mul_eq_zero.1 this).resolve_left (by positivity)]
-  refine ⟨u, hu, solid_eq hu two_ne_zero (by positivity) (by positivity)
-    (by rw [hudef]; module) hP ?_ ?_⟩
+  refine ⟨u, hu, NyushiMath.triangle_revolution_eq hu (by positivity) (by positivity) hP ?_ ?_⟩
   · rw [show A - B = (A - P) + (2 * t) • u by rw [← hP]; abel, inner_add_right,
       real_inner_smul_right, hin, huu]
     ring
@@ -646,19 +664,6 @@ theorem exists_solid_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D
       real_inner_comm, hin, norm_smul, hu, ← dist_eq_norm, hAP, mul_one, Real.norm_eq_abs, sq_abs,
       mul_pow _ (sin θ), sin_sq]
     ring
-
-open EuclideanGeometry in
-/-- 体積の計算：h = 2(1 - t)sin θ，BP = 2t のとき πh²·BP/3 = (8/3)πt(1 - t)²sin²θ
-= π(2 - (2t + 3/(8t)))。 -/
-theorem cone_volume_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
-    π * (2 * (1 - t) * sin (∠ A P B)) ^ 2 * (2 * t) / 3 =
-      π * (2 - (2 * t + 3 / (8 * t))) := by
-  obtain ⟨ht0, ht1⟩ := h.2.2.2.2.1
-  have ht0' : t ≠ 0 := ht0.ne'
-  have ht1' : 1 - t ≠ 0 := by linarith
-  rw [mul_pow _ (sin _), sin_sq_angle h]
-  field_simp
-  ring
 
 open EuclideanGeometry in
 /-- cos θ = (8(t - 1/2)² + 1)/(8t(1 - t)) > 0 より θ は鋭角で，H は半直線 PB の上にある。よって
@@ -683,25 +688,8 @@ theorem volume_solid {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P)
     exact volume_of_foot_eq hu hh (by positivity)
   · exact volume_of_foot_inside hu hh hm hmp
 
-/-- 相加平均と相乗平均の関係：t > 0 のとき 2t + 3/(8t) ≧ 2√(2t·3/(8t)) = √3。 -/
-theorem sqrt_three_le {t : ℝ} (ht : 0 < t) : √3 ≤ 2 * t + 3 / (8 * t) := by
-  have h1 : 0 < 3 / (8 * t) := by positivity
-  have h2 : 2 * t * (3 / (8 * t)) = 3 / 4 := by
-    field_simp
-    norm_num
-  rw [sqrt_le_left (by positivity)]
-  nlinarith [sq_nonneg (2 * t - 3 / (8 * t))]
-
-/-- 等号は 2t = 3/(8t)，すなわち t = √3/4 のとき成り立ち，これは 1/4 < t < 3/4 を満たす。 -/
-theorem sqrt_three_eq :
-    √3 / 4 ∈ Set.Ioo (1 / 4 : ℝ) (3 / 4) ∧ 2 * (√3 / 4) + 3 / (8 * (√3 / 4)) = √3 := by
-  have h0 : 0 < √3 := by positivity
-  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
-  refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
-  field_simp
-  linarith
-
-/-- (3) V の最大値は π(2 - √3)。 -/
+/-- (3) 別解（円錐の和と差）：垂線の足 H の位置で場合分けし，立体を円錐の和または差とみて体積を求める。
+V の最大値は π(2 - √3)。 -/
 theorem part3 : IsGreatest volumes (π * (2 - √3)) := by
   constructor
   · obtain ⟨ht, heq⟩ := sqrt_three_eq
@@ -711,113 +699,6 @@ theorem part3 : IsGreatest volumes (π * (2 - √3)) := by
     rw [volume_solid h]
     exact mul_le_mul_of_nonneg_left (by linarith [sqrt_three_le h.2.2.2.2.1.1]) pi_pos.le
 
-namespace Alt.LawOfCosines
-
-open EuclideanGeometry in
-/-- (1) 別解（余弦定理）：θ = ∠APB = ∠CPD（対頂角）とおき，AB² = CD² を △ABP，△CDP の余弦定理で
-書くと (s + t - 1)(1 - cos θ) = 0。cos θ ≠ 1 だから s = 1 - t。 -/
-theorem part1 {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) : s = 1 - t := by
-  obtain ⟨hAP, hPD, hBP, hPC⟩ := dists h
-  obtain ⟨hPAD, hPBC⟩ := sbtw_of_setting h
-  have hθ : ∠ C P D = ∠ A P B := by
-    rw [angle_eq_angle_of_angle_eq_pi_of_angle_eq_pi hPAD.angle₁₂₃_eq_pi hPBC.angle₁₂₃_eq_pi,
-      angle_comm]
-  have hsin := sin_angle_pos h
-  have h1 := law_cos A P B
-  have h2 := law_cos C P D
-  rw [hAP, hBP, h.2.1.2.2.1] at h1
-  rw [hθ, dist_comm C P, dist_comm D P, hPC, hPD, h.2.1.2.2.2] at h2
-  have hcos : cos (∠ A P B) ≠ 1 := by
-    intro hc
-    rw [cos_eq_one_iff_angle_eq_zero] at hc
-    rw [hc, sin_zero] at hsin
-    exact hsin.false
-  have h3 : (s + t - 1) * (1 - cos (∠ A P B)) = 0 := by linarith
-  linarith [(mul_eq_zero.1 h3).resolve_right (sub_ne_zero.2 hcos.symm)]
-
-end Alt.LawOfCosines
-
-namespace Alt.Shell
-
-/-- バウムクーヘン分割：直線 BP からの距離が r（0 ≦ r ≦ h）の円筒面で切ると，直線 BP に平行な
-切り口の長さは，A の垂線の足 H の位置によらず p(1 - r/h)（p = BP）。よって体積は
-2π∫_0^h r·p(1 - r/h) dr = πh²p/3。 -/
-theorem volume_eq {B u : Space} {m h p : ℝ} (hu : ‖u‖ = 1) (hh : 0 < h) (hp : 0 < p) :
-    (volume {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
-      dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))}).toReal =
-      π * h ^ 2 * p / 3 := by
-  set S := {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
-    dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))}
-  -- 平行移動と鏡映で直線 BP を y 軸に移す。
-  set e : Space := EuclideanSpace.single 1 1
-  have he : ‖e‖ = ‖u‖ := by simp [e, hu]
-  set R := Submodule.reflection (ℝ ∙ (e - u))ᗮ
-  have hRe : R e = u := Submodule.reflection_sub he
-  have hx (q : Space) : inner ℝ u (B + R q - B) = q 1 := by
-    rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
-      EuclideanSpace.inner_single_left]
-    simp
-  have hd (q : Space) : dist (B + R q) (B + q 1 • u) = √(q 0 ^ 2 + q 2 ^ 2) := by
-    rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
-      ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map, EuclideanSpace.norm_eq,
-      Fin.sum_univ_three]
-    simp [e]
-  have hvol : volume S = volume ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : Space)) ⁻¹'
-      ((fun q ↦ R q) ⁻¹' ((fun q ↦ B + q) ⁻¹' S))) := by
-    rw [NyushiMath.volume_preimage_toLp_fin_three,
-      R.measurePreserving.measure_preimage_emb R.toHomeomorph.measurableEmbedding,
-      measure_preimage_add]
-  have hset : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : Space)) ⁻¹'
-      ((fun q ↦ R q) ⁻¹' ((fun q ↦ B + q) ⁻¹' S)) =
-      {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Set.Icc 0 h ∧
-        q.2.1 ∈ Set.Icc ((fun r ↦ r * m / h) √(q.1 ^ 2 + q.2.2 ^ 2))
-          ((fun r ↦ p - r * (p - m) / h) √(q.1 ^ 2 + q.2.2 ^ 2))} := by
-    ext q
-    have hdq := hd !₂[q.1, q.2.1, q.2.2]
-    simp only [Matrix.cons_val] at hdq
-    simp only [S, Set.mem_preimage, Set.mem_ofPred_eq, hx, Set.mem_Icc, Matrix.cons_val, hdq]
-    set r := √(q.1 ^ 2 + q.2.2 ^ 2)
-    have hr : 0 ≤ r := sqrt_nonneg _
-    rw [div_le_iff₀ hh, le_sub_comm, div_le_iff₀ hh, mul_comm q.2.1, mul_comm (p - q.2.1)]
-    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨hr, ?_⟩, h1, h2⟩, fun h ↦ h.2⟩
-    exact le_of_mul_le_mul_right (by linarith : r * p ≤ h * p) hp
-  rw [hvol, hset, NyushiMath.volume_shell (f := fun r ↦ p - r * (p - m) / h)
-    (g := fun r ↦ r * m / h) (by fun_prop) (by fun_prop) le_rfl hh.le]
-  · have : ∀ r : ℝ, r * (p - r * (p - m) / h - r * m / h) = p * r - p / h * r ^ 2 := by
-      intro r
-      field_simp
-      ring
-    simp only [this]
-    rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_const_mul, integral_id, integral_pow]
-    field_simp
-    norm_num
-    ring
-  · intro r hr
-    have : p - r * (p - m) / h - r * m / h = p * (h - r) / h := by
-      field_simp
-      ring
-    rw [← sub_nonneg, this]
-    exact div_nonneg (mul_nonneg hp.le (by linarith [hr.2])) hh.le
-
-/-- (3) 別解（バウムクーヘン分割）：直線 BC を軸とする円筒で分割すると，垂線の足 H の位置による
-場合分けをせずに V = πh²·BP/3 が得られる。V = π(2 - (2t + 3/(8t))) の最大値は π(2 - √3)。 -/
-theorem part3 : IsGreatest volumes (π * (2 - √3)) := by
-  have hV {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D P) :
-      (volume (solid A B C P)).toReal = π * (2 - (2 * t + 3 / (8 * t))) := by
-    obtain ⟨u, hu, hsolid⟩ := exists_solid_eq h
-    obtain ⟨ht0, ht1⟩ := h.2.2.2.2.1
-    rw [hsolid, ← cone_volume_eq h]
-    exact volume_eq hu (mul_pos (by linarith) (sin_angle_pos h)) (by positivity)
-  constructor
-  · obtain ⟨ht, heq⟩ := sqrt_three_eq
-    obtain ⟨A, B, C, D, P, h⟩ := exists_setting_of_mem ht
-    exact ⟨_, _, A, B, C, D, P, h, by rw [hV h, heq]⟩
-  · rintro V ⟨s, t, A, B, C, D, P, h, rfl⟩
-    rw [hV h]
-    exact mul_le_mul_of_nonneg_left (by linarith [sqrt_three_le h.2.2.2.2.1.1]) pi_pos.le
-
-end Alt.Shell
+end Alt.Cone
 
 end NyushiMath.Waseda.Y2025.Commerce.Problem03

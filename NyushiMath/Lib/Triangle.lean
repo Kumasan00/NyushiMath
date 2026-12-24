@@ -19,7 +19,7 @@ import NyushiMath.Lib.Vector
   三角形は3頂点の凸包 `convexHull`，面積は `volume` で表す。
 - 三角形の面積公式 S = ½ AB · AC sin A，S = ½√(|AB→|²|AC→|² - (AB→·AC→)²)，
   正三角形の面積 S = (√3/4)a²，ヘロンの公式 S = √(s(s - a)(s - b)(s - c))，
-  S = ½ × 底辺 × 高さ（高さは頂点と対辺の直線との距離）。
+  S = ½ × 底辺 × 高さ（高さは頂点と対辺の直線との距離で，AB sin B に等しい）。
   ½ AB · AC sin A，ベクトルの形，½ × 底辺 × 高さは，平面・空間の三角形をまとめて扱うため，
   有限次元の内積空間 `E` で面積を 2 次元のユークリッド Hausdorff 測度 `μHE[2]` として示し
   （`area_triangle_sin_hausdorff` など），座標平面 `EuclideanSpace ℝ (Fin 2)` の `volume` の形は
@@ -191,6 +191,17 @@ theorem area_triangle_inner_hausdorff (A B C : E) :
     real_inner_self_eq_norm_sq]
   ring_nf
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+open EuclideanGeometry in
+/-- 三角形の高さ：平面・空間の3点 A, B, C（B ≠ C）について，A から直線 BC に下ろした垂線の長さ
+（A と直線 BC の距離）は AB sin B。 -/
+theorem infDist_line_eq_dist_mul_sin (A : E) {B C : E} (hBC : B ≠ C) :
+    Metric.infDist A (line[ℝ, B, C] : Set E) = dist A B * Real.sin (∠ A B C) := by
+  rw [← dist_orthogonalProjection_eq_infDist, mul_comm]
+  exact dist_orthogonalProjection_eq_sin_mul_dist_of_collinear A
+    (left_mem_affineSpan_pair ℝ B C) (right_mem_affineSpan_pair ℝ B C)
+    (collinear_insert_of_mem_affineSpan_pair (orthogonalProjection_mem _)) hBC
+
 open EuclideanGeometry in
 /-- 三角形の面積 = ½ × 底辺 × 高さ：平面・空間の3点 A, B, C を頂点とする三角形の面積
 （2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は ½ BC · d（d は A と直線 BC の距離）。
@@ -205,12 +216,8 @@ theorem area_triangle_infDist_hausdorff (A B C : E) :
     · simp
     · rw [angle_self_of_ne hAB.symm]
       simp
-  · have hd : Metric.infDist A (line[ℝ, B, C] : Set E) = Real.sin (∠ A B C) * dist A B := by
-      rw [← dist_orthogonalProjection_eq_infDist]
-      exact dist_orthogonalProjection_eq_sin_mul_dist_of_collinear A
-        (left_mem_affineSpan_pair ℝ B C) (right_mem_affineSpan_pair ℝ B C)
-        (collinear_insert_of_mem_affineSpan_pair (orthogonalProjection_mem _)) hBC
-    rw [hd, show ({A, B, C} : Set E) = {B, A, C} from Set.insert_comm _ _ _,
+  · rw [infDist_line_eq_dist_mul_sin A hBC,
+      show ({A, B, C} : Set E) = {B, A, C} from Set.insert_comm _ _ _,
       area_triangle_sin_hausdorff, dist_comm B A]
     ring
 

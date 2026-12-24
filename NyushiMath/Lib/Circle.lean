@@ -16,6 +16,8 @@ import NyushiMath.Lib.Sphere
 - 2円の位置関係：半径 r₁, r₂ の2円の中心間の距離 d について，|r₁ - r₂| < d < r₁ + r₂ なら
   2点で交わり，d = r₁ + r₂（外接）または d = |r₁ - r₂|（内接）なら共有点1個，それ以外は0個。
   共有点をもつのは |r₁ - r₂| ≤ d ≤ r₁ + r₂ のとき（2球面も同じ）。
+- 2円（2球面）が外接する条件：半径 a, b の2円が外接する（共有点がただ1つで，内部が共有点をもたない）
+  のは，中心間の距離が a + b のとき。接点は中心を結ぶ線分を a : b に内分する点。
 - 接線と半径：円と直線の共有点が Q だけであることと，Q が円上にあり，直線が Q を通って
   Q における半径に垂直であること（`EuclideanGeometry.Sphere.IsTangentAt`）は同値（球と平面も同じ）。
   円と直線が接することは，直線が円上のある点での接線（`EuclideanGeometry.Sphere.orthRadius`）で
@@ -514,6 +516,50 @@ theorem exists_mem_circles (c₁ c₂ : ℝ × ℝ) {r₁ r₂ : ℝ} (h₁ : 0 
     rw [mem_sphere_iff_fin_two h₁] at hZ₁
     rw [mem_sphere_iff_fin_two h₂] at hZ₂
     exact ⟨(Z 0, Z 1), by simpa using hZ₁, by simpa using hZ₂⟩
+
+/-- 外接する2円（2球面）の接点：半径 a, b > 0 の2つの球面の中心 A, B の距離が a + b のとき，
+共有点は，線分 AB を a : b に内分する点だけ。 -/
+theorem sphere_inter_sphere_eq_singleton_of_dist_eq_add {A B : E} {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) (h : dist A B = a + b) :
+    Metric.sphere A a ∩ Metric.sphere B b = {A + (a / (a + b)) • (B - A)} := by
+  have hab : a + b ≠ 0 := by positivity
+  rw [show A + (a / (a + b)) • (B - A) = AffineMap.lineMap A B (a / (a + b)) by
+    rw [AffineMap.lineMap_apply_module', add_comm]]
+  ext X
+  simp only [Set.mem_inter_iff, Metric.mem_sphere, Set.mem_singleton_iff]
+  constructor
+  -- AX + XB = AB なので，X は線分 AB 上にある（三角不等式の等号成立）。
+  · rintro ⟨h₁, h₂⟩
+    refine eq_lineMap_of_dist_eq_mul_of_dist_eq_mul ?_ ?_
+    · rw [dist_comm, h₁, h]
+      field_simp
+    · rw [h₂, h]
+      field_simp
+      ring
+  · rintro rfl
+    rw [dist_lineMap_left, dist_lineMap_right, h, Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (by rw [sub_nonneg, div_le_one (by positivity)]; linarith)]
+    constructor
+    · field_simp
+    · field_simp
+      ring
+
+/-- 2円（2球面）が外接する条件：半径 a, b > 0 の2つの球面が外接する（共有点がただ1つで，
+内部が共有点をもたない）のは，中心間の距離が a + b のとき。 -/
+theorem encard_sphere_inter_sphere_eq_one_and_disjoint_ball_iff {A B : E} {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) :
+    (Metric.sphere A a ∩ Metric.sphere B b).encard = 1 ∧
+      Disjoint (Metric.ball A a) (Metric.ball B b) ↔ dist A B = a + b := by
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    obtain ⟨X, hX⟩ := Set.encard_eq_one.1 h₁
+    have hXm : X ∈ Metric.sphere A a ∩ Metric.sphere B b := hX ▸ rfl
+    refine le_antisymm ?_ ((disjoint_ball_ball_iff ha hb).1 h₂)
+    calc dist A B ≤ dist A X + dist X B := dist_triangle _ _ _
+      _ = a + b := by rw [dist_comm A X, Metric.mem_sphere.1 hXm.1, Metric.mem_sphere.1 hXm.2]
+  · intro h
+    exact ⟨by rw [sphere_inter_sphere_eq_singleton_of_dist_eq_add ha hb h, Set.encard_singleton],
+      Metric.ball_disjoint_ball h.ge⟩
 
 end TwoSpheres
 

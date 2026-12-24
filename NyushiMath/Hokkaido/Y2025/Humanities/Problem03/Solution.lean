@@ -80,30 +80,19 @@ theorem part2 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
   push_cast
   ring
 
-/-- (3) 1/aₙ = 2(1/n - 1/(n + 1)) (n = 1, 2, 3, …)。 -/
+/-- (3) 1/aₙ = 2 · 1/(n(n + 1)) (n = 1, 2, 3, …)。 -/
 theorem one_div_a {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
-    1 / a n = 2 * (1 / (n : ℝ) - 1 / ((n : ℝ) + 1)) := by
+    1 / a n = 2 * (1 / ((n : ℝ) * (n + 1))) := by
   have h0 : (n : ℝ) ≠ 0 := by positivity
   have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
   rw [part2 ha hn]
   field_simp
-  ring
 
-/-- (3) 和の途中が相殺されて，∑_{n=1}^{N} (1/n - 1/(n + 1)) = 1 - 1/(N + 1)。 -/
-theorem sum_telescope (N : ℕ) :
-    ∑ n ∈ Finset.Icc 1 N, (1 / (n : ℝ) - 1 / ((n : ℝ) + 1)) = 1 - 1 / ((N : ℝ) + 1) := by
-  have h := Finset.sum_Ico_sub (M := ℝ) (fun i ↦ -(1 / (i : ℝ))) (by omega : 1 ≤ N + 1)
-  push_cast at h
-  have e (n : ℕ) : 1 / (n : ℝ) - 1 / ((n : ℝ) + 1) = -(1 / ((n : ℝ) + 1)) - -(1 / (n : ℝ)) := by
-    ring
-  simp_rw [e, ← Finset.Ico_add_one_right_eq_Icc, h]
-  ring
-
-/-- (3) ∑_{n=1}^{225} 1/aₙ = 225/113。 -/
+/-- (3) ∑_{n=1}^{225} 1/aₙ = 225/113。1/(n(n + 1)) = 1/n - 1/(n + 1) より，和の途中が相殺される。 -/
 theorem part3 {a : ℕ → ℝ} (ha : Seq a) :
     ∑ n ∈ Finset.Icc 1 225, 1 / a n = 225 / 113 := by
   rw [Finset.sum_congr rfl fun n hn ↦ one_div_a ha (Finset.mem_Icc.1 hn).1, ← Finset.mul_sum,
-    sum_telescope]
+    NyushiMath.sum_Icc_one_div_mul_succ]
   norm_num
 
 namespace Alt.Induction

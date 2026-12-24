@@ -20,6 +20,8 @@ public import Mathlib
   部分など）は，2つのグラフの間の縦線集合。
 - 2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）と両端の縦の線分 x = a，x = b からなる閉曲線で囲まれた
   部分は，2つの弧の間の縦線集合（端点で2つの弧がつながるときは，線分が1点に縮む）。
+- 楕円 (x - x₀)²/a² + (y - y₀)²/b² = 1 で囲まれた部分は，不等式
+  (x - x₀)²/a² + (y - y₀)²/b² ≤ 1 の表す図形。
 - 2曲線が区間の内側でも交わる（接する）とき，囲まれた部分は，上下を決めずに y が2曲線の間にある
   縦線集合（`Set.uIcc`）。部分ごとに扱うときは，内側の交点で区間を分けた縦線集合のそれぞれ。
 
@@ -695,6 +697,70 @@ theorem closure_enclosed_arcs {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     rcases hx with h | h <;> rw [h]
     · exact ⟨le_rfl, hab.le⟩
     · exact ⟨hab.le, le_rfl⟩
+
+/-- 楕円で囲まれた部分：a, b > 0 のとき，楕円 (x - x₀)²/a² + (y - y₀)²/b² = 1 で囲まれた部分（境界を
+含む）は，不等式 (x - x₀)²/a² + (y - y₀)²/b² ≤ 1 の表す図形。`closure_enclosed_arcs` で，2つの弧が
+楕円の下半分・上半分 y = y₀ ∓ b√(1 - (x - x₀)²/a²) の場合。 -/
+theorem closure_enclosed_ellipse {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x₀ y₀ : ℝ) :
+    let S : Set (ℝ × ℝ) := {p | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 = 1}
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 ≤ 1} := by
+  intro S
+  set w : ℝ → ℝ := fun x ↦ b * √(1 - (x - x₀) ^ 2 / a ^ 2) with hw
+  have hwc : Continuous w := by fun_prop
+  -- 楕円上（内部）の点では (x - x₀)²/a² ≤ 1，すなわち x₀ - a ≤ x ≤ x₀ + a。
+  have hx (x : ℝ) : x ∈ Set.Icc (x₀ - a) (x₀ + a) ↔ 0 ≤ 1 - (x - x₀) ^ 2 / a ^ 2 := by
+    rw [sub_nonneg, div_le_one (by positivity), sq_le_sq, abs_of_pos ha, abs_le, Set.mem_Icc]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+  have hw₀ (x : ℝ) : 0 ≤ w x := by positivity
+  have hw2 {x : ℝ} (h : x ∈ Set.Icc (x₀ - a) (x₀ + a)) :
+      w x ^ 2 = b ^ 2 * (1 - (x - x₀) ^ 2 / a ^ 2) := by
+    rw [hw, mul_pow, Real.sq_sqrt ((hx x).1 h)]
+  have hend {x : ℝ} (h : (x - x₀) ^ 2 = a ^ 2) : w x = 0 := by
+    rw [hw]
+    simp only
+    rw [h, div_self (by positivity), sub_self, Real.sqrt_zero, mul_zero]
+  have key := closure_enclosed_arcs (S := S) (u := fun x ↦ y₀ - w x) (v := fun x ↦ y₀ + w x)
+    (a := x₀ - a) (b := x₀ + a) (by fun_prop) (by fun_prop) ?_ (by linarith) ?_
+    (by simp only [hend (show (x₀ - a - x₀) ^ 2 = a ^ 2 by ring)]; ring)
+    (by simp only [hend (show (x₀ + a - x₀) ^ 2 = a ^ 2 by ring)]; ring)
+  · rw [key]
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨h, h₁, h₂⟩
+      have : (y - y₀) ^ 2 ≤ w x ^ 2 := sq_le_sq' (by linarith) (by linarith)
+      rw [hw2 h] at this
+      have := (div_le_iff₀' (by positivity)).2 this
+      linarith
+    · intro h
+      have hy : 0 ≤ (y - y₀) ^ 2 / b ^ 2 := by positivity
+      have hx' := (hx x).2 (by linarith)
+      have : (y - y₀) ^ 2 ≤ w x ^ 2 := by
+        rw [hw2 hx', ← div_le_iff₀' (by positivity)]
+        linarith
+      have := abs_le.1 (abs_le_of_sq_le_sq this (hw₀ x))
+      exact ⟨hx', by linarith, by linarith⟩
+  · rintro ⟨x, y⟩
+    simp only [S, Set.mem_ofPred_eq]
+    constructor
+    · intro h
+      have hy : 0 ≤ (y - y₀) ^ 2 / b ^ 2 := by positivity
+      have hx' := (hx x).2 (by linarith)
+      have : (y - y₀) ^ 2 = w x ^ 2 := by
+        rw [hw2 hx', mul_comm, ← div_eq_iff (by positivity)]
+        linarith
+      refine ⟨hx', (sq_eq_sq_iff_eq_or_eq_neg.1 this).symm.imp ?_ ?_⟩ <;> intro h <;> linarith
+    · rintro ⟨h, hy⟩
+      have : (y - y₀) ^ 2 = w x ^ 2 := by rcases hy with rfl | rfl <;> ring
+      rw [this, hw2 h, mul_div_cancel_left₀ _ (by positivity)]
+      ring
+  · intro x h
+    have : 0 < 1 - (x - x₀) ^ 2 / a ^ 2 := by
+      rw [sub_pos, div_lt_one (by positivity)]
+      exact sq_lt_sq' (by linarith [h.1]) (by linarith [h.2])
+    have : 0 < w x := by positivity
+    linarith
 
 /-! ### 2曲線が区間の内側でも交わるときの囲まれた部分
 

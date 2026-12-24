@@ -144,67 +144,12 @@ theorem part2 : C ∩ circle = {√2 / 2 + I, √2 / 2 - I} := by
     exact (mul_self_eq_one_iff.1 (by rw [← sq]; exact hy)).imp (⟨hx₂, ·⟩) (⟨hx₂, ·⟩)
   · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩) <;> rw [hx, hy] <;> constructor <;> nlinarith
 
-/-- 楕円の内部 x² + y²/2 < 1 は凸。 -/
-theorem convex_inside : Convex ℝ {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 < 1} := by
-  have h₁ : ConvexOn ℝ Set.univ fun w : ℂ ↦ w.re ^ 2 :=
-    (even_two.convexOn_pow (𝕜 := ℝ)).comp_linearMap reLm
-  have h₂ : ConvexOn ℝ Set.univ fun w : ℂ ↦ (1 / 2 : ℝ) • w.im ^ 2 :=
-    ((even_two.convexOn_pow (𝕜 := ℝ)).comp_linearMap imLm).smul (by norm_num)
-  convert (h₁.add h₂).convex_lt 1 using 1
-  ext w
-  simp only [Set.mem_ofPred_eq, Set.mem_univ, true_and, Pi.add_apply, smul_eq_mul]
-  rw [show w.im ^ 2 / 2 = 1 / 2 * w.im ^ 2 by ring]
-
-/-- 楕円の内部に境界を加えると，x² + y²/2 ≤ 1 の表す部分になる。 -/
-theorem closure_inside : closure {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 < 1} =
-    {w | w.re ^ 2 + w.im ^ 2 / 2 ≤ 1} := by
-  refine Set.Subset.antisymm (closure_lt_subset_le (by fun_prop) (by fun_prop)) fun w hw ↦ ?_
-  -- w は内部の点 tw（0 ≤ t < 1）を t → 1 としたときの極限
-  have hc : ContinuousWithinAt (fun t : ℝ ↦ (t : ℂ) * w) (Set.Ico 0 1) 1 := by fun_prop
-  have h := hc.mem_closure (t := {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 < 1})
-    (by rw [closure_Ico zero_ne_one]; exact ⟨zero_le_one, le_rfl⟩) fun t ht ↦ by
-      have ht2 : t ^ 2 < 1 := by nlinarith [ht.1, ht.2]
-      simp only [Set.mem_ofPred_eq, re_ofReal_mul, im_ofReal_mul] at hw ⊢
-      nlinarith [sq_nonneg t]
-  simpa using h
-
 /-- C で囲まれる領域は x² + y²/2 ≤ 1 の表す部分。 -/
 theorem region_eq : region = {w | w.re ^ 2 + w.im ^ 2 / 2 ≤ 1} := by
-  rw [← closure_inside, region]
-  congr 1
-  have hopen : IsOpen {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 < 1} :=
-    isOpen_lt (by fun_prop) (by fun_prop)
-  have hclosed : IsClosed {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 ≤ 1} :=
-    isClosed_le (by fun_prop) (by fun_prop)
-  ext p
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hp, hb⟩
-    by_contra! hlt
-    have hpC : p.re ^ 2 + p.im ^ 2 / 2 ≠ 1 := by
-      rw [part1] at hp
-      exact hp
-    have hgt : 1 < p.re ^ 2 + p.im ^ 2 / 2 := lt_of_le_of_ne hlt hpC.symm
-    have hp0 : p ≠ 0 := by
-      rintro rfl
-      norm_num at hgt
-    -- 楕円の外の点からは，原点と反対の向きに C と交わらずにいくらでも遠くへ行ける
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_add_smul hp0 (fun t ht ↦ ?_) hb
-    rw [part1, Set.mem_ofPred_eq, add_re, add_im, smul_re, smul_im, smul_eq_mul, smul_eq_mul]
-    nlinarith [mul_nonneg ht (zero_le_one.trans hgt.le),
-      mul_nonneg (mul_nonneg ht ht) (zero_le_one.trans hgt.le)]
-  · intro hp
-    refine ⟨by rw [part1]; exact hp.ne, ?_⟩
-    have hsub : connectedComponentIn Cᶜ p ⊆ {w : ℂ | w.re ^ 2 + w.im ^ 2 / 2 < 1} :=
-      NyushiMath.connectedComponentIn_subset_of_isOpen hopen hclosed
-        (fun w hw ↦ le_of_lt (Set.mem_ofPred_eq ▸ hw))
-        (fun w hw ↦ lt_of_le_of_ne hw.2 (by have := hw.1; rw [part1] at this; exact this)) hp
-    refine (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 2)).subset
-      (hsub.trans fun w hw ↦ ?_)
-    rw [mem_closedBall_zero_iff, ← sq_le_sq₀ (norm_nonneg _) zero_le_two, Complex.sq_norm,
-      normSq_apply]
-    have : w.re ^ 2 + w.im ^ 2 / 2 < 1 := hw
-    nlinarith [sq_nonneg w.re]
+  have h := NyushiMath.preimage_closure_enclosed equivRealProdCLM
+    {p : ℝ × ℝ | (p.1 - 0) ^ 2 / 1 ^ 2 + (p.2 - 0) ^ 2 / √2 ^ 2 = 1}
+  rw [NyushiMath.closure_enclosed_ellipse one_pos (by positivity) 0 0] at h
+  simpa [region, part1] using h.symm
 
 /-- |z - (2 + √2)/2| ≤ √2 は (x - (2 + √2)/2)² + y² ≤ 2 と同値。 -/
 theorem mem_disk_iff {z : ℂ} :

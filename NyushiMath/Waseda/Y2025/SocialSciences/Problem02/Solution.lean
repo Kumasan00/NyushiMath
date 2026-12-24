@@ -26,22 +26,11 @@ theorem part1 {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : ∀ n ≥ 1, a n = -1
   field_simp
   ring
 
-/-- 部分分数分解：k ≧ 1 のとき 1/(k(k + 1)) = 1/k - 1/(k + 1)。 -/
-theorem one_div_mul_succ {k : ℕ} (hk : 1 ≤ k) :
-    1 / ((k : ℝ) * (k + 1)) = 1 / (k : ℝ) - 1 / ((k : ℝ) + 1) := by
-  have hk₀ : (k : ℝ) ≠ 0 := by positivity
-  have hk₁ : (k : ℝ) + 1 ≠ 0 := by positivity
-  field_simp
-  ring
-
-/-- 隣り合う項が消し合って，Σ_{k=1}^{n-1} 1/(k(k + 1)) = 1 - 1/n。 -/
+/-- 部分分数分解 1/(k(k + 1)) = 1/k - 1/(k + 1) による和：Σ_{k=1}^{n-1} 1/(k(k + 1)) = 1 - 1/n。 -/
 theorem sum_one_div_mul_succ {n : ℕ} (hn : 1 ≤ n) :
     ∑ k ∈ Finset.Ico 1 n, 1 / ((k : ℝ) * (k + 1)) = 1 - 1 / (n : ℝ) := by
-  have h := Finset.sum_Ico_sub (fun k : ℕ ↦ -(1 / (k : ℝ))) hn
-  rw [Finset.sum_congr rfl fun k hk ↦ one_div_mul_succ (Finset.mem_Ico.1 hk).1]
-  convert h using 1
-  · exact Finset.sum_congr rfl fun k _ ↦ by push_cast; ring
-  · push_cast; ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Finset.Ico_add_one_right_eq_Icc, NyushiMath.sum_Icc_one_div_mul_succ, Nat.cast_succ]
 
 /-- (2) bₙ = 1/(n(n + 1))，a₁ = 1 のとき，aₙ = 2 - 1/n。 -/
 theorem part2 {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : a 1 = 1)
@@ -55,12 +44,11 @@ theorem part2 {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : a 1 = 1)
 theorem a_two {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : a 1 = 1) (hb₁ : b 1 = 1) : a 2 = 2 := by
   linarith [hab 1 le_rfl]
 
-/-- 和の公式から，Σ_{k=1}^{n-1} k(k + 1) = n(n - 1)(n + 1)/3。 -/
+/-- 連続する2整数の積の和：Σ_{k=1}^{n-1} k(k + 1) = n(n - 1)(n + 1)/3。 -/
 theorem sum_mul_succ {n : ℕ} (hn : 1 ≤ n) :
     ∑ k ∈ Finset.Ico 1 n, (k : ℝ) * (k + 1) = 1 / 3 * (n : ℝ) * (n - 1) * (n + 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  simp_rw [Finset.Ico_add_one_right_eq_Icc, mul_add, mul_one, ← sq]
-  rw [Finset.sum_add_distrib, NyushiMath.sum_Icc_sq, NyushiMath.sum_Icc_id]
+  rw [Finset.Ico_add_one_right_eq_Icc, NyushiMath.sum_Icc_mul_succ]
   push_cast
   ring
 
@@ -107,6 +95,14 @@ theorem part3 {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : a 1 = 1) (hb₁ : b 1
 end Alt.Telescoping
 
 namespace Alt.Induction
+
+/-- 部分分数分解：k ≧ 1 のとき 1/(k(k + 1)) = 1/k - 1/(k + 1)。 -/
+theorem one_div_mul_succ {k : ℕ} (hk : 1 ≤ k) :
+    1 / ((k : ℝ) * (k + 1)) = 1 / (k : ℝ) - 1 / ((k : ℝ) + 1) := by
+  have hk₀ : (k : ℝ) ≠ 0 := by positivity
+  have hk₁ : (k : ℝ) + 1 ≠ 0 := by positivity
+  field_simp
+  ring
 
 /-- (2) 別解（推測と数学的帰納法）：bₙ = 1/(n(n + 1))，a₁ = 1 のとき，aₙ = 2 - 1/n。 -/
 theorem part2 {a b : ℕ → ℝ} (hab : IsDiff a b) (ha : a 1 = 1)

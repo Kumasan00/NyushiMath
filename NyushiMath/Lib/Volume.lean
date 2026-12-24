@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.Trigonometric
 
@@ -21,6 +23,9 @@ import NyushiMath.Lib.Trigonometric
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
+- 三角形を1辺を含む直線のまわりに1回転してできる立体の体積 V = πh²·(辺の長さ)/3（h は残りの頂点と
+  軸の距離）。垂線の足が辺の内部・端点・延長上のどこにあっても成り立つ。立体を軸上の座標と軸からの
+  距離で表す形も置く。
 - 体積 = 断面積の積分 V = ∫_a^b S(x) dx。平面 x = t で切る形と平面 z = t で切る形のほか，
   任意の直線に垂直な平面で切る形も置く
   （切り口の面積は 2 次元のユークリッド Hausdorff 測度 `μHE[2]`）。
@@ -735,6 +740,215 @@ theorem volume_solid_of_revolution_axis_param {O u : EuclideanSpace ℝ (Fin 3)}
     exact (hφ' x hx).hasDerivWithinAt
   · rwa [uIcc_of_le hab]
   · exact (by fun_prop : Continuous fun t ↦ F t ^ 2 - (0 : ℝ) ^ 2).continuousOn
+
+/-! ### 三角形の回転体 -/
+
+/-- 三角形 ABP を1辺 BP を含む直線のまわりに1回転してできる立体を，軸上の座標と軸からの距離で表す：
+直線 BP 上に B を原点とし P の座標が p となる座標 x をとり（u は P の向きの単位ベクトル），A から直線
+BP に下ろした垂線の足の座標を m，垂線の長さを h とする。座標 x の平面による三角形の断面は，直線 BP
+からの距離 d が dm ≤ hx，d(p - m) ≤ h(p - x) を満たす部分（直線 AB と直線 AP の間）だから，立体は
+直線 BP からの距離がこれを満たす点全体。 -/
+theorem triangle_revolution_eq {A B P u : EuclideanSpace ℝ (Fin 3)} {m h p : ℝ} (hu : ‖u‖ = 1)
+    (hh : 0 < h) (hp : 0 < p) (hP : P - B = p • u) (hm : inner ℝ u (A - B) = m)
+    (hd : ‖A - B - m • u‖ = h) :
+    {Q | ∃ X ∈ convexHull ℝ {A, B, P}, ∃ H ∈ line[ℝ, B, P],
+      inner ℝ (X - H) (P - B) = 0 ∧ inner ℝ (Q - H) (P - B) = 0 ∧ dist Q H = dist X H} =
+      {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
+        dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))} := by
+  have huu : inner ℝ u u = 1 := by rw [real_inner_self_eq_norm_sq, hu, one_pow]
+  -- 直線 BC 上の点 H が X から下ろした垂線の足 ⟺ H = B + ⟨u, X - B⟩u。
+  have hfoot (X H : EuclideanSpace ℝ (Fin 3)) (hH : H ∈ line[ℝ, B, P])
+      (hX : inner ℝ (X - H) (P - B) = 0) :
+      H = B + inner ℝ u (X - B) • u := by
+    obtain ⟨r, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hH
+    rw [AffineMap.lineMap_apply_module', hP, real_inner_smul_right, mul_eq_zero,
+      or_iff_right hp.ne', real_inner_comm,
+      show X - (r • p • u + B) = X - B - (r * p) • u by module, inner_sub_right,
+      real_inner_smul_right, huu, mul_one, sub_eq_zero] at hX
+    rw [AffineMap.lineMap_apply_module', hP, hX]
+    module
+  have hperp (X : EuclideanSpace ℝ (Fin 3)) :
+      inner ℝ (X - (B + inner ℝ u (X - B) • u)) (P - B) = 0 := by
+    rw [hP, real_inner_smul_right, real_inner_comm,
+      show X - (B + inner ℝ u (X - B) • u) = X - B - inner ℝ u (X - B) • u by module,
+      inner_sub_right, real_inner_smul_right, huu, mul_one, sub_self, mul_zero]
+  have hline (x : ℝ) : B + x • u ∈ line[ℝ, B, P] := by
+    refine mem_affineSpan_pair_iff_exists_lineMap_eq.2 ⟨x / p, ?_⟩
+    rw [AffineMap.lineMap_apply_module', hP, smul_smul, div_mul_cancel₀ _ hp.ne', add_comm]
+  -- △ABP の点 X = B + α BA→ + β BP→ の座標は αm + βp，直線 BP からの距離は αh。
+  have hx (α β : ℝ) : inner ℝ u (B + α • (A - B) + β • (P - B) - B) = α * m + β * p := by
+    rw [hP, show B + α • (A - B) + β • p • u - B = α • (A - B) + (β * p) • u by module,
+      inner_add_right, real_inner_smul_right, real_inner_smul_right, hm, huu, mul_one]
+  have hdist {α : ℝ} (β : ℝ) (hα : 0 ≤ α) :
+      dist (B + α • (A - B) + β • (P - B)) (B + (α * m + β * p) • u) = α * h := by
+    rw [dist_eq_norm, hP, show B + α • (A - B) + β • p • u - (B + (α * m + β * p) • u) =
+      α • (A - B - m • u) by module, norm_smul, hd, Real.norm_of_nonneg hα]
+  ext Q
+  simp only [mem_ofPred_eq, insert_comm A B {P}, mem_convexHull_triangle_iff]
+  set x := inner ℝ u (Q - B) with hxQ
+  constructor
+  · rintro ⟨X, ⟨α, β, hα, hβ, hαβ, rfl⟩, H, hH, hXH, hQH, hQX⟩
+    have hH1 := hfoot _ _ hH hXH
+    have hH2 := hfoot _ _ hH hQH
+    have hxx := hx α β
+    rw [hx] at hH1
+    have hxe : x = α * m + β * p := by
+      have h1 : (x - (α * m + β * p)) • u = 0 := by
+        linear_combination (norm := module) hH1 - hH2
+      have hu0 : u ≠ 0 := by
+        rintro rfl
+        simp at hu
+      exact sub_eq_zero.1 ((smul_eq_zero.1 h1).resolve_right hu0)
+    rw [← hH2, hQX, hH1, hdist β hα, hxe]
+    have h1 : 0 ≤ h * (β * p) := by positivity
+    have h2 : 0 ≤ h * ((1 - α - β) * p) := by
+      have : 0 ≤ 1 - α - β := by linarith
+      positivity
+    constructor <;> linarith
+  · rintro ⟨h1, h2⟩
+    set d := dist Q (B + x • u) with hdQ
+    have hαm : d / h * m + (x - d / h * m) / p * p = x := by
+      rw [div_mul_cancel₀ _ hp.ne']
+      ring
+    have hd0 : 0 ≤ d / h := div_nonneg dist_nonneg hh.le
+    refine ⟨B + (d / h) • (A - B) + ((x - d / h * m) / p) • (P - B),
+      ⟨d / h, (x - d / h * m) / p, hd0, ?_, ?_, rfl⟩, B + x • u, hline x, ?_, hperp Q, ?_⟩
+    · refine div_nonneg ?_ hp.le
+      rw [sub_nonneg, div_mul_eq_mul_div, div_le_iff₀ hh, mul_comm x]
+      exact h1
+    · rw [← le_sub_iff_add_le', div_le_iff₀ hp, ← sub_nonneg]
+      have : (1 - d / h) * p - (x - d / h * m) = (h * (p - x) - d * (p - m)) / h := by
+        field_simp
+        ring
+      rw [this]
+      exact div_nonneg (by linarith) hh.le
+    · have := hperp (B + (d / h) • (A - B) + ((x - d / h * m) / p) • (P - B))
+      rwa [hx, hαm] at this
+    · have := hdist ((x - d / h * m) / p) hd0
+      rw [hαm, div_mul_cancel₀ _ hh.ne'] at this
+      exact this.symm
+
+/-- 三角形を1辺のまわりに1回転してできる立体の体積（軸上の座標による形）：軸からの距離 d と軸上の
+座標 x が dm ≤ hx，d(p - m) ≤ h(p - x) を満たす点全体の体積は πh²p/3。軸からの距離が r（0 ≤ r ≤ h）の
+円筒面による切り口の，軸に平行な長さは，垂線の足の座標 m によらず p(1 - r/h) だから，体積は
+2π∫_0^h r·p(1 - r/h) dr（バウムクーヘン積分）。 -/
+theorem volume_triangle_revolution_axis {B u : EuclideanSpace ℝ (Fin 3)} {m h p : ℝ}
+    (hu : ‖u‖ = 1) (hh : 0 < h) (hp : 0 < p) :
+    (volume {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
+      dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))}).toReal =
+      π * h ^ 2 * p / 3 := by
+  set S := {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
+    dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))}
+  -- 平行移動と鏡映で直線 BP を y 軸に移す。
+  set e : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 1 1
+  have he : ‖e‖ = ‖u‖ := by simp [e, hu]
+  set R := Submodule.reflection (ℝ ∙ (e - u))ᗮ
+  have hRe : R e = u := Submodule.reflection_sub he
+  have hx (q : EuclideanSpace ℝ (Fin 3)) : inner ℝ u (B + R q - B) = q 1 := by
+    rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
+      EuclideanSpace.inner_single_left]
+    simp
+  have hd (q : EuclideanSpace ℝ (Fin 3)) : dist (B + R q) (B + q 1 • u) = √(q 0 ^ 2 + q 2 ^ 2) := by
+    rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
+      ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map, EuclideanSpace.norm_eq,
+      Fin.sum_univ_three]
+    simp [e]
+  have hvol : volume S = volume
+      ((fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
+      ((fun q ↦ R q) ⁻¹' ((fun q ↦ B + q) ⁻¹' S))) := by
+    rw [volume_preimage_toLp_fin_three,
+      R.measurePreserving.measure_preimage_emb R.toHomeomorph.measurableEmbedding,
+      measure_preimage_add]
+  have hset : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
+      ((fun q ↦ R q) ⁻¹' ((fun q ↦ B + q) ⁻¹' S)) =
+      {q : ℝ × ℝ × ℝ | √(q.1 ^ 2 + q.2.2 ^ 2) ∈ Icc 0 h ∧
+        q.2.1 ∈ Icc ((fun r ↦ r * m / h) √(q.1 ^ 2 + q.2.2 ^ 2))
+          ((fun r ↦ p - r * (p - m) / h) √(q.1 ^ 2 + q.2.2 ^ 2))} := by
+    ext q
+    have hdq := hd !₂[q.1, q.2.1, q.2.2]
+    simp only [Matrix.cons_val] at hdq
+    simp only [S, mem_preimage, mem_ofPred_eq, hx, mem_Icc, Matrix.cons_val, hdq]
+    set r := √(q.1 ^ 2 + q.2.2 ^ 2)
+    have hr : 0 ≤ r := sqrt_nonneg _
+    rw [div_le_iff₀ hh, le_sub_comm, div_le_iff₀ hh, mul_comm q.2.1, mul_comm (p - q.2.1)]
+    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨hr, ?_⟩, h1, h2⟩, fun h ↦ h.2⟩
+    exact le_of_mul_le_mul_right (by linarith : r * p ≤ h * p) hp
+  rw [hvol, hset, volume_shell (f := fun r ↦ p - r * (p - m) / h)
+    (g := fun r ↦ r * m / h) (by fun_prop) (by fun_prop) le_rfl hh.le]
+  · have : ∀ r : ℝ, r * (p - r * (p - m) / h - r * m / h) = p * r - p / h * r ^ 2 := by
+      intro r
+      field_simp
+      ring
+    simp only [this]
+    rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, integral_id, integral_pow]
+    field_simp
+    norm_num
+    ring
+  · intro r hr
+    have : p - r * (p - m) / h - r * m / h = p * (h - r) / h := by
+      field_simp
+      ring
+    rw [← sub_nonneg, this]
+    exact div_nonneg (mul_nonneg hp.le (by linarith [hr.2])) hh.le
+
+/-- 三角形を1辺のまわりに1回転してできる立体の体積：三角形 ABP を直線 BP のまわりに1回転して
+できる立体（三角形の点 X から直線 BP に下ろした垂線の足 H を中心とし，X を通る，直線 BP に垂直な円周上の
+点 Q 全体）の体積は，A から直線 BP までの距離を h として πh²·BP/3。A から下ろした垂線の足が線分 BP の
+内部・端点・延長上のどこにあっても（2つの円錐の和・1つの円錐・2つの円錐の差のどれでも）成り立つ。 -/
+theorem volume_triangle_revolution {A B P : EuclideanSpace ℝ (Fin 3)} (hBP : B ≠ P) :
+    volume {Q | ∃ X ∈ convexHull ℝ {A, B, P}, ∃ H ∈ line[ℝ, B, P],
+      inner ℝ (X - H) (P - B) = 0 ∧ inner ℝ (Q - H) (P - B) = 0 ∧ dist Q H = dist X H} =
+      ENNReal.ofReal (π * Metric.infDist A line[ℝ, B, P] ^ 2 * dist B P / 3) := by
+  have hp : 0 < dist B P := dist_pos.2 hBP
+  have hB := left_mem_affineSpan_pair ℝ B P
+  rcases (Metric.infDist_nonneg (x := A)
+    (s := (line[ℝ, B, P] : Set (EuclideanSpace ℝ (Fin 3))))).eq_or_lt with h₀ | hh
+  · -- A が直線 BP 上にあれば，立体は直線 BP に含まれ，体積は 0。
+    have hA : A ∈ line[ℝ, B, P] :=
+      ((AffineSubspace.isClosed_of_finiteDimensional _).mem_iff_infDist_zero ⟨B, hB⟩).2 h₀.symm
+    have hsub : convexHull ℝ {A, B, P} ⊆ (line[ℝ, B, P] : Set (EuclideanSpace ℝ (Fin 3))) :=
+      convexHull_min (by
+        rintro X (rfl | rfl | rfl)
+        exacts [hA, hB, right_mem_affineSpan_pair ℝ B X]) (AffineSubspace.convex _)
+    rw [← h₀, zero_pow two_ne_zero, mul_zero, zero_mul, zero_div, ENNReal.ofReal_zero]
+    refine measure_mono_null (t := (line[ℝ, B, P] : Set (EuclideanSpace ℝ (Fin 3)))) ?_
+      (Measure.addHaar_affineSubspace _ _ fun htop ↦ ?_)
+    · rintro Q ⟨X, hX, H, hH, hXH, -, hQX⟩
+      -- X と H は直線 BP 上にあり XH ⊥ BP なので X = H。
+      have hdist : Metric.infDist X (line[ℝ, B, P] : Set _) = dist X H :=
+        infDist_line_eq_dist hH hXH
+      rw [Metric.infDist_zero_of_mem (hsub hX)] at hdist
+      rw [← hdist, dist_eq_zero] at hQX
+      exact hQX ▸ hH
+    · have h1 := (collinear_iff_finrank_le_one (k := ℝ)).1 (collinear_pair ℝ B P)
+      rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top,
+        finrank_euclideanSpace_fin] at h1
+      omega
+  · -- B を原点とし P の向きを正とする座標を直線 BP 上にとる。
+    set u := (dist B P)⁻¹ • (P - B) with hudef
+    have hu : ‖u‖ = 1 := by
+      rw [hudef, norm_smul, ← dist_eq_norm, dist_comm P, norm_inv, Real.norm_of_nonneg hp.le,
+        inv_mul_cancel₀ hp.ne']
+    have hP : P - B = dist B P • u := by rw [hudef, smul_inv_smul₀ hp.ne']
+    set m := inner ℝ u (A - B) with hm
+    have hfoot : B + m • u ∈ line[ℝ, B, P] := by
+      refine mem_affineSpan_pair_iff_exists_lineMap_eq.2 ⟨m * (dist B P)⁻¹, ?_⟩
+      rw [AffineMap.lineMap_apply_module', mul_smul, ← hudef, add_comm]
+    have hd : ‖A - B - m • u‖ = Metric.infDist A (line[ℝ, B, P] : Set _) := by
+      rw [infDist_line_eq_dist hfoot, dist_eq_norm, sub_sub]
+      rw [hP, real_inner_smul_right, real_inner_comm, ← sub_sub, inner_sub_right,
+        real_inner_smul_right, real_inner_self_eq_norm_sq, hu, ← hm]
+      ring
+    have hV := volume_triangle_revolution_axis (B := B) (m := m) hu hh hp
+    rw [triangle_revolution_eq hu hh hp hP hm.symm hd, ← hV, ENNReal.ofReal_toReal]
+    intro htop
+    rw [htop, ENNReal.toReal_top] at hV
+    have : 0 < π * Metric.infDist A (line[ℝ, B, P] : Set _) ^ 2 * dist B P / 3 := by positivity
+    exact this.ne hV
+
+/-! ### 錐体・立体の切り分け -/
 
 /-- 座標空間の多面体の体積は，点を `ℝ × ℝ × ℝ` とみても `EuclideanSpace ℝ (Fin 3)` とみても同じ：
 `ℝ × ℝ × ℝ` の点集合 s の凸包の体積は，s の点を空間の点とみた凸包の体積に等しい。 -/

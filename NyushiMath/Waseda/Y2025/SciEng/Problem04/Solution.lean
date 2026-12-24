@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
@@ -53,49 +54,15 @@ noncomputable def tetraVolume (P₁ P₂ P₃ : Space) : ℝ :=
 
 open RealInnerProductSpace
 
-/-- 中心間の距離が半径の和 a + b に等しい2つの球面の共有点は，中心を結ぶ線分を a : b に内分する点
-だけである。 -/
-theorem sphere_inter_sphere_eq_singleton {A B : Space} {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (h : dist A B = a + b) :
-    sphere A a ∩ sphere B b = {AffineMap.lineMap A B (a / (a + b))} := by
-  have hab : a + b ≠ 0 := by positivity
-  ext X
-  simp only [Set.mem_inter_iff, mem_sphere, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    refine eq_lineMap_of_dist_eq_mul_of_dist_eq_mul ?_ ?_
-    · rw [dist_comm, h₁, h]
-      field_simp
-    · rw [h₂, h]
-      field_simp
-      ring
-  · rintro rfl
-    rw [dist_lineMap_left, dist_lineMap_right, h, Real.norm_of_nonneg (by positivity),
-      Real.norm_of_nonneg (by rw [sub_nonneg, div_le_one (by positivity)]; linarith)]
-    constructor
-    · field_simp
-    · field_simp
-      ring
-
 /-- 半径 a，b の2つの球面が外接するのは，中心間の距離が a + b のとき。 -/
 theorem externallyTangent_iff {A B : Space} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ExternallyTangent A a B b ↔ dist A B = a + b := by
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    obtain ⟨X, hX⟩ := Set.encard_eq_one.1 h₁
-    have hXm : X ∈ sphere A a ∩ sphere B b := hX ▸ rfl
-    refine le_antisymm ?_ ((disjoint_ball_ball_iff ha hb).1 h₂)
-    calc dist A B ≤ dist A X + dist X B := dist_triangle _ _ _
-      _ = a + b := by rw [dist_comm A X, mem_sphere.1 hXm.1, mem_sphere.1 hXm.2]
-  · intro h
-    exact ⟨by rw [sphere_inter_sphere_eq_singleton ha hb h, Set.encard_singleton],
-      ball_disjoint_ball h.ge⟩
+    ExternallyTangent A a B b ↔ dist A B = a + b :=
+  NyushiMath.encard_sphere_inter_sphere_eq_one_and_disjoint_ball_iff ha hb
 
 /-- 球面 S と，中心 P，半径 a の球面が外接するとき，接点 T は OT→ = r/(r + a) OP→ をみたす。 -/
 theorem inter_eq_singleton_smul {r a : ℝ} {P : Space} (hr : 0 < r) (ha : 0 < a)
     (h : dist 0 P = r + a) : sphere 0 r ∩ sphere P a = {(r / (r + a)) • P} := by
-  rw [sphere_inter_sphere_eq_singleton hr ha h, AffineMap.lineMap_apply]
-  simp
+  rw [NyushiMath.sphere_inter_sphere_eq_singleton_of_dist_eq_add hr ha h, sub_zero, zero_add]
 
 /-- 問題の設定を満たすものが存在する：r = 6，P₁(1, 2, 2√11)，P₂(4, 2, 2√11)，P₃(1, 6, 2√11)，
 T₁ = (6/7)P₁，T₂ = (3/4)P₂，T₃ = (2/3)P₃，Q(3/2, 5/2, 3√11/2)。 -/

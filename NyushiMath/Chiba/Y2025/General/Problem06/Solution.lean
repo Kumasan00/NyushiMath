@@ -5,6 +5,7 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Logarithm
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
 
@@ -243,11 +244,11 @@ theorem mem_boundary_iff {C : Sphere Plane} (hr : C.radius = 2 * √3 / 3)
 theorem radius_lt_center : 2 * √3 / 3 < Real.log √3 + 1 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hs0 : 0 < √3 := by positivity
-  have hlog := Real.log_le_sub_one_of_pos (inv_pos.2 hs0)
-  rw [Real.log_inv] at hlog
-  have hinv : (√3)⁻¹ = √3 / 3 :=
-    (eq_inv_of_mul_eq_one_right (by linear_combination h3 / 3 : √3 * (√3 / 3) = 1)).symm
-  rw [hinv] at hlog
+  have hlog := NyushiMath.le_log_sub_log one_pos hs0
+  have hdiv : (√3 - 1) / √3 = 1 - √3 / 3 := by
+    rw [div_eq_iff hs0.ne']
+    linear_combination h3 / 3
+  rw [hdiv, Real.log_one] at hlog
   nlinarith
 
 /-- 円 C 上の点は x 軸より上にある。 -/
@@ -260,16 +261,15 @@ theorem pos_of_mem_circle {X Y : ℝ}
   nlinarith [sq_nonneg (X - 2 * √3 / 3)]
 
 /-- 曲線 D は点 A での接線 y = (x - √3)/√3 + log √3 の下にある：x > 0 のとき
-log x ≤ log √3 + (x - √3)√3/3（log t ≤ t - 1 で t = x/√3 とする）。 -/
+log x ≤ log √3 + (x - √3)√3/3（log の差の評価 log x - log √3 ≤ (x - √3)/√3）。 -/
 theorem log_le_tangent {x : ℝ} (hx : 0 < x) : Real.log x ≤ Real.log √3 + (x - √3) * √3 / 3 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hs0 : 0 < √3 := by positivity
-  have h := Real.log_le_sub_one_of_pos (div_pos hx hs0)
-  rw [Real.log_div hx.ne' hs0.ne'] at h
-  have : x / √3 = x * √3 / 3 := by
+  have h := NyushiMath.log_sub_log_le hs0 hx
+  have hdiv : (x - √3) / √3 = (x - √3) * √3 / 3 := by
     rw [div_eq_iff hs0.ne']
-    linear_combination (-x / 3) * h3
-  rw [this] at h
+    linear_combination (-(x - √3) / 3) * h3
+  rw [hdiv] at h
   linarith
 
 /-- 円 C は点 A での接線の上にある：C 上の点 (X, Y) について
@@ -452,8 +452,7 @@ theorem region_eq {C : Sphere Plane} (hr : C.radius = 2 * √3 / 3)
         nlinarith [mul_nonneg ht hdot, sq_nonneg t]
       · -- log(x + √3t) ≤ log x + √3t/x ≤ log x + t
         have hxt : 0 < x + t * √3 := by positivity
-        have h := Real.log_le_sub_one_of_pos (div_pos hxt hx)
-        rw [Real.log_div hxt.ne' hx.ne', div_sub_one hx.ne'] at h
+        have h := NyushiMath.log_sub_log_le hx hxt
         have h2 : (x + t * √3 - x) / x ≤ t := by
           rw [div_le_iff₀ hx]
           nlinarith [mul_nonneg ht (by linarith : 0 ≤ x - √3)]

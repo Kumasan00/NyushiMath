@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Antiderivative
+import NyushiMath.Lib.Logarithm
 
 /-!
 # 東京慈恵会医科大学 2025年度入試 医学科 第2問
@@ -135,13 +136,8 @@ theorem sum_le_integral {m n : ℕ} (hn : 3 ≤ n) (hnm : n ≤ m) :
   rw [Finset.sum_Ico_add' (fun k : ℕ ↦ 1 / ((k : ℝ) * log k ^ 2)) p m 1] at h
   rwa [Nat.cast_add_one, add_sub_cancel_right, ← Finset.Ico_add_one_right_eq_Icc]
 
-/-- t ≧ log(1 + t) で t = 1/k とすると，k > 0 のとき log(k + 1) - log k ≦ 1/k。 -/
-theorem log_add_one_sub_log_le {k : ℝ} (hk : 0 < k) : log (k + 1) - log k ≤ 1 / k := by
-  rw [← log_div (by linarith) hk.ne']
-  calc log ((k + 1) / k) ≤ (k + 1) / k - 1 := log_le_sub_one_of_pos (by positivity)
-    _ = 1 / k := by field_simp; ring
-
-/-- k > 1 のとき 1/log k - 1/log(k + 1) ≦ 1/(k log k log(k + 1))。 -/
+/-- k > 1 のとき 1/log k - 1/log(k + 1) ≦ 1/(k log k log(k + 1))
+（log(k + 1) - log k ≦ 1/k による）。 -/
 theorem one_div_log_sub_le {k : ℝ} (hk : 1 < k) :
     1 / log k - 1 / log (k + 1) ≤ 1 / (k * log k * log (k + 1)) := by
   have hk₀ : 0 < k := by linarith
@@ -151,7 +147,7 @@ theorem one_div_log_sub_le {k : ℝ} (hk : 1 < k) :
         field_simp
     _ ≤ 1 / k / (log k * log (k + 1)) := by
         gcongr
-        exact log_add_one_sub_log_le hk₀
+        exact NyushiMath.log_add_one_sub_log_le hk₀
     _ = 1 / (k * log k * log (k + 1)) := by field_simp
 
 /-- 隣どうしが消える和：3 ≦ n ≦ m のとき ∑_{k=n}^m (1/log k - 1/log(k + 1)) = 1/log n - 1/log(m + 1)。 -/
@@ -182,14 +178,6 @@ theorem part3 (m n : ℕ) (_hm : 3 ≤ m) (hn : 3 ≤ n) (hnm : n ≤ m) :
 
 namespace Alt.Telescoping
 
-/-- log x ≦ x - 1 で x = (k - 1)/k とすると，k > 1 のとき 1/k ≦ log k - log(k - 1)。 -/
-theorem one_div_le_log_sub_log {k : ℝ} (hk : 1 < k) : 1 / k ≤ log k - log (k - 1) := by
-  have hk₀ : 0 < k := by linarith
-  have hk₁ : 0 < k - 1 := by linarith
-  have h := log_le_sub_one_of_pos (div_pos hk₁ hk₀)
-  rw [log_div hk₁.ne' hk₀.ne', sub_div, div_self hk₀.ne'] at h
-  linarith
-
 /-- k > 2 のとき 1/(k(log k)²) ≦ 1/log(k - 1) - 1/log k（1/k ≦ log k - log(k - 1) と
 1/log k ≦ 1/log(k - 1) による）。 -/
 theorem one_div_mul_log_sq_le {k : ℝ} (hk : 2 < k) :
@@ -198,7 +186,8 @@ theorem one_div_mul_log_sq_le {k : ℝ} (hk : 2 < k) :
   have h₀ : 0 < log (k - 1) := log_pos (by linarith)
   have h₁ : log (k - 1) ≤ log k := log_le_log (by linarith) (by linarith)
   have h₂ : 0 < log k := h₀.trans_le h₁
-  have hd : 1 / k ≤ log k - log (k - 1) := one_div_le_log_sub_log (by linarith)
+  have hd : 1 / k ≤ log k - log (k - 1) := by
+    simpa using NyushiMath.le_log_sub_log (by linarith : 0 < k - 1) hk₀
   calc 1 / (k * log k ^ 2) = 1 / k / (log k * log k) := by field_simp
     _ ≤ (log k - log (k - 1)) / (log (k - 1) * log k) :=
         div_le_div₀ ((by positivity : 0 ≤ 1 / k).trans hd) hd (by positivity) (by gcongr)

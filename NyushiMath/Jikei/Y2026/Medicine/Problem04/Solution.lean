@@ -357,16 +357,13 @@ theorem integral_right :
 theorem volume_eq_integral : (volume (K ∩ {X | X.1 ≤ 2 * X.2.1})).toReal =
     ∫ k in (0 : ℝ)..2,
       (volume {w : ℝ × ℝ | (w.1, k, w.2) ∈ K ∩ {X | X.1 ≤ 2 * X.2.1}}).toReal := by
-  have hm := isClosed_part.measurableSet
-  have hpre := NyushiMath.volume_preserving_swap_xy.measure_preimage hm.nullMeasurableSet
-  rw [← hpre]
-  refine NyushiMath.volume_eq_integral_slice (hm.preimage (by fun_prop)) ?_ zero_le_two ?_
+  refine NyushiMath.volume_eq_integral_slice_y isClosed_part.measurableSet ?_ zero_le_two ?_
   · refine (Metric.isBounded_Icc ((0, 0, 0) : ℝ × ℝ × ℝ) (2, 2, 2)).subset ?_
-    rintro ⟨k, x, z⟩ ⟨hK, -⟩
+    rintro ⟨x, k, z⟩ ⟨hK, -⟩
     obtain ⟨hx, hk, hz, hxk, hz₂, -⟩ := K_subset hK
     simp only at hx hk hz hxk hz₂
-    exact ⟨⟨hk, hx, hz⟩, by linarith, by linarith, hz₂⟩
-  · rintro ⟨k, x, z⟩ ⟨hK, -⟩
+    exact ⟨⟨hx, hk, hz⟩, by linarith, by linarith, hz₂⟩
+  · rintro ⟨x, k, z⟩ ⟨hK, -⟩
     obtain ⟨hx, hk, hz, hxk, -⟩ := K_subset hK
     simp only at hx hk hxk
     exact ⟨hk, by linarith⟩

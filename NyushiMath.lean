@@ -262,6 +262,7 @@ public import NyushiMath.Lib.Irrational
 public import NyushiMath.Lib.Limit
 public import NyushiMath.Lib.LinearDiophantine
 public import NyushiMath.Lib.LocalExtremum
+public import NyushiMath.Lib.Logarithm
 public import NyushiMath.Lib.MeanInequality
 public import NyushiMath.Lib.NormalDistribution
 public import NyushiMath.Lib.NormalVector

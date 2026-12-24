@@ -16,7 +16,7 @@ $$
 
 で定める。また，数列 $\{c_n\}$ を，$c_n=\left(\dfrac{4}{3}\right)^{n-1}a_nb_n \quad (n=1,2,3,\ldots)$ で定める。
 
-(1) $a_2=-\dfrac{\boxed{\text{(18)(19)}}}{\boxed{\text{(20)}}}$，$b_3=\text{(21)}$ である。
+(1) $a_2=-\dfrac{\boxed{\text{(18)(19)}}}{\boxed{\text{(20)}}}$，$b_3=\boxed{\text{(21)}}$ である。
 
 (2) $r=\dfrac{a_5}{a_1}$ とすると，$r=\dfrac{\boxed{\text{(22)(23)}}}{\boxed{\text{(24)(25)}}}$ であり，$\dfrac{b_5}{b_1}=\boxed{\text{(26)}}\,r$ である。
 

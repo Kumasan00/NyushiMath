@@ -14,7 +14,7 @@ $$
   g(y)=\sin 2y \quad \left(0\leqq y\leqq\frac{\pi}{2}\right)
 $$
 
-であるとき，$\dfrac{\pi}{4}\leqq Y\leqq\dfrac{3}{8}\pi$ となる確率は (あ) である。また，$E(Y)=$ (い) であり，$V(Y)=$ (う) である。
+であるとき，$\dfrac{\pi}{4}\leqq Y\leqq\dfrac{3}{8}\pi$ となる確率は $\boxed{\text{(あ)}}$ である。また，$E(Y)=\boxed{\text{(い)}}$ であり，$V(Y)=\boxed{\text{(う)}}$ である。
 
 (2) $a$ を実数とし，$2$ つの集合 $A$ と $B$ を，それぞれ区間
 
@@ -22,7 +22,7 @@ $$
   A=[3(a+1),3(a+2)], \quad B=[a^3-4a,a^3-4a+2(a-1)^2+1]
 $$
 
-と定める。集合 $A$，$B$ のどちらにも属する要素があるための必要十分条件は，$\boxed{\text{え}}\leqq a\leqq\boxed{\text{お}}$，または $\boxed{\text{か}}\leqq a\leqq\boxed{\text{き}}$，または $\boxed{\text{く}}\leqq a\leqq\boxed{\text{け}}$ である。ただし，$\boxed{\text{え}}<\boxed{\text{か}}<\boxed{\text{く}}$ とする。
+と定める。集合 $A$，$B$ のどちらにも属する要素があるための必要十分条件は，$\boxed{\text{(え)}}\leqq a\leqq\boxed{\text{(お)}}$，または $\boxed{\text{(か)}}\leqq a\leqq\boxed{\text{(き)}}$，または $\boxed{\text{(く)}}\leqq a\leqq\boxed{\text{(け)}}$ である。ただし，$\boxed{\text{(え)}}<\boxed{\text{(か)}}<\boxed{\text{(く)}}$ とする。
 
 (3) $b$ を $0$ でない実数とする。座標空間に平行四辺形 $\mathrm{OPQR}$ があり，その頂点の座標が
 
@@ -30,7 +30,7 @@ $$
   \mathrm{O}(0,0,0), \quad \mathrm{P}(0,1,-1), \quad \mathrm{Q}(1,c,d), \quad \mathrm{R}\left(1,b,\frac{1}{b}\right)
 $$
 
-であるとき，$b$ を用いて $c=$ (こ)，$d=$ (さ) と表され，平行四辺形 $\mathrm{OPQR}$ の面積 $S(b)$ は，$b$ を用いて $\sqrt{\boxed{\text{し}}}$ と表される。また，$b$ が $0$ でないすべての実数を動くとき，$S(b)$ の最小値は (す) である。
+であるとき，$b$ を用いて $c=\boxed{\text{(こ)}}$，$d=\boxed{\text{(さ)}}$ と表され，平行四辺形 $\mathrm{OPQR}$ の面積 $S(b)$ は，$b$ を用いて $\sqrt{\boxed{\text{(し)}}}$ と表される。また，$b$ が $0$ でないすべての実数を動くとき，$S(b)$ の最小値は $\boxed{\text{(す)}}$ である。
 
 ## 答え
 

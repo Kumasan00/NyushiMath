@@ -18,9 +18,9 @@ $$
 
 (iii) $\displaystyle\int_2^4\{f(x)-g(x)\}\,dx=\boxed{\text{(55)(56)}}$ である。
 
-(iv) $y=|g(x)|$ のグラフと曲線 $C$ の共有点は $2$ つあり，それらの座標は $(4,16)$ と (ア) である。また，$\displaystyle\int_0^4\{f(x)-|g(x)|\}\,dx=\text{(イ)}$ である。
+(iv) $y=|g(x)|$ のグラフと曲線 $C$ の共有点は $2$ つあり，それらの座標は $(4,16)$ と $\boxed{\text{(ア)}}$ である。また，$\displaystyle\int_0^4\{f(x)-|g(x)|\}\,dx=\boxed{\text{(イ)}}$ である。
 
-(v) $\displaystyle\int_0^2\{f(x)-h(x)\}\,dx=\text{(ウ)}$ である。
+(v) $\displaystyle\int_0^2\{f(x)-h(x)\}\,dx=\boxed{\text{(ウ)}}$ である。
 
 ## 答え
 

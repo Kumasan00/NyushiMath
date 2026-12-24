@@ -11,16 +11,16 @@ $n$ を自然数とする。赤玉 $4$ 個と白玉 $2$ 個が袋に入った状
 (1) 次の関係式
 
 $$
-  p_{n+1}=\boxed{\text{あ}}p_n, \quad q_{n+1}=\boxed{\text{い}}p_n+\boxed{\text{う}}q_n
+  p_{n+1}=\boxed{\text{(あ)}}p_n, \quad q_{n+1}=\boxed{\text{(い)}}p_n+\boxed{\text{(う)}}q_n
 $$
 
 が成り立つ。よって，$n$ を用いて
 
 $$
-  p_n=\boxed{\text{え}}, \quad q_n=\boxed{\text{お}}\left\{(\boxed{\text{か}})^n-(\boxed{\text{き}})^n\right\}
+  p_n=\boxed{\text{(え)}}, \quad q_n=\boxed{\text{(お)}}\left\{(\boxed{\text{(か)}})^n-(\boxed{\text{(き)}})^n\right\}
 $$
 
-と表される。ただし，$\boxed{\text{か}}>\boxed{\text{き}}$ とする。したがって，赤玉 $4$ 個と白玉 $2$ 個が袋に入った状態から始めて，操作 $\mathrm{T}$ を $n$ 回施し終えたときに初めて袋の中の赤玉が $0$ 個になる確率は (く) である。
+と表される。ただし，$\boxed{\text{(か)}}>\boxed{\text{(き)}}$ とする。したがって，赤玉 $4$ 個と白玉 $2$ 個が袋に入った状態から始めて，操作 $\mathrm{T}$ を $n$ 回施し終えたときに初めて袋の中の赤玉が $0$ 個になる確率は $\boxed{\text{(く)}}$ である。
 
 (2) $X_n$ を
 
@@ -28,21 +28,21 @@ $$
   a_n=4\text{ のとき }6, \quad a_n=2\text{ のとき }3.5, \quad a_n=0\text{ のとき }0
 $$
 
-という値をとる確率変数とすると，$X_n$ の期待値は (け) であり，分散は
+という値をとる確率変数とすると，$X_n$ の期待値は $\boxed{\text{(け)}}$ であり，分散は
 
 $$
-  3\left\{\boxed{\text{こ}}(\boxed{\text{さ}})^n+\boxed{\text{し}}(\boxed{\text{す}})^n+\boxed{\text{せ}}(\boxed{\text{そ}})^n\right\}
+  3\left\{\boxed{\text{(こ)}}(\boxed{\text{(さ)}})^n+\boxed{\text{(し)}}(\boxed{\text{(す)}})^n+\boxed{\text{(せ)}}(\boxed{\text{(そ)}})^n\right\}
 $$
 
-である。ただし，$\boxed{\text{さ}}>\boxed{\text{す}}>\boxed{\text{そ}}$ とする。
+である。ただし，$\boxed{\text{(さ)}}>\boxed{\text{(す)}}>\boxed{\text{(そ)}}$ とする。
 
 (3) $N$ を自然数とする。赤玉 $4$ 個と白玉 $2$ 個が袋に入った状態から始めて操作 $\mathrm{T}$ を $N$ 回施す。操作 $\mathrm{T}$ を $n$ 回（ただし $1\leqq n\leqq N$）施し終えたときに初めて袋の中の赤玉が $0$ 個になった場合に，$2^{N-n}$ 点を得るというゲームを考える。ただし，操作 $\mathrm{T}$ を $N$ 回施し終えたときに，袋の中に赤玉が $1$ 個以上入っている場合の得点は $0$ 点とする。このゲームの得点の期待値は，
 
 $$
-  \boxed{\text{た}}\left\{(\boxed{\text{ち}})^N+\boxed{\text{つ}}(\boxed{\text{て}})^N+\boxed{\text{と}}(\boxed{\text{な}})^N\right\}
+  \boxed{\text{(た)}}\left\{(\boxed{\text{(ち)}})^N+\boxed{\text{(つ)}}(\boxed{\text{(て)}})^N+\boxed{\text{(と)}}(\boxed{\text{(な)}})^N\right\}
 $$
 
-である。ただし，$\boxed{\text{ち}}>\boxed{\text{て}}>\boxed{\text{な}}$ とする。
+である。ただし，$\boxed{\text{(ち)}}>\boxed{\text{(て)}}>\boxed{\text{(な)}}$ とする。
 
 ## 答え
 

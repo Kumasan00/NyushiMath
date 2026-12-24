@@ -6,14 +6,14 @@
 
 (a) $\triangle\mathrm{OAB}$ の面積は $\dfrac{\boxed{\text{(1)(2)}}}{\boxed{\text{(3)}}}$，辺 $\mathrm{AB}$ の長さは $\sqrt{\boxed{\text{(4)(5)}}}$ である。
 
-(b) $\triangle\mathrm{OBC}$ の面積は (6)(7)，辺 $\mathrm{BC}$ の長さは (8) である。
+(b) $\triangle\mathrm{OBC}$ の面積は $\boxed{\text{(6)(7)}}$，辺 $\mathrm{BC}$ の長さは $\boxed{\text{(8)}}$ である。
 
 (c) 線分 $\mathrm{AC}$ の長さは $\dfrac{\boxed{\text{(9)(10)}}}{\boxed{\text{(11)}}}\sqrt{\boxed{\text{(12)(13)}}}$ である。
 
 (2) 不等式
 
 $$
-  |m+n-6|+|m-n-2|\leqq 6 \tag{①}
+  |m+n-6|+|m-n-2|\leqq 6 \tag*{①}
 $$
 
 を満たす整数 $m$，$n$ を考える。$(m+n-6)(m-n-2)\geqq 0$ のとき，$m$ と $n$ が不等式 ① を満たすための必要十分条件は
@@ -34,7 +34,7 @@ $$
   (m-n)(m+n-6)=\left(m-\boxed{\text{(19)}}\right)^2-\left(n-\boxed{\text{(20)}}\right)^2
 $$
 
-より (21)(22) である。
+より $\boxed{\text{(21)(22)}}$ である。
 
 ## 答え
 

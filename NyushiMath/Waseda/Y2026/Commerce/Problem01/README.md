@@ -1,10 +1,10 @@
 # 早稲田大学 2026年度入試 商学部 第1問
 
-(ア)～(エ) にあてはまる数または式を記述解答用紙の所定欄に記入せよ。
+$\boxed{\text{ア}}$ ～ $\boxed{\text{エ}}$ にあてはまる数または式を記述解答用紙の所定欄に記入せよ。
 
-(1) 半径 $1$ の円に，$\angle\mathrm{A}$ が鈍角である鈍角三角形 $\mathrm{ABC}$ が内接している。$\mathrm{A}$ を含まない弧 $\mathrm{BC}$ 上に動点 $\mathrm{P}$ をとる。点 $\mathrm{P}$ を含まない弧 $\mathrm{AB}$ と $2$ つの弦 $\mathrm{AP}$，$\mathrm{BP}$ で囲まれる部分の面積を $D$ とする。$\angle\mathrm{C} = \alpha$ のとき，$D$ の最大値を $\alpha$ を用いて表すと (ア) である。
+(1) 半径 $1$ の円に，$\angle\mathrm{A}$ が鈍角である鈍角三角形 $\mathrm{ABC}$ が内接している。$\mathrm{A}$ を含まない弧 $\mathrm{BC}$ 上に動点 $\mathrm{P}$ をとる。点 $\mathrm{P}$ を含まない弧 $\mathrm{AB}$ と $2$ つの弦 $\mathrm{AP}$，$\mathrm{BP}$ で囲まれる部分の面積を $D$ とする。$\angle\mathrm{C} = \alpha$ のとき，$D$ の最大値を $\alpha$ を用いて表すと $\boxed{\text{ア}}$ である。
 
-(2) 方程式 $x^{11} + 17x + 5 = 0$ の解を $\alpha_1$，$\alpha_2$，$\alpha_3$，$\ldots$，$\alpha_{11}$ とする。$11$ 次の多項式 $f(x)$ が次の条件 (i)，(ii) を満たすとき，$f(x) = \text{(イ)}$ である。
+(2) 方程式 $x^{11} + 17x + 5 = 0$ の解を $\alpha_1$，$\alpha_2$，$\alpha_3$，$\ldots$，$\alpha_{11}$ とする。$11$ 次の多項式 $f(x)$ が次の条件 (i)，(ii) を満たすとき，$f(x) = \boxed{\text{イ}}$ である。
 
 (i) $x^{11}$ の係数は $1$ である。
 
@@ -22,7 +22,7 @@ $$
   \sum_{i=0}^{4n-1}\mathrm{P}_i\mathrm{P}_{i+1}
 $$
 
-のとりうる値の最小値を $n$ を用いて表すと (ウ) である。
+のとりうる値の最小値を $n$ を用いて表すと $\boxed{\text{ウ}}$ である。
 
 (4) $n$ を $3$ 以上の整数とする。点 $\mathrm{O}$ を中心とする半径 $3$ の球面上に $n$ 個の頂点をもつ正 $n$ 角形 $\mathrm{A}_1\mathrm{A}_2\mathrm{A}_3\ldots\mathrm{A}_n$ を考える。点 $\mathrm{O}$ から正 $n$ 角形 $\mathrm{A}_1\mathrm{A}_2\mathrm{A}_3\ldots\mathrm{A}_n$ を含む平面に下ろした垂線を $\mathrm{OH}$ とする。$\mathrm{OH} = 2$ のとき，$1 \leqq i < j \leqq n$ である $i$，$j$ に対する内積 $\overrightarrow{\mathrm{OA}_i} \cdot \overrightarrow{\mathrm{OA}_j}$ の総和
 
@@ -30,7 +30,7 @@ $$
   \sum_{i=1}^{n-1} \left( \sum_{j=i+1}^n \overrightarrow{\mathrm{OA}_i} \cdot \overrightarrow{\mathrm{OA}_j} \right)
 $$
 
-を $n$ を用いて表すと (エ) である。
+を $n$ を用いて表すと $\boxed{\text{エ}}$ である。
 
 ## 答え
 

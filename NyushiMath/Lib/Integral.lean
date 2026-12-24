@@ -20,6 +20,8 @@ import NyushiMath.Lib.InverseFunction
 - 逆関数の定積分の置換 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = ∫_a^b x f'(x) dx。f⁻¹ の連続性は仮定しない
   （Mathlib の置換積分 `intervalIntegral.integral_comp_mul_deriv'` は被積分関数の連続性を要する）。
 - e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）。
+- x cos ωx・x sin ωx の定積分（部分積分）と，その特別な場合（ω = 1）の
+  ∫ x cos x dx = [x sin x + cos x]，∫ x sin x dx = [sin x - x cos x]。
 - 絶対値を含む定積分は符号の変わる点で区間を分ける：∫_a^b |f(x)| dx = ∫_a^c f(x) dx - ∫_c^b f(x) dx
   （a ≤ x ≤ c で f ≥ 0，c ≤ x ≤ b で f ≤ 0。符号が逆の場合も）。
 - ∫_a^b f'(x)/f(x) dx = log|f(b)| - log|f(a)| と，その特別な場合の ∫ tan x dx = -log|cos x| + C。
@@ -346,6 +348,52 @@ theorem integral_exp_mul_cos {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (a b : �
   intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x _ ↦ hasDerivAt_antideriv_exp_mul_cos h x)
     ((by fun_prop : Continuous _).intervalIntegrable _ _)
+
+open Real in
+/-- x cos ωx の定積分（部分積分）：ω ≠ 0 のとき
+∫_a^b x cos ωx dx = [x sin ωx/ω + cos ωx/ω²]_a^b。 -/
+theorem integral_mul_cos_mul {ω : ℝ} (hω : ω ≠ 0) (a b : ℝ) :
+    ∫ x in a..b, x * cos (ω * x) =
+      (b * sin (ω * b) / ω + cos (ω * b) / ω ^ 2) -
+        (a * sin (ω * a) / ω + cos (ω * a) / ω ^ 2) := by
+  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun x ↦ x * sin (ω * x) / ω + cos (ω * x) / ω ^ 2) (fun x _ ↦ ?_)
+    ((by fun_prop : Continuous _).intervalIntegrable _ _)
+  have hl : HasDerivAt (fun x ↦ ω * x) ω x := by simpa using (hasDerivAt_id x).const_mul ω
+  convert (((hasDerivAt_id' x).fun_mul hl.sin).div_const ω).fun_add
+    (hl.cos.div_const (ω ^ 2)) using 1
+  field_simp
+  ring
+
+open Real in
+/-- x sin ωx の定積分（部分積分）：ω ≠ 0 のとき
+∫_a^b x sin ωx dx = [sin ωx/ω² - x cos ωx/ω]_a^b。 -/
+theorem integral_mul_sin_mul {ω : ℝ} (hω : ω ≠ 0) (a b : ℝ) :
+    ∫ x in a..b, x * sin (ω * x) =
+      (sin (ω * b) / ω ^ 2 - b * cos (ω * b) / ω) -
+        (sin (ω * a) / ω ^ 2 - a * cos (ω * a) / ω) := by
+  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun x ↦ sin (ω * x) / ω ^ 2 - x * cos (ω * x) / ω) (fun x _ ↦ ?_)
+    ((by fun_prop : Continuous _).intervalIntegrable _ _)
+  have hl : HasDerivAt (fun x ↦ ω * x) ω x := by simpa using (hasDerivAt_id x).const_mul ω
+  convert (hl.sin.div_const (ω ^ 2)).fun_sub
+    (((hasDerivAt_id' x).fun_mul hl.cos).div_const ω) using 1
+  field_simp
+  ring
+
+open Real in
+/-- x cos x の定積分（部分積分）：∫_a^b x cos x dx = [x sin x + cos x]_a^b。
+`integral_mul_cos_mul` で ω = 1 の場合。 -/
+theorem integral_mul_cos (a b : ℝ) :
+    ∫ x in a..b, x * cos x = (b * sin b + cos b) - (a * sin a + cos a) := by
+  simpa using integral_mul_cos_mul one_ne_zero a b
+
+open Real in
+/-- x sin x の定積分（部分積分）：∫_a^b x sin x dx = [sin x - x cos x]_a^b。
+`integral_mul_sin_mul` で ω = 1 の場合。 -/
+theorem integral_mul_sin (a b : ℝ) :
+    ∫ x in a..b, x * sin x = (sin b - b * cos b) - (sin a - a * cos a) := by
+  simpa using integral_mul_sin_mul one_ne_zero a b
 
 /-- 絶対値を含む定積分（符号が正から負に変わる場合）：a ≤ c ≤ b で，a ≤ x ≤ c では f(x) ≥ 0，
 c ≤ x ≤ b では f(x) ≤ 0 のとき，x = c で区間を分けて

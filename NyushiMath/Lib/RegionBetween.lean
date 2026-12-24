@@ -333,13 +333,12 @@ theorem not_isBounded_connectedComponentIn_of_graphs {S : Set (ℝ × ℝ)} {u v
     linarith [le_abs_self C]
 
 /-- 2曲線で挟まれた領域（囲まれた部分の特定）：S 上にない点のうち，S を横切らずに行ける範囲
-（Sᶜ の連結成分）が有界であるもの全体は，a ≤ x ≤ b で連続な2曲線 y = u(x)，y = v(x)
-（a < x < b で u < v）で挟まれた a < x < b の部分 R に一致する。ただし R は S と交わらず，R に境界を
-加えた部分のうち R に入らない点はすべて S 上にあり，R の外の S 上にない点を含む連結成分は有界で
-ないとする。 -/
+（Sᶜ の連結成分）が有界であるもの全体は，a ≤ x ≤ b で連続な2曲線 y = u(x)，y = v(x) で挟まれた
+a < x < b，u(x) < y < v(x) の部分 R に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち
+R に入らない点はすべて S 上にあり，R の外の S 上にない点を含む連結成分は有界でないとする。2曲線が
+区間の一部で重なり，R がいくつかの部分に分かれてもよい。 -/
 theorem enclosed_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
-    (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
     (hRS : regionBetween u v (Set.Ioo a b) ⊆ Sᶜ)
     (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Set.Icc a b → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ Sᶜ →
       q ∈ regionBetween u v (Set.Ioo a b))
@@ -354,8 +353,11 @@ theorem enclosed_eq_regionBetween {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     exact hout p hpS hR hb
   · intro hp
     refine ⟨hRS hp, ?_⟩
-    rw [connectedComponentIn_eq_regionBetween hu hv huv hRS hKS hp]
-    exact isBounded_regionBetween hu hv
+    exact (isBounded_regionBetween hu hv).subset <| connectedComponentIn_subset_of_isOpen
+      (isOpen_regionBetween (hu.mono Set.Ioo_subset_Icc_self) (hv.mono Set.Ioo_subset_Icc_self))
+      (isClosed_between hu hv)
+      (fun q hq ↦ ⟨Set.Ioo_subset_Icc_self hq.1, Set.Ioo_subset_Icc_self hq.2⟩)
+      (fun q hq ↦ hKS q hq.2.1 hq.2.2 hq.1) hp
 
 /-! ### 境界を含めた囲まれた部分 -/
 
@@ -475,8 +477,8 @@ theorem frontier_between_of_eq {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousO
 
 /-- 2曲線で囲まれた図形（境界を含む）：u，v が a ≤ x ≤ b で連続のとき，S で囲まれた部分（S 上にない
 点のうち，S を横切らずに行ける範囲（Sᶜ の連結成分）が有界であるもの全体）に境界を含めたものは，
-a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に一致する。仮定は，a < b のほかは
-`enclosed_eq_regionBetween` と同じ。 -/
+a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に一致する。仮定は，a < b と，a < x < b で u(x) < v(x) である
+ことのほかは `enclosed_eq_regionBetween` と同じ。 -/
 theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
     (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
@@ -487,7 +489,7 @@ theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
       ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
     closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
       {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  rw [enclosed_eq_regionBetween hu hv huv hRS hKS hout, closure_regionBetween hu hv hab huv]
+  rw [enclosed_eq_regionBetween hu hv hRS hKS hout, closure_regionBetween hu hv hab huv]
 
 /-! ### 2つのグラフで囲まれた部分 -/
 

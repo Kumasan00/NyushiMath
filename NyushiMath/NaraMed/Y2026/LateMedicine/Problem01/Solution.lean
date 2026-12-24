@@ -76,10 +76,7 @@ theorem part1 :
 
 /-- 部分積分により ∫_0^π x cos x dx = -2。 -/
 theorem integral_mul_cos : ∫ x in (0 : ℝ)..π, x * cos x = -2 := by
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (u' := fun _ ↦ 1) (v := sin)
-    (fun x _ ↦ hasDerivAt_id' x) (fun x _ ↦ hasDerivAt_sin x) intervalIntegrable_const
-    (continuous_cos.intervalIntegrable _ _)]
-  simp only [one_mul, integral_sin, sin_pi, cos_zero, cos_pi]
+  rw [NyushiMath.integral_mul_cos, sin_pi, cos_pi, sin_zero, cos_zero]
   norm_num
 
 /-- ∫_0^π cos² x dx = π/2。 -/

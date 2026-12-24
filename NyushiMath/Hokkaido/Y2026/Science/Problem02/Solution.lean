@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Limit
 
 /-!
@@ -94,11 +95,7 @@ theorem integral_eq_sub_mul_sin (x : ℝ) :
 
 /-- 部分積分で ∫_0^x u sin u du = sin x - x cos x。 -/
 theorem integral_mul_sin (x : ℝ) : ∫ u in 0..x, u * sin u = sin x - x * cos x := by
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (u := fun u ↦ u) (u' := fun _ ↦ 1)
-    (v := fun u ↦ -cos u) (v' := fun u ↦ sin u)
-    (fun u _ ↦ hasDerivAt_id u) (fun u _ ↦ (hasDerivAt_cos u).neg.congr_deriv (neg_neg _))
-    intervalIntegrable_const (continuous_sin.intervalIntegrable _ _)]
-  simp only [one_mul, intervalIntegral.integral_neg, integral_cos, sin_zero]
+  rw [NyushiMath.integral_mul_sin, sin_zero]
   ring
 
 /-- (1) 別解（置換積分）：u = x - t と置き，∫_0^x t sin(x - t) dt = x - sin x。 -/

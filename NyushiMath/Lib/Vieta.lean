@@ -12,11 +12,15 @@ public import Mathlib
 - 2次方程式 ax² + bx + c = 0 の相異なる2解 α, β について α + β = -b/a，αβ = c/a。
 - 3次方程式 ax³ + bx² + cx + d = 0 の相異なる3解 α, β, γ について
   α + β + γ = -b/a，αβ + βγ + γα = c/a，αβγ = -d/a。
+- 3次方程式 ax³ + bx² + cx + d = 0 の3つの解（2重解は2個，3重解は3個と数える）が α, β, γ であることと，
+  α + β + γ = -b/a，αβ + βγ + γα = c/a，αβγ = -d/a は同値。
 
 Mathlib には根の多重集合 `Polynomial.roots` についての一般形
 （`Polynomial.coeff_eq_esymm_roots_of_card`）と，2次式の根の多重集合が {x₁, x₂} であることとの
 同値（`Polynomial.roots_quadratic_eq_pair_iff_of_ne_zero'`）はあるが，相異なる解を与えた形はない。
 n 次の形は `Polynomial.coeff_eq_esymm_roots_of_card` から示し，2次・3次はその特殊形として導く。
+重解を含む3次の形は，Mathlib には `Cubic` の言葉で解から係数を表す向き（`Cubic.b_eq_three_roots` など）
+だけがあり，多項式の式で書いた同値の形はない。
 実数でも複素数でも使えるよう，体 `K` で述べる。
 -/
 
@@ -116,5 +120,45 @@ theorem vieta_cubic {a b c d α β γ : K} (ha : a ≠ 0) (hαβ : α ≠ β) (h
   have h3' : α * β * γ = (-1) ^ 3 * d / a := by simpa [Fin.prod_univ_three] using h3
   refine ⟨by simpa [powersetCard_one, Fin.sum_univ_three] using h1, by linear_combination h2',
     by linear_combination h3'⟩
+
+/-- 解と係数の関係（3次方程式，重解を含む）：a ≠ 0 のとき，ax³ + bx² + cx + d = 0 の3つの解（2重解は2個，
+3重解は3個と数える）が α, β, γ であることと，α + β + γ = -b/a，αβ + βγ + γα = c/a，αβγ = -d/a は
+同値。係数の体 `K` と解の体 `L` を分けて述べる。 -/
+theorem aroots_cubic_eq_iff {L : Type*} [Field L] [Algebra K L] {a b c d : K} (ha : a ≠ 0)
+    {α β γ : L} :
+    (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).aroots L = {α, β, γ} ↔
+      α + β + γ = algebraMap K L (-b / a) ∧ α * β + β * γ + γ * α = algebraMap K L (c / a) ∧
+        α * β * γ = algebraMap K L (-d / a) := by
+  have ha' : algebraMap K L a ≠ 0 := (_root_.map_ne_zero _).2 ha
+  simp only [map_div₀, map_neg, eq_div_iff ha']
+  constructor
+  · intro h
+    have h3 : (Cubic.map (algebraMap K L) ⟨a, b, c, d⟩).roots = {α, β, γ} := by
+      rw [Cubic.map_roots]
+      exact h
+    have hb := Cubic.b_eq_three_roots ha h3
+    have hc := Cubic.c_eq_three_roots ha h3
+    have hd := Cubic.d_eq_three_roots ha h3
+    exact ⟨by linear_combination hb, by linear_combination -hc, by linear_combination hd⟩
+  · rintro ⟨h₁, h₂, h₃⟩
+    -- ax³ + bx² + cx + d = a(x - α)(x - β)(x - γ) と因数分解される。
+    have hf : (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).map (algebraMap K L) =
+        C (algebraMap K L a) * (({α, β, γ} : Multiset L).map fun x ↦ X - C x).prod := by
+      have h₁' := congrArg C h₁
+      have h₂' := congrArg C h₂
+      have h₃' := congrArg C h₃
+      simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X, map_C,
+        Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+        Multiset.prod_singleton, C_add, C_mul, C_neg] at h₁' h₂' h₃' ⊢
+      linear_combination X ^ 2 * h₁' - X * h₂' + h₃'
+    rw [aroots, hf, roots_C_mul _ ha', roots_multiset_prod_X_sub_C]
+
+/-- 解と係数の関係（実数係数の3次方程式の複素数解，重解を含む）：a ≠ 0 のとき，ax³ + bx² + cx + d = 0 の
+複素数の範囲での3つの解（2重解は2個，3重解は3個と数える）が α, β, γ であることと，α + β + γ = -b/a，
+αβ + βγ + γα = c/a，αβγ = -d/a は同値。`aroots_cubic_eq_iff` で K = ℝ，L = ℂ の場合。 -/
+theorem aroots_cubic_eq_iff_complex {a b c d : ℝ} (ha : a ≠ 0) {α β γ : ℂ} :
+    (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).aroots ℂ = {α, β, γ} ↔
+      α + β + γ = -b / a ∧ α * β + β * γ + γ * α = c / a ∧ α * β * γ = -d / a := by
+  simpa using aroots_cubic_eq_iff (L := ℂ) ha
 
 end NyushiMath

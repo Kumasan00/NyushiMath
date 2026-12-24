@@ -393,30 +393,9 @@ x₁ + x₂ + x₃ = 0，x₁x₂ + x₂x₃ + x₃x₁ = p，x₁x₂x₃ = -q 
 theorem isRoots_iff {p q : ℝ} {x₁ x₂ x₃ : ℂ} :
     IsRoots p q x₁ x₂ x₃ ↔
       x₁ + x₂ + x₃ = 0 ∧ x₁ * x₂ + x₂ * x₃ + x₃ * x₁ = p ∧ x₁ * x₂ * x₃ = -q := by
-  constructor
-  · intro h
-    let P : Cubic ℝ := ⟨1, 0, p, q⟩
-    have hP : P.toPoly = f p q := by simp [P, Cubic.toPoly, f]
-    have h3 : (Cubic.map (algebraMap ℝ ℂ) P).roots = {x₁, x₂, x₃} := by
-      rw [Cubic.map_roots, hP]
-      exact h
-    have hb := Cubic.b_eq_three_roots (φ := algebraMap ℝ ℂ) (P := P) one_ne_zero h3
-    have hc := Cubic.c_eq_three_roots (φ := algebraMap ℝ ℂ) (P := P) one_ne_zero h3
-    have hd := Cubic.d_eq_three_roots (φ := algebraMap ℝ ℂ) (P := P) one_ne_zero h3
-    simp only [P, map_one, map_zero, Complex.coe_algebraMap] at hb hc hd
-    exact ⟨by linear_combination hb, by linear_combination -hc, by linear_combination hd⟩
-  · rintro ⟨h₁, h₂, h₃⟩
-    -- x³ + px + q = (x - x₁)(x - x₂)(x - x₃) と因数分解される。
-    have hf : (f p q).map (algebraMap ℝ ℂ) =
-        (({x₁, x₂, x₃} : Multiset ℂ).map fun a ↦ X - Polynomial.C a).prod := by
-      have hq : (q : ℂ) = -(x₁ * x₂ * x₃) := by linear_combination h₃
-      have h₁' := congrArg Polynomial.C h₁
-      simp only [f, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X, map_C,
-        Complex.coe_algebraMap, ← h₂, hq, Multiset.insert_eq_cons, Multiset.map_cons,
-        Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton, map_add, map_mul,
-        map_neg, map_zero] at h₁' ⊢
-      linear_combination X ^ 2 * h₁'
-    rw [IsRoots, aroots, hf, roots_multiset_prod_X_sub_C]
+  have h := NyushiMath.aroots_cubic_eq_iff_complex (b := 0) (c := p) (d := q) one_ne_zero
+    (α := x₁) (β := x₂) (γ := x₃)
+  simpa [IsRoots, f] using h
 
 /-- x³ + px + q = 0 の3つの解が x₁，x₂，x₃ ならば，複素数の範囲での解は x₁，x₂，x₃ のいずれか。 -/
 theorem mem_iff_of_isRoots {p q : ℝ} {x₁ x₂ x₃ : ℂ} (h : IsRoots p q x₁ x₂ x₃) (z : ℂ) :

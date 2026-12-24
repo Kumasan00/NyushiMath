@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Cubic
+import NyushiMath.Lib.Vieta
 
 /-!
 # 慶應義塾大学 2026年度入試 薬学部 第2問
@@ -59,17 +60,13 @@ theorem part1 : {x : ℝ | (f 1).eval x = 0}.encard = 3 := by
 
 /-- 解と係数の関係：(*) の3つの解が α，β，γ ならば α + β + γ = 4 - p²。 -/
 theorem sum_of_isRoots {p : ℝ} {α β γ : ℂ} (h : IsRoots p α β γ) : α + β + γ = 4 - p ^ 2 := by
-  let P : Cubic ℝ := ⟨1, p ^ 2 - 4, -(8 * p + 1), 16⟩
-  have hP : P.toPoly = f p := by
-    simp only [P, Cubic.toPoly, f, C_neg, map_one, one_mul, neg_mul, ← sub_eq_add_neg]
+  have hf : f p = C 1 * X ^ 3 + C (p ^ 2 - 4) * X ^ 2 + C (-(8 * p + 1)) * X + C 16 := by
+    rw [f, C_1, one_mul, C_neg, neg_mul, ← sub_eq_add_neg]
     rfl
-  have h3 : (Cubic.map (algebraMap ℝ ℂ) P).roots = {α, β, γ} := by
-    rw [Cubic.map_roots, hP]
-    exact h
-  have hb := Cubic.b_eq_three_roots (φ := algebraMap ℝ ℂ) (P := P) one_ne_zero h3
-  simp only [P, Complex.coe_algebraMap] at hb
-  push_cast at hb
-  linear_combination hb
+  rw [IsRoots, hf, NyushiMath.aroots_cubic_eq_iff_complex one_ne_zero] at h
+  have h₁ := h.1
+  push_cast at h₁
+  linear_combination h₁
 
 /-- (*) の3つの解が α，β，γ ならば，(*) の複素数の範囲での解は α，β，γ のいずれか。 -/
 theorem mem_iff_of_isRoots {p : ℝ} {α β γ : ℂ} (h : IsRoots p α β γ) (z : ℂ) :

@@ -6,6 +6,7 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Limit
 import NyushiMath.Lib.NormalVector
 import NyushiMath.Lib.RiemannSum
+import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
 /-!
@@ -422,22 +423,14 @@ theorem angle_eq : ∠ A C B = Real.pi / 3 := by
 r = AB/(2 sin 60°) = √2/√3 = √6/3。 -/
 theorem radius_eq {Q : Space} {r : ℝ} (hQ : Q ∈ α) (hA : dist A Q = r) (hB : dist B Q = r)
     (hC : dist C Q = r) : r = √6 / 3 := by
-  let T : Affine.Triangle ℝ Space := ⟨![A, B, C], Alt.affineIndependent⟩
-  have hr : r = T.circumradius := by
-    refine T.eq_circumradius_of_dist_eq (p := Q) ?_ fun i ↦ ?_
-    · have hT : Set.range T.points = {A, B, C} := by
-        simp only [T, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
-      rwa [hT]
-    · fin_cases i <;> assumption
-  have hsin := T.dist_div_sin_angle_div_two_eq_circumradius (i₁ := 0) (i₂ := 2) (i₃ := 1)
-    (by decide) (by decide) (by decide)
-  change dist A B / Real.sin (∠ A C B) / 2 = _ at hsin
+  have hind : AffineIndependent ℝ ![A, C, B] := by
+    rw [affineIndependent_iff_not_collinear_set, Set.pair_comm]
+    exact affineIndependent_iff_not_collinear_set.1 Alt.affineIndependent
+  have hsin := NyushiMath.dist_eq_two_mul_mul_sin hind (by rwa [Set.pair_comm]) hA hC hB
   rw [dist_vertices.1, angle_eq, Real.sin_pi_div_three] at hsin
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have h3' : √3 ≠ 0 := by positivity
-  rw [hr, ← hsin, show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
-  field_simp
-  linear_combination -h3
+  rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
+  linear_combination -√3 / 3 * hsin - r / 3 * h3
 
 /-- (6) 別解（正弦定理）：球面 S と平面 α が交わってできる円は △ABC の外接円で，その半径は √6/3。 -/
 theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :

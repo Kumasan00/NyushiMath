@@ -9,7 +9,7 @@ import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Vector
 
 /-!
-# 三角形の面積・成立条件
+# 三角形の面積・正弦定理・成立条件
 
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
@@ -31,6 +31,12 @@ import NyushiMath.Lib.Vector
   長方形の面積 S = AB · BC。平行四辺形は4頂点の凸包で表し，単位正方形の線形写像による像として示す。
   ベクトルの形は，平面・空間の平行四辺形をまとめて扱うため，内積空間 `E` で面積を `μHE[2]` として
   示し（`area_parallelogram_inner_hausdorff`），座標平面の `volume` の形はその場合として導く。
+- 空間の三角形・平行四辺形の面積と外積：△ABC = ½|AB→ × AC→|，平行四辺形 ABCD = |AB→ × AD→|。ベクトルの
+  形をラグランジュの恒等式（Mathlib の `cross_dot_cross`）で書き直して示す。
+- 正弦定理 a = 2R sin A：外接円を，中心（平面 ABC 上にあり3頂点から等距離の点）と半径（その距離）で与える形。
+  Mathlib の正弦定理 `Affine.Triangle.dist_div_sin_angle_eq_two_mul_circumradius` は外接円の半径を
+  `circumradius` で書いているので，それを書き直して示す。平面・空間の三角形をまとめて内積空間 `E` で示し，
+  座標平面では中心についての条件が等距離だけになる。
 - 3点が一直線上にある条件：座標平面の3点 A, B, C が一直線上にある ⟺ AB→ × AC→ = 0
   （(a, b) × (c, d) = ad - bc）。三角形をなす（アフィン独立）⟺ AB→ × AC→ ≠ 0。A = O の形，`ℝ × ℝ` の形，
   点集合 S のどの3点も外積が 0 の形。Mathlib にあるのは `Fin 3 → F` の外積と1次独立の関係
@@ -391,6 +397,36 @@ theorem area_rectangle (A B C D : EuclideanSpace ℝ (Fin 2)) (h : B - A = C - D
     dist_eq_norm, ← mul_pow, zero_pow two_ne_zero, sub_zero,
     Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
 
+/-! ### 空間の三角形・平行四辺形の面積と外積 -/
+
+/-- 平行四辺形の面積公式（外積）：空間で AB→ = DC→ である 4点 A, B, C, D を頂点とする平行四辺形 ABCD の面積は
+|AB→ × AD→|。`area_parallelogram_inner_hausdorff` で E が座標空間の場合を，ラグランジュの恒等式
+|u × v|² = |u|²|v|² - (u·v)²（Mathlib の `cross_dot_cross`）で書き直したもの。 -/
+theorem area_parallelogram_cross_hausdorff (A B C D : EuclideanSpace ℝ (Fin 3))
+    (h : B - A = C - D) :
+    (μHE[2] (convexHull ℝ {A, B, C, D})).toReal =
+      ‖(WithLp.toLp 2 (crossProduct (B - A).ofLp (D - A).ofLp) : EuclideanSpace ℝ (Fin 3))‖ := by
+  rw [area_parallelogram_inner_hausdorff A B C D h, ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, norm_eq_sqrt_real_inner]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, cross_dot_cross]
+  congr 1
+  rw [dotProduct_comm (B - A).ofLp (D - A).ofLp]
+  ring
+
+/-- 三角形の面積公式（外積）：空間の 3点 A, B, C を頂点とする三角形の面積は ½|AB→ × AC→|。
+`area_triangle_inner_hausdorff` で E が座標空間の場合を，ラグランジュの恒等式
+|u × v|² = |u|²|v|² - (u·v)²（Mathlib の `cross_dot_cross`）で書き直したもの。 -/
+theorem area_triangle_cross_hausdorff (A B C : EuclideanSpace ℝ (Fin 3)) :
+    (μHE[2] (convexHull ℝ {A, B, C})).toReal =
+      ‖(WithLp.toLp 2 (crossProduct (B - A).ofLp (C - A).ofLp) :
+        EuclideanSpace ℝ (Fin 3))‖ / 2 := by
+  rw [area_triangle_inner_hausdorff, ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, norm_eq_sqrt_real_inner]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, cross_dot_cross]
+  congr 2
+  rw [dotProduct_comm (B - A).ofLp (C - A).ofLp]
+  ring
+
 /-! ### 3点が一直線上にある条件 -/
 
 /-- 3点が一直線上にある条件（外積 = 0）：座標平面の3点 A, B, C が一直線上にある ⟺
@@ -722,6 +758,43 @@ theorem exists_incircle {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   exact ⟨T.insphere, key (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide),
     key (i := 1) (j := 2) (k := 0) (by decide) (by decide) (by decide),
     key (i := 2) (j := 0) (k := 1) (by decide) (by decide) (by decide)⟩
+
+/-! ### 正弦定理 -/
+
+open EuclideanGeometry in
+/-- 正弦定理 a = 2R sin A：三角形 ABC の外接円の中心を O，半径を r とすると AC = 2r sin∠ABC。外接円は，中心 O が
+平面 ABC 上にあって OA = OB = OC = r となることで与える。 -/
+theorem dist_eq_two_mul_mul_sin {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {A B C O : E} {r : ℝ} (hABC : AffineIndependent ℝ ![A, B, C])
+    (hO : O ∈ affineSpan ℝ {A, B, C}) (hA : dist A O = r) (hB : dist B O = r)
+    (hC : dist C O = r) : dist A C = 2 * r * Real.sin (∠ A B C) := by
+  let T : Affine.Triangle ℝ E := ⟨![A, B, C], hABC⟩
+  have hr : r = T.circumradius := by
+    refine T.eq_circumradius_of_dist_eq (p := O) ?_ fun i ↦ ?_
+    · simpa only [T, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
+        Set.singleton_union] using hO
+    · fin_cases i <;> assumption
+  have hs : dist A C / Real.sin (∠ A B C) = 2 * T.circumradius :=
+    T.dist_div_sin_angle_eq_two_mul_circumradius (i₁ := 0) (i₂ := 1) (i₃ := 2)
+      (by decide) (by decide) (by decide)
+  -- A，B，C は一直線上にないので sin∠ABC ≠ 0。
+  have hsin : 0 < Real.sin (∠ A B C) :=
+    sin_pos_of_not_collinear (affineIndependent_iff_not_collinear_set.1 hABC)
+  rw [hr, ← hs, div_mul_cancel₀ _ hsin.ne']
+
+open EuclideanGeometry in
+/-- 正弦定理 a = 2R sin A（座標平面）：座標平面の三角形 ABC の3頂点を通る円の中心を O，半径を r とすると
+AC = 2r sin∠ABC。`dist_eq_two_mul_mul_sin` で E が座標平面の場合（平面 ABC は座標平面全体）。 -/
+theorem dist_eq_two_mul_mul_sin_fin_two {A B C O : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
+    (hABC : AffineIndependent ℝ ![A, B, C]) (hA : dist A O = r) (hB : dist B O = r)
+    (hC : dist C O = r) : dist A C = 2 * r * Real.sin (∠ A B C) := by
+  refine dist_eq_two_mul_mul_sin hABC ?_ hA hB hC
+  have h := hABC.affineSpan_eq_top_iff_card_eq_finrank_add_one.2 (by simp)
+  simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union] at h
+  rw [h]
+  trivial
+
+/-! ### 三角形の成立条件 -/
 
 section TriangleInequality
 

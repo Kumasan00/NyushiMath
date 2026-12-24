@@ -214,19 +214,9 @@ theorem affineIndependent {P : Plane} (hy : 0 < P 1) : AffineIndependent ℝ ![A
 /-- 正弦定理：y > 0 で，A，P，B を通る円の半径が r のとき，2r sin∠APB = AB = 2√3。 -/
 theorem two_mul_radius_mul_sin {P Q : Plane} {r : ℝ} (hy : 0 < P 1) (hA : dist A Q = r)
     (hP : dist P Q = r) (hB : dist B Q = r) : 2 * r * sin (∠ A P B) = 2 * √3 := by
-  let T : Affine.Triangle ℝ Plane := ⟨![A, P, B], affineIndependent hy⟩
-  have hr : r = T.circumradius := by
-    refine T.eq_circumradius_of_dist_eq (p := Q) ?_ fun i ↦ ?_
-    · rw [T.independent.affineSpan_eq_top_iff_card_eq_finrank_add_one.2 (by simp)]
-      trivial
-    · fin_cases i <;> assumption
-  have hs : dist A B / sin (∠ A P B) = 2 * T.circumradius :=
-    T.dist_div_sin_angle_eq_two_mul_circumradius (i₁ := 0) (i₂ := 1) (i₃ := 2)
-      (by decide) (by decide) (by decide)
-  have hsin : 0 < sin (∠ A P B) :=
-    sin_pos_of_not_collinear (affineIndependent_iff_not_collinear_set.1 T.independent)
-  rw [hr, ← hs, div_mul_cancel₀ _ hsin.ne', A, B, NyushiMath.vec_dist_fin_two,
-    show (-√3 - √3) ^ 2 + (0 - 0) ^ 2 = (2 * √3) ^ 2 by ring, sqrt_sq (by positivity)]
+  rw [← NyushiMath.dist_eq_two_mul_mul_sin_fin_two (affineIndependent hy) hA hP hB, A, B,
+    NyushiMath.vec_dist_fin_two, show (-√3 - √3) ^ 2 + (0 - 0) ^ 2 = (2 * √3) ^ 2 by ring,
+    sqrt_sq (by positivity)]
 
 /-- y > 0 で ∠APB = 60° ならば，P は円 x² + (y - 1)² = 4 の上にある。△APB の外接円の半径は
 正弦定理により 2√3/(2 sin 60°) = 2 で，中心は (0, 1) か (0, -1)。(0, -1) なら ∠APB は鈍角になる。 -/

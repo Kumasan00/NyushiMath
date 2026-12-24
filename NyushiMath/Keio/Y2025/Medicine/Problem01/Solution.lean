@@ -35,9 +35,20 @@ def Table : Prop :=
 /-- (1) の身長（cm）の分布：平均 158，標準偏差 5（分散 5²）の正規分布。 -/
 noncomputable def heightDist : Measure ℝ := gaussianReal 158 (5 ^ 2)
 
-/-- (1) の表の値は正しい（主定理 `part1` の仮定 `Table` は満たされる）。 -/
+/-- p(u) が m/10000 - 0.00005 と m/10000 + 0.00005 の間にあれば，p(u) の小数第5位を四捨五入した値は
+m/10000 である。 -/
+theorem tableEntry_of_mem_Ioo {u : ℝ} {m : ℤ}
+    (h : p u ∈ Set.Ioo ((m - 1 / 2) / 10000 : ℝ) ((m + 1 / 2) / 10000)) : TableEntry u m := by
+  rw [TableEntry, round_eq_iff]
+  constructor <;> linarith [h.1, h.2]
+
+/-- (1) の表の値は正しい（主定理 `part1` の仮定 `Table` は満たされる）。p(u) を，べき級数を打ち切った和で
+上下から評価して確かめる。 -/
 theorem table : Table := by
-  sorry
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    exact tableEntry_of_mem_Ioo <| NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial])
+      (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- (1) 身長が x cm の生徒は，身長が低い方から 2.5% の中に入る：身長が x cm 以下の生徒の割合が 2.5% 以下
 である。 -/

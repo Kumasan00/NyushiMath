@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 
 /-!
 # 一橋大学 2025年度入試 文系 第5問
@@ -153,11 +154,10 @@ theorem prob_succ {n : ℕ} (hn : 1 ≤ n) (S : (Fin (n + 1) → Pt) → Prop) [
     (hS : ∀ Q y', S (Fin.snoc (α := fun _ ↦ Pt) Q y') ↔ R Q ∧ y' = y) :
     prob (n + 1) S = ∑ x, prob n (fun Q ↦ pt Q n = x ∧ R Q) * move x y := by
   simp only [prob_eq_sum_ite, Finset.sum_mul]
-  rw [← (Fin.snocEquiv fun _ ↦ Pt).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-  rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (γ := Pt)]
+  rw [NyushiMath.sum_snoc, Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (γ := Pt)]
   apply Finset.sum_congr rfl
   intro Q _
-  simp only [Fin.snocEquiv_apply, pt_snoc_of_le Q _ hn, hS, weight_snoc hn]
+  simp only [pt_snoc_of_le Q _ hn, hS, weight_snoc hn]
   rw [Fintype.sum_eq_single y (fun y' hy' ↦ by simp [hy']),
     Fintype.sum_eq_single (pt Q n) (fun x hx ↦ by simp [Ne.symm hx])]
   by_cases h : pt Q 1 = A ∧ R Q <;> simp [h]

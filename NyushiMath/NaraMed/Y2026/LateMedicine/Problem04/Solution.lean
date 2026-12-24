@@ -223,61 +223,13 @@ theorem mem_of_isBounded {f : ℝ → ℝ} (hf : IsF f) {a : ℝ} {k : ℤ} {p :
     · exact absurd (hq.symm.trans h) hpk
     · rwa [h]
 
-/-- グラフと2直線の面積は 0。 -/
-theorem volume_boundary {f : ℝ → ℝ} (hf : IsF f) (a : ℝ) (k : ℤ) :
-    volume (boundary f a k) = 0 := by
-  refine measure_union_null (measure_union_null (volume_graph hf.continuous.measurable) ?_)
-    (volume_graph measurable_const)
-  simpa using volume_line (a := 1) (b := 0) (Or.inl one_ne_zero) (10 * k)
-
-/-- 囲まれた部分の面積：u，v は連続で s ≦ x ≦ t で u ≦ v とし，S で囲まれた部分が s < x < t，
-u(x) < y < v(x) の部分に含まれ，この部分は S と交わらず，その境界は S 上にあり，S の面積は 0 と
-する。このとき，囲まれた部分（境界を含む）の面積は ∫ (v(x) - u(x)) dx（s から t まで）。
-u(x) = v(x) となる区間があってもよい。 -/
-theorem area_closure_enclosed {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t)
-    (hu : Continuous u) (hv : Continuous v) (huv : ∀ x ∈ Icc s t, u x ≤ v x)
-    (hRS : regionBetween u v (Ioo s t) ⊆ Sᶜ)
-    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Icc s t → q.2 ∈ Icc (u q.1) (v q.1) → q ∈ Sᶜ →
-      q ∈ regionBetween u v (Ioo s t))
-    (hin : ∀ p, p ∉ S → Bornology.IsBounded (connectedComponentIn Sᶜ p) →
-      p ∈ regionBetween u v (Ioo s t))
-    (hS : volume S = 0) :
-    (volume (closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)})).toReal =
-      ∫ x in s..t, (v x - u x) := by
-  have hcl := NyushiMath.isClosed_between hu.continuousOn (hv.continuousOn (s := Icc s t))
-  have hsub : regionBetween u v (Ioo s t) ⊆
-      {p : ℝ × ℝ | p.1 ∈ Icc s t ∧ p.2 ∈ Icc (u p.1) (v p.1)} :=
-    fun q hq ↦ ⟨Ioo_subset_Icc_self hq.1, Ioo_subset_Icc_self hq.2⟩
-  -- 囲まれた部分は s < x < t，u(x) < y < v(x) の部分に一致する
-  have heq : {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
-      regionBetween u v (Ioo s t) := by
-    refine Subset.antisymm (fun p hp ↦ hin p hp.1 hp.2) fun p hp ↦ ⟨hRS hp, ?_⟩
-    exact (NyushiMath.isBounded_regionBetween hu.continuousOn hv.continuousOn).subset
-      (NyushiMath.connectedComponentIn_subset_of_isOpen
-        (NyushiMath.isOpen_regionBetween hu.continuousOn hv.continuousOn) hcl hsub
-        (fun q hq ↦ hKS q hq.2.1 hq.2.2 hq.1) hp)
-  rw [heq, ← NyushiMath.area_between hst hu.continuousOn.integrableOn_Icc
-    hv.continuousOn.integrableOn_Icc huv]
-  -- 境界を加えても面積は変わらない
-  congr 1
-  refine le_antisymm (measure_mono (closure_minimal hsub hcl)) ?_
-  calc volume {p : ℝ × ℝ | p.1 ∈ Icc s t ∧ p.2 ∈ Icc (u p.1) (v p.1)}
-      ≤ volume (regionBetween u v (Ioo s t) ∪ S) := measure_mono fun q hq ↦ by
-        by_cases h : q ∈ S
-        · exact Or.inr h
-        · exact Or.inl (hKS q hq.1 hq.2 h)
-    _ ≤ volume (regionBetween u v (Ioo s t)) + volume S := measure_union_le _ _
-    _ ≤ volume (closure (regionBetween u v (Ioo s t))) := by
-        rw [hS, add_zero]
-        exact measure_mono subset_closure
-
 /-- k > 0 のとき，囲まれた図形は 0 ≦ x ≦ 10k で直線 y = a とグラフの間の部分で，面積は
 ∫ (f(x) - a) dx（0 から 10k まで）。 -/
 theorem area_region_of_pos {f : ℝ → ℝ} (hf : IsF f) {k : ℤ} (hk : 0 < k) :
     (volume (region f (f 0) k)).toReal = ∫ x in (0 : ℝ)..10 * k, (f x - f 0) := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  refine area_closure_enclosed (by positivity) continuous_const hf.continuous
-    (fun x hx ↦ hf.monotone hx.1) ?_ ?_ (fun p hp hb ↦ ?_) (volume_boundary hf _ k)
+  refine NyushiMath.area_closure_enclosed continuousOn_const hf.continuous.continuousOn
+    (by positivity) (fun x hx ↦ hf.monotone hx.1) ?_ ?_ (fun p hp hR hb ↦ hR ?_)
   · rintro q ⟨hx, hy⟩ ((h | h) | h) <;> simp only [mem_ofPred_eq] at h
     · exact hy.2.ne h
     · exact hx.2.ne h
@@ -297,8 +249,8 @@ theorem area_region_of_pos {f : ℝ → ℝ} (hf : IsF f) {k : ℤ} (hk : 0 < k)
 theorem area_region_of_neg {f : ℝ → ℝ} (hf : IsF f) {k : ℤ} (hk : k < 0) :
     (volume (region f (f 0) k)).toReal = ∫ x in (10 * k : ℝ)..0, (f 0 - f x) := by
   have hk' : (k : ℝ) < 0 := by exact_mod_cast hk
-  refine area_closure_enclosed (by linarith) hf.continuous continuous_const
-    (fun x hx ↦ hf.monotone hx.2) ?_ ?_ (fun p hp hb ↦ ?_) (volume_boundary hf _ k)
+  refine NyushiMath.area_closure_enclosed hf.continuous.continuousOn continuousOn_const
+    (by linarith) (fun x hx ↦ hf.monotone hx.2) ?_ ?_ (fun p hp hR hb ↦ hR ?_)
   · rintro q ⟨hx, hy⟩ ((h | h) | h) <;> simp only [mem_ofPred_eq] at h
     · exact hy.1.ne' h
     · exact hx.1.ne' h

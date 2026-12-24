@@ -272,13 +272,7 @@ theorem solid_eq : solid = {q : ℝ × ℝ × ℝ | √((q.1 - π / 2) ^ 2 + q.2
 
 /-- 部分積分：∫_0^{π/2} x cos x dx = [x sin x + cos x]_0^{π/2} = π/2 - 1。 -/
 theorem integral_mul_cos : ∫ x in 0..π / 2, x * cos x = π / 2 - 1 := by
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ x * sin x + cos x)
-    (fun x _ ↦ by
-      have := ((hasDerivAt_id' x).mul (hasDerivAt_sin x)).add (hasDerivAt_cos x)
-      convert this using 1
-      ring)
-    ((show Continuous fun x : ℝ ↦ x * cos x by fun_prop).intervalIntegrable _ _)]
-  simp only [sin_pi_div_two, cos_pi_div_two, sin_zero, cos_zero]
+  rw [NyushiMath.integral_mul_cos, sin_pi_div_two, cos_pi_div_two, sin_zero, cos_zero]
   ring
 
 /-- 0 ≤ x ≤ π/2 では 1 - (2/π)x ≤ cos x（(1) の f(x) ≤ sin x を平行移動したもの）。 -/

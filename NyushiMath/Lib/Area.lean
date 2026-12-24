@@ -12,7 +12,8 @@ import NyushiMath.Lib.Trigonometric
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - 2曲線で挟まれた図形（境界を含む縦線集合）の面積は「上 - 下」の定積分。y で積分する
-  「右 - 左」の形も置く。
+  「右 - 左」の形も置く。2曲線で囲まれた図形（囲まれた部分の閉包）の面積は，2曲線が区間の一部で
+  重なっていても「上 - 下」の定積分。
 - 面積の1/6公式：差が k(x - a)(b - x) の2曲線で挟まれた a ≤ x ≤ b の部分の面積は k(b - a)³/6。
   一般にはベータ積分の公式の面積版（差が k(x - a)^m (b - x)^n）。縦線集合の形と，2つのグラフで
   囲まれた部分の形を置く。
@@ -324,6 +325,43 @@ theorem area_between_uIcc {u v : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       ∫ x in a..b, |u x - v x| := by
   rw [volume_between_uIcc hab hu hv,
     ENNReal.toReal_ofReal (intervalIntegral.integral_nonneg hab fun _ _ ↦ abs_nonneg _)]
+
+/-- 囲まれた図形の面積（2曲線が区間の一部で重なってもよい形）：a ≤ b で，u，v が a ≤ x ≤ b で連続で
+u(x) ≤ v(x) のとき，S で囲まれた部分（境界を含む）の面積は ∫_a^b (v(x) - u(x)) dx。ただし
+a < x < b，u(x) < y < v(x) の部分 R は S と交わらず，R に境界を加えた部分のうち R に入らない点は
+すべて S 上にあり，R の外の S 上にない点を含む連結成分は有界でないとする。u(x) = v(x) となる区間では
+2曲線の重なった部分が囲まれた図形に入るとは限らず，`closure_enclosed_eq_between` のような図形の
+等式は成り立つとは限らないが，重なった部分の面積は 0 なので，面積の等式は成り立つ。 -/
+theorem area_closure_enclosed {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b)) (hab : a ≤ b)
+    (huv : ∀ x ∈ Icc a b, u x ≤ v x) (hRS : regionBetween u v (Ioo a b) ⊆ Sᶜ)
+    (hKS : ∀ q : ℝ × ℝ, q.1 ∈ Icc a b → q.2 ∈ Icc (u q.1) (v q.1) → q ∈ Sᶜ →
+      q ∈ regionBetween u v (Ioo a b))
+    (hout : ∀ p, p ∉ S → p ∉ regionBetween u v (Ioo a b) →
+      ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    (volume (closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)})).toReal =
+      ∫ x in a..b, (v x - u x) := by
+  have hsub : regionBetween u v (Ioo a b) ⊆
+      {p : ℝ × ℝ | p.1 ∈ Icc a b ∧ p.2 ∈ Icc (u p.1) (v p.1)} :=
+    fun q hq ↦ ⟨Ioo_subset_Icc_self hq.1, Ioo_subset_Icc_self hq.2⟩
+  have hfin := (isCompact_between hu hv).measure_lt_top (μ := volume)
+  have hle := measure_mono (μ := volume) (closure_minimal hsub (isClosed_between hu hv))
+  rw [enclosed_eq_regionBetween hu hv hRS hKS hout]
+  -- 閉包は R と，R に境界をすべて加えた縦線集合の間にあり，両者の面積はどちらも ∫ (v - u)
+  refine le_antisymm ?_ ?_
+  · rw [← area_between hab hu.integrableOn_Icc hv.integrableOn_Icc huv]
+    exact ENNReal.toReal_mono hfin.ne hle
+  · have hR : (volume (regionBetween u v (Ioo a b))).toReal = ∫ x in a..b, (v x - u x) := by
+      rw [Measure.volume_eq_prod, volume_regionBetween_eq_integral
+          (hu.integrableOn_Icc.mono_set Ioo_subset_Icc_self)
+          (hv.integrableOn_Icc.mono_set Ioo_subset_Icc_self) measurableSet_Ioo
+          fun x hx ↦ huv x (Ioo_subset_Icc_self hx)]
+      simp only [Pi.sub_apply]
+      rw [ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Ioo fun x hx ↦
+          sub_nonneg.2 (huv x (Ioo_subset_Icc_self hx))),
+        intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
+    rw [← hR]
+    exact ENNReal.toReal_mono (hle.trans_lt hfin).ne (measure_mono subset_closure)
 
 /-- ベータ積分の公式の面積版：a ≤ b，k ≥ 0，u，v が a ≤ x ≤ b で連続で，a ≤ x ≤ b において
 v(x) - u(x) = k(x - a)^m (b - x)^n のとき，2曲線 y = u(x)，y = v(x) と2直線 x = a，x = b で

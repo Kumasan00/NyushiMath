@@ -20,7 +20,7 @@ $$
 
 複素数 $w$ が，次の (a) かつ (b) をみたしながら動く。
 
-(a) $0<|w|\leqq 1$。
+(a) $0<|w|\leqq 1$
 
 (b) $w$ の偏角 $\alpha$ は，$\dfrac{3\pi}{4}\leqq\alpha\leqq\dfrac{5\pi}{4}$ の範囲にある。
 

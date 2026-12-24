@@ -69,7 +69,7 @@ theorem strictMonoOn_right : StrictMonoOn f (Icc (3 * π / 5) π) := by
   have := cos_half_pos (x := x) (by linarith [hx.1, pi_pos]) hx.2
   positivity
 
-/-- (1) 0 < x < π の範囲で f(x) が極大値をとる x は x₁ = π/5 だけ，極小値をとる x は
+/-- (i) 0 < x < π の範囲で f(x) が極大値をとる x は x₁ = π/5 だけ，極小値をとる x は
 x₂ = 3π/5 だけである。 -/
 theorem part1 :
     {x | x ∈ Ioo 0 π ∧ IsLocalMax f x} = {π / 5} ∧
@@ -112,7 +112,7 @@ theorem exists_alpha : ∃ α ∈ Ioo 0 π, f α = 0 := by
   rw [f_eq_mul, cos_arccos (by norm_num) (by norm_num)]
   ring
 
-/-- (2) 0 < x < π の範囲で f(x) = 0 を満たす x の値を α とすると，cos α = 1/4。 -/
+/-- (ii) 0 < x < π の範囲で f(x) = 0 を満たす x の値を α とすると，cos α = 1/4。 -/
 theorem part2 (α : ℝ) (hα : α ∈ Ioo 0 π) (hfα : f α = 0) : cos α = 1 / 4 := by
   have hs : 0 < sin α := sin_pos_of_mem_Ioo hα
   have hc : 0 < cos α + 1 := by
@@ -123,7 +123,7 @@ theorem part2 (α : ℝ) (hα : α ∈ Ioo 0 π) (hfα : f α = 0) : cos α = 1 
   have := (mul_eq_zero.1 ((mul_eq_zero.1 hfα).resolve_right hc.ne')).resolve_left (by positivity)
   linarith
 
-/-- (3) 0 < x < π の範囲で曲線 y = f(x) と y = 3 sin 2x の交点のうち x 座標が最も小さいものの
+/-- (iii) 0 < x < π の範囲で曲線 y = f(x) と y = 3 sin 2x の交点のうち x 座標が最も小さいものの
 x 座標は β = π/3。 -/
 theorem part3 : IsLeast {x | x ∈ Ioo 0 π ∧ f x = 3 * sin (2 * x)} (π / 3) := by
   have hπ := pi_pos
@@ -150,7 +150,7 @@ theorem sin_mul_sin_eq (x : ℝ) : sin (2 * x) * sin (3 * x) = (cos x - cos (5 *
   rw [show 3 * x + 2 * x = 5 * x by ring] at h₂
   linear_combination (h₂ - h₁) / 2
 
-/-- (4) I = ∫₀^β sin 2x sin 3x dx = 3√3/10（(3) の答え β = π/3 を代入）。 -/
+/-- (iv) I = ∫₀^β sin 2x sin 3x dx = 3√3/10（(iii) の答え β = π/3 を代入）。 -/
 theorem part4 : ∫ x in 0..π / 3, sin (2 * x) * sin (3 * x) = 3 * √3 / 10 := by
   simp only [sin_mul_sin_eq]
   rw [intervalIntegral.integral_div, intervalIntegral.integral_sub
@@ -160,7 +160,7 @@ theorem part4 : ∫ x in 0..π / 3, sin (2 * x) * sin (3 * x) = 3 * √3 / 10 :=
     sin_five_mul_pi_div_three, sin_pi_div_three, mul_zero, sin_zero, smul_eq_mul]
   ring
 
-/-- 0 ≤ x ≤ β の範囲で曲線 y = f(x) と y = 3 sin 2x で囲まれた領域 D（(3) の答え β = π/3 を
+/-- 0 ≤ x ≤ β の範囲で曲線 y = f(x) と y = 3 sin 2x で囲まれた領域 D（(iii) の答え β = π/3 を
 代入）：0 ≤ x ≤ π/3 の範囲で，y = 3 sin 2x と y = f(x) の間にある点全体。 -/
 def D : Set (ℝ × ℝ) :=
   {p | p.1 ∈ Icc 0 (π / 3) ∧ p.2 ∈ uIcc (3 * sin (2 * p.1)) (f p.1)}
@@ -210,7 +210,7 @@ theorem integral_sin_three_mul_sq : ∫ x in 0..π / 3, sin (3 * x) ^ 2 = π / 6
     show 6 * (π / 3) = 2 * π by ring, sin_two_pi, mul_zero, sin_zero, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- (5) D を x 軸のまわりに1回転してできる立体の体積は V = π(2π/3 + 18√3/5)。 -/
+/-- (v) D を x 軸のまわりに1回転してできる立体の体積は V = π(2π/3 + 18√3/5)。 -/
 theorem part5 : (volume solid).toReal = π * (2 * π / 3 + 18 * √3 / 5) := by
   have h (x : ℝ) : f x ^ 2 - (3 * sin (2 * x)) ^ 2 =
       12 * (sin (2 * x) * sin (3 * x)) + 4 * sin (3 * x) ^ 2 := by
@@ -300,7 +300,7 @@ theorem not_isLocalMin_and_isLocalMax {a : ℝ} (h : deriv (deriv f) a ≠ 0) :
     filter_upwards [h₁, h₂] with x hx₁ hx₂ using le_antisymm hx₂ hx₁
   exact h (by simpa using hc.deriv.deriv_eq)
 
-/-- (1) 別解（第2次導関数）：極値をとる点では f'(x) = 0 だから x = π/5，3π/5 に限られ，f'' の符号から
+/-- (i) 別解（第2次導関数）：極値をとる点では f'(x) = 0 だから x = π/5，3π/5 に限られ，f'' の符号から
 x = π/5 で極大，x = 3π/5 で極小。 -/
 theorem part1 :
     {x | x ∈ Ioo 0 π ∧ IsLocalMax f x} = {π / 5} ∧
@@ -334,7 +334,7 @@ theorem sin_mul_sin_eq (x : ℝ) :
   rw [sin_two_mul, sin_three_mul]
   ring
 
-/-- (4) 別解（置換積分）：t = sin x とおくと I = ∫₀^{√3/2} (6t² - 8t⁴) dt = 3√3/10。 -/
+/-- (iv) 別解（置換積分）：t = sin x とおくと I = ∫₀^{√3/2} (6t² - 8t⁴) dt = 3√3/10。 -/
 theorem part4 : ∫ x in 0..π / 3, sin (2 * x) * sin (3 * x) = 3 * √3 / 10 := by
   simp only [sin_mul_sin_eq]
   have h := intervalIntegral.integral_comp_mul_deriv (a := 0) (b := π / 3) (f := sin) (f' := cos)

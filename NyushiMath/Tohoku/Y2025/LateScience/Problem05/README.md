@@ -6,7 +6,7 @@ $$
   \mathrm{PA} \cdot \mathrm{PB} \cdot \mathrm{PC} \cdot \mathrm{PD} \cdot \mathrm{PE} = 1
 $$
 
-を満たす単位円周上の点 $\mathrm{P}$ が $\cos\theta + i\sin\theta$ $(0 \leqq \theta < 2\pi)$ と表されるとき，$\theta$ のとり得る値をすべて求めよ。ただし，$i$ は虚数単位とする。
+を満たす単位円周上の点 $\mathrm{P}$ を $\cos\theta + i\sin\theta$ $(0 \leqq \theta < 2\pi)$ と表すとき，$\theta$ のとり得る値をすべて求めよ。ただし，$i$ は虚数単位とする。
 
 ## 答え
 

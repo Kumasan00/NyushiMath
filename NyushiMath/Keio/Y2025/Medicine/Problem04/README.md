@@ -5,7 +5,7 @@
 (1) 座標平面において，連立不等式 $0\leqq x\leqq 1$，$0\leqq y\leqq 1$ の表す正方形 $S$ を考える。正方形 $S$ の辺上の異なる $5$ 点
 
 $$
-  \mathrm{P}_0(0,0),\ \mathrm{P}_1(p_1,1),\ \mathrm{P}_2(1,q_2),\ \mathrm{P}_3(p,0),\ \mathrm{P}_4(p_4,q_4)
+  \mathrm{P}_0(0,0), \quad \mathrm{P}_1(p_1,1), \quad \mathrm{P}_2(1,q_2), \quad \mathrm{P}_3(p,0), \quad \mathrm{P}_4(p_4,q_4)
 $$
 
 は次の条件を満たすとする。$i=1,2,3$ に対して，点 $\mathrm{P}_i$ は正方形 $S$ の頂点でなく，点 $\mathrm{P}_i$ を通る正方形 $S$ の辺を線分 $\mathrm{A}_i\mathrm{B}_i$ と表すとき，$\angle\mathrm{P}_{i-1}\mathrm{P}_i\mathrm{A}_i=\angle\mathrm{P}_{i+1}\mathrm{P}_i\mathrm{B}_i$ が成り立つ。ただし，$0^\circ<\angle\mathrm{P}_{i-1}\mathrm{P}_i\mathrm{A}_i<90^\circ$ とする。
@@ -15,7 +15,7 @@ $$
 (2) 座標空間において，連立不等式 $0\leqq x\leqq 1$，$0\leqq y\leqq 1$，$0\leqq z\leqq 1$ の表す立方体 $T$ を考える。立方体 $T$ の面上の異なる $5$ 点
 
 $$
-  \mathrm{Q}_0(0,0,0),\ \mathrm{Q}_1(a_1,b_1,1),\ \mathrm{Q}_2(a_2,1,c_2),\ \mathrm{Q}_3(a,b,0),\ \mathrm{Q}_4(a_4,b_4,c_4)
+  \mathrm{Q}_0(0,0,0), \quad \mathrm{Q}_1(a_1,b_1,1), \quad \mathrm{Q}_2(a_2,1,c_2), \quad \mathrm{Q}_3(a,b,0), \quad \mathrm{Q}_4(a_4,b_4,c_4)
 $$
 
 は次の条件を満たすとする。$i=1,2,3$ に対して，点 $\mathrm{Q}_i$ は立方体 $T$ の頂点でなく，$T$ の辺上にもない。さらに，点 $\mathrm{Q}_i$ を含む立方体 $T$ の面は，$3$ 点 $\mathrm{Q}_{i-1}$，$\mathrm{Q}_i$，$\mathrm{Q}_{i+1}$ の定める平面と直交し，この $2$ つの面が共有する線分を $\mathrm{C}_i\mathrm{D}_i$ と表すとき，$\angle\mathrm{Q}_{i-1}\mathrm{Q}_i\mathrm{C}_i=\angle\mathrm{Q}_{i+1}\mathrm{Q}_i\mathrm{D}_i$ が成り立つ。ただし，$0^\circ<\angle\mathrm{Q}_{i-1}\mathrm{Q}_i\mathrm{C}_i<90^\circ$ とする。

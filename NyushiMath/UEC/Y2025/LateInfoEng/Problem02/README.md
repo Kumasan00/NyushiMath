@@ -19,7 +19,7 @@ $$
 
 を考える。ただし，$\log$ は自然対数を表す。以下の問いに答えよ。
 
-(1) 実数 $\alpha$，$\beta$ が
+(i) 実数 $\alpha$，$\beta$ が
 
 $$
   0\leqq\alpha<1, \quad 1<\beta\leqq 2, \quad f(\alpha)=f(\beta)
@@ -27,26 +27,26 @@ $$
 
 をみたすとき，$\alpha^2+\beta^2$ の値を求めよ。
 
-(2) (1) の $\alpha$，$\beta$ に対して，$\gamma=\beta-\alpha$ とおく。$3\{g(\beta)-g(\alpha)\}$ を $\gamma$ の式で表せ。
+(ii) (i) の $\alpha$，$\beta$ に対して，$\gamma=\beta-\alpha$ とおく。$3\{g(\beta)-g(\alpha)\}$ を $\gamma$ の式で表せ。
 
-(3) 曲線 $C$ の $0\leqq t\leqq 1$ に対応する部分を $C_1$ とし，$1\leqq t\leqq 2$ に対応する部分を $C_2$ とする。このとき，$C_1$ と $C_2$ は点 $(f(1),g(1))$ 以外に共有点をもたないことを示せ。
+(iii) 曲線 $C$ の $0\leqq t\leqq 1$ に対応する部分を $C_1$ とし，$1\leqq t\leqq 2$ に対応する部分を $C_2$ とする。このとき，$C_1$ と $C_2$ は点 $(f(1),g(1))$ 以外に共有点をもたないことを示せ。
 
-(4) 曲線 $C_1$ と $x$ 軸および $y$ 軸で囲まれた部分 $D_1$ の面積 $S_1$ を求めよ。
+(iv) 曲線 $C_1$ と $x$ 軸および $y$ 軸で囲まれた部分 $D_1$ の面積 $S_1$ を求めよ。
 
-(5) 曲線 $C_2$ と $x$ 軸および $y$ 軸で囲まれた部分 $D_2$ の面積 $S_2$ を求めよ。
+(v) 曲線 $C_2$ と $x$ 軸および $y$ 軸で囲まれた部分 $D_2$ の面積 $S_2$ を求めよ。
 
-(6) 曲線 $C$ で囲まれた部分 $E$ の面積 $T$ を求めよ。
+(vi) 曲線 $C$ で囲まれた部分 $E$ の面積 $T$ を求めよ。
 
 ## 答え
 
-(1) $2$。
+(i) $2$。
 
-(2) $\gamma+\dfrac{1}{2}\gamma^3$。
+(ii) $\gamma+\dfrac{1}{2}\gamma^3$。
 
-(3) 証明問題（[Solution.lean](Solution.lean) の `part3`）
+(iii) 証明問題（[Solution.lean](Solution.lean) の `part3`）
 
-(4) $S_1=\dfrac{4\sqrt{2}}{3}\log(1+\sqrt{2})-\dfrac{10}{9}$。
+(iv) $S_1=\dfrac{4\sqrt{2}}{3}\log(1+\sqrt{2})-\dfrac{10}{9}$。
 
-(5) $S_2=\dfrac{10}{9}$。
+(v) $S_2=\dfrac{10}{9}$。
 
-(6) $T=\dfrac{40}{9}-\dfrac{8\sqrt{2}}{3}\log(1+\sqrt{2})$。
+(vi) $T=\dfrac{40}{9}-\dfrac{8\sqrt{2}}{3}\log(1+\sqrt{2})$。

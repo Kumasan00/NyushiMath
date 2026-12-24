@@ -48,7 +48,7 @@ noncomputable def S (n k : ℕ) : ℕ :=
 /-- T(n)：U に含まれる格子点の個数。 -/
 noncomputable def T (n : ℕ) : ℕ := (latticePoints (U n)).ncard
 
-/-- (4) の対象：W に含まれる格子点のうち，z 座標が最大となる格子点全体。 -/
+/-- (iv) の対象：W に含まれる格子点のうち，z 座標が最大となる格子点全体。 -/
 def topPoints (n : ℕ) : Set (ℤ × ℤ × ℤ) :=
   {p | p ∈ latticePoints (W n) ∧ ∀ q ∈ latticePoints (W n), q.2.2 ≤ p.2.2}
 
@@ -62,7 +62,7 @@ theorem finite_triangle (m : ℕ) : {p : ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2 �
   simp only [Set.mem_ofPred_eq, Set.mem_Icc, Prod.mk_le_mk] at h ⊢
   omega
 
-/-- (1) L(m) = (m + 1)(m + 2)/2。 -/
+/-- (i) L(m) = (m + 1)(m + 2)/2。 -/
 theorem part1 (m : ℕ) : (L m : ℚ) = ((m : ℚ) + 1) * ((m : ℚ) + 2) / 2 := by
   -- A：三角形の部分。B：A を点 (m/2, m/2) に関して対称に移した部分 x ≤ m，y ≤ m，x + y ≥ m。
   set A : Set (ℤ × ℤ) := {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ m} with hA
@@ -135,7 +135,7 @@ theorem S_eq_L {n : ℕ} (hn : 0 < n) {k : ℕ} (hk : k ≤ 2 * n) : S n k = L k
   simp only [Prod.mk.injEq] at h
   exact Prod.ext h.1 h.2.1
 
-/-- (2) 0 ≤ k ≤ 2n のとき S(k) = (k + 1)(k + 2)/2。 -/
+/-- (ii) 0 ≤ k ≤ 2n のとき S(k) = (k + 1)(k + 2)/2。 -/
 theorem part2 (n : ℕ) (hn : 0 < n) (k : ℕ) (hk : k ≤ 2 * n) :
     (S n k : ℚ) = ((k : ℚ) + 1) * ((k : ℚ) + 2) / 2 := by
   rw [S_eq_L hn hk, part1]
@@ -197,7 +197,7 @@ theorem latticePoints_U {n : ℕ} (hn : 0 < n) :
   ext p
   simp [latticePoints, toSpace_mem_U hn]
 
-/-- (3) T(n) = (2n + 1)(2n + 2)(2n + 3)/6。 -/
+/-- (iii) T(n) = (2n + 1)(2n + 2)(2n + 3)/6。 -/
 theorem part3 (n : ℕ) (hn : 0 < n) :
     (T n : ℚ) = (2 * (n : ℚ) + 1) * (2 * (n : ℚ) + 2) * (2 * (n : ℚ) + 3) / 6 := by
   rw [T, latticePoints_U hn, ncard_tetrahedron_eq_sum, sum_L]
@@ -238,7 +238,7 @@ theorem mem_latticePoints_W {n : ℕ} (hn : 0 < n) (p : ℤ × ℤ × ℤ) :
   rw [latticePoints, Set.mem_ofPred_eq, W, Set.mem_inter_iff, toSpace_mem_U hn, toSpace_mem_V hn]
   omega
 
-/-- (4) W に含まれる格子点のうち z 座標が最大となるものは (0, n, n - 1) と (0, n + 1, n - 1)。 -/
+/-- (iv) W に含まれる格子点のうち z 座標が最大となるものは (0, n, n - 1) と (0, n + 1, n - 1)。 -/
 theorem part4 (n : ℕ) (hn : 0 < n) :
     topPoints n = {(0, (n : ℤ), (n : ℤ) - 1), (0, (n : ℤ) + 1, (n : ℤ) - 1)} := by
   ext ⟨x, y, z⟩
@@ -310,7 +310,7 @@ theorem α_eq_two_mul {n : ℕ} (hn : 0 < n) :
   simp only [Prod.mk.injEq] at h
   exact Prod.ext h.1 (Prod.ext (by omega) h.2.2)
 
-/-- (5) α(n) = n(n + 1)(n + 2)/3。 -/
+/-- (v) α(n) = n(n + 1)(n + 2)/3。 -/
 theorem part5 (n : ℕ) (hn : 0 < n) :
     (α n : ℚ) = (n : ℚ) * ((n : ℚ) + 1) * ((n : ℚ) + 2) / 3 := by
   rw [α_eq_two_mul hn, ncard_W_half hn, ncard_tetrahedron_eq_sum, Nat.cast_mul, sum_L,
@@ -377,7 +377,7 @@ theorem sum_sub_mul (n : ℕ) :
     push_cast
     ring
 
-/-- (5) 別解（平面 z = l と直線 x = b で切って数える）：α(n) = n(n + 1)(n + 2)/3。 -/
+/-- (v) 別解（平面 z = l と直線 x = b で切って数える）：α(n) = n(n + 1)(n + 2)/3。 -/
 theorem part5 (n : ℕ) (hn : 0 < n) :
     (α n : ℚ) = (n : ℚ) * ((n : ℚ) + 1) * ((n : ℚ) + 2) / 3 := by
   rw [← sum_sub_mul, α, NyushiMath.ncard_eq_sum_ncard_slice (finite_latticePoints_W hn)
@@ -412,20 +412,20 @@ theorem cast_choose_three (N : ℕ) :
   simp [descPochhammer_succ_right, Nat.factorial]
   ring
 
-/-- (1) 別解（重複組合せ）：L(m) = (m + 1)(m + 2)/2。 -/
+/-- (i) 別解（重複組合せ）：L(m) = (m + 1)(m + 2)/2。 -/
 theorem part1 (m : ℕ) : (L m : ℚ) = ((m : ℚ) + 1) * ((m : ℚ) + 2) / 2 := by
   rw [L_eq_choose, Nat.cast_choose_two]
   push_cast
   ring
 
-/-- (3) 別解（重複組合せ）：T(n) = (2n + 1)(2n + 2)(2n + 3)/6。 -/
+/-- (iii) 別解（重複組合せ）：T(n) = (2n + 1)(2n + 2)(2n + 3)/6。 -/
 theorem part3 (n : ℕ) (hn : 0 < n) :
     (T n : ℚ) = (2 * (n : ℚ) + 1) * (2 * (n : ℚ) + 2) * (2 * (n : ℚ) + 3) / 6 := by
   rw [T, latticePoints_U hn, ncard_tetrahedron_eq_choose, cast_choose_three]
   push_cast
   ring
 
-/-- (5) 別解（重複組合せ）：α(n) = n(n + 1)(n + 2)/3。 -/
+/-- (v) 別解（重複組合せ）：α(n) = n(n + 1)(n + 2)/3。 -/
 theorem part5 (n : ℕ) (hn : 0 < n) :
     (α n : ℚ) = (n : ℚ) * ((n : ℚ) + 1) * ((n : ℚ) + 2) / 3 := by
   rw [α_eq_two_mul hn, ncard_W_half hn, ncard_tetrahedron_eq_choose, Nat.cast_mul,

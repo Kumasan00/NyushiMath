@@ -5,7 +5,10 @@
 [I] 正の整数 $k$ を $k$ 個ずつ，小さいものから順に並べた数列
 
 $$
-  1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, \ldots, k - 1, \underbrace{k, k, \ldots, k}_{k \text{ 個}}, k + 1, \ldots
+  \begin{aligned}
+    & 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, \ldots \\
+    & \qquad \ldots, k - 1, \underbrace{k, k, \ldots, k}_{k \text{ 個}}, k + 1, \ldots
+  \end{aligned}
 $$
 
 の第 $n$ 項を $a_n$ とする。たとえば，$a_6 = 3$，$a_7 = 4$ である。

@@ -18,11 +18,11 @@ $$
 
 を考える。このとき，以下の問いに答えよ。
 
-(1) 定積分 $I_1$ を $\cos 1$ を用いて表せ。また，定積分 $I_2$ を $\sin 1$，$\cos 1$ を用いて表せ。
+(i) 定積分 $I_1$ を $\cos 1$ を用いて表せ。また，定積分 $I_2$ を $\sin 1$，$\cos 1$ を用いて表せ。
 
-(2) 極限値 $\displaystyle\lim_{n\to\infty}I_n$ を求めよ。
+(ii) 極限値 $\displaystyle\lim_{n\to\infty}I_n$ を求めよ。
 
-(3) 等式
+(iii) 等式
 
 $$
   \frac{d^2}{dx^2}f_{n+2}(x)=a_nf_{n+1}(x)+bf_n(x) \quad (n=1,2,3,\ldots)
@@ -36,9 +36,9 @@ $$
 
 が成り立つことを利用してもよい。
 
-(4) $I_{n+2}$ を $I_{n+1}$，$I_n$ を用いて表せ。
+(iv) $I_{n+2}$ を $I_{n+1}$，$I_n$ を用いて表せ。
 
-(5) 等式
+(v) 等式
 
 $$
   \frac{I_n}{\sin 1}=p_n+q_n\tan\frac{1}{2} \quad (n=1,2,3,\ldots)
@@ -46,18 +46,18 @@ $$
 
 を満たす整数 $p_n$，整数 $q_n$ が存在することを数学的帰納法によって証明せよ。
 
-(6) (2) と (5) の結果を利用して，$\tan\dfrac{1}{2}$ は無理数であることを証明せよ。
+(vi) (ii) と (v) の結果を利用して，$\tan\dfrac{1}{2}$ は無理数であることを証明せよ。
 
 ## 答え
 
-(1) $I_1=1-\cos 1$，$I_2=2-2\cos 1-\sin 1$。
+(i) $I_1=1-\cos 1$，$I_2=2-2\cos 1-\sin 1$。
 
-(2) $0$。
+(ii) $0$。
 
-(3) $a_n=-4n-2$，$b=1$。
+(iii) $a_n=-4n-2$，$b=1$。
 
-(4) $I_{n+2}=(4n+2)I_{n+1}-I_n$。
+(iv) $I_{n+2}=(4n+2)I_{n+1}-I_n$。
 
-(5) 証明問題（[Solution.lean](Solution.lean) の `part5`）
+(v) 証明問題（[Solution.lean](Solution.lean) の `part5`）
 
-(6) 証明問題（[Solution.lean](Solution.lean) の `part6`）
+(vi) 証明問題（[Solution.lean](Solution.lean) の `part6`）

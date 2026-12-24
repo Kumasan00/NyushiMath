@@ -6,7 +6,7 @@ $$
   \overrightarrow{\mathrm{OP}} = m \overrightarrow{\mathrm{OA}} + n \overrightarrow{\mathrm{OB}}
 $$
 
-となる整数 $m, n$ が存在するような $xy$ 平面上の点 $\mathrm{P}$ 全体の集合を $L$ とする。このとき，以下の各問いに答えよ。
+となる整数 $m$，$n$ が存在するような $xy$ 平面上の点 $\mathrm{P}$ 全体の集合を $L$ とする。このとき，以下の各問いに答えよ。
 
 (1) $\mathrm{P}_1(1, 1)$，$\mathrm{P}_2(2, 1)$，$\mathrm{P}_3(3, 1)$ は $L$ に属するか。それぞれ判定せよ。
 

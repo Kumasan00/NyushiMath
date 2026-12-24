@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 450" width="630" height="450">
+  <title>x 軸上に並ぶ三角形</title>
+  <g fill="none" stroke="#333" stroke-width="1.5">
+    <path d="M10 366H610m-9-5 9 5-9 5M63 436V28m-5 9 5-9 5 9"/>
+    <path d="M63 366 200 59 338 366 407 244 476 366 510 324 545 366"/>
+  </g>
+  <g fill="#333">
+    <circle cx="552" cy="340" r="1.4"/>
+    <circle cx="558" cy="345" r="1.4"/>
+    <circle cx="564" cy="350" r="1.4"/>
+  </g>
+  <g fill="#333" font-family="serif" font-size="19">
+    <text x="44" y="38" text-anchor="middle" font-style="italic">y</text>
+    <text x="44" y="354" text-anchor="middle">O</text>
+    <text x="80" y="389" text-anchor="middle">A<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+    <text x="338" y="389" text-anchor="middle">A<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+    <text x="476" y="389" text-anchor="middle">A<tspan font-size="12" dy="4" font-style="normal">3</tspan></text>
+    <text x="545" y="389" text-anchor="middle">A<tspan font-size="12" dy="4" font-style="normal">4</tspan></text>
+    <text x="578" y="386" text-anchor="middle">…</text>
+    <text x="612" y="387" text-anchor="middle" font-style="italic">x</text>
+    <text x="200" y="42" text-anchor="middle">B<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+    <text x="407" y="227" text-anchor="middle">B<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+    <text x="510" y="306" text-anchor="middle">B<tspan font-size="12" dy="4" font-style="normal">3</tspan></text>
+    <text x="200" y="250" text-anchor="middle" font-style="italic">T<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+    <text x="407" y="325" text-anchor="middle" font-style="italic">T<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+    <text x="510" y="356" text-anchor="middle" font-style="italic">T<tspan font-size="12" dy="4" font-style="normal">3</tspan></text>
+  </g>
+</svg>

@@ -54,7 +54,7 @@ noncomputable def D₂ : Set (ℝ × ℝ) := enclosed (C₂ ∪ xAxis ∪ yAxis)
 /-- E：曲線 C で囲まれた部分。 -/
 noncomputable def E : Set (ℝ × ℝ) := enclosed C
 
-/-- (1) の条件 0 ≤ α < 1，1 < β ≤ 2，f(α) = f(β) を満たす α，β は存在する（α = 0，β = √2）。 -/
+/-- (i) の条件 0 ≤ α < 1，1 < β ≤ 2，f(α) = f(β) を満たす α，β は存在する（α = 0，β = √2）。 -/
 theorem exists_alpha_beta : ∃ α β : ℝ, 0 ≤ α ∧ α < 1 ∧ 1 < β ∧ β ≤ 2 ∧ f α = f β := by
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   refine ⟨0, √2, le_rfl, one_pos, ?_, ?_, ?_⟩
@@ -81,7 +81,7 @@ theorem three_mul_g_sub_g {α β : ℝ} (h : α ^ 2 + β ^ 2 = 2) :
   rw [g, g]
   linear_combination (-(3 / 2) * (β - α)) * h
 
-/-- (1) 0 ≤ α < 1，1 < β ≤ 2，f(α) = f(β) のとき，α² + β² = 2。 -/
+/-- (i) 0 ≤ α < 1，1 < β ≤ 2，f(α) = f(β) のとき，α² + β² = 2。 -/
 theorem part1 (α β : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hβ₁ : 1 < β) (_hβ₂ : β ≤ 2)
     (hf : f α = f β) : α ^ 2 + β ^ 2 = 2 := by
   -- f(α) = f(β) から log(2 - α²) = log β² を経て 2 - α² = β²
@@ -91,12 +91,12 @@ theorem part1 (α β : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hβ₁ : 1 < 
   have := Real.log_injOn_pos (Set.mem_Ioi.2 (by linarith)) (Set.mem_Ioi.2 (by linarith)) hf
   linarith
 
-/-- (2) γ = β - α とおくと，3{g(β) - g(α)} = γ + γ³/2。 -/
+/-- (ii) γ = β - α とおくと，3{g(β) - g(α)} = γ + γ³/2。 -/
 theorem part2 (α β : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hβ₁ : 1 < β) (hβ₂ : β ≤ 2)
     (hf : f α = f β) : 3 * (g β - g α) = (β - α) + (β - α) ^ 3 / 2 :=
   three_mul_g_sub_g (part1 α β hα₀ hα₁ hβ₁ hβ₂ hf)
 
-/-- (3) C₁ と C₂ は点 (f(1), g(1)) 以外に共有点をもたない。 -/
+/-- (iii) C₁ と C₂ は点 (f(1), g(1)) 以外に共有点をもたない。 -/
 theorem part3 : C₁ ∩ C₂ ⊆ {(f 1, g 1)} := by
   rintro p ⟨⟨s, hs, rfl⟩, ⟨t, ht, hst⟩⟩
   simp only [P, Prod.ext_iff] at hst
@@ -105,7 +105,7 @@ theorem part3 : C₁ ∩ C₂ ⊆ {(f 1, g 1)} := by
   · rfl
   rcases eq_or_lt_of_le ht.1 with rfl | ht₁
   · rw [Set.mem_singleton_iff, P, ← hf, ← hg]
-  -- s < 1 < t なら (2) により 3{g(t) - g(s)} = γ + γ³/2 > 0（γ = t - s）で，g(s) = g(t) に反する
+  -- s < 1 < t なら (ii) により 3{g(t) - g(s)} = γ + γ³/2 > 0（γ = t - s）で，g(s) = g(t) に反する
   exfalso
   have h := part2 s t hs.1 hs₁ ht₁ ht.2 hf.symm
   have hγ : 0 < t - s := by linarith
@@ -369,7 +369,7 @@ theorem g_sqrt_log {t : ℝ} (ht : t ∈ Icc 0 1) :
   have hpos : 0 < 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
   rw [Real.exp_log hpos, sub_sub_cancel, max_eq_left (sq_nonneg t), Real.sqrt_sq ht.1]
 
-/-- (4) の置換積分の計算：∫₀¹ g(t)·2t/(2 - t²) dt = (2/3)∫₀¹ {t² - 2 + 4/(2 - t²)} dt
+/-- (iv) の置換積分の計算：∫₀¹ g(t)·2t/(2 - t²) dt = (2/3)∫₀¹ {t² - 2 + 4/(2 - t²)} dt
 = (4√2/3) log(1 + √2) - 10/9。 -/
 theorem integral_g_mul_div :
     ∫ t in (0 : ℝ)..1, g t * (2 * t / (2 - t ^ 2)) =
@@ -413,7 +413,7 @@ theorem integral_g_mul_div :
   simp only [add_zero, sub_zero, sub_self, mul_zero]
   ring
 
-/-- (4) の置換：x = log(2 - t²)（t : 1 → 0）とすると dx = -2t/(2 - t²) dt で，
+/-- (iv) の置換：x = log(2 - t²)（t : 1 → 0）とすると dx = -2t/(2 - t²) dt で，
 S₁ = ∫₀^{log 2} y dx = ∫₀¹ g(t)·2t/(2 - t²) dt。 -/
 theorem integral_g_sqrt :
     ∫ x in (0 : ℝ)..Real.log 2, g √(max (2 - Real.exp x) 0) =
@@ -434,7 +434,7 @@ theorem integral_g_sqrt :
   rw [g_sqrt_log ht]
   ring
 
-/-- (5) の置換：x = log t² = 2 log t（t : 1 → 2）とすると dx = (2/t) dt で，
+/-- (v) の置換：x = log t² = 2 log t（t : 1 → 2）とすると dx = (2/t) dt で，
 S₂ = ∫₀^{2 log 2} y dx = ∫₁² g(t)·(2/t) dt = (2/3)∫₁² (4 - t²) dt = 10/9。 -/
 theorem integral_g_exp :
     ∫ x in (0 : ℝ)..2 * Real.log 2, g (Real.exp (x / 2)) = 10 / 9 := by
@@ -463,7 +463,7 @@ theorem integral_g_exp :
   simp
   norm_num
 
-/-- (4) D₁ の面積は S₁ = (4√2/3) log(1 + √2) - 10/9。 -/
+/-- (iv) D₁ の面積は S₁ = (4√2/3) log(1 + √2) - 10/9。 -/
 theorem part4 :
     (volume D₁).toReal = 4 * √2 / 3 * Real.log (1 + √2) - 10 / 9 := by
   rw [D₁_eq, area_between (Real.log_pos one_lt_two).le continuous_const.integrableOn_Icc
@@ -471,7 +471,7 @@ theorem part4 :
   simp only [sub_zero]
   rw [integral_g_sqrt, integral_g_mul_div]
 
-/-- (5) D₂ の面積は S₂ = 10/9。 -/
+/-- (v) D₂ の面積は S₂ = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by
   rw [D₂_eq, area_between
     (mul_pos two_pos (Real.log_pos one_lt_two)).le continuous_const.integrableOn_Icc
@@ -479,7 +479,7 @@ theorem part5 : (volume D₂).toReal = 10 / 9 := by
   simp only [sub_zero]
   exact integral_g_exp
 
-/-! ### (6) 曲線 C で囲まれた部分
+/-! ### (vi) 曲線 C で囲まれた部分
 
 C は C₁，C₂ と，それらを x 軸に関して対称移動したもの（f(-t) = f(t)，g(-t) = -g(t)）からなる。
 囲まれた部分 E は 0 ≤ x ≤ 2 log 2，g(√(2 - eˣ)) ≤ |y| ≤ g(e^{x/2})（x ≥ log 2 では左辺は 0）の
@@ -507,7 +507,7 @@ theorem mem_C_iff_abs (q : ℝ × ℝ) :
       · exact Or.inr (Or.inr (Or.inr ⟨hx, by rw [h, neg_neg]⟩))
 
 /-- C₁ は C₂ より左（下）にある：0 < x < 2 log 2 で g(√(2 - eˣ)) < g(e^{x/2})。0 < x < log 2 では
-α = √(2 - eˣ)，β = e^{x/2} とおくと α² + β² = 2，0 ≤ α < 1 < β で，(2) より
+α = √(2 - eˣ)，β = e^{x/2} とおくと α² + β² = 2，0 ≤ α < 1 < β で，(ii) より
 3{g(β) - g(α)} = γ + γ³/2 > 0（γ = β - α）。 -/
 theorem g_sqrt_lt_g_exp {x : ℝ} (hx : x ∈ Ioo 0 (2 * Real.log 2)) :
     g √(max (2 - Real.exp x) 0) < g (Real.exp (x / 2)) := by
@@ -753,7 +753,7 @@ theorem E_eq : E = {p : ℝ × ℝ | p.1 ∈ Icc 0 (2 * Real.log 2) ∧
       simp only at hy₁ hy₂
       exact ⟨hx, by rw [abs_of_neg hy]; linarith, Or.inl (by rw [abs_of_neg hy]; linarith)⟩
 
-/-- (6) E の面積は T = 40/9 - (8√2/3) log(1 + √2)。 -/
+/-- (vi) E の面積は T = 40/9 - (8√2/3) log(1 + √2)。 -/
 theorem part6 :
     (volume E).toReal = 40 / 9 - 8 * √2 / 3 * Real.log (1 + √2) := by
   have hl2 := Real.log_pos one_lt_two
@@ -803,7 +803,7 @@ theorem part6 :
 
 namespace Alt.DirectIntegral
 
-/-- (5) 別解（x で直接積分）：C₂ は y = g(e^{x/2}) = (4/3)e^{x/2} - (1/3)e^{3x/2} のグラフなので，
+/-- (v) 別解（x で直接積分）：C₂ は y = g(e^{x/2}) = (4/3)e^{x/2} - (1/3)e^{3x/2} のグラフなので，
 S₂ = ∫₀^{2 log 2} {(4/3)e^{x/2} - (1/3)e^{3x/2}} dx
 = [(8/3)e^{x/2} - (2/9)e^{3x/2}]₀^{2 log 2} = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by

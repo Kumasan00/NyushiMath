@@ -22,8 +22,8 @@ $$
 
 $$
   \begin{aligned}
-    a_n&=\boxed{\text{か}}, \\
-    b_n&=\boxed{\text{き}}\left\{(\boxed{\text{く}})^n-(\boxed{\text{け}})^n\right\}, \\
+    a_n&=\boxed{\text{か}} \\
+    b_n&=\boxed{\text{き}}\left\{(\boxed{\text{く}})^n-(\boxed{\text{け}})^n\right\} \\
     c_n&=\boxed{\text{こ}}\left\{(\boxed{\text{さ}})^{n-1}+\boxed{\text{し}}(\boxed{\text{す}})^{n-1}+(\boxed{\text{せ}})^{n-1}\right\}
   \end{aligned}
 $$

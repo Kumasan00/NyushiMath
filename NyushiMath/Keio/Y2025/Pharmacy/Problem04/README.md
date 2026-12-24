@@ -12,7 +12,9 @@ $n$ 回目に得られる得点の期待値を $E_n$ とする。ただし，$n$
 
 (3) $\displaystyle\lim_{n\to\infty}\dfrac{E_n}{E_{n+1}}$ を求めると (ヒ) である。
 
-(4) $\displaystyle\sum_{k=1}^n E_k$ を $n$ の式で表すと (フ) であり，$\displaystyle\sum_{k=1}^{\infty} E_k$ を求めると (ヘ) である。ただし，$|r|<1$ を満たす実数 $r$ に対し，$\displaystyle\lim_{n\to\infty}n\times r^n=0$ が成り立つこととする。
+(4) $\displaystyle\sum_{k=1}^n E_k$ を $n$ の式で表すと (フ) であり，$\displaystyle\sum_{k=1}^{\infty} E_k$ を求めると (ヘ) である。
+
+ただし，$|r|<1$ を満たす実数 $r$ に対し，$\displaystyle\lim_{n\to\infty}n\times r^n=0$ が成り立つこととする。
 
 ## 答え
 

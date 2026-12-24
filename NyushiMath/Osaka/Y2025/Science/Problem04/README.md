@@ -10,7 +10,7 @@ $$
 
 が成り立つことを示せ。
 
-(2) $\displaystyle\lim_{t \to \infty} \int_t^{2t} \frac{\cos x}{x}\, dx = 0$ を示せ。
+(2) $\displaystyle\lim_{t \to \infty} \int_t^{2t} \dfrac{\cos x}{x}\, dx = 0$ を示せ。
 
 (3) $f(x) = \sin\left(\dfrac{3x}{2}\right) \sin\left(\dfrac{x}{2}\right)$ とおく。
 

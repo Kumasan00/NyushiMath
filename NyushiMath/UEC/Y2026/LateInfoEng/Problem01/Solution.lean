@@ -82,7 +82,7 @@ theorem strictAntiOn_f : StrictAntiOn f (Set.Ici (exp 1)) := by
   refine div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg ?_ (by linarith)) (by positivity)
   positivity
 
-/-- (1) f は x = e で極大値 1/e³ をとり，ほかに極大となる点はなく，極小となる点はない。 -/
+/-- (i) f は x = e で極大値 1/e³ をとり，ほかに極大となる点はなく，極小となる点はない。 -/
 theorem part1 :
     {x ∈ Set.Ioi 0 | IsLocalMax f x} = {exp 1} ∧ f (exp 1) = 1 / exp 1 ^ 3 ∧
       {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ := by
@@ -206,7 +206,7 @@ theorem isInflectionPoint_of_change {u c v : ℝ} (hu : u < c) (hv : c < v)
     h.imp (fun h ↦ ⟨h.1.subset hl (convex_Ioo _ _), h.2.subset hr (convex_Ioo _ _)⟩)
       fun h ↦ ⟨h.1.subset hl (convex_Ioo _ _), h.2.subset hr (convex_Ioo _ _)⟩⟩
 
-/-- (2) 曲線 y = f(x) の変曲点の x 座標は 1，e^{(7 - √17)/8}，e^{(7 + √17)/8}。 -/
+/-- (ii) 曲線 y = f(x) の変曲点の x 座標は 1，e^{(7 - √17)/8}，e^{(7 + √17)/8}。 -/
 theorem part2 :
     Prod.fst '' {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} =
       {1, exp ((7 - √17) / 8), exp ((7 + √17) / 8)} := by
@@ -234,7 +234,7 @@ theorem part2 :
     · exact ⟨_, ⟨exp_pos _, isInflectionPoint_of_change h₂ (lt_add_one _)
         (.inr ⟨concave_middle, convex_right _⟩)⟩, rfl⟩
 
-/-- (3) の部分積分：(-1/(2x²)) log x の微分は log x/x³ - 1/(2x³)，-1/(4x²) の微分は 1/(2x³) なので，
+/-- (iii) の部分積分：(-1/(2x²)) log x の微分は log x/x³ - 1/(2x³)，-1/(4x²) の微分は 1/(2x³) なので，
 その和 -(2 log x + 1)/(4x²) は log x/x³ の原始関数（x > 0）。 -/
 theorem hasDerivAt_antideriv {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun x ↦ -(2 * log x + 1) / (4 * x ^ 2)) (log x / x ^ 3) x := by
@@ -245,7 +245,7 @@ theorem hasDerivAt_antideriv {x : ℝ} (hx : 0 < x) :
   field_simp
   ring
 
-/-- (3) I = ∫ log x/x³ dx = -(2 log x + 1)/(4x²) + C（C は積分定数）。 -/
+/-- (iii) I = ∫ log x/x³ dx = -(2 log x + 1)/(4x²) + C（C は積分定数）。 -/
 theorem part3 (I : ℝ → ℝ) :
     (∀ x ∈ Set.Ioi 0, HasDerivAt I (log x / x ^ 3) x) ↔
       ∃ C, ∀ x ∈ Set.Ioi 0, I x = -(2 * log x + 1) / (4 * x ^ 2) + C := by
@@ -435,7 +435,7 @@ theorem volume_D : (volume D).toReal = ∫ x in (1 : ℝ)..exp 1, f x := by
       pow_nonneg (div_nonneg (log_nonneg hx.1) (zero_le_one.trans hx.1)) 3]
   simp only [sub_zero]
 
-/-- (4) の置換 log x = t：∫_1^e f(x) dx = ∫_0^1 t³ e^{-2t} dt。 -/
+/-- (iv) の置換 log x = t：∫_1^e f(x) dx = ∫_0^1 t³ e^{-2t} dt。 -/
 theorem integral_f_eq : ∫ x in (1 : ℝ)..exp 1, f x = ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) := by
   have h := intervalIntegral.integral_comp_mul_deriv'' (a := 0) (b := 1) (f := exp) (f' := exp)
     (g := f) continuous_exp.continuousOn (fun t _ ↦ (hasDerivAt_exp t).hasDerivWithinAt)
@@ -451,7 +451,7 @@ theorem integral_f_eq : ∫ x in (1 : ℝ)..exp 1, f x = ∫ t in (0 : ℝ)..1, 
   simp only [Function.comp_apply, f, log_exp, h2]
   field_simp
 
-/-- (4) の置換 -2t = u：∫_0^1 t³ e^{-2t} dt = (1/16) ∫_0^{-2} u³ e^u du。 -/
+/-- (iv) の置換 -2t = u：∫_0^1 t³ e^{-2t} dt = (1/16) ∫_0^{-2} u³ e^u du。 -/
 theorem integral_cube_mul_exp_eq :
     ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) = 1 / 16 * ∫ u in (0 : ℝ)..(-2), u ^ 3 * exp u := by
   have h := intervalIntegral.integral_comp_mul_left (a := 0) (b := 1)
@@ -476,7 +476,7 @@ theorem integral_cube_mul_exp :
     exp_neg, show exp 2 = exp 1 ^ 2 by rw [← exp_natCast_mul]; norm_num]
   ring
 
-/-- (4) D の面積は 3/8 - 19/(8e²)。 -/
+/-- (iv) D の面積は 3/8 - 19/(8e²)。 -/
 theorem part4 : (volume D).toReal = 3 / 8 - 19 / (8 * exp 1 ^ 2) := by
   rw [volume_D, integral_f_eq, integral_cube_mul_exp_eq, integral_cube_mul_exp]
   ring
@@ -519,7 +519,7 @@ theorem hasDerivAt_comp_exp_iff (I : ℝ → ℝ) :
       field_simp
     · simp only [Function.comp_apply, exp_log (Set.mem_Ioi.1 hy)]
 
-/-- (3) 別解（置換積分）：I = ∫ log x/x³ dx = -(2 log x + 1)/(4x²) + C（C は積分定数）。 -/
+/-- (iii) 別解（置換積分）：I = ∫ log x/x³ dx = -(2 log x + 1)/(4x²) + C（C は積分定数）。 -/
 theorem part3 (I : ℝ → ℝ) :
     (∀ x ∈ Set.Ioi 0, HasDerivAt I (log x / x ^ 3) x) ↔
       ∃ C, ∀ x ∈ Set.Ioi 0, I x = -(2 * log x + 1) / (4 * x ^ 2) + C := by
@@ -576,7 +576,7 @@ theorem integral_log_pow_succ (n : ℕ) :
   rw [h₁, h, h₂, log_exp, log_one, one_pow, zero_pow n.succ_ne_zero]
   ring
 
-/-- (3) より ∫_1^e log x/x³ dx = [-(2 log x + 1)/(4x²)]_1^e = 1/4 - 3/(4e²)。 -/
+/-- (iii) より ∫_1^e log x/x³ dx = [-(2 log x + 1)/(4x²)]_1^e = 1/4 - 3/(4e²)。 -/
 theorem integral_log_div_cube :
     ∫ x in (1 : ℝ)..exp 1, log x / x ^ 3 = 1 / 4 - 3 / (4 * exp 1 ^ 2) := by
   have hpos {x : ℝ} (hx : x ∈ Set.uIcc 1 (exp 1)) : 0 < x := by
@@ -587,7 +587,7 @@ theorem integral_log_div_cube :
       (by fun_prop) fun x hx ↦ pow_ne_zero 3 (hpos hx).ne')), log_exp, log_one]
   ring
 
-/-- (4) 別解（部分積分）：D の面積は 3/8 - 19/(8e²)。 -/
+/-- (iv) 別解（部分積分）：D の面積は 3/8 - 19/(8e²)。 -/
 theorem part4 : (volume D).toReal = 3 / 8 - 19 / (8 * exp 1 ^ 2) := by
   have h₃ := integral_log_pow_succ 2
   have h₂ := integral_log_pow_succ 1

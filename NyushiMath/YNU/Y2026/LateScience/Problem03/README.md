@@ -14,7 +14,7 @@
 
 さらに，点 $\mathrm{M}$ を線分 $\mathrm{PQ}$ の中点とする。$\overrightarrow{\mathrm{OA}}$，$\overrightarrow{\mathrm{OB}}$，$\overrightarrow{\mathrm{OC}}$ をそれぞれ $\vec{a}$，$\vec{b}$，$\vec{c}$ とおく。ただし，正八面体において，$\mathrm{OA}$ と $\mathrm{CE}$ など向かい合う $2$ 辺が平行であることは，証明せずに用いてよい。次の問いに答えよ。
 
-(1) $\overrightarrow{\mathrm{OE}}=\alpha\vec{a}+\beta\vec{b}+\gamma\vec{c}$（$\alpha$，$\beta$，$\gamma$ は実数）と表すとき，$\alpha$，$\beta$，$\gamma$ の値を求めよ。
+(1) $\overrightarrow{\mathrm{OE}}$ を $\alpha\vec{a}+\beta\vec{b}+\gamma\vec{c}$（$\alpha$，$\beta$，$\gamma$ は実数）と表すとき，$\alpha$，$\beta$，$\gamma$ の値を求めよ。
 
 (2) $\overrightarrow{\mathrm{OM}}$ を，$\vec{a}$，$\vec{b}$，$\vec{c}$ と $p$ を用いて表せ。
 

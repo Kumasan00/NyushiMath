@@ -14,7 +14,7 @@ $$
   g(y)=\sin 2y \quad \left(0\leqq y\leqq\frac{\pi}{2}\right)
 $$
 
-であるとき，$\dfrac{\pi}{4}\leqq Y\leqq\dfrac{3\pi}{8}$ となる確率は (あ) である。また，$E(Y)=$ (い) であり，$V(Y)=$ (う) である。
+であるとき，$\dfrac{\pi}{4}\leqq Y\leqq\dfrac{3}{8}\pi$ となる確率は (あ) である。また，$E(Y)=$ (い) であり，$V(Y)=$ (う) である。
 
 (2) $a$ を実数とし，$2$ つの集合 $A$ と $B$ を，それぞれ区間
 
@@ -27,7 +27,7 @@ $$
 (3) $b$ を $0$ でない実数とする。座標空間に平行四辺形 $\mathrm{OPQR}$ があり，その頂点の座標が
 
 $$
-  \mathrm{O}(0,0,0),\ \mathrm{P}(0,1,-1),\ \mathrm{Q}(1,c,d),\ \mathrm{R}\left(1,b,\frac{1}{b}\right)
+  \mathrm{O}(0,0,0), \quad \mathrm{P}(0,1,-1), \quad \mathrm{Q}(1,c,d), \quad \mathrm{R}\left(1,b,\frac{1}{b}\right)
 $$
 
 であるとき，$b$ を用いて $c=$ (こ)，$d=$ (さ) と表され，平行四辺形 $\mathrm{OPQR}$ の面積 $S(b)$ は，$b$ を用いて $\sqrt{\boxed{\text{し}}}$ と表される。また，$b$ が $0$ でないすべての実数を動くとき，$S(b)$ の最小値は (す) である。

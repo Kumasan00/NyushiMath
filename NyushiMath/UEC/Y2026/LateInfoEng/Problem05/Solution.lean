@@ -23,7 +23,7 @@ open EuclideanGeometry Filter Topology
 
 /-! ### [I] -/
 
-/-- (1) (1 - cos x)/x² → 1/2（x → 0）。 -/
+/-- (i) (1 - cos x)/x² → 1/2（x → 0）。 -/
 theorem part1 :
     Tendsto (fun x : ℝ ↦ (1 - Real.cos x) / x ^ 2) (𝓝[≠] 0) (𝓝 (1 / 2)) := by
   -- (sin x/x)² · 1/(1 + cos x) → 1² · 1/2
@@ -44,7 +44,7 @@ theorem part1 :
     (pow_ne_zero 2 hx), Real.sin_sq]
   ring
 
-/-- (2) (4ⁿ - 5ⁿ)/2ⁿ⁺² → -∞（n → ∞）。 -/
+/-- (ii) (4ⁿ - 5ⁿ)/2ⁿ⁺² → -∞（n → ∞）。 -/
 theorem part2 :
     Tendsto (fun n : ℕ ↦ ((4 : ℝ) ^ n - 5 ^ n) / 2 ^ (n + 2)) atTop atBot := by
   -- (4ⁿ - 5ⁿ)/2ⁿ⁺² = (5/2)ⁿ · (1/4)((4/5)ⁿ - 1) で，(5/2)ⁿ → ∞，(1/4)((4/5)ⁿ - 1) → -1/4
@@ -75,7 +75,7 @@ theorem term_eq {n k : ℕ} (hn : n ≠ 0) :
     field_simp
   rw [h, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hn'.le, one_div_mul_one_div]
 
-/-- 区分求積法により，(3) の和は ∫₀¹ dx/√(4 - x²) に収束する。 -/
+/-- 区分求積法により，(iii) の和は ∫₀¹ dx/√(4 - x²) に収束する。 -/
 theorem tendsto_sum_integral :
     Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, 1 / √(4 * (n : ℝ) ^ 2 - (k : ℝ) ^ 2)) atTop
       (𝓝 (∫ x in (0 : ℝ)..1, 1 / √(4 - x ^ 2))) := by
@@ -120,7 +120,7 @@ theorem integral_eq : ∫ x in (0 : ℝ)..1, 1 / √(4 - x ^ 2) = Real.pi / 6 :=
   rw [intervalIntegral.integral_congr hone]
   simp
 
-/-- (3) 1/√(4n² - 1²) + 1/√(4n² - 2²) + … + 1/√(4n² - n²) → π/6（n → ∞）。 -/
+/-- (iii) 1/√(4n² - 1²) + 1/√(4n² - 2²) + … + 1/√(4n² - n²) → π/6（n → ∞）。 -/
 theorem part3 :
     Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, 1 / √(4 * (n : ℝ) ^ 2 - (k : ℝ) ^ 2)) atTop
       (𝓝 (Real.pi / 6)) :=
@@ -166,7 +166,7 @@ theorem dist_sq_eq_of_isS {S : Sphere Space} (hS : IsS S) :
   rw [hO, hA, hB, hC]
   exact ⟨rfl, rfl, rfl⟩
 
-/-- (4) 球面 S の中心 P は (1, 2, 1)。 -/
+/-- (iv) 球面 S の中心 P は (1, 2, 1)。 -/
 theorem part4 {S : Sphere Space} (hS : IsS S) : S.center = !₂[1, 2, 1] := by
   obtain ⟨hA, hB, hC⟩ := dist_sq_eq_of_isS hS
   rw [NyushiMath.dist_sq_eq_fin_three, NyushiMath.dist_sq_eq_fin_three] at hA hB hC
@@ -238,7 +238,7 @@ theorem eq_centroid {Q : Space} (hQ : Q ∈ α) (hB : dist A Q = dist B Q)
   rw [NyushiMath.vec_eq_iff_fin_three]
   exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- (5) PH→ = (4/3, 4/3, -4/3)（P は S の中心）。 -/
+/-- (v) PH→ = (4/3, 4/3, -4/3)（P は S の中心）。 -/
 theorem part5 {S : Sphere Space} (hS : IsS S) {H : Space} (hH : IsFoot S.center H) :
     H - S.center = !₂[4 / 3, 4 / 3, -4 / 3] := by
   obtain ⟨hB, hC⟩ := dist_foot_eq hS hH
@@ -269,7 +269,7 @@ theorem dist_A_centroid : dist A !₂[7 / 3, 10 / 3, -1 / 3] = √6 / 3 := by
     show (3 - 7 / 3 : ℝ) ^ 2 + (3 - 10 / 3) ^ 2 + (0 - -1 / 3) ^ 2 = 6 / 3 ^ 2 by norm_num,
     Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
 
-/-- (6) 球面 S と平面 α が交わってできる円の半径は √6/3：S と α の共有点全体が，α 上の点 Q を
+/-- (vi) 球面 S と平面 α が交わってできる円の半径は √6/3：S と α の共有点全体が，α 上の点 Q を
 中心とする半径 r の α 上の円になるのは r = √6/3 のとき。 -/
 theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :
     (∃ Q ∈ α, (S : Set Space) ∩ α = {X | X ∈ α ∧ dist X Q = r}) ↔ r = √6 / 3 := by
@@ -294,7 +294,7 @@ theorem Alt.affineIndependent : AffineIndependent ℝ ![A, B, C] := by
 
 namespace Alt.HalfAngle
 
-/-- (1) 別解（半角の公式）：1 - cos x = 2 sin²(x/2) から (1 - cos x)/x² → 1/2（x → 0）。 -/
+/-- (i) 別解（半角の公式）：1 - cos x = 2 sin²(x/2) から (1 - cos x)/x² → 1/2（x → 0）。 -/
 theorem part1 :
     Tendsto (fun x : ℝ ↦ (1 - Real.cos x) / x ^ 2) (𝓝[≠] 0) (𝓝 (1 / 2)) :=
   NyushiMath.tendsto_one_sub_cos_div_sq
@@ -312,7 +312,7 @@ theorem hasDerivAt_arcsin_half {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
   rw [show 4 - x ^ 2 = 2 ^ 2 * (1 - (x / 2) ^ 2) by ring, Real.sqrt_mul (by norm_num),
     Real.sqrt_sq (by norm_num), one_div_mul_one_div, mul_comm]
 
-/-- (3) 別解（逆正弦関数）：∫₀¹ dx/√(4 - x²) = arcsin(1/2) - arcsin 0 = π/6。 -/
+/-- (iii) 別解（逆正弦関数）：∫₀¹ dx/√(4 - x²) = arcsin(1/2) - arcsin 0 = π/6。 -/
 theorem part3 :
     Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, 1 / √(4 * (n : ℝ) ^ 2 - (k : ℝ) ^ 2)) atTop
       (𝓝 (Real.pi / 6)) := by
@@ -330,7 +330,7 @@ end Alt.Arcsin
 
 namespace Alt.LinearCombination
 
-/-- (5) 別解（1次結合）：AH→ = s AB→ + t AC→ とおき，PH→·AB→ = 0，PH→·AC→ = 0 から
+/-- (v) 別解（1次結合）：AH→ = s AB→ + t AC→ とおき，PH→·AB→ = 0，PH→·AC→ = 0 から
 s = t = 1/3，PH→ = (4/3, 4/3, -4/3)。 -/
 theorem part5 {S : Sphere Space} (hS : IsS S) {H : Space} (hH : IsFoot S.center H) :
     H - S.center = !₂[4 / 3, 4 / 3, -4 / 3] := by
@@ -382,7 +382,7 @@ theorem exists_eq_smul {P H : Space} (hH : IsFoot P H) :
     have h := hH.2 (v +ᵥ H) (AffineSubspace.vadd_mem_of_mem_direction hv hH.1)
     rwa [vadd_eq_add, add_sub_cancel_right] at h
 
-/-- (5) 別解（法線ベクトル）：PH→ = k(1, 1, -1) とおき，H = (1 + k, 2 + k, 1 - k) が
+/-- (v) 別解（法線ベクトル）：PH→ = k(1, 1, -1) とおき，H = (1 + k, 2 + k, 1 - k) が
 α：x + y - z = 6 上にあることから k = 4/3，PH→ = (4/3, 4/3, -4/3)。 -/
 theorem part5 {S : Sphere Space} (hS : IsS S) {H : Space} (hH : IsFoot S.center H) :
     H - S.center = !₂[4 / 3, 4 / 3, -4 / 3] := by
@@ -432,7 +432,7 @@ theorem radius_eq {Q : Space} {r : ℝ} (hQ : Q ∈ α) (hA : dist A Q = r) (hB 
   rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
   linear_combination -√3 / 3 * hsin - r / 3 * h3
 
-/-- (6) 別解（正弦定理）：球面 S と平面 α が交わってできる円は △ABC の外接円で，その半径は √6/3。 -/
+/-- (vi) 別解（正弦定理）：球面 S と平面 α が交わってできる円は △ABC の外接円で，その半径は √6/3。 -/
 theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :
     (∃ Q ∈ α, (S : Set Space) ∩ α = {X | X ∈ α ∧ dist X Q = r}) ↔ r = √6 / 3 := by
   constructor
@@ -453,7 +453,7 @@ theorem radius_eq {S : Sphere Space} (hS : IsS S) : S.radius = √6 := by
   rw [← mem_sphere.1 hS.1, part4 hS, O, NyushiMath.vec_dist_fin_three]
   norm_num
 
-/-- (5) より PH² = (4/3)² + (4/3)² + (-4/3)² = 16/3。 -/
+/-- (v) より PH² = (4/3)² + (4/3)² + (-4/3)² = 16/3。 -/
 theorem dist_center_foot_sq {S : Sphere Space} (hS : IsS S) {H : Space}
     (hH : IsFoot S.center H) : dist S.center H ^ 2 = 16 / 3 := by
   rw [dist_comm, dist_eq_norm, part5 hS hH, NyushiMath.norm_sq_eq_fin_three]
@@ -480,7 +480,7 @@ theorem inter_eq {S : Sphere Space} (hS : IsS S) {H : Space} (hH : IsFoot S.cent
   rw [Set.inter_comm]
   exact h
 
-/-- (6) 別解（三平方の定理）：球面 S と平面 α が交わってできる円の半径は，S の半径 √6 と PH = 4√3/3 から
+/-- (vi) 別解（三平方の定理）：球面 S と平面 α が交わってできる円の半径は，S の半径 √6 と PH = 4√3/3 から
 √(6 - 16/3) = √6/3。 -/
 theorem part6 {S : Sphere Space} (hS : IsS S) (r : ℝ) :
     (∃ Q ∈ α, (S : Set Space) ∩ α = {X | X ∈ α ∧ dist X Q = r}) ↔ r = √6 / 3 := by

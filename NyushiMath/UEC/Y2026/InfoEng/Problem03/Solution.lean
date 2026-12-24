@@ -43,14 +43,14 @@ def IsSquareQuad (P Q R S : Plane) : Prop :=
   P ≠ Q ∧ dist P Q = dist Q R ∧ dist Q R = dist R S ∧ dist R S = dist S P ∧
     ∠ S P Q = π / 2 ∧ ∠ P Q R = π / 2 ∧ ∠ Q R S = π / 2 ∧ ∠ R S P = π / 2
 
-/-- (3)(4) の設定：P は C₁ 上，Q は C₂ 上の点で，四角形 PQRS は正方形，R の y 座標は正。 -/
+/-- (iii)(iv) の設定：P は C₁ 上，Q は C₂ 上の点で，四角形 PQRS は正方形，R の y 座標は正。 -/
 def Setting (P Q R S : Plane) : Prop :=
   P ∈ C₁ ∧ Q ∈ C₂ ∧ IsSquareQuad P Q R S ∧ 0 < R 1
 
-/-- (4) の対象：点 S の y 座標のとりうる値全体。 -/
+/-- (iv) の対象：点 S の y 座標のとりうる値全体。 -/
 def yValues : Set ℝ := {y | ∃ P Q R S, Setting P Q R S ∧ S 1 = y}
 
-/-- (4) の対象：P，Q のとき，ある R，S で設定をみたし，S の y 座標が最大となる。 -/
+/-- (iv) の対象：P，Q のとき，ある R，S で設定をみたし，S の y 座標が最大となる。 -/
 def IsMaximizer (P Q : Plane) : Prop := ∃ R S, Setting P Q R S ∧ IsGreatest yValues (S 1)
 
 /-- C₂ は中心 (2, 0)，半径 1 の円。 -/
@@ -78,7 +78,7 @@ theorem isL (α : ℝ) : IsL α (√(17 - 8 * cos α) - 1) := by
   rw [dist_center_Pα, abs_sub_comm, abs_of_pos (by linarith), ← C₂_eq_sphere] at h
   simpa only [IsL, dist_comm (Pα α)] using h
 
-/-- (1) L(α) = √(17 - 8cos α) - 1 で，L(α) の 0 ≤ α < 2π での最大値は 4。 -/
+/-- (i) L(α) = √(17 - 8cos α) - 1 で，L(α) の 0 ≤ α < 2π での最大値は 4。 -/
 theorem part1 :
     (∀ α ∈ Set.Ico 0 (2 * π), IsL α (√(17 - 8 * cos α) - 1)) ∧
       IsGreatest {l | ∃ α ∈ Set.Ico 0 (2 * π), IsL α l} 4 := by
@@ -175,7 +175,7 @@ theorem tangent_points_mem :
   · simp only [C₂, Set.mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one]
     linear_combination h3 / 4
 
-/-- (2) 直線 PQ の傾き m の最大値は √3/3。 -/
+/-- (ii) 直線 PQ の傾き m の最大値は √3/3。 -/
 theorem part2 :
     IsGreatest {m | ∃ P ∈ C₁, ∃ Q ∈ C₂, HasSlope line[ℝ, P, Q] m} (√3 / 3) := by
   refine ⟨⟨_, tangent_points_mem.1, _, tangent_points_mem.2, hasSlope_of_sub_eq_mul ?_ ?_⟩, ?_⟩
@@ -266,7 +266,7 @@ theorem slope_PR_value : (1 + √3 / 3) / (1 - √3 / 3) = 2 + √3 := by
   rw [div_eq_iff (by linarith [sqrt_three_div_three_lt_one])]
   linear_combination (1 / 3 : ℝ) * sq_sqrt (zero_le_three (α := ℝ))
 
-/-- (3) 直線 PR の傾き m' の最大値は 2 + √3。 -/
+/-- (iii) 直線 PR の傾き m' の最大値は 2 + √3。 -/
 theorem part3 :
     IsGreatest {m' | ∃ P Q R S, Setting P Q R S ∧ HasSlope line[ℝ, P, R] m'} (2 + √3) := by
   constructor
@@ -334,7 +334,7 @@ theorem exists_setting_max :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
-/-- (4) 点 S の y 座標の最大値は 5 + √2 で，そのとき P(-2 - √2/2, √2/2)，Q(3, 0)。 -/
+/-- (iv) 点 S の y 座標の最大値は 5 + √2 で，そのとき P(-2 - √2/2, √2/2)，Q(3, 0)。 -/
 theorem part4 :
     IsGreatest yValues (5 + √2) ∧
       ∀ P Q, IsMaximizer P Q ↔ P = !₂[-2 - √2 / 2, √2 / 2] ∧ Q = !₂[3, 0] := by
@@ -364,7 +364,7 @@ theorem abs_sin_sub_mul_cos_le (m θ : ℝ) : |sin θ - m * cos θ| ≤ √(m ^ 
   rwa [show 1 * sin θ + -m * cos θ = sin θ - m * cos θ by ring,
     show 1 ^ 2 + (-m) ^ 2 = m ^ 2 + 1 by ring] at h
 
-/-- (2) 別解（三角関数の合成）：直線 PQ の傾き m の最大値は √3/3。P(-2 + cos α, sin α)，
+/-- (ii) 別解（三角関数の合成）：直線 PQ の傾き m の最大値は √3/3。P(-2 + cos α, sin α)，
 Q(2 + cos β, sin β) とおくと 4m = (sin β - m cos β) - (sin α - m cos α) ≤ 2√(m² + 1)。 -/
 theorem part2 :
     IsGreatest {m | ∃ P ∈ C₁, ∃ Q ∈ C₂, HasSlope line[ℝ, P, Q] m} (√3 / 3) := by
@@ -405,7 +405,7 @@ theorem sub_le_of_mem_C₁ {P : Plane} (hP : P ∈ C₁) :
       linear_combination hP' / 2 - (P 1 + P 0 + 2 + √2) / 2 * h - h2 / 4
     exact NyushiMath.eq_vec_iff_fin_two.2 ⟨by linarith, by linarith⟩
 
-/-- (4) 別解（直線 y = x + k と円の共有点）：点 S の y 座標の最大値は 5 + √2 で，そのとき
+/-- (iv) 別解（直線 y = x + k と円の共有点）：点 S の y 座標の最大値は 5 + √2 で，そのとき
 P(-2 - √2/2, √2/2)，Q(3, 0)。S の y 座標は (y₁ - x₁) + x₂ で，y₁ - x₁ = k が最大となるのは
 直線 y = x + k が C₁ に上側で接するとき。 -/
 theorem part4 :

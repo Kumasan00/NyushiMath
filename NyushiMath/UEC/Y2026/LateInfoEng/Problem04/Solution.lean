@@ -71,7 +71,7 @@ theorem I_succ {n : ℕ} (hn : 1 ≤ n) :
   simp only [mul_neg, intervalIntegral.integral_neg]
   ring
 
-/-- (1) I₁ = 1 - cos 1，I₂ = 2 - 2cos 1 - sin 1。 -/
+/-- (i) I₁ = 1 - cos 1，I₂ = 2 - 2cos 1 - sin 1。 -/
 theorem part1 : I 1 = 1 - cos 1 ∧ I 2 = 2 - 2 * cos 1 - sin 1 := by
   have h₁ : I 1 = 1 - cos 1 := by simp [I, f]
   refine ⟨h₁, ?_⟩
@@ -110,7 +110,7 @@ theorem I_succ_le (n : ℕ) : I (n + 1) ≤ (1 / 4) ^ n / n.factorial := by
         _ ≤ (1 / 4) ^ n / n.factorial := by gcongr)
   simpa [I] using h
 
-/-- (2) lim_{n→∞} I_n = 0。 -/
+/-- (ii) lim_{n→∞} I_n = 0。 -/
 theorem part2 : Tendsto I atTop (𝓝 0) := by
   rw [← tendsto_add_atTop_iff_nat 1]
   exact squeeze_zero (fun n ↦ (I_pos (Nat.le_add_left 1 n)).le) I_succ_le
@@ -152,7 +152,7 @@ theorem eq_zero_of_mul_f_eq {n : ℕ} (hn : 1 ≤ n) {c d : ℝ}
   rw [hc, zero_mul] at h₁
   exact ⟨hc, (mul_eq_zero.1 h₁.symm).resolve_right hn'⟩
 
-/-- (3) 整数 a_n，b が，すべての n ≥ 1 で f_{n+2}'' = a_n f_{n+1} + b f_n を満たすのは，
+/-- (iii) 整数 a_n，b が，すべての n ≥ 1 で f_{n+2}'' = a_n f_{n+1} + b f_n を満たすのは，
 a_n = -4n - 2（n ≥ 1），b = 1 のときに限る。 -/
 theorem part3 (a : ℕ → ℤ) (b : ℤ) :
     (∀ n, 1 ≤ n → ∀ x, deriv^[2] (f (n + 2)) x = a n * f (n + 1) x + b * f n x) ↔
@@ -171,7 +171,7 @@ theorem part3 (a : ℕ → ℤ) (b : ℤ) :
     push_cast
     ring
 
-/-- (4) I_{n+2} = (4n + 2) I_{n+1} - I_n（n ≥ 1）。 -/
+/-- (iv) I_{n+2} = (4n + 2) I_{n+1} - I_n（n ≥ 1）。 -/
 theorem part4 (n : ℕ) (hn : 1 ≤ n) : I (n + 2) = (4 * n + 2) * I (n + 1) - I n := by
   have hc := continuous_f hn
   have hc' := continuous_f (Nat.le_add_left 1 n)
@@ -201,7 +201,7 @@ theorem one_sub_cos_div_sin : (1 - cos 1) / sin 1 = tan (1 / 2) := by
   rw [h₁, h₂, tan_eq_sin_div_cos]
   field_simp
 
-/-- (5) 各 n ≥ 1 に対し，I_n / sin 1 = p_n + q_n tan(1/2) を満たす整数 p_n，q_n が存在する。 -/
+/-- (v) 各 n ≥ 1 に対し，I_n / sin 1 = p_n + q_n tan(1/2) を満たす整数 p_n，q_n が存在する。 -/
 theorem part5 (n : ℕ) (hn : 1 ≤ n) : ∃ p q : ℤ, I n / sin 1 = p + q * tan (1 / 2) := by
   have hs := sin_one_pos.ne'
   -- n，n + 1 のときの組で帰納法を回す
@@ -223,7 +223,7 @@ theorem part5 (n : ℕ) (hn : 1 ≤ n) : ∃ p q : ℤ, I n / sin 1 = p + q * ta
     push_cast
     ring
 
-/-- (6) tan(1/2) は無理数である。 -/
+/-- (vi) tan(1/2) は無理数である。 -/
 theorem part6 : Irrational (tan (1 / 2)) := by
   rintro ⟨r, hr⟩
   have hs := sin_one_pos
@@ -238,7 +238,7 @@ theorem part6 : Irrational (tan (1 / 2)) := by
       field_simp
     rw [hM] at hpos ⊢
     exact_mod_cast hpos
-  -- 一方 (2) より β I_n / sin 1 → 0
+  -- 一方 (ii) より β I_n / sin 1 → 0
   have hlim : Tendsto (fun n ↦ r.den * (I n / sin 1)) atTop (𝓝 0) := by
     simpa using (part2.div_const (sin 1)).const_mul (r.den : ℝ)
   exact absurd (ge_of_tendsto hlim (eventually_atTop.2 ⟨1, hM⟩)) (by norm_num)

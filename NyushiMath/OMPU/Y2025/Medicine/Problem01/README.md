@@ -14,7 +14,13 @@ $$
   a_n=\sum_{k=1}^n 2k\sin\left(\frac{2k}{n}\pi\right) \quad (n=1,2,3,\ldots)
 $$
 
-で定義される数列 $\{a_n\}$ がある。$p$ を $2$ 以上の整数とするとき，$\displaystyle\lim_{n\to\infty}\dfrac{a_n}{n^p}$ を求めよ。
+で定義される数列 $\{a_n\}$ がある。$p$ を $2$ 以上の整数とするとき，
+
+$$
+  \lim_{n\to\infty}\frac{a_n}{n^p}
+$$
+
+を求めよ。
 
 ## 答え
 

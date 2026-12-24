@@ -1,6 +1,6 @@
 # 一橋大学 2025年度入試 後期 文系 第3問
 
-平面上に $\triangle\mathrm{OAB}$ がある。辺 $\mathrm{AB}$ 上の点 $\mathrm{M}, \mathrm{N}$ が
+平面上に $\triangle\mathrm{OAB}$ がある。辺 $\mathrm{AB}$ 上の点 $\mathrm{M}$，$\mathrm{N}$ が
 
 $$
   \begin{gathered}

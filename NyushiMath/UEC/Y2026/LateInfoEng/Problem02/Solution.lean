@@ -27,10 +27,10 @@ noncomputable def x (t : ℝ) : ℝ := (w t).re
 /-- w の虚部 y。 -/
 noncomputable def y (t : ℝ) : ℝ := (w t).im
 
-/-- (5) の対象：t が実数全体を動くとき，複素数平面上で点 w が描く図形 C。 -/
+/-- (v) の対象：t が実数全体を動くとき，複素数平面上で点 w が描く図形 C。 -/
 noncomputable def C : Set ℂ := Set.range w
 
-/-- (1) |z| = t² + 4 であり，|z| - 2 ≥ 2。 -/
+/-- (i) |z| = t² + 4 であり，|z| - 2 ≥ 2。 -/
 theorem part1 (t : ℝ) : ‖z t‖ = t ^ 2 + 4 ∧ 2 ≤ ‖z t‖ - 2 := by
   have h : ‖z t‖ = t ^ 2 + 4 := by
     have hz : z t = ((4 * t : ℝ) : ℂ) + ((t ^ 2 - 4 : ℝ) : ℂ) * I := by
@@ -41,7 +41,7 @@ theorem part1 (t : ℝ) : ‖z t‖ = t ^ 2 + 4 ∧ 2 ≤ ‖z t‖ - 2 := by
       show (4 * t) ^ 2 + (t ^ 2 - 4) ^ 2 = (t ^ 2 + 4) ^ 2 by ring, Real.sqrt_sq (by positivity)]
   exact ⟨h, by rw [h]; linarith [sq_nonneg t]⟩
 
-/-- (1) より |z| - 2 = t² + 2 だから，w = 2z̄/(t² + 2) - i の実部は 2(Re z)/(t² + 2)，
+/-- (i) より |z| - 2 = t² + 2 だから，w = 2z̄/(t² + 2) - i の実部は 2(Re z)/(t² + 2)，
 虚部は -2(Im z)/(t² + 2) - 1。 -/
 theorem x_eq_and_y_eq (t : ℝ) :
     x t = 2 * (4 * t) / (t ^ 2 + 2) ∧ y t = -2 * (t ^ 2 - 4) / (t ^ 2 + 2) - 1 := by
@@ -54,7 +54,7 @@ theorem x_eq_and_y_eq (t : ℝ) :
   · rw [sub_im, div_ofReal_im, ← ofReal_ofNat, im_ofReal_mul, conj_im, him, I_im]
     ring
 
-/-- (2) x = 8t/(t² + 2)，y + 3 = 12/(t² + 2)。 -/
+/-- (ii) x = 8t/(t² + 2)，y + 3 = 12/(t² + 2)。 -/
 theorem part2 (t : ℝ) : x t = 8 * t / (t ^ 2 + 2) ∧ y t + 3 = 12 / (t ^ 2 + 2) := by
   have ht : t ^ 2 + 2 ≠ 0 := by positivity
   obtain ⟨hx, hy⟩ := x_eq_and_y_eq t
@@ -63,7 +63,7 @@ theorem part2 (t : ℝ) : x t = 8 * t / (t ^ 2 + 2) ∧ y t + 3 = 12 / (t ^ 2 + 
   field_simp
   ring
 
-/-- (3) t = 3x/(2(y + 3))。 -/
+/-- (iii) t = 3x/(2(y + 3))。 -/
 theorem part3 (t : ℝ) : t = 3 * x t / (2 * (y t + 3)) := by
   have ht : t ^ 2 + 2 ≠ 0 := by positivity
   rw [(part2 t).1, (part2 t).2]
@@ -99,7 +99,7 @@ theorem exists_x_eq_and_y_eq_iff (a b : ℝ) :
       rw [(part2 _).2, ht]
       field_simp
 
-/-- (4) t が実数全体を動くとき，点 (x, y) は楕円 E：x²/8 + y²/9 = 1 上を動く。 -/
+/-- (iv) t が実数全体を動くとき，点 (x, y) は楕円 E：x²/8 + y²/9 = 1 上を動く。 -/
 theorem part4 (t : ℝ) : (x t, y t) ∈ {p : ℝ × ℝ | p.1 ^ 2 / 8 + p.2 ^ 2 / 9 = 1} :=
   ((exists_x_eq_and_y_eq_iff _ _).1 ⟨t, rfl, rfl⟩).1
 
@@ -116,7 +116,7 @@ theorem neg_three_lt_im_iff {v : ℂ} (h : v.re ^ 2 / 8 + v.im ^ 2 / 9 = 1) :
     rw [← him] at h
     exact pow_eq_zero_iff two_ne_zero |>.1 (by linarith)
 
-/-- (5) 図形 C は，楕円 (Re w)²/8 + (Im w)²/9 = 1 から点 -3i を除いたもの。 -/
+/-- (v) 図形 C は，楕円 (Re w)²/8 + (Im w)²/9 = 1 から点 -3i を除いたもの。 -/
 theorem part5 : C = {v : ℂ | v.re ^ 2 / 8 + v.im ^ 2 / 9 = 1} \ {-3 * I} := by
   ext v
   have hC : v ∈ C ↔ ∃ t, x t = v.re ∧ y t = v.im := by
@@ -128,7 +128,7 @@ theorem part5 : C = {v : ℂ | v.re ^ 2 / 8 + v.im ^ 2 / 9 = 1} \ {-3 * I} := by
 
 namespace Alt.Substitution
 
-/-- (4) 別解（直接代入）：(2) の式 x = 8t/(t² + 2)，y = 12/(t² + 2) - 3 を x²/8 + y²/9 に代入すると，
+/-- (iv) 別解（直接代入）：(ii) の式 x = 8t/(t² + 2)，y = 12/(t² + 2) - 3 を x²/8 + y²/9 に代入すると，
 (8t² + (2 - t²)²)/(t² + 2)² = 1 となる。 -/
 theorem part4 (t : ℝ) : (x t, y t) ∈ {p : ℝ × ℝ | p.1 ^ 2 / 8 + p.2 ^ 2 / 9 = 1} := by
   have ht : t ^ 2 + 2 ≠ 0 := by positivity
@@ -163,7 +163,7 @@ theorem exists_eq_sqrt_two_mul_tan (t : ℝ) :
     ∃ φ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2), t = √2 * Real.tan φ :=
   ⟨Real.arctan (t / √2), Real.arctan_mem_Ioo _, by rw [Real.tan_arctan]; field_simp⟩
 
-/-- (4) 別解（三角関数による媒介変数表示）：t = √2 tan φ とおくと x = 2√2 sin 2φ，y = 3 cos 2φ
+/-- (iv) 別解（三角関数による媒介変数表示）：t = √2 tan φ とおくと x = 2√2 sin 2φ，y = 3 cos 2φ
 だから，x²/8 + y²/9 = 1。 -/
 theorem part4 (t : ℝ) : (x t, y t) ∈ {p : ℝ × ℝ | p.1 ^ 2 / 8 + p.2 ^ 2 / 9 = 1} := by
   obtain ⟨φ, hφ, rfl⟩ := exists_eq_sqrt_two_mul_tan t
@@ -184,7 +184,7 @@ theorem exists_eq_sin_and_eq_cos {a b : ℝ} (h : a ^ 2 / 8 + b ^ 2 / 9 = 1) :
   · rw [← hb]
     field_simp
 
-/-- (5) 別解（三角関数による媒介変数表示）：t = √2 tan φ（-π/2 < φ < π/2），θ = 2φ とおくと，
+/-- (v) 別解（三角関数による媒介変数表示）：t = √2 tan φ（-π/2 < φ < π/2），θ = 2φ とおくと，
 C は点 2√2 sin θ + 3i cos θ が -π < θ < π の範囲で描く図形であり，楕円から θ = -π に対応する
 点 -3i を除いたものになる。 -/
 theorem part5 : C = {v : ℂ | v.re ^ 2 / 8 + v.im ^ 2 / 9 = 1} \ {-3 * I} := by

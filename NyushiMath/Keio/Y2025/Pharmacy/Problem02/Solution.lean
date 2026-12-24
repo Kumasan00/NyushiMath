@@ -54,94 +54,23 @@ def IsCritical (c : ℝ) : Prop := (gaussianReal 0 1).real (Set.Ici c) = 0.05
 theorem gaussian_Ici {u : ℝ} (hu : 0 ≤ u) :
     (gaussianReal 0 1).real (Set.Ici u) =
       1 / 2 - (√(2 * Real.pi))⁻¹ * ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) := by
-  rw [NyushiMath.gaussianReal_real_Ici hu, measureReal_def,
-    gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.toReal_ofReal
-      (integral_nonneg fun x ↦ gaussianPDFReal_nonneg _ _ _), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le hu, ← intervalIntegral.integral_const_mul]
-  congr 1
-  refine intervalIntegral.integral_congr fun x _ ↦ ?_
-  simp [gaussianPDFReal, neg_div]
-
-/-- e⁻ᵗ を与えるべき級数を n 項で打ち切った和は，t ≧ 0 で n が奇数なら e⁻ᵗ 以上，偶数なら e⁻ᵗ 以下。 -/
-theorem exp_neg_alternating (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ (-1) ^ n * (Real.exp (-t) - ∑ k ∈ Finset.range n, (-t) ^ k / k.factorial) := by
-  induction n generalizing t with
-  | zero => simpa using (Real.exp_pos _).le
-  | succ n ih =>
-    have hd (x : ℝ) : HasDerivAt (fun t : ℝ ↦ (-1) ^ (n + 1) *
-        (Real.exp (-t) - ∑ k ∈ Finset.range (n + 1), (-t) ^ k / k.factorial))
-        ((-1) ^ n * (Real.exp (-x) - ∑ k ∈ Finset.range n, (-x) ^ k / k.factorial)) x := by
-      have hs : HasDerivAt (fun t : ℝ ↦ ∑ k ∈ Finset.range (n + 1), (-t) ^ k / k.factorial)
-          (-∑ k ∈ Finset.range n, (-x) ^ k / k.factorial) x := by
-        simp_rw [Finset.sum_range_succ' _ n, ← Finset.sum_neg_distrib]
-        simp only [pow_zero]
-        refine (HasDerivAt.fun_sum fun k _ ↦ ?_).add_const _
-        convert ((hasDerivAt_neg x).fun_pow (k + 1)).div_const ((k + 1).factorial : ℝ) using 1
-        have : (k.factorial : ℝ) ≠ 0 := by positivity
-        have : (k + 1 : ℝ) ≠ 0 := by positivity
-        rw [Nat.factorial_succ]
-        push_cast
-        field_simp
-      convert (((hasDerivAt_neg x).exp).sub hs).const_mul ((-1 : ℝ) ^ (n + 1)) using 1
-      ring
-    have hm := monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
-      (fun x _ ↦ (hd x).continuousAt.continuousWithinAt)
-      (fun x _ ↦ (hd x).differentiableAt.differentiableWithinAt)
-      (fun x hx ↦ by
-        rw [interior_Ici] at hx
-        rw [(hd x).deriv]
-        exact ih (le_of_lt hx))
-    refine le_of_eq_of_le ?_ (hm Set.self_mem_Ici ht ht)
-    simp [Finset.sum_range_succ']
-
-/-- 上の和で t = x²/2 としたものの項別積分。 -/
-theorem integral_partial_sum (n : ℕ) (u : ℝ) :
-    ∫ x in (0 : ℝ)..u, ∑ k ∈ Finset.range n, (-(x ^ 2 / 2)) ^ k / k.factorial =
-      ∑ k ∈ Finset.range n, (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) := by
-  rw [intervalIntegral.integral_finsetSum
-    fun k _ ↦ Continuous.intervalIntegrable (by fun_prop) _ _]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  have h (x : ℝ) : (-(x ^ 2 / 2)) ^ k / k.factorial =
-      (-1 / 2) ^ k / k.factorial * x ^ (2 * k) := by
-    rw [pow_mul, div_mul_eq_mul_div, ← mul_pow]
-    ring_nf
-  simp_rw [h]
-  rw [intervalIntegral.integral_const_mul, integral_pow]
-  simp
+  rw [NyushiMath.gaussianReal_real_Ici hu, NyushiMath.gaussianReal_real_Icc_zero hu]
 
 /-- 正規分布表の z₀ = 1.64 の値 0.4495 は 0.45 より小さく，P(Z ≧ 1.64) > 0.05。 -/
 theorem gaussian_Ici_gt : 0.05 < (gaussianReal 0 1).real (Set.Ici 1.64) := by
-  have hI : ∫ x in (0 : ℝ)..1.64, Real.exp (-(x ^ 2 / 2)) ≤ 1.127 := by
-    refine (intervalIntegral.integral_mono_on (by norm_num)
-      (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _) fun x _ ↦ ?_).trans
-      ((integral_partial_sum 7 1.64).trans_le ?_)
-    · linarith [exp_neg_alternating 7 (by positivity : 0 ≤ x ^ 2 / 2)]
-    · norm_num [Finset.sum_range_succ, Nat.factorial]
-  have hπ : 2.505 < √(2 * Real.pi) := Real.lt_sqrt_of_sq_lt (by linarith [Real.pi_gt_d2])
-  have h0 : 0 < √(2 * Real.pi) := by linarith
-  rw [gaussian_Ici (by norm_num), inv_mul_eq_div]
-  have : (∫ x in (0 : ℝ)..1.64, Real.exp (-(x ^ 2 / 2))) / √(2 * Real.pi) < 0.45 := by
-    rw [div_lt_iff₀ h0]
-    linarith
-  linarith
+  have h := NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 5 (u := 1.64) (a := 0.449) (b := 0.45)
+    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
+  rw [NyushiMath.gaussianReal_real_Ici (by norm_num)]
+  linarith [h.2]
 
 /-- 正規分布表の z₀ = 1.65 の値 0.4505 は 0.45 より大きく，P(Z ≧ 1.65) < 0.05。 -/
 theorem gaussian_Ici_lt : (gaussianReal 0 1).real (Set.Ici 1.65) < 0.05 := by
-  have hI : 1.129 ≤ ∫ x in (0 : ℝ)..1.65, Real.exp (-(x ^ 2 / 2)) := by
-    refine (le_trans ?_ (integral_partial_sum 8 1.65).ge).trans
-      (intervalIntegral.integral_mono_on (by norm_num)
-        (Continuous.intervalIntegrable (by fun_prop) _ _)
-        (Continuous.intervalIntegrable (by fun_prop) _ _) fun x _ ↦ ?_)
-    · norm_num [Finset.sum_range_succ, Nat.factorial]
-    · linarith [exp_neg_alternating 8 (by positivity : 0 ≤ x ^ 2 / 2)]
-  have hπ : √(2 * Real.pi) < 2.508 := (Real.sqrt_lt' (by norm_num)).2 (by linarith [Real.pi_lt_d4])
-  have h0 : 0 < √(2 * Real.pi) := by positivity
-  rw [gaussian_Ici (by norm_num), inv_mul_eq_div]
-  have : 0.45 < (∫ x in (0 : ℝ)..1.65, Real.exp (-(x ^ 2 / 2))) / √(2 * Real.pi) := by
-    rw [lt_div_iff₀ h0]
-    linarith
-  linarith
+  have h := NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 5 (u := 1.65) (a := 0.45) (b := 0.451)
+    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
+  rw [NyushiMath.gaussianReal_real_Ici (by norm_num)]
+  linarith [h.1]
 
 /-- 棄却域を定める c が存在する。 -/
 theorem exists_isCritical : ∃ c, IsCritical c := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.Recurrence
 
 /-!
@@ -82,15 +83,6 @@ def Y (l : List Ball) : ℚ := 2 ^ X l
 
 /-! ### 1 回の操作による推移 -/
 
-/-- n + 1 回の列についての和は，はじめの n 回の列 l と最後の玉 x についての和。 -/
-theorem sum_ofFn_succ (n : ℕ) (g : List Ball → ℚ) :
-    ∑ ω : Fin (n + 1) → Ball, g (List.ofFn ω) =
-      ∑ ω : Fin n → Ball, ∑ x, g (List.ofFn ω ++ [x]) := by
-  rw [← (Fin.snocEquiv fun _ : Fin (n + 1) ↦ Ball).sum_comp, Fintype.sum_prod_type, sum_comm]
-  refine sum_congr rfl fun ω _ ↦ sum_congr rfl fun x _ ↦ ?_
-  rw [Fin.snocEquiv_apply, List.ofFn_succ']
-  simp [List.concat_eq_append]
-
 /-- 列 l の後に玉 x を取り出したときの袋。 -/
 theorem bag_append (l : List Ball) (x : Ball) : bag (l ++ [x]) = after (bag l) x := by
   simp [bag]
@@ -107,7 +99,7 @@ theorem pathProb_append (B : Finset Ball) (l : List Ball) (x : Ball) :
 theorem expectation_succ (n : ℕ) (f : List Ball → ℚ) :
     expectation (n + 1) f =
       expectation n fun l ↦ ∑ x, f (l ++ [x]) * drawProb (bag l) x := by
-  rw [expectation, sum_ofFn_succ n fun l ↦ f l * pathProb univ l, expectation]
+  rw [expectation, NyushiMath.sum_ofFn_append n fun l ↦ f l * pathProb univ l, expectation]
   refine sum_congr rfl fun ω _ ↦ ?_
   rw [sum_mul]
   refine sum_congr rfl fun x _ ↦ ?_

@@ -337,22 +337,10 @@ end Alt.Symmetry
 
 namespace Alt.CrossProduct
 
-open Matrix
-
-/-- 平行四辺形 KLMN の面積は，外積の大きさ |KL→ × KN→|
-（ラグランジュの恒等式 |u|²|v|² - (u·v)² = |u × v|²）。 -/
-theorem area_eq_cross (K L M N : Space) (h : L - K = M - N) :
-    (μHE[2] (convexHull ℝ {K, L, M, N})).toReal =
-      ‖(WithLp.toLp 2 ((L - K).ofLp ⨯₃ (N - K).ofLp) : Space)‖ := by
-  rw [NyushiMath.area_parallelogram_inner_hausdorff _ _ _ _ h, NyushiMath.norm_sq_eq_fin_three,
-    NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three, NyushiMath.norm_eq_fin_three]
-  congr 1
-  simp only [cross_apply, Matrix.cons_val]
-  ring
-
 /-- OP→ × OR→ = (b + 1/b, -1, -1) だから S(b) = √((b + 1/b)² + 2)。 -/
 theorem area_eq {b c d : ℝ} (h : Setting b c d) : area b c d = √((b + 1 / b) ^ 2 + 2) := by
-  rw [area, area_eq_cross _ _ _ _ h.2.2, NyushiMath.norm_eq_fin_three]
+  rw [area, NyushiMath.area_parallelogram_cross_hausdorff _ _ _ _ h.2.2,
+    NyushiMath.norm_eq_fin_three]
   congr 1
   simp [cross_apply, O, P, R]
   ring

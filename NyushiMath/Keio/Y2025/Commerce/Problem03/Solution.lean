@@ -171,11 +171,8 @@ theorem card_same_succ (n : ℕ) :
       ∑ τ : (Fin n → Fin 6) × (Fin n → Fin 6),
         #{d : Fin 6 × Fin 6 | move (taro τ) d.1 = move (hanako τ) d.2} := by
   simp only [card_filter, Fintype.sum_prod_type]
-  rw [← (Fin.snocEquiv fun _ : Fin (n + 1) ↦ Fin 6).sum_comp, Fintype.sum_prod_type, sum_comm]
-  refine sum_congr rfl fun a _ ↦ Eq.trans (sum_congr rfl fun d _ ↦ ?_) sum_comm
-  rw [← (Fin.snocEquiv fun _ : Fin (n + 1) ↦ Fin 6).sum_comp, Fintype.sum_prod_type, sum_comm]
-  refine sum_congr rfl fun b _ ↦ sum_congr rfl fun e _ ↦ if_congr ?_ rfl rfl
-  simp only [taro, hanako, Fin.snocEquiv_apply, position_ofFn_snoc]
+  simp only [NyushiMath.sum_snoc, taro, hanako, position_ofFn_snoc]
+  exact sum_congr rfl fun a _ ↦ sum_comm
 
 /-- 漸化式：n 回目の位置が同じなら確率 1/3，異なれば確率 2/9 で n + 1 回目の位置が同じになるので，
 pₙ₊₁ = (1/3)pₙ + (2/9)(1 - pₙ) = (1/9)pₙ + 2/9。 -/

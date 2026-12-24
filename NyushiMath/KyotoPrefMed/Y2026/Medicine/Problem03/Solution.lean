@@ -269,22 +269,10 @@ theorem area_base {θ : ℝ} {A B C P Q : Space} (h : Setting' A B C P Q) (hθ :
 theorem dist_QA_eq {θ : ℝ} {A B C P Q : Space} (h : Setting' A B C P Q) (hθ : θ = ∠ A B C) :
     dist Q A = 1 / sin θ := by
   obtain ⟨hQ, hQA, hQB⟩ := part2 h.1
-  let T : Affine.Triangle ℝ Space := ⟨![A, B, C], h.1.1.1⟩
-  have hR : dist Q A = T.circumradius := by
-    refine T.eq_circumradius_of_dist_eq (p := Q) ?_ ?_
-    · simpa only [T, H, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-        Set.singleton_union] using hQ
-    · intro i
-      fin_cases i
-      · exact dist_comm _ _
-      · exact (dist_comm _ _).trans hQA.symm
-      · exact (dist_comm _ _).trans (hQA.trans hQB).symm
-  have hs := (sin_pos_and_cos_pos h hθ).1
-  have hsin : dist A C / sin (∠ A B C) = 2 * T.circumradius :=
-    T.dist_div_sin_angle_eq_two_mul_circumradius (i₁ := 0) (i₂ := 1) (i₃ := 2)
-      (by decide) (by decide) (by decide)
-  rw [← hR, h.2.1, ← hθ, div_eq_iff hs.ne'] at hsin
-  rw [eq_div_iff hs.ne']
+  have hsin := NyushiMath.dist_eq_two_mul_mul_sin h.1.1.1 hQ (dist_comm _ _)
+    ((dist_comm _ _).trans hQA.symm) ((dist_comm _ _).trans (hQA.trans hQB).symm)
+  rw [h.2.1, ← hθ] at hsin
+  rw [eq_div_iff (sin_pos_and_cos_pos h hθ).1.ne']
   linarith
 
 /-- 高さは PQ = √(1 - 2cos²θ)/(sin θ cos θ) で，1 - 2cos²θ > 0。 -/

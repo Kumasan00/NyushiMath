@@ -263,19 +263,6 @@ end Alt.NormalVector
 
 namespace Alt.CrossProduct
 
-/-- 三角形の面積の外積による公式：3 点 X，Y，Z を頂点とする三角形の面積は ½|XY→ × XZ→|。
-ラグランジュの恒等式 |a→ × b→|² = |a→|²|b→|² - (a→·b→)² (`cross_dot_cross`) により，
-ベクトルの面積公式 ½√(|a→|²|b→|² - (a→·b→)²) に帰着する。 -/
-theorem area_eq_norm_cross (X Y Z : Space) :
-    (μHE[2] (convexHull ℝ {X, Y, Z})).toReal =
-      ‖(WithLp.toLp 2 (crossProduct (Y - X).ofLp (Z - X).ofLp) : Space)‖ / 2 := by
-  rw [NyushiMath.area_triangle_inner_hausdorff, ← real_inner_self_eq_norm_sq,
-    ← real_inner_self_eq_norm_sq, norm_eq_sqrt_real_inner]
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, cross_dot_cross]
-  congr 2
-  rw [dotProduct_comm (Y - X).ofLp (Z - X).ofLp]
-  ring
-
 /-- PQ→ × PS→ = (-1/3, 1/3, 0) × (-1/3, r, 1 - r) = ((1 - r)/3, (1 - r)/3, (1 - 3r)/9)。 -/
 theorem cross_PQ_PS (r : ℝ) :
     crossProduct (Q - P).ofLp (!₂[0, r, 1 - r] - P).ofLp =
@@ -287,7 +274,7 @@ theorem cross_PQ_PS (r : ℝ) :
 /-- 三角形 PQS の面積は ½|PQ→ × PS→| = (1/18)√(27r² - 42r + 19)
 = (1/18)√(27(r - 7/9)² + 8/3)。 -/
 theorem area_eq (r : ℝ) : area !₂[0, r, 1 - r] = √(27 * (r - 7 / 9) ^ 2 + 8 / 3) / 18 := by
-  rw [area, area_eq_norm_cross, cross_PQ_PS, norm_eq_sqrt_real_inner,
+  rw [area, NyushiMath.area_triangle_cross_hausdorff, cross_PQ_PS, norm_eq_sqrt_real_inner,
     NyushiMath.vec_inner_fin_three,
     show (1 - r) / 3 * ((1 - r) / 3) + (1 - r) / 3 * ((1 - r) / 3) +
         (1 - 3 * r) / 9 * ((1 - 3 * r) / 9) = (27 * (r - 7 / 9) ^ 2 + 8 / 3) / 9 ^ 2 by ring,

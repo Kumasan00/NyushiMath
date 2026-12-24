@@ -45,162 +45,62 @@ def IsThreshold (K : ℝ) : Prop := 2500 * score.real (Set.Ici K) = 50
 
 /-! ### 正規分布表の値
 
-正規分布表の値は，密度関数 e^(-x²/2)/√(2π) のべき級数を項別積分して評価する。 -/
-
-/-- u ≧ 0 のとき，0 ≦ Z ≦ u となる確率は確率密度関数の定積分で表される。 -/
-theorem gaussian_Icc {u : ℝ} (hu : 0 ≤ u) :
-    (gaussianReal 0 1).real (Set.Icc 0 u) =
-      (√(2 * Real.pi))⁻¹ * ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) := by
-  rw [measureReal_def,
-    gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.toReal_ofReal
-      (integral_nonneg fun x ↦ gaussianPDFReal_nonneg _ _ _), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le hu, ← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_congr fun x _ ↦ ?_
-  simp [gaussianPDFReal, neg_div]
-
-/-- e⁻ᵗ を与えるべき級数を n 項で打ち切った和は，t ≧ 0 で n が奇数なら e⁻ᵗ 以上，偶数なら e⁻ᵗ 以下。 -/
-theorem exp_neg_alternating (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ (-1) ^ n * (Real.exp (-t) - ∑ k ∈ Finset.range n, (-t) ^ k / k.factorial) := by
-  induction n generalizing t with
-  | zero => simpa using (Real.exp_pos _).le
-  | succ n ih =>
-    have hd (x : ℝ) : HasDerivAt (fun t : ℝ ↦ (-1) ^ (n + 1) *
-        (Real.exp (-t) - ∑ k ∈ Finset.range (n + 1), (-t) ^ k / k.factorial))
-        ((-1) ^ n * (Real.exp (-x) - ∑ k ∈ Finset.range n, (-x) ^ k / k.factorial)) x := by
-      have hs : HasDerivAt (fun t : ℝ ↦ ∑ k ∈ Finset.range (n + 1), (-t) ^ k / k.factorial)
-          (-∑ k ∈ Finset.range n, (-x) ^ k / k.factorial) x := by
-        simp_rw [Finset.sum_range_succ' _ n, ← Finset.sum_neg_distrib]
-        simp only [pow_zero]
-        refine (HasDerivAt.fun_sum fun k _ ↦ ?_).add_const _
-        convert ((hasDerivAt_neg x).fun_pow (k + 1)).div_const ((k + 1).factorial : ℝ) using 1
-        have : (k.factorial : ℝ) ≠ 0 := by positivity
-        have : (k + 1 : ℝ) ≠ 0 := by positivity
-        rw [Nat.factorial_succ]
-        push_cast
-        field_simp
-      convert (((hasDerivAt_neg x).exp).sub hs).const_mul ((-1 : ℝ) ^ (n + 1)) using 1
-      ring
-    have hm := monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
-      (fun x _ ↦ (hd x).continuousAt.continuousWithinAt)
-      (fun x _ ↦ (hd x).differentiableAt.differentiableWithinAt)
-      (fun x hx ↦ by
-        rw [interior_Ici] at hx
-        rw [(hd x).deriv]
-        exact ih (le_of_lt hx))
-    refine le_of_eq_of_le ?_ (hm Set.self_mem_Ici ht ht)
-    simp [Finset.sum_range_succ']
-
-/-- 上の和で t = x²/2 としたものの項別積分。 -/
-theorem integral_partial_sum (n : ℕ) (u : ℝ) :
-    ∫ x in (0 : ℝ)..u, ∑ k ∈ Finset.range n, (-(x ^ 2 / 2)) ^ k / k.factorial =
-      ∑ k ∈ Finset.range n, (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) := by
-  rw [intervalIntegral.integral_finsetSum
-    fun k _ ↦ Continuous.intervalIntegrable (by fun_prop) _ _]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  have h (x : ℝ) : (-(x ^ 2 / 2)) ^ k / k.factorial =
-      (-1 / 2) ^ k / k.factorial * x ^ (2 * k) := by
-    rw [pow_mul, div_mul_eq_mul_div, ← mul_pow]
-    ring_nf
-  simp_rw [h]
-  rw [intervalIntegral.integral_const_mul, integral_pow]
-  simp
-
-/-- 0 ≦ x ≦ u での e^(-x²/2) の定積分は，べき級数を 26 項，27 項で打ち切って項別積分した値の間にある。 -/
-theorem integral_exp_bounds {u : ℝ} (hu : 0 ≤ u) :
-    ∑ k ∈ Finset.range 26, (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) ≤
-        ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) ∧
-      ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) ≤
-        ∑ k ∈ Finset.range 27, (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) := by
-  constructor <;> rw [← integral_partial_sum] <;>
-    refine intervalIntegral.integral_mono_on hu
-      (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _) fun x _ ↦ ?_
-  · linarith [exp_neg_alternating 26 (by positivity : 0 ≤ x ^ 2 / 2)]
-  · linarith [exp_neg_alternating 27 (by positivity : 0 ≤ x ^ 2 / 2)]
-
-/-- 2.506628 < √(2π) < 2.506629。 -/
-theorem sqrt_two_pi_bounds : 2.506628 < √(2 * Real.pi) ∧ √(2 * Real.pi) < 2.506629 :=
-  ⟨Real.lt_sqrt_of_sq_lt (by linarith [Real.pi_gt_d6]),
-    (Real.sqrt_lt' (by norm_num)).2 (by linarith [Real.pi_lt_d6])⟩
-
-/-- e^(-x²/2) の定積分を a，b ではさむと，P(0 ≦ Z ≦ u) は a/2.506629 と b/2.506628 の間にある。 -/
-theorem gaussian_Icc_bounds {u a b : ℝ} (hu : 0 ≤ u) (h0 : 0 < a)
-    (ha : a ≤ ∑ k ∈ Finset.range 26,
-      (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)))
-    (hb : ∑ k ∈ Finset.range 27,
-      (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) ≤ b) :
-    a / 2.506629 < (gaussianReal 0 1).real (Set.Icc 0 u) ∧
-      (gaussianReal 0 1).real (Set.Icc 0 u) < b / 2.506628 := by
-  obtain ⟨h1, h2⟩ := integral_exp_bounds hu
-  obtain ⟨h3, h4⟩ := sqrt_two_pi_bounds
-  have hs : 0 < √(2 * Real.pi) := by positivity
-  rw [gaussian_Icc hu, inv_mul_eq_div]
-  constructor
-  · exact (div_lt_div_of_pos_left h0 hs h4).trans_le (by gcongr; linarith)
-  · refine lt_of_le_of_lt (b := b / √(2 * Real.pi)) (by gcongr; linarith) ?_
-    exact div_lt_div_of_pos_left (by linarith) (by norm_num) h3
+正規分布表の値は，密度関数 e^(-x²/2)/√(2π) のべき級数を 20 項，21 項で打ち切って項別積分した値ではさんで
+確かめる。 -/
 
 /-- 正規分布表の z₀ = 0.50 の値：P(0 ≦ Z ≦ 0.5) = 0.19146…。 -/
 theorem gaussian_half : 0.191462 < (gaussianReal 0 1).real (Set.Icc 0 (1 / 2)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (1 / 2)) < 0.191464 := by
-  have h := gaussian_Icc_bounds (u := 1 / 2) (a := 0.4799252) (b := 0.4799253) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (1 / 2)) < 0.191464 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- 正規分布表の z₀ = 0.83 の値：P(0 ≦ Z ≦ 0.83) = 0.29673…。 -/
 theorem gaussian_083 : 0.296730 < (gaussianReal 0 1).real (Set.Icc 0 (0.83)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (0.83)) < 0.296732 := by
-  have h := gaussian_Icc_bounds (u := 0.83) (a := 0.7437933) (b := 0.7437934) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (0.83)) < 0.296732 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- P(0 ≦ Z ≦ 5/6) = 0.29767…（正規分布表の z₀ = 0.83，0.84 の値の間）。 -/
 theorem gaussian_five_sixths : 0.297671 < (gaussianReal 0 1).real (Set.Icc 0 (5 / 6)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (5 / 6)) < 0.297673 := by
-  have h := gaussian_Icc_bounds (u := 5 / 6) (a := 0.7461520) (b := 0.7461521) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (5 / 6)) < 0.297673 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- 正規分布表の z₀ = 1.33 の値：P(0 ≦ Z ≦ 1.33) = 0.40824…。 -/
 theorem gaussian_133 : 0.408240 < (gaussianReal 0 1).real (Set.Icc 0 (1.33)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (1.33)) < 0.408242 := by
-  have h := gaussian_Icc_bounds (u := 1.33) (a := 1.0233080) (b := 1.0233081) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (1.33)) < 0.408242 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- P(0 ≦ Z ≦ 4/3) = 0.40878…（正規分布表の z₀ = 1.33，1.34 の値の間）。 -/
 theorem gaussian_four_thirds : 0.408788 < (gaussianReal 0 1).real (Set.Icc 0 (4 / 3)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (4 / 3)) < 0.408790 := by
-  have h := gaussian_Icc_bounds (u := 4 / 3) (a := 1.0246815) (b := 1.0246816) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (4 / 3)) < 0.408790 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- 正規分布表の z₀ = 2.00 の値：P(0 ≦ Z ≦ 2) = 0.47724…（四捨五入して 0.47725）。 -/
 theorem gaussian_two : 0.477249 < (gaussianReal 0 1).real (Set.Icc 0 (2)) ∧
-    (gaussianReal 0 1).real (Set.Icc 0 (2)) < 0.477251 := by
-  have h := gaussian_Icc_bounds (u := 2) (a := 1.1962880) (b := 1.1962881) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+    (gaussianReal 0 1).real (Set.Icc 0 (2)) < 0.477251 :=
+  NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact ⟨lt_trans (by norm_num) h.1, h.2.trans (by norm_num)⟩
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
 /-- 342.5 点を標準化した値 49/24（約 2.04）では P(0 ≦ Z ≦ 49/24) < 0.48。 -/
-theorem gaussian_lt_048 : (gaussianReal 0 1).real (Set.Icc 0 (49 / 24)) < 0.48 := by
-  have h := gaussian_Icc_bounds (u := 49 / 24) (a := 1.201) (b := 1.202) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+theorem gaussian_lt_048 : (gaussianReal 0 1).real (Set.Icc 0 (49 / 24)) < 0.48 :=
+  (NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (a := 0.47) (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact h.2.trans (by norm_num)
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])).2
 
 /-- 343.5 点を標準化した値 247/120（約 2.06）では P(0 ≦ Z ≦ 247/120) > 0.48。 -/
-theorem gaussian_gt_048 : 0.48 < (gaussianReal 0 1).real (Set.Icc 0 (247 / 120)) := by
-  have h := gaussian_Icc_bounds (u := 247 / 120) (a := 1.2035) (b := 1.2045) (by norm_num)
-    (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
+theorem gaussian_gt_048 : 0.48 < (gaussianReal 0 1).real (Set.Icc 0 (247 / 120)) :=
+  (NyushiMath.gaussianReal_real_Icc_zero_mem_Ioo 10 (b := 0.49) (by norm_num)
     (by norm_num [Finset.sum_range_succ, Nat.factorial])
-  exact lt_trans (by norm_num) h.1
+    (by norm_num [Finset.sum_range_succ, Nat.factorial])).1
 
 /-! ### 四捨五入 -/
 
@@ -281,7 +181,8 @@ theorem exists_isThreshold : ∃ K, IsThreshold K := by
         (fun a b ↦ Continuous.intervalIntegrable (by fun_prop) a b) 0
       fun_prop
     · have hz0 : 0 ≤ z := le_trans (by norm_num) hz.1
-      exact (NyushiMath.gaussianReal_real_Ici hz0).trans (by rw [gaussian_Icc hz0])
+      exact (NyushiMath.gaussianReal_real_Ici hz0).trans
+        (by rw [NyushiMath.gaussianReal_real_Icc_zero hz0])
   obtain ⟨z, -, hz⟩ := intermediate_value_Icc' (by norm_num) hcont
     ⟨gaussian_Ici_lt.le, gaussian_Ici_gt.le⟩
   refine ⟨220 + 60 * z, (isThreshold_iff _).2 ?_⟩

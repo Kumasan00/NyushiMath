@@ -10,15 +10,15 @@ $$
 
 が成り立つとする。線分 $\mathrm{AB}$ 上の点 $\mathrm{Q}$ を，$\overrightarrow{\mathrm{OQ}}$ と $\overrightarrow{\mathrm{OB}}$ が垂直であるようにとる。
 
-(1) $\cos\angle\mathrm{POB}=\text{(キ)}$ である。
+(1) $\cos\angle\mathrm{POB}=\boxed{\text{(キ)}}$ である。
 
 (2) $t=\dfrac{\mathrm{AQ}}{\mathrm{AB}}$ とおく。このとき，$t$ の値およびそれを求める過程を解答欄 (2) に記述しなさい。
 
-(3) $\mathrm{OQ}=\text{(ク)}$ である。
+(3) $\mathrm{OQ}=\boxed{\text{(ク)}}$ である。
 
-(4) 点 $\mathrm{P}$ を通り平面 $\alpha$ に垂直な直線と $\alpha$ の交点を $\mathrm{H}$ とする。このとき，実数 $k$ と $l$ を用いて $\overrightarrow{\mathrm{OH}}=k\overrightarrow{\mathrm{OQ}}+l\overrightarrow{\mathrm{OB}}$ と表すと，$l=\text{(ケ)}$ となる。
+(4) 点 $\mathrm{P}$ を通り平面 $\alpha$ に垂直な直線と $\alpha$ の交点を $\mathrm{H}$ とする。このとき，実数 $k$ と $l$ を用いて $\overrightarrow{\mathrm{OH}}=k\overrightarrow{\mathrm{OQ}}+l\overrightarrow{\mathrm{OB}}$ と表すと，$l=\boxed{\text{(ケ)}}$ となる。
 
-(5) 点 $\mathrm{P}$ が平面 $\alpha$ 上にあるのは，$\overrightarrow{\mathrm{OP}}\cdot\overrightarrow{\mathrm{OA}}$ の値が (コ) または (サ) のときである。
+(5) 点 $\mathrm{P}$ が平面 $\alpha$ 上にあるのは，$\overrightarrow{\mathrm{OP}}\cdot\overrightarrow{\mathrm{OA}}$ の値が $\boxed{\text{(コ)}}$ または $\boxed{\text{(サ)}}$ のときである。
 
 ## 答え
 

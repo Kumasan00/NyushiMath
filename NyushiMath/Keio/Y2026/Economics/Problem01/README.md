@@ -8,7 +8,7 @@ $$
   \alpha^2+\beta^2=19, \quad \alpha^4+\beta^4=343, \quad 0<\alpha<\beta
 $$
 
-を満たすとき，$\alpha\beta=\text{(1)}$，$\alpha+\beta=\text{(2)}$，$\alpha^3+\beta^3=\boxed{\text{(3)(4)}}$ である。このとき，定積分
+を満たすとき，$\alpha\beta=\boxed{\text{(1)}}$，$\alpha+\beta=\boxed{\text{(2)}}$，$\alpha^3+\beta^3=\boxed{\text{(3)(4)}}$ である。このとき，定積分
 
 $$
   \int_{-\alpha}^{\beta}\left(\frac{4}{19}x^3+\frac{3}{10}x^2-\frac{8}{5}\right)\,dx
@@ -22,7 +22,7 @@ $$
   \left(x-\boxed{\text{(8)}}\right)^2+\left(y-\boxed{\text{(9)}}\right)^2=\boxed{\text{(10)}}
 $$
 
-である。また，点 $\mathrm{P}$ は $\triangle\mathrm{CDE}$ の $3$ 辺 $\mathrm{CD}$，$\mathrm{DE}$，$\mathrm{EC}$ のいずれかの上にあり，$\angle\mathrm{APB}=60^\circ$ を満たすとする。このような点 $\mathrm{P}$ は全部で (11) 個あるが，そのうち $x$ 座標が最大であるものの座標は
+である。また，点 $\mathrm{P}$ は $\triangle\mathrm{CDE}$ の $3$ 辺 $\mathrm{CD}$，$\mathrm{DE}$，$\mathrm{EC}$ のいずれかの上にあり，$\angle\mathrm{APB}=60^\circ$ を満たすとする。このような点 $\mathrm{P}$ は全部で $\boxed{\text{(11)}}$ 個あるが，そのうち $x$ 座標が最大であるものの座標は
 
 $$
   \left(\frac{-\boxed{\text{(12)}}+\sqrt{\boxed{\text{(13)}}}}{\boxed{\text{(14)}}},\frac{\boxed{\text{(15)}}+\sqrt{\boxed{\text{(16)}}}}{\boxed{\text{(17)}}}\right)

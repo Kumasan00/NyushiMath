@@ -22,7 +22,7 @@ $$
   a_n=r^n\frac{n-\boxed{\text{(30)}}}{(n+s)(n+t)(n+u)} \quad (n=2,3,4,\ldots)
 $$
 
-である。ただし，ここに $r=\text{(31)}$ であり，$s<t<u$ として $s=\text{(32)}$，$t=\text{(33)}$，$u=\text{(34)}$ である。
+である。ただし，ここに $r=\boxed{\text{(31)}}$ であり，$s<t<u$ として $s=\boxed{\text{(32)}}$，$t=\boxed{\text{(33)}}$，$u=\boxed{\text{(34)}}$ である。
 
 (3) $\displaystyle S_n=\sum_{k=1}^n a_k \quad (n=1,2,3,\ldots)$ とおく。$k\geqq 2$ に対して
 
@@ -36,7 +36,7 @@ $$
   S_n=-\frac{\boxed{\text{(38)(39)}}}{\boxed{\text{(40)(41)}}}+\frac{r^{n+1}}{\boxed{\text{(42)}}(n+p)(n+q)} \quad (n=1,2,3,\ldots)
 $$
 
-である。ただし，ここに $p<q$ として $p=\text{(43)}$，$q=\text{(44)}$ である。
+である。ただし，ここに $p<q$ として $p=\boxed{\text{(43)}}$，$q=\boxed{\text{(44)}}$ である。
 
 ## 答え
 

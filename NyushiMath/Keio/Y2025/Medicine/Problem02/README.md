@@ -12,9 +12,9 @@ $n$ を自然数とする。
 
 $$
   \begin{cases}
-    a_{n+1}=\boxed{\text{あ}}a_n \\
-    b_{n+1}=\boxed{\text{い}}a_n+\boxed{\text{う}}b_n \\
-    c_{n+1}=\boxed{\text{え}}b_n+\boxed{\text{お}}c_n
+    a_{n+1}=\boxed{\text{(あ)}}a_n \\
+    b_{n+1}=\boxed{\text{(い)}}a_n+\boxed{\text{(う)}}b_n \\
+    c_{n+1}=\boxed{\text{(え)}}b_n+\boxed{\text{(お)}}c_n
   \end{cases}
 $$
 
@@ -22,19 +22,19 @@ $$
 
 $$
   \begin{aligned}
-    a_n&=\boxed{\text{か}} \\
-    b_n&=\boxed{\text{き}}\left\{(\boxed{\text{く}})^n-(\boxed{\text{け}})^n\right\} \\
-    c_n&=\boxed{\text{こ}}\left\{(\boxed{\text{さ}})^{n-1}+\boxed{\text{し}}(\boxed{\text{す}})^{n-1}+(\boxed{\text{せ}})^{n-1}\right\}
+    a_n&=\boxed{\text{(か)}} \\
+    b_n&=\boxed{\text{(き)}}\left\{(\boxed{\text{(く)}})^n-(\boxed{\text{(け)}})^n\right\} \\
+    c_n&=\boxed{\text{(こ)}}\left\{(\boxed{\text{(さ)}})^{n-1}+\boxed{\text{(し)}}(\boxed{\text{(す)}})^{n-1}+(\boxed{\text{(せ)}})^{n-1}\right\}
   \end{aligned}
 $$
 
-である。ただし，$\boxed{\text{さ}}>\boxed{\text{せ}}$ とする。
+である。ただし，$\boxed{\text{(さ)}}>\boxed{\text{(せ)}}$ とする。
 
 (2) 赤玉が少なくとも $1$ 個袋に入った状態に対して，ゲーム $\mathrm{T}$ のルールを以下のように定める。
 
 > ゲーム $\mathrm{T}$：操作 $\mathrm{T}$ を $1$ 回施し，その結果，白玉が $3$ 個袋に入っている場合に限り $1$ 点を得る。
 
-赤玉 $3$ 個と白玉 $3$ 個が袋に入った状態から始めて，ゲーム $\mathrm{T}$ を $n$ 回行い終えたとき，$1$ 回目から $n$ 回目までに得た点の合計を $X_n$ とし，$Y_n=2^{X_n}$ と定める。このとき，$Y_n$ の期待値は (そ) であり，分散は $\boxed{\text{た}}2^{n-1}+\boxed{\text{ち}}n^2+\boxed{\text{つ}}n+\boxed{\text{て}}$ である。
+赤玉 $3$ 個と白玉 $3$ 個が袋に入った状態から始めて，ゲーム $\mathrm{T}$ を $n$ 回行い終えたとき，$1$ 回目から $n$ 回目までに得た点の合計を $X_n$ とし，$Y_n=2^{X_n}$ と定める。このとき，$Y_n$ の期待値は $\boxed{\text{(そ)}}$ であり，分散は $\boxed{\text{(た)}}2^{n-1}+\boxed{\text{(ち)}}n^2+\boxed{\text{(つ)}}n+\boxed{\text{(て)}}$ である。
 
 ## 答え
 

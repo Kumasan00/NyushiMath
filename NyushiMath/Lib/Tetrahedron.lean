@@ -263,14 +263,23 @@ theorem volume_tetrahedron_common_perpendicular {A B C D E F : EuclideanSpace �
     have := congrArg (· i) hf
     simp at this
     linarith
+  -- EF→ = AB→ + f BC→ - e AD→ なので，行列式は det(EF→, BC→, AD→) に等しい。
+  have hrow : Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2;
+      C 0 - A 0, C 1 - A 1, C 2 - A 2; D 0 - A 0, D 1 - A 1, D 2 - A 2] =
+      Matrix.det !![(F - E) 0, (F - E) 1, (F - E) 2; (C - B) 0, (C - B) 1, (C - B) 2;
+        (D - A) 0, (D - A) 1, (D - A) 2] := by
+    simp only [Matrix.det_fin_three, PiLp.sub_apply, hE', hF']
+    simp
+    ring
   -- 行列式の2乗は AD→，BC→，EF→ のグラム行列式。
   have hgram : Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2;
       C 0 - A 0, C 1 - A 1, C 2 - A 2; D 0 - A 0, D 1 - A 1, D 2 - A 2] ^ 2 =
       (‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 - ⟪D - A, C - B⟫ ^ 2) * ‖F - E‖ ^ 2 +
         2 * ⟪D - A, C - B⟫ * ⟪F - E, C - B⟫ * ⟪F - E, D - A⟫ -
         ‖D - A‖ ^ 2 * ⟪F - E, C - B⟫ ^ 2 - ‖C - B‖ ^ 2 * ⟪F - E, D - A⟫ ^ 2 := by
-    rw [Matrix.det_fin_three]
-    simp only [norm_sq_eq_fin_three, inner_eq_fin_three, PiLp.sub_apply, hE', hF']
+    rw [hrow, Matrix.det_fin_three]
+    generalize F - E = u, C - B = v, D - A = w
+    simp only [norm_sq_eq_fin_three, inner_eq_fin_three]
     simp
     ring
   have hdet : Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2; C 0 - A 0, C 1 - A 1, C 2 - A 2;

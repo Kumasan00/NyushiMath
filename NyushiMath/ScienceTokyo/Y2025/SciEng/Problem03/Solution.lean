@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.Sum
 
 /-!
 # 東京科学大学 2025年度入試 理工学系 第3問
@@ -190,27 +191,12 @@ theorem part2 (p : ℝ) (_hp₀ : 0 < p) (_hp₁ : p < 1) (Q : ℕ → ℝ) (hQ 
   | zero => rw [Q_zero hQ]; ring
   | succ n ih => rw [Q_succ hQ, ih]; ring
 
-/-- S_N = Σ_{n=0}^{N} (n + 1)xⁿ とおくと，S_N - xS_N = Σ_{n=0}^{N} xⁿ - (N + 1)x^{N+1}。 -/
-theorem sum_sub_mul_sum (x : ℝ) (N : ℕ) :
-    ∑ n ∈ range (N + 1), (n + 1) * x ^ n - x * ∑ n ∈ range (N + 1), (n + 1) * x ^ n =
-      ∑ n ∈ range (N + 1), x ^ n - (N + 1) * x ^ (N + 1) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [sum_range_succ, sum_range_succ (fun n ↦ x ^ n)]
-    push_cast
-    linear_combination ih
-
-/-- 等比数列の和の公式を使って (1 - x) で割ると，
-S_N = (1 - x^{N+1})/(1 - x)² - (N + 1)x^{N+1}/(1 - x)。 -/
+/-- 等差数列と等比数列の積の和：
+Σ_{n=0}^{N} (n + 1)xⁿ = (1 - x^{N+1})/(1 - x)² - (N + 1)x^{N+1}/(1 - x)。 -/
 theorem sum_succ_mul_pow_eq {x : ℝ} (hx : x ≠ 1) (N : ℕ) :
     ∑ n ∈ range (N + 1), (n + 1) * x ^ n =
       (1 - x ^ (N + 1)) / (1 - x) ^ 2 - (N + 1) * x ^ (N + 1) / (1 - x) := by
-  have h := sum_sub_mul_sum x N
-  rw [geom_sum_eq hx] at h
-  field_simp
-  field_simp at h
-  linear_combination -h
+  exact_mod_cast NyushiMath.sum_range_succ_mul_pow hx (N + 1)
 
 /-- lim n xⁿ = 0（問題文が証明なしで使ってよいとする事実）より，(N + 1)x^{N+1} → 0。 -/
 theorem tendsto_succ_mul_pow {x : ℝ} (hx₀ : 0 < x) (hx₁ : x < 1) :

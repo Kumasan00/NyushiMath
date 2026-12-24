@@ -13,8 +13,11 @@ public import Mathlib
 - 連続する整数の積の和：Σk(k + 1) = n(n + 1)(n + 2)/3，一般に連続する m 個の整数の積の和
   Σk(k + 1)…(k + m - 1) = n(n + 1)…(n + m)/(m + 1)。Mathlib の `Nat.sum_Icc_choose` は二項係数の形。
 - 部分分数分解による和：Σ1/(k(k + 1)) = 1 - 1/(n + 1)。
+- 等差数列と等比数列の積の和（S - xS を計算する和）：x ≠ 1 のとき
+  Σ_{k=0}^{n-1} (a + dk)xᵏ = {a - (a + (n - 1)d)xⁿ}/(1 - x) + d(x - xⁿ)/(1 - x)²。
+  Mathlib の `geom_sum_eq` は等比数列の和。
 
-値は標数 0 の体 K（ℚ，ℝ，ℂ など）でとる。
+値は標数 0 の体 K（ℚ，ℝ，ℂ など）でとる（等差数列と等比数列の積の和は，標数によらない）。
 -/
 
 @[expose] public section
@@ -99,5 +102,36 @@ theorem sum_Icc_one_div_mul_succ (n : ℕ) :
     push_cast
     field_simp
     ring
+
+omit [CharZero K] in
+/-- 等差数列と等比数列の積の和：x ≠ 1 のとき，初項 a，公差 d の等差数列と公比 x の等比数列の積の和は
+Σ_{k=0}^{n-1} (a + dk)xᵏ = {a - (a + (n - 1)d)xⁿ}/(1 - x) + d(x - xⁿ)/(1 - x)²。 -/
+theorem sum_range_arith_mul_pow {x : K} (hx : x ≠ 1) (a d : K) (n : ℕ) :
+    ∑ k ∈ range n, (a + d * k) * x ^ k =
+      (a - (a + d * (n - 1)) * x ^ n) / (1 - x) + d * (x - x ^ n) / (1 - x) ^ 2 := by
+  have h : 1 - x ≠ 0 := sub_ne_zero.2 hx.symm
+  induction n with
+  | zero =>
+    simp only [range_zero, sum_empty, Nat.cast_zero, pow_zero]
+    field_simp
+    ring
+  | succ n ih =>
+    rw [sum_range_succ, ih]
+    push_cast
+    field_simp
+    ring
+
+omit [CharZero K] in
+/-- 等差数列と等比数列の積の和：x ≠ 1 のとき
+Σ_{k=0}^{n-1} (k + 1)xᵏ = (1 - xⁿ)/(1 - x)² - nxⁿ/(1 - x)。
+`sum_range_arith_mul_pow` で a = d = 1 の場合。 -/
+theorem sum_range_succ_mul_pow {x : K} (hx : x ≠ 1) (n : ℕ) :
+    ∑ k ∈ range n, ((k : K) + 1) * x ^ k =
+      (1 - x ^ n) / (1 - x) ^ 2 - n * x ^ n / (1 - x) := by
+  have h : 1 - x ≠ 0 := sub_ne_zero.2 hx.symm
+  rw [sum_congr rfl fun k _ ↦ by rw [add_comm, ← one_mul (k : K)],
+    sum_range_arith_mul_pow hx 1 1 n]
+  field_simp
+  ring
 
 end NyushiMath

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sum
 
 /-!
 # 慶應義塾大学 2025年度入試 薬学部 第4問
@@ -161,27 +162,11 @@ theorem part3 : Tendsto (fun n ↦ E n / E (n + 1)) atTop (𝓝 (3 / 2)) := by
   filter_upwards [eventually_ge_atTop 1] with n hn
   rw [E_div_E_succ hn, div_mul_div_comm]
 
-/-- S = Σ_{k=0}^{n-1} (k + 1)rᵏ から rS を項をずらして引くと，S - rS = Σ_{k=0}^{n-1} rᵏ - nrⁿ。 -/
-theorem sum_sub_mul_sum (r : ℝ) (n : ℕ) :
-    ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * r ^ k - r * ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * r ^ k =
-      ∑ k ∈ Finset.range n, r ^ k - n * r ^ n := by
-  -- rS の各項の番号を 1 つずらす。
-  have h : r * ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * r ^ k =
-      ∑ k ∈ Finset.range n, (k : ℝ) * r ^ k + n * r ^ n := by
-    rw [← Finset.sum_range_succ (fun k : ℕ ↦ (k : ℝ) * r ^ k), Finset.sum_range_succ',
-      Finset.mul_sum]
-    simp only [Nat.cast_zero, zero_mul, add_zero, Nat.cast_add, Nat.cast_one]
-    exact Finset.sum_congr rfl fun k _ ↦ by ring
-  rw [h, ← sub_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  exact Finset.sum_congr rfl fun k _ ↦ by ring
-
-/-- Σ_{k=0}^{n-1} (k + 1)(2/3)ᵏ = 9 - 3(n + 3)(2/3)ⁿ。 -/
+/-- 等差数列と等比数列の積の和：Σ_{k=0}^{n-1} (k + 1)(2/3)ᵏ = 9 - 3(n + 3)(2/3)ⁿ。 -/
 theorem sum_succ_mul_pow (n : ℕ) :
     ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * (2 / 3) ^ k = 9 - 3 * (n + 3) * (2 / 3) ^ n := by
-  have h := sum_sub_mul_sum (2 / 3) n
-  rw [geom_sum_eq (by norm_num)] at h
-  linear_combination 3 * h
+  rw [NyushiMath.sum_range_succ_mul_pow (by norm_num)]
+  ring
 
 /-- E_1 + E_2 + … + E_n = (50/3)Σ_{k=0}^{n-1} (k + 1)(2/3)ᵏ。 -/
 theorem sum_E_eq (n : ℕ) :

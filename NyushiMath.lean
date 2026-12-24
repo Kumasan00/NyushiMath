@@ -263,6 +263,7 @@ public import NyushiMath.Lib.Limit
 public import NyushiMath.Lib.LinearDiophantine
 public import NyushiMath.Lib.LocalExtremum
 public import NyushiMath.Lib.MeanInequality
+public import NyushiMath.Lib.NormalDistribution
 public import NyushiMath.Lib.NormalVector
 public import NyushiMath.Lib.Order
 public import NyushiMath.Lib.ParametricCurve

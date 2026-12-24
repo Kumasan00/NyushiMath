@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.NormalDistribution
 
 /-!
 # 慶應義塾大学 2025年度入試 薬学部 第2問
@@ -48,38 +49,18 @@ noncomputable def varianceR (p : ℝ) : ℝ := expectation p fun ω ↦ (R ω - 
 /-- 有意水準 5% の右側検定の棄却域は z ≧ c：Z が標準正規分布に従うとき P(Z ≧ c) = 0.05。 -/
 def IsCritical (c : ℝ) : Prop := (gaussianReal 0 1).real (Set.Ici c) = 0.05
 
-/-- 標準正規分布の対称性により，Z ≧ 0 となる確率は 0.5。 -/
-theorem gaussian_Ici_zero : (gaussianReal 0 1).real (Set.Ici 0) = 1 / 2 := by
-  have := nullSingletonClass_gaussianReal (μ := 0) one_ne_zero
-  have hneg : (gaussianReal 0 1).real (Set.Iic 0) = (gaussianReal 0 1).real (Set.Ici 0) := by
-    conv_rhs => rw [← neg_zero (G := ℝ), ← gaussianReal_map_neg]
-    rw [map_measureReal_apply (by fun_prop) measurableSet_Ici]
-    congr 1
-    ext z
-    simp
-  have h := probReal_add_probReal_compl (μ := gaussianReal 0 1)
-    (measurableSet_Ici (a := (0 : ℝ)))
-  rw [Set.compl_Ici, measureReal_congr Iio_ae_eq_Iic, hneg] at h
-  linarith
-
 /-- u ≧ 0 のとき，0 ≦ Z ≦ u となる確率は確率密度関数の定積分で表され，P(Z ≧ u) は 0.5 からそれを
 引いたもの。 -/
 theorem gaussian_Ici {u : ℝ} (hu : 0 ≤ u) :
     (gaussianReal 0 1).real (Set.Ici u) =
       1 / 2 - (√(2 * Real.pi))⁻¹ * ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) := by
-  have hU : Set.Ico 0 u ∪ Set.Ici u = Set.Ici 0 := Set.Ico_union_Ici_eq_Ici hu
-  have hD : Disjoint (Set.Ico 0 u) (Set.Ici u) :=
-    Set.disjoint_left.2 fun x hx hx' ↦ not_le.2 hx.2 hx'
-  have h := measureReal_union (μ := gaussianReal 0 1) hD measurableSet_Ici
-  rw [hU, gaussian_Ici_zero] at h
-  have hI : (gaussianReal 0 1).real (Set.Ico 0 u) =
-      (√(2 * Real.pi))⁻¹ * ∫ x in (0 : ℝ)..u, Real.exp (-(x ^ 2 / 2)) := by
-    rw [measureReal_def, gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.toReal_ofReal
-      (integral_nonneg fun x ↦ gaussianPDFReal_nonneg _ _ _), integral_Ico_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le hu, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun x _ ↦ ?_
-    simp [gaussianPDFReal, neg_div]
-  linarith
+  rw [NyushiMath.gaussianReal_real_Ici hu, measureReal_def,
+    gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.toReal_ofReal
+      (integral_nonneg fun x ↦ gaussianPDFReal_nonneg _ _ _), integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le hu, ← intervalIntegral.integral_const_mul]
+  congr 1
+  refine intervalIntegral.integral_congr fun x _ ↦ ?_
+  simp [gaussianPDFReal, neg_div]
 
 /-- e⁻ᵗ を与えるべき級数を n 項で打ち切った和は，t ≧ 0 で n が奇数なら e⁻ᵗ 以上，偶数なら e⁻ᵗ 以下。 -/
 theorem exp_neg_alternating (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :

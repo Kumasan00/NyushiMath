@@ -25,7 +25,7 @@ theorem exists_seq : ∃ a b c, Seq a b c := by
   refine ⟨fun n ↦ 2 ^ n + (-1) ^ n, fun n ↦ 2 ^ n, fun n ↦ 2 ^ n + (-1) ^ (n + 1),
     by norm_num, by norm_num, by norm_num, fun n _ ↦ ⟨?_, ?_, ?_⟩⟩ <;> ring
 
-/-- (1) a₂ = 5，b₂ = 4，c₂ = 3。 -/
+/-- (i) a₂ = 5，b₂ = 4，c₂ = 3。 -/
 theorem part1 {a b c : ℕ → ℝ} (h : Seq a b c) : a 2 = 5 ∧ b 2 = 4 ∧ c 2 = 3 := by
   obtain ⟨ha, hb, hc, hrec⟩ := h
   obtain ⟨h1, h2, h3⟩ := hrec 1 le_rfl
@@ -46,7 +46,7 @@ theorem sub_cb_succ {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ 
   obtain ⟨-, h2, h3⟩ := h.2.2.2 n hn
   rw [h2, h3]; ring
 
-/-- (2) n ≥ 1 のとき，aₙ - bₙ = (-1)ⁿ，cₙ - bₙ = (-1)ⁿ⁻¹。 -/
+/-- (ii) n ≥ 1 のとき，aₙ - bₙ = (-1)ⁿ，cₙ - bₙ = (-1)ⁿ⁻¹。 -/
 theorem part2 {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
     a n - b n = (-1) ^ n ∧ c n - b n = (-1) ^ (n - 1) := by
   induction n, hn using Nat.le_induction with
@@ -57,7 +57,7 @@ theorem part2 {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
     simp only [Nat.add_sub_cancel]
     constructor <;> ring
 
-/-- (2) より，b_{n+1} = 2bₙ。 -/
+/-- (ii) より，b_{n+1} = 2bₙ。 -/
 theorem b_succ {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
     b (n + 1) = 2 * b n := by
   obtain ⟨hab, hcb⟩ := part2 h hn
@@ -67,13 +67,13 @@ theorem b_succ {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
     show c (k + 1) = b (k + 1) + (-1) ^ k by linarith]
   ring
 
-/-- (3) n ≥ 1 のとき，bₙ = 2ⁿ。 -/
+/-- (iii) n ≥ 1 のとき，bₙ = 2ⁿ。 -/
 theorem part3 {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) : b n = 2 ^ n := by
   induction n, hn using Nat.le_induction with
   | base => rw [h.2.1]; norm_num
   | succ n hn ih => rw [b_succ h hn, ih]; ring
 
-/-- (4) n ≥ 1 のとき，aₙ = 2ⁿ + (-1)ⁿ，cₙ = 2ⁿ + (-1)ⁿ⁻¹。 -/
+/-- (iv) n ≥ 1 のとき，aₙ = 2ⁿ + (-1)ⁿ，cₙ = 2ⁿ + (-1)ⁿ⁻¹。 -/
 theorem part4 {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
     a n = 2 ^ n + (-1) ^ n ∧ c n = 2 ^ n + (-1) ^ (n - 1) := by
   obtain ⟨hab, hcb⟩ := part2 h hn
@@ -92,7 +92,7 @@ theorem one_third_le_div {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1
   rw [le_div_iff₀ hc0, ha, hc]
   linarith [neg_abs_le ((-1 : ℝ) ^ n), le_abs_self ((-1 : ℝ) ^ (n - 1))]
 
-/-- (5) 無限級数 ∑_{n=1}^∞ aₙ/cₙ は +∞ に発散する（部分和 ∑_{n=1}^N aₙ/cₙ が +∞ に発散する）。 -/
+/-- (v) 無限級数 ∑_{n=1}^∞ aₙ/cₙ は +∞ に発散する（部分和 ∑_{n=1}^N aₙ/cₙ が +∞ に発散する）。 -/
 theorem part5 {a b c : ℕ → ℝ} (h : Seq a b c) :
     Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, a n / c n) atTop atTop := by
   refine tendsto_atTop_mono (fun N ↦ ?_)

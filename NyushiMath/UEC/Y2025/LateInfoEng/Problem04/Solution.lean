@@ -26,13 +26,13 @@ noncomputable def a (n : ℕ) : ℝ := n * (3 / 2 : ℝ) ^ p n
 /-- bₙ = aₙ₊₁ / aₙ。 -/
 noncomputable def b (n : ℕ) : ℝ := a (n + 1) / a n
 
-/-- (1) の関数 f(x) = x² r^(-x)（x ≥ 0 で定義）。 -/
+/-- (i) の関数 f(x) = x² r^(-x)（x ≥ 0 で定義）。 -/
 noncomputable def f (r x : ℝ) : ℝ := x ^ 2 * r ^ (-x)
 
-/-- (4) Tₙ = Σ_{k=1}^{n} k t^(k-1)。 -/
+/-- (iv) Tₙ = Σ_{k=1}^{n} k t^(k-1)。 -/
 noncomputable def T (t : ℝ) (n : ℕ) : ℝ := ∑ k ∈ Finset.Icc 1 n, (k : ℝ) * t ^ (k - 1)
 
-/-- (5) Aₙ = Σ_{k=1}^{n} aₖ。 -/
+/-- (v) Aₙ = Σ_{k=1}^{n} aₖ。 -/
 noncomputable def A (n : ℕ) : ℝ := ∑ k ∈ Finset.Icc 1 n, a k
 
 /-- f の導関数は f'(x) = x(2 - x log r) r^(-x)。 -/
@@ -91,7 +91,7 @@ theorem f_two_div_log {r : ℝ} (hr : 1 < r) :
   field_simp
   norm_num
 
-/-- (1) r > 1 のとき，x ≥ 0 での f(x) = x² r^(-x) の最大値は M(r) = 4 / (e² (log r)²)。 -/
+/-- (i) r > 1 のとき，x ≥ 0 での f(x) = x² r^(-x) の最大値は M(r) = 4 / (e² (log r)²)。 -/
 theorem part1 {r : ℝ} (hr : 1 < r) :
     IsGreatest (f r '' Set.Ici 0) (4 / (Real.exp 2 * Real.log r ^ 2)) := by
   have hl : 0 < Real.log r := Real.log_pos hr
@@ -103,7 +103,7 @@ theorem part1 {r : ℝ} (hr : 1 < r) :
   · exact monotoneOn_f hr ⟨hx, h⟩ ⟨h0, le_rfl⟩ h
   · exact antitoneOn_f hr (Set.mem_Ici.2 le_rfl) h h
 
-/-- r > 1 のとき，lim_{x→∞} x / r^x = 0（(1) より 0 ≤ x / r^x ≤ M(r)/x）。 -/
+/-- r > 1 のとき，lim_{x→∞} x / r^x = 0（(i) より 0 ≤ x / r^x ≤ M(r)/x）。 -/
 theorem tendsto_div_rpow {r : ℝ} (hr : 1 < r) :
     Tendsto (fun x : ℝ ↦ x / r ^ x) atTop (𝓝 0) := by
   set M := 4 / (Real.exp 2 * Real.log r ^ 2)
@@ -150,7 +150,7 @@ theorem tendsto_mul_two_thirds_pow :
   refine (tendsto_nat_div_pow (r := 3 / 2) (by norm_num)).congr fun n ↦ ?_
   rw [div_eq_mul_inv, ← inv_pow, inv_div]
 
-/-- (2) lim aₙ = 0。 -/
+/-- (ii) lim aₙ = 0。 -/
 theorem part2 : Tendsto a atTop (𝓝 0) := by
   have h := tendsto_mul_two_thirds_pow
   have hu : Tendsto (fun n : ℕ ↦ (3 / 2 : ℝ) * ((n : ℝ) * (2 / 3) ^ n)) atTop (𝓝 0) := by
@@ -190,7 +190,7 @@ theorem b_two_mul_sub_one {n : ℕ} (hn : 1 ≤ n) :
   field_simp
   ring
 
-/-- (3) lim b₂ₙ = 8/27，lim b₂ₙ₋₁ = 3/2。 -/
+/-- (iii) lim b₂ₙ = 8/27，lim b₂ₙ₋₁ = 3/2。 -/
 theorem part3 :
     Tendsto (fun n : ℕ ↦ b (2 * n)) atTop (𝓝 (8 / 27)) ∧
       Tendsto (fun n : ℕ ↦ b (2 * n - 1)) atTop (𝓝 (3 / 2)) := by
@@ -230,7 +230,7 @@ theorem tendsto_mul_pow {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
   refine (tendsto_nat_div_pow (r := 1 / t) (by rw [lt_div_iff₀ ht₀]; linarith)).congr fun n ↦ ?_
   rw [div_pow, one_pow, div_div_eq_mul_div, div_one]
 
-/-- (4) 0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
+/-- (iv) 0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
 theorem part4 {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
     Tendsto (T t) atTop (𝓝 (1 / (1 - t) ^ 2)) := by
   -- 等差数列と等比数列の積の和
@@ -270,7 +270,7 @@ theorem tendsto_sum_four_ninths_pow :
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (by omega), pow_succ]; ring
 
-/-- (5) lim A₂ₙ = lim A₂ₙ₋₁ = 32/5。 -/
+/-- (v) lim A₂ₙ = lim A₂ₙ₋₁ = 32/5。 -/
 theorem part5 :
     Tendsto (fun n : ℕ ↦ A (2 * n)) atTop (𝓝 (32 / 5)) ∧
       Tendsto (fun n : ℕ ↦ A (2 * n - 1)) atTop (𝓝 (32 / 5)) := by
@@ -302,7 +302,7 @@ theorem exp_two_mul_ge {u : ℝ} (hu : 0 ≤ u) : Real.exp 2 * u ^ 2 ≤ Real.ex
     rw [← Real.exp_add]; push_cast; ring_nf
   nlinarith [Real.exp_pos 2]
 
-/-- (1) 別解（不等式 e^x ≥ 1 + x）：r > 1 のとき，x ≥ 0 での f(x) = x² r^(-x) の最大値は
+/-- (i) 別解（不等式 e^x ≥ 1 + x）：r > 1 のとき，x ≥ 0 での f(x) = x² r^(-x) の最大値は
 M(r) = 4 / (e² (log r)²)。 -/
 theorem part1 {r : ℝ} (hr : 1 < r) :
     IsGreatest (f r '' Set.Ici 0) (4 / (Real.exp 2 * Real.log r ^ 2)) := by
@@ -328,7 +328,7 @@ end Alt.ExpIneq
 
 namespace Alt.PowerSeries
 
-/-- (4) 別解（べき級数の和 Σ n tⁿ = t/(1 - t)²）：0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
+/-- (iv) 別解（べき級数の和 Σ n tⁿ = t/(1 - t)²）：0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
 theorem part4 {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
     Tendsto (T t) atTop (𝓝 (1 / (1 - t) ^ 2)) := by
   have hn : ‖t‖ < 1 := by rw [Real.norm_eq_abs, abs_of_pos ht₀]; exact ht₁

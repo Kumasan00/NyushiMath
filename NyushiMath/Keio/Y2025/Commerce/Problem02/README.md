@@ -3,7 +3,7 @@
 $xy$ 平面上の $2$ 曲線
 
 $$
-  y=\frac{1}{x}\quad (x>0), \quad y=-\frac{1}{x}\quad (x<0)
+  y=\frac{1}{x}\quad (x>0) \quad \text{と} \quad y=-\frac{1}{x}\quad (x<0)
 $$
 
 をそれぞれ $C_1$，$C_2$ とする。$\mathrm{O}$ を原点，$\mathrm{P}$ を曲線 $C_1$ 上の点とするとき，曲線 $C_2$ 上の点 $\mathrm{Q}$ を，$\mathrm{OP}\perp\mathrm{OQ}$ となるように定める。このとき，以下の文章の空欄に適切な数または式を入れて文章を完成させなさい。

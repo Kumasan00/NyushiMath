@@ -8,13 +8,7 @@ $$
 
 と定める。以下の問いに答えよ。
 
-(1) $\sqrt{3}(i - 1)z \ne -(7 + i)$ となるすべての複素数 $z$ に対し，
-
-$$
-  f(z) = \frac{(1 + 3\lambda)z + \sqrt{3}(\lambda - 1)}{\sqrt{3}(\lambda - 1)z + 3 + \lambda}
-$$
-
-となる複素数 $\lambda$ を $\lambda_1$ と定める。$\lambda_1$ を求めよ。
+(1) $\sqrt{3}(i - 1)z \ne -(7 + i)$ となるすべての複素数 $z$ に対し，$f(z) = \dfrac{(1 + 3\lambda)z + \sqrt{3}(\lambda - 1)}{\sqrt{3}(\lambda - 1)z + 3 + \lambda}$ となる複素数 $\lambda$ を $\lambda_1$ と定める。$\lambda_1$ を求めよ。
 
 (2) 複素数 $\lambda_1$ を (1) で定めたものとする。$|z| = |\lambda_1|$ となるすべての複素数 $z$ に対し $|3 + z^m| > |\sqrt{3}(z^m - 1)|$ が成立する最小の自然数 $m$ を求めよ。
 

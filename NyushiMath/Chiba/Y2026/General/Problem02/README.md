@@ -6,7 +6,9 @@
 
 (2) $1$ 辺の長さが $1$ の正方形の周。
 
-(3) 平面上の $3$ 点 $\mathrm{A}$，$\mathrm{B}$，$\mathrm{C}$ を順に線分で結んでできる折れ線。ただし，$\mathrm{AB} = \mathrm{BC} = 1$，$\angle\mathrm{ABC} = 2\theta$ $\left(\dfrac{\pi}{4} < \theta < \dfrac{\pi}{2}\right)$ とする。
+(3) 平面上の $3$ 点 $\mathrm{A}$，$\mathrm{B}$，$\mathrm{C}$ を順に線分で結んでできる折れ線。
+
+ただし，$\mathrm{AB} = \mathrm{BC} = 1$，$\angle\mathrm{ABC} = 2\theta$ $\left(\dfrac{\pi}{4} < \theta < \dfrac{\pi}{2}\right)$ とする。
 
 ## 答え
 

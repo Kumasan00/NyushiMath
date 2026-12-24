@@ -98,7 +98,7 @@ theorem sin_nonpos_iff {x : ℝ} (hx : x ∈ Ioo (-(π / 2)) (π / 2)) : sin x �
   · intro h
     exact sin_nonpos_of_nonpos_of_neg_pi_le h (by linarith [hx.1, pi_pos])
 
-/-- (1) f(x) ≤ g(x) をみたす x の範囲は -π/2 < x ≤ -π/6 または 0 ≤ x ≤ π/6。 -/
+/-- (i) f(x) ≤ g(x) をみたす x の範囲は -π/2 < x ≤ -π/6 または 0 ≤ x ≤ π/6。 -/
 theorem part1 :
     {x | x ∈ Ioo (-(π / 2)) (π / 2) ∧ f x ≤ g x} = Ioc (-(π / 2)) (-(π / 6)) ∪ Icc 0 (π / 6) := by
   ext x
@@ -227,7 +227,7 @@ theorem sin_beta {β : ℝ} (hβ : β ∈ Ioo (-(π / 2)) (π / 2)) (hgβ : g β
   rw [this, ht, hcos]
   norm_num
 
-/-- (2) 曲線 y = f(x) と x 軸の共有点の x 座標を α，曲線 y = g(x) と x 軸の共有点の x 座標を β と
+/-- (ii) 曲線 y = f(x) と x 軸の共有点の x 座標を α，曲線 y = g(x) と x 軸の共有点の x 座標を β と
 するとき，sin α = -√3/3，sin β = -3/5。 -/
 theorem part2 (α β : ℝ) (hα : α ∈ Ioo (-(π / 2)) (π / 2)) (hfα : f α = 0)
     (hβ : β ∈ Ioo (-(π / 2)) (π / 2)) (hgβ : g β = 0) :
@@ -283,7 +283,7 @@ theorem tan_gamma {γ : ℝ} (hγ : γ ∈ Ioo (-(π / 2)) (π / 2)) (hext : IsL
   field_simp at h0 ⊢
   linear_combination (-1) * h0 - sin γ * h3
 
-/-- (3) g(x) が x = γ で極値をとるとき，sin γ = 4/5。 -/
+/-- (iii) g(x) が x = γ で極値をとるとき，sin γ = 4/5。 -/
 theorem part3 (γ : ℝ) (hγ : γ ∈ Ioo (-(π / 2)) (π / 2)) (hext : IsLocalExtr g γ) :
     sin γ = 4 / 5 := by
   -- cos² γ = 9/25，cos γ = 3/5，sin γ = cos γ tan γ
@@ -310,7 +310,7 @@ theorem hasDerivAt_tan_sub_id {x : ℝ} (hx : x ∈ Ioo (-(π / 2)) (π / 2)) :
   rw [tan_sq_eq hc]
   exact (hasDerivAt_tan hc).sub (hasDerivAt_id x)
 
-/-- (4) I = ∫ tan² x dx = tan x - x + C（C は積分定数）：-π/2 < x < π/2 で F' = tan² x となる
+/-- (iv) I = ∫ tan² x dx = tan x - x + C（C は積分定数）：-π/2 < x < π/2 で F' = tan² x となる
 F は tan x - x + C の形の関数に限る。 -/
 theorem part4 (F : ℝ → ℝ) :
     (∀ x ∈ Ioo (-(π / 2)) (π / 2), HasDerivAt F (tan x ^ 2) x) ↔
@@ -363,13 +363,13 @@ theorem f_pi_div_six_eq_g : f (π / 6) = g (π / 6) := by
   rw [cos_pi_div_six, show 2 / √3 - 1 / (√3 / 2) = 0 by field_simp; ring, mul_zero] at this
   linarith
 
-/-- 0 ≤ x ≤ π/6 では f(x) ≤ g(x)（(1) より）。 -/
+/-- 0 ≤ x ≤ π/6 では f(x) ≤ g(x)（(i) より）。 -/
 theorem f_le_g {x : ℝ} (hx : x ∈ Icc 0 (π / 6)) : f x ≤ g x := by
   have : x ∈ Ioc (-(π / 2)) (-(π / 6)) ∪ Icc 0 (π / 6) := Or.inr hx
   rw [← part1] at this
   exact this.2
 
-/-- π/6 < x < π/2 では g(x) < f(x)（(1) より）。 -/
+/-- π/6 < x < π/2 では g(x) < f(x)（(i) より）。 -/
 theorem g_lt_f {x : ℝ} (hx : x ∈ Ioo (π / 6) (π / 2)) : g x < f x := by
   have hx' : x ∈ Ioo (-(π / 2)) (π / 2) := ⟨by linarith [hx.1, pi_pos], hx.2⟩
   by_contra h
@@ -535,7 +535,7 @@ theorem hasDerivAt_antideriv {x : ℝ} (hx : x ∈ Ioo (-(π / 2)) (π / 2)) :
   refine this.congr_deriv ?_
   ring
 
-/-- (5) D を x 軸のまわりに1回転させてできる立体の体積は V = π(7/4 + 5π/18 - 3√3/2)。 -/
+/-- (v) D を x 軸のまわりに1回転させてできる立体の体積は V = π(7/4 + 5π/18 - 3√3/2)。 -/
 theorem part5 : (volume solid).toReal = π * (7 / 4 + 5 * π / 18 - 3 * √3 / 2) := by
   have hpi := pi_pos
   have hsub : uIcc 0 (π / 6) ⊆ Ioo (-(π / 2)) (π / 2) := by

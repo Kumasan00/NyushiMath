@@ -7,11 +7,13 @@
 (2) 方程式 $x^{11} + 17x + 5 = 0$ の解を $\alpha_1$，$\alpha_2$，$\alpha_3$，$\ldots$，$\alpha_{11}$ とする。$11$ 次の多項式 $f(x)$ が次の条件 (i)，(ii) を満たすとき，$f(x) = \text{(イ)}$ である。
 
 (i) $x^{11}$ の係数は $1$ である。
+
 (ii) 方程式 $f(x) = 0$ は，$\alpha_1^2$，$\alpha_2^2$，$\alpha_3^2$，$\ldots$，$\alpha_{11}^2$ を解にもつ。
 
 (3) $1$ 辺の長さが $1$ の正四面体 $\mathrm{ABCD}$ を考える。正の整数 $n$ に対し，$4n+1$ 個の点 $\mathrm{P}_0$，$\mathrm{P}_1$，$\mathrm{P}_2$，$\ldots$，$\mathrm{P}_{4n}$ が，次の条件 (i)，(ii) を満たすとする。
 
 (i) 整数 $k$（$k = 0, 1, 2, \ldots, n-1$）に対し，$\mathrm{P}_{4k}$，$\mathrm{P}_{4k+1}$，$\mathrm{P}_{4k+2}$，$\mathrm{P}_{4k+3}$ は，それぞれ辺 $\mathrm{AB}$，$\mathrm{BC}$，$\mathrm{CD}$，$\mathrm{DA}$ 上にある。
+
 (ii) $\mathrm{P}_0 = \mathrm{A}$，$\mathrm{P}_{4n} = \mathrm{B}$。
 
 このとき，

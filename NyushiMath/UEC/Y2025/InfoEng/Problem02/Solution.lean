@@ -49,7 +49,7 @@ theorem deriv_f_eq_zero_iff {a : ℝ} (ha : 0 < a) (x : ℝ) :
   rw [deriv_f, mul_eq_zero, mul_eq_zero, sub_eq_zero, exp_eq_iff ha]
   norm_num
 
-/-- (1) 方程式 f'(x) = 0 の解は x = 0，log a（a = 1 のときは x = 0 のみ）。 -/
+/-- (i) 方程式 f'(x) = 0 の解は x = 0，log a（a = 1 のときは x = 0 のみ）。 -/
 theorem part1 (a : ℝ) (ha : 0 < a) :
     {x | deriv (f a) x = 0} = if a = 1 then {0} else {0, log a} := by
   ext x
@@ -132,7 +132,7 @@ theorem strictMonoOn_one : StrictMonoOn (f 1) (Set.Icc (-1) 0) := by
   refine strictMonoOn_f fun x hx ↦ mul_pos_of_neg_of_neg hx.2 (sub_neg.2 ?_)
   exact exp_lt_one_iff.2 hx.2
 
-/-- (2) f(x) が極小値 0 をもつような a の値は a = 2/5，e³。 -/
+/-- (ii) f(x) が極小値 0 をもつような a の値は a = 2/5，e³。 -/
 theorem part2 (a : ℝ) (ha : 0 < a) :
     (∃ x, IsLocalMin (f a) x ∧ f a x = 0) ↔ a = 2 / 5 ∨ a = exp 3 := by
   constructor
@@ -187,15 +187,15 @@ theorem hasDerivAt_antideriv (x : ℝ) :
   convert ((hasDerivAt_id' x).sub_const 2).fun_mul (hasDerivAt_exp x) using 1
   ring
 
-/-- (3) I = ∫ (x - 1)e^x dx = (x - 2)e^x + C（C は積分定数）。 -/
+/-- (iii) I = ∫ (x - 1)e^x dx = (x - 2)e^x + C（C は積分定数）。 -/
 theorem part3 (I : ℝ → ℝ) :
     (∀ x, HasDerivAt I ((x - 1) * exp x) x) ↔ ∃ C, ∀ x, I x = (x - 2) * exp x + C :=
   NyushiMath.hasDerivAt_iff_exists_eq_add_univ hasDerivAt_antideriv
 
-/-- (4) の曲線 y = f(x)（a = 2）。 -/
+/-- (iv) の曲線 y = f(x)（a = 2）。 -/
 noncomputable def curve : Set (ℝ × ℝ) := {X | X.2 = f 2 X.1}
 
-/-- (4) の接線 ℓ：曲線 y = f(x)（a = 2）上の点 (0, f(0)) を通り，傾きが微分係数 f'(0) の直線。 -/
+/-- (iv) の接線 ℓ：曲線 y = f(x)（a = 2）上の点 (0, f(0)) を通り，傾きが微分係数 f'(0) の直線。 -/
 noncomputable def ℓ : Set (ℝ × ℝ) := {X | X.2 = deriv (f 2) 0 * (X.1 - 0) + f 2 0}
 
 /-- 曲線 y = f(x) と接線 ℓ で囲まれた領域：曲線上にも ℓ 上にもない点のうち，これらを横切らずに
@@ -257,7 +257,7 @@ theorem region_eq : region = {p | p.1 ∈ Set.Icc 0 1 ∧ p.2 ∈ Set.Icc (f 2 p
     fun p hp hx ↦ NyushiMath.not_isBounded_connectedComponentIn_graph_union_graph
       (continuous_f 2) continuous_const hS (fun x hx ↦ f_ne_eight hx) hp hx
 
-/-- 8 - f(x) = 2{x² - (x - 1)e^x - 1} の原始関数は 2{x³/3 - (x - 2)e^x - x}（(3) を用いる）。 -/
+/-- 8 - f(x) = 2{x² - (x - 1)e^x - 1} の原始関数は 2{x³/3 - (x - 2)e^x - x}（(iii) を用いる）。 -/
 theorem hasDerivAt_area (x : ℝ) :
     HasDerivAt (fun x ↦ 2 * (x ^ 3 / 3 - (x - 2) * exp x - x)) (8 - f 2 x) x := by
   convert ((((hasDerivAt_pow 3 x).div_const 3).sub (hasDerivAt_antideriv x)).sub
@@ -273,7 +273,7 @@ theorem integral_area : ∫ x in (0 : ℝ)..1, (8 - f 2 x) = 2 * exp 1 - 16 / 3 
   simp
   ring
 
-/-- (4) 曲線 y = f(x) と接線 ℓ で囲まれた領域の面積は S = 2e - 16/3。 -/
+/-- (iv) 曲線 y = f(x) と接線 ℓ で囲まれた領域の面積は S = 2e - 16/3。 -/
 theorem part4 : (volume region).toReal = 2 * exp 1 - 16 / 3 := by
   rw [region_eq, NyushiMath.area_between zero_le_one
     (continuous_f 2).integrableOn_Icc (integrableOn_const (by simp))

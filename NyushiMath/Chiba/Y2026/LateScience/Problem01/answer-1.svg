@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386 276" width="386" height="276" role="img" aria-label="原点と点 2 + i を通る直線">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="330" height="230"/></clipPath>
+  </defs>
+  <rect width="386" height="276" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 145H346" marker-end="url(#arrow)"/><path d="M181 260V30" marker-end="url(#arrow)"/></g>
+  <path d="M281 145 L281 95 L181 95" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M16.0 227.5 L346.0 62.5" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot)"/>
+  <circle cx="281" cy="95" r="2.8" fill="#1f5f8b"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <g fill="#222"><text x="350" y="150" font-size="16" text-anchor="start" xml:space="preserve" style="white-space:pre">実軸</text></g>
+    <g fill="#222"><text x="181" y="22" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">虚軸</text></g>
+    <g fill="#222"><text x="185" y="161" font-size="16" text-anchor="start" xml:space="preserve" style="white-space:pre">O</text></g>
+    <g fill="#222"><text x="281" y="162" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2</text></g>
+    <g fill="#222"><text x="175" y="100" font-size="16" text-anchor="end" xml:space="preserve" style="white-space:pre"><tspan font-style="italic">i</tspan></text></g>
+    <g fill="#222"><text x="277" y="86" font-size="16" text-anchor="middle" xml:space="preserve" style="white-space:pre">2 + <tspan font-style="italic">i</tspan></text></g>
+  </g>
+</svg>

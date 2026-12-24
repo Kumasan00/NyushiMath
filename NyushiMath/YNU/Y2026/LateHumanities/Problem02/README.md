@@ -10,7 +10,7 @@
 
 (1) $\overrightarrow{\mathrm{OD}}$ を，$\vec{a}$，$\vec{b}$，$\vec{c}$ を用いて表せ。
 
-(2) $u$，$v$，$w$ を実数とし，$\overrightarrow{\mathrm{OE}}=u\vec{a}+v\vec{b}+w\vec{c}$ と表すとき，$u$，$v$，$w$ の値を求めよ。
+(2) $u$，$v$，$w$ を実数とし，$\overrightarrow{\mathrm{OE}}$ を $u\vec{a}+v\vec{b}+w\vec{c}$ と表すとき，$u$，$v$，$w$ の値を求めよ。
 
 (3) 平面 $\alpha$ が $\mathrm{E}$ を通るときの $p$ の値を求めよ。
 

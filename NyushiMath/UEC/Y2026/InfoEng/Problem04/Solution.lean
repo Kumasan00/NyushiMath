@@ -23,16 +23,16 @@ open Filter Topology
 def Seq (a : ℕ → ℝ) : Prop :=
   a 2 = 4 ∧ a 4 = 32 ∧ ∀ n ≥ 1, a (n + 2) = 4 * (a (n + 1) - a n)
 
-/-- (2) bₙ = a_{n+1} - 2aₙ。 -/
+/-- (ii) bₙ = a_{n+1} - 2aₙ。 -/
 def b (a : ℕ → ℝ) (n : ℕ) : ℝ := a (n + 1) - 2 * a n
 
-/-- (3) cₙ = aₙ / 2ⁿ。 -/
+/-- (iii) cₙ = aₙ / 2ⁿ。 -/
 noncomputable def c (a : ℕ → ℝ) (n : ℕ) : ℝ := a n / 2 ^ n
 
-/-- (4) Sₙ = Σ_{k=1}^{n} aₖ。 -/
+/-- (iv) Sₙ = Σ_{k=1}^{n} aₖ。 -/
 def S (a : ℕ → ℝ) (n : ℕ) : ℝ := ∑ k ∈ Finset.Icc 1 n, a k
 
-/-- (4) Tₙ = Σ_{k=1}^{n} bₖ。 -/
+/-- (iv) Tₙ = Σ_{k=1}^{n} bₖ。 -/
 def T (a : ℕ → ℝ) (n : ℕ) : ℝ := ∑ k ∈ Finset.Icc 1 n, b a k
 
 /-- 条件を満たす数列 {aₙ} が存在する（a₁ が与えられていないので，問題の前提として示す）。 -/
@@ -41,7 +41,7 @@ theorem exists_seq : ∃ a, Seq a := by
   push_cast
   ring
 
-/-- (1) a₁ = 1，a₃ = 12。 -/
+/-- (i) a₁ = 1，a₃ = 12。 -/
 theorem part1 {a : ℕ → ℝ} (ha : Seq a) : a 1 = 1 ∧ a 3 = 12 := by
   obtain ⟨h2, h4, h⟩ := ha
   have h₁ : a 3 = 4 * (a 2 - a 1) := h 1 le_rfl
@@ -49,7 +49,7 @@ theorem part1 {a : ℕ → ℝ} (ha : Seq a) : a 1 = 1 ∧ a 3 = 12 := by
   have h3 : a 3 = 12 := by linarith
   exact ⟨by linarith, h3⟩
 
-/-- (2) b_{n+1} = 2bₙ であり，bₙ = 2ⁿ。 -/
+/-- (ii) b_{n+1} = 2bₙ であり，bₙ = 2ⁿ。 -/
 theorem part2 {a : ℕ → ℝ} (ha : Seq a) :
     (∀ n ≥ 1, b a (n + 1) = 2 * b a n) ∧ ∀ n ≥ 1, b a n = 2 ^ n := by
   have hb : ∀ n ≥ 1, b a (n + 1) = 2 * b a n := fun n hn ↦ by
@@ -62,7 +62,7 @@ theorem part2 {a : ℕ → ℝ} (ha : Seq a) :
   refine ⟨hb, fun n hn ↦ ?_⟩
   rw [NyushiMath.eq_mul_pow_of_succ_of_one_le hb hn, hb1, mul_pow_sub_one (by omega)]
 
-/-- (3) c_{n+1} = cₙ + 1/2 であり，cₙ = n/2，aₙ = n 2ⁿ⁻¹。 -/
+/-- (iii) c_{n+1} = cₙ + 1/2 であり，cₙ = n/2，aₙ = n 2ⁿ⁻¹。 -/
 theorem part3 {a : ℕ → ℝ} (ha : Seq a) :
     (∀ n ≥ 1, c a (n + 1) = c a n + 1 / 2) ∧ (∀ n ≥ 1, c a n = n / 2) ∧
       ∀ n ≥ 1, a n = n * 2 ^ (n - 1) := by
@@ -81,13 +81,13 @@ theorem part3 {a : ℕ → ℝ} (ha : Seq a) :
   rw [h, ← mul_pow_sub_one (by omega : n ≠ 0) (2 : ℝ)]
   ring
 
-/-- (4) 等比数列の和：Tₙ = 2ⁿ⁺¹ - 2。 -/
+/-- (iv) 等比数列の和：Tₙ = 2ⁿ⁺¹ - 2。 -/
 theorem T_eq {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) : T a n = 2 ^ (n + 1) - 2 := by
   rw [T, Finset.sum_congr rfl fun k hk ↦ (part2 ha).2 k (Finset.mem_Icc.1 hk).1,
     ← Finset.Ico_add_one_right_eq_Icc, geom_sum_Ico (by norm_num) (by omega)]
   norm_num
 
-/-- (4) 2Sₙ の項を1つずらして並べる：2Sₙ = Σ_{k=1}^{n} (k - 1)2ᵏ⁻¹ + n2ⁿ。 -/
+/-- (iv) 2Sₙ の項を1つずらして並べる：2Sₙ = Σ_{k=1}^{n} (k - 1)2ᵏ⁻¹ + n2ⁿ。 -/
 theorem two_mul_S_eq {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
     2 * S a n = ∑ k ∈ Finset.Icc 1 n, ((k : ℝ) - 1) * 2 ^ (k - 1) + n * 2 ^ n := by
   induction n with
@@ -99,7 +99,7 @@ theorem two_mul_S_eq {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
     push_cast
     ring
 
-/-- (4) 辺々引いて，Sₙ - 2Sₙ = Σ_{k=1}^{n} 2ᵏ⁻¹ - n2ⁿ = Tₙ/2 - n2ⁿ。 -/
+/-- (iv) 辺々引いて，Sₙ - 2Sₙ = Σ_{k=1}^{n} 2ᵏ⁻¹ - n2ⁿ = Tₙ/2 - n2ⁿ。 -/
 theorem S_sub_two_mul_S {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
     S a n - 2 * S a n = T a n / 2 - n * 2 ^ n := by
   rw [two_mul_S_eq ha, S, T, ← sub_sub, ← Finset.sum_sub_distrib, Finset.sum_div]
@@ -109,7 +109,7 @@ theorem S_sub_two_mul_S {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
   rw [(part3 ha).2.2 k hk1, (part2 ha).2 k hk1, ← mul_pow_sub_one (by omega : k ≠ 0) (2 : ℝ)]
   ring
 
-/-- (4) Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
+/-- (iv) Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
 theorem part4 {a : ℕ → ℝ} (ha : Seq a) :
     (∀ n ≥ 1, T a n = 2 ^ (n + 1) - 2) ∧ ∀ n ≥ 1, S a n = ((n : ℝ) - 1) * 2 ^ n + 1 := by
   refine ⟨fun n _ ↦ T_eq ha n, fun n _ ↦ ?_⟩
@@ -117,7 +117,7 @@ theorem part4 {a : ℕ → ℝ} (ha : Seq a) :
   rw [T_eq ha, pow_succ] at h
   linarith
 
-/-- (5) (3) の一般項を代入すると，(2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = (1/n) Σ_{k=1}^{n} k/(n + k)。 -/
+/-- (v) (iii) の一般項を代入すると，(2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = (1/n) Σ_{k=1}^{n} k/(n + k)。 -/
 theorem sum_div_eq {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
     2 ^ n / n * ∑ k ∈ Finset.Icc 1 n, a k / a (n + k) =
       1 / (n : ℝ) * ∑ k ∈ Finset.Icc 1 n, (k : ℝ) / (n + k) := by
@@ -130,7 +130,7 @@ theorem sum_div_eq {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
   push_cast
   field_simp
 
-/-- (5) ∫₀¹ x/(1 + x) dx = ∫₀¹ (1 - 1/(1 + x)) dx = 1 - log 2。 -/
+/-- (v) ∫₀¹ x/(1 + x) dx = ∫₀¹ (1 - 1/(1 + x)) dx = 1 - log 2。 -/
 theorem integral_div_one_add : ∫ x in (0 : ℝ)..1, x / (1 + x) = 1 - Real.log 2 := by
   have hpos : ∀ x ∈ Set.uIcc (0 : ℝ) 1, 1 + x ≠ 0 := fun x hx ↦ by
     rw [Set.uIcc_of_le zero_le_one] at hx
@@ -149,7 +149,7 @@ theorem integral_div_one_add : ∫ x in (0 : ℝ)..1, x / (1 + x) = 1 - Real.log
           integral_one_div_of_pos (by norm_num) (by norm_num)]
         norm_num
 
-/-- (5) lim_{n→∞} (2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = 1 - log 2。 -/
+/-- (v) lim_{n→∞} (2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = 1 - log 2。 -/
 theorem part5 {a : ℕ → ℝ} (ha : Seq a) :
     Tendsto (fun n : ℕ ↦ 2 ^ n / n * ∑ k ∈ Finset.Icc 1 n, a k / a (n + k)) atTop
       (𝓝 (1 - Real.log 2)) := by
@@ -176,7 +176,7 @@ theorem a_succ_eq_sub {a : ℕ → ℝ} (ha : Seq a) (n : ℕ) :
   push_cast
   ring
 
-/-- (4) 別解（階差の形に直す）：Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
+/-- (iv) 別解（階差の形に直す）：Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
 theorem part4 {a : ℕ → ℝ} (ha : Seq a) :
     (∀ n ≥ 1, T a n = 2 ^ (n + 1) - 2) ∧ ∀ n ≥ 1, S a n = ((n : ℝ) - 1) * 2 ^ n + 1 := by
   refine ⟨fun n _ ↦ T_eq ha n, fun n _ ↦ ?_⟩
@@ -197,7 +197,7 @@ theorem T_eq_S (a : ℕ → ℝ) (n : ℕ) : T a n = S a n + a (n + 1) - a 1 - 2
   simp only [T, b, S, Finset.sum_sub_distrib, ← Finset.mul_sum]
   linarith
 
-/-- (4) 別解（bₖ の和と aₖ の和の関係）：Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
+/-- (iv) 別解（bₖ の和と aₖ の和の関係）：Tₙ = 2ⁿ⁺¹ - 2，Sₙ = (n - 1)2ⁿ + 1。 -/
 theorem part4 {a : ℕ → ℝ} (ha : Seq a) :
     (∀ n ≥ 1, T a n = 2 ^ (n + 1) - 2) ∧ ∀ n ≥ 1, S a n = ((n : ℝ) - 1) * 2 ^ n + 1 := by
   refine ⟨fun n _ ↦ T_eq ha n, fun n _ ↦ ?_⟩
@@ -231,7 +231,7 @@ theorem sum_eq_harmonic {n : ℕ} (hn : n ≠ 0) :
   simp only [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, mul_one]
   field_simp
 
-/-- (5) 別解（調和数とオイラーの定数）：lim_{n→∞} (2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = 1 - log 2。 -/
+/-- (v) 別解（調和数とオイラーの定数）：lim_{n→∞} (2ⁿ/n) Σ_{k=1}^{n} aₖ / a_{n+k} = 1 - log 2。 -/
 theorem part5 {a : ℕ → ℝ} (ha : Seq a) :
     Tendsto (fun n : ℕ ↦ 2 ^ n / n * ∑ k ∈ Finset.Icc 1 n, a k / a (n + k)) atTop
       (𝓝 (1 - Real.log 2)) := by

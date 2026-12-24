@@ -2,9 +2,9 @@
 
 $a$ と $b$ を正の実数とし，座標平面の $3$ 点 $\mathrm{O}(0, 0)$，$\mathrm{A}(a, 0)$，$\mathrm{B}(0, b)$ を考える。$\mathrm{AB}$ の中点を $\mathrm{C}$，$\mathrm{AC}$ の中点を $\mathrm{P}$ とし，$\triangle\mathrm{BCO}$ の外心を $\mathrm{Q}$ とする。
 
-(1) $2$ 点 $\mathrm{P}, \mathrm{Q}$ のそれぞれの座標を $a$ と $b$ を用いて表せ。
+(1) $2$ 点 $\mathrm{P}$，$\mathrm{Q}$ のそれぞれの座標を $a$ と $b$ を用いて表せ。
 
-(2) $2$ 点 $\mathrm{O}, \mathrm{A}$ を通る直線上の点 $\mathrm{R}$ で，$\angle\mathrm{PRQ} = \dfrac{\pi}{2}$ をみたすものすべてについて，それぞれの座標を $a$ と $b$ を用いて表せ。
+(2) $2$ 点 $\mathrm{O}$，$\mathrm{A}$ を通る直線上の点 $\mathrm{R}$ で，$\angle\mathrm{PRQ} = \dfrac{\pi}{2}$ をみたすものすべてについて，それぞれの座標を $a$ と $b$ を用いて表せ。
 
 (3) (2) の条件をみたす点 $\mathrm{R}$ で，
 

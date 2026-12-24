@@ -16,4 +16,4 @@ $$
 
 (1) 証明問題（[Solution.lean](Solution.lean) の `part1`）
 
-(2) $\displaystyle\lim_{a \to +0} I(a) = \frac{\pi}{4} + \frac{1}{2}\log 2$
+(2) $\displaystyle\lim_{a \to +0} I(a) = \dfrac{\pi}{4} + \dfrac{1}{2}\log 2$

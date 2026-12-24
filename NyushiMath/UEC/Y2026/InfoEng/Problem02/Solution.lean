@@ -12,7 +12,7 @@ import NyushiMath.Lib.RegionBetween
 
 問題文：[README.md](https://github.com/Kumasan00/NyushiMath/blob/main/NyushiMath/UEC/Y2026/InfoEng/Problem02/README.md)
 
-(3) の被積分関数は t = 0，-1 で定義されないので，不定積分は定義域を分ける3つの区間
+(iii) の被積分関数は t = 0，-1 で定義されないので，不定積分は定義域を分ける3つの区間
 t < -1，-1 < t < 0，t > 0 のそれぞれで考える（積分定数は区間ごとにとる）。
 -/
 
@@ -69,7 +69,7 @@ theorem f_le (x : ℝ) : f x ≤ 9 / 16 := by
   · exact strictMonoOn_f.monotoneOn h self_mem_Iic h
   · exact strictAntiOn_f.antitoneOn self_mem_Ici h h
 
-/-- (1) f(x) の極大値は 9/16 で，極小値はない。 -/
+/-- (i) f(x) の極大値は 9/16 で，極小値はない。 -/
 theorem part1 :
     f '' {x | IsLocalMax f x} = {9 / 16} ∧ f '' {x | IsLocalMin f x} = ∅ := by
   constructor
@@ -114,14 +114,14 @@ theorem neg_one_lt_f (x : ℝ) : -1 < f x := by
   have : 0 < f x + 1 := by rw [h]; positivity
   linarith
 
-/-- (2) y = f(x) の値域は -1 < y ≤ 9/16。 -/
+/-- (ii) y = f(x) の値域は -1 < y ≤ 9/16。 -/
 theorem part2 : range f = Ioc (-1) (9 / 16) := by
   refine Subset.antisymm (range_subset_iff.2 fun x ↦ ⟨neg_one_lt_f x, f_le x⟩) fun y hy ↦ ?_
   -- x → -∞ で f(x) → -1 < y，f(log(5/3)) = 9/16 ≥ y だから，中間値の定理より y の値をとる
   obtain ⟨u, hu⟩ := (tendsto_f_atBot.eventually (gt_mem_nhds hy.1)).exists
   exact mem_range_of_exists_le_of_exists_ge continuous_f ⟨u, hu.le⟩ ⟨_, hy.2.trans_eq f_log.symm⟩
 
-/-- (3) の不定積分を考える区間：t < -1，-1 < t < 0，t > 0。 -/
+/-- (iii) の不定積分を考える区間：t < -1，-1 < t < 0，t > 0。 -/
 def domains : Set (Set ℝ) := {Iio (-1), Ioo (-1) 0, Ioi 0}
 
 /-- 各区間は連結な開集合で，t ≠ 0，t + 1 ≠ 0 を満たす。 -/
@@ -160,7 +160,7 @@ theorem hasDerivAt_J {t : ℝ} (h0 : t ≠ 0) (h1 : t + 1 ≠ 0) :
   field_simp
   ring
 
-/-- (3) I = ∫ 1/(t(t + 1)) dt = log |t/(t + 1)| + C，
+/-- (iii) I = ∫ 1/(t(t + 1)) dt = log |t/(t + 1)| + C，
 J = ∫ 1/(t(t + 1)²) dt = log |t/(t + 1)| + 1/(t + 1) + C（C は積分定数）：定義域の各区間 s で
 F' = 1/(t(t + 1)) となる F は log |t/(t + 1)| + C の形の関数に限り，J も同様。 -/
 theorem part3 (s : Set ℝ) (hs : s ∈ domains) (I J : ℝ → ℝ) :
@@ -293,7 +293,7 @@ theorem integral_f_eq (M : ℝ) : ∫ x in (-log 3)..M, f x =
     have h1 := (exp_pos x).ne'
     exact ContinuousAt.continuousWithinAt (by fun_prop (disch := simp [h0, h1]))
 
-/-- (3) の J を用いると，b > 0 のとき ∫_{1/3}^b {3/(t + 1)² - 1/(t(t + 1)²)} dt
+/-- (iii) の J を用いると，b > 0 のとき ∫_{1/3}^b {3/(t + 1)² - 1/(t(t + 1)²)} dt
 = [-4/(t + 1) - log |t/(t + 1)|]_{1/3}^b = 3 - log 4 - 4/(b + 1) - log(b/(b + 1))。 -/
 theorem integral_t {b : ℝ} (hb : 0 < b) :
     ∫ t in (1 / 3)..b, (3 / (t + 1) ^ 2 - 1 / (t * (t + 1) ^ 2)) =
@@ -324,7 +324,7 @@ theorem S_eq {M : ℝ} (hM : 0 ≤ M) :
   have h3 : -log 3 < M := by linarith [log_pos (by norm_num : (1 : ℝ) < 3)]
   rw [S_eq_integral h3, integral_f_eq, integral_t (exp_pos M)]
 
-/-- (4) (ア) S(0) = 1 - log 2。 -/
+/-- (iv) (ア) S(0) = 1 - log 2。 -/
 theorem part4_1 : S 0 = 1 - log 2 := by
   have h4 : log 4 = 2 * log 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow]
@@ -335,7 +335,7 @@ theorem part4_1 : S 0 = 1 - log 2 := by
   rw [S_eq le_rfl, exp_zero, h2, h4]
   ring
 
-/-- (4) (イ) M → ∞ のとき S(M) → 3 - log 4。 -/
+/-- (iv) (イ) M → ∞ のとき S(M) → 3 - log 4。 -/
 theorem part4_2 : Tendsto S atTop (𝓝 (3 - log 4)) := by
   -- M → ∞ のとき 4/(e^M + 1) → 0，e^M/(e^M + 1) = 1 - 1/(e^M + 1) → 1
   have h (c : ℝ) : Tendsto (fun M ↦ c / (exp M + 1)) atTop (𝓝 0) :=
@@ -371,7 +371,7 @@ theorem exists_eq {s : ℝ} (h0 : 0 < s) (h1 : s < 1) : ∃ x, 1 / (exp x + 1) =
 theorem strictAnti_s : StrictAnti fun x : ℝ ↦ 1 / (exp x + 1) := fun x y h ↦
   one_div_lt_one_div_of_lt (by positivity) (by linarith [exp_lt_exp.2 h])
 
-/-- (1) 別解（2次関数に帰着）：f(x) の極大値は 9/16 で，極小値はない。 -/
+/-- (i) 別解（2次関数に帰着）：f(x) の極大値は 9/16 で，極小値はない。 -/
 theorem part1 :
     f '' {x | IsLocalMax f x} = {9 / 16} ∧ f '' {x | IsLocalMin f x} = ∅ := by
   -- s ≤ 3/8 の側では s が減ると，s ≥ 3/8 の側では s が増えると，f の値は小さくなる
@@ -418,7 +418,7 @@ theorem part1 :
     · exact NyushiMath.not_isLocalMin_of_left
         (eventually_nhdsWithin_of_forall fun y hy ↦ hL x h y hy) hx
 
-/-- (2) 別解（2次関数に帰着）：y = f(x) の値域は，0 < s < 1 における 9/16 - 4(s - 3/8)² の値域
+/-- (ii) 別解（2次関数に帰着）：y = f(x) の値域は，0 < s < 1 における 9/16 - 4(s - 3/8)² の値域
 -1 < y ≤ 9/16。 -/
 theorem part2 : range f = Ioc (-1) (9 / 16) := by
   ext y

@@ -22,7 +22,7 @@ $$
 
 (3) $c_{n+4}=\boxed{\text{(27)(28)}}\,c_n \quad (n=1,2,3,\ldots)$ である。
 
-次に，数列 $\{S_n\}$ を，$\displaystyle S_n=\sum_{j=1}^n c_j \quad (n=1,2,3,\ldots)$ で定め，数列 $\{T_k\}$ を，
+次に，数列 $\{S_n\}$ を，$\displaystyle S_n=\sum_{i=1}^n c_i \quad (n=1,2,3,\ldots)$ で定め，数列 $\{T_k\}$ を，
 
 $$
   T_k=\sum_{i=4k-3}^{4k}c_i \quad (k=1,2,3,\ldots)

@@ -158,11 +158,11 @@ theorem exists_isB : ∃ M B, IsM M ∧ IsB M B := by
     rw [(cos_eq_cos_of 1 (Or.inr (by ring)) : cos (3 * π / 5) = cos (6 * (7 * π / 30))).symm,
       snd_eq_of_isM hM]
 
-/-- (1) 点 M の y 座標は 1/4 - (1/4)√5。 -/
+/-- (i) 点 M の y 座標は 1/4 - (1/4)√5。 -/
 theorem part1 (M : ℝ × ℝ) (hM : IsM M) : M.2 = 1 / 4 - 1 / 4 * √5 := by
   rw [snd_eq_of_isM hM, cos_three_pi_div_five]
 
-/-- (2) の方程式の一般解：cos 6t = cos(π/5) ⇔ t = nπ/3 ± π/30（n は整数）。0 ≦ t ≦ π では
+/-- (ii) の方程式の一般解：cos 6t = cos(π/5) ⇔ t = nπ/3 ± π/30（n は整数）。0 ≦ t ≦ π では
 t = π/30，11π/30，21π/30（+ の場合），9π/30，19π/30，29π/30（- の場合）。 -/
 theorem eq_of_cos_six_mul_eq_cos_pi_div_five {t : ℝ} (ht : t ∈ Icc 0 π)
     (h : cos (6 * t) = cos (π / 5)) :
@@ -186,7 +186,7 @@ theorem eq_of_cos_six_mul_eq_cos_pi_div_five {t : ℝ} (ht : t ∈ Icc 0 π)
     · right; right; right; left; linarith
     · right; right; right; right; right; linarith
 
-/-- (2) 0 ≦ t ≦ π で cos 6t = cos(π/5) の解は t = π/30，9π/30，11π/30，19π/30，21π/30，
+/-- (ii) 0 ≦ t ≦ π で cos 6t = cos(π/5) の解は t = π/30，9π/30，11π/30，19π/30，21π/30，
 29π/30。 -/
 theorem part2 :
     {t : ℝ | t ∈ Icc 0 π ∧ cos (6 * t) = cos (π / 5)} =
@@ -228,7 +228,7 @@ theorem cos_five_mul_nonpos {t : ℝ}
       Real.cos_add_two_pi]
     exact Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith) (by linarith)
 
-/-- (3) α₁ < α₂ < π で t = α₂ のときも P が点 A となる α₂ は 11π/30。 -/
+/-- (iii) α₁ < α₂ < π で t = α₂ のときも P が点 A となる α₂ は 11π/30。 -/
 theorem part3 : {α₂ : ℝ | π / 30 < α₂ ∧ α₂ < π ∧ P α₂ = A} = {11 * π / 30} := by
   have hpi := pi_pos
   have h3 : 0 < √3 / 2 := by positivity
@@ -237,7 +237,7 @@ theorem part3 : {α₂ : ℝ | π / 30 < α₂ ∧ α₂ < π ∧ P α₂ = A} =
   constructor
   · rintro ⟨h1, h2, hA⟩
     rw [A_eq, P, Prod.mk.injEq] at hA
-    -- y 座標に着目すると α₂ は (2) の解で π/30 でない。
+    -- y 座標に着目すると α₂ は (ii) の解で π/30 でない。
     rcases eq_of_cos_six_mul_eq_cos_pi_div_five ⟨by linarith, h2.le⟩ hA.2 with
       h | h | h | h | h | h
     · linarith
@@ -335,7 +335,7 @@ theorem line_eq :
       field_simp
       linear_combination (-8 * √5 * p.1) * h3
 
-/-- (4) 点 B の x 座標は -√3/2 で，直線 AB の方程式は y = (√15/6)x + 1/4。 -/
+/-- (iv) 点 B の x 座標は -√3/2 で，直線 AB の方程式は y = (√15/6)x + 1/4。 -/
 theorem part4 (M B : ℝ × ℝ) (hM : IsM M) (hB : IsB M B) :
     B.1 = -√3 / 2 ∧
       (line[ℝ, A, B] : Set (ℝ × ℝ)) = {p | p.2 = √15 / 6 * p.1 + 1 / 4} := by

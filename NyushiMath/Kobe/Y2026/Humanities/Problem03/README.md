@@ -12,14 +12,15 @@ $$
   \{\mathrm{A}_1,\mathrm{A}_2,\mathrm{A}_3\}\subset\{\mathrm{B}_1,\mathrm{B}_2,\mathrm{B}_3,\mathrm{B}_4\}
 $$
 
-が成り立つこととする。各三角形 $X \in T$ に対し，集合 $S_1(X)$ と $S_2(X)$ を
+が成り立つこととする。
+
+各三角形 $X \in T$ に対し，集合 $S_1(X)$ と $S_2(X)$ を
 
 $$
-  S_1(X) = \{Y \mid Y \in Q_1 \text{ かつ } Y \text{ は } X \text{ を含む}\}
-$$
-
-$$
-  S_2(X) = \{Y \mid Y \in Q_2 \text{ かつ } Y \text{ は } X \text{ を含む}\}
+  \begin{aligned}
+    S_1(X) &= \{Y \mid Y \in Q_1 \text{ かつ } Y \text{ は } X \text{ を含む}\} \\
+    S_2(X) &= \{Y \mid Y \in Q_2 \text{ かつ } Y \text{ は } X \text{ を含む}\}
+  \end{aligned}
 $$
 
 と定める。各三角形 $X \in T$ に対して $n(S_1(X))$ と $n(S_2(X))$ を求めよ。

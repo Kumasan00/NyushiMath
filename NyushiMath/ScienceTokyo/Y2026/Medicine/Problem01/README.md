@@ -1,13 +1,12 @@
 # 東京科学大学 2026年度入試 医学科 第1問
 
-$a, b, h$ を正の実数とし，$a \leqq b$ とする。$xyz$ 空間において，$8$ 点
+$a$，$b$，$h$ を正の実数とし，$a \leqq b$ とする。$xyz$ 空間において，$8$ 点
 
 $$
-  \mathrm{O}(0, 0, 0),\ \mathrm{A}(a, 0, 0),\ \mathrm{B}(a, a, 0),\ \mathrm{C}(0, a, 0),
-$$
-
-$$
-  \mathrm{O}'(0, 0, h),\ \mathrm{A}'(b, 0, h),\ \mathrm{B}'(b, b, h),\ \mathrm{C}'(0, b, h)
+  \begin{aligned}
+    & \mathrm{O}(0, 0, 0), \quad \mathrm{A}(a, 0, 0), \quad \mathrm{B}(a, a, 0), \quad \mathrm{C}(0, a, 0), \\
+    & \mathrm{O}'(0, 0, h), \quad \mathrm{A}'(b, 0, h), \quad \mathrm{B}'(b, b, h), \quad \mathrm{C}'(0, b, h)
+  \end{aligned}
 $$
 
 を頂点とする多面体の体積を $V$ とする。$\mathrm{OA} + \mathrm{AA}' = 1$ が成り立つとする。このとき，以下の各問いに答えよ。

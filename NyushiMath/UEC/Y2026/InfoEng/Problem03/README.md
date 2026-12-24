@@ -8,7 +8,7 @@ $$
 
 点 $\mathrm{P}$ は円 $C_1$ 上を，点 $\mathrm{Q}$ は円 $C_2$ 上を，それぞれ自由に動くとする。このとき，以下の問いに答えよ。
 
-(1) $\alpha$ を $0\leqq\alpha<2\pi$ を満たす実数とし，円 $C_1$ 上の点 $\mathrm{P}_\alpha$ の座標を
+(i) $\alpha$ を $0\leqq\alpha<2\pi$ を満たす実数とし，円 $C_1$ 上の点 $\mathrm{P}_\alpha$ の座標を
 
 $$
   (-2+\cos\alpha,\sin\alpha)
@@ -16,20 +16,20 @@ $$
 
 とする。点 $\mathrm{Q}$ が円 $C_2$ 上を動くとき線分 $\mathrm{P}_\alpha\mathrm{Q}$ の長さの最小値 $L(\alpha)$ を $\alpha$ を用いて表せ。さらに，$L(\alpha)$ の $0\leqq\alpha<2\pi$ の範囲での最大値を求めよ。
 
-(2) 直線 $\mathrm{PQ}$ の傾きを $m$ とする。$m$ の最大値を求めよ。
+(ii) 直線 $\mathrm{PQ}$ の傾きを $m$ とする。$m$ の最大値を求めよ。
 
 以下では，$2$ 点 $\mathrm{R}$，$\mathrm{S}$ を四角形 $\mathrm{PQRS}$ が正方形になるようにとる。ただし，点 $\mathrm{R}$ の $y$ 座標は正とする。
 
-(3) 直線 $\mathrm{PR}$ の傾きを $m'$ とする。$m'$ の最大値を，有理数 $a$，$b$ および正の整数 $N$ を用いて $a+b\sqrt{N}$ の形で表せ。
+(iii) 直線 $\mathrm{PR}$ の傾きを $m'$ とする。$m'$ の最大値を，有理数 $a$，$b$ および正の整数 $N$ を用いて $a+b\sqrt{N}$ の形で表せ。
 
-(4) 点 $\mathrm{S}$ の $y$ 座標の最大値を求めよ。さらに，そのときの点 $\mathrm{P}$，$\mathrm{Q}$ の座標を求めよ。
+(iv) 点 $\mathrm{S}$ の $y$ 座標の最大値を求めよ。さらに，そのときの点 $\mathrm{P}$，$\mathrm{Q}$ の座標を求めよ。
 
 ## 答え
 
-(1) $L(\alpha)=\sqrt{17-8\cos\alpha}-1$。最大値は $4$。
+(i) $L(\alpha)=\sqrt{17-8\cos\alpha}-1$。最大値は $4$。
 
-(2) $\dfrac{\sqrt{3}}{3}$。
+(ii) $\dfrac{\sqrt{3}}{3}$。
 
-(3) $2+\sqrt{3}$。
+(iii) $2+\sqrt{3}$。
 
-(4) 最大値は $5+\sqrt{2}$。そのとき $\mathrm{P}\left(-2-\dfrac{\sqrt{2}}{2},\dfrac{\sqrt{2}}{2}\right)$，$\mathrm{Q}(3,0)$。
+(iv) 最大値は $5+\sqrt{2}$。そのとき $\mathrm{P}\left(-2-\dfrac{\sqrt{2}}{2},\dfrac{\sqrt{2}}{2}\right)$，$\mathrm{Q}(3,0)$。

@@ -31,17 +31,17 @@ def Setting (A B C D E F : Space) : Prop :=
   AffineIndependent ℝ ![A, B, C, D] ∧ E ∈ segment ℝ A D ∧ F ∈ segment ℝ B C ∧
     ⟪F - E, D - A⟫ = 0 ∧ ⟪F - E, C - B⟫ = 0
 
-/-- (2) 以降の条件：|a→| = |c→| = 5，|b→| = 6，|a→ - b→| = 7。 -/
+/-- (ii) 以降の条件：|a→| = |c→| = 5，|b→| = 6，|a→ - b→| = 7。 -/
 def Norms (A B C D E F : Space) : Prop :=
   ‖D - A‖ = 5 ∧ ‖F - E‖ = 5 ∧ ‖C - B‖ = 6 ∧ ‖(D - A) - (C - B)‖ = 7
 
-/-- (3) の点：R は辺 AB を t : 1 - t に内分する点，S，T はそれぞれ辺 BD，AC 上の点で
+/-- (iii) の点：R は辺 AB を t : 1 - t に内分する点，S，T はそれぞれ辺 BD，AC 上の点で
 RS ∥ AD，RT ∥ BC。 -/
 def IsRST (t : ℝ) (A B C D R S T : Space) : Prop :=
   R = AffineMap.lineMap A B t ∧ S ∈ segment ℝ B D ∧ T ∈ segment ℝ A C ∧
     line[ℝ, R, S] ∥ line[ℝ, A, D] ∧ line[ℝ, R, T] ∥ line[ℝ, B, C]
 
-/-- (3) の切り口：四面体 ABCD（4点の凸包）と，3点 R，S，T を通る平面の共通部分。 -/
+/-- (iii) の切り口：四面体 ABCD（4点の凸包）と，3点 R，S，T を通る平面の共通部分。 -/
 noncomputable def cut (A B C D R S T : Space) : Set Space :=
   (affineSpan ℝ {R, S, T} : Set Space) ∩ convexHull ℝ {A, B, C, D}
 
@@ -126,12 +126,12 @@ theorem inner_sub_A {A B C D E F X : Space} (h : Setting A B C D E F) {s t u : �
     inner_B h, h.2.2.2.1, h.2.2.2.2]
   ring
 
-/-- (3) の点 R：AR→ = t AB→。 -/
+/-- (iii) の点 R：AR→ = t AB→。 -/
 theorem R_eq {t : ℝ} {A B C D R S T : Space} (hRST : IsRST t A B C D R S T) :
     R = A + t • (B - A) := by
   rw [hRST.1, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, add_comm]
 
-/-- (3) の平面上の点の c→ 方向の成分：平面 RST 上の点 X について c→ · AX→ = t|c→|²
+/-- (iii) の平面上の点の c→ 方向の成分：平面 RST 上の点 X について c→ · AX→ = t|c→|²
 （RS→ ∥ a→，RT→ ∥ b→ はともに c→ と垂直で，AR→ = t AB→）。 -/
 theorem inner_of_mem_affineSpan {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     {R S T : Space} (hRST : IsRST t A B C D R S T) {X : Space}
@@ -148,7 +148,7 @@ theorem inner_of_mem_affineSpan {A B C D E F : Space} (h : Setting A B C D E F) 
     inner_B h, h.2.2.2.1, h.2.2.2.2]
   ring
 
-/-- (3) の点 S，T の位置：RS→ = (1 - t) a→，RT→ = t b→。S = B + σ BD→ とおくと，c→ · AS→ を
+/-- (iii) の点 S，T の位置：RS→ = (1 - t) a→，RT→ = t b→。S = B + σ BD→ とおくと，c→ · AS→ を
 2通りに表して σ = 1 - t（T も同様）。 -/
 theorem sub_eq_of_isRST {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     {R S T : Space} (hRST : IsRST t A B C D R S T) :
@@ -177,7 +177,7 @@ theorem mem_affineSpan_of_eq {R S T : Space} (α β : ℝ) :
     R + α • (S - R) + β • (T - R) ∈ affineSpan ℝ {R, S, T} :=
   NyushiMath.mem_affineSpan_iff_exists_vsub_eq.2 ⟨α, β, by simp only [vsub_eq_sub]; abel⟩
 
-/-- (3) 平面 RST 上の点で四面体に含まれるもの：四面体の点 X が c→ · AX→ = t|c→|² を満たせば，
+/-- (iii) 平面 RST 上の点で四面体に含まれるもの：四面体の点 X が c→ · AX→ = t|c→|² を満たせば，
 RX→ = α RS→ + β RT→（0 ≤ α, β ≤ 1）と表せる。 -/
 theorem exists_of_inner_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {X : Space}
@@ -195,7 +195,7 @@ theorem exists_of_inner_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : 
   obtain rfl : s = t - t' := by linarith
   module
 
-/-- (3) RX→ = α RS→ + β RT→（0 ≤ α, β ≤ 1）の点 X は四面体に含まれる：
+/-- (iii) RX→ = α RS→ + β RT→（0 ≤ α, β ≤ 1）の点 X は四面体に含まれる：
 AX→ = (t - βt) AB→ + βt AC→ + α(1 - t) AD→ で，係数は 0 以上，和は t + α(1 - t) ≤ 1。 -/
 theorem mem_convexHull_of_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {α β : ℝ}
@@ -210,7 +210,7 @@ theorem mem_convexHull_of_eq {A B C D E F : Space} (h : Setting A B C D E F) {t 
   rw [hS, hT, hR]
   module
 
-/-- (3) 切り口の点（c→ 方向の成分による表示）：切り口の点は，四面体の点 X で
+/-- (iii) 切り口の点（c→ 方向の成分による表示）：切り口の点は，四面体の点 X で
 c→ · AX→ = t|c→|² を満たすもの。 -/
 theorem mem_cut_iff_inner {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {X : Space} :
@@ -224,7 +224,7 @@ theorem mem_cut_iff_inner {A B C D E F : Space} (h : Setting A B C D E F) {t : �
     obtain ⟨α, -, β, -, rfl⟩ := exists_of_inner_eq h ht hRST hXh hXc
     exact ⟨mem_affineSpan_of_eq α β, hXh⟩
 
-/-- (3) 切り口の点：切り口の点は，RX→ = α RS→ + β RT→（0 ≤ α, β ≤ 1）と表される点 X。 -/
+/-- (iii) 切り口の点：切り口の点は，RX→ = α RS→ + β RT→（0 ≤ α, β ≤ 1）と表される点 X。 -/
 theorem mem_cut_iff {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {X : Space} :
     X ∈ cut A B C D R S T ↔
@@ -236,7 +236,7 @@ theorem mem_cut_iff {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
   · rintro ⟨α, hα, β, hβ, rfl⟩
     exact ⟨mem_affineSpan_of_eq α β, mem_convexHull_of_eq h ht hRST hα hβ⟩
 
-/-- 条件（(2) 以降の条件も含む）を満たす四面体 ABCD と点 E，F が存在する：E(0, 0, 0)，F(0, 0, 5)，
+/-- 条件（(ii) 以降の条件も含む）を満たす四面体 ABCD と点 E，F が存在する：E(0, 0, 0)，F(0, 0, 5)，
 A(-5/2, 0, 0)，D(5/2, 0, 0)，B(-3/5, -6√6/5, 5)，C(3/5, 6√6/5, 5)。 -/
 theorem exists_setting : ∃ A B C D E F : Space, Setting A B C D E F ∧ Norms A B C D E F := by
   have h6 : √6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
@@ -288,7 +288,7 @@ theorem exists_setting : ∃ A B C D E F : Space, Setting A B C D E F ∧ Norms 
         linear_combination (144 / 25 : ℝ) * h6]
     exact Real.sqrt_sq (by norm_num)
 
-/-- 0 < t < 1 のとき，(3) の点 R，S，T が存在する。 -/
+/-- 0 < t < 1 のとき，(iii) の点 R，S，T が存在する。 -/
 theorem exists_isRST {A B C D E F : Space} (_h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) : ∃ R S T, IsRST t A B C D R S T := by
   obtain ⟨ht0, ht1⟩ := ht
@@ -307,7 +307,7 @@ theorem exists_isRST {A B C D E F : Space} (_h : Setting A B C D E F) {t : ℝ}
         rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]; module,
       Submodule.span_singleton_smul_eq (IsUnit.mk0 _ ht0.ne')]
 
-/-- (4) の点 G（(3) の切り口と線分 EF の交点）が存在する。 -/
+/-- (iv) の点 G（(iii) の切り口と線分 EF の交点）が存在する。 -/
 theorem exists_G {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
     ∃ G, G ∈ cut A B C D R S T ∧ G ∈ segment ℝ E F := by
@@ -319,7 +319,7 @@ theorem exists_G {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
   rw [hS, hT, hR, hE, hF]
   module
 
-/-- (1) |PQ→|² = |-r a→ + s b→|² + |c→|²：c→ は a→，b→ と垂直。 -/
+/-- (i) |PQ→|² = |-r a→ + s b→|² + |c→|²：c→ は a→，b→ と垂直。 -/
 theorem norm_sq_add {A B C D E F : Space} (h : Setting A B C D E F) (r s : ℝ) :
     ‖-r • (D - A) + s • (C - B) + (F - E)‖ ^ 2 =
       ‖-r • (D - A) + s • (C - B)‖ ^ 2 + ‖F - E‖ ^ 2 := by
@@ -328,14 +328,14 @@ theorem norm_sq_add {A B C D E F : Space} (h : Setting A B C D E F) (r s : ℝ) 
   rw [norm_add_sq_real, inner_add_left, real_inner_smul_left, real_inner_smul_left, ha, hb]
   ring
 
-/-- (1) a→，b→ は1次独立：x a→ + y b→ = 0 ならば x = y = 0（a→ ∥ b→ なら A，B，C，D が
+/-- (i) a→，b→ は1次独立：x a→ + y b→ = 0 ならば x = y = 0（a→ ∥ b→ なら A，B，C，D が
 同一平面上にある）。 -/
 theorem eq_zero_of_smul_add_smul {A B C D E F : Space} (h : Setting A B C D E F) {x y : ℝ}
     (hxy : x • (D - A) + y • (C - B) = 0) : x = 0 ∧ y = 0 := by
   have := (affineIndependent_iff.1 h.1) (-y) y x (by linear_combination (norm := module) hxy)
   exact ⟨this.2.2, this.2.1⟩
 
-/-- (1) 辺 AD，BC 上の点 P，Q が EP→ = r a→，FQ→ = s b→ を満たすとき PQ→ = -r a→ + s b→ + c→。
+/-- (i) 辺 AD，BC 上の点 P，Q が EP→ = r a→，FQ→ = s b→ を満たすとき PQ→ = -r a→ + s b→ + c→。
 さらに，辺 AD，BC 上の点 P，Q について，線分 PQ の長さは P = E，Q = F のときに最小となり，
 最小となるのはそのときに限る。 -/
 theorem part1 {A B C D E F : Space} (h : Setting A B C D E F) :
@@ -365,7 +365,7 @@ theorem part1 {A B C D E F : Space} (h : Setting A B C D E F) :
   obtain rfl : q = f := by linarith
   exact ⟨by rw [hP', hE], by rw [hQ', hF]⟩
 
-/-- (2) a→ · b→ = 6。 -/
+/-- (ii) a→ · b→ = 6。 -/
 theorem part2 {A B C D E F : Space} (_h : Setting A B C D E F) (hn : Norms A B C D E F) :
     ⟪D - A, C - B⟫ = 6 := by
   obtain ⟨ha, -, hb, hab⟩ := hn
@@ -373,7 +373,7 @@ theorem part2 {A B C D E F : Space} (_h : Setting A B C D E F) (hn : Norms A B C
   rw [hab, ha, hb] at this
   linarith
 
-/-- (3) 切り口は平行四辺形 RSUT（U は RU→ = RS→ + RT→ の点）。 -/
+/-- (iii) 切り口は平行四辺形 RSUT（U は RU→ = RS→ + RT→ の点）。 -/
 theorem cut_eq_convexHull {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
     cut A B C D R S T = convexHull ℝ {S, S + (T - R), T, R} := by
@@ -386,7 +386,7 @@ theorem cut_eq_convexHull {A B C D E F : Space} (h : Setting A B C D E F) {t : �
   · rintro ⟨β, hβ, γ, hγ, rfl⟩
     exact ⟨1 - γ, ⟨by linarith [hγ.2], by linarith [hγ.1]⟩, β, hβ, by module⟩
 
-/-- (3) |RS→|² = 25(1 - t)²，|RT→|² = 36t²，RS→ · RT→ = 6t(1 - t)（RS→ = (1 - t) a→，RT→ = t b→）。 -/
+/-- (iii) |RS→|² = 25(1 - t)²，|RT→|² = 36t²，RS→ · RT→ = 6t(1 - t)（RS→ = (1 - t) a→，RT→ = t b→）。 -/
 theorem norm_sq_RS_RT {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
     {t : ℝ} {R S T : Space} (hRST : IsRST t A B C D R S T) :
     ‖S - R‖ ^ 2 = 25 * (1 - t) ^ 2 ∧ ‖T - R‖ ^ 2 = 36 * t ^ 2 ∧
@@ -396,7 +396,7 @@ theorem norm_sq_RS_RT {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norm
     Real.norm_eq_abs, sq_abs, sq_abs, real_inner_smul_left, real_inner_smul_right, part2 h hn]
   exact ⟨by ring, by ring, by ring⟩
 
-/-- (3) 切り口（平行四辺形）の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は
+/-- (iii) 切り口（平行四辺形）の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は
 u(t) = 12√6 t(1 - t)。 -/
 theorem part3 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) :
@@ -416,7 +416,7 @@ theorem inner_E_sub_A {A B C D E F : Space} (h : Setting A B C D E F) : ⟪F - E
   obtain ⟨e, -, f, -, hE, -⟩ := exists_E_F h
   rw [show E - A = e • (D - A) by rw [hE]; abel, inner_smul_right, h.2.2.2.1, mul_zero]
 
-/-- (4) ① EF ⊥ 平面 RSUT：平面 RST 上の2点 X，Y について c→ · XY→ = 0
+/-- (iv) ① EF ⊥ 平面 RSUT：平面 RST 上の2点 X，Y について c→ · XY→ = 0
 （EF ⊥ RS，EF ⊥ RT による）。 -/
 theorem inner_sub_eq_zero_of_mem_affineSpan {A B C D E F : Space} (h : Setting A B C D E F)
     {t : ℝ} {R S T : Space} (hRST : IsRST t A B C D R S T) {X Y : Space}
@@ -425,7 +425,7 @@ theorem inner_sub_eq_zero_of_mem_affineSpan {A B C D E F : Space} (h : Setting A
   rw [show X - Y = (X - A) - (Y - A) by abel, inner_sub_right,
     inner_of_mem_affineSpan h hRST hX, inner_of_mem_affineSpan h hRST hY, sub_self]
 
-/-- (4) 線分 AF と線分 RT の交点 F'：AF' : F'F = AR : RB = t : (1 - t) となる点
+/-- (iv) 線分 AF と線分 RT の交点 F'：AF' : F'F = AR : RB = t : (1 - t) となる点
 F' = A + t AF→ は，RF'→ = t BF→（RF' ∥ BF）で BF→ ∥ b→ ∥ RT→ なので，直線 RT 上にあり，
 平面 RST 上にある。 -/
 theorem mem_affineSpan_F' {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
@@ -439,7 +439,7 @@ theorem mem_affineSpan_F' {A B C D E F : Space} (h : Setting A B C D E F) {t : �
   rw [hF']
   exact mem_affineSpan_of_eq 0 f
 
-/-- (4) F'G ∥ AE：G = E + k EF→ が平面 RST 上にあれば，F'G→ は平面 AEF 上のベクトル
+/-- (iv) F'G ∥ AE：G = E + k EF→ が平面 RST 上にあれば，F'G→ は平面 AEF 上のベクトル
 (1 - t) AE→ + (k - t) c→ で，① より c→ ⊥ F'G→，また c→ ⊥ AE→ なので k = t となり，
 F'G→ = (1 - t) AE→。 -/
 theorem G_sub_F'_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
@@ -455,7 +455,7 @@ theorem G_sub_F'_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
   have hkt : k - t = 0 := (mul_eq_zero.1 h0).resolve_right hc
   rw [hGF', hkt, zero_smul, add_zero]
 
-/-- (4) EG→ = t EF→：F'G ∥ AE より EG : GF = AF' : F'F = t : (1 - t)。 -/
+/-- (iv) EG→ = t EF→：F'G ∥ AE より EG : GF = AF' : F'F = t : (1 - t)。 -/
 theorem G_sub_E_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     {R S T : Space} (hRST : IsRST t A B C D R S T) {G : Space}
     (hG : G ∈ cut A B C D R S T) (hGEF : G ∈ segment ℝ E F) : G - E = t • (F - E) := by
@@ -463,7 +463,7 @@ theorem G_sub_E_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
   have hGE : G - E = (G - (A + t • (F - A))) - (1 - t) • (E - A) + t • (F - E) := by module
   rw [hGE, G_sub_F'_eq h hRST hG.1 hk, sub_self, zero_add]
 
-/-- (4) 切り口と線分 EF の交点 G について，EG = ℓ(t) = 5t。 -/
+/-- (iv) 切り口と線分 EF の交点 G について，EG = ℓ(t) = 5t。 -/
 theorem part4 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {G : Space}
     (hG : G ∈ cut A B C D R S T) (hGEF : G ∈ segment ℝ E F) :
@@ -472,7 +472,7 @@ theorem part4 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C 
     Real.norm_of_nonneg ht.1.le]
   ring
 
-/-- (5) 四面体の点 X の EF 方向の座標：u = c→/5（EF→ の向きの単位ベクトル）として，
+/-- (v) 四面体の点 X の EF 方向の座標：u = c→/5（EF→ の向きの単位ベクトル）として，
 0 ≤ u · EX→ ≤ 5（AX→ = s AB→ + t AC→ + u AD→ なら u · EX→ = 5(s + t)）。 -/
 theorem inner_mem_Icc {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
     {X : Space} (hX : X ∈ convexHull ℝ {A, B, C, D}) :
@@ -482,8 +482,8 @@ theorem inner_mem_Icc {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norm
     inner_sub_A h hX, inner_E_sub_A h, hn.2.1]
   constructor <;> nlinarith
 
-/-- (5) EF に垂直な平面による切り口：0 < x < 5 のとき，点 E + x u（u = c→/5）を通り EF に垂直な
-平面で四面体を切った切り口は，t = x/5 のときの (3) の切り口（EG = 5t なので）。 -/
+/-- (v) EF に垂直な平面による切り口：0 < x < 5 のとき，点 E + x u（u = c→/5）を通り EF に垂直な
+平面で四面体を切った切り口は，t = x/5 のときの (iii) の切り口（EG = 5t なので）。 -/
 theorem slice_eq_cut {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F)
     {x : ℝ} (hx : x ∈ Set.Ioo 0 5) {R S T : Space} (hRST : IsRST (x / 5) A B C D R S T) :
     convexHull ℝ {A, B, C, D} ∩
@@ -500,7 +500,7 @@ theorem slice_eq_cut {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms
   norm_num
   constructor <;> intro h' <;> linarith
 
-/-- (5) 断面積の積分：∫₀⁵ u(x/5) dx = ∫₀⁵ (12√6/25) x(5 - x) dx = 10√6。 -/
+/-- (v) 断面積の積分：∫₀⁵ u(x/5) dx = ∫₀⁵ (12√6/25) x(5 - x) dx = 10√6。 -/
 theorem integral_eq :
     ∫ x in (0 : ℝ)..5, 12 * √6 * (x / 5) * (1 - x / 5) = 10 * √6 := by
   have hf : (fun x : ℝ ↦ 12 * √6 * (x / 5) * (1 - x / 5)) =
@@ -513,7 +513,7 @@ theorem integral_eq :
     integral_pow]
   ring
 
-/-- (5) 四面体 ABCD（4点の凸包）の体積は 10√6。 -/
+/-- (v) 四面体 ABCD（4点の凸包）の体積は 10√6。 -/
 theorem part5 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) :
     (volume (convexHull ℝ ({A, B, C, D} : Set Space))).toReal = 10 * √6 := by
   set u : Space := (1 / 5 : ℝ) • (F - E) with hu_def
@@ -523,7 +523,7 @@ theorem part5 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C 
   -- 体積は，EF に垂直な平面による切り口の面積を EF 方向に積分したもの（0 ≤ EG ≤ 5）。
   rw [NyushiMath.volume_eq_integral_slice_axis (O := E) hu hK.isClosed.measurableSet hK.isBounded
     (by norm_num : (0 : ℝ) ≤ 5) fun q hq ↦ inner_mem_Icc h hn hq]
-  -- EG = x（0 < x < 5）での切り口は t = x/5 の (3) の切り口で，面積は u(x/5)。
+  -- EG = x（0 < x < 5）での切り口は t = x/5 の (iii) の切り口で，面積は u(x/5)。
   have hint : Set.EqOn
       (fun x ↦
         (μHE[2] (convexHull ℝ {A, B, C, D} ∩ AffineSubspace.mk' (E + x • u) (ℝ ∙ u)ᗮ)).toReal)
@@ -539,7 +539,7 @@ theorem part5 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C 
 
 namespace Alt.Height
 
-/-- (4) 別解（EF 方向の成分）の1ステップ：EG→ = t EF→。G = E + k EF→ とおくと，
+/-- (iv) 別解（EF 方向の成分）の1ステップ：EG→ = t EF→。G = E + k EF→ とおくと，
 平面 RST 上の点なので c→ · AG→ = t|c→|² で，c→ · AG→ = c→ · AE→ + k|c→|² = k|c→|² から k = t。 -/
 theorem G_sub_E_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
     {R S T : Space} (hRST : IsRST t A B C D R S T) {G : Space}
@@ -554,7 +554,7 @@ theorem G_sub_E_eq {A B C D E F : Space} (h : Setting A B C D E F) {t : ℝ}
   rw [hk, hkt]
   abel
 
-/-- (4) 別解（EF 方向の成分）：切り口と線分 EF の交点 G について，EG = ℓ(t) = 5t。
+/-- (iv) 別解（EF 方向の成分）：切り口と線分 EF の交点 G について，EG = ℓ(t) = 5t。
 平面 RST 上の点の c→ 方向の成分が t|c→|² であることから EG→ = t EF→ を出す。 -/
 theorem part4 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) {t : ℝ}
     (ht : t ∈ Set.Ioo 0 1) {R S T : Space} (hRST : IsRST t A B C D R S T) {G : Space}
@@ -568,7 +568,7 @@ end Alt.Height
 
 namespace Alt.CommonPerpendicular
 
-/-- (5) 別解（向かい合う2辺と共通垂線）：EF は直線 AD，BC の共通垂線なので，四面体 ABCD の体積は
+/-- (v) 別解（向かい合う2辺と共通垂線）：EF は直線 AD，BC の共通垂線なので，四面体 ABCD の体積は
 (1/6)√(|a→|²|b→|² - (a→·b→)²)|c→| = (1/6)√(25 · 36 - 6²) · 5 = 10√6。 -/
 theorem part5 {A B C D E F : Space} (h : Setting A B C D E F) (hn : Norms A B C D E F) :
     (volume (convexHull ℝ ({A, B, C, D} : Set Space))).toReal = 10 * √6 := by

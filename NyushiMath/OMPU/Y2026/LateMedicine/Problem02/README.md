@@ -6,7 +6,7 @@ $\log$ は自然対数とし，$x\ne 0$ で定義された関数 $f(x)=x(\log|x|
 
 (2) $\displaystyle\lim_{x\to 0}f(x)$ の値を求めよ。
 
-(3) $\displaystyle\lim_{t\to-\infty}\int_t^{-2}\dfrac{1}{f(x)} \, dx$ の値を求めよ。
+(3) $\displaystyle\lim_{t\to-\infty}\int_t^{-2}\dfrac{dx}{f(x)}$ の値を求めよ。
 
 ## 答え
 

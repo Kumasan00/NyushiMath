@@ -17,7 +17,7 @@ namespace NyushiMath.UEC.Y2025.LateInfoEng.Problem05
 
 open Complex Filter Topology
 
-/-- (1) 楕円 3x² + 2y² - 18x - 4y + 23 = 0。 -/
+/-- (i) 楕円 3x² + 2y² - 18x - 4y + 23 = 0。 -/
 def ellipse : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | 3 * p 0 ^ 2 + 2 * p 1 ^ 2 - 18 * p 0 - 4 * p 1 + 23 = 0}
 
@@ -183,7 +183,7 @@ theorem eq_of_isFoci {F₁ F₂ : EuclideanSpace ℝ (Fin 2)} (h : IsFoci F₁ F
     have e₂ : F₂ = !₂[3, 0] := NyushiMath.eq_vec_iff_fin_two.2 ⟨hx₂, by linarith⟩
     rw [e₁, e₂, Set.pair_comm]
 
-/-- (1) 楕円の焦点は (3, 0)，(3, 2)。 -/
+/-- (i) 楕円の焦点は (3, 0)，(3, 2)。 -/
 theorem part1 (F₁ F₂ : EuclideanSpace ℝ (Fin 2)) :
     IsFoci F₁ F₂ ↔ ({F₁, F₂} : Set (EuclideanSpace ℝ (Fin 2))) = {!₂[3, 0], !₂[3, 2]} := by
   refine ⟨eq_of_isFoci, fun h ↦ ⟨2 * √3, ?_⟩⟩
@@ -197,7 +197,7 @@ theorem part1 (F₁ F₂ : EuclideanSpace ℝ (Fin 2)) :
 def IsEquilateral (p q r : ℂ) : Prop :=
   0 < dist p q ∧ dist p q = dist q r ∧ dist q r = dist r p
 
-/-- (2) A(1 + i)，B(2 - i)，C(z) について △ABC が正三角形となるのは
+/-- (ii) A(1 + i)，B(2 - i)，C(z) について △ABC が正三角形となるのは
 z = 3/2 ± (√3/2)(2 + i) のとき。 -/
 theorem part2 (z : ℂ) :
     IsEquilateral (1 + I) (2 - I) z ↔
@@ -251,7 +251,7 @@ theorem tendsto_sum_fifth :
   rw [intervalIntegral.integral_comp_add_left (fun x ↦ x ^ 5), integral_pow]
   norm_num
 
-/-- (3) (1³ + 2³ + … + n³)³ / {(n + 1)⁵ + (n + 2)⁵ + … + (n + n)⁵}² → 1/7056（n → ∞）。 -/
+/-- (iii) (1³ + 2³ + … + n³)³ / {(n + 1)⁵ + (n + 2)⁵ + … + (n + n)⁵}² → 1/7056（n → ∞）。 -/
 theorem part3 :
     Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 3) ^ 3 /
         (∑ k ∈ Finset.Icc 1 n, ((n : ℝ) + k) ^ 5) ^ 2) atTop (𝓝 (1 / 7056)) := by
@@ -315,7 +315,7 @@ theorem exists_of_mem_Icc {s : ℝ} (hs : s ∈ Set.Icc (9 - 4 * √5) (9 + 4 * 
     nlinarith
   · linear_combination (√s ^ 2 / 5) * h5 + ht
 
-/-- (4) s = x² + y² のとりうる値の範囲は 9 - 4√5 ≤ s ≤ 9 + 4√5。 -/
+/-- (iv) s = x² + y² のとりうる値の範囲は 9 - 4√5 ≤ s ≤ 9 + 4√5。 -/
 theorem part4 (s : ℝ) :
     (∃ x y, (x, y) ∈ D ∧ x ^ 2 + y ^ 2 = s) ↔
       s ∈ Set.Icc (9 - 4 * Real.sqrt 5) (9 + 4 * Real.sqrt 5) := by
@@ -374,7 +374,7 @@ theorem R_mem_D : (1 + 4 / √5, 2 + 2 / √5) ∈ D := by
   field_simp
   linear_combination -4 * h5
 
-/-- (5) k = 2x + y のとりうる値の範囲は 2 - √3 ≤ k ≤ 4 + 2√5。 -/
+/-- (v) k = 2x + y のとりうる値の範囲は 2 - √3 ≤ k ≤ 4 + 2√5。 -/
 theorem part5 (k : ℝ) :
     (∃ x y, (x, y) ∈ D ∧ 2 * x + y = k) ↔
       k ∈ Set.Icc (2 - Real.sqrt 3) (4 + 2 * Real.sqrt 5) := by
@@ -398,7 +398,7 @@ theorem part5 (k : ℝ) :
     simp only
     linear_combination this + t * hR
 
-/-- (6) の対象：D 上で k = 2x + y の値が最大となる点 (x, y) 全体。 -/
+/-- (vi) の対象：D 上で k = 2x + y の値が最大となる点 (x, y) 全体。 -/
 def maxPoints : Set (ℝ × ℝ) :=
   {p | p ∈ D ∧ ∀ q ∈ D, 2 * q.1 + q.2 ≤ 2 * p.1 + p.2}
 
@@ -421,7 +421,7 @@ theorem eq_R_of_mem_D {x y : ℝ} (h : (x, y) ∈ D) (hk : 2 * x + y = 4 + 2 * �
   rw [Prod.mk.injEq]
   exact ⟨by linear_combination e₁, by linear_combination e₂⟩
 
-/-- (6) k = 2x + y の値が最大となる点は (1 + 4/√5, 2 + 2/√5)。 -/
+/-- (vi) k = 2x + y の値が最大となる点は (1 + 4/√5, 2 + 2/√5)。 -/
 theorem part6 : maxPoints = {(1 + 4 / Real.sqrt 5, 2 + 2 / Real.sqrt 5)} := by
   have h5 : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
   have h5' : (0 : ℝ) < √5 := by positivity
@@ -495,7 +495,7 @@ theorem tendsto_sum_fifth_div :
   field_simp
   ring
 
-/-- (3) 別解（和の公式）：(1³ + 2³ + … + n³)³ / {(n + 1)⁵ + (n + 2)⁵ + … + (n + n)⁵}² → 1/7056
+/-- (iii) 別解（和の公式）：(1³ + 2³ + … + n³)³ / {(n + 1)⁵ + (n + 2)⁵ + … + (n + n)⁵}² → 1/7056
 （n → ∞）。 -/
 theorem part3 :
     Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 3) ^ 3 /

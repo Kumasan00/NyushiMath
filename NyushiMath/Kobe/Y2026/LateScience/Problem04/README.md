@@ -3,11 +3,10 @@
 $2$ つの関数
 
 $$
-  y = 1-\frac{2}{\pi}\left|\frac{\pi}{2}-x\right| \quad (0 \leqq x \leqq \pi)
-$$
-
-$$
-  y = \sin x \quad (0 \leqq x \leqq \pi)
+  \begin{aligned}
+    y &= 1-\frac{2}{\pi}\left|\frac{\pi}{2}-x\right| & \quad &(0 \leqq x \leqq \pi) \\
+    y &= \sin x & \quad &(0 \leqq x \leqq \pi)
+  \end{aligned}
 $$
 
 のグラフをそれぞれ $C_1$，$C_2$ とする。以下の問に答えよ。

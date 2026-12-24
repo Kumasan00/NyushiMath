@@ -14,9 +14,9 @@ $$
   R_n(z) = e(\theta_1)\overline{z} + \sqrt{3}\,e(\theta_2)
 $$
 
-をみたす実数 $\theta_1, \theta_2$ をそれぞれ $n$ を用いて表せ。
+をみたす実数 $\theta_1$，$\theta_2$ をそれぞれ $n$ を用いて表せ。
 
-(2) 実数 $a, b$ に対して，
+(2) 実数 $a$，$b$ に対して，
 
 $$
   z_1 = a + bi, \quad z_{n+1} = R_n(z_n) \quad (n = 1, 2, 3, \ldots)
@@ -26,6 +26,6 @@ $$
 
 ## 答え
 
-(1) $\theta_1 = \dfrac{2n - 4}{3}\pi + 2k_1\pi,\ \theta_2 = \dfrac{2n - 1}{6}\pi + 2k_2\pi$（$k_1, k_2$ は整数）
+(1) $\theta_1 = \dfrac{2n - 4}{3}\pi + 2k_1\pi$，$\theta_2 = \dfrac{2n - 1}{6}\pi + 2k_2\pi$（$k_1$，$k_2$ は整数）
 
 (2) $n$ が奇数のとき $z_n = \left\{a + \left(b - \dfrac{\sqrt{3}}{2}(n - 1)\right)i\right\} e\left(\dfrac{n - 1}{3}\pi\right)$，$n$ が偶数のとき $z_n = \left\{a - \dfrac{3}{2} + \left(\dfrac{\sqrt{3}}{2}(n - 1) - b\right)i\right\} e\left(\dfrac{n + 2}{3}\pi\right)$

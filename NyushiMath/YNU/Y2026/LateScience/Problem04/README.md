@@ -2,17 +2,17 @@
 
 実数 $\theta$（$0<\theta<\dfrac{\pi}{2}$）に対して，数列 $\{a_n\}$，$\{b_n\}$ を次の条件 (i)，(ii)，(iii) によって定める。
 
-(i) $a_0=2\cos\theta$，$b_0=2\sin\theta$。
+(i) $a_0=2\cos\theta$，$b_0=2\sin\theta$
 
-(ii) $n=1,2,3,\ldots$ に対して，$a_n=\sqrt{a_{n-1}+2}$。
+(ii) $n=1,2,3,\ldots$ に対して，$a_n=\sqrt{a_{n-1}+2}$
 
-(iii) $n=1,2,3,\ldots$ に対して，$a_nb_n=b_{n-1}$。
+(iii) $n=1,2,3,\ldots$ に対して，$a_nb_n=b_{n-1}$
 
 次の問いに答えよ。
 
 (1) $a_1$，$b_1$，$a_2$，$b_2$ を，それぞれ $\theta$ を用いて表せ。
 
-(2) $n=1,2,\ldots$ に対して，$a_n$ と $b_n$ を，$\theta$ と $n$ を用いてそれぞれ表せ。
+(2) $n=1,2,3,\ldots$ に対して，$a_n$ と $b_n$ を，$\theta$ と $n$ を用いてそれぞれ表せ。
 
 (3) 極限値
 

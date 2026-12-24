@@ -12,7 +12,9 @@ $$
   \end{aligned}
 $$
 
-と定め，ベクトル $\overrightarrow{c_n}$（$n=1,2,3,\ldots$）を $\overrightarrow{c_n}=(a_n,b_n)$ と定める。また，ベクトル $\overrightarrow{d_n}$（$n=1,2,3,\ldots$）を $\overrightarrow{d_n}=\overrightarrow{c_{6n-5}}+\overrightarrow{c_{6n-2}}$ と定める。次の各問いに答えよ。
+と定め，ベクトル $\overrightarrow{c_n}$（$n=1,2,3,\ldots$）を $\overrightarrow{c_n}=(a_n,b_n)$ と定める。また，ベクトル $\overrightarrow{d_n}$（$n=1,2,3,\ldots$）を $\overrightarrow{d_n}=\overrightarrow{c_{6n-5}}+\overrightarrow{c_{6n-2}}$ と定める。
+
+次の各問いに答えよ。
 
 (1) $\overrightarrow{c_n}$ の大きさ $|\overrightarrow{c_n}|$ を求めよ。
 

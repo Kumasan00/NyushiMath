@@ -94,16 +94,16 @@ theorem f_arcsin : f (arcsin (1 / 4)) = 0 := by
   rw [f_eq_zero_iff hc, sin_arcsin (by norm_num) (by norm_num)]
   norm_num
 
-/-- 0 < x < π/2 の範囲で f(x) = 0 となる x がただ1つ存在する（(1) の α）。 -/
+/-- 0 < x < π/2 の範囲で f(x) = 0 となる x がただ1つ存在する（(i) の α）。 -/
 theorem existsUnique_alpha : ∃! α, α ∈ Set.Ioo 0 (π / 2) ∧ f α = 0 := by
   refine ⟨arcsin (1 / 4), ⟨arcsin_mem, f_arcsin⟩, fun y ⟨hy, hfy⟩ ↦ ?_⟩
   rw [← sin_eq_of_f_eq_zero hy hfy, arcsin_sin (by linarith [hy.1, pi_pos]) hy.2.le]
 
-/-- (1) 0 < α < π/2，f(α) = 0 ならば sin α = 1/4。 -/
+/-- (i) 0 < α < π/2，f(α) = 0 ならば sin α = 1/4。 -/
 theorem part1 (α : ℝ) (hα : α ∈ Set.Ioo 0 (π / 2)) (hf : f α = 0) : sin α = 1 / 4 := by
   exact sin_eq_of_f_eq_zero hα hf
 
-/-- (2) lim_{x→-π/2} f(x) = 0。 -/
+/-- (ii) lim_{x→-π/2} f(x) = 0。 -/
 theorem part2 : Tendsto f (𝓝[≠] (-(π / 2))) (𝓝 0) := by
   -- (4 - 3/(1 - sin x))cos x は x = -π/2 で連続（1 - sin(-π/2) = 2 ≠ 0）で，値は 0
   have hs : 1 - sin (-(π / 2)) ≠ 0 := by rw [sin_neg, sin_pi_div_two]; norm_num
@@ -260,7 +260,7 @@ theorem strictAntiOn_f₅ : StrictAntiOn f (Set.Ioc (π / 2) π) := by
   exact deriv_f_neg (cos_neg_of_gt hx.1 hx.2.le).ne
     (by linarith [sin_pos_of_pos_of_lt_pi (by linarith [pi_pos, hx.1] : 0 < x) hx.2])
 
-/-- (3) 方程式 f'(x) = 0 の解は x = -5π/6，-π/6。 -/
+/-- (iii) 方程式 f'(x) = 0 の解は x = -5π/6，-π/6。 -/
 theorem part3 : {x ∈ domain | deriv f x = 0} = {-(5 * π / 6), -(π / 6)} := by
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -307,7 +307,7 @@ theorem isLocalMax_f : IsLocalMax f (-(π / 6)) := by
   · exact strictAntiOn_f₄.antitoneOn ⟨le_rfl, by linarith [pi_pos]⟩
       ⟨h, by linarith [hy.2, pi_pos]⟩ h
 
-/-- 定義域で f が極値をとる点では f'(x) = 0 なので，x = -5π/6 または x = -π/6（(3) より）。 -/
+/-- 定義域で f が極値をとる点では f'(x) = 0 なので，x = -5π/6 または x = -π/6（(iii) より）。 -/
 theorem mem_of_isExtr {x : ℝ} (hx : x ∈ domain) (h : IsLocalMin f x ∨ IsLocalMax f x) :
     x = -(5 * π / 6) ∨ x = -(π / 6) := by
   have hd := hasDerivAt_f (cos_ne_zero_of_mem_domain hx)
@@ -316,7 +316,7 @@ theorem mem_of_isExtr {x : ℝ} (hx : x ∈ domain) (h : IsLocalMin f x ∨ IsLo
   rw [part3] at this
   simpa using this
 
-/-- (4) f は x = -5π/6 で極小値 -√3，x = -π/6 で極大値 √3 をとり，ほかに極値はない。 -/
+/-- (iv) f は x = -5π/6 で極小値 -√3，x = -π/6 で極大値 √3 をとり，ほかに極値はない。 -/
 theorem part4 :
     {x ∈ domain | IsLocalMin f x} = {-(5 * π / 6)} ∧ f (-(5 * π / 6)) = -√3 ∧
       {x ∈ domain | IsLocalMax f x} = {-(π / 6)} ∧ f (-(π / 6)) = √3 := by
@@ -538,7 +538,7 @@ theorem integral_f : ∫ x in (0 : ℝ)..arcsin (1 / 4), f x = 1 + 3 * log (3 / 
     rw [f_eq (hcos x hx)]
     ring
 
-/-- (5) 面積は S = 1 + 3 log(3/4)。 -/
+/-- (v) 面積は S = 1 + 3 log(3/4)。 -/
 theorem part5 : (volume region).toReal = 1 + 3 * log (3 / 4) := by
   have hα := arcsin_mem
   have hcos : ∀ x ∈ Set.Icc 0 (arcsin (1 / 4)), cos x ≠ 0 := fun x hx ↦
@@ -685,7 +685,7 @@ theorem mem_image₂ (k : ℝ) :
     exact ⟨strictMonoOn_f₂ ⟨le_rfl, by linarith [pi_pos]⟩ ⟨hθ.1.le, hθ.2⟩ hθ.1,
       f_neg_of_mem (by linarith [hθ.1, pi_pos]) hθ.2⟩
   · rintro ⟨h₁, h₂⟩
-    -- (2) より，-π/2 の左の近くに f(b) > k となる b がある
+    -- (ii) より，-π/2 の左の近くに f(b) > k となる b がある
     obtain ⟨b, hbk, hb⟩ := ((part2.mono_left (nhdsLT_le_nhdsNE _)).eventually
       (lt_mem_nhds h₂) |>.and (Ioo_mem_nhdsLT (by linarith [pi_pos] :
         -(5 * π / 6) < -(π / 2)))).exists
@@ -703,7 +703,7 @@ theorem mem_image₃ (k : ℝ) :
     exact ⟨f_pos_of_mem hθ.1 (by linarith [hθ.2, pi_pos]),
       strictMonoOn_f₃.monotoneOn hθ ⟨by linarith [pi_pos], le_rfl⟩ hθ.2⟩
   · rintro ⟨h₁, h₂⟩
-    -- (2) より，-π/2 の右の近くに f(a) < k となる a がある
+    -- (ii) より，-π/2 の右の近くに f(a) < k となる a がある
     obtain ⟨a, hak, ha⟩ := ((part2.mono_left (nhdsGT_le_nhdsNE _)).eventually
       (gt_mem_nhds h₁) |>.and (Ioo_mem_nhdsGT (by linarith [pi_pos] :
         -(π / 2) < -(π / 6)))).exists
@@ -787,7 +787,7 @@ theorem encard_sep_domain (k : ℝ) :
   all_goals
     exact hd fun θ hθ θ' hθ' ↦ by linarith [hθ.1.1, hθ.1.2, hθ'.1.1, hθ'.1.2, pi_pos]
 
-/-- (6) 方程式 4cos²θ - 3sin θ - 3 - k cos θ = 0 が -π < θ < π の範囲に異なる4個の実数解をもつ
+/-- (vi) 方程式 4cos²θ - 3sin θ - 3 - k cos θ = 0 が -π < θ < π の範囲に異なる4個の実数解をもつ
 のは，-√3 < k < -1，-1 < k < 0，0 < k < √3 のいずれかのとき。 -/
 theorem part6 (k : ℝ) :
     {θ | θ ∈ Set.Ioo (-π) π ∧ 4 * cos θ ^ 2 - 3 * sin θ - 3 - k * cos θ = 0}.encard = 4 ↔
@@ -878,7 +878,7 @@ theorem part6 (k : ℝ) :
 
 namespace Alt.LHopital
 
-/-- (2) 別解（ロピタルの定理）：lim_{x→-π/2} f(x) = 0。(sin x + 1)/cos x は 0/0 の形で，分子・分母の
+/-- (ii) 別解（ロピタルの定理）：lim_{x→-π/2} f(x) = 0。(sin x + 1)/cos x は 0/0 の形で，分子・分母の
 導関数の比 cos x/(-sin x) → 0/1 = 0 なので (sin x + 1)/cos x → 0，よって f(x) → 4·0 - 3·0 = 0。 -/
 theorem part2 : Tendsto f (𝓝[≠] (-(π / 2))) (𝓝 0) := by
   have hnum : Tendsto (fun x ↦ sin x + 1) (𝓝[≠] (-(π / 2))) (𝓝 0) := by

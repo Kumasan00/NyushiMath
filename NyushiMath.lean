@@ -253,6 +253,7 @@ public import NyushiMath.Lib.EnclosedTriangle
 public import NyushiMath.Lib.Graph
 public import NyushiMath.Lib.InclusionExclusion
 public import NyushiMath.Lib.IncreaseDecrease
+public import NyushiMath.Lib.InfiniteTrials
 public import NyushiMath.Lib.InscribedAngle
 public import NyushiMath.Lib.Integral
 public import NyushiMath.Lib.IntermediateValue

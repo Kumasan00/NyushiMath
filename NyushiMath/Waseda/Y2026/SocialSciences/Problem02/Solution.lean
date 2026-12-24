@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Combinatorics
+import NyushiMath.Lib.InfiniteTrials
 
 /-!
 # 早稲田大学 2026年度入試 社会科学部 第2問
@@ -233,98 +234,17 @@ theorem part2 (n : ℕ) :
 /-! ### (3) の補題 -/
 
 /-- 1 回目の結果が c で，2 回目以降の結果が ω である目の列。 -/
-def cons (c : Fin 6) (ω : ℕ → Fin 6) : ℕ → Fin 6
-  | 0 => c
-  | i + 1 => ω i
+def cons (c : Fin 6) (ω : ℕ → Fin 6) : ℕ → Fin 6 := fun i ↦ Nat.casesOn i c ω
 
 /-- P は確率（全体の確率が 1）である。 -/
 instance : IsProbabilityMeasure P := by unfold P; infer_instance
 
-/-- さいころを 1 回投げて，決まった目が出る確率は 1/6。 -/
-theorem uniformOn_singleton_die (c : Fin 6) :
-    ProbabilityTheory.uniformOn (Set.univ : Set (Fin 6)) {c} = 1 / 6 := by
-  rw [ProbabilityTheory.uniformOn_univ, Measure.count_singleton]
-  simp
-
-/-- 1 回目の目と 2 回目以降の目の列を並べる対応は可測。 -/
-theorem measurable_cons : Measurable fun p : Fin 6 × (ℕ → Fin 6) ↦ cons p.1 p.2 := by
-  refine measurable_pi_iff.2 fun i ↦ ?_
-  cases i with
-  | zero => exact measurable_fst
-  | succ i => exact (measurable_pi_apply i).comp measurable_snd
-
-/-- 1 回目の目と 2 回目以降の目の列は独立で，2 回目以降の目の列の確率は P と同じ。 -/
-theorem map_cons :
-    ((ProbabilityTheory.uniformOn (Set.univ : Set (Fin 6))).prod P).map
-      (fun p : Fin 6 × (ℕ → Fin 6) ↦ cons p.1 p.2) = P := by
-  refine Measure.eq_infinitePi _ fun s t ht ↦ ?_
-  rw [Measure.map_apply measurable_cons (.pi s.countable_toSet ht)]
-  -- 1 回目の条件と 2 回目以降の条件に分ける。
-  have hset : (fun p : Fin 6 × (ℕ → Fin 6) ↦ cons p.1 p.2) ⁻¹' (Set.pi s t) =
-      (if 0 ∈ s then t 0 else Set.univ) ×ˢ
-        Set.pi (s.preimage Nat.succ Nat.succ_injective.injOn : Finset ℕ) (fun i ↦ t (i + 1)) := by
-    ext ⟨c, ω⟩
-    simp only [Set.mem_preimage, Set.mem_pi, mem_coe, Set.mem_prod, mem_preimage]
-    constructor
-    · intro h
-      refine ⟨?_, fun i hi ↦ h (i + 1) hi⟩
-      split_ifs with h0
-      · exact h 0 h0
-      · trivial
-    · rintro ⟨h0, h⟩ i hi
-      cases i with
-      | zero => rwa [ite_eq_left hi] at h0
-      | succ i => exact h i hi
-  rw [hset, Measure.prod_prod, P, Measure.infinitePi_pi _ fun i _ ↦ (Set.toFinite _).measurableSet]
-  classical
-  rw [prod_preimage' Nat.succ s Nat.succ_injective.injOn
-    (fun i ↦ ProbabilityTheory.uniformOn Set.univ (t i))]
-  by_cases h0 : 0 ∈ s
-  · rw [ite_eq_left h0, ← mul_prod_erase s _ h0]
-    congr 2
-    ext i
-    cases i <;> simp
-  · rw [ite_eq_right h0, measure_univ, one_mul]
-    congr 1
-    ext i
-    cases i <;> simp [h0]
-
 /-- 1 回目の結果 c で場合分けすると，P(S) = Σ_c (1/6)P(1 回目が c のときに S が起こる)。 -/
-theorem prob_first (S : Set (ℕ → Fin 6)) : P S = ∑ c : Fin 6, 1 / 6 * P {ω | cons c ω ∈ S} := by
-  let e : (Fin 6 × (ℕ → Fin 6)) ≃ᵐ (ℕ → Fin 6) :=
-    { toFun := fun p ↦ cons p.1 p.2
-      invFun := fun ω ↦ (ω 0, fun i ↦ ω (i + 1))
-      left_inv := fun _ ↦ rfl
-      right_inv := fun ω ↦ by ext i; cases i <;> rfl
-      measurable_toFun := measurable_cons
-      measurable_invFun := by
-        change Measurable fun ω : ℕ → Fin 6 ↦ (ω 0, fun i ↦ ω (i + 1))
-        fun_prop }
-  have he : (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 6))).prod P (e ⁻¹' S) = P S := by
-    rw [← e.map_apply]
-    exact congrArg (· S) map_cons
-  have hD (c : Fin 6) : (e ⁻¹' S) ∩ Prod.fst ⁻¹' {c} = {c} ×ˢ {ω | cons c ω ∈ S} := by
-    ext ⟨d, ω⟩
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_prod,
-      Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h, rfl⟩; exact ⟨rfl, h⟩
-    · rintro ⟨rfl, h⟩; exact ⟨h, rfl⟩
-  rw [← he]
-  have := sum_measure_preimage_singleton (μ := ((ProbabilityTheory.uniformOn
-    (Set.univ : Set (Fin 6))).prod P).restrict (e ⁻¹' S)) (f := Prod.fst) univ
-    fun c _ ↦ measurable_fst (measurableSet_singleton c)
-  simp only [coe_univ, Set.preimage_univ, Measure.restrict_apply_univ] at this
-  rw [← this]
-  refine sum_congr rfl fun c _ ↦ ?_
-  rw [Measure.restrict_apply (measurable_fst (measurableSet_singleton c)), Set.inter_comm, hD,
-    Measure.prod_prod, uniformOn_singleton_die]
-
-/-- `prob_first` の実数版。 -/
 theorem probReal_first (S : Set (ℕ → Fin 6)) :
     P.real S = ∑ c : Fin 6, 1 / 6 * P.real {ω | cons c ω ∈ S} := by
-  rw [measureReal_def, prob_first, ENNReal.toReal_sum fun c _ ↦ by finiteness]
-  simp [measureReal_def]
+  have h := NyushiMath.infinitePi_uniformOn_real_first S
+  rw [Fintype.card_fin, Nat.cast_ofNat] at h
+  exact h
 
 /-- (3) の事象：奇数回目に初めて 0 以外の目が出て，その目が 2。 -/
 def oddTwo : Set (ℕ → Fin 6) := {ω | ∃ i, Odd (i + 1) ∧ FirstNonzero ω i ∧ eye (ω i) = 2}
@@ -462,6 +382,12 @@ theorem measurableSet_first_two_at (n : ℕ) :
     simp only [Set.ofPred_forall]
     exact .iInter fun j ↦ .iInter fun _ ↦ h j (eye · = 0)
   exact ((h (2 * n) (eye · ≠ 0)).inter h0).inter (h (2 * n) (eye · = 2))
+
+/-- さいころを 1 回投げて，決まった目が出る確率は 1/6。 -/
+theorem uniformOn_singleton_die (c : Fin 6) :
+    ProbabilityTheory.uniformOn (Set.univ : Set (Fin 6)) {c} = 1 / 6 := by
+  rw [ProbabilityTheory.uniformOn_univ, Measure.count_singleton]
+  simp
 
 /-- 1 回目から 2n 回目まで 0 の目が出て，2n + 1 回目に 2 の目が出る確率は (1/6)(1/4)ⁿ。 -/
 theorem prob_first_two_at (n : ℕ) :

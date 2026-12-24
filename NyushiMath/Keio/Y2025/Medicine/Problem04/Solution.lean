@@ -66,8 +66,11 @@ def IsFace (F : Set Space) : Prop :=
 def Q (a₁ b₁ a₂ c₂ a b a₄ b₄ c₄ : ℝ) : Fin 5 → Space :=
   ![!₂[0, 0, 0], !₂[a₁, b₁, 1], !₂[a₂, 1, c₂], !₂[a, b, 0], !₂[a₄, b₄, c₄]]
 
-/-- 2平面 α，β は直交する：法線どうしが垂直。 -/
-def PlanesPerp (α β : AffineSubspace ℝ Space) : Prop := α.directionᗮ ⟂ β.directionᗮ
+/-- 2平面 α，β は直交する：なす角が 90° である。すなわち，交線 OD 上の点 O を通り交線に垂直な直線を，
+α 上に OA，β 上に OB と引くと，∠AOB = 90°。 -/
+def PlanesPerp (α β : AffineSubspace ℝ Space) : Prop :=
+  ∃ O D A B, O ∈ α ∧ O ∈ β ∧ D ∈ α ∧ D ∈ β ∧ A ∈ α ∧ B ∈ β ∧ D ≠ O ∧ A ≠ O ∧ B ≠ O ∧
+    ∠ A O D = π / 2 ∧ ∠ B O D = π / 2 ∧ ∠ A O B = π / 2
 
 /-- (2) の条件（X = Q_{i-1}，Y = Q_i，Z = Q_{i+1}）：Y は T の頂点でなく，T の辺上にもない。
 3点 X，Y，Z は平面を定め（同一直線上にない），Y を含む T の面 F はその平面と直交する。F とその平面が

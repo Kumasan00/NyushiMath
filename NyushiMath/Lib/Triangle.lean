@@ -37,6 +37,9 @@ import NyushiMath.Lib.Vector
   （`crossProduct_ne_zero_iff_linearIndependent`）で，平面の座標で書いた形はない。
 - 三角形の面積と内接円の半径 S = ½ r(a + b + c)（r = 2S/(a + b + c)）。内接円は「3辺のそれぞれに，
   その辺上の点で接する円」（辺を含む直線との共有点がただ1つで，それが辺上にある）として書く。
+- 三角形の内接円の存在：一直線上にない3点を頂点とする三角形には，3辺のそれぞれにその辺上の点で接する円が
+  ある。Mathlib の `Affine.Simplex.insphere` と接点 `touchpoint` についての定理を，辺を含む直線との共有点が
+  ただ1つで，それが辺上にあるという形に書き直して示す。平面・空間の三角形をまとめて内積空間 `E` で示す。
 - 三角形の成立条件：3辺の長さが x, y, z の三角形が存在する ⟺ x < y + z，y < z + x，z < x + y。
   三角形は一直線上にない3点（`AffineIndependent ℝ ![A, B, C]`）で表す。⇒ は Mathlib の
   `dist_lt_dist_add_dist_iff`（等号は3点が一直線上にあるときだけ）から，⇐ は直交する単位ベクトル
@@ -689,6 +692,29 @@ theorem inradius_eq_area {A B C : EuclideanSpace ℝ (Fin 2)}
     positivity
   rw [area_triangle_eq_inradius hABC ω hAB hBC hCA]
   field_simp
+
+/-- 三角形の内接円の存在：一直線上にない3点 A, B, C を頂点とする三角形には，3辺 AB, BC, CA のそれぞれに，
+その辺上の点で接する円（辺を含む直線との共有点がただ1つで，それが辺上にある）がある。空間の三角形では，
+この条件を満たす球面になる。 -/
+theorem exists_incircle {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A B C : E}
+    (h : AffineIndependent ℝ ![A, B, C]) :
+    ∃ ω : EuclideanGeometry.Sphere E,
+      (∃ Q ∈ segment ℝ A B, (line[ℝ, A, B] : Set E) ∩ ω = {Q}) ∧
+        (∃ Q ∈ segment ℝ B C, (line[ℝ, B, C] : Set E) ∩ ω = {Q}) ∧
+        ∃ Q ∈ segment ℝ C A, (line[ℝ, C, A] : Set E) ∩ ω = {Q} := by
+  let T : Affine.Triangle ℝ E := ⟨![A, B, C], h⟩
+  have key {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+      ∃ Q ∈ segment ℝ (T.points i) (T.points j),
+        (line[ℝ, T.points i, T.points j] : Set E) ∩ T.insphere = {Q} := by
+    refine ⟨T.touchpoint ∅ k,
+      mem_segment_iff_wbtw.2 (T.sbtw_touchpoint_empty hik hij hjk.symm).wbtw, ?_⟩
+    rw [inter_sphere_eq_singleton_iff]
+    have hs : ({k}ᶜ : Set (Fin 3)) = {i, j} := by grind
+    simpa [Affine.Simplex.range_faceOpposite_points, hs, Set.image_insert_eq] using
+      T.isTangentAt_insphere_touchpoint k
+  exact ⟨T.insphere, key (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide),
+    key (i := 1) (j := 2) (k := 0) (by decide) (by decide) (by decide),
+    key (i := 2) (j := 0) (k := 1) (by decide) (by decide) (by decide)⟩
 
 section TriangleInequality
 

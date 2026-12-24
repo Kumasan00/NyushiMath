@@ -42,23 +42,11 @@ def IsIncircle (S : Sphere Plane) : Prop :=
 
 /-- 三角形 ABC の内接円が存在する。 -/
 theorem exists_isIncircle : ∃ S, IsIncircle S := by
-  -- 原点 O を中心とする半径 1 の円は，3辺に各辺の中点で接する
-  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have key (X Y : Plane)
-      (hd : (AffineMap.lineMap X Y (1 / 2 : ℝ) 0 - O 0) ^ 2 +
-        (AffineMap.lineMap X Y (1 / 2 : ℝ) 1 - O 1) ^ 2 = 1 ^ 2)
-      (hi : ⟪Y - X, AffineMap.lineMap X Y (1 / 2 : ℝ) - O⟫ = 0) :
-      ∃ Q ∈ segment ℝ X Y, (line[ℝ, X, Y] : Set Plane) ∩ (⟨O, 1⟩ : Sphere Plane) = {Q} := by
-    exact (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
-      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, (NyushiMath.mem_sphere_iff_fin_two zero_le_one).2 hd, hi⟩
-  refine ⟨⟨O, 1⟩, key A B ?_ ?_, key B C ?_ ?_, key C A ?_ ?_⟩ <;>
-    simp [A, B, C, O, AffineMap.lineMap_apply_module, NyushiMath.inner_eq_fin_two]
-  · linear_combination (1 / 4) * hs
-  · linear_combination (1 / 2) * hs
-  · ring
-  · ring
-  · linear_combination (1 / 4) * hs
-  · linear_combination (-1 / 2) * hs
+  -- 3点 A，B，C は一直線上にない
+  refine NyushiMath.exists_incircle (NyushiMath.affineIndependent_iff_cross_ne_zero_fin_two.2 ?_)
+  have hs : 0 < √3 := by positivity
+  simp only [A, B, C, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  exact ne_of_gt (by linarith)
 
 /-- 内接円が辺 BC に接することから，中心 (x₀, y₀) と半径 r について (y₀ + 1)² = r²，r ≥ 0。 -/
 theorem side_BC {S : Sphere Plane}

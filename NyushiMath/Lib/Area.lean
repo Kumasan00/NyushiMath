@@ -23,10 +23,13 @@ import NyushiMath.Lib.Trigonometric
 - 直線・平面で切り分けた図形の面積・体積は，分けた部分の和（共通部分が超平面・全体でないアフィン
   部分空間に含まれるとき）。一般形は次元によらない形でここに置き，座標平面の直線 ax + by = c，
   2点を通る直線の場合も置く。平面の場合は `NyushiMath/Lib/Volume.lean` に置く。
+- 対称な図形の面積・体積は，対称の軸・平面（中心を通る直線・平面）で切った半分の2倍。一般形は次元に
+  よらない形で置き，点に関する対称と，座標平面で直線 y = x・x 軸・y 軸に関する対称の場合も置く。
 - 媒介変数表示の曲線 x = x(t), y = y(t)（x は増加，y ≥ 0）と x 軸で挟まれた図形の面積は
   ∫ y dx = ∫_a^b y(t) x'(t) dt。
 - 円環（円板）の面積 π(r₂² - r₁²)（Mathlib の `ℝ × ℝ` の `Metric.ball` は max ノルムの球）。
   中心 (a, b) の円板 (x - a)² + (y - b)² ≤ r²（境界を含まないものも）の面積 πr²。
+- 楕円 (x - x₀)²/a² + (y - y₀)²/b² ≤ 1 の面積 πab。
 - 極方程式の面積の公式 ∫_a^b ½r² dθ（2曲線 r = ρ₁(θ)，r = ρ₂(θ) の間の部分の形も）。
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)（中心が原点の場合と一般の点 c の場合）。
   中心角が π 以下の扇形は，円板と2つの半平面の共通部分。半円（円板と，中心を通る直線の片側の
@@ -188,63 +191,102 @@ theorem volume_iUnion_of_inter_subset_hyperplanes {E : Type*} [NormedAddCommGrou
       fun i ↦ (hS i).measurableSet.nullMeasurableSet,
     tsum_fintype, ENNReal.toReal_sum fun i _ ↦ (hS i).measure_lt_top.ne]
 
-/-- x 軸について対称な図形の面積は，x 軸より下の部分の面積の2倍：図形 S（null 可測）が x 軸に
-関する対称移動 (x, y) ↦ (x, -y) で S に移るとき，S の面積は S のうち y ≤ 0 の部分の面積の2倍。
-y ≥ 0 の部分は y ≤ 0 の部分を対称移動したもので，両者の重なりは x 軸上にあって面積 0。 -/
-theorem volume_eq_two_mul_of_symm_xAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (p.1, -p.2) ∈ S)
-    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | p.2 ≤ 0}) := by
-  set σ : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.1, -p.2)
-  have hσ : MeasurePreserving σ :=
-    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
-  have hL : NullMeasurableSet (S ∩ {p | p.2 ≤ 0}) :=
-    hm.inter (measurableSet_le measurable_snd measurable_const).nullMeasurableSet
-  have hunion : S = (S ∩ {p | p.2 ≤ 0}) ∪ σ ⁻¹' (S ∩ {p | p.2 ≤ 0}) := by
+/-- 対称な図形の面積・体積は，対称の軸・平面（中心を通る直線・平面）で切った半分の2倍：有限次元の
+実ノルム空間の加法的 Haar 測度 μ について，σ を測度を変えない対称移動（2回行うともとに戻る），
+f(x) = c（f は 0 でない線形写像）を σ が両側を入れ替える超平面（f(σ(x)) = 2c - f(x)）とする。
+図形 S（null 可測）が σ で S に移るとき，S の測度は S のうち f(x) ≥ c の部分の測度の2倍。
+f(x) ≤ c の部分は f(x) ≥ c の部分を σ で移したもので，両者の重なりは超平面上にあって測度 0
+（`addHaar_setOf_linear_eq`）。 -/
+theorem volume_eq_two_mul_of_symm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {S : Set E} {σ : E → E} (hσ : MeasurePreserving σ μ μ)
+    (hinv : Function.Involutive σ) (hS : ∀ p ∈ S, σ p ∈ S) (hm : NullMeasurableSet S μ)
+    {f : E →ₗ[ℝ] ℝ} (hf : f ≠ 0) {c : ℝ} (hfσ : ∀ p, f (σ p) = 2 * c - f p) :
+    μ S = 2 * μ (S ∩ {p | c ≤ f p}) := by
+  have hH : NullMeasurableSet (S ∩ {p | c ≤ f p}) μ :=
+    hm.inter (measurableSet_le measurable_const
+      f.continuous_of_finiteDimensional.measurable).nullMeasurableSet
+  have hunion : S = (S ∩ {p | c ≤ f p}) ∪ σ ⁻¹' (S ∩ {p | c ≤ f p}) := by
     ext p
     constructor
     · intro hp
-      rcases le_total p.2 0 with h | h
+      rcases le_total c (f p) with h | h
       · exact Or.inl ⟨hp, h⟩
-      · exact Or.inr ⟨hS p hp, neg_nonpos.2 h⟩
+      · refine Or.inr ⟨hS p hp, ?_⟩
+        rw [mem_ofPred_eq, hfσ]
+        linarith
     · rintro (h | h)
       · exact h.1
-      · simpa [σ] using hS _ h.1
-  have hdisj : AEDisjoint volume (S ∩ {p | p.2 ≤ 0}) (σ ⁻¹' (S ∩ {p | p.2 ≤ 0})) :=
-    measure_mono_null (fun p hp ↦ le_antisymm hp.1.2 (neg_nonpos.1 hp.2.2)) volume_xAxis
-  calc volume S = volume ((S ∩ {p | p.2 ≤ 0}) ∪ σ ⁻¹' (S ∩ {p | p.2 ≤ 0})) :=
-        congrArg volume hunion
+      · exact hinv p ▸ hS _ h.1
+  have hdisj : AEDisjoint μ (S ∩ {p | c ≤ f p}) (σ ⁻¹' (S ∩ {p | c ≤ f p})) := by
+    refine measure_mono_null (fun p hp ↦ ?_) (addHaar_setOf_linear_eq μ hf c)
+    have h₁ : c ≤ f p := hp.1.2
+    have h₂ : c ≤ f (σ p) := hp.2.2
+    rw [hfσ] at h₂
+    exact le_antisymm (by linarith) h₁
+  calc μ S = μ ((S ∩ {p | c ≤ f p}) ∪ σ ⁻¹' (S ∩ {p | c ≤ f p})) := congrArg μ hunion
     _ = _ := by
-      rw [measure_union₀ (hL.preimage hσ.quasiMeasurePreserving) hdisj, hσ.measure_preimage hL,
+      rw [measure_union₀ (hH.preimage hσ.quasiMeasurePreserving) hdisj, hσ.measure_preimage hH,
         two_mul]
 
+/-- 点対称な図形の面積・体積は，対称の中心を通る直線・平面で切った半分の2倍：図形 S（null 可測）が
+点 c に関する対称移動 p ↦ 2c - p で S に移るとき，S の測度は S のうち f(p) ≥ f(c)（f は 0 でない
+線形写像）の部分の測度の2倍。`volume_eq_two_mul_of_symm` で σ(p) = 2c - p の場合。 -/
+theorem volume_eq_two_mul_of_symm_point {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {S : Set E} {c : E} (hS : ∀ p ∈ S, (2 : ℝ) • c - p ∈ S)
+    (hm : NullMeasurableSet S μ) {f : E →ₗ[ℝ] ℝ} (hf : f ≠ 0) :
+    μ S = 2 * μ (S ∩ {p | f c ≤ f p}) :=
+  volume_eq_two_mul_of_symm μ (Measure.measurePreserving_sub_left μ ((2 : ℝ) • c))
+    (sub_sub_cancel _) hS hm hf fun p ↦ by simp
+
+/-- 直線 y = x について対称な図形の面積は，y ≤ x の部分の面積の2倍：図形 S（null 可測）が x と y を
+入れ替える対称移動で S に移るとき，S の面積は S のうち y ≤ x の部分の面積の2倍。
+`volume_eq_two_mul_of_symm` で σ(x, y) = (y, x)，f(x, y) = x - y，c = 0 の場合。 -/
+theorem volume_eq_two_mul_of_symm_swap {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, p.swap ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | p.2 ≤ p.1}) := by
+  have hf : LinearMap.fst ℝ ℝ ℝ - LinearMap.snd ℝ ℝ ℝ ≠ 0 := fun h ↦ by
+    simpa using LinearMap.congr_fun h (1, 0)
+  simpa using volume_eq_two_mul_of_symm volume Measure.measurePreserving_swap Prod.swap_swap hS hm
+    hf (c := 0) fun p ↦ by simp
+
+/-- 直線 y = x について対称な図形の面積は，x ≤ y の部分の面積の2倍：
+`volume_eq_two_mul_of_symm` で σ(x, y) = (y, x)，f(x, y) = y - x，c = 0 の場合。 -/
+theorem volume_eq_two_mul_of_symm_swap' {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, p.swap ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | p.1 ≤ p.2}) := by
+  have hf : LinearMap.snd ℝ ℝ ℝ - LinearMap.fst ℝ ℝ ℝ ≠ 0 := fun h ↦ by
+    simpa using LinearMap.congr_fun h (0, 1)
+  simpa using volume_eq_two_mul_of_symm volume Measure.measurePreserving_swap Prod.swap_swap hS hm
+    hf (c := 0) fun p ↦ by simp
+
+/-- x 軸について対称な図形の面積は，x 軸より下の部分の面積の2倍：図形 S（null 可測）が x 軸に
+関する対称移動 (x, y) ↦ (x, -y) で S に移るとき，S の面積は S のうち y ≤ 0 の部分の面積の2倍。
+`volume_eq_two_mul_of_symm` で σ(x, y) = (x, -y)，f(x, y) = -y，c = 0 の場合。 -/
+theorem volume_eq_two_mul_of_symm_xAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (p.1, -p.2) ∈ S)
+    (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | p.2 ≤ 0}) := by
+  have hf : -LinearMap.snd ℝ ℝ ℝ ≠ 0 := fun h ↦ by simpa using LinearMap.congr_fun h (0, 1)
+  simpa using volume_eq_two_mul_of_symm volume
+    ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume))
+    (fun p ↦ by simp) hS hm hf (c := 0) fun p ↦ by simp
+
 /-- x 軸について対称な図形の面積は，x 軸より上の部分の面積の2倍：
-`volume_eq_two_mul_of_symm_xAxis` で y ≥ 0 の部分をとる場合（y ≥ 0 の部分は y ≤ 0 の部分を
-対称移動したもの）。 -/
+`volume_eq_two_mul_of_symm` で σ(x, y) = (x, -y)，f(x, y) = y，c = 0 の場合。 -/
 theorem volume_eq_two_mul_of_symm_xAxis' {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (p.1, -p.2) ∈ S)
     (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | 0 ≤ p.2}) := by
-  have hσ : MeasurePreserving (fun p : ℝ × ℝ ↦ (p.1, -p.2)) :=
-    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
-  have hpre : S ∩ {p | 0 ≤ p.2} = (fun p : ℝ × ℝ ↦ (p.1, -p.2)) ⁻¹' (S ∩ {p | p.2 ≤ 0}) := by
-    ext p
-    refine ⟨fun h ↦ ⟨hS p h.1, neg_nonpos.2 h.2⟩, fun h ↦ ⟨by simpa using hS _ h.1, ?_⟩⟩
-    exact neg_nonpos.1 h.2
-  rw [hpre, hσ.measure_preimage
-    (hm.inter (measurableSet_le measurable_snd measurable_const).nullMeasurableSet)]
-  exact volume_eq_two_mul_of_symm_xAxis hS hm
+  have hf : LinearMap.snd ℝ ℝ ℝ ≠ 0 := fun h ↦ by simpa using LinearMap.congr_fun h (0, 1)
+  simpa using volume_eq_two_mul_of_symm volume
+    ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume))
+    (fun p ↦ by simp) hS hm hf (c := 0) fun p ↦ by simp
 
 /-- y 軸について対称な図形の面積は，y 軸より右の部分の面積の2倍：図形 S（null 可測）が y 軸に
 関する対称移動 (x, y) ↦ (-x, y) で S に移るとき，S の面積は S のうち x ≥ 0 の部分の面積の2倍。
-x と y を入れ替えて `volume_eq_two_mul_of_symm_xAxis'` に帰着する。 -/
+`volume_eq_two_mul_of_symm` で σ(x, y) = (-x, y)，f(x, y) = x，c = 0 の場合。 -/
 theorem volume_eq_two_mul_of_symm_yAxis {S : Set (ℝ × ℝ)} (hS : ∀ p ∈ S, (-p.1, p.2) ∈ S)
     (hm : NullMeasurableSet S) : volume S = 2 * volume (S ∩ {p | 0 ≤ p.1}) := by
-  have hswap : MeasurePreserving (Prod.swap : ℝ × ℝ → ℝ × ℝ) := by
-    rw [Measure.volume_eq_prod]
-    exact Measure.measurePreserving_swap
-  have h := volume_eq_two_mul_of_symm_xAxis' (S := Prod.swap ⁻¹' S)
-    (fun p hp ↦ by simpa using hS _ hp) (hm.preimage hswap.quasiMeasurePreserving)
-  rwa [hswap.measure_preimage hm, show Prod.swap ⁻¹' S ∩ {p : ℝ × ℝ | 0 ≤ p.2} =
-      Prod.swap ⁻¹' (S ∩ {p | 0 ≤ p.1}) from rfl,
-    hswap.measure_preimage (hm.inter (measurableSet_le measurable_const
-      measurable_fst).nullMeasurableSet)] at h
+  have hf : LinearMap.fst ℝ ℝ ℝ ≠ 0 := fun h ↦ by simpa using LinearMap.congr_fun h (1, 0)
+  simpa using volume_eq_two_mul_of_symm volume
+    ((Measure.measurePreserving_neg volume).prod (MeasurePreserving.id volume))
+    (fun p ↦ by simp) hS hm hf (c := 0) fun p ↦ by simp
 
 /-- a ≤ b で，f，g が a ≤ x ≤ b で積分可能で f(x) ≤ g(x) のとき，2曲線 y = f(x), y = g(x) と
 2直線 x = a, x = b で囲まれた図形の面積は ∫_a^b (g(x) - f(x)) dx。
@@ -568,6 +610,29 @@ theorem volume_openDisk (a b : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     exact sq_lt_sq₀ (norm_nonneg z) hr
   rw [hset, Complex.volume_ball, ← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_coe_nnreal,
     NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
+
+/-- 楕円の面積：a, b > 0 のとき，(x - x₀)²/a² + (y - y₀)²/b² ≤ 1 の表す図形の面積は πab
+（半径 1 の円板 `volume_closedDisk` を x 軸方向に a 倍，y 軸方向に b 倍に拡大したもの）。
+楕円で囲まれた部分は `closure_enclosed_ellipse` でこの図形に言い換える。 -/
+theorem volume_ellipse {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x₀ y₀ : ℝ) :
+    volume {p : ℝ × ℝ | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 ≤ 1} =
+      ENNReal.ofReal (π * a * b) := by
+  set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+    LinearMap.prodMap (a⁻¹ • LinearMap.id) (b⁻¹ • LinearMap.id) with hL
+  have hdet : LinearMap.det L = (a * b)⁻¹ := by
+    simp [hL, LinearMap.det_prodMap, mul_inv_rev, mul_comm]
+  have hset : {p : ℝ × ℝ | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 ≤ 1} =
+      L ⁻¹' {p | (p.1 - x₀ / a) ^ 2 + (p.2 - y₀ / b) ^ 2 ≤ 1 ^ 2} := by
+    ext p
+    simp only [hL, mem_ofPred_eq, mem_preimage, LinearMap.prodMap_apply, LinearMap.smul_apply,
+      LinearMap.id_apply, smul_eq_mul]
+    rw [show (a⁻¹ * p.1 - x₀ / a) ^ 2 + (b⁻¹ * p.2 - y₀ / b) ^ 2 =
+      (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 by ring, one_pow]
+  rw [hset, Measure.addHaar_preimage_linearMap _ (by rw [hdet]; positivity), hdet, inv_inv,
+    abs_of_pos (by positivity), volume_closedDisk _ _ zero_le_one,
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  ring
 
 /-- `volume_polar_between` で使う特別な場合：-π ≤ a ≤ b ≤ π のとき。
 偏角がほぼ極座標 `polarCoord` の範囲 -π < θ < π に収まるので，極座標で積分する。 -/

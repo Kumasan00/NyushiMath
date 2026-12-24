@@ -145,88 +145,6 @@ theorem isLocalMin_set_eq {k : ℝ} (hk₀ : 0 < k) :
     exact ⟨by norm_num, isLocalMin_of_anti_mono (a := -(k / 6)) (c := 1) (by linarith) one_pos
       (h₂.antitoneOn.mono Set.Ioc_subset_Icc_self) (h₃.monotoneOn.mono Set.Ico_subset_Ici_self)⟩
 
-/-- 0 ≦ t ≦ 1 のとき，0 ≦ x < 2π の範囲で sin x = t となるのは x = arcsin t，π - arcsin t のとき。 -/
-theorem sin_eq_iff_of_nonneg {x t : ℝ} (hx : x ∈ Set.Ico 0 (2 * π)) (ht : t ∈ Set.Icc 0 1) :
-    sin x = t ↔ x = arcsin t ∨ x = π - arcsin t := by
-  have hiff := fun h : x ≤ π ↦ NyushiMath.sin_eq_iff_arcsin_Icc (θ := x) (k := t)
-    ⟨by linarith [hx.1, pi_pos], by linarith [pi_pos]⟩ ⟨by linarith [ht.1], ht.2⟩
-  constructor
-  · intro h
-    refine (hiff ?_).1 h
-    by_contra! hπ
-    -- π < x < 2π では sin x = -sin(x - π) < 0
-    have := sin_pos_of_pos_of_lt_pi (sub_pos.2 hπ) (by linarith [hx.2])
-    rw [sin_sub_pi] at this
-    linarith [ht.1]
-  · intro h
-    refine (hiff ?_).2 h
-    have := arcsin_nonneg.2 ht.1
-    have := arcsin_le_pi_div_two t
-    rcases h with h | h <;> linarith [pi_pos]
-
-/-- 0 < s ≦ 1 のとき，0 ≦ x < 2π の範囲で sin x = -s となるのは x = π + arcsin s，2π - arcsin s の
-とき。 -/
-theorem sin_eq_neg_iff_of_pos {x s : ℝ} (hx : x ∈ Set.Ico 0 (2 * π)) (hs : s ∈ Set.Ioc 0 1) :
-    sin x = -s ↔ x = π + arcsin s ∨ x = 2 * π - arcsin s := by
-  -- y = x - π とおくと sin y = s，0 ≦ y < π
-  have hiff := fun h : π ≤ x ↦ sin_eq_iff_of_nonneg (x := x - π) (t := s)
-    ⟨by linarith, by linarith [hx.2, pi_pos]⟩ ⟨hs.1.le, hs.2⟩
-  rw [sin_sub_pi] at hiff
-  constructor
-  · intro h
-    have hπ : π ≤ x := by
-      by_contra! hπ
-      linarith [sin_nonneg_of_nonneg_of_le_pi hx.1 hπ.le, hs.1]
-    rcases (hiff hπ).1 (by linarith) with h | h
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · intro h
-    have := arcsin_nonneg.2 hs.1.le
-    have := arcsin_le_pi_div_two s
-    have hπ : π ≤ x := by rcases h with h | h <;> linarith [pi_pos]
-    have := (hiff hπ).2 (h.imp (by intro h; linarith) (by intro h; linarith))
-    linarith
-
-/-- sin x = -1 となる x（0 ≦ x < 2π）は 1 個。 -/
-theorem encard_sin_eq_neg_one : {x ∈ Set.Ico 0 (2 * π) | sin x = -1}.encard = 1 := by
-  have h : {x ∈ Set.Ico 0 (2 * π) | sin x = -1} = {3 * π / 2} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hx, h⟩
-      have := (sin_eq_neg_iff_of_pos hx ⟨one_pos, le_rfl⟩).1 h
-      rw [arcsin_one] at this
-      rcases this with h | h <;> linarith
-    · rintro rfl
-      have hx : 3 * π / 2 ∈ Set.Ico 0 (2 * π) := ⟨by positivity, by linarith [pi_pos]⟩
-      refine ⟨hx, (sin_eq_neg_iff_of_pos hx ⟨one_pos, le_rfl⟩).2 (Or.inl ?_)⟩
-      rw [arcsin_one]
-      ring
-  rw [h, Set.encard_singleton]
-
-/-- -1 < t < 1 のとき，sin x = t となる x（0 ≦ x < 2π）は 2 個。 -/
-theorem encard_sin_eq_of_mem_Ioo {t : ℝ} (ht : t ∈ Set.Ioo (-1) 1) :
-    {x ∈ Set.Ico 0 (2 * π) | sin x = t}.encard = 2 := by
-  rw [Set.encard_eq_two]
-  rcases le_or_gt 0 t with h0 | h0
-  · have h₁ := arcsin_nonneg.2 h0
-    have h₂ := arcsin_lt_pi_div_two.2 ht.2
-    refine ⟨arcsin t, π - arcsin t, by linarith, Set.ext fun x ↦ ?_⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-    refine ⟨fun h ↦ (sin_eq_iff_of_nonneg h.1 ⟨h0, ht.2.le⟩).1 h.2, fun h ↦ ?_⟩
-    have hx : x ∈ Set.Ico 0 (2 * π) := by
-      rcases h with h | h <;> constructor <;> linarith [pi_pos]
-    exact ⟨hx, (sin_eq_iff_of_nonneg hx ⟨h0, ht.2.le⟩).2 h⟩
-  · have hs : -t ∈ Set.Ioc 0 1 := ⟨by linarith, by linarith [ht.1]⟩
-    have h₁ := arcsin_pos.2 hs.1
-    have h₂ := arcsin_lt_pi_div_two.2 (by linarith [ht.1] : -t < 1)
-    refine ⟨π + arcsin (-t), 2 * π - arcsin (-t), by linarith, Set.ext fun x ↦ ?_⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-    refine ⟨fun h ↦ (sin_eq_neg_iff_of_pos h.1 hs).1 (by linarith [h.2]), fun h ↦ ?_⟩
-    have hx : x ∈ Set.Ico 0 (2 * π) := by
-      rcases h with h | h <;> constructor <;> linarith [pi_pos]
-    exact ⟨hx, by linarith [(sin_eq_neg_iff_of_pos hx hs).2 h]⟩
-
 /-- T が -1 < t < 1 の範囲の n 個の値からなるとき，sin x が T の値のどれかになる x（0 ≦ x < 2π）は
 2n 個。 -/
 theorem encard_sin_mem (T : Finset ℝ) (hT : ∀ t ∈ T, t ∈ Set.Ioo (-1) 1) :
@@ -239,7 +157,10 @@ theorem encard_sin_mem (T : Finset ℝ) (hT : ∀ t ∈ T, t ∈ Set.Ioo (-1) 1)
       ext x
       simp only [Set.mem_ofPred_eq, Set.mem_union, mem_insert]
       tauto
-    rw [h, Set.encard_union_eq, encard_sin_eq_of_mem_Ioo (hT t (mem_insert_self t T)),
+    -- |t| < 1 なので sin x = t の解は 2 個
+    have ht := NyushiMath.encard_sin_eq_of_abs_lt_one (abs_lt.2 (hT t (mem_insert_self t T))) 0
+    rw [zero_add] at ht
+    rw [h, Set.encard_union_eq, ht,
       ih fun s hs ↦ hT s (mem_insert_of_mem hs), card_insert_of_notMem htT]
     · push_cast
       ring
@@ -258,7 +179,10 @@ theorem encard_solutions {k : ℝ} {T : Finset ℝ} (hT : ∀ t ∈ T, t ∈ Set
       simpa [neg_one_le_sin, sin_le_one] using this
     simp only [solutions, lhs_eq, hx, Set.mem_ofPred_eq, Set.mem_union]
     tauto
-  rw [hset, Set.encard_union_eq, encard_sin_eq_neg_one, encard_sin_mem T hT]
+  -- sin x = -1 の解は 1 個
+  have h₁ := NyushiMath.encard_sin_eq_of_abs_eq_one (t := -1) (by simp) 0
+  rw [zero_add] at h₁
+  rw [hset, Set.encard_union_eq, h₁, encard_sin_mem T hT]
   exact Set.disjoint_left.2 fun x hx hx' ↦ (hT _ hx'.2).1.ne' hx.2
 
 /-- (ウ) f(-1) = 0。 -/

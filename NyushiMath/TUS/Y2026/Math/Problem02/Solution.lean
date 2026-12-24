@@ -137,32 +137,6 @@ theorem part3_1 : heights = Set.Icc (-1 / 2) (1 / 2) := by
   rw [mem_heights_iff, show (1 : ℝ) / 4 = (1 / 2) ^ 2 by norm_num, sq_le_sq,
     abs_of_pos (one_half_pos (α := ℝ)), abs_le, Set.mem_Icc, neg_div]
 
-/-- 直線 y = x に関して対称な有界閉集合の面積は，y ≤ x の部分の面積の2倍。 -/
-theorem volume_eq_two_mul_of_symm {S : Set (ℝ × ℝ)} (hS : IsCompact S)
-    (hsymm : ∀ q ∈ S, q.swap ∈ S) :
-    (volume S).toReal = 2 * (volume (S ∩ {q | q.2 ≤ q.1})).toReal := by
-  have hc : IsCompact (S ∩ {q | q.2 ≤ q.1}) :=
-    hS.inter_right (isClosed_le continuous_snd continuous_fst)
-  have hc' : IsCompact (Prod.swap ⁻¹' (S ∩ {q | q.2 ≤ q.1})) :=
-    (Homeomorph.prodComm ℝ ℝ).isCompact_preimage.2 hc
-  have hswap : MeasurePreserving (Prod.swap : ℝ × ℝ → ℝ × ℝ) := Measure.measurePreserving_swap
-  have hU : S = S ∩ {q | q.2 ≤ q.1} ∪ Prod.swap ⁻¹' (S ∩ {q | q.2 ≤ q.1}) := by
-    ext q
-    constructor
-    · intro hq
-      exact (le_total q.2 q.1).imp (fun h ↦ ⟨hq, h⟩) fun h ↦ ⟨hsymm q hq, h⟩
-    · rintro (hq | hq)
-      · exact hq.1
-      · exact hsymm _ hq.1
-  conv_lhs => rw [hU]
-  rw [NyushiMath.volume_union_of_inter_subset_line hc hc' (a := 1) (b := -1)
-      (Or.inl one_ne_zero) 0, hswap.measure_preimage hc.measurableSet.nullMeasurableSet, two_mul]
-  rintro q ⟨h₁, h₂⟩
-  have h₁' : q.2 ≤ q.1 := h₁.2
-  have h₂' : q.1 ≤ q.2 := h₂.2
-  change 1 * q.1 + -1 * q.2 = 0
-  linarith
-
 /-- 立体 D は有界で，0 ≤ x ≤ 2，0 ≤ y ≤ 2，-1/2 ≤ z ≤ 1/2 の範囲にある。 -/
 theorem D_subset : D ⊆ Set.Icc 0 2 ×ˢ Set.Icc 0 2 ×ˢ Set.Icc (-1 / 2) (1 / 2) := by
   rintro ⟨x, y, z⟩ hq
@@ -231,8 +205,9 @@ theorem part3_2 {k : ℝ} (hk : k ∈ heights) :
     (volume (crossSection k)).toReal = 1 / 3 * (1 - 4 * k ^ 2) ^ ((3 : ℝ) / 2) := by
   obtain ⟨α, β, hαβ, hs, hp⟩ := exists_roots hk
   -- 直線 y = x に関する対称性と 1/6 公式
-  rw [volume_eq_two_mul_of_symm (isCompact_crossSection k) fun _ ↦ swap_mem_crossSection,
-    crossSection_inter_eq hαβ hs hp,
+  rw [NyushiMath.volume_eq_two_mul_of_symm_swap (fun _ ↦ swap_mem_crossSection)
+      (isCompact_crossSection k).measurableSet.nullMeasurableSet,
+    crossSection_inter_eq hαβ hs hp, ENNReal.toReal_mul, ENNReal.toReal_ofNat,
     NyushiMath.area_between_sub_mul_sub (u := fun x ↦ x ^ 2 + k ^ 2) (v := fun x ↦ x)
       zero_le_one hαβ (by fun_prop) (by fun_prop) fun x _ ↦ by linear_combination (-x) * hs + hp,
     ← sub_pow_three_eq hαβ hs hp]
@@ -396,37 +371,17 @@ namespace Alt.ParallelPlane
 /-- 立体 D は平面 y = x に関して対称なので，体積は y ≤ x の部分の体積の2倍。 -/
 theorem volume_D_eq_two_mul :
     (volume D).toReal = 2 * (volume (D ∩ {q | q.2.1 ≤ q.1})).toReal := by
-  set S := D ∩ {q : ℝ × ℝ × ℝ | q.2.1 ≤ q.1}
-  have hS : IsCompact S :=
-    isCompact_D.inter_right (isClosed_le (by fun_prop) (by fun_prop))
-  have hswap := NyushiMath.volume_preserving_swap_xy
-  -- 平面 y = x に関して対称な部分
-  set S' := (fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) ⁻¹' S
-  have hU : D = S ∪ S' := by
-    ext q
-    constructor
-    · intro hq
-      exact (le_total q.2.1 q.1).imp (fun h ↦ ⟨hq, h⟩) fun h ↦ ⟨⟨hq.2, hq.1⟩, h⟩
-    · rintro (hq | hq)
-      · exact hq.1
-      · exact ⟨hq.1.2, hq.1.1⟩
-  have hS' : IsCompact S' :=
-    isCompact_D.of_isClosed_subset (hS.isClosed.preimage (by fun_prop))
-      (hU ▸ Set.subset_union_right)
-  have hvol : volume S' = volume S :=
-    hswap.measure_preimage hS.measurableSet.nullMeasurableSet
-  -- 重なりは平面 y = x 上にあり，体積は 0
   have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
   have hf : LinearMap.fst ℝ ℝ (ℝ × ℝ) - LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ) ≠ 0 :=
     fun h ↦ by simpa using LinearMap.congr_fun h (1, 0, 0)
-  rw [hU, NyushiMath.volume_union_of_inter_subset_hyperplane volume hS hS' hf 0, hvol, two_mul]
-  rintro q ⟨h₁, h₂⟩
-  have h₁' : q.2.1 ≤ q.1 := h₁.2
-  have h₂' : q.1 ≤ q.2.1 := h₂.2
-  change q.1 - q.2.1 = 0
-  linarith
+  -- 対称移動は x と y の入れ替え，対称の平面は x - y = 0
+  have h := NyushiMath.volume_eq_two_mul_of_symm volume (S := D)
+    NyushiMath.volume_preserving_swap_xy (fun _ ↦ rfl) (fun _ hq ↦ ⟨hq.2, hq.1⟩)
+    isCompact_D.measurableSet.nullMeasurableSet hf (c := 0) fun q ↦ by simp
+  rw [h, ENNReal.toReal_mul, ENNReal.toReal_ofNat]
+  simp
 
 /-- (x, y, z) ↦ (x, x - y, z) は体積を変えない（x ごとの切り口を対称移動・平行移動するだけ）。 -/
 theorem measurePreserving_sub :

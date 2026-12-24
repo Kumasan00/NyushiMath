@@ -54,104 +54,6 @@ theorem sin_pos_cos_pos {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) : 0 < sin �
   ⟨sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos]),
     cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩⟩
 
-/-- 三角形 ABC で |AB→| = |AC→| = 1，AB→・AC→ = cos 2θ。 -/
-theorem norm_inner_of_isTriangle {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A B C) :
-    ‖B - A‖ = 1 ∧ ‖C - A‖ = 1 ∧ ⟪B - A, C - A⟫ = cos (2 * θ) := by
-  obtain ⟨hB, hC, hθ⟩ := h
-  have hB' : ‖B - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hB]
-  have hC' : ‖C - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hC]
-  refine ⟨hB', hC', ?_⟩
-  rw [← hθ, EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-    hB', hC', real_inner_comm]
-  simp
-
-/-- |u→| = |v→| = 1，u→・v→ = c のとき，u→・(au→ + bv→) = a + bc。 -/
-theorem inner_left_smul_add_smul {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1)
-    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪u, a • u + b • v⟫ = a + b * c := by
-  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu, huv]
-  ring
-
-/-- |u→| = |v→| = 1，u→・v→ = c のとき，v→・(au→ + bv→) = ac + b。 -/
-theorem inner_right_smul_add_smul {u v : Plane} {c : ℝ} (hv : ‖v‖ = 1)
-    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪v, a • u + b • v⟫ = a * c + b := by
-  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hv,
-    real_inner_comm u v, huv]
-  ring
-
-/-- |u→| = |v→| = 1，u→・v→ = c のとき，|au→ + bv→|² = a² + 2abc + b²。 -/
-theorem norm_smul_add_smul_sq {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
-    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + 2 * a * b * c + b ^ 2 := by
-  rw [NyushiMath.norm_smul_add_smul_sq, hu, hv, huv]
-  ring
-
-/-- 0 < θ < π/2 のとき，AB = AC = 1，∠CAB = 2θ である三角形 ABC には内接円が存在する。 -/
-theorem exists_isIncircle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
-    (h : IsTriangle θ A B C) : ∃ ω, IsIncircle A B C ω := by
-  -- 中心 O は AO→ = (AB→ + AC→)/(2(1 + sin θ)) の点（A と辺 BC の中点 H を結ぶ線分上），
-  -- 半径は sin θ cos θ/(1 + sin θ)。接点は AB 上で AI = 1 - sin θ の点，BC の中点 H，
-  -- CA 上で AJ = 1 - sin θ の点。
-  obtain ⟨hu, hv, huv⟩ := norm_inner_of_isTriangle h
-  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
-  have hc : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := by
-    rw [cos_two_mul]; linarith [sin_sq_add_cos_sq θ]
-  have hk2 : cos θ ^ 2 = 1 - sin θ ^ 2 := by linarith [sin_sq_add_cos_sq θ]
-  set s := sin θ
-  set k := cos θ
-  set c := cos (2 * θ)
-  set x := 1 / (2 * (1 + s)) with hx
-  set ρ := s * k / (1 + s) with hρ
-  have hs1 : 1 + s ≠ 0 := by positivity
-  have hρ0 : 0 ≤ ρ := by positivity
-  set O := A + x • ((B - A) + (C - A)) with hO
-  refine ⟨⟨O, ρ⟩, ?_, ?_, ?_⟩
-  · -- 辺 AB とは AI = 1 - sin θ の点 I で接する
-    have hQ : AffineMap.lineMap A B (1 - s) - O = (1 - s - x) • (B - A) + (-x) • (C - A) := by
-      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
-      module
-    refine (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
-      ⟨1 - s, ⟨by linarith [sin_le_one θ], by linarith⟩, ?_, ?_⟩
-    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
-        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
-      field_simp
-      ring
-    · rw [hQ, inner_left_smul_add_smul hu huv, hc, hx]
-      field_simp
-      ring
-  · -- 辺 BC とは中点 H で接する
-    have hQ : AffineMap.lineMap B C (1 / 2 : ℝ) - O =
-        (1 / 2 - x) • (B - A) + (1 / 2 - x) • (C - A) := by
-      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
-      module
-    refine (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
-      ⟨1 / 2, ⟨by norm_num, by norm_num⟩, ?_, ?_⟩
-    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
-        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
-      field_simp
-      ring
-    · rw [hQ, ← sub_sub_sub_cancel_right C B A, inner_sub_left,
-        inner_left_smul_add_smul hu huv, inner_right_smul_add_smul hv huv]
-      ring
-  · -- 辺 CA とは AJ = 1 - sin θ の点 J で接する
-    have hQ : AffineMap.lineMap C A s - O = (-x) • (B - A) + (1 - s - x) • (C - A) := by
-      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, hO]
-      module
-    refine (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).2
-      ⟨s, ⟨hs.le, sin_le_one θ⟩, ?_, ?_⟩
-    · rw [dist_eq_norm, ← pow_left_inj₀ (norm_nonneg _) hρ0 two_ne_zero, hQ,
-        norm_smul_add_smul_sq hu hv huv, hc, hρ, hx, div_pow, mul_pow, hk2]
-      field_simp
-      ring
-    · rw [hQ, ← neg_sub C A, inner_neg_left, inner_right_smul_add_smul hv huv, hc, hx]
-      field_simp
-      ring
-
-/-- 内接円の半径は 0 以上（中心と接点の距離）。 -/
-theorem radius_nonneg_of_isIncircle {A B C : Plane} {ω : Sphere Plane}
-    (hω : IsIncircle A B C ω) : 0 ≤ ω.radius := by
-  obtain ⟨t, -, hd, -⟩ :=
-    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 hω.1
-  exact hd ▸ dist_nonneg
-
 /-- 0 < θ < π/2 のとき，AB = AC = 1，∠CAB = 2θ（0 < 2θ < π）の3点 A，B，C は一直線上にない。 -/
 theorem affineIndependent_of_isTriangle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
     (h : IsTriangle θ A B C) : AffineIndependent ℝ ![A, B, C] := by
@@ -169,6 +71,18 @@ theorem affineIndependent_of_isTriangle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π /
     exact zero_ne_one hB
   · linarith [hθ.1]
   · linarith [hθ.2]
+
+/-- 0 < θ < π/2 のとき，AB = AC = 1，∠CAB = 2θ である三角形 ABC には内接円が存在する。 -/
+theorem exists_isIncircle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}
+    (h : IsTriangle θ A B C) : ∃ ω, IsIncircle A B C ω :=
+  NyushiMath.exists_incircle (affineIndependent_of_isTriangle hθ h)
+
+/-- 内接円の半径は 0 以上（中心と接点の距離）。 -/
+theorem radius_nonneg_of_isIncircle {A B C : Plane} {ω : Sphere Plane}
+    (hω : IsIncircle A B C ω) : 0 ≤ ω.radius := by
+  obtain ⟨t, -, hd, -⟩ :=
+    (NyushiMath.exists_mem_segment_inter_eq_singleton_iff _).1 hω.1
+  exact hd ▸ dist_nonneg
 
 /-- 余弦定理より BC² = 1² + 1² - 2 cos 2θ = 4 sin² θ だから，BC = 2 sin θ。 -/
 theorem dist_BC {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : IsTriangle θ A B C) :
@@ -398,6 +312,36 @@ theorem part2 : IsGreatest ratios (√3 * π / 9) ∧ maximizers = {π / 6} := b
 end Alt.Factorization
 
 namespace Alt.Vector
+
+/-- 三角形 ABC で |AB→| = |AC→| = 1，AB→・AC→ = cos 2θ。 -/
+theorem norm_inner_of_isTriangle {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A B C) :
+    ‖B - A‖ = 1 ∧ ‖C - A‖ = 1 ∧ ⟪B - A, C - A⟫ = cos (2 * θ) := by
+  obtain ⟨hB, hC, hθ⟩ := h
+  have hB' : ‖B - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hB]
+  have hC' : ‖C - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hC]
+  refine ⟨hB', hC', ?_⟩
+  rw [← hθ, EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
+    hB', hC', real_inner_comm]
+  simp
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，u→・(au→ + bv→) = a + bc。 -/
+theorem inner_left_smul_add_smul {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪u, a • u + b • v⟫ = a + b * c := by
+  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hu, huv]
+  ring
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，v→・(au→ + bv→) = ac + b。 -/
+theorem inner_right_smul_add_smul {u v : Plane} {c : ℝ} (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ⟪v, a • u + b • v⟫ = a * c + b := by
+  simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hv,
+    real_inner_comm u v, huv]
+  ring
+
+/-- |u→| = |v→| = 1，u→・v→ = c のとき，|au→ + bv→|² = a² + 2abc + b²。 -/
+theorem norm_smul_add_smul_sq {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (huv : ⟪u, v⟫ = c) (a b : ℝ) : ‖a • u + b • v‖ ^ 2 = a ^ 2 + 2 * a * b * c + b ^ 2 := by
+  rw [NyushiMath.norm_smul_add_smul_sq, hu, hv, huv]
+  ring
 
 /-- AB→，AC→ は1次独立なので，平面上の任意の点 O について AO→ = xAB→ + yAC→ と書ける。 -/
 theorem exists_vsub_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane}

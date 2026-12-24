@@ -3,16 +3,20 @@ module
 public import Mathlib
 
 /-!
-# 底辺・底面を共有する三角形・四面体の面積比・体積比
+# 底辺・底面や角を共有する三角形・四面体の面積比・体積比
 
 受験数学で証明なしに使われるが Mathlib に（その形では）ないもの。
 
 - 底面 ABC を共有する四面体 PABC と OABC の体積比は高さの比で，高さの比は直線 OP と平面 ABC の
   交点 Q で分けた線分比 QP : QO。すなわち平面 ABC 上の点 Q について QP→ = k QO→ ならば，
   四面体 PABC の体積は四面体 OABC の体積の |k| 倍。三角形（底辺 BC を共有する △PBC と △OBC）も同じ。
+- 角 X を共有する三角形の面積比は，角をはさむ2辺の長さの比の積：辺 XY 上の点 M と辺 XZ 上の点 N に
+  ついて △XMN = △XYZ・(XM/XY)・(XN/XZ)。
 
-一般形は有限次元の実ベクトル空間の加法的 Haar 測度で，頂点 A₁, …, Aₙ を共有する2つの単体について
-示す。平面 A₁ ⋯ Aₙ の点を動かさず O を P に移すアフィン写像の線形部分の行列式が k であることによる。
+一般形は有限次元の実ベクトル空間の加法的 Haar 測度で，単体について示す。底面を共有する場合は，
+平面 A₁ ⋯ Aₙ の点を動かさず O を P に移すアフィン写像の線形部分の行列式が k であることによる。
+角（頂点 X と，X から出る n 本の辺の直線）を共有する場合は，X を原点とみて各辺の方向に s₁, …, sₙ 倍する
+線形写像の行列式が s₁ ⋯ sₙ であることによる。
 図形は頂点の凸包 `convexHull`，面積・体積は `volume` で表す。
 -/
 
@@ -20,7 +24,7 @@ public import Mathlib
 
 namespace NyushiMath
 
-open MeasureTheory Set
+open MeasureTheory Set Pointwise
 
 /-- 底面を共有する単体の体積比は高さの比（一般形）：n 次元の実ベクトル空間で，頂点 A₁, …, Aₙ を
 共有する2つの単体 PA₁ ⋯ Aₙ，OA₁ ⋯ Aₙ について，A₁, …, Aₙ を通る平面上の点 Q が QP→ = k QO→ を
@@ -166,5 +170,61 @@ theorem volume_triangle_of_sub_eq_smul_fin_two {B C O P Q : EuclideanSpace ℝ (
     (hr ▸ hQ) hk
   rw [hr] at h
   rw [h, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg k)]
+
+/-- 角を共有する単体の体積比は辺の比の積（一般形）：n 次元の実ベクトル空間で，頂点 X を共有する2つの
+単体 XM₁ ⋯ Mₙ，XA₁ ⋯ Aₙ が XMᵢ→ = sᵢ XAᵢ→（i = 1, …, n）を満たすならば，体積は |s₁ ⋯ sₙ| 倍。
+n = 2 なら三角形，n = 3 なら四面体で，Mᵢ が辺の延長上にある場合も含む。 -/
+theorem addHaar_convexHull_insert_of_forall_sub_eq_smul {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {n : ℕ} (hn : Module.finrank ℝ E = n) (X : E) {A M : Fin n → E}
+    {s : Fin n → ℝ} (h : ∀ i, M i - X = s i • (A i - X)) :
+    μ (convexHull ℝ (insert X (range M))) =
+      ENNReal.ofReal |∏ i, s i| * μ (convexHull ℝ (insert X (range A))) := by
+  -- E を ℝⁿ と同一視し，L は基本ベクトル eᵢ を Aᵢ - X に移す線形写像，D は eᵢ を sᵢeᵢ に移す線形写像
+  let b : Module.Basis (Fin n) ℝ E := Module.finBasisOfFinrankEq ℝ E hn
+  set L : E →ₗ[ℝ] E := b.constr ℝ fun i ↦ A i - X
+  set D : E →ₗ[ℝ] E := Matrix.toLin b b (Matrix.diagonal s)
+  have hL (i : Fin n) : L (b i) = A i - X := b.constr_basis ℝ _ i
+  have hD (i : Fin n) : D (b i) = s i • b i := by
+    simp [D, Matrix.toLin_self, Matrix.diagonal_apply, ite_smul]
+  have hdet : LinearMap.det D = ∏ i, s i := by
+    rw [LinearMap.det_toLin, Matrix.det_diagonal]
+  -- 頂点が X，X + F(eᵢ) の単体は，基準の単体 T（頂点が 0，eᵢ）の像 F(T) を X だけ平行移動したもの
+  have key (F : E →ₗ[ℝ] E) {P : Fin n → E} (hF : ∀ i, F (b i) = P i - X) :
+      μ (convexHull ℝ (insert X (range P))) =
+        ENNReal.ofReal |LinearMap.det F| * μ (convexHull ℝ (insert 0 (range b))) := by
+    have hset : insert X (range P) = X +ᵥ F '' insert 0 (range b) := by
+      rw [image_insert_eq, map_zero, ← range_comp, ← image_vadd, image_insert_eq, ← range_comp]
+      congr
+      · simp
+      · funext i
+        simp [hF]
+    rw [hset, convexHull_vadd, measure_vadd, ← F.image_convexHull,
+      Measure.addHaar_image_linearMap]
+  rw [key L hL, key (L ∘ₗ D) fun i ↦ by rw [LinearMap.comp_apply, hD, map_smul, hL, h],
+    LinearMap.det_comp, hdet, mul_comm (LinearMap.det L), abs_mul,
+    ENNReal.ofReal_mul (abs_nonneg _), mul_assoc]
+
+/-- 角を共有する三角形の面積比：座標平面で，辺 XY 上の点 M と辺 XZ 上の点 N について
+△XMN = △XYZ・(XM/XY)・(XN/XZ)。`addHaar_convexHull_insert_of_forall_sub_eq_smul` で
+`EuclideanSpace ℝ (Fin 2)` の n = 2，0 ≤ sᵢ ≤ 1 の場合。 -/
+theorem area_triangle_corner {X Y Z M N : EuclideanSpace ℝ (Fin 2)} (hY : X ≠ Y) (hZ : X ≠ Z)
+    (hM : M ∈ segment ℝ X Y) (hN : N ∈ segment ℝ X Z) :
+    (volume (convexHull ℝ {X, M, N})).toReal =
+      (volume (convexHull ℝ {X, Y, Z})).toReal * (dist X M / dist X Y) *
+        (dist X N / dist X Z) := by
+  rw [segment_eq_image_lineMap] at hM hN
+  obtain ⟨s, hs, rfl⟩ := hM
+  obtain ⟨t, ht, rfl⟩ := hN
+  have h := addHaar_convexHull_insert_of_forall_sub_eq_smul volume (n := 2) (by simp) X
+    (A := ![Y, Z]) (M := ![AffineMap.lineMap X Y s, AffineMap.lineMap X Z t]) (s := ![s, t])
+    (Fin.forall_fin_two.2 ⟨by simp [AffineMap.lineMap_apply], by simp [AffineMap.lineMap_apply]⟩)
+  simp only [Matrix.range_cons_cons_empty, Fin.prod_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+  rw [h, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
+    abs_of_nonneg (mul_nonneg hs.1 ht.1), dist_left_lineMap, dist_left_lineMap,
+    mul_div_cancel_right₀ _ (dist_ne_zero.2 hY), mul_div_cancel_right₀ _ (dist_ne_zero.2 hZ),
+    Real.norm_of_nonneg hs.1, Real.norm_of_nonneg ht.1]
+  ring
 
 end NyushiMath

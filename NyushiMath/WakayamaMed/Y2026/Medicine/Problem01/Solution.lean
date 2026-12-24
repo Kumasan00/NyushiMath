@@ -4,7 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
-import NyushiMath.Lib.Vector
+import NyushiMath.Lib.VolumeRatio
 
 /-!
 # 和歌山県立医科大学 2026年度入試 医学部 第1問
@@ -40,83 +40,16 @@ theorem exists_isTriangle {a b c : ℝ} (ha : a < b + c) (hb : b < c + a) (hc : 
     ∃ A B C : Plane, IsTriangle a b c A B C :=
   NyushiMath.exists_triangle_iff_fin_two.2 ⟨ha, hb, hc⟩
 
-open RealInnerProductSpace
-
 /-- 三角形の成立条件：a < b + c，b < c + a，c < a + b。 -/
 theorem lt_add_of_isTriangle {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C) :
     a < b + c ∧ b < c + a ∧ c < a + b :=
   NyushiMath.exists_triangle_iff_fin_two.1 ⟨A, B, C, h⟩
 
-/-- △ABC の頂点を順に送った △BCA。 -/
-theorem isTriangle_rotate {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C) :
-    IsTriangle b c a B C A := by
-  refine ⟨?_, h.2.2.1, h.2.2.2, h.2.1⟩
-  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_two]
-  have := NyushiMath.cross_ne_zero_of_affineIndependent h.1
-  contrapose this
-  linear_combination this
-
-/-- 内心 I = (aA + bB + cC)/(a + b + c) を中心とし，半径が
-√((b + c - a)(c + a - b)(a + b - c)/(4(a + b + c))) の円は，辺 AB 上の AR = (b + c - a)/2 である点 R で
-直線 AB と接する。 -/
-theorem inter_eq_singleton_of_center {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C)
-    {ω : Sphere Plane} (hI : ω.center = (a + b + c)⁻¹ • (a • A + b • B + c • C))
-    (hr : ω.radius = √((b + c - a) * (c + a - b) * (a + b - c) / (4 * (a + b + c)))) :
-    AffineMap.lineMap A B ((b + c - a) / (2 * c)) ∈ segment ℝ A B ∧
-      (line[ℝ, A, B] : Set Plane) ∩ ω = {AffineMap.lineMap A B ((b + c - a) / (2 * c))} := by
-  obtain ⟨h₁, h₂, h₃⟩ := lt_add_of_isTriangle h
-  obtain ⟨-, hBC, hCA, hAB⟩ := h
-  have hc : 0 < c := by linarith
-  have hs : 0 < a + b + c := by linarith
-  -- u = AB→，v = AC→ とおくと |u| = c，|v| = b，2u・v = b² + c² - a²
-  have hu : ‖B - A‖ = c := by rw [← dist_eq_norm, dist_comm, hAB]
-  have hv : ‖C - A‖ = b := by rw [← dist_eq_norm, hCA]
-  have huv : ⟪B - A, C - A⟫ = (b ^ 2 + c ^ 2 - a ^ 2) / 2 := by
-    have := norm_sub_sq_real (B - A) (C - A)
-    rw [sub_sub_sub_cancel_right, ← dist_eq_norm, hBC, hu, hv] at this
-    linarith
-  -- IR→ = ((b + c - a)/(2c) - b/(a + b + c))u - c/(a + b + c) v
-  have hIR : AffineMap.lineMap A B ((b + c - a) / (2 * c)) - ω.center =
-      ((b + c - a) / (2 * c) - b / (a + b + c)) • (B - A) + (-(c / (a + b + c))) • (C - A) := by
-    have h1 : A = (a + b + c)⁻¹ • ((a + b + c) • A) := (inv_smul_smul₀ hs.ne' A).symm
-    rw [hI, AffineMap.lineMap_apply_module']
-    nth_rw 2 [h1]
-    module
-  refine ⟨?_, (NyushiMath.inter_affineSpan_pair_eq_singleton_iff ω).2
-    ⟨?_, AffineMap.lineMap_mem_affineSpan_pair _ _ _, ?_⟩⟩
-  · rw [segment_eq_image_lineMap]
-    exact ⟨_, ⟨div_nonneg (by linarith) (by linarith),
-      (div_le_one (by linarith)).2 (by linarith)⟩, rfl⟩
-  · rw [mem_sphere, dist_eq_norm, hr, eq_comm, Real.sqrt_eq_iff_eq_sq
-      (div_nonneg (mul_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith))
-        (by linarith)) (norm_nonneg _), hIR, NyushiMath.norm_smul_add_smul_sq, hu, hv, huv]
-    field_simp
-    ring
-  · rw [hIR, inner_add_right, real_inner_smul_right, real_inner_smul_right,
-      real_inner_self_eq_norm_sq, hu, huv]
-    field_simp
-    ring
-
 /-- △ABC の内接円と，3辺との接点 P，Q，R が存在する。 -/
 theorem exists_isIncircle {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C) :
     ∃ ω P Q R, IsIncircle A B C ω P Q R := by
-  -- 頂点を順に送って，3辺のそれぞれに `inter_eq_singleton_of_center` を使う
-  have h' := isTriangle_rotate h
-  refine ⟨⟨(a + b + c)⁻¹ • (a • A + b • B + c • C),
-    √((b + c - a) * (c + a - b) * (a + b - c) / (4 * (a + b + c)))⟩, _, _, _,
-    inter_eq_singleton_of_center h' ?_ ?_,
-    inter_eq_singleton_of_center (isTriangle_rotate h') ?_ ?_,
-    inter_eq_singleton_of_center h rfl rfl⟩
-  · rw [show b + c + a = a + b + c by ring]
-    module
-  · change √_ = √_
-    congr 1
-    ring
-  · rw [show c + a + b = a + b + c by ring]
-    module
-  · change √_ = √_
-    congr 1
-    ring
+  obtain ⟨ω, ⟨R, hR⟩, ⟨P, hP⟩, ⟨Q, hQ⟩⟩ := NyushiMath.exists_incircle h.1
+  exact ⟨ω, P, Q, R, hP, hQ, hR⟩
 
 /-- △BPI ≡ △BRI などより，頂点から2つの接点までの距離は等しい：AR = AQ，BP = BR，CQ = CP。 -/
 theorem dist_tangent_eq {A B C P Q R : Plane} {ω : Sphere Plane}
@@ -152,24 +85,6 @@ theorem area_pos {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C) : 0 
   have := NyushiMath.cross_ne_zero_of_affineIndependent h.1
   rw [mul_comm (B 1 - A 1)] at this
   positivity
-
-/-- 角 X を共有する三角形の面積比：辺 XY 上の点 M と辺 XZ 上の点 N について
-△XMN = △XYZ・(XM/XY)・(XN/XZ)。 -/
-theorem area_corner {X Y Z M N : Plane} (hY : 0 < dist X Y) (hZ : 0 < dist X Z)
-    (hM : M ∈ segment ℝ X Y) (hN : N ∈ segment ℝ X Z) :
-    area X M N = area X Y Z * (dist X M / dist X Y) * (dist X N / dist X Z) := by
-  rw [segment_eq_image_lineMap] at hM hN
-  obtain ⟨s, hs, rfl⟩ := hM
-  obtain ⟨t, ht, rfl⟩ := hN
-  rw [dist_left_lineMap, dist_left_lineMap, mul_div_cancel_right₀ _ hY.ne',
-    mul_div_cancel_right₀ _ hZ.ne', Real.norm_of_nonneg hs.1, Real.norm_of_nonneg ht.1, area,
-    area, NyushiMath.area_triangle_fin_two, NyushiMath.area_triangle_fin_two]
-  simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply,
-    smul_eq_mul, add_sub_cancel_right]
-  rw [show s * (Y 0 - X 0) * (t * (Z 1 - X 1)) - t * (Z 0 - X 0) * (s * (Y 1 - X 1)) =
-    s * t * ((Y 0 - X 0) * (Z 1 - X 1) - (Z 0 - X 0) * (Y 1 - X 1)) by ring, abs_mul,
-    abs_of_nonneg (mul_nonneg hs.1 ht.1)]
-  ring
 
 /-- △PQR = △ABC - (△ARQ + △BPR + △CQP)（P，Q，R は辺 BC，CA，AB 上の点）。 -/
 theorem area_eq_sub {A B C P Q R : Plane} (hP : P ∈ segment ℝ B C) (hQ : Q ∈ segment ℝ C A)
@@ -211,13 +126,18 @@ theorem part1 {a b c : ℝ} {A B C P Q R : Plane} {ω : Sphere Plane}
   have hAC : dist A C = b := by rw [dist_comm, hCA]
   have hBA : dist B A = c := by rw [dist_comm, hAB]
   have hCB : dist C B = a := by rw [dist_comm, hBC]
+  have hAB0 : A ≠ B := dist_pos.1 (hAB ▸ hc)
+  have hBC0 : B ≠ C := dist_pos.1 (hBC ▸ ha)
+  have hCA0 : C ≠ A := dist_pos.1 (hCA ▸ hb)
   -- △ARQ = S・x²/(bc)，△BPR = S・y²/(ca)，△CQP = S・z²/(ab)
-  rw [area_eq_sub hP hQ hR,
-    area_corner (hAB ▸ hc) (hAC ▸ hb) hR (segment_symm ℝ C A ▸ hQ),
-    area_corner (hBC ▸ ha) (hBA ▸ hc) hP (segment_symm ℝ A B ▸ hR),
-    area_corner (hCA ▸ hb) (hCB ▸ ha) hQ (segment_symm ℝ B C ▸ hP),
-    area_rotate A B C, ← area_rotate C A B, ← hA, ← hB, ← hC, hx, hy, hz, hAB, hAC, hBC, hBA,
-    hCA, hCB]
+  have hARQ : area A R Q = area A B C * (dist A R / dist A B) * (dist A Q / dist A C) :=
+    NyushiMath.area_triangle_corner hAB0 hCA0.symm hR (segment_symm ℝ C A ▸ hQ)
+  have hBPR : area B P R = area B C A * (dist B P / dist B C) * (dist B R / dist B A) :=
+    NyushiMath.area_triangle_corner hBC0 hAB0.symm hP (segment_symm ℝ A B ▸ hR)
+  have hCQP : area C Q P = area C A B * (dist C Q / dist C A) * (dist C P / dist C B) :=
+    NyushiMath.area_triangle_corner hCA0 hBC0.symm hQ (segment_symm ℝ B C ▸ hP)
+  rw [area_eq_sub hP hQ hR, hARQ, hBPR, hCQP, area_rotate A B C, ← area_rotate C A B, ← hA, ← hB,
+    ← hC, hx, hy, hz, hAB, hAC, hBC, hBA, hCA, hCB]
   field_simp
   ring
 
@@ -263,6 +183,15 @@ theorem part2 : IsGreatest ratios (1 / 4) ∧ maximizers = {1} := by
   exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h0)
 
 namespace Alt.Inradius
+
+/-- △ABC の頂点を順に送った △BCA。 -/
+theorem isTriangle_rotate {a b c : ℝ} {A B C : Plane} (h : IsTriangle a b c A B C) :
+    IsTriangle b c a B C A := by
+  refine ⟨?_, h.2.2.1, h.2.2.2, h.2.1⟩
+  rw [NyushiMath.affineIndependent_iff_cross_ne_zero_fin_two]
+  have := NyushiMath.cross_ne_zero_of_affineIndependent h.1
+  contrapose this
+  linear_combination this
 
 /-- 円 ω が △ABC の内接円なら，頂点を順に送った △BCA の内接円でもある。 -/
 theorem isIncircle_rotate {A B C P Q R : Plane} {ω : Sphere Plane}

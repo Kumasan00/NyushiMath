@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Irrational
+import NyushiMath.Lib.NormalDistribution
 import NyushiMath.Lib.RiemannSum
 import NyushiMath.Lib.Trigonometric
 
@@ -42,101 +43,38 @@ theorem table : Table := by
 である。 -/
 def InLowest (x : ℝ) : Prop := 100 * heightDist.real (Set.Iic x) ≤ 2.5
 
-/-- 標準化：Z が標準正規分布 N(0, 1) に従うとき，X = 158 + 5Z は身長の分布に従う。 -/
-theorem heightDist_eq_map : heightDist = (gaussianReal 0 1).map (fun z ↦ 158 + 5 * z) := by
-  have h : (fun z : ℝ ↦ 158 + 5 * z) = (158 + ·) ∘ (5 * ·) := rfl
-  rw [h, ← Measure.map_map (by fun_prop) (by fun_prop), gaussianReal_map_const_mul,
-    gaussianReal_map_const_add, heightDist]
-  congr 1
-  · ring
-  · ext
-    simp
-
-/-- 標準化：a ≦ (X - 158)/5 ≦ b となる確率は a ≦ Z ≦ b となる確率に等しい。 -/
-theorem heightDist_Icc (a b : ℝ) :
-    heightDist.real (Set.Icc (158 + 5 * a) (158 + 5 * b)) =
-      (gaussianReal 0 1).real (Set.Icc a b) := by
-  rw [heightDist_eq_map, map_measureReal_apply (by fun_prop) measurableSet_Icc]
-  congr 1
-  ext z
-  simp
-
-/-- 標準化：(X - 158)/5 ≦ a となる確率は Z ≦ a となる確率に等しい。 -/
-theorem heightDist_Iic (a : ℝ) :
-    heightDist.real (Set.Iic (158 + 5 * a)) = (gaussianReal 0 1).real (Set.Iic a) := by
-  rw [heightDist_eq_map, map_measureReal_apply (by fun_prop) measurableSet_Iic]
-  congr 1
-  ext z
-  simp
-
-/-- 標準正規分布の対称性：Z が集合 s に入る確率は，-Z が s に入る確率に等しい。 -/
-theorem gaussian_neg {s : Set ℝ} (hs : MeasurableSet s) :
-    (gaussianReal 0 1).real ((fun z ↦ -z) ⁻¹' s) = (gaussianReal 0 1).real s := by
-  rw [← map_measureReal_apply (by fun_prop) hs, gaussianReal_map_neg, neg_zero]
-
-/-- 対称性により，-u ≦ Z ≦ 0 となる確率は p(u)。 -/
-theorem gaussian_Icc_neg_zero (u : ℝ) : (gaussianReal 0 1).real (Set.Icc (-u) 0) = p u := by
-  rw [p, ← gaussian_neg measurableSet_Icc]
-  congr 1
-  ext z
-  simp [and_comm]
-
-/-- 標準正規分布では，1点の値をとる確率は 0。 -/
-theorem gaussian_singleton (x : ℝ) : (gaussianReal 0 1).real {x} = 0 := by
-  have := nullSingletonClass_gaussianReal (μ := 0) one_ne_zero
-  simp [measureReal_def]
-
-/-- 0 をはさむ区間の確率：u，v ≧ 0 のとき，-u ≦ Z ≦ v となる確率は p(u) + p(v)。 -/
-theorem gaussian_Icc_neg {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
-    (gaussianReal 0 1).real (Set.Icc (-u) v) = p u + p v := by
-  have hU : Set.Icc (-u) 0 ∪ Set.Icc 0 v = Set.Icc (-u) v :=
-    Set.Icc_union_Icc_eq_Icc (by linarith) hv
-  have hI : Set.Icc (-u) 0 ∩ Set.Icc 0 v = {0} :=
-    Set.Icc_inter_Icc_eq_singleton (by linarith) hv
-  have h := measureReal_union_add_inter (μ := gaussianReal 0 1) (s := Set.Icc (-u) 0)
-    (measurableSet_Icc (a := (0 : ℝ)) (b := v))
-  rwa [hU, hI, gaussian_singleton, add_zero, gaussian_Icc_neg_zero] at h
-
-/-- 対称性により，Z ≦ 0 となる確率は 1/2。 -/
-theorem gaussian_Iic_zero : (gaussianReal 0 1).real (Set.Iic 0) = 1 / 2 := by
-  have hneg : (gaussianReal 0 1).real (Set.Ici 0) = (gaussianReal 0 1).real (Set.Iic 0) := by
-    rw [← gaussian_neg measurableSet_Iic]
-    congr 1
-    ext z
-    simp
-  have h := measureReal_union_add_inter (μ := gaussianReal 0 1) (s := Set.Iic 0)
-    (measurableSet_Ici (a := (0 : ℝ)))
-  rw [Set.Iic_union_Ici, Set.Iic_inter_Ici, Set.Icc_self, gaussian_singleton, hneg,
-    probReal_univ] at h
-  linarith
-
-/-- u ≧ 0 のとき，Z ≦ -u となる確率は 0.5 - p(u)。 -/
-theorem gaussian_Iic_neg {u : ℝ} (hu : 0 ≤ u) :
-    (gaussianReal 0 1).real (Set.Iic (-u)) = 1 / 2 - p u := by
-  have hU : Set.Iic (-u) ∪ Set.Icc (-u) 0 = Set.Iic 0 := Set.Iic_union_Icc_eq_Iic (by linarith)
-  have hI : Set.Iic (-u) ∩ Set.Icc (-u) 0 = {-u} := by
-    ext z
-    simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc, Set.mem_singleton_iff]
-    exact ⟨fun h ↦ le_antisymm h.1 h.2.1, fun h ↦ ⟨h.le, h.ge, by linarith⟩⟩
-  have h := measureReal_union_add_inter (μ := gaussianReal 0 1) (s := Set.Iic (-u))
-    (measurableSet_Icc (a := -u) (b := (0 : ℝ)))
-  rw [hU, hI, gaussian_singleton, gaussian_Icc_neg_zero, gaussian_Iic_zero] at h
-  linarith
+/-- 標準化：身長 X について，(X - 158)/5 が集合 s に入る確率は，標準正規分布に従う Z が s に入る確率に等しい。 -/
+theorem heightDist_standardize {s : Set ℝ} (hs : MeasurableSet s) :
+    heightDist.real ((fun x ↦ (x - 158) / 5) ⁻¹' s) = (gaussianReal 0 1).real s := by
+  have h := NyushiMath.gaussianReal_real_preimage_standardize 158 (σ := 5) (by norm_num) hs
+  rwa [Real.toNNReal_pow (by norm_num), Real.toNNReal_ofNat] at h
 
 /-- (1) (あ) 身長が 153 cm 以上 170.5 cm 以下の生徒の割合は p(1.00) + p(2.50)。 -/
 theorem height_middle : heightDist.real (Set.Icc 153 170.5) = p 1.00 + p 2.50 := by
-  rw [← gaussian_Icc_neg (by norm_num) (by norm_num), ← heightDist_Icc]
-  norm_num
+  rw [p, p, ← NyushiMath.gaussianReal_real_Icc_neg (by norm_num) (by norm_num),
+    ← heightDist_standardize measurableSet_Icc]
+  congr 1
+  ext x
+  simp only [Set.mem_preimage, Set.mem_Icc]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 /-- (1) (い) 身長が 148 cm 以下の生徒の割合は 0.5 - p(2.00)。 -/
 theorem height_le_148 : heightDist.real (Set.Iic 148) = 1 / 2 - p 2.00 := by
-  rw [← gaussian_Iic_neg (by norm_num), ← heightDist_Iic]
-  norm_num
+  rw [p, ← NyushiMath.gaussianReal_real_Iic_neg (by norm_num),
+    ← heightDist_standardize measurableSet_Iic]
+  congr 1
+  ext x
+  simp only [Set.mem_preimage, Set.mem_Iic]
+  constructor <;> intro h <;> linarith
 
 /-- (1) (い) 身長が 149 cm 以下の生徒の割合は 0.5 - p(1.80)。 -/
 theorem height_le_149 : heightDist.real (Set.Iic 149) = 1 / 2 - p 1.80 := by
-  rw [← gaussian_Iic_neg (by norm_num), ← heightDist_Iic]
-  norm_num
+  rw [p, ← NyushiMath.gaussianReal_real_Iic_neg (by norm_num),
+    ← heightDist_standardize measurableSet_Iic]
+  congr 1
+  ext x
+  simp only [Set.mem_preimage, Set.mem_Iic]
+  constructor <;> intro h <;> linarith
 
 /-- 表の値 m/10000 と p(u) の誤差は 0.00005 以下。 -/
 theorem TableEntry.bounds {u : ℝ} {m : ℤ} (h : TableEntry u m) :

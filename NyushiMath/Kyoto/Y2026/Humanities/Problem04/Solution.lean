@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sum
 
 /-!
 # 京都大学 2026年度入試 文系 第4問
@@ -45,15 +46,13 @@ theorem a_pow_sub_one (N : ℕ) : a (3 ^ N - 1) = ∑ j ∈ Finset.range N, 2 * 
     rw [← Finset.sum_Ico_consecutive _ (Nat.one_le_pow _ _ (by norm_num))
       (Nat.pow_le_pow_right (by norm_num) N.le_succ), ih, sum_block, Finset.sum_range_succ]
 
-/-- Σ_{j=0}^{N-1} 2j·3ʲ = ((2N - 3)·3ᴺ + 3)/2。 -/
+/-- 等差数列と等比数列の積の和：Σ_{j=0}^{N-1} 2j·3ʲ = ((2N - 3)·3ᴺ + 3)/2。 -/
 theorem sum_mul_pow (N : ℕ) :
     ∑ j ∈ Finset.range N, 2 * (3 : ℝ) ^ j * j = ((2 * N - 3) * 3 ^ N + 3) / 2 := by
-  induction N with
-  | zero => norm_num
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih]
-    push_cast
-    ring
+  have h := NyushiMath.sum_range_arith_mul_pow (x := (3 : ℝ)) (by norm_num) 0 2 N
+  rw [Finset.sum_congr rfl fun (j : ℕ) _ ↦
+    show 2 * (3 : ℝ) ^ j * j = (0 + 2 * j) * 3 ^ j by ring, h]
+  ring
 
 /-- (1) a₂₆ = 42。 -/
 theorem part1 : a 26 = 42 := by

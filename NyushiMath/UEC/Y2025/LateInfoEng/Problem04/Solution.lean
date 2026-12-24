@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Sum
 
 /-!
 # 電気通信大学 2025年度入試 後期 情報理工学域 第4問
@@ -212,18 +213,16 @@ theorem part3 :
     filter_upwards [eventually_ge_atTop 1] with n hn
     rw [b_two_mul_sub_one hn]
 
-/-- (1 - t) Tₙ = (1 - tⁿ)/(1 - t) - n tⁿ（Tₙ - t Tₙ を計算する）。 -/
-theorem one_sub_mul_T {t : ℝ} (ht₁ : t < 1) (n : ℕ) :
-    (1 - t) * T t n = (1 - t ^ n) / (1 - t) - n * t ^ n := by
-  have h : 1 - t ≠ 0 := by linarith
+/-- Tₙ = Σ_{k=0}^{n-1} (k + 1) tᵏ（添字をずらす）。 -/
+theorem T_eq_sum_range (t : ℝ) (n : ℕ) :
+    T t n = ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * t ^ k := by
   induction n with
   | zero => simp [T]
   | succ n ih =>
     unfold T at *
-    rw [Finset.sum_Icc_succ_top (by omega), mul_add, ih]
-    field_simp
+    rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_range_succ]
     push_cast
-    ring
+    simp
 
 /-- 0 < t < 1 のとき lim n tⁿ = 0（t = 1/r とおくと r > 1）。 -/
 theorem tendsto_mul_pow {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
@@ -234,12 +233,9 @@ theorem tendsto_mul_pow {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
 /-- (4) 0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
 theorem part4 {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
     Tendsto (T t) atTop (𝓝 (1 / (1 - t) ^ 2)) := by
-  have h : 1 - t ≠ 0 := by linarith
-  have hT : ∀ n, T t n = (1 - t ^ n) / (1 - t) ^ 2 - n * t ^ n / (1 - t) := by
-    intro n
-    have := one_sub_mul_T ht₁ n
-    calc T t n = (1 - t) * T t n / (1 - t) := by field_simp
-      _ = _ := by rw [this]; field_simp
+  -- 等差数列と等比数列の積の和
+  have hT (n : ℕ) : T t n = (1 - t ^ n) / (1 - t) ^ 2 - n * t ^ n / (1 - t) := by
+    rw [T_eq_sum_range, NyushiMath.sum_range_succ_mul_pow ht₁.ne]
   have hp := tendsto_pow_atTop_nhds_zero_of_lt_one ht₀.le ht₁
   have := (((tendsto_const_nhds (x := (1 : ℝ))).sub hp).div_const ((1 - t) ^ 2)).sub
     ((tendsto_mul_pow ht₀ ht₁).div_const (1 - t))
@@ -331,17 +327,6 @@ theorem part1 {r : ℝ} (hr : 1 < r) :
 end Alt.ExpIneq
 
 namespace Alt.PowerSeries
-
-/-- Tₙ = Σ_{k=0}^{n-1} (k + 1) tᵏ（添字をずらす）。 -/
-theorem T_eq_sum_range (t : ℝ) (n : ℕ) :
-    T t n = ∑ k ∈ Finset.range n, ((k : ℝ) + 1) * t ^ k := by
-  induction n with
-  | zero => simp [T]
-  | succ n ih =>
-    unfold T at *
-    rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_range_succ]
-    push_cast
-    simp
 
 /-- (4) 別解（べき級数の和 Σ n tⁿ = t/(1 - t)²）：0 < t < 1 のとき，lim Tₙ = 1 / (1 - t)²。 -/
 theorem part4 {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :

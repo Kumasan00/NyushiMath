@@ -81,7 +81,8 @@ def choices : Finset (Finset (Fin 5 ⊕ Fin 5)) := Finset.univ.powersetCard 4
 open scoped Classical in
 /-- (3) の確率：選んだ4点が同一平面上にある選び方の，選び方全体に対する割合。 -/
 noncomputable def coplanarProb (P Q : Fin 5 → Space) : ℚ :=
-  (choices.filter fun s ↦ Coplanar ℝ (vertex P Q '' s)).card / choices.card
+  (choices.filter fun s : Finset (Fin 5 ⊕ Fin 5) ↦
+    Coplanar ℝ (vertex P Q '' s)).card / choices.card
 
 /-- (4) の条件：ABCD は四面体（4点は同一平面上にない）で，辺 AB，BC，CD，DA の長さは 1。 -/
 def IsTetrahedron (A B C D : Space) : Prop :=

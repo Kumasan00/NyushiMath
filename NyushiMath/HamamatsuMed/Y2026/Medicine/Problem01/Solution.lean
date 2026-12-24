@@ -446,28 +446,33 @@ theorem integral_half {α : ℝ} (hα : Real.exp (-α) = α) :
     (Continuous.intervalIntegrable (by fun_prop) _ _), integral_exp_part hα, integral_id]
   ring
 
-/-- 直線 y = x について対称な2つの部分は直線 y = x 上でしか重ならないので，囲まれた部分の面積は
-2∫_0^α (e^(-x) - x) dx。 -/
+/-- 囲まれた部分は直線 y = x について対称なので，面積は x ≦ y の部分，すなわち 0 ≦ x ≦ α，
+x ≦ y ≦ e^(-x) の部分の面積の2倍で，2∫_0^α (e^(-x) - x) dx。 -/
 theorem area_region_eq_two_mul {α : ℝ} (hα : Real.exp (-α) = α) :
     (volume region).toReal = 2 * ∫ x in (0 : ℝ)..α, (Real.exp (-x) - x) := by
   have h0 := (root_mem_Ioo hα).1
   have hle (x : ℝ) (hx : x ∈ Set.Icc 0 α) : x ≤ Real.exp (-x) := by
     linarith [strictAnti_exp_neg_sub.antitone hx.2]
-  have hc : ContinuousOn (fun x : ℝ ↦ Real.exp (-x)) (Set.Icc 0 α) := by fun_prop
-  have hi : ContinuousOn (fun x : ℝ ↦ x) (Set.Icc 0 α) := continuousOn_id
-  have hA := NyushiMath.isCompact_between hi hc
-  have hB : IsCompact {p : ℝ × ℝ | p.2 ∈ Set.Icc 0 α ∧
-      p.1 ∈ Set.Icc p.2 (Real.exp (-p.2))} := by
-    convert hA.image continuous_swap using 1
-    ext ⟨x, y⟩
-    simp
-  rw [region_eq_union_swap hα,
-    NyushiMath.volume_union_of_inter_subset_line hA hB (a := 1) (b := -1) (by simp) 0
-      (fun p hp ↦ show 1 * p.1 + -1 * p.2 = 0 by
-        linarith [le_antisymm hp.1.2.1 hp.2.2.1]),
-    NyushiMath.area_between h0.le hi.integrableOn_Icc hc.integrableOn_Icc hle,
-    NyushiMath.area_between_y h0.le hi.integrableOn_Icc hc.integrableOn_Icc hle]
-  ring
+  have hi : Continuous fun x : ℝ ↦ x := continuous_id
+  have hc : Continuous fun x : ℝ ↦ Real.exp (-x) := by fun_prop
+  have hsymm : ∀ p ∈ region, p.swap ∈ region := by
+    rw [region_eq_union_swap hα]
+    exact fun p hp ↦ hp.symm
+  have hhalf : region ∩ {p | p.1 ≤ p.2} =
+      {p | p.1 ∈ Set.Icc 0 α ∧ p.2 ∈ Set.Icc p.1 (Real.exp (-p.1))} := by
+    rw [region_eq_union_swap hα]
+    ext p
+    constructor
+    · rintro ⟨h | ⟨hy, hx⟩, hxy⟩
+      · exact h
+      · -- y ≦ x の側の部分とは直線 y = x 上でだけ重なる
+        have h : p.1 = p.2 := le_antisymm hxy hx.1
+        exact ⟨h ▸ hy, hxy, (h ▸ hle p.2 hy : p.2 ≤ Real.exp (-p.1))⟩
+    · exact fun h ↦ ⟨Or.inl h, h.2.1⟩
+  rw [NyushiMath.volume_eq_two_mul_of_symm_swap' hsymm
+      isClosed_closure.measurableSet.nullMeasurableSet, hhalf, ENNReal.toReal_mul,
+    ENNReal.toReal_ofNat,
+    NyushiMath.area_between h0.le hi.integrableOn_Icc hc.integrableOn_Icc hle]
 
 /-- (3) 別解（対称性）：2曲線 y = e^(-x)，y = -log x は直線 y = x について対称なので，囲まれた部分の
 面積は 0 ≦ x ≦ α，x ≦ y ≦ e^(-x) の部分の面積の2倍で，-α² - 2α + 2。 -/

@@ -29,6 +29,9 @@ import NyushiMath.Lib.Coordinate
   0 ≤ θ ≤ π，0 ≤ α ≤ π/2 のとき sin θ ≤ sin α ⟺ θ ≤ α または π - α ≤ θ。
   Mathlib には整数 k を使う形 `Real.cos_eq_cos_iff`・`Real.sin_eq_sin_iff` と，[0, π]・[-π/2, π/2] での
   単射性 `Real.injOn_cos`・`Real.injOn_sin` があるが，範囲を限った解の形はない。
+- 1周期の範囲での三角方程式の解の個数：a ≤ x < a + 2π で sin x = t（cos x = t）となる x は，
+  |t| < 1 なら2個，|t| = 1 なら1個。一般に，周期 T で繰り返す条件を満たす x の個数は，幅 T の範囲の
+  とり方によらない。
 - 有名角の三角関数の値：2π/3，3π/4，5π/6，7π/6，5π/4，4π/3，3π/2，5π/3，7π/4，11π/6 の
   cos・sin。Mathlib には π/6・π/4・π/3・π/2・π の値はあるが，それ以外の値はない。
 -/
@@ -468,6 +471,96 @@ theorem sin_le_sin_iff_Icc {θ α : ℝ} (hθ : θ ∈ Icc 0 π) (hα : α ∈ I
     · exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) hα₁ h
     · rw [← sin_pi_sub θ]
       exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) hα₁ (by linarith)
+
+/-- 周期関数の1周期の範囲での個数：条件 P(x) が周期 T（T > 0）で繰り返すとき，幅 T の範囲
+a ≤ x < a + T で P(x) を満たす x の個数は，範囲のとり方（a）によらない。a ≤ x < a + T の x を T の
+整数倍だけずらして b ≤ x < b + T に移すと，1対1に対応する。 -/
+theorem encard_Ico_eq_of_periodic {P : ℝ → Prop} {T : ℝ} (hT : 0 < T)
+    (hP : ∀ x, P (x + T) ↔ P x) (a b : ℝ) :
+    {x ∈ Ico a (a + T) | P x}.encard = {x ∈ Ico b (b + T) | P x}.encard := by
+  have hper : Function.Periodic P T := fun x ↦ propext (hP x)
+  have hmod (c x : ℝ) : P (toIcoMod hT c x) ↔ P x := by
+    rw [toIcoMod, hper.sub_zsmul_eq]
+  refine encard_congr
+    ⟨fun x ↦ ⟨toIcoMod hT b x, toIcoMod_mem_Ico hT b x, (hmod b x).2 x.property.2⟩,
+    fun x ↦ ⟨toIcoMod hT a x, toIcoMod_mem_Ico hT a x, (hmod a x).2 x.property.2⟩,
+    fun x ↦ ?_, fun x ↦ ?_⟩
+  · ext
+    simp only [toIcoMod_toIcoMod]
+    exact (toIcoMod_eq_self hT).2 x.property.1
+  · ext
+    simp only [toIcoMod_toIcoMod]
+    exact (toIcoMod_eq_self hT).2 x.property.1
+
+/-- 三角方程式 sin x = t の解の個数（|t| < 1）：1周期の範囲 a ≤ x < a + 2π に2個。
+`encard_Ico_eq_of_periodic` で範囲を -π/2 ≤ x < 3π/2 にとり直すと，解は x = arcsin t，π - arcsin t
+（`sin_eq_iff_arcsin_Icc`）。 -/
+theorem encard_sin_eq_of_abs_lt_one {t : ℝ} (ht : |t| < 1) (a : ℝ) :
+    {x ∈ Ico a (a + 2 * π) | sin x = t}.encard = 2 := by
+  obtain ⟨h₁, h₂⟩ := abs_lt.1 ht
+  have h₃ := neg_pi_div_two_lt_arcsin.2 h₁
+  have h₄ := arcsin_lt_pi_div_two.2 h₂
+  rw [encard_Ico_eq_of_periodic two_pi_pos (fun x ↦ by rw [sin_add_two_pi]) a (-(π / 2)),
+    encard_eq_two]
+  refine ⟨arcsin t, π - arcsin t, by linarith, Set.ext fun x ↦ ?_⟩
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
+  constructor
+  · rintro ⟨hx, h⟩
+    exact (sin_eq_iff_arcsin_Icc ⟨hx.1, by linarith [hx.2]⟩ ⟨h₁.le, h₂.le⟩).1 h
+  · intro h
+    have hx : x ∈ Ico (-(π / 2)) (-(π / 2) + 2 * π) := by
+      rcases h with rfl | rfl <;> constructor <;> linarith
+    exact ⟨hx, (sin_eq_iff_arcsin_Icc ⟨hx.1, by linarith [hx.2]⟩ ⟨h₁.le, h₂.le⟩).2 h⟩
+
+/-- 三角方程式 sin x = t の解の個数（|t| = 1）：1周期の範囲 a ≤ x < a + 2π に1個。
+`encard_Ico_eq_of_periodic` で範囲を -π/2 ≤ x < 3π/2 にとり直すと，解は t = 1 なら x = π/2，
+t = -1 なら x = -π/2。 -/
+theorem encard_sin_eq_of_abs_eq_one {t : ℝ} (ht : |t| = 1) (a : ℝ) :
+    {x ∈ Ico a (a + 2 * π) | sin x = t}.encard = 1 := by
+  have hπ := pi_pos
+  rw [encard_Ico_eq_of_periodic two_pi_pos (fun x ↦ by rw [sin_add_two_pi]) a (-(π / 2)),
+    encard_eq_one]
+  refine ⟨arcsin t, Set.ext fun x ↦ ?_⟩
+  simp only [mem_ofPred_eq, mem_singleton_iff]
+  have hiff (hx : x ∈ Ico (-(π / 2)) (-(π / 2) + 2 * π)) :=
+    sin_eq_iff_arcsin_Icc (k := t) ⟨hx.1, by linarith [hx.2]⟩ (abs_le.1 ht.le)
+  rcases (abs_eq zero_le_one).1 ht with rfl | rfl
+  · rw [arcsin_one] at hiff ⊢
+    refine ⟨fun ⟨hx, h⟩ ↦ ((hiff hx).1 h).elim id fun h ↦ by linarith, ?_⟩
+    rintro rfl
+    exact ⟨⟨by linarith, by linarith⟩, sin_pi_div_two⟩
+  · rw [arcsin_neg_one] at hiff ⊢
+    refine ⟨fun ⟨hx, h⟩ ↦ ((hiff hx).1 h).elim id fun h ↦ by linarith [hx.2], ?_⟩
+    rintro rfl
+    exact ⟨⟨le_rfl, by linarith⟩, by rw [sin_neg, sin_pi_div_two]⟩
+
+/-- cos x = sin(x + π/2) なので，a ≤ x < a + 2π での cos x = t の解の個数は，a + π/2 から始まる
+1周期の範囲での sin x = t の解の個数に等しい。 -/
+theorem encard_cos_eq_encard_sin_eq (t a : ℝ) :
+    {x ∈ Ico a (a + 2 * π) | cos x = t}.encard =
+      {x ∈ Ico (a + π / 2) (a + π / 2 + 2 * π) | sin x = t}.encard := by
+  rw [← (add_left_injective (π / 2)).encard_image]
+  congr 1
+  ext x
+  simp only [mem_image, mem_ofPred_eq, mem_Ico]
+  constructor
+  · rintro ⟨y, ⟨⟨h₁, h₂⟩, h⟩, rfl⟩
+    exact ⟨⟨by linarith, by linarith⟩, by rw [sin_add_pi_div_two, h]⟩
+  · rintro ⟨⟨h₁, h₂⟩, h⟩
+    exact ⟨x - π / 2, ⟨⟨by linarith, by linarith⟩, by rw [cos_sub_pi_div_two, h]⟩,
+      sub_add_cancel _ _⟩
+
+/-- 三角方程式 cos x = t の解の個数（|t| < 1）：1周期の範囲 a ≤ x < a + 2π に2個。
+cos x = sin(x + π/2) なので，`encard_sin_eq_of_abs_lt_one` に帰着する。 -/
+theorem encard_cos_eq_of_abs_lt_one {t : ℝ} (ht : |t| < 1) (a : ℝ) :
+    {x ∈ Ico a (a + 2 * π) | cos x = t}.encard = 2 := by
+  rw [encard_cos_eq_encard_sin_eq, encard_sin_eq_of_abs_lt_one ht]
+
+/-- 三角方程式 cos x = t の解の個数（|t| = 1）：1周期の範囲 a ≤ x < a + 2π に1個。
+cos x = sin(x + π/2) なので，`encard_sin_eq_of_abs_eq_one` に帰着する。 -/
+theorem encard_cos_eq_of_abs_eq_one {t : ℝ} (ht : |t| = 1) (a : ℝ) :
+    {x ∈ Ico a (a + 2 * π) | cos x = t}.encard = 1 := by
+  rw [encard_cos_eq_encard_sin_eq, encard_sin_eq_of_abs_eq_one ht]
 
 end
 

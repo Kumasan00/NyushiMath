@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Trigonometric
 
@@ -241,133 +242,38 @@ end Alt.Bijection
 
 namespace Alt.Trigonometric
 
-/-- 偏角を表す角 θ（2π を法とする）と単位円上の点 cos θ + i sin θ は1対1に対応する：
-|z| = 1 となる z を z = cos θ + i sin θ と表すと，条件 P を満たす z の個数は
-P(cos θ + i sin θ) を満たす θ の個数に等しい。 -/
-theorem encard_circle_eq_encard_angle (P : ℂ → Prop) :
-    {z : ℂ | ‖z‖ = 1 ∧ P z}.encard = {θ : Real.Angle | P (θ.cos + θ.sin * I)}.encard := by
-  have hinj : Function.Injective (fun θ : Real.Angle ↦ (θ.cos + θ.sin * I : ℂ)) := by
-    intro θ ψ h
-    simp only at h
-    rw [← Real.Angle.arg_toCircle θ, ← Real.Angle.arg_toCircle ψ, Real.Angle.coe_toCircle,
-      Real.Angle.coe_toCircle, h]
-  rw [← hinj.encard_image]
-  congr 1
-  ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_image]
-  constructor
-  · rintro ⟨hz, hP⟩
-    have hz0 : z ≠ 0 := by
-      rintro rfl
-      simp at hz
-    -- θ として z の偏角をとる。
-    have hθ : (((arg z : Real.Angle).cos + (arg z : Real.Angle).sin * I : ℂ)) = z := by
-      rw [Real.Angle.cos_coe, Real.Angle.sin_coe, Complex.cos_arg hz0, Complex.sin_arg, hz]
-      apply Complex.ext <;> simp
-    exact ⟨arg z, by rw [hθ]; exact hP, hθ⟩
-  · rintro ⟨θ, hP, rfl⟩
-    refine ⟨?_, hP⟩
-    rw [← Real.Angle.coe_toCircle]
-    exact Circle.norm_coe _
-
-/-- 三角関数の合成：cos α = a/√(1 + a²)，sin α = 1/√(1 + a²) となる α により，
-cos θ + a sin θ = √(1 + a²) sin(θ + α)。 -/
-theorem exists_sin_add (a : ℝ) :
-    ∃ α : ℝ, ∀ θ : Real.Angle, θ.cos + a * θ.sin = √(1 + a ^ 2) * (θ + α).sin := by
-  obtain ⟨α, -, -, -, -, h⟩ := NyushiMath.exists_sin_add a 1 (Or.inr one_ne_zero)
-  refine ⟨α, fun θ ↦ ?_⟩
-  induction θ using Real.Angle.induction_on with
-  | h x =>
-    rw [← Real.Angle.coe_add, Real.Angle.cos_coe, Real.Angle.sin_coe, Real.Angle.sin_coe,
-      add_comm (1 : ℝ), ← one_pow 2, ← h x]
-    ring
-
-/-- 単位円上の z = cos θ + i sin θ について f(z) = cos θ + a sin θ = √(1 + a²) sin(θ + α) なので，
-|z| = 1 かつ x + ay = c となる z の個数は，sin φ = c/√(1 + a²) となる角 φ の個数に等しい。 -/
+/-- 単位円上の z = cos θ + i sin θ（0 ≤ θ < 2π）について
+f(z) = cos θ + a sin θ = √(1 + a²) sin(θ + α) なので，|z| = 1 かつ x + ay = c となる z の個数は，
+sin φ = c/√(1 + a²)（φ = θ + α，α ≤ φ < α + 2π）となる φ の個数に等しい。 -/
 theorem encard_circle_line (a c : ℝ) :
-    {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c}.encard =
-      {φ : Real.Angle | φ.sin = c / √(1 + a ^ 2)}.encard := by
+    ∃ α : ℝ, {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c}.encard =
+      {φ ∈ Set.Ico α (α + 2 * Real.pi) | Real.sin φ = c / √(1 + a ^ 2)}.encard := by
   have hs : 0 < √(1 + a ^ 2) := Real.sqrt_pos.2 (by positivity)
-  rw [encard_circle_eq_encard_angle (fun z ↦ z.re + a * z.im = c)]
-  obtain ⟨α, hα⟩ := exists_sin_add a
-  -- φ = θ + α とおく。
-  rw [← (add_left_injective (α : Real.Angle)).encard_image]
+  obtain ⟨α, -, -, -, -, hα⟩ := NyushiMath.exists_sin_add a 1 (Or.inr one_ne_zero)
+  rw [one_pow, add_comm (a ^ 2)] at hα
+  refine ⟨α, ?_⟩
+  rw [NyushiMath.encard_norm_eq_one_eq_encard_Ico (fun z ↦ z.re + a * z.im = c) 0,
+    ← (add_left_injective α).encard_image]
   congr 1
   ext φ
   simp only [Set.mem_ofPred_eq, Set.mem_image, add_re, ofReal_re, mul_re, I_re, mul_zero,
-    ofReal_im, I_im, mul_one, sub_zero, add_im, mul_im, zero_add, add_zero]
+    ofReal_im, I_im, mul_one, sub_zero, add_im, mul_im, zero_add, add_zero, Set.mem_Ico]
   rw [eq_div_iff hs.ne']
   constructor
-  · rintro ⟨θ, hθ, rfl⟩
-    rw [← hθ, hα]
-    ring
-  · intro hφ
-    refine ⟨φ - α, ?_, sub_add_cancel φ α⟩
-    rw [hα, sub_add_cancel, ← hφ]
-    ring
-
-/-- |k| ≤ 1 のとき，sin φ = k となる角 φ は φ = arcsin k または φ = π - arcsin k。 -/
-theorem sin_eq_iff {k : ℝ} (hk : |k| ≤ 1) (φ : Real.Angle) :
-    φ.sin = k ↔ φ = (Real.arcsin k : ℝ) ∨ φ = (Real.pi - Real.arcsin k : ℝ) := by
-  rw [abs_le] at hk
-  conv_lhs => rw [← Real.sin_arcsin hk.1 hk.2, ← Real.Angle.sin_coe]
-  rw [Real.Angle.sin_eq_iff_eq_or_add_eq_pi, Real.Angle.coe_sub, eq_sub_iff_add_eq]
-
-/-- sin φ = k となる角 φ は |k| < 1 なら2個。 -/
-theorem encard_sin_eq_of_abs_lt_one {k : ℝ} (hk : |k| < 1) :
-    {φ : Real.Angle | φ.sin = k}.encard = 2 := by
-  have : {φ : Real.Angle | φ.sin = k} = {((Real.arcsin k : ℝ) : Real.Angle),
-      ((Real.pi - Real.arcsin k : ℝ) : Real.Angle)} := by
-    ext φ
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-    exact sin_eq_iff hk.le φ
-  rw [this, Set.encard_pair]
-  -- cos(Real.arcsin k) = √(1 - k²) > 0 と cos(Real.pi - Real.arcsin k) < 0 は異なる。
-  intro h
-  have hc := congrArg Real.Angle.cos h
-  rw [Real.Angle.cos_coe, Real.Angle.cos_coe, Real.cos_pi_sub, Real.cos_arcsin] at hc
-  have hpos : 0 < √(1 - k ^ 2) := by
-    apply Real.sqrt_pos.2
-    nlinarith [abs_nonneg k, sq_abs k]
-  linarith
-
-/-- sin φ = k となる角 φ は |k| = 1 なら1個（φ = arcsin k = ±π/2）。 -/
-theorem encard_sin_eq_of_abs_eq_one {k : ℝ} (hk : |k| = 1) :
-    {φ : Real.Angle | φ.sin = k}.encard = 1 := by
-  have : {φ : Real.Angle | φ.sin = k} = {((Real.arcsin k : ℝ) : Real.Angle)} := by
-    ext φ
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    rw [sin_eq_iff hk.le]
-    -- k = ±1 では Real.pi - Real.arcsin k と Real.arcsin k は同じ角。
-    have h : ((Real.pi - Real.arcsin k : ℝ) : Real.Angle) = (Real.arcsin k : ℝ) := by
-      rcases abs_eq (zero_le_one) |>.1 hk with rfl | rfl
-      · rw [Real.arcsin_one]
-        congr 1
-        ring
-      · rw [Real.arcsin_neg_one, Real.Angle.angle_eq_iff_two_pi_dvd_sub]
-        exact ⟨1, by push_cast; ring⟩
-    rw [h, or_self]
-  rw [this, Set.encard_singleton]
-
-/-- sin φ = k となる角 φ は |k| > 1 なら0個。 -/
-theorem encard_sin_eq_of_one_lt_abs {k : ℝ} (hk : 1 < |k|) :
-    {φ : Real.Angle | φ.sin = k}.encard = 0 := by
-  rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
-  intro φ hφ
-  simp only [Set.mem_ofPred_eq] at hφ
-  induction φ using Real.Angle.induction_on with
-  | h x =>
-    rw [Real.Angle.sin_coe] at hφ
-    have := Real.abs_sin_le_one x
-    rw [hφ] at this
-    linarith
+  · rintro ⟨θ, ⟨⟨h₁, h₂⟩, hθ⟩, rfl⟩
+    exact ⟨⟨by linarith, by linarith⟩, by linarith [hα θ]⟩
+  · rintro ⟨⟨h₁, h₂⟩, hφ⟩
+    have h := hα (φ - α)
+    rw [sub_add_cancel] at h
+    exact ⟨φ - α, ⟨⟨by linarith, by linarith⟩, by linarith⟩, sub_add_cancel φ α⟩
 
 /-- 直線 x + ay = a と単位円の共有点は2個：|a/√(1 + a²)| < 1 なので sin φ = a/√(1 + a²) の解は2個。 -/
 theorem encard_line_a (a : ℝ) :
     {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = a}.encard = 2 := by
   have hs : 0 < √(1 + a ^ 2) := Real.sqrt_pos.2 (by positivity)
-  rw [encard_circle_line]
-  apply encard_sin_eq_of_abs_lt_one
+  obtain ⟨α, hα⟩ := encard_circle_line a a
+  rw [hα]
+  apply NyushiMath.encard_sin_eq_of_abs_lt_one
   rw [abs_div, abs_of_pos hs]
   exact dist_line_a_lt_one a
 
@@ -382,7 +288,8 @@ theorem part2 (a : ℝ) :
     exact encard_line_a 2
   have hs : 0 < √(1 + a ^ 2) := Real.sqrt_pos.2 (by positivity)
   have hk : |2 / √(1 + a ^ 2)| = 2 / √(1 + a ^ 2) := abs_of_pos (div_pos two_pos hs)
-  rw [Set.encard_union_eq (disjoint_lines h2), encard_line_a, encard_circle_line]
+  obtain ⟨α, hα⟩ := encard_circle_line a 2
+  rw [Set.encard_union_eq (disjoint_lines h2), encard_line_a, hα]
   rcases lt_trichotomy |a| (√3) with h | h | h
   · have h1 : 1 < |2 / √(1 + a ^ 2)| := by
       rw [hk]
@@ -390,18 +297,22 @@ theorem part2 (a : ℝ) :
       · exact absurd ((dist_line_two_lt_one_iff a).1 h') h.not_gt
       · exact absurd ((dist_line_two_eq_one_iff a).1 h') h.ne
       · exact h'
-    rw [encard_sin_eq_of_one_lt_abs h1, ite_eq_left (Or.inl h)]
+    -- |sin φ| ≤ 1 なので解はない
+    have h0 : {φ ∈ Set.Ico α (α + 2 * Real.pi) | Real.sin φ = 2 / √(1 + a ^ 2)} = ∅ :=
+      Set.eq_empty_of_forall_notMem fun φ hφ ↦
+        (Real.abs_sin_le_one φ).not_gt (hφ.2 ▸ h1)
+    rw [h0, Set.encard_empty, ite_eq_left (Or.inl h)]
     rfl
   · have h1 : |2 / √(1 + a ^ 2)| = 1 := by
       rw [hk]
       exact (dist_line_two_eq_one_iff a).2 h
-    rw [encard_sin_eq_of_abs_eq_one h1,
+    rw [NyushiMath.encard_sin_eq_of_abs_eq_one h1,
       ite_eq_right (by rintro (h' | h') <;> [exact h'.ne h; exact h2 h']), ite_eq_left h]
     rfl
   · have h1 : |2 / √(1 + a ^ 2)| < 1 := by
       rw [hk]
       exact (dist_line_two_lt_one_iff a).2 h
-    rw [encard_sin_eq_of_abs_lt_one h1,
+    rw [NyushiMath.encard_sin_eq_of_abs_lt_one h1,
       ite_eq_right (by rintro (h' | h') <;> [exact h'.not_gt h; exact h2 h']),
       ite_eq_right h.ne']
     rfl

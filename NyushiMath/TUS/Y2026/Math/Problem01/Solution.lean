@@ -143,28 +143,6 @@ theorem f_rot_eq_zero_iff (w : ℂ) :
       linear_combination hd₁ + h - (w.im ^ 2 / 4 - 1) * h3
     linarith
 
-/-- 楕円で囲まれた部分の面積：a, b > 0 のとき，(x - x₀)²/a² + (y - y₀)²/b² ≤ 1 の表す図形の面積は
-πab（円を軸の方向に拡大したもの）。 -/
-theorem volume_ellipse {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x₀ y₀ : ℝ) :
-    volume {p : ℝ × ℝ | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 ≤ 1} =
-      ENNReal.ofReal (π * a * b) := by
-  set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-    LinearMap.prodMap (a⁻¹ • LinearMap.id) (b⁻¹ • LinearMap.id) with hL
-  have hdet : LinearMap.det L = (a * b)⁻¹ := by
-    simp [hL, LinearMap.det_prodMap, mul_inv_rev, mul_comm]
-  have hset : {p : ℝ × ℝ | (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 ≤ 1} =
-      L ⁻¹' {p | (p.1 - x₀ / a) ^ 2 + (p.2 - y₀ / b) ^ 2 ≤ 1 ^ 2} := by
-    ext p
-    simp only [hL, Set.mem_ofPred_eq, Set.mem_preimage, LinearMap.prodMap_apply,
-      LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul]
-    rw [show (a⁻¹ * p.1 - x₀ / a) ^ 2 + (b⁻¹ * p.2 - y₀ / b) ^ 2 =
-      (p.1 - x₀) ^ 2 / a ^ 2 + (p.2 - y₀) ^ 2 / b ^ 2 by ring, one_pow]
-  rw [hset, Measure.addHaar_preimage_linearMap _ (by rw [hdet]; positivity), hdet, inv_inv,
-    abs_of_pos (by positivity), NyushiMath.volume_closedDisk _ _ zero_le_one,
-    ← ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  ring
-
 /-- (1) (ア) C で囲まれた部分の面積は 2π。 -/
 theorem part1 : (volume region).toReal = 2 * π := by
   -- 座標平面の点 (x, y) に，x + yi を原点を中心として π/4 だけ回転した点を対応させる
@@ -189,7 +167,7 @@ theorem part1 : (volume region).toReal = 2 * π := by
     rw [Set.mem_preimage, C, Set.mem_ofPred_eq, he, f_rot_eq_zero_iff]
     norm_num
   rw [← hvol, region, NyushiMath.preimage_closure_enclosed, hC,
-    NyushiMath.closure_enclosed_ellipse one_pos two_pos, volume_ellipse one_pos two_pos,
+    NyushiMath.closure_enclosed_ellipse one_pos two_pos, NyushiMath.volume_ellipse one_pos two_pos,
     ENNReal.toReal_ofReal (by positivity)]
   ring
 
@@ -681,43 +659,6 @@ theorem isCompact_parts : IsCompact trapezoid ∧ IsCompact half₁ ∧ IsCompac
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> dsimp only <;>
       nlinarith [sq_nonneg (p.1 + 2), sq_nonneg (p.2 + 2)]
 
-/-- 点対称な図形を，対称の中心を通る直線で切った半分の面積は，もとの図形の面積の半分：図形 S（null 可測）
-が点 c に関する対称移動 p ↦ 2c - p で S に移るとき，S の面積は S のうち f(p) ≥ f(c) の部分の面積の
-2倍（f は 0 でない1次式）。 -/
-theorem volume_eq_two_mul_of_symm_point {S : Set (ℝ × ℝ)} {c : ℝ × ℝ}
-    (hS : ∀ p ∈ S, c + c - p ∈ S) (hm : NullMeasurableSet S) {f : ℝ × ℝ →ₗ[ℝ] ℝ} (hf : f ≠ 0) :
-    volume S = 2 * volume (S ∩ {p | f c ≤ f p}) := by
-  set σ : ℝ × ℝ → ℝ × ℝ := fun p ↦ c + c - p
-  have hσ : MeasurePreserving σ := Measure.measurePreserving_sub_left volume (c + c)
-  have hfc : Continuous f := f.continuous_of_finiteDimensional
-  have hH : NullMeasurableSet (S ∩ {p | f c ≤ f p}) :=
-    hm.inter (measurableSet_le measurable_const hfc.measurable).nullMeasurableSet
-  have hfσ (p : ℝ × ℝ) : f (σ p) = 2 * f c - f p := by simp only [σ, map_sub, map_add]; ring
-  have hunion : S = (S ∩ {p | f c ≤ f p}) ∪ σ ⁻¹' (S ∩ {p | f c ≤ f p}) := by
-    ext p
-    constructor
-    · intro hp
-      rcases le_total (f c) (f p) with h | h
-      · exact Or.inl ⟨hp, h⟩
-      · refine Or.inr ⟨hS p hp, ?_⟩
-        rw [Set.mem_ofPred_eq, hfσ]
-        linarith
-    · rintro (h | h)
-      · exact h.1
-      · simpa [σ] using hS _ h.1
-  have hdisj : AEDisjoint volume (S ∩ {p | f c ≤ f p}) (σ ⁻¹' (S ∩ {p | f c ≤ f p})) := by
-    refine measure_mono_null (fun p hp ↦ ?_)
-      (NyushiMath.addHaar_setOf_linear_eq volume hf (f c))
-    have h₁ : f c ≤ f p := hp.1.2
-    have h₂ : f c ≤ f (σ p) := hp.2.2
-    rw [hfσ] at h₂
-    exact le_antisymm (by linarith) h₁
-  calc volume S = volume ((S ∩ {p | f c ≤ f p}) ∪ σ ⁻¹' (S ∩ {p | f c ≤ f p})) :=
-        congrArg volume hunion
-    _ = _ := by
-      rw [measure_union₀ (hH.preimage hσ.quasiMeasurePreserving) hdisj, hσ.measure_preimage hH,
-        two_mul]
-
 /-- C₁ で囲まれた部分の，直線 P₁P₃（中心 (2, 2) を通る）で切った半分の面積は π。 -/
 theorem volume_half₁ : (volume half₁).toReal = π := by
   set S : Set (ℝ × ℝ) := {p | (p.1 - 2) ^ 2 / 1 ^ 2 + (p.2 - 2) ^ 2 / 2 ^ 2 ≤ 1} with hS
@@ -731,11 +672,10 @@ theorem volume_half₁ : (volume half₁).toReal = π := by
     norm_num
     intro _
     constructor <;> intro h <;> linarith
-  have h := volume_eq_two_mul_of_symm_point (S := S) (c := (2, 2)) (fun p hp ↦ by
-    simp only [hS, Set.mem_ofPred_eq, Prod.fst_sub, Prod.snd_sub, Prod.fst_add,
-      Prod.snd_add] at hp ⊢
+  have h := NyushiMath.volume_eq_two_mul_of_symm_point volume (S := S) (c := (2, 2)) (fun p hp ↦ by
+    simp only [hS, Set.mem_ofPred_eq, Prod.fst_sub, Prod.snd_sub, Prod.smul_mk, smul_eq_mul] at hp ⊢
     linear_combination hp) hSm.nullMeasurableSet hf0
-  rw [volume_ellipse one_pos two_pos, ← hhalf] at h
+  rw [NyushiMath.volume_ellipse one_pos two_pos, ← hhalf] at h
   have h' := congrArg ENNReal.toReal h
   rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h'
   linarith

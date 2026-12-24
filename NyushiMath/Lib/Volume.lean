@@ -26,7 +26,7 @@ import NyushiMath.Lib.Trigonometric
 - 三角形を1辺を含む直線のまわりに1回転してできる立体の体積 V = πh²·(辺の長さ)/3（h は残りの頂点と
   軸の距離）。垂線の足が辺の内部・端点・延長上のどこにあっても成り立つ。立体を軸上の座標と軸からの
   距離で表す形も置く。
-- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。平面 x = t で切る形と平面 z = t で切る形のほか，
+- 体積 = 断面積の積分 V = ∫_a^b S(x) dx。平面 x = t，y = t，z = t で切る形のほか，
   任意の直線に垂直な平面で切る形も置く
   （切り口の面積は 2 次元のユークリッド Hausdorff 測度 `μHE[2]`）。
   座標空間 `EuclideanSpace ℝ (Fin 3)` の立体に使うため，`ℝ × ℝ × ℝ` との同一視で体積が変わらないこと
@@ -266,6 +266,25 @@ theorem volume_eq_integral_slice {S : Set (ℝ × ℝ × ℝ)} (hS : MeasurableS
     ae_lt_top hm (by rw [← hvol]; exact hSb.measure_lt_top.ne)
   rw [hvol, ← integral_toReal hm.aemeasurable hfin, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
+
+/-- 体積 = 断面積の積分（平面 y = t で切る）：有界な立体 S が a ≤ y ≤ b の範囲にあるとき，S の体積は
+平面 y = t による断面 {(x, z) | (x, t, z) ∈ S} の面積 S(t) の積分 ∫_a^b S(t) dt。
+`volume_eq_integral_slice_axis`（任意の直線に垂直な平面で切る）で直線を y 軸とし，切り口の面積を
+座標平面の `volume` で書いた場合。x 座標と y 座標を入れ替えて `volume_eq_integral_slice`
+（平面 x = t で切る）に帰着する。 -/
+theorem volume_eq_integral_slice_y {S : Set (ℝ × ℝ × ℝ)} (hS : MeasurableSet S)
+    (hSb : Bornology.IsBounded S) {a b : ℝ} (hab : a ≤ b) (hSy : ∀ q ∈ S, q.2.1 ∈ Icc a b) :
+    (volume S).toReal = ∫ t in a..b, (volume {w : ℝ × ℝ | (w.1, t, w.2) ∈ S}).toReal := by
+  -- T は S の x 座標と y 座標を入れ替えた立体
+  set T : Set (ℝ × ℝ × ℝ) := (fun q ↦ (q.2.1, q.1, q.2.2)) ⁻¹' S
+  have hTb : Bornology.IsBounded T := by
+    obtain ⟨r, hr⟩ := isBounded_iff_forall_norm_le.1 hSb
+    refine isBounded_iff_forall_norm_le.2 ⟨r, fun q hq ↦ ?_⟩
+    obtain ⟨h₁, h₂⟩ := norm_prod_le_iff.1 (hr _ hq)
+    obtain ⟨h₂, h₃⟩ := norm_prod_le_iff.1 h₂
+    exact norm_prod_le_iff.2 ⟨h₂, norm_prod_le_iff.2 ⟨h₁, h₃⟩⟩
+  rw [← volume_preserving_swap_xy.measure_preimage hS.nullMeasurableSet]
+  exact volume_eq_integral_slice (hS.preimage (by fun_prop)) hTb hab fun q hq ↦ hSy _ hq
 
 /-- 座標空間の点 (x, y, z) を `ℝ × ℝ × ℝ` の元 (x, (y, z)) と同一視しても体積は変わらない
 （平面 x = t で切る）。 -/

@@ -275,12 +275,13 @@ theorem card_total_eq_9 : #{ω : Fin 5 → Fin 6 | total ω = 9} = 70 := by
 
 /-- 余事象（総和が 9 以下）となる目の出方は，[1]〜[5] より 1 + 5 + 15 + 35 + 70 = 126 通り。 -/
 theorem card_total_le_9 : #{ω : Fin 5 → Fin 6 | total ω ≤ 9} = 126 := by
+  -- 個数の和の計算。個数を N で表しておかないと，カーネルが 6⁵ 通りの列を数え上げて遅くなる
+  have hsum (N : ℕ → ℕ) (h₅ : N 5 = 1) (h₆ : N 6 = 5) (h₇ : N 7 = 15) (h₈ : N 8 = 35)
+      (h₉ : N 9 = 70) : ∑ s ∈ {5, 6, 7, 8, 9}, N s = 126 := by
+    simp [h₅, h₆, h₇, h₈, h₉]
   rw [card_eq_sum_card_fiberwise (f := total) (t := {5, 6, 7, 8, 9})]
   · rw [sum_congr rfl (g := fun s ↦ #{ω : Fin 5 → Fin 6 | total ω = s}) fun s hs ↦ ?_]
-    · rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
-        sum_insert (by decide), sum_singleton, card_total_eq_5, card_total_eq_6, card_total_eq_7,
-        card_total_eq_8, card_total_eq_9]
-      rfl
+    · exact hsum _ card_total_eq_5 card_total_eq_6 card_total_eq_7 card_total_eq_8 card_total_eq_9
     · rw [filter_filter]
       refine congrArg card (filter_congr fun ω _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨?_, h⟩⟩)
       simp only [mem_insert, mem_singleton] at hs

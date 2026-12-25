@@ -107,12 +107,6 @@ theorem probEnd_eq_zero_of_five_le (k : ℕ) (hk : 5 ≤ k) : probEnd k = 0 := b
 
 /-! ### 最後の回の目で分けて数える -/
 
-/-- n 回の目の列 τ のあと目 d が出たときの n + 1 回の目の列は，τ の後ろに d を付けたもの。 -/
-theorem ofFn_snoc {n : ℕ} (τ : Fin n → Fin 6) (d : Fin 6) :
-    List.ofFn (Fin.snoc τ d : Fin (n + 1) → Fin 6) = List.ofFn τ ++ [d] := by
-  rw [List.ofFn_succ_last]
-  simp
-
 /-- n 回のあとまだ終了していない（持ち点が 15 未満の）とき，n + 1 回目の目ごとに，n + 1 回目で
 終了するか，n + 1 回のあとも持ち点が 15 未満かのどちらか一方になる：n + 1 回目で終了する列の数と，
 n + 1 回のあとの持ち点が 15 未満の列の数の和は，n 回のあとの持ち点が 15 未満の列の数の 6 倍。 -/
@@ -121,7 +115,7 @@ theorem card_endsAtLast_add_card_lt (n : ℕ) :
         #{ω : Fin (n + 1) → Fin 6 | score (List.ofFn ω) < 15} =
       6 * #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} := by
   rw [NyushiMath.card_filter_snoc, NyushiMath.card_filter_snoc, ← Finset.sum_add_distrib]
-  simp only [ofFn_snoc, endsAtLast_append_singleton_iff, score_append_singleton]
+  simp only [NyushiMath.ofFn_snoc, endsAtLast_append_singleton_iff, score_append_singleton]
   rw [show 6 * #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} =
       ∑ _d : Fin 6, #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15} by simp]
   refine Finset.sum_congr rfl fun d _ ↦ ?_
@@ -271,7 +265,7 @@ theorem card_endsAtLast_succ (n : ℕ) :
         #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15 ∧ 15 ≤ 3 * score (List.ofFn τ)} +
         #{τ : Fin n → Fin 6 | score (List.ofFn τ) < 15 ∧ 15 ≤ 5 * score (List.ofFn τ)} := by
   rw [NyushiMath.card_filter_snoc, Fin.sum_univ_six]
-  simp only [ofFn_snoc, endsAtLast_append_singleton_iff, show mult 0 = 2 from rfl,
+  simp only [NyushiMath.ofFn_snoc, endsAtLast_append_singleton_iff, show mult 0 = 2 from rfl,
     show mult 1 = 2 from rfl, show mult 2 = 3 from rfl, show mult 3 = 2 from rfl,
     show mult 4 = 5 from rfl, show mult 5 = 2 from rfl]
   ring

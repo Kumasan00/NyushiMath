@@ -252,11 +252,6 @@ theorem reachesAtLast_six {l : List Coin} (hl : l.length = 4) (c d : Coin) :
     · rw [h5, pos_append_singleton, h]
       cases c <;> decide
 
-/-- 最初の n 回の列 ω と最後の 1 回 c をつないだ結果の列。 -/
-theorem ofFn_snoc {n : ℕ} (ω : Fin n → Coin) (c : Coin) :
-    List.ofFn (Fin.snoc ω c : Fin (n + 1) → Coin) = List.ofFn ω ++ [c] := by
-  simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append]
-
 /-- 4 回の操作のあと (3, 2) にある結果の列は 4 通り（4 回の結果 16 通りを書き出す）。 -/
 theorem card_pos_eq_three_two : #{ω : Fin 4 → Coin | pos (List.ofFn ω) = (3, 2)} = 4 := by
   decide
@@ -285,7 +280,7 @@ theorem probEnd_succ (E : List Coin → Prop) (n : ℕ) :
     probEnd E (n + 1) = ((∑ c : Coin, #{ω : Fin n → Coin |
       ReachesAtLast (List.ofFn ω ++ [c]) ∧ E (List.ofFn ω ++ [c])} : ℕ) : ℝ) / 2 ^ (n + 1) := by
   rw [probEnd, NyushiMath.card_filter_snoc]
-  simp only [ofFn_snoc]
+  simp only [NyushiMath.ofFn_snoc]
 
 open Classical in
 /-- n + 2 回目に A に到達する確率を，最初の n 回の列と最後の 2 回に分けて数える。 -/
@@ -294,7 +289,7 @@ theorem probEnd_succ_succ (E : List Coin → Prop) (n : ℕ) :
       ReachesAtLast (List.ofFn ω ++ [c] ++ [d]) ∧ E (List.ofFn ω ++ [c] ++ [d])} : ℕ) : ℝ) /
         2 ^ (n + 2) := by
   rw [probEnd_succ]
-  simp only [NyushiMath.card_filter_snoc, ofFn_snoc]
+  simp only [NyushiMath.card_filter_snoc, NyushiMath.ofFn_snoc]
 
 open Classical in
 /-- 操作を 5 回行って A に到達する確率は 8/32 = 1/4：4 回の操作のあと (3, 2) にある 4 通りの

@@ -84,8 +84,7 @@ theorem prob_succ_eq (r : ℝ) (m : ℕ) (E : List Ball → Prop) [DecidablePred
     prob r (m + 1) E = prob r m E := by
   simp only [prob, weight]
   rw [NyushiMath.sum_filter_prod_snoc fun b : Bool ↦ if b then r else 1 - r, Fintype.sum_bool]
-  simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append,
-    hE _ List.length_ofFn, ↓reduceIte, Bool.false_eq_true]
+  simp only [NyushiMath.ofFn_snoc, hE _ List.length_ofFn, ↓reduceIte, Bool.false_eq_true]
   ring
 
 /-- 同じ事象の確率は等しい。 -/

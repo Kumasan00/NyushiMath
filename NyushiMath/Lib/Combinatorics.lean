@@ -23,7 +23,8 @@ public import Mathlib
   結果の数）も置く。
 - n + 1 回の試行の結果についての和は，最後（または最初）の 1 回の結果と，残りの n 回の結果に分けて足した
   もの（確率の漸化式を立てるときに使う）。一般の量の和の形のほか，条件を満たすものの確率（各回の確率の
-  積の和）・個数の形を置く。
+  積の和）・個数の形を置く。結果の列をリストで書いたとき，最後の 1 回の結果をつないだ列は末尾に 1 つ
+  付けたリストになること（1 回ずつの操作のくり返しで決まる量の漸化式を立てるときに使う）も置く。
 - 重複組合せを整数の組 `ℤ × ℤ`・`ℤ × ℤ × ℤ` の点集合で数えた形：x + y + z = n の正の整数解は
   ₙ₋₁C₂ 個，0以上の整数解は ₙ₊₂C₂ 個（2変数なら n - 1 個，n + 1 個）。x + y + z ≤ n の0以上の
   整数解は ₙ₊₃C₃ 個（2変数なら ₙ₊₂C₂ 個）。
@@ -39,6 +40,8 @@ public import Mathlib
 試行の列の数え上げについて，Mathlib には列と (最後の結果, 最初の n 回の結果) の対応
 `Fin.snocEquiv`・`Fin.consEquiv` と，条件が最初の n 回（残りの n 回）だけによる場合の
 `Finset.card_snocEquiv_filter_piFinset` などはあるが，一般の条件での和（重み付きの和を含む）の形はない。
+列をリストで書いた形は，最初の 1 回をつなぐ `List.ofFn_cons` はあるが，最後の 1 回をつなぐ `Fin.snoc`
+の形はない。
 反復試行について，Mathlib には二項分布 `ProbabilityTheory.binomial`（回数の分布として定義した測度）と，
 和の積の展開 `Finset.prod_univ_sum` はあるが，結果の列の確率・個数の形はない。
 独立な試行について，Mathlib には直積の個数 `Finset.card_product`・`Finset.filter_product` はあるが，
@@ -345,13 +348,19 @@ theorem sum_cons {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
   rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
   rfl
 
+/-- 最後の 1 回の結果をつないだ列：n 回の結果の列 τ のあとに 1 回の結果 d を続けた n + 1 回の結果の列を
+リストで書くと，τ のリストの末尾に d を付けたもの。 -/
+theorem ofFn_snoc {α : Type*} {n : ℕ} (τ : Fin n → α) (d : α) :
+    List.ofFn (Fin.snoc τ d : Fin (n + 1) → α) = List.ofFn τ ++ [d] := by
+  simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append]
+
 /-- 最後の 1 回の結果で分ける（結果をリストで受ける形）：n + 1 回の試行の結果のリスト l についての f の和は，
 最初の n 回の結果のリストごとの，そのあとに最後の 1 回の結果 d を続けたリストについての f の和を足したもの。
 `sum_snoc` で f が結果のリストだけで決まる場合。 -/
 theorem sum_ofFn_append {α M : Type*} [Fintype α] [AddCommMonoid M] (n : ℕ) (f : List α → M) :
     ∑ ω : Fin (n + 1) → α, f (List.ofFn ω) =
       ∑ τ : Fin n → α, ∑ d, f (List.ofFn τ ++ [d]) := by
-  simp only [sum_snoc, List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append]
+  simp only [sum_snoc, ofFn_snoc]
 
 /-- 最後の 1 回の結果で場合分けする（重み付き）：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
 Q を満たすものについての，各回の結果の重み w（確率など）の積の和は，最後の 1 回の結果 d ごとの，

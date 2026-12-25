@@ -76,8 +76,7 @@ theorem top2_step (coins : List Bool) (c : Bool) :
 /-- n + 1 回目の手順は，n 回目までの並びに最後のコインで手順 (∗) を行うことである。 -/
 theorem balls_snoc {n : ℕ} (s : Fin n → Bool) (c : Bool) :
     balls (List.ofFn (Fin.snoc (α := fun _ ↦ Bool) s c)) = step (balls (List.ofFn s)) c := by
-  rw [List.ofFn_succ', List.concat_eq_append, balls, List.foldl_concat]
-  simp [balls]
+  rw [NyushiMath.ofFn_snoc, balls, List.foldl_concat, balls]
 
 /-- n + 1 回のコインの出方は，n 回までの出方と最後の出方に分けて数えられる。 -/
 theorem card_succ (n : ℕ) (P : List Bool → Prop) [DecidablePred P] :

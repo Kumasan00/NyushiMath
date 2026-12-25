@@ -58,8 +58,7 @@ theorem prob_succ (n : ℕ) (w : List Char) :
         #{s : Fin n → Bool | after (List.ofFn s) = op w false} := by
     rw [NyushiMath.card_filter_snoc, Fintype.sum_bool]
     congr 1 <;> refine congrArg card (Finset.filter_congr fun s _ ↦ ?_) <;>
-      simp only [List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append,
-        after_concat] <;>
+      simp only [NyushiMath.ofFn_snoc, after_concat] <;>
       exact ⟨fun h ↦ h ▸ (op_op _ _).symm, fun h ↦ h ▸ op_op _ _⟩
   simp only [prob, hcard, pow_succ]
   push_cast

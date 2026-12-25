@@ -75,7 +75,7 @@ theorem card_move (s u : Square) : #{d | move s d = u} = if s = u then 0 else 2 
 theorem position_ofFn_snoc (s : Square) {n : ℕ} (τ : Fin n → Fin 6) (d : Fin 6) :
     position s (List.ofFn (Fin.snoc τ d : Fin (n + 1) → Fin 6)) =
       move (position s (List.ofFn τ)) d := by
-  rw [List.ofFn_succ']
+  rw [NyushiMath.ofFn_snoc]
   simp [position]
 
 /-- 太郎と花子が独立に動くとき，行き先が同じになる場合の数は，行き先のマス u ごとの

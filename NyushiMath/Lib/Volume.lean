@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.Trigonometric
@@ -23,6 +24,10 @@ import NyushiMath.Lib.Trigonometric
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
+- 平面図形を，その平面上の斜めの軸のまわりに回転した立体を，軸上の座標と軸からの距離で表す：点 X を
+  軸のまわりに1回転すると，X から軸に下ろした垂線の足を中心とし，軸に垂直な平面上にある円周になる。
+  xy 平面上の図形の点を，垂線の足のまわりに角 θ だけ回した点の全体で書いた立体を，上の体積の公式が
+  使える形に言い換える。
 - 三角形を1辺を含む直線のまわりに1回転してできる立体の体積 V = πh²·(辺の長さ)/3（h は残りの頂点と
   軸の距離）。垂線の足が辺の内部・端点・延長上のどこにあっても成り立つ。立体を軸上の座標と軸からの
   距離で表す形も置く。
@@ -759,6 +764,152 @@ theorem volume_solid_of_revolution_axis_param {O u : EuclideanSpace ℝ (Fin 3)}
     exact (hφ' x hx).hasDerivWithinAt
   · rwa [uIcc_of_le hab]
   · exact (by fun_prop : Continuous fun t ↦ F t ^ 2 - (0 : ℝ) ^ 2).continuousOn
+
+/-! ### 斜めの軸のまわりの回転 -/
+
+/-- 点を軸のまわりに1回転してできる円：点 X から軸（向き u の直線）に下ろした垂線の足を H とし，n を
+軸にも XH にも垂直な単位ベクトルとする。X を軸のまわりに角 θ だけ回転した点
+H + cos θ · HX→ + sin θ · |HX| n の全体は，H を通り軸に垂直な平面上の，H を中心とし X を通る円周。 -/
+theorem exists_rotate_eq_iff {u n H X q : EuclideanSpace ℝ (Fin 3)} (hu : u ≠ 0) (hn : ‖n‖ = 1)
+    (hnu : ⟪n, u⟫ = 0) (hXu : ⟪X - H, u⟫ = 0) (hXn : ⟪X - H, n⟫ = 0) :
+    (∃ θ : ℝ, q = H + cos θ • (X - H) + (sin θ * dist X H) • n) ↔
+      ⟪q - H, u⟫ = 0 ∧ dist q H = dist X H := by
+  constructor
+  · rintro ⟨θ, rfl⟩
+    have hq : H + cos θ • (X - H) + (sin θ * dist X H) • n - H =
+        cos θ • (X - H) + (sin θ * dist X H) • n := by abel
+    refine ⟨?_, ?_⟩
+    · rw [hq, inner_add_left, real_inner_smul_left, real_inner_smul_left, hXu, hnu]
+      ring
+    · -- HX→ ⊥ n より，回転した点と H の距離の2乗は |HX|²(cos²θ + sin²θ)
+      rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_eq_norm _ H, hq, norm_add_sq_real,
+        real_inner_smul_left, real_inner_smul_right, hXn, norm_smul, norm_smul, hn, mul_pow,
+        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, mul_one, sq_abs, ← dist_eq_norm]
+      linear_combination dist X H ^ 2 * sin_sq_add_cos_sq θ
+  · rintro ⟨hqu, hd⟩
+    rcases eq_or_ne X H with rfl | hXH
+    · -- X が軸上にあるとき，回転しても動かない
+      rw [dist_self, dist_eq_zero] at hd
+      exact ⟨0, by simp [hd]⟩
+    set r := dist X H with hr
+    have hr₀ : 0 < r := dist_pos.2 hXH
+    have hr' : ‖X - H‖ = r := (dist_eq_norm X H).symm
+    have hu₀ : ‖u‖ ≠ 0 := norm_ne_zero_iff.2 hu
+    -- HX→，n，u の向きの単位ベクトルは正規直交基底
+    have ho : Orthonormal ℝ ![r⁻¹ • (X - H), n, ‖u‖⁻¹ • u] := by
+      refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩
+      · fin_cases i
+        · simp [norm_smul, hr', hr₀.ne', abs_of_pos hr₀]
+        · exact hn
+        · simp [norm_smul, hu₀]
+      · fin_cases i <;> fin_cases j <;>
+          first
+          | exact absurd rfl hij
+          | simp [real_inner_smul_left, real_inner_smul_right, hXn, hXu, hnu,
+              real_inner_comm (X - H), real_inner_comm n u]
+    let b := (basisOfOrthonormalOfCardEqFinrank ho (by simp)).toOrthonormalBasis (by simpa using ho)
+    have hb : ⇑b = ![r⁻¹ • (X - H), n, ‖u‖⁻¹ • u] := by simp [b]
+    -- Hq→ ⊥ u だから Hq→ = x (HX→/|HX|) + y n，x² + y² = |Hq|² = |HX|²
+    have hqs := b.sum_repr' (q - H)
+    have hqn := b.sum_sq_inner_right (q - H)
+    have hqu' : ⟪‖u‖⁻¹ • u, q - H⟫ = 0 := by
+      rw [real_inner_smul_left, real_inner_comm, hqu, mul_zero]
+    rw [Fin.sum_univ_three, hb] at hqs hqn
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, hqu', zero_smul,
+      add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at hqs hqn
+    rw [← dist_eq_norm, hd] at hqn
+    obtain ⟨θ, hx, hy⟩ := exists_polar hqn
+    refine ⟨θ, ?_⟩
+    rw [hx, hy, smul_smul, show r * cos θ * r⁻¹ = cos θ by field_simp, mul_comm r] at hqs
+    rw [add_assoc, hqs, add_sub_cancel]
+
+/-- 斜軸回転体の点の言い換え：xy 平面上で，点 O を通り単位ベクトル (a, b) の向きの直線を軸 L とする。
+xy 平面上の図形 D を L のまわりに1回転してできる立体（D の点 p から L に下ろした垂線の足を H とし，p を
+L のまわりに角 θ だけ回転した点 H + cos θ · Hp→ + sin θ · |Hp| (0, 0, 1) の全体）は，O を原点とする L 上の
+座標を t，L からの距離を d として，L 上の座標が t で L からの符号つきの距離が w の平面の点
+O + t(a, b) + w(-b, a) が D に入り，d = |w| となる w がある点の全体。体積は，これを
+`volume_solid_of_revolution_axis`・`volume_solid_of_revolution_axis_param` の形に直して求める。
+D の各点に `exists_rotate_eq_iff` を使ったもの（u = (a, b, 0)，n = (0, 0, 1) の場合）。 -/
+theorem rotate_plane_eq {O : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hab : a ^ 2 + b ^ 2 = 1)
+    {L : Set (EuclideanSpace ℝ (Fin 2))} (hL : ∀ X, X ∈ L ↔ b * (X 0 - O 0) = a * (X 1 - O 1))
+    (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    {q : EuclideanSpace ℝ (Fin 3) | ∃ p ∈ D, ∃ H, (H ∈ L ∧ ∀ Y ∈ L, ⟪p - H, Y - H⟫ = 0) ∧ ∃ θ : ℝ,
+      q = !₂[H 0, H 1, 0] + cos θ • (!₂[p 0, p 1, 0] - !₂[H 0, H 1, 0]) +
+        (sin θ * dist p H) • !₂[0, 0, 1]} =
+      {q | ∃ w : ℝ, !₂[O 0 + ⟪!₂[a, b, 0], q - !₂[O 0, O 1, 0]⟫ * a - w * b,
+          O 1 + ⟪!₂[a, b, 0], q - !₂[O 0, O 1, 0]⟫ * b + w * a] ∈ D ∧
+        dist q (!₂[O 0, O 1, 0] + ⟪!₂[a, b, 0], q - !₂[O 0, O 1, 0]⟫ • !₂[a, b, 0]) = |w|} := by
+  have hu : (!₂[a, b, 0] : EuclideanSpace ℝ (Fin 3)) ≠ 0 := by
+    intro h
+    have h₀ : a = 0 := by simpa using congrArg (· 0) h
+    have h₁ : b = 0 := by simpa using congrArg (· 1) h
+    simp [h₀, h₁] at hab
+  -- Hp→ ⊥ (a, b) のとき，p を L のまわりに回転した点の全体は，H を中心とし L に垂直な円周
+  have hrot (p H : EuclideanSpace ℝ (Fin 2)) (h : (p 0 - H 0) * a + (p 1 - H 1) * b = 0)
+      (q : EuclideanSpace ℝ (Fin 3)) :
+      (∃ θ : ℝ, q = !₂[H 0, H 1, 0] + cos θ • (!₂[p 0, p 1, 0] - !₂[H 0, H 1, 0]) +
+        (sin θ * dist p H) • !₂[0, 0, 1]) ↔
+        ⟪q - !₂[H 0, H 1, 0], !₂[a, b, 0]⟫ = 0 ∧ dist q !₂[H 0, H 1, 0] = dist p H := by
+    have hd : dist p H =
+        dist (!₂[p 0, p 1, 0] : EuclideanSpace ℝ (Fin 3)) !₂[H 0, H 1, 0] := by
+      rw [vec_dist_fin_three, sub_self, zero_pow two_ne_zero, add_zero, ← dist_sq_eq_fin_two,
+        sqrt_sq dist_nonneg]
+    rw [hd]
+    refine exists_rotate_eq_iff hu (by simp [norm_eq_fin_three]) (by simp [inner_eq_fin_three]) ?_
+      (by simp [inner_eq_fin_three])
+    simpa [inner_eq_fin_three] using h
+  ext q
+  constructor
+  · rintro ⟨p, hp, H, ⟨hH, hperp⟩, hq⟩
+    -- L 上の点 H + (a, b) をとると，(p - H)·(a, b) = 0
+    have h := hperp (H + !₂[a, b]) ((hL _).2 (by
+      have := (hL H).1 hH
+      simp only [PiLp.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      linear_combination this))
+    simp only [inner_eq_fin_two, add_sub_cancel_left, PiLp.sub_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+    rw [hL] at hH
+    obtain ⟨hq₁, hq₂⟩ := (hrot p H h q).1 hq
+    -- q の L 上の座標 t は H の座標に等しい
+    have ht : ⟪!₂[a, b, 0], q - !₂[O 0, O 1, 0]⟫ = (H 0 - O 0) * a + (H 1 - O 1) * b := by
+      simp only [inner_eq_fin_three, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] at hq₁ ⊢
+      linear_combination hq₁
+    have h₀ : O 0 + ((H 0 - O 0) * a + (H 1 - O 1) * b) * a = H 0 := by
+      linear_combination (H 0 - O 0) * hab - b * hH
+    have h₁ : O 1 + ((H 0 - O 0) * a + (H 1 - O 1) * b) * b = H 1 := by
+      linear_combination (H 1 - O 1) * hab + a * hH
+    refine ⟨(p 1 - H 1) * a - (p 0 - H 0) * b, ?_, ?_⟩
+    · rw [ht, h₀, h₁]
+      convert hp using 1
+      refine (eq_vec_iff_fin_two.2 ⟨?_, ?_⟩).symm
+      · linear_combination a * h - (p 0 - H 0) * hab
+      · linear_combination b * h - (p 1 - H 1) * hab
+    · rw [ht, vec_smul_fin_three, vec_add_fin_three, h₀, h₁, mul_zero, add_zero, hq₂,
+        ← sq_eq_sq₀ dist_nonneg (abs_nonneg _), sq_abs, dist_sq_eq_fin_two]
+      linear_combination ((p 0 - H 0) * a + (p 1 - H 1) * b) * h -
+        ((p 0 - H 0) ^ 2 + (p 1 - H 1) ^ 2) * hab
+  · rintro ⟨w, hw, hd⟩
+    set t := ⟪!₂[a, b, 0], q - !₂[O 0, O 1, 0]⟫ with ht
+    -- 回転する前の点 p = O + t(a, b) + w(-b, a)，垂線の足 H = O + t(a, b)
+    refine ⟨_, hw, !₂[O 0 + t * a, O 1 + t * b], ⟨(hL _).2 ?_, fun Y hY ↦ ?_⟩, (hrot _ _ ?_ q).2 ?_⟩
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      ring
+    · rw [hL] at hY
+      simp only [inner_eq_fin_two, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one]
+      linear_combination -w * hY
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      ring
+    · constructor
+      · simp only [inner_eq_fin_three, PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val, Matrix.cons_val_fin_one] at ht ⊢
+        linear_combination -ht - t * hab
+      · rw [vec_smul_fin_three, vec_add_fin_three, mul_zero, add_zero] at hd
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+        rw [hd, vec_dist_fin_two, ← sqrt_sq_eq_abs]
+        congr 1
+        linear_combination -w ^ 2 * hab
 
 /-! ### 三角形の回転体 -/
 

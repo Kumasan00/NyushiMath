@@ -111,31 +111,11 @@ theorem strictConvexOn_f : StrictConvexOn ℝ (Set.Ioi 3) f := by
   rw [deriv2_f (h0 x hx)]
   exact div_pos (by linarith [Set.mem_Ioi.1 hx]) (pow_pos (h0 x hx) 4)
 
-/-- 増減表より，x > 0 で f(x) が極大となるのは x = 2 だけ。 -/
-theorem localMax_set : {x ∈ Set.Ioi 0 | IsLocalMax f x} = {2} := by
-  ext x
-  constructor
-  · rintro ⟨hx, hm⟩
-    have hx0 : x ≠ 0 := ne_of_gt hx
-    have h := (div_eq_zero_iff.1 (hm.hasDerivAt_eq_zero (hasDerivAt_f hx0))).resolve_right
-      (pow_ne_zero 3 hx0)
-    exact (sub_eq_zero.1 h).symm
-  · rintro rfl
-    refine ⟨two_pos, ?_⟩
-    filter_upwards [Ioi_mem_nhds two_pos] with x hx
-    rcases le_total x 2 with h | h
-    · exact strictMonoOn_f.monotoneOn ⟨hx, h⟩ ⟨two_pos, le_rfl⟩ h
-    · exact strictAntiOn_f.antitoneOn Set.self_mem_Ici h h
-
-/-- 増減表より，x > 0 で f(x) が極小となる x はない。 -/
-theorem localMin_set : {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ := by
-  refine Set.eq_empty_of_forall_notMem fun x ⟨hx, hm⟩ ↦ ?_
-  have hx : 0 < x := hx
-  rcases le_total x 2 with h | h
-  · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x / 2) ⟨by linarith, le_rfl⟩
-      (strictMonoOn_f.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2.trans h⟩) hm
-  · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := x + 1) ⟨le_rfl, by linarith⟩
-      (strictAntiOn_f.mono fun y hy ↦ h.trans hy.1) hm
+/-- 増減表より，x > 0 で f(x) が極大となるのは x = 2 だけで，極小となる x はない。 -/
+theorem localExtr_set :
+    {x ∈ Set.Ioi 0 | IsLocalMax f x} = {2} ∧ {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ :=
+  NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Ioi two_pos strictMonoOn_f
+    (strictAntiOn_f.mono Set.inter_subset_right)
 
 /-- 変曲点は (3, 2/9) だけ：x = 3 の左右で凹凸が入れ替わり，それ以外の点では入れ替わらない。 -/
 theorem inflection_set : {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} = {(3, 2 / 9)} := by
@@ -151,9 +131,8 @@ theorem inflection_set : {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} = {(3, 2 / 9)} 
     · exact absurd h (NyushiMath.not_concavity_change_of_strictConvexOn h' (lt_add_one a)
         (strictConvexOn_f.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)))
   · rintro ⟨rfl, rfl⟩
-    refine ⟨three_pos, h3.symm, 3, three_pos, Or.inr ⟨?_, ?_⟩⟩
-    · exact strictConcaveOn_f.subset (Set.Ioo_subset_Ioo (by norm_num) le_rfl) (convex_Ioo _ _)
-    · exact strictConvexOn_f.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)
+    exact ⟨three_pos, h3.symm, NyushiMath.exists_concavity_change three_pos (lt_add_one _) (.inr
+      ⟨strictConcaveOn_f, strictConvexOn_f.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
 
 /-- (1) x > 0 において，f(x) が極大となるのは x = 2 だけで極大値は 1/4，極小値はない。グラフの
 変曲点は (3, 2/9) だけである。 -/
@@ -161,7 +140,7 @@ theorem part1 :
     {x ∈ Set.Ioi 0 | IsLocalMax f x} = {2} ∧ f 2 = 1 / 4 ∧
       {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ ∧
       {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} = {(3, 2 / 9)} :=
-  ⟨localMax_set, by norm_num [f], localMin_set, inflection_set⟩
+  ⟨localExtr_set.1, by norm_num [f], localExtr_set.2, inflection_set⟩
 
 /-- C と ℓ の y 座標の差：x，t ≠ 0 のとき
 f(x) - {f'(t)(x - t) + f(t)} = (x - t)²{(t - 2)x - t}/(x²t³)。 -/
@@ -253,24 +232,6 @@ theorem line_lt_f {t x : ℝ} (ht : 3 < t) (hx : t / (t - 2) < x) (hxt : x ≠ t
   have h₂ : 0 < (t - 2) * x - t := by linarith
   positivity
 
-/-- t > 3 のとき，x > t の範囲で，C と ℓ の差 f(x) - {f'(t)(x - t) + f(t)} は，x が増えると増える
-（差は (1 - t/x)² と (t - 2)x - t の積の正の定数倍で，どちらも x について増加）。 -/
-theorem gap_mono_right {t x x' : ℝ} (ht : 3 < t) (hx : t < x) (hxx' : x ≤ x') :
-    f x - (deriv f t * (x - t) + f t) ≤ f x' - (deriv f t * (x' - t) + f t) := by
-  have ht0 : 0 < t := by linarith
-  have hx0 : 0 < x := by linarith
-  have hx0' : 0 < x' := by linarith
-  have e (z : ℝ) (hz : 0 < z) : f z - (deriv f t * (z - t) + f t) =
-      (1 - t / z) ^ 2 * ((t - 2) * z - t) / t ^ 3 := by
-    rw [f_sub_line ht0.ne' hz.ne']
-    field_simp
-  rw [e x hx0, e x' hx0']
-  have h₁ : 0 ≤ 1 - t / x := sub_nonneg.2 ((div_le_one hx0).2 hx.le)
-  have h₂ : t / x' ≤ t / x := div_le_div_of_nonneg_left ht0.le hx0 hxx'
-  have h₃ : 0 ≤ (t - 2) * x - t := by nlinarith
-  have h₄ : (t - 2) * x ≤ (t - 2) * x' := mul_le_mul_of_nonneg_left hxx' (by linarith)
-  gcongr
-
 /-- t > 3 のとき，0 < x' ≤ x < t/(t - 2) の範囲で，ℓ と C の差 {f'(t)(x - t) + f(t)} - f(x) は，
 x が減ると増える（差は (t/x - 1)² と t - (t - 2)x の積の正の定数倍で，どちらも x について減少）。 -/
 theorem gap_anti_left {t x x' : ℝ} (ht : 3 < t) (hx' : 0 < x') (hxx' : x' ≤ x)
@@ -295,7 +256,7 @@ theorem gap_anti_left {t x x' : ℝ} (ht : 3 < t) (hx' : 0 < x') (hxx' : x' ≤ 
 
 /-- x 座標が t/(t - 2) ≤ x ≤ t の外にある，ℓ 上にも C 上にもない点からは，どちらも横切らずに
 いくらでも遠くへ行ける：両方より上または下の点からは上または下へ，ℓ と C の間の点からは ℓ に
-平行に接点と交点から遠ざかる向きへ行けばよい。 -/
+平行に接点と交点から遠ざかる向きへ（x > t では ℓ と C の間を通って右へ）行けばよい。 -/
 theorem not_isBounded_outside {t : ℝ} (ht : 3 < t) {p : ℝ × ℝ} (hp : p ∉ ell t ∪ C)
     (hx : p.1 ∉ Set.Icc (t / (t - 2)) t) :
     ¬ Bornology.IsBounded (connectedComponentIn (ell t ∪ C)ᶜ p) := by
@@ -324,14 +285,14 @@ theorem not_isBounded_outside {t : ℝ} (ht : 3 < t) {p : ℝ × ℝ} (hp : p �
     rcases hl.lt_or_gt with h₁ | h₁
     · exact below h₁ fun _ ↦ h₁.trans hlt
     rcases (hC hx0).lt_or_gt with h₂ | h₂
-    · refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, deriv f t))
-        (by simp) fun s hs hq ↦ ?_
-      rcases hq with hq | ⟨-, hq⟩
-      · simp only [ell, Set.mem_ofPred_eq] at hq
-        exact hl (by linarith)
-      · have := gap_mono_right ht hxt (show p.1 ≤ p.1 + s * 1 by linarith)
-        simp only at hq
-        linarith
+    · -- ℓ と C の間を通って右へ
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_between_right
+        (u := fun x ↦ deriv f t * (x - t) + f t) (by fun_prop)
+        (continuousOn_f.mono fun x hx ↦ hx0.trans_le hx)
+        (fun x hx ↦ line_lt_f ht ((div_lt_self ht).trans (hxt.trans_le hx)) (hxt.trans_le hx).ne')
+        h₁ h₂ ?_
+      rintro q (hq | ⟨-, hq⟩) - ⟨h₃, h₄⟩
+      exacts [h₃.ne' hq, h₄.ne hq]
     · exact above h₁ fun _ ↦ h₂
   · have hxa : p.1 < t / (t - 2) := by
       by_contra! h

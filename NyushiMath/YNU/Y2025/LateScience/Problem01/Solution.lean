@@ -146,48 +146,15 @@ theorem f_mem_of_gt {a x : ℝ} (ha₀ : 0 < a) (ha₁ : a < √2) (hx : x ∈ S
   · rw [← f_c ha₀ ha₁]
     exact hm ⟨le_rfl, hc2.le⟩ (Set.Ioo_subset_Icc_self hx) hx.1
 
-/-- 増減表より，f は x = √(2 - a²) で極大となる。 -/
-theorem isLocalMax_f_c {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < √2) :
-    IsLocalMax (f a) √(2 - a ^ 2) := by
-  obtain ⟨hc, hc2, -⟩ := c_facts ha₀ ha₁
-  exact isLocalMax_of_mono_anti hc hc2
-    ((strictMonoOn_f ha₀ ha₁).monotoneOn.mono Set.Ioc_subset_Icc_self)
-    ((strictAntiOn_f ha₀ ha₁).antitoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- 増減表より，x = √(2 - a²) は極小でない（左側で f の値が小さい）。 -/
-theorem not_isLocalMin_f_c {a : ℝ} (ha₀ : 0 < a) (ha₁ : a < √2) :
-    ¬IsLocalMin (f a) √(2 - a ^ 2) := by
-  obtain ⟨hc, -, -⟩ := c_facts ha₀ ha₁
-  refine NyushiMath.not_isLocalMin_of_left ?_
-  filter_upwards [Ioo_mem_nhdsLT hc] with y hy
-  rw [f_c ha₀ ha₁]
-  exact (f_mem_of_lt ha₀ ha₁ hy).2
-
 /-- (1) 0 < x < √2 で，f が極大となるのは x = √(2 - a²) だけで極大値は 2，極小となる x はない。 -/
 theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < √2) :
     {x ∈ Set.Ioo 0 √2 | IsLocalMax (f a) x} = {√(2 - a ^ 2)} ∧ f a √(2 - a ^ 2) = 2 ∧
       {x ∈ Set.Ioo 0 √2 | IsLocalMin (f a) x} = ∅ := by
   obtain ⟨hc, hc2, -⟩ := c_facts ha₀ ha₁
-  refine ⟨?_, f_c ha₀ ha₁, ?_⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hx, hmax⟩
-      rcases lt_trichotomy x √(2 - a ^ 2) with hxc | hxc | hxc
-      · exact absurd hmax
-          (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1.le, hxc⟩ (strictMonoOn_f ha₀ ha₁))
-      · exact hxc
-      · exact absurd hmax
-          (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2.le⟩ (strictAntiOn_f ha₀ ha₁))
-    · rintro rfl
-      exact ⟨⟨hc, hc2⟩, isLocalMax_f_c ha₀ ha₁⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hx hmin
-    rcases lt_trichotomy x √(2 - a ^ 2) with hxc | rfl | hxc
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx.1, hxc.le⟩ (strictMonoOn_f ha₀ ha₁) hmin
-    · exact not_isLocalMin_f_c ha₀ ha₁ hmin
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc.le, hx.2⟩ (strictAntiOn_f ha₀ ha₁) hmin
+  obtain ⟨hmax, hmin⟩ := NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Ioo ⟨hc, hc2⟩
+    ((strictMonoOn_f ha₀ ha₁).mono fun x hx ↦ ⟨hx.1.1.le, hx.2⟩)
+    ((strictAntiOn_f ha₀ ha₁).mono fun x hx ↦ ⟨hx.2, hx.1.2.le⟩)
+  exact ⟨hmax, f_c ha₀ ha₁, hmin⟩
 
 /-- √2 a < k < 2 なら，f(x) = k となる x が 0 < x < √(2 - a²) にある（中間値の定理）。 -/
 theorem exists_of_lt {a k : ℝ} (ha₀ : 0 < a) (ha₁ : a < √2) (hk : k ∈ Set.Ioo (√2 * a) 2) :

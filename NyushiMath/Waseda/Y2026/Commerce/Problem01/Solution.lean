@@ -259,20 +259,12 @@ theorem ne_of_cross_ne_zero {A B X : Plane} (h : cross A B X ≠ 0) : A ≠ B �
 theorem mem_triangle_iff {A B X : Plane} (h : cross A B X ≠ 0) (Z : Plane) :
     Z ∈ convexHull ℝ {A, B, X} ↔ 0 ≤ cross B X Z / cross A B X ∧
       0 ≤ cross X A Z / cross A B X ∧ 0 ≤ cross A B Z / cross A B X := by
-  rw [NyushiMath.mem_convexHull_triangle_iff]
-  constructor
-  · rintro ⟨b, x, hb, hx, hbx, rfl⟩
-    obtain ⟨h1, h2, h3⟩ := cross_weights A B X (a := 1 - b - x) (b := b) (x := x) (by ring)
-    rw [show A + b • (B - A) + x • (X - A) = (1 - b - x) • A + b • B + x • X by module, h1, h2, h3,
-      mul_div_cancel_right₀ _ h, mul_div_cancel_right₀ _ h, mul_div_cancel_right₀ _ h]
-    exact ⟨by linarith, hb, hx⟩
-  · rintro ⟨ha, hb, hx⟩
-    obtain ⟨h1, h2⟩ := exists_weights h Z
-    refine ⟨_, _, hb, hx, by linarith, ?_⟩
-    nth_rw 1 [h2]
-    rw [show cross B X Z / cross A B X =
-      1 - cross X A Z / cross A B X - cross A B Z / cross A B X by linarith]
-    module
+  have hdiv (c : ℝ) : 0 ≤ c / cross A B X ↔ 0 ≤ cross A B X * c := by
+    rw [div_nonneg_iff, mul_nonneg_iff]
+    tauto
+  rw [NyushiMath.mem_convexHull_triangle_iff_cross_fin_two (Δ := cross A B X)
+    (by unfold cross; ring) h, hdiv, hdiv, hdiv]
+  refine and_congr ?_ (and_congr ?_ ?_) <;> (unfold cross; ring_nf)
 
 /-- 外積の比は，点 Z を直線上で動かすと 1 次式で変わる。 -/
 theorem cross_combo (A B Y Z : Plane) {s t : ℝ} (h : s + t = 1) :

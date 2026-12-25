@@ -14,6 +14,8 @@ public import Mathlib
 - 点 b の左で増加，右で減少なら，f は b でだけ最大値をとる（x ≠ b なら f(x) < f(b)）。
   左で減少，右で増加なら，b でだけ最小値をとる。Mathlib の `isMaxOn_Icc_of_mono_anti` などは
   非狭義の形で，最大値をとる点がただ1つであることは出ない。
+- ただ1点 b で最大になるなら，最大値は f(b) で，最大を与える点の集合は {b}（最小も）。最大値 M がわかって
+  いるとき，最大を与える点は f(x) = M となる点。
 - 増加してから減少する関数の最小値は，両端の値の小さいほう。減少してから増加する関数の最大値は，
   両端の値の大きいほう。
 
@@ -169,5 +171,55 @@ theorem isLeast_image_Icc_of_monotoneOn_of_antitoneOn {f : ℝ → ℝ} {a b c :
   rcases min_choice (f a) (f c) with h | h
   · exact ⟨a, ⟨le_rfl, hac⟩, h.symm⟩
   · exact ⟨c, ⟨hac, le_rfl⟩, h.symm⟩
+
+/-! ### 最大・最小を与える点の集合 -/
+
+/-- 最大を与える点の集合：D における f の最大値が M のとき，最大を与える点は f(x) = M となる D の点。 -/
+theorem sep_isGreatest_eq {α β : Type*} [PartialOrder β] {f : α → β} {D : Set α} {M : β}
+    (h : IsGreatest (f '' D) M) : {x | x ∈ D ∧ IsGreatest (f '' D) (f x)} = {x | x ∈ D ∧ f x = M} :=
+  Set.ext fun _ ↦ and_congr_right fun _ ↦ ⟨fun hx ↦ hx.unique h, fun hx ↦ hx ▸ h⟩
+
+/-- 最小を与える点の集合：D における f の最小値が m のとき，最小を与える点は f(x) = m となる D の点。 -/
+theorem sep_isLeast_eq {α β : Type*} [PartialOrder β] {f : α → β} {D : Set α} {m : β}
+    (h : IsLeast (f '' D) m) : {x | x ∈ D ∧ IsLeast (f '' D) (f x)} = {x | x ∈ D ∧ f x = m} :=
+  Set.ext fun _ ↦ and_congr_right fun _ ↦ ⟨fun hx ↦ hx.unique h, fun hx ↦ hx ▸ h⟩
+
+/-- ただ1点で最大になる場合（等号成立条件の形）：D で f(x) ≤ M で，等号が成り立つのが D の点 b のときに
+限るなら，D における f の最大値は M で，最大を与える点は b だけ。`sep_isGreatest_eq` で f(x) = M となる
+点が b だけの場合。 -/
+theorem isGreatest_and_sep_eq_singleton_of_le {α β : Type*} [PartialOrder β] {f : α → β}
+    {D : Set α} {b : α} {M : β} (hb : b ∈ D) (hfb : f b = M) (h : ∀ x ∈ D, f x ≤ M)
+    (heq : ∀ x ∈ D, f x = M → x = b) :
+    IsGreatest (f '' D) M ∧ {x | x ∈ D ∧ IsGreatest (f '' D) (f x)} = {b} := by
+  have hM : IsGreatest (f '' D) M := ⟨⟨b, hb, hfb⟩, forall_mem_image.2 h⟩
+  refine ⟨hM, (sep_isGreatest_eq hM).trans ?_⟩
+  exact eq_singleton_iff_unique_mem.2 ⟨⟨hb, hfb⟩, fun x hx ↦ heq x hx.1 hx.2⟩
+
+/-- ただ1点で最小になる場合（等号成立条件の形）：D で m ≤ f(x) で，等号が成り立つのが D の点 b のときに
+限るなら，D における f の最小値は m で，最小を与える点は b だけ。
+`isGreatest_and_sep_eq_singleton_of_le` で大小を逆にしたもの。 -/
+theorem isLeast_and_sep_eq_singleton_of_le {α β : Type*} [PartialOrder β] {f : α → β}
+    {D : Set α} {b : α} {m : β} (hb : b ∈ D) (hfb : f b = m) (h : ∀ x ∈ D, m ≤ f x)
+    (heq : ∀ x ∈ D, f x = m → x = b) :
+    IsLeast (f '' D) m ∧ {x | x ∈ D ∧ IsLeast (f '' D) (f x)} = {b} :=
+  isGreatest_and_sep_eq_singleton_of_le (β := βᵒᵈ) hb hfb h heq
+
+/-- ただ1点で最大になる場合：D の b 以外の点 x で f(x) < f(b) なら，D における f の最大値は f(b) で，
+最大を与える点は b だけ。`isGreatest_and_sep_eq_singleton_of_le` で M = f(b) の場合。 -/
+theorem isGreatest_and_sep_eq_singleton {α β : Type*} [PartialOrder β] {f : α → β} {D : Set α}
+    {b : α} (hb : b ∈ D) (h : ∀ x ∈ D, x ≠ b → f x < f b) :
+    IsGreatest (f '' D) (f b) ∧ {x | x ∈ D ∧ IsGreatest (f '' D) (f x)} = {b} := by
+  refine isGreatest_and_sep_eq_singleton_of_le hb rfl (fun x hx ↦ ?_) fun x hx hfx ↦
+    by_contra fun hxb ↦ (h x hx hxb).ne hfx
+  rcases eq_or_ne x b with rfl | hxb
+  · exact le_rfl
+  · exact (h x hx hxb).le
+
+/-- ただ1点で最小になる場合：D の b 以外の点 x で f(b) < f(x) なら，D における f の最小値は f(b) で，
+最小を与える点は b だけ。`isGreatest_and_sep_eq_singleton` で大小を逆にしたもの。 -/
+theorem isLeast_and_sep_eq_singleton {α β : Type*} [PartialOrder β] {f : α → β} {D : Set α}
+    {b : α} (hb : b ∈ D) (h : ∀ x ∈ D, x ≠ b → f b < f x) :
+    IsLeast (f '' D) (f b) ∧ {x | x ∈ D ∧ IsLeast (f '' D) (f x)} = {b} :=
+  isGreatest_and_sep_eq_singleton (β := βᵒᵈ) hb h
 
 end NyushiMath

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 
 /-!
@@ -52,14 +53,11 @@ theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) 
 
 /-- C(a/2, b/2)。 -/
 theorem C_eq (a b : ℝ) : C a b = !₂[a / 2, b / 2] := by
-  rw [NyushiMath.eq_vec_iff_fin_two]
-  simp [C, A, B, midpoint_eq_smul_add]
-  constructor <;> ring
+  rw [C, A, B, NyushiMath.vec_midpoint_fin_two, add_zero, zero_add]
 
 /-- P(3a/4, b/4)。 -/
 theorem P_eq (a b : ℝ) : P a b = !₂[3 * a / 4, b / 4] := by
-  rw [NyushiMath.eq_vec_iff_fin_two]
-  simp [P, C_eq, A, midpoint_eq_smul_add]
+  rw [P, C_eq, A, NyushiMath.vec_midpoint_fin_two, NyushiMath.vec_eq_iff_fin_two]
   constructor <;> ring
 
 /-- Q(x, y) が B, C, O から等距離であることを座標で書くと，
@@ -106,9 +104,8 @@ theorem mem_line_OA_iff {a : ℝ} (ha : a ≠ 0) (R : Plane) :
 theorem angle_PRQ_iff (a b : ℝ) (R : Plane) (hR : R 1 = 0) :
     ∠ (P a b) R !₂[(a ^ 2 - b ^ 2) / (4 * a), b / 2] = π / 2 ↔
       (3 * a / 4 - R 0) * ((a ^ 2 - b ^ 2) / (4 * a) - R 0) + b / 4 * (b / 2) = 0 := by
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    P_eq]
-  simp [NyushiMath.inner_eq_fin_two, hR]
+  rw [NyushiMath.angle_eq_pi_div_two_iff_fin_two, P_eq]
+  simp [hR]
 
 /-- a ≠ 0 のとき，(3a/4 - r)((a² - b²)/(4a) - r) + (b/4)(b/2) = 0 を整理すると
 (r - a/4)(r - (3a² - b²)/(4a)) = 0。 -/
@@ -244,12 +241,8 @@ theorem similar_iff_of_angle_eq_pi_div_two {X Y Z X' Y' Z' : Plane}
     Similar ![X, Y, Z] ![X', Y', Z'] ↔ dist X Z * dist Y' Z' = dist Y Z * dist X' Z' := by
   have not_col {U V W : Plane} (h : ∠ U W V = π / 2) (hU : U ≠ W) (hV : V ≠ W) :
       ¬ Collinear ℝ {U, W, V} := by
-    rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, h]
-    rintro (h | h | h | h)
-    · exact hU h
-    · exact hV h
-    · linarith [pi_pos]
-    · linarith [pi_pos]
+    rw [NyushiMath.collinear_iff_angle hU hV, h]
+    rintro (h | h) <;> linarith [pi_pos]
   constructor
   · intro hs
     obtain ⟨r, -, hd⟩ := similar_iff_exists_pos_dist_eq.1 hs

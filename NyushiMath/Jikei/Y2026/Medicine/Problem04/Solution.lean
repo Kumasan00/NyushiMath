@@ -370,29 +370,13 @@ theorem volume_eq_integral : (volume (K ∩ {X | X.1 ≤ 2 * X.2.1})).toReal =
 
 /-- K の x ≤ 2y をみたす部分の体積は 16/27。 -/
 theorem main : (volume (K ∩ {X | X.1 ≤ 2 * X.2.1})).toReal = 16 / 27 := by
-  have hL : EqOn (fun k ↦ (volume {w : ℝ × ℝ | (w.1, k, w.2) ∈
-      K ∩ {X | X.1 ≤ 2 * X.2.1}}).toReal) (fun k ↦ 2 * k * Real.log 3 - 2 * k ^ 2)
-      (Ioo 0 (2 / 3)) := fun k hk ↦ area_slice_left hk
-  have hR : EqOn (fun k ↦ (volume {w : ℝ × ℝ | (w.1, k, w.2) ∈
-      K ∩ {X | X.1 ≤ 2 * X.2.1}}).toReal)
-      (fun k ↦ 2 * (Real.log 2 - 1) * k + k ^ 2 - 2 * (k * Real.log k))
-      (Ioo (2 / 3) 2) := fun k hk ↦ area_slice_right hk
-  have hiL : IntervalIntegrable (fun k ↦ (volume {w : ℝ × ℝ | (w.1, k, w.2) ∈
-      K ∩ {X | X.1 ≤ 2 * X.2.1}}).toReal) volume 0 (2 / 3) :=
-    IntervalIntegrable.congr_uIoo
-      (f := fun k ↦ 2 * k * Real.log 3 - 2 * k ^ 2)
-      (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (by rw [uIoo_of_le (by norm_num)]; exact hL.symm)
-  have hiR : IntervalIntegrable (fun k ↦ (volume {w : ℝ × ℝ | (w.1, k, w.2) ∈
-      K ∩ {X | X.1 ≤ 2 * X.2.1}}).toReal) volume (2 / 3) 2 :=
-    IntervalIntegrable.congr_uIoo
-      (f := fun k ↦ 2 * (Real.log 2 - 1) * k + k ^ 2 - 2 * (k * Real.log k))
-      (Continuous.intervalIntegrable (Continuous.sub (by fun_prop)
-        (Real.continuous_mul_log.const_mul 2)) _ _)
-      (by rw [uIoo_of_le (by norm_num)]; exact hR.symm)
-  rw [volume_eq_integral, ← intervalIntegral.integral_add_adjacent_intervals hiL hiR,
-    intervalIntegral.integral_congr_Ioo_of_le (by norm_num) hL,
-    intervalIntegral.integral_congr_Ioo_of_le (by norm_num) hR, integral_left, integral_right]
+  rw [volume_eq_integral, NyushiMath.integral_eq_add_of_eqOn_Ioo (b := 2 / 3)
+    (f₁ := fun k ↦ 2 * k * Real.log 3 - 2 * k ^ 2)
+    (f₂ := fun k ↦ 2 * (Real.log 2 - 1) * k + k ^ 2 - 2 * (k * Real.log k))
+    (by norm_num) (by norm_num) (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (Continuous.sub (by fun_prop)
+      (Real.continuous_mul_log.const_mul 2)) _ _)
+    (fun k hk ↦ area_slice_left hk) (fun k hk ↦ area_slice_right hk), integral_left, integral_right]
   ring
 
 namespace Alt.DiagonalSlice

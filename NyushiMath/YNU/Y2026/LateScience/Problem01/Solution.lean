@@ -111,57 +111,32 @@ theorem f_log_nine : f (log 9) = log 9 + 5 / 3 := by
   rw [f, exp_log (by norm_num)]
   ring
 
-/-- x = 0 で極大：左の区間 x ≤ 0 で増加，右の区間 0 ≤ x < log 3 で減少。 -/
-theorem isLocalMax_zero : IsLocalMax f 0 :=
-  isLocalMax_of_mono_anti (by norm_num : (-1 : ℝ) < 0) log_three_pos
-    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self) strictAntiOn_Ico.antitoneOn
+/-- 増減表の x < log 3 の部分：極大となるのは x = 0 だけで，極小となる x はない。 -/
+theorem localExtr_left :
+    {x ∈ Set.Iio (log 3) | IsLocalMax f x} = {0} ∧ {x ∈ Set.Iio (log 3) | IsLocalMin f x} = ∅ :=
+  NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Iio log_three_pos
+    (strictMonoOn_Iic.mono Set.inter_subset_right) (strictAntiOn_Ico.mono fun _ hx ↦ ⟨hx.2, hx.1⟩)
 
-/-- x = log 9 で極小：左の区間 log 3 < x ≤ log 9 で減少，右の区間 x ≥ log 9 で増加。 -/
-theorem isLocalMin_log_nine : IsLocalMin f (log 9) :=
-  isLocalMin_of_anti_mono log_three_lt_log_nine (lt_add_one (log 9)) strictAntiOn_Ioc.antitoneOn
-    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
+/-- 増減表の x > log 3 の部分：極小となるのは x = log 9 だけで，極大となる x はない。 -/
+theorem localExtr_right :
+    {x ∈ Set.Ioi (log 3) | IsLocalMin f x} = {log 9} ∧
+      {x ∈ Set.Ioi (log 3) | IsLocalMax f x} = ∅ :=
+  NyushiMath.sep_isLocalExtr_eq_of_anti_mono isOpen_Ioi log_three_lt_log_nine strictAntiOn_Ioc
+    (strictMonoOn_Ici.mono Set.inter_subset_right)
 
 /-- 極大となるのは x = 0 だけ（増減表より）。 -/
 theorem localMax_set : {x | x ≠ log 3 ∧ IsLocalMax f x} = {0} := by
+  rw [← localExtr_left.1, ← Set.union_empty {x ∈ Set.Iio (log 3) | IsLocalMax f x},
+    ← localExtr_right.2]
   ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hx3, hm⟩
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
-        (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-    rcases lt_or_gt_of_ne hx3 with h3 | h3
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn (b := (x + log 3) / 2) ⟨h, by linarith⟩
-        (strictAntiOn_Ico.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩) hm
-    rcases lt_or_ge x (log 9) with h9 | h9
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := (log 3 + x) / 2) ⟨by linarith, h9.le⟩
-        (strictAntiOn_Ioc.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2⟩) hm
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn (b := x + 1) ⟨h9, by linarith⟩
-        (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
-  · rintro rfl
-    exact ⟨log_three_pos.ne, isLocalMax_zero⟩
+  simp [← or_and_right]
 
 /-- 極小となるのは x = log 9 だけ（増減表より）。 -/
 theorem localMin_set : {x | x ≠ log 3 ∧ IsLocalMin f x} = {log 9} := by
+  rw [← localExtr_right.1, ← Set.empty_union {x ∈ Set.Ioi (log 3) | IsLocalMin f x},
+    ← localExtr_left.2]
   ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hx3, hm⟩
-    by_contra hne
-    rcases le_or_gt x 0 with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
-        (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-    rcases lt_or_gt_of_ne hx3 with h3 | h3
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := (x + log 3) / 2) ⟨h.le, by linarith⟩
-        (strictAntiOn_Ico.mono fun y hy ↦ ⟨hy.1, by linarith [hy.2]⟩) hm
-    rcases lt_or_gt_of_ne hne with h9 | h9
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (a := (log 3 + x) / 2) ⟨by linarith, h9⟩
-        (strictAntiOn_Ioc.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2⟩) hm
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn (b := x + 1) ⟨h9, by linarith⟩
-        (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
-  · rintro rfl
-    exact ⟨log_three_lt_log_nine.ne', isLocalMin_log_nine⟩
+  simp [← or_and_right]
 
 /-- x < 0 で f(x) = x · ((1 + 1/x)eˣ - 3 + 1/x)/(eˣ - 3) と書け，x → -∞ で
 ((1 + 1/x)eˣ - 3 + 1/x)/(eˣ - 3) → (0 - 3 + 0)/(0 - 3) = 1 だから f(x) → -∞。 -/

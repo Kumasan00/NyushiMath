@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 神戸大学 2026年度入試 理系 第3問
@@ -18,8 +19,7 @@ def P (m : ℤ) : Prop :=
 
 /-- z の実部を a，虚部を b とすると |z²| = |z|² = a² + b²。 -/
 theorem norm_sq_eq (z : ℂ) : ‖z ^ 2‖ = z.re ^ 2 + z.im ^ 2 := by
-  rw [norm_pow, Complex.sq_norm, Complex.normSq_apply]
-  ring
+  rw [norm_pow, NyushiMath.norm_sq_eq_complex]
 
 /-- 性質 P をみたすことは，整数 a，b を用いて m = a² + b² と表せることと同値。 -/
 theorem P_iff {m : ℤ} : P m ↔ ∃ a b : ℤ, m = a ^ 2 + b ^ 2 := by

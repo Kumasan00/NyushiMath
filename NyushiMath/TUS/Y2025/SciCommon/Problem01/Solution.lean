@@ -322,8 +322,7 @@ theorem midpoint_of_isInter {k : ℝ} {Q₁ Q₂ : Plane} (h : IsInter k Q₁ Q�
   obtain ⟨-, ⟨h₁, -⟩, ⟨h₂, -⟩⟩ := isInter_iff.1 h
   have hy₁ := ((mem_inter_iff Q₁).1 h₁).2
   have hy₂ := ((mem_inter_iff Q₂).1 h₂).2
-  rw [NyushiMath.eq_vec_iff_fin_two, midpoint_eq_smul_add]
-  simp only [invOf_eq_inv, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+  rw [NyushiMath.eq_vec_iff_fin_two, NyushiMath.midpoint_apply, NyushiMath.midpoint_apply]
   constructor <;> linarith
 
 /-- (2) (b) (ケ)～(ス) 点 P の軌跡は y = (1/2)x の x < -(2/3)√3 の部分。 -/

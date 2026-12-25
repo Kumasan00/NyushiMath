@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
@@ -57,8 +58,8 @@ theorem exists_setting : ∃ A B C, Setting A B C := by
         rw [Real.sqrt_div (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
           Real.sqrt_sq (by norm_num)]]
     congr 1
-    simp only [Real.dist_eq, sq_abs, midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply,
-      smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, invOf_eq_inv]
+    simp only [Real.dist_eq, sq_abs, NyushiMath.midpoint_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one]
     linear_combination 16 / 9 * h2
 
 /-- BC = 3 より |AB→|² - 2AB→·AC→ + |AC→|² = 9。 -/
@@ -200,9 +201,7 @@ open EuclideanGeometry
 /-- θ = ∠BAC とおくと，AB→·AC→ = 2 より AB · AC cos θ = 2。 -/
 theorem dist_mul_dist_mul_cos {A B C : Plane} (h : Setting A B C) :
     dist A B * dist A C * Real.cos (∠ B A C) = 2 := by
-  rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub, dist_comm A B, dist_comm A C,
-    dist_eq_norm, dist_eq_norm, mul_comm, InnerProductGeometry.cos_angle_mul_norm_mul_norm,
-    Problem01.part1 h]
+  rw [← NyushiMath.inner_sub_sub_eq_dist_mul_cos, Problem01.part1 h]
 
 /-- θ = ∠BAC とおくと，面積の公式と内積から tan θ = 2√2 となり，cos θ = 1/3。 -/
 theorem cos_angle_eq {A B C : Plane} (h : Setting A B C) : Real.cos (∠ B A C) = 1 / 3 := by

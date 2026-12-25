@@ -233,31 +233,14 @@ theorem cos_eq_cos_iff_of_mem {φ t : ℝ} (hφ : φ ∈ Ioo 0 (π / 2)) (ht : t
   obtain ⟨ht0, ht1⟩ := ht
   have hπ := pi_pos
   constructor
-  · rw [cos_eq_cos_iff]
-    rintro ⟨k, hk | hk⟩
-    · -- t = φ - 2kπ で，0 < t < 3π より k = 0, -1
-      have h1 : (k : ℝ) < 1 := by
-        by_contra! h
-        nlinarith
-      have h2 : (-2 : ℝ) < k := by
-        by_contra! h
-        nlinarith
-      have h1' : k < 1 := by exact_mod_cast h1
-      have h2' : -2 < k := by exact_mod_cast h2
-      interval_cases k
-      · right; right; push_cast at hk; linarith
-      · left; push_cast at hk; linarith
-    · -- t = 2kπ - φ で，0 < t < 3π より k = 1
-      have h1 : (0 : ℝ) < k := by
-        by_contra! h
-        nlinarith
-      have h2 : (k : ℝ) < 2 := by
-        by_contra! h
-        nlinarith
-      have h1' : 0 < k := by exact_mod_cast h1
-      have h2' : k < 2 := by exact_mod_cast h2
-      interval_cases k
-      right; left; push_cast at hk; linarith
+  · -- 0 < t < 4π で考え，t < 3π より 4π - φ を除く
+    rw [NyushiMath.cos_eq_cos_iff_Icc_mul (n := 2) (by norm_num)
+      ⟨ht0.le, by push_cast; linarith⟩ ⟨hφ0.le, by linarith⟩]
+    rintro ⟨k, hk, h | h⟩ <;> interval_cases k <;> push_cast at h
+    · left; linarith
+    · right; right; linarith
+    · right; left; linarith
+    · linarith
   · rintro (rfl | rfl | rfl)
     · rfl
     · exact cos_two_pi_sub φ

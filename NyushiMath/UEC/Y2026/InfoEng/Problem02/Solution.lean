@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RegionBetween
 
@@ -72,29 +71,9 @@ theorem f_le (x : ℝ) : f x ≤ 9 / 16 := by
 /-- (i) f(x) の極大値は 9/16 で，極小値はない。 -/
 theorem part1 :
     f '' {x | IsLocalMax f x} = {9 / 16} ∧ f '' {x | IsLocalMin f x} = ∅ := by
-  constructor
-  · ext y
-    constructor
-    · -- 極大となる点では f'(x) = 0 だから，x = log(5/3)
-      rintro ⟨x, hx, rfl⟩
-      have hd := hx.hasDerivAt_eq_zero (hasDerivAt_f x)
-      have h0 : exp x + 1 ≠ 0 := by positivity
-      have h5 : 5 - 3 * exp x = 0 :=
-        (mul_eq_zero.1 ((div_eq_zero_iff.1 hd).resolve_right (pow_ne_zero 3 h0))).resolve_left
-          (exp_pos x).ne'
-      have : x = log (5 / 3) := by rw [← log_exp x]; congr 1; linarith
-      rw [this, f_log, mem_singleton_iff]
-    · rintro rfl
-      refine ⟨log (5 / 3), Eventually.of_forall fun x ↦ ?_, f_log⟩
-      rw [f_log]
-      exact f_le x
-  · -- 増減表より，どの点の左側または右側でも f の値はより小さい
-    refine image_eq_empty.2 (eq_empty_of_forall_notMem fun x hx ↦ ?_)
-    rcases le_total x (log (5 / 3)) with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x - 1) ⟨by linarith, le_rfl⟩
-        (strictMonoOn_f.mono fun y hy ↦ hy.2.trans h) hx
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := x + 1) ⟨le_rfl, by linarith⟩
-        (strictAntiOn_f.mono fun y hy ↦ h.trans hy.1) hx
+  obtain ⟨hmax, hmin⟩ := NyushiMath.setOf_isLocalExtr_eq_of_mono_anti strictMonoOn_f strictAntiOn_f
+  rw [hmax, hmin, image_singleton, image_empty, f_log]
+  exact ⟨rfl, rfl⟩
 
 /-- x → -∞ のとき eˣ → 0 より f(x) → -1。 -/
 theorem tendsto_f_atBot : Tendsto f atBot (𝓝 (-1)) := by
@@ -248,23 +227,20 @@ theorem not_isBounded_of_lt {M : ℝ} {p : ℝ × ℝ} (hp : p ∉ curve M ∪ x
 /-- M > -log 3 のとき，囲まれた領域は -log 3 ≤ x ≤ M，0 ≤ y ≤ f(x) の部分。 -/
 theorem region_eq {M : ℝ} (hM : -log 3 < M) :
     region M = {p | p.1 ∈ Icc (-log 3) M ∧ p.2 ∈ Icc 0 (f p.1)} := by
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const
-    continuous_f.continuousOn hM (fun x hx ↦ (f_pos_iff x).2 hx.1) ?_ ?_ ?_
-  · rintro p ⟨hx, hy⟩ ((h | h) | h)
-    · exact hy.2.ne h.2
-    · exact hy.1.ne' h
-    · exact hx.2.ne h
-  · intro p hx hy hp
-    have hf : p.2 ≠ f p.1 := fun h ↦ hp (Or.inl (Or.inl ⟨hx.2, h⟩))
-    have h0 : p.2 ≠ 0 := fun h ↦ hp (Or.inl (Or.inr h))
-    have hpM : p.1 ≠ M := fun h ↦ hp (Or.inr h)
-    have hy0 : 0 < p.2 := lt_of_le_of_ne hy.1 h0.symm
-    have hyf : p.2 < f p.1 := lt_of_le_of_ne hy.2 hf
-    exact ⟨⟨(f_pos_iff _).1 (hy0.trans hyf), lt_of_le_of_ne hx.2 hpM⟩, hy0, hyf⟩
-  · intro p hp hR
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0)
+    continuousOn_const continuous_f.continuousOn hM (fun x hx ↦ (f_pos_iff x).2 hx.1) ?_
+    (fun _ _ ↦ .inl (.inr rfl)) (fun x hx ↦ .inl (.inl ⟨hx.2.le, rfl⟩)) ?_ ?_
+  · rintro q ((h | h) | h) hx
+    exacts [.inr h.2, .inl h, absurd h hx.2.ne]
+  · -- x = -log 3 では曲線と x 軸が交わる
+    rintro q (h | h) hy
+    · rw [h, f_neg_log] at hy
+      exact .inl (.inr (le_antisymm hy.2 hy.1))
+    · exact .inr h
+  · intro p hp hx
     have hpM : p.1 ≠ M := fun h ↦ hp (Or.inr h)
     rcases hpM.lt_or_gt with h | h
-    · exact not_isBounded_of_lt hp h fun ⟨h₁, h₂, h₃⟩ ↦ hR ⟨⟨h₁, h⟩, h₂, h₃⟩
+    · exact not_isBounded_of_lt hp h fun h' ↦ hx ⟨h'.1, h⟩
     · -- x > M の点からは右へ遠くへ行ける
       refine NyushiMath.not_isBounded_connectedComponentIn_of_right ?_
       rintro q ((hq | hq) | hq) hqp

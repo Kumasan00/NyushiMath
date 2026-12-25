@@ -82,8 +82,7 @@ theorem coords {a : ℝ} {P Q : Plane} (h : Setting a P Q) :
 theorem midpoint_coords {a : ℝ} {P Q : Plane} (h : Setting a P Q) :
     midpoint ℝ P Q 0 = (a - 1 / a) / 2 ∧ midpoint ℝ P Q 1 = (a + 1 / a) / 2 := by
   obtain ⟨_, hP0, hP1, hQ0, hQ1⟩ := coords h
-  simp only [midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, invOf_eq_inv, hP0,
-    hP1, hQ0, hQ1]
+  simp only [NyushiMath.midpoint_apply, hP0, hP1, hQ0, hQ1]
   constructor <;> ring
 
 /-- 線分 PQ の中点は O と異なる（直線 ℓ が定まる）。 -/

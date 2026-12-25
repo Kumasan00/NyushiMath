@@ -108,12 +108,10 @@ theorem add_eq_and_mul_eq {u t₁ t₂ : ℝ} (hne : t₁ ≠ t₂)
 /-- 線分 P₁P₂ の中点は (u, 2u² - u + 1)。 -/
 theorem midpoint_eq {u t₁ t₂ : ℝ} (hsum : t₁ + t₂ = 2 * u) (hmul : t₁ * t₂ = u - 1) :
     midpoint ℝ (!₂[t₁, C t₁] : Plane) !₂[t₂, C t₂] = !₂[u, 2 * u ^ 2 - u + 1] := by
-  ext i
-  fin_cases i
-  · simp [midpoint_eq_smul_add]
-    linarith
-  · simp [midpoint_eq_smul_add, C]
-    linear_combination (1 / 2 : ℝ) * (t₁ + t₂ + 2 * u) * hsum - hmul
+  rw [NyushiMath.vec_midpoint_fin_two, NyushiMath.vec_eq_iff_fin_two]
+  refine ⟨by linarith, ?_⟩
+  simp only [C]
+  linear_combination (1 / 2 : ℝ) * (t₁ + t₂ + 2 * u) * hsum - hmul
 
 /-- 直線 P₁P₂ の傾きは t₁ + t₂ = 2u：P₂ - P₁ = (t₂ - t₁)(1, 2u)。 -/
 theorem vsub_eq {u t₁ t₂ : ℝ} (hsum : t₁ + t₂ = 2 * u) :

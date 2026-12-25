@@ -290,12 +290,7 @@ theorem angle_ne_of_eq_zero {P : Plane} (hA : P ≠ A) (hB : P ≠ B) (hy : P 1 
   have hcol : Collinear ℝ {A, P, B} := by
     rw [NyushiMath.collinear_iff_cross_eq_zero_fin_two]
     simp [A, B, hy]
-  rcases collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi.1 hcol with h' | h' | h' | h'
-  · exact hA h'.symm
-  · exact hB h'.symm
-  · rw [h'] at h
-    linarith [pi_pos]
-  · rw [h'] at h
+  rcases (NyushiMath.collinear_iff_angle hA.symm hB.symm).1 hcol with h' | h' <;> rw [h'] at h <;>
     linarith [pi_pos]
 
 /-- P ≠ A，P ≠ B，y ≧ 0 のとき，∠APB = 60° ⟺ P は円 x² + (y - 1)² = 4 の y > 0 の部分にある。 -/

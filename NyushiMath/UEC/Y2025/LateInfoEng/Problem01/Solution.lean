@@ -393,36 +393,20 @@ theorem region_eq :
   have hfc : ContinuousOn f (Set.Icc 0 α) := continuousOn_f fun x hx ↦
     (cos_pos_of_mem (by linarith [hx.1, pi_pos]) (by linarith [hx.2])).ne'
   have hS := mem_boundary_iff
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const hfc hα0
-    ?_ ?_ ?_ ?_
-  · intro x hx
-    exact f_pos_of_lt hx.1.le hx.2
-  · -- 0 < x < α，0 < y < f(x) の点は曲線・x 軸・y 軸のどれの上にもない
-    rintro ⟨x, y⟩ ⟨hx, hy⟩ hq
-    simp only at hx hy
-    rcases (hS _).1 hq with h | h | h
-    · exact hy.2.ne h.2.2
-    · exact hy.1.ne' h
-    · exact hx.1.ne' h
-  · -- 境界を含めた部分のうち曲線・x 軸・y 軸の上にない点は，0 < x < α，0 < y < f(x) にある
-    rintro ⟨x, y⟩ hx hy hq
-    simp only at hx hy
-    have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
-    have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
-    have hxdom : x ∈ domain :=
-      ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos],
-        (by linarith [hx.2] : x < π / 2).ne,
-        (by linarith [hx.1, pi_pos] : -(π / 2) < x).ne'⟩
-    have hyf : y ≠ f x := fun h ↦ hq ((hS _).2 (Or.inl ⟨hxdom, hx.1, h⟩))
-    have hxα : x ≠ α := by
-      rintro rfl
-      rw [f_arcsin] at hy
-      exact hy0 (le_antisymm hy.2 hy.1)
-    refine ⟨⟨lt_of_le_of_ne hx.1 (Ne.symm hx0), lt_of_le_of_ne hx.2 hxα⟩,
-      lt_of_le_of_ne hy.1 (Ne.symm hy0), ?_⟩
-    exact lt_of_le_of_ne hy.2 hyf
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0)
+    continuousOn_const hfc hα0 (fun x hx ↦ f_pos_of_lt hx.1.le hx.2) (fun q hq hx ↦ ?_)
+    (fun x _ ↦ (hS _).2 (.inr (.inl rfl))) (fun x hx ↦ (hS _).2 (.inl ⟨?_, hx.1.le, rfl⟩)) ?_ ?_
+  · rcases (hS q).1 hq with ⟨-, -, h⟩ | h | h
+    exacts [.inr h, .inl h, absurd h hx.1.ne']
+  · exact ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos], (hx.2.trans hαπ).ne,
+      (by linarith [hx.1, pi_pos] : -(π / 2) < x).ne'⟩
+  · -- x = 0 は y 軸，x = α では曲線と x 軸が交わる
+    rintro q (h | h) hy
+    · exact (hS q).2 (.inr (.inr h))
+    · rw [h, f_arcsin] at hy
+      exact (hS q).2 (.inr (.inl (le_antisymm hy.2 hy.1)))
   · -- それ以外の点からは，曲線・x 軸・y 軸と交わらずに遠くへ行ける
-    rintro ⟨x, y⟩ hq hR
+    rintro ⟨x, y⟩ hq hxI
     have hx0 : x ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inr h)))
     have hy0 : y ≠ 0 := fun h ↦ hq ((hS _).2 (Or.inr (Or.inl h)))
     have hc : ¬ (x ∈ domain ∧ 0 ≤ x ∧ y = f x) := fun h ↦ hq ((hS _).2 (Or.inl h))
@@ -490,7 +474,7 @@ theorem region_eq :
           have hxα : x < α := by
             by_contra h
             linarith [f_nonpos_of_le (not_lt.1 h) hlt]
-          exact hR ⟨⟨hxp, hxα⟩, hyp, hfx⟩
+          exact hxI ⟨hxp, hxα⟩
         · -- π/2 < x < π：x = π/2 まで左へ進んでから上へ
           rw [connectedComponentIn_eq_of_horizontal (x' := π / 2) ?_]
           · refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_

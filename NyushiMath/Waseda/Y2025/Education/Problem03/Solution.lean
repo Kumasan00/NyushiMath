@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
+import NyushiMath.Lib.Vector
 
 /-!
 # 早稲田大学 2025年度入試 教育学部 第3問
@@ -312,7 +313,6 @@ theorem exists_slope {L : AffineSubspace ℝ (ℝ × ℝ)} {P : ℝ × ℝ} (h :
   have hP : P ∈ (L : Set (ℝ × ℝ)) ∩ C := h ▸ rfl
   have h2 : √2 ^ 2 = 2 := sq_sqrt zero_le_two
   have h0 : √2 ≠ 0 := by positivity
-  have hv : P - H ∈ L.direction := AffineSubspace.vsub_mem_direction hP.1 hH
   have hPC : P.1 ^ 2 + 2 * P.2 ^ 2 = 8 := hP.2
   have hne : P - H ≠ 0 := by
     rw [sub_ne_zero]
@@ -321,13 +321,9 @@ theorem exists_slope {L : AffineSubspace ℝ (ℝ × ℝ)} {P : ℝ × ℝ} (h :
     nlinarith
   -- L の点は H + c(P - H) と表せる。
   have hL (X : ℝ × ℝ) : X ∈ L ↔ ∃ c : ℝ, c • (P - H) = X - H := by
-    rw [← AffineSubspace.vsub_right_mem_direction_iff_mem hH]
-    refine ⟨fun hX ↦ ?_, fun ⟨c, hc⟩ ↦ ?_⟩
-    · obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨P - H, hv⟩ : L.direction)
-        (by simpa [Subtype.ext_iff] using hne)).1 hdim ⟨X - H, hX⟩
-      exact ⟨c, congrArg Subtype.val hc⟩
-    · rw [vsub_eq_sub, ← hc]
-      exact L.direction.smul_mem c hv
+    rw [NyushiMath.eq_line_of_mem_of_mem hdim hH hP.1 (sub_ne_zero.1 hne).symm,
+      NyushiMath.mem_line_iff_exists_eq_add_smul]
+    exact exists_congr fun c ↦ by rw [eq_sub_iff_add_eq', eq_comm]
   have hx : P.1 ≠ 0 := by
     intro hx
     have hy : P.2 - 2 * √2 ≠ 0 := fun hy ↦ hne (Prod.ext (by simp [H, hx]) (by simpa [H] using hy))

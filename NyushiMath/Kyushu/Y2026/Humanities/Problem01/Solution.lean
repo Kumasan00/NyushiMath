@@ -41,18 +41,6 @@ theorem continuous_f : Continuous f := by
   unfold f
   fun_prop
 
-/-- f'(x) = 0 となるのは x = -3, 2。 -/
-theorem deriv_f_eq_zero_iff (x : ℝ) : deriv f x = 0 ↔ x = -3 ∨ x = 2 := by
-  rw [deriv_f]
-  constructor
-  · intro h
-    rcases mul_eq_zero.1 h with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · norm_num at h
-      · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · rintro (rfl | rfl) <;> norm_num
-
 /-- x < -3 で f'(x) > 0 だから，f は x ≤ -3 で増加する。 -/
 theorem strictMonoOn_Iic : StrictMonoOn f (Set.Iic (-3)) := by
   apply strictMonoOn_of_deriv_pos (convex_Iic _) continuous_f.continuousOn
@@ -77,48 +65,13 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici 2) := by
   rw [deriv_f]
   exact mul_pos (by linarith) (by linarith)
 
-/-- f は x = -3 で極大（x ≤ -3 で増加，-3 ≤ x ≤ 2 で減少）。 -/
-theorem isLocalMax_neg_three : IsLocalMax f (-3) :=
-  isLocalMax_of_mono_anti' self_mem_nhdsWithin (Icc_mem_nhdsGE (by norm_num))
-    strictMonoOn_Iic.monotoneOn strictAntiOn_Icc.antitoneOn
-
-/-- f は x = 2 で極小（-3 ≤ x ≤ 2 で減少，x ≥ 2 で増加）。 -/
-theorem isLocalMin_two : IsLocalMin f 2 :=
-  isLocalMin_of_anti_mono' (Icc_mem_nhdsLE (by norm_num)) self_mem_nhdsWithin
-    strictAntiOn_Icc.antitoneOn strictMonoOn_Ici.monotoneOn
-
-/-- f は x = 2 で極大でない（x > 2 で f(x) > f(2)）。 -/
-theorem not_isLocalMax_two : ¬IsLocalMax f 2 :=
-  NyushiMath.not_isLocalMax_of_right (eventually_nhdsWithin_of_forall fun y (hy : 2 < y) ↦
-    strictMonoOn_Ici (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hy.le) hy)
-
-/-- f は x = -3 で極小でない（-3 < x < 2 で f(x) < f(-3)）。 -/
-theorem not_isLocalMin_neg_three : ¬IsLocalMin f (-3) :=
-  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by norm_num⟩ strictAntiOn_Icc
-
 /-- (1) f が極大値をとるのは x = -3 のときだけで極大値は 82，極小値をとるのは x = 2 のときだけで
 極小値は -43。 -/
 theorem part1 :
     {x | IsLocalMax f x} = {-3} ∧ {x | IsLocalMin f x} = {2} ∧ f (-3) = 82 ∧ f 2 = -43 := by
-  refine ⟨?_, ?_, by norm_num [f], by norm_num [f]⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-      · rfl
-      · exact absurd h not_isLocalMax_two
-    · rintro rfl
-      exact isLocalMax_neg_three
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-      · exact absurd h not_isLocalMin_neg_three
-      · rfl
-    · rintro rfl
-      exact isLocalMin_two
+  obtain ⟨hmax, hmin⟩ := NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono (by norm_num)
+    strictMonoOn_Iic strictAntiOn_Icc strictMonoOn_Ici
+  exact ⟨hmax, hmin, by norm_num [f], by norm_num [f]⟩
 
 /-- 曲線 C: y = |x² - 1|。 -/
 def C : Set (ℝ × ℝ) := {p | p.2 = |p.1 ^ 2 - 1|}

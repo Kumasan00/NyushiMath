@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 電気通信大学 2025年度入試 情報理工学域 第3問
@@ -168,23 +169,16 @@ theorem eq_of_cos_six_mul_eq_cos_pi_div_five {t : ℝ} (ht : t ∈ Icc 0 π)
     (h : cos (6 * t) = cos (π / 5)) :
     t = π / 30 ∨ t = 9 * π / 30 ∨ t = 11 * π / 30 ∨ t = 19 * π / 30 ∨ t = 21 * π / 30 ∨
       t = 29 * π / 30 := by
-  obtain ⟨k, hk | hk⟩ := Real.cos_eq_cos_iff.1 h.symm
-  · have h1 : (-1 : ℝ) < k := by nlinarith [ht.1, pi_pos]
-    have h2 : (k : ℝ) < 3 := by nlinarith [ht.2, pi_pos]
-    have h1' : -1 < k := by exact_mod_cast h1
-    have h2' : k < 3 := by exact_mod_cast h2
-    interval_cases k <;> push_cast at hk
-    · left; linarith
-    · right; right; left; linarith
-    · right; right; right; right; left; linarith
-  · have h1 : (0 : ℝ) < k := by nlinarith [ht.1, pi_pos]
-    have h2 : (k : ℝ) < 4 := by nlinarith [ht.2, pi_pos]
-    have h1' : 0 < k := by exact_mod_cast h1
-    have h2' : k < 4 := by exact_mod_cast h2
-    interval_cases k <;> push_cast at hk
-    · right; left; linarith
-    · right; right; right; left; linarith
-    · right; right; right; right; right; linarith
+  have hπ := pi_pos
+  obtain ⟨k, hk, h | h⟩ := (NyushiMath.cos_eq_cos_iff_Icc_mul (n := 3) (by norm_num)
+    ⟨by linarith [ht.1], by push_cast; linarith [ht.2]⟩ ⟨by positivity, by linarith⟩).1 h <;>
+    interval_cases k <;> push_cast at h
+  · left; linarith
+  · right; right; left; linarith
+  · right; right; right; right; left; linarith
+  · right; left; linarith
+  · right; right; right; left; linarith
+  · right; right; right; right; right; linarith
 
 /-- (ii) 0 ≦ t ≦ π で cos 6t = cos(π/5) の解は t = π/30，9π/30，11π/30，19π/30，21π/30，
 29π/30。 -/
@@ -258,23 +252,16 @@ theorem eq_of_cos_six_mul_eq_cos_three_pi_div_five {t : ℝ} (ht : t ∈ Icc 0 �
     (h : cos (6 * t) = cos (3 * π / 5)) :
     t = 3 * π / 30 ∨ t = 7 * π / 30 ∨ t = 13 * π / 30 ∨ t = 17 * π / 30 ∨ t = 23 * π / 30 ∨
       t = 27 * π / 30 := by
-  obtain ⟨k, hk | hk⟩ := Real.cos_eq_cos_iff.1 h.symm
-  · have h1 : (-1 : ℝ) < k := by nlinarith [ht.1, pi_pos]
-    have h2 : (k : ℝ) < 3 := by nlinarith [ht.2, pi_pos]
-    have h1' : -1 < k := by exact_mod_cast h1
-    have h2' : k < 3 := by exact_mod_cast h2
-    interval_cases k <;> push_cast at hk
-    · left; linarith
-    · right; right; left; linarith
-    · right; right; right; right; left; linarith
-  · have h1 : (0 : ℝ) < k := by nlinarith [ht.1, pi_pos]
-    have h2 : (k : ℝ) < 4 := by nlinarith [ht.2, pi_pos]
-    have h1' : 0 < k := by exact_mod_cast h1
-    have h2' : k < 4 := by exact_mod_cast h2
-    interval_cases k <;> push_cast at hk
-    · right; left; linarith
-    · right; right; right; left; linarith
-    · right; right; right; right; right; linarith
+  have hπ := pi_pos
+  obtain ⟨k, hk, h | h⟩ := (NyushiMath.cos_eq_cos_iff_Icc_mul (n := 3) (by norm_num)
+    ⟨by linarith [ht.1], by push_cast; linarith [ht.2]⟩ ⟨by positivity, by linarith⟩).1 h <;>
+    interval_cases k <;> push_cast at h
+  · left; linarith
+  · right; right; left; linarith
+  · right; right; right; right; left; linarith
+  · right; left; linarith
+  · right; right; right; left; linarith
+  · right; right; right; right; right; linarith
 
 /-- t = 3π/30，13π/30，23π/30，27π/30 のとき cos 5t ≧ 0（5t から 2π の整数倍を引くと
 -π/2 以上 π/2 以下になる）。 -/

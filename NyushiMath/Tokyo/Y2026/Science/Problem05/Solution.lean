@@ -2,7 +2,9 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Triangle
 
@@ -385,11 +387,6 @@ theorem cube_pos_iff (v : ℂ) :
 def NearRay (x y a b : ℝ) : Prop :=
   x ^ 2 + y ^ 2 < 1 ∨ (x * a + y * b < 0 ∧ -1 ≤ x * b - y * a ∧ x * b - y * a ≤ 1)
 
-/-- |z| = 1 ⟺ (Re z)² + (Im z)² = 1。 -/
-theorem norm_eq_one_iff (z : ℂ) : ‖z‖ = 1 ↔ z.re ^ 2 + z.im ^ 2 = 1 := by
-  rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, Complex.sq_norm, Complex.normSq_apply]
-  constructor <;> intro h <;> linarith
-
 /-- a² + b² = 1 のとき，r の2次方程式 x² + y² + 2rB + r² = 1（B = xa + yb）が正の解をもつ
 ⟺ `NearRay`。解の配置（x² + y² - 1 < 0，または判別式 B² - (x² + y² - 1) ≥ 0 かつ軸 -B > 0）と
 B² + C² = x² + y²（C = xb - ya）による。 -/
@@ -419,7 +416,7 @@ theorem exists_ray_iff (α ω' : ℂ) (hω : ω'.re ^ 2 + ω'.im ^ 2 = 1) :
     (∃ r : ℝ, 0 < r ∧ ‖α + r * ω'‖ = 1) ↔ NearRay α.re α.im ω'.re ω'.im := by
   have hn (r : ℝ) : ‖α + r * ω'‖ = 1 ↔
       α.re ^ 2 + α.im ^ 2 + 2 * r * (α.re * ω'.re + α.im * ω'.im) + r ^ 2 = 1 := by
-    rw [norm_eq_one_iff]
+    rw [NyushiMath.norm_eq_iff_complex zero_le_one, one_pow]
     simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero, add_zero]
     constructor
@@ -699,39 +696,29 @@ theorem integral_h : ∫ y in (-2 : ℝ)..2, h y = 6 := by
   have hii {a b : ℝ} (ha : a ∈ Icc (-2 : ℝ) 2) (hb : b ∈ Icc (-2 : ℝ) 2) :
       IntervalIntegrable h volume a b :=
     (integrableOn_h.mono_set (uIcc_subset_Icc ha hb)).intervalIntegrable
-  -- 端点 y = ±1 で h は不連続なので，両端の区間では開区間上で一致することを使う
-  have e₁ : ∫ y in (-2 : ℝ)..(-1), h y = ∫ y in (-2 : ℝ)..(-1), (2 + 1 * y) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num),
-      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
-    have hy0 : y < 0 := by linarith [hy.2]
-    simp only [h, abs_of_neg hy0, ite_eq_right (show ¬ -y ≤ 1 by linarith [hy.2])]
-    ring
-  have e₂ : ∫ y in (-1 : ℝ)..0, h y = ∫ y in (-1 : ℝ)..0, (2 + (-1) * y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hy
-    simp only [h, abs_of_nonpos hy.2, ite_eq_left (show -y ≤ 1 by linarith [hy.1])]
-    ring
-  have e₃ : ∫ y in (0 : ℝ)..1, h y = ∫ y in (0 : ℝ)..1, (2 + 1 * y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hy
-    simp only [h, abs_of_nonneg hy.1, ite_eq_left hy.2]
-    ring
-  have e₄ : ∫ y in (1 : ℝ)..2, h y = ∫ y in (1 : ℝ)..2, (2 + (-1) * y) := by
-    rw [intervalIntegral.integral_of_le (by norm_num),
-      intervalIntegral.integral_of_le (by norm_num)]
-    refine setIntegral_congr_fun measurableSet_Ioc fun y hy ↦ ?_
-    have hy0 : 0 < y := by linarith [hy.1]
-    simp only [h, abs_of_pos hy0, ite_eq_right (show ¬ y ≤ 1 by linarith [hy.1])]
-    ring
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1) (hii (by norm_num) (by norm_num))
+  have hi (m a b : ℝ) : IntervalIntegrable (fun y ↦ 2 + m * y) volume a b :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have e₁ : ∫ y in (-2 : ℝ)..0, h y =
+      (∫ y in (-2 : ℝ)..(-1), (2 + 1 * y)) + ∫ y in (-1 : ℝ)..0, (2 + (-1) * y) := by
+    refine NyushiMath.integral_eq_add_of_eqOn_Ioo (by norm_num) (by norm_num) (hi _ _ _)
+      (hi _ _ _) (fun y hy ↦ ?_) fun y hy ↦ ?_
+    · simp only [h, abs_of_neg (show y < 0 by linarith [hy.2]),
+        ite_eq_right (show ¬ -y ≤ 1 by linarith [hy.2])]
+      ring
+    · simp only [h, abs_of_neg hy.2, ite_eq_left (show -y ≤ 1 by linarith [hy.1])]
+      ring
+  have e₂ : ∫ y in (0 : ℝ)..2, h y =
+      (∫ y in (0 : ℝ)..1, (2 + 1 * y)) + ∫ y in (1 : ℝ)..2, (2 + (-1) * y) := by
+    refine NyushiMath.integral_eq_add_of_eqOn_Ioo (by norm_num) (by norm_num) (hi _ _ _)
+      (hi _ _ _) (fun y hy ↦ ?_) fun y hy ↦ ?_
+    · simp only [h, abs_of_pos hy.1, ite_eq_left hy.2.le]
+      ring
+    · simp only [h, abs_of_pos (show 0 < y by linarith [hy.1]),
+        ite_eq_right (show ¬ y ≤ 1 by linarith [hy.1])]
+      ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hii (by norm_num) (by norm_num))
       (hii (by norm_num) (by norm_num)),
-    ← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hii (by norm_num) (by norm_num))
-      (hii (by norm_num) (by norm_num)),
-    ← intervalIntegral.integral_add_adjacent_intervals (b := -1) (hii (by norm_num) (by norm_num))
-      (hii (by norm_num) (by norm_num)),
-    e₁, e₂, e₃, e₄, integral_affine, integral_affine, integral_affine, integral_affine]
+    e₁, e₂, integral_affine, integral_affine, integral_affine, integral_affine]
   norm_num
 
 /-- 六芒星の面積は 4√3。y で積分する（右端 h(y)/√3，左端 -h(y)/√3）。 -/

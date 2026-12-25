@@ -299,55 +299,38 @@ theorem enclosed_graph_union_axes {Y : ℝ → ℝ} (hY : Continuous Y) {b : ℝ
       (q.1 ∈ Icc 0 b ∧ q.2 = Y q.1) ∨ q.2 = 0 ∨ q.1 = 0 := by
     rw [Set.mem_union, Set.mem_union, hΓ, or_assoc]
     rfl
-  refine closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const hY.continuousOn hb hpos
-    ?_ ?_ ?_
-  · -- 0 < x < b，0 < y < Y(x) の部分は C₁ とも座標軸とも交わらない
-    rintro ⟨x, y⟩ ⟨hx, h₀, h₁⟩ hq
-    rcases (hS _).1 hq with ⟨-, h⟩ | h | h
-    · exact h₁.ne h
-    · exact h₀.ne' h
-    · exact hx.1.ne' h
-  · -- 0 ≤ x ≤ b，0 ≤ y ≤ Y(x) の点で境界上にないものは内側
-    rintro ⟨x, y⟩ hx hy hq
-    rw [Set.mem_compl_iff, hS] at hq
-    push Not at hq
-    dsimp only at hx hy hq
-    have hx0 : x ≠ 0 := hq.2.2
-    have hy0 : y ≠ 0 := hq.2.1
-    have hyY : y ≠ Y x := hq.1 hx
-    refine ⟨⟨lt_of_le_of_ne hx.1 (Ne.symm hx0), lt_of_le_of_ne hx.2 ?_⟩,
-      lt_of_le_of_ne hy.1 (Ne.symm hy0), lt_of_le_of_ne hy.2 hyY⟩
-    rintro rfl
-    exact hy0 (le_antisymm (hYb ▸ hy.2) hy.1)
+  refine closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0) continuousOn_const
+    hY.continuousOn hb hpos (fun q hq hx ↦ ?_) (fun x _ ↦ (hS _).2 (.inr (.inl rfl)))
+    (fun x hx ↦ (hS _).2 (.inl ⟨Ioo_subset_Icc_self hx, rfl⟩)) ?_ ?_
+  · -- 0 < x < b にある境界は C₁ と x 軸だけ
+    rcases (hS q).1 hq with ⟨-, h⟩ | h | h
+    exacts [.inr h, .inl h, absurd h hx.1.ne']
+  · -- x = 0 は y 軸，x = b では C₁ と x 軸が交わる
+    rintro q (h | h) hy
+    · exact (hS q).2 (.inr (.inr h))
+    · rw [h, hYb] at hy
+      exact (hS q).2 (.inr (.inl (le_antisymm hy.2 hy.1)))
   · -- 外側の点：y < 0 なら下へ，y > 0 なら上へ遠くへ行ける
-    rintro ⟨x, y⟩ hq hR
+    rintro ⟨x, y⟩ hq hxI
     rw [hS] at hq
     push Not at hq
-    dsimp only at hq
+    dsimp only at hq hxI
     rcases lt_or_gt_of_ne hq.2.1 with hy | hy
     · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
       dsimp only at hqx ⊢
       rcases (hS q).1 hq' with ⟨hx, h⟩ | h | h
       · rw [h]
         exact hy.trans_le (hnn _ hx)
-      · rw [h]
-        exact hy
+      · rwa [h]
       · exact absurd (h ▸ hqx).symm hq.2.2
     · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
       dsimp only at hqx ⊢
       rcases (hS q).1 hq' with ⟨hx, h⟩ | h | h
-      · rw [h, hqx]
-        rw [hqx] at hx
-        have hyY : y ≠ Y x := hq.1 hx
-        rcases eq_or_lt_of_le hx.2 with rfl | hxb
-        · rw [hYb]
-          exact hy
-        have hx0 : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hq.2.2)
-        by_contra hle
-        push Not at hle
-        exact hR ⟨⟨hx0, hxb⟩, hy, lt_of_le_of_ne hle hyY⟩
-      · rw [h]
-        exact hy
+      · rw [hqx] at hx
+        have hxb : x = b := by_contra fun hne ↦
+          hxI ⟨lt_of_le_of_ne hx.1 (Ne.symm hq.2.2), lt_of_le_of_ne hx.2 hne⟩
+        rwa [h, hqx, hxb, hYb]
+      · rwa [h]
       · exact absurd (h ▸ hqx).symm hq.2.2
 
 /-- D₁ は 0 ≤ x ≤ log 2，0 ≤ y ≤ g(√(2 - eˣ)) の表す図形。 -/

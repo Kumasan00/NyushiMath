@@ -106,36 +106,11 @@ theorem f_inv_e : f (1 / exp 1) = -(1 / exp 1) := by
 /-- f(1) = 0。 -/
 theorem f_one : f 1 = 0 := by rw [f, log_one, mul_zero]
 
-/-- 増減表から，x > 0 で極小となるのは x = 1/e だけ。 -/
-theorem isLocalMin_f_iff : {x ∈ Ioi 0 | IsLocalMin f x} = {1 / exp 1} := by
-  have he := inv_e_mem.1
-  ext x
-  constructor
-  · rintro ⟨hx, hmin⟩
-    have hx₀ : 0 < x := hx
-    rcases lt_trichotomy x (1 / exp 1) with h | h | h
-    · exact absurd hmin (NyushiMath.not_isLocalMin_of_strictAntiOn (a := x) ⟨le_rfl, h⟩
-        (strictAntiOn_f.mono fun y hy ↦ ⟨hx₀.trans_le hy.1, hy.2⟩))
-    · exact h
-    · exact absurd hmin (NyushiMath.not_isLocalMin_of_strictMonoOn (b := x) ⟨h, le_rfl⟩
-        (strictMonoOn_f.mono fun y hy ↦ hy.1))
-  · rintro rfl
-    refine ⟨he, ?_⟩
-    filter_upwards [Ioi_mem_nhds he] with y hy
-    rcases le_total y (1 / exp 1) with h | h
-    · exact strictAntiOn_f.antitoneOn ⟨hy, h⟩ ⟨he, le_rfl⟩ h
-    · exact strictMonoOn_f.monotoneOn (mem_Ici.2 le_rfl) h h
-
-/-- 増減表から，x > 0 で極大となる x はない。 -/
-theorem isLocalMax_f_eq_empty : {x ∈ Ioi 0 | IsLocalMax f x} = ∅ := by
-  refine eq_empty_of_forall_notMem fun x ⟨hx, hmax⟩ ↦ ?_
-  have hx₀ : 0 < x := hx
-  rcases le_or_gt x (1 / exp 1) with h | h
-  · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := x / 2) (b := x)
-      ⟨by linarith, le_rfl⟩
-      (strictAntiOn_f.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2.trans h⟩) hmax
-  · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := x) (b := x + 1)
-      ⟨le_rfl, by linarith⟩ (strictMonoOn_f.mono fun y hy ↦ h.le.trans hy.1) hmax
+/-- 増減表から，x > 0 で極小となるのは x = 1/e だけで，極大となる x はない。 -/
+theorem sep_isLocalExtr_f :
+    {x ∈ Ioi 0 | IsLocalMin f x} = {1 / exp 1} ∧ {x ∈ Ioi 0 | IsLocalMax f x} = ∅ :=
+  NyushiMath.sep_isLocalExtr_eq_of_anti_mono isOpen_Ioi inv_e_mem.1 strictAntiOn_f
+    (strictMonoOn_f.mono inter_subset_right)
 
 /-- x → +0 で f(x) → 0。 -/
 theorem tendsto_f_zero : Tendsto f (𝓝[>] 0) (𝓝 0) := by
@@ -156,7 +131,7 @@ theorem part1 :
       {x ∈ Ioi 0 | IsLocalMax f x} = ∅ ∧
       StrictConvexOn ℝ (Ioi 0) f ∧
       Tendsto f (𝓝[>] 0) (𝓝 0) ∧ (1, 0) ∈ C ∧ Tendsto f atTop atTop := by
-  exact ⟨strictAntiOn_f, strictMonoOn_f, isLocalMin_f_iff, f_inv_e, isLocalMax_f_eq_empty,
+  exact ⟨strictAntiOn_f, strictMonoOn_f, sep_isLocalExtr_f.1, f_inv_e, sep_isLocalExtr_f.2,
     strictConvexOn_mul_log.subset Ioi_subset_Ici_self (convex_Ioi 0), tendsto_f_zero,
     ⟨one_pos, f_one.symm⟩, tendsto_f_atTop⟩
 
@@ -324,113 +299,70 @@ theorem g_lt_extend {x : ℝ} (hne : x ≠ 1) : g 1 x < extend x := by
   · rw [extend_of_pos hx]
     exact g_lt_f hx hne
 
-/-- 境界上にない点 (x, y) から左（d = -1）または右（d = 1）へ，直線 x = 1/e，x = 1 をまたがずに
-進めるなら，曲線と直線 y = x - 1 との上下関係を保ったまま境界を横切らずに遠くへ行けるので，
-その点を含む補集合の連結成分は有界でない。 -/
-theorem not_isBounded_of_dir {x y d : ℝ} (hp : (x, y) ∉ boundary 1) (hd : |d| = 1)
-    (hdir : ∀ t, 0 ≤ t → x + t * d ≠ 1 / exp 1 ∧ x + t * d ≠ 1 ∧ (0 < x + t * d → 0 < x)) :
-    ¬ Bornology.IsBounded (connectedComponentIn (boundary 1)ᶜ (x, y)) := by
-  have hw {t : ℝ} (ht : 0 ≤ t) := g_lt_extend (hdir t ht).2.1
-  have hw₀ : 0 < extend x - g 1 x := by
-    have := hw le_rfl
-    rw [zero_mul, add_zero] at this
-    linarith
-  -- 2曲線の間を s : (1 - s) に分ける高さを保って進む
-  set s := (y - g 1 x) / (extend x - g 1 x) with hs
-  have hsw : s * (extend x - g 1 x) = y - g 1 x := div_mul_cancel₀ _ hw₀.ne'
-  have hg : Continuous (g 1) := by unfold g; fun_prop
-  have hv := continuous_extend
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-    (fun t ↦ (x + t * d, g 1 (x + t * d) + s * (extend (x + t * d) - g 1 (x + t * d))))
-    ?_ ?_ (fun t ht hq ↦ ?_) (fun B ↦ ?_)
-  · have hl : Continuous fun t : ℝ ↦ x + t * d := by fun_prop
-    exact hl.prodMk ((hg.comp hl).add (continuous_const.mul ((hv.comp hl).sub (hg.comp hl))))
-  · simp only [zero_mul, add_zero, hsw, add_sub_cancel]
-  · have hwt := hw ht
-    rcases hq with (⟨hpos, h⟩ | h) | h
-    · -- 曲線上なら s = 1 となり，はじめの点も曲線上
-      dsimp only at hpos h
-      have hx := (hdir t ht).2.2 hpos
-      rw [extend_of_pos hpos] at h hwt
-      have hs₁ : s = 1 := by
-        have : (s - 1) * (f (x + t * d) - g 1 (x + t * d)) = 0 := by linarith
-        have := (mul_eq_zero.1 this).resolve_right (by linarith)
-        linarith
-      rw [hs₁, extend_of_pos hx] at hsw
-      exact hp (Or.inl (Or.inl ⟨hx, by dsimp only; linarith⟩))
-    · -- 直線 y = x - 1 上なら s = 0 となり，はじめの点もその直線上
-      have h : s * (extend (x + t * d) - g 1 (x + t * d)) = 0 := by
-        simp only [ℓ, mem_ofPred_eq] at h
-        linarith
-      have hs₀ := (mul_eq_zero.1 h).resolve_right (by linarith)
-      rw [hs₀] at hsw
-      exact hp (Or.inl (Or.inr (by simp only [ℓ, mem_ofPred_eq]; linarith)))
-    · exact (hdir t ht).1 h
-  · refine ⟨|B| + |x| + 1, by positivity, Or.inl ?_⟩
-    have h₁ : |(|B| + |x| + 1) * d| = |B| + |x| + 1 := by
-      rw [abs_mul, hd, mul_one, abs_of_pos (by positivity)]
-    have h₂ := abs_sub (x + (|B| + |x| + 1) * d) x
-    rw [add_sub_cancel_left, h₁] at h₂
-    dsimp only
-    linarith [le_abs_self B]
+/-- 直線 x = 1/e の上を除くと，延ばした曲線と直線 y = x - 1 の間に境界上の点はない。 -/
+theorem not_between_of_mem_boundary {q : ℝ × ℝ} (hq : q ∈ boundary 1) (he : q.1 ≠ 1 / exp 1) :
+    ¬ (g 1 q.1 < q.2 ∧ q.2 < extend q.1) := by
+  rintro ⟨h₁, h₂⟩
+  rcases hq with (⟨hpos, h⟩ | h) | h
+  · exact h₂.ne (h.trans (extend_of_pos hpos).symm)
+  · exact h₁.ne' h
+  · exact he h
 
 /-- 囲まれた部分は 1/e ≤ x ≤ 1 で直線 y = x - 1 の上，曲線 y = f(x) の下の部分。 -/
 theorem region_eq :
     region 1 = {p | p.1 ∈ Icc (1 / exp 1) 1 ∧ p.2 ∈ Icc (g 1 p.1) (f p.1)} := by
   obtain ⟨he₀, he₁⟩ := inv_e_mem
   have hg : Continuous (g 1) := by unfold g; fun_prop
-  refine NyushiMath.closure_enclosed_eq_between hg.continuousOn
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines hg.continuousOn
     (continuousOn_f.mono fun x hx ↦ he₀.trans_le hx.1) he₁
-    (fun x hx ↦ g_lt_f (he₀.trans hx.1) hx.2.ne) ?_ ?_ ?_
-  · -- 1/e < x < 1，g(x) < y < f(x) の部分は境界と交わらない
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ ((⟨-, h⟩ | h) | h)
-    · exact h₂.ne h
-    · exact h₁.ne' h
-    · exact hx.1.ne' h
-  · -- 1/e ≤ x ≤ 1，g(x) ≤ y ≤ f(x) で境界上にない点は，等号が成り立たない
-    rintro ⟨x, y⟩ hx hy hq
-    dsimp only at hx hy
-    have hx₀ : 0 < x := he₀.trans_le hx.1
-    have h₁ : g 1 x < y := lt_of_le_of_ne hy.1 fun h ↦ hq (Or.inl (Or.inr h.symm))
-    have h₂ : y < f x := lt_of_le_of_ne hy.2 fun h ↦ hq (Or.inl (Or.inl ⟨hx₀, h⟩))
-    refine ⟨⟨lt_of_le_of_ne hx.1 fun h ↦ hq (Or.inr h.symm), lt_of_le_of_ne hx.2 ?_⟩, h₁, h₂⟩
-    rintro rfl
-    rw [f_one] at h₂
-    rw [g] at h₁
-    linarith
+    (fun x hx ↦ g_lt_f (he₀.trans hx.1) hx.2.ne) ?_ (fun _ _ ↦ .inl (.inr rfl))
+    (fun x hx ↦ .inl (.inl ⟨he₀.trans hx.1, rfl⟩)) ?_ ?_
+  · rintro q ((h | h) | h) hx
+    exacts [.inr h.2, .inl h, absurd h hx.1.ne']
+  · -- x = 1 では曲線と直線 y = x - 1 が接する
+    rintro q (h | h) hy
+    · exact .inr h
+    · refine .inl (.inl ⟨h ▸ one_pos, ?_⟩)
+      rw [h, f_one, g] at hy
+      rw [h, f_one]
+      linarith [hy.1, hy.2]
   · -- その外の点を含む連結成分は有界でない
-    rintro ⟨x, y⟩ hq hnR
-    have hxe : x ≠ 1 / exp 1 := fun h ↦ hq (Or.inr h)
-    rcases lt_or_gt_of_ne hxe with hx | hx
-    · -- x < 1/e なら左へ
-      exact not_isBounded_of_dir hq (d := -1) (by simp) fun t ht ↦
-        ⟨by linarith, by linarith, fun h ↦ by linarith⟩
-    rcases lt_or_ge 1 x with hx₁ | hx₁
-    · -- x > 1 なら右へ
-      exact not_isBounded_of_dir hq (d := 1) (by simp) fun t ht ↦
-        ⟨by linarith, by linarith, fun _ ↦ by linarith⟩
-    -- 1/e < x ≤ 1 なら，曲線より上の点は上へ，直線 y = x - 1 より下の点は下へ
-    have hx₀ : 0 < x := he₀.trans hx
-    have hle := g_le_f hx₀
-    rcases lt_or_ge (f x) y with hy | hy
+    rintro ⟨x, y⟩ hq hx
+    have hxe : x ≠ 1 / exp 1 := fun h ↦ hq (.inr h)
+    have hle : g 1 x ≤ extend x := by
+      rcases eq_or_ne x 1 with rfl | hne
+      · rw [extend_of_pos one_pos, f_one, g]
+        norm_num
+      · exact (g_lt_extend hne).le
+    -- 曲線（x ≤ 0 では x 軸）以上の点は上へ，直線 y = x - 1 以下の点は下へ
+    rcases le_or_gt (extend x) y with hy | hy
     · refine NyushiMath.not_isBounded_connectedComponentIn_of_above ?_
-      rintro ⟨x', y'⟩ ((⟨-, h⟩ | h) | h) rfl
-      · exact h.trans_lt hy
-      · exact (h.trans_le hle).trans_lt hy
+      rintro ⟨x', y'⟩ hq' rfl
+      refine lt_of_le_of_ne ?_ fun h : y' = y ↦ hq (h ▸ hq')
+      rcases hq' with (⟨hpos, h⟩ | h) | h
+      · exact (h.trans (extend_of_pos hpos).symm).trans_le hy
+      · exact (h.trans_le hle).trans hy
       · exact absurd h hxe
-    rcases lt_or_ge y (g 1 x) with hy' | hy'
+    rcases le_or_gt y (g 1 x) with hy' | hy'
     · refine NyushiMath.not_isBounded_connectedComponentIn_of_below ?_
-      rintro ⟨x', y'⟩ ((⟨-, h⟩ | h) | h) rfl
-      · exact (hy'.trans_le hle).trans_eq h.symm
+      rintro ⟨x', y'⟩ hq' rfl
+      refine lt_of_le_of_ne ?_ fun h : y = y' ↦ hq (h.symm ▸ hq')
+      rcases hq' with (⟨hpos, h⟩ | h) | h
+      · exact (hy'.trans hle).trans_eq ((extend_of_pos hpos).trans h.symm)
       · exact hy'.trans_eq h.symm
       · exact absurd h hxe
-    have h₁ : g 1 x < y := lt_of_le_of_ne hy' fun h ↦ hq (Or.inl (Or.inr h.symm))
-    have h₂ : y < f x := lt_of_le_of_ne hy fun h ↦ hq (Or.inl (Or.inl ⟨hx₀, h⟩))
-    refine absurd ⟨⟨hx, lt_of_le_of_ne hx₁ ?_⟩, h₁, h₂⟩ hnR
-    rintro rfl
-    rw [f_one] at h₂
-    rw [g] at h₁
-    linarith
+    -- 間の点は，x < 1/e なら2つの間を左へ，x > 1 なら右へ
+    rcases lt_or_gt_of_ne hxe with hx' | hx'
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_between_left hg.continuousOn
+        continuous_extend.continuousOn (fun z hz ↦ g_lt_extend (by linarith)) hy' hy
+        fun q hq' hqx ↦ not_between_of_mem_boundary hq' (hqx.trans_lt hx').ne
+    · have hx₁ : 1 < x := lt_of_le_of_ne (not_lt.1 fun h ↦ hx ⟨hx', h⟩) fun h ↦ by
+        rw [← h, extend_of_pos one_pos, f_one] at hy
+        rw [← h, g] at hy'
+        linarith
+      exact NyushiMath.not_isBounded_connectedComponentIn_of_between_right hg.continuousOn
+        continuous_extend.continuousOn (fun z hz ↦ g_lt_extend (hx₁.trans_le hz).ne') hy' hy
+        fun q hq' hqx ↦ not_between_of_mem_boundary hq' (hx'.trans_le hqx).ne'
 
 /-- 立体は，y 軸からの距離 r = √(x² + z²) が 1/e ≤ r ≤ 1 で g(r) ≤ y ≤ f(r) である点 (x, y, z)
 全体。 -/

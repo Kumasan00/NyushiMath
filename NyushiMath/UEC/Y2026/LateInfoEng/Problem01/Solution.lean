@@ -86,30 +86,9 @@ theorem strictAntiOn_f : StrictAntiOn f (Set.Ici (exp 1)) := by
 theorem part1 :
     {x ∈ Set.Ioi 0 | IsLocalMax f x} = {exp 1} ∧ f (exp 1) = 1 / exp 1 ^ 3 ∧
       {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ := by
-  have hmono {a b : ℝ} (ha : 0 < a) (hb : b ≤ exp 1) : StrictMonoOn f (Set.Icc a b) :=
-    strictMonoOn_f.mono fun y hy ↦ ⟨ha.trans_le hy.1, hy.2.trans hb⟩
-  have hanti {b : ℝ} : StrictAntiOn f (Set.Icc (exp 1) b) :=
-    strictAntiOn_f.mono fun y hy ↦ hy.1
-  refine ⟨?_, by simp [f], ?_⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_Ioi, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hx, hmax⟩
-      rcases lt_trichotomy x (exp 1) with h | h | h
-      · exact absurd hmax
-          (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨le_rfl, h⟩ (hmono hx le_rfl))
-      · exact h
-      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, le_rfl⟩ hanti)
-    · rintro rfl
-      exact ⟨exp_pos 1, isLocalMax_of_mono_anti (exp_pos 1) (lt_add_one _)
-        strictMonoOn_f.monotoneOn (strictAntiOn_f.antitoneOn.mono fun y hy ↦ hy.1)⟩
-  · refine Set.eq_empty_iff_forall_notMem.2 ?_
-    rintro x ⟨hx, hmin⟩
-    rw [Set.mem_Ioi] at hx
-    rcases le_or_gt x (exp 1) with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨half_lt_self hx, le_rfl⟩
-        (hmono (half_pos hx) h) hmin
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h.le, lt_add_one x⟩ hanti hmin
+  obtain ⟨hmax, hmin⟩ := NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Ioi (exp_pos 1)
+    strictMonoOn_f (strictAntiOn_f.mono Set.inter_subset_right)
+  exact ⟨hmax, by simp [f], hmin⟩
 
 /-- f''(x) = 3 log x (4(log x)² - 7 log x + 2)/x⁵（x > 0）。 -/
 theorem deriv2_f {x : ℝ} (hx : 0 < x) :
@@ -193,19 +172,6 @@ theorem convex_right (v : ℝ) : StrictConvexOn ℝ (Set.Ioo (exp ((7 + √17) /
   rw [quadratic_eq]
   refine mul_pos (by linarith) (mul_pos ?_ ?_) <;> linarith
 
-/-- u < x < c と c < x < v で凹凸が異なれば，点 (c, f(c)) は変曲点。 -/
-theorem isInflectionPoint_of_change {u c v : ℝ} (hu : u < c) (hv : c < v)
-    (h : (StrictConvexOn ℝ (Set.Ioo u c) f ∧ StrictConcaveOn ℝ (Set.Ioo c v) f) ∨
-      (StrictConcaveOn ℝ (Set.Ioo u c) f ∧ StrictConvexOn ℝ (Set.Ioo c v) f)) :
-    IsInflectionPoint f (c, f c) := by
-  have hl : Set.Ioo (c - min (c - u) (v - c)) c ⊆ Set.Ioo u c :=
-    Set.Ioo_subset_Ioo_left (by linarith [min_le_left (c - u) (v - c)])
-  have hr : Set.Ioo c (c + min (c - u) (v - c)) ⊆ Set.Ioo c v :=
-    Set.Ioo_subset_Ioo_right (by linarith [min_le_right (c - u) (v - c)])
-  exact ⟨rfl, min (c - u) (v - c), lt_min (by linarith) (by linarith),
-    h.imp (fun h ↦ ⟨h.1.subset hl (convex_Ioo _ _), h.2.subset hr (convex_Ioo _ _)⟩)
-      fun h ↦ ⟨h.1.subset hl (convex_Ioo _ _), h.2.subset hr (convex_Ioo _ _)⟩⟩
-
 /-- (ii) 曲線 y = f(x) の変曲点の x 座標は 1，e^{(7 - √17)/8}，e^{(7 + √17)/8}。 -/
 theorem part2 :
     Prod.fst '' {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} =
@@ -227,11 +193,11 @@ theorem part2 :
     · exact NyushiMath.not_concavity_change_of_strictConvexOn h'' (lt_add_one _)
         (convex_right _) hQ
   · rintro (rfl | rfl | rfl)
-    · exact ⟨_, ⟨one_pos, isInflectionPoint_of_change one_pos h₁
+    · exact ⟨(1, f 1), ⟨one_pos, rfl, NyushiMath.exists_concavity_change one_pos h₁
         (.inr ⟨concave_left, convex_middle⟩)⟩, rfl⟩
-    · exact ⟨_, ⟨exp_pos _, isInflectionPoint_of_change h₁ h₂
+    · exact ⟨(_, f _), ⟨exp_pos _, rfl, NyushiMath.exists_concavity_change h₁ h₂
         (.inl ⟨convex_middle, concave_middle⟩)⟩, rfl⟩
-    · exact ⟨_, ⟨exp_pos _, isInflectionPoint_of_change h₂ (lt_add_one _)
+    · exact ⟨(_, f _), ⟨exp_pos _, rfl, NyushiMath.exists_concavity_change h₂ (lt_add_one _)
         (.inr ⟨concave_middle, convex_right _⟩)⟩, rfl⟩
 
 /-- (iii) の部分積分：(-1/(2x²)) log x の微分は log x/x³ - 1/(2x³)，-1/(4x²) の微分は 1/(2x³) なので，
@@ -264,10 +230,6 @@ theorem mem_boundary {p : ℝ × ℝ} :
 /-- f は 1 ≦ x ≦ e で連続。 -/
 theorem continuousOn_f_Icc : ContinuousOn f (Set.Icc 1 (exp 1)) :=
   continuousOn_f.mono fun _ hx ↦ one_pos.trans_le hx.1
-
-/-- 曲線の x ≧ 1 の部分を，x < 1 では値 f(1) = 0 で延長した関数は連続。 -/
-theorem continuous_f_max : Continuous fun x ↦ f (max 1 x) :=
-  continuousOn_f.comp_continuous (by fun_prop) fun x ↦ lt_max_of_lt_left one_pos
 
 /-- 0 < x < 1 で曲線と x 軸の間にある点からは，2つの間を通って x → +0 としていくらでも下へ行ける
 （f(x) → -∞）ので，その点を含む連結成分は有界でない。 -/
@@ -327,31 +289,12 @@ theorem not_isBounded_of_exp_lt {p : ℝ × ℝ} (he : exp 1 < p.1) (hp : 0 < p.
     (hf : p.2 < f p.1) :
     ¬ Bornology.IsBounded (connectedComponentIn (curve ∪ xAxis ∪ lineE)ᶜ p) := by
   have h1 : 1 < p.1 := (one_lt_exp_iff.2 one_pos).trans he
-  have hf0 : 0 < f p.1 := hp.trans hf
-  -- 比 s = y/f(x) を保って，x 座標を x + t とする道
-  set s := p.2 / f p.1 with hs
-  have hs0 : 0 < s := div_pos hp hf0
-  have hs1 : s < 1 := (div_lt_one hf0).2 hf
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-    (fun t ↦ (p.1 + t, s * f (max 1 (p.1 + t)))) ?_ ?_ ?_ fun C ↦ ?_
-  · have := continuous_f_max.comp (continuous_const_add p.1)
-    exact (continuous_const_add p.1).prodMk (continuous_const.mul this)
-  · ext
-    · simp
-    · simp [hs, max_eq_right h1.le, div_mul_cancel₀ _ hf0.ne']
-  · intro t ht hmem
-    have hm : max 1 (p.1 + t) = p.1 + t := max_eq_right (by linarith)
-    have hn : 0 < f (p.1 + t) := f_pos (by linarith)
-    rw [mem_boundary] at hmem
-    simp only [hm] at hmem
-    rcases hmem with ⟨-, h⟩ | h | h
-    · nlinarith
-    · exact (mul_pos hs0 hn).ne' h
-    · linarith
-  · refine ⟨|C|, abs_nonneg C, .inl ?_⟩
-    simp only
-    rw [abs_of_pos (by positivity)]
-    linarith [le_abs_self C]
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_between_right (u := fun _ ↦ 0)
+    continuousOn_const (continuousOn_f.mono fun x hx ↦ one_pos.trans (h1.trans_le hx))
+    (fun x hx ↦ f_pos (h1.trans_le hx)) hp hf ?_
+  rintro q hq hx ⟨h₁, h₂⟩
+  rcases mem_boundary.1 hq with ⟨-, h⟩ | h | h
+  exacts [h₂.ne h, h₁.ne' h, (he.trans_le hx).ne' h]
 
 /-- 1 < x < e で x 軸と曲線の間にある点のほかは，3つの境界のいずれの上にもない点を含む連結成分は
 有界でない。 -/
@@ -408,24 +351,18 @@ theorem not_isBounded_of_notMem {p : ℝ × ℝ} (hp : p ∉ curve ∪ xAxis ∪
 
 /-- D は 1 ≦ x ≦ e で x 軸と曲線の間にある部分（境界を含む）。 -/
 theorem D_eq : D = {p | p.1 ∈ Set.Icc 1 (exp 1) ∧ p.2 ∈ Set.Icc 0 (f p.1)} := by
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) continuousOn_const
-    continuousOn_f_Icc (one_lt_exp_iff.2 one_pos) (fun x hx ↦ f_pos hx.1) ?_ ?_
-    fun p hp hR ↦ not_isBounded_of_notMem hp hR
-  · rintro q ⟨hq, h₁, h₂⟩ hmem
-    rcases mem_boundary.1 hmem with ⟨-, h⟩ | h | h
-    · exact h₂.ne h
-    · exact h₁.ne' h
-    · exact hq.2.ne h
-  · intro q hq h hmem
-    rw [Set.mem_compl_iff, mem_boundary] at hmem
-    push Not at hmem
-    obtain ⟨hc, hx, he⟩ := hmem
-    have hc := hc (by linarith [hq.1])
-    have hlt : q.2 < f q.1 := lt_of_le_of_ne h.2 hc
-    have hpos : 0 < q.2 := lt_of_le_of_ne h.1 (Ne.symm hx)
-    refine ⟨⟨lt_of_le_of_ne hq.1 fun h1 ↦ ?_, lt_of_le_of_ne hq.2 he⟩, hpos, hlt⟩
-    rw [← h1, f, log_one, zero_div, zero_pow three_ne_zero] at hlt
-    exact lt_asymm hpos hlt
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0)
+    continuousOn_const continuousOn_f_Icc (one_lt_exp_iff.2 one_pos) (fun x hx ↦ f_pos hx.1)
+    (fun q hq hx ↦ ?_) (fun x _ ↦ mem_boundary.2 (.inr (.inl rfl)))
+    (fun x hx ↦ mem_boundary.2 (.inl ⟨one_pos.trans hx.1, rfl⟩)) ?_
+    fun p hp hx ↦ not_isBounded_of_notMem hp fun h ↦ hx h.1
+  · rcases mem_boundary.1 hq with ⟨-, h⟩ | h | h
+    exacts [.inr h, .inl h, absurd h hx.2.ne]
+  · -- x = 1 では曲線と x 軸が交わる
+    rintro q (h | h) hy
+    · rw [h, f, log_one, zero_div, zero_pow three_ne_zero] at hy
+      exact mem_boundary.2 (.inr (.inl (le_antisymm hy.2 hy.1)))
+    · exact mem_boundary.2 (.inr (.inr h))
 
 /-- D の面積は ∫_1^e f(x) dx。 -/
 theorem volume_D : (volume D).toReal = ∫ x in (1 : ℝ)..exp 1, f x := by

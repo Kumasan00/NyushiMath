@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.AngleBisector
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
@@ -382,13 +383,13 @@ theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
     rw [real_inner_comm]
     exact inner_eq_zero hT hM hN hs0.ne' h₁
   have hBMO : ∠ B M O = Real.pi / 2 := by
-    rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-      vsub_eq_sub, vsub_eq_sub, show B - M = (1 - s) • (B - A) by rw [hM]; module,
+    rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero,
+      show B - M = (1 - s) • (B - A) by rw [hM]; module,
       show O - M = -(M - O) by abel, inner_neg_right, inner_smul_left, hperp]
     simp
   have hNMO : ∠ N M O = Real.pi / 2 := by
-    rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-      vsub_eq_sub, vsub_eq_sub, show N - M = s • (B - A) by rw [hM, hN]; module,
+    rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero,
+      show N - M = s • (B - A) by rw [hM, hN]; module,
       show O - M = -(M - O) by abel, inner_neg_right, inner_smul_left, hperp]
     simp
   -- |OM| = |OB| cos∠MOB = |ON| cos∠NOB。
@@ -397,11 +398,11 @@ theorem part2 {O A B M N : Plane} (h : Setting O A B M N) :
   rw [h₂] at hc₂
   -- OM→·OB→ = |OM||OB| cos∠MOB，ON→·OB→ = |ON||OB| cos∠NOB。
   have e₁ : Real.cos (∠ M O B) * (dist O M * dist B O) = inner ℝ (M - O) (B - O) := by
-    rw [dist_comm O M, dist_eq_norm, dist_eq_norm]
-    exact InnerProductGeometry.cos_angle_mul_norm_mul_norm _ _
+    rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, dist_comm B O]
+    ring
   have e₂ : Real.cos (∠ N O B) * (dist N O * dist B O) = inner ℝ (N - O) (B - O) := by
-    rw [dist_eq_norm, dist_eq_norm]
-    exact InnerProductGeometry.cos_angle_mul_norm_mul_norm _ _
+    rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, dist_comm N O, dist_comm B O]
+    ring
   have hc := cos_eq_two_thirds hk hc₁ hc₂ (e₁.trans hm) (e₂.trans hn)
   rw [hc] at hc₁
   -- 角の二等分線の定理：MN · OB = NB · OM。

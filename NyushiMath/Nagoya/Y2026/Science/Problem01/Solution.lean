@@ -466,44 +466,30 @@ theorem mem_triangle_iff {a b : ℝ} (ha : 0 < a) (hab : a < b) (p : ℝ × ℝ)
     p ∈ convexHull ℝ {0, (a, 1 / a), (b, 1 / b)} ↔
       p.1 ≤ b ^ 2 * p.2 ∧ a ^ 2 * p.2 ≤ p.1 ∧ a * b * p.2 + p.1 ≤ a + b := by
   have hb : 0 < b := ha.trans hab
-  have hd : 0 < b ^ 2 - a ^ 2 := by nlinarith
-  rw [NyushiMath.mem_convexHull_triangle_zero_iff]
-  constructor
-  · rintro ⟨s, t, hs, ht, hst, rfl⟩
-    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_mk, smul_eq_mul]
-    refine ⟨?_, ?_, ?_⟩
-    · have : b ^ 2 * (s * (1 / a) + t * (1 / b)) - (s * a + t * b) = s * (b ^ 2 - a ^ 2) / a := by
-        field_simp
-        ring
-      have : 0 ≤ s * (b ^ 2 - a ^ 2) / a := by positivity
-      linarith
-    · have : s * a + t * b - a ^ 2 * (s * (1 / a) + t * (1 / b)) = t * (b ^ 2 - a ^ 2) / b := by
-        field_simp
-        ring
-      have : 0 ≤ t * (b ^ 2 - a ^ 2) / b := by positivity
-      linarith
-    · have : a * b * (s * (1 / a) + t * (1 / b)) + (s * a + t * b) = (s + t) * (a + b) := by
-        field_simp
-        ring
-      rw [this]
-      nlinarith
-  · rintro ⟨h₁, h₂, h₃⟩
-    refine ⟨(b ^ 2 * p.2 - p.1) * a / (b ^ 2 - a ^ 2), (p.1 - a ^ 2 * p.2) * b / (b ^ 2 - a ^ 2),
-      by have := sub_nonneg.2 h₁; positivity, by have := sub_nonneg.2 h₂; positivity, ?_, ?_⟩
-    · -- s + t = (aby + x)/(a + b) ≤ 1
-      have : (b ^ 2 * p.2 - p.1) * a / (b ^ 2 - a ^ 2) + (p.1 - a ^ 2 * p.2) * b / (b ^ 2 - a ^ 2) =
-          (a * b * p.2 + p.1) / (a + b) := by
-        field_simp
-        ring
-      rw [this, div_le_one (by positivity)]
-      exact h₃
-    · ext
-      · simp only [Prod.fst_add, Prod.smul_mk, smul_eq_mul]
-        field_simp
-        ring
-      · simp only [Prod.snd_add, Prod.smul_mk, smul_eq_mul]
-        field_simp
-        ring
+  have hba : 0 < b - a := sub_pos.2 hab
+  have hΔ : a * (1 / b) - b * (1 / a) = -((b - a) * (a + b) / (a * b)) := by
+    field_simp
+    ring
+  -- 3つの式はどれも，正の定数と，直線の式の左辺・右辺の差の積
+  have e₁ : -((b - a) * (a + b) / (a * b)) * ((b - a) * (p.2 - 1 / a) - (p.1 - a) *
+      (1 / b - 1 / a)) = (b - a) ^ 2 * (a + b) / (a * b) ^ 2 * (a + b - (a * b * p.2 + p.1)) := by
+    field_simp
+    ring
+  have e₂ : -((b - a) * (a + b) / (a * b)) * ((0 - b) * (p.2 - 1 / b) - (p.1 - b) *
+      (0 - 1 / b)) = (b - a) * (a + b) / (a * b ^ 2) * (b ^ 2 * p.2 - p.1) := by
+    field_simp
+    ring
+  have e₃ : -((b - a) * (a + b) / (a * b)) * ((a - 0) * (p.2 - 0) - (p.1 - 0) *
+      (1 / a - 0)) = (b - a) * (a + b) / (a ^ 2 * b) * (p.1 - a ^ 2 * p.2) := by
+    field_simp
+    ring
+  rw [NyushiMath.mem_convexHull_triangle_iff_cross (by simpa using hΔ)
+    (neg_ne_zero.2 (by positivity))]
+  simp only [Prod.fst_zero, Prod.snd_zero]
+  rw [e₁, e₂, e₃, mul_nonneg_iff_of_pos_left (by positivity),
+    mul_nonneg_iff_of_pos_left (by positivity), mul_nonneg_iff_of_pos_left (by positivity),
+    sub_nonneg, sub_nonneg, sub_nonneg]
+  tauto
 
 /-- 三角形 OAB の面積は (1/2)|a · (1/b) - b · (1/a)| = (1/2)(b/a - a/b)。 -/
 theorem area_triangle {a b : ℝ} (ha : 0 < a) (hab : a < b) :

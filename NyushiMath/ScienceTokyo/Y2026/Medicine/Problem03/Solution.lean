@@ -343,20 +343,13 @@ theorem integral_region_mul_eq (a : ℝ) {r : ℝ} (hr : 0 < r) :
   set F₂ : ℝ → ℝ := fun θ ↦ (π - θ + sin θ * cos θ) * (1 - cos θ) * sin θ with hF₂
   have hc₁ : Continuous F₁ := by fun_prop
   have hc₂ : Continuous F₂ := by fun_prop
-  have h₁ : EqOn (fun θ ↦ (volume (region r (r * cos θ))).toReal *
-      (2 * a * r ^ 2 * (1 - cos θ) * sin θ)) (fun θ ↦ 4 * a * r ^ 4 * F₁ θ) (uIcc 0 (π / 2)) :=
-    fun θ hθ ↦ integrand_eq_of_le hr (by rwa [uIcc_of_le (by positivity)] at hθ)
-  have h₂ : EqOn (fun θ ↦ (volume (region r (r * cos θ))).toReal *
-      (2 * a * r ^ 2 * (1 - cos θ) * sin θ)) (fun θ ↦ 4 * a * r ^ 4 * F₂ θ) (uIcc (π / 2) π) :=
-    fun θ hθ ↦ integrand_eq_of_ge hr (by rwa [uIcc_of_le (by linarith)] at hθ)
-  have hi₁ := ((hc₁.const_mul (4 * a * r ^ 4)).intervalIntegrable (μ := volume) 0 (π / 2)).congr
-    fun θ hθ ↦ (h₁ (uIoc_subset_uIcc hθ)).symm
-  have hi₂ := ((hc₂.const_mul (4 * a * r ^ 4)).intervalIntegrable (μ := volume) (π / 2) π).congr
-    fun θ hθ ↦ (h₂ (uIoc_subset_uIcc hθ)).symm
   have hrefl : ∫ θ in π / 2..π, F₂ θ = ∫ θ in 0..π / 2, F₂ (π - θ) := by
     rw [intervalIntegral.integral_comp_sub_left F₂ π, sub_zero, sub_half]
-  rw [← intervalIntegral.integral_add_adjacent_intervals hi₁ hi₂,
-    intervalIntegral.integral_congr h₁, intervalIntegral.integral_congr h₂,
+  rw [NyushiMath.integral_eq_add_of_eqOn_Ioo (b := π / 2) (f₁ := fun θ ↦ 4 * a * r ^ 4 * F₁ θ)
+      (f₂ := fun θ ↦ 4 * a * r ^ 4 * F₂ θ) (by positivity) (by linarith)
+      ((hc₁.const_mul _).intervalIntegrable _ _) ((hc₂.const_mul _).intervalIntegrable _ _)
+      (fun θ hθ ↦ integrand_eq_of_le hr (Ioo_subset_Icc_self hθ))
+      (fun θ hθ ↦ integrand_eq_of_ge hr (Ioo_subset_Icc_self hθ)),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, ← mul_add, hrefl,
     ← intervalIntegral.integral_add (hc₁.intervalIntegrable _ _)
       ((by fun_prop : Continuous fun θ ↦ F₂ (π - θ)).intervalIntegrable _ _)]
@@ -734,19 +727,10 @@ theorem swept_eq {a r : ℝ} {f g : ℝ → ℝ} (ha : 0 < a) (hr : 0 ≤ r) (hf
 
 /-- ∫_{-ρ}^{ρ} (ρ - |y|) dy = ρ²（ρ ≥ 0）。 -/
 theorem integral_sub_abs {ρ : ℝ} (hρ : 0 ≤ ρ) : ∫ y in -ρ..ρ, (ρ - |y|) = ρ ^ 2 := by
-  have hc : Continuous fun y : ℝ ↦ ρ - |y| := by fun_prop
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0) (hc.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _)]
-  have h₁ : ∫ y in -ρ..0, (ρ - |y|) = ∫ y in -ρ..0, (ρ + y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le (by linarith)] at hy
-    simp only [abs_of_nonpos hy.2]
-    ring
-  have h₂ : ∫ y in (0 : ℝ)..ρ, (ρ - |y|) = ∫ y in (0 : ℝ)..ρ, (ρ - y) := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [uIcc_of_le hρ] at hy
-    simp only [abs_of_nonneg hy.1]
-  rw [h₁, h₂,
+  rw [NyushiMath.integral_eq_add_of_eqOn_Ioo (b := 0) (f₁ := fun y ↦ ρ + y) (f₂ := fun y ↦ ρ - y)
+      (by linarith) hρ (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (fun y hy ↦ by rw [abs_of_neg hy.2, sub_neg_eq_add]) (fun y hy ↦ by rw [abs_of_pos hy.1]),
     intervalIntegral.integral_add intervalIntegrable_const intervalIntegral.intervalIntegrable_id,
     intervalIntegral.integral_sub intervalIntegrable_const intervalIntegral.intervalIntegrable_id]
   simp only [intervalIntegral.integral_const, integral_id, smul_eq_mul]

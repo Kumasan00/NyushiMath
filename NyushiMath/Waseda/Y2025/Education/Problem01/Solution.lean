@@ -770,11 +770,8 @@ theorem midpoints {A B C D : Space} (h : IsTetrahedron A B C D) :
   have hCD := congrArg (· ^ 2) hCD
   have hDA := congrArg (· ^ 2) hDA
   simp only [NyushiMath.dist_sq_eq_fin_three] at hAB hBC hCD hDA
-  have hm (X Y : Space) (i : Fin 3) : midpoint ℝ X Y i = (X i + Y i) / 2 := by
-    simp [midpoint_eq_smul_add]
-    ring
   simp only [NyushiMath.inner_eq_fin_three, div_pow, NyushiMath.norm_sq_eq_fin_three,
-    PiLp.sub_apply, hm]
+    PiLp.sub_apply, NyushiMath.midpoint_apply]
   refine ⟨?_, ?_, ?_, ?_⟩
   · linear_combination (hAB - hBC + hDA - hCD) / 4
   · linear_combination (hDA - hAB + hCD - hBC) / 4

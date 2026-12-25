@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 
 /-!
@@ -485,8 +486,7 @@ theorem PlanesPerp.single_mem_direction {F : Set Space} {j : Fin 3} {c : ℝ}
   have haj : (A - O) j = 0 := by
     simp [coord_of_mem_affineSpan hF hO, coord_of_mem_affineSpan hF hA]
   have hb : B - O ∈ β.direction := AffineSubspace.vsub_mem_direction hB hO'
-  rw [EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
-    ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two] at h₁ h₂ h₃
+  rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero] at h₁ h₂ h₃
   rw [← sub_ne_zero] at hDO hAO hBO
   have key := eq_smul_single_of_orthogonal hDO hAO hdj haj h₁ h₂ h₃
   set b := B - O

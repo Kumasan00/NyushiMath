@@ -47,18 +47,13 @@ theorem exists_setting : ∃ A B C D : Plane, Setting A B C D := by
 theorem dist_sq_eq (X Y : Plane) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
   rw [NyushiMath.dist_sq_eq_fin_two]
 
-/-- ∠XYZ が直角ならば YX→ ⋅ YZ→ = 0。 -/
-theorem inner_eq_zero_of_angle {X Y Z : Plane} (h : ∠ X Y Z = π / 2) :
-    (X 0 - Y 0) * (Z 0 - Y 0) + (X 1 - Y 1) * (Z 1 - Y 1) = 0 := by
-  rw [← NyushiMath.cos_angle_mul_dist_mul_dist_fin_two, h, cos_pi_div_two, zero_mul]
-
 /-- 長方形 ABCD を成分で表す：AB→ ⋅ AD→ = 0，|AB→|² = 16，|AD→|² = 9，BC→ = AD→。 -/
 theorem coords_of_setting {A B C D : Plane} (h : Setting A B C D) :
     (B 0 - A 0) * (D 0 - A 0) + (B 1 - A 1) * (D 1 - A 1) = 0 ∧
       (B 0 - A 0) ^ 2 + (B 1 - A 1) ^ 2 = 16 ∧ (D 0 - A 0) ^ 2 + (D 1 - A 1) ^ 2 = 9 ∧
       C 0 = B 0 + D 0 - A 0 ∧ C 1 = B 1 + D 1 - A 1 := by
   obtain ⟨⟨-, -, -, -, hA, hB, hC, hD⟩, hAB, hBC⟩ := h
-  have e1 := inner_eq_zero_of_angle hA
+  have e1 := NyushiMath.angle_eq_pi_div_two_iff_fin_two.1 hA
   -- 4つの角が直角なので BC→ = AD→
   have hw := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hA hB hC hD
   have h0 := congrArg (· 0) hw
@@ -125,12 +120,10 @@ theorem part1 {A B C D : Plane} (h : Setting A B C D) :
   · -- 中点 M は DM→ = (1/2) AB→ で，AM² = BM² = 13
     set M := midpoint ℝ C D
     have hM0 : M 0 = D 0 + 1 / 2 * (B 0 - A 0) := by
-      simp only [M, midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, hC0]
-      norm_num
+      simp only [M, NyushiMath.midpoint_apply, hC0]
       ring
     have hM1 : M 1 = D 1 + 1 / 2 * (B 1 - A 1) := by
-      simp only [M, midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, hC1]
-      norm_num
+      simp only [M, NyushiMath.midpoint_apply, hC1]
       ring
     obtain ⟨hAM, hBM⟩ := dist_sq_AP_BP h hM0 hM1
     norm_num at hAM hBM
@@ -254,12 +247,10 @@ theorem cos_theta₁_theta₂ {A B C D : Plane} (h : Setting A B C D) :
   · -- P が中点（s = 1/2）のとき MA = MB = √13，MA→ ⋅ MB→ = 5
     set M := midpoint ℝ C D
     have hM0 : M 0 = D 0 + 1 / 2 * (B 0 - A 0) := by
-      simp only [M, midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, hC0]
-      norm_num
+      simp only [M, NyushiMath.midpoint_apply, hC0]
       ring
     have hM1 : M 1 = D 1 + 1 / 2 * (B 1 - A 1) := by
-      simp only [M, midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, hC1]
-      norm_num
+      simp only [M, NyushiMath.midpoint_apply, hC1]
       ring
     obtain ⟨hA, hB⟩ := dist_sq_AP_BP h hM0 hM1
     have hc := cos_mul_dist_mul_dist h hM0 hM1

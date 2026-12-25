@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Apollonius
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第1問
@@ -15,23 +16,18 @@ namespace NyushiMath.Chiba.Y2026.LateScience.Problem01
 
 open Complex
 
-/-- z = x + iy とすると，|z|² = x² + y²。 -/
-theorem norm_sq_eq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
-  rw [Complex.sq_norm, normSq_apply]
-  ring
-
 /-- z = x + iy とすると，(2 + i)i = -1 + 2i より |z + (2 + i)i|² = (x - 1)² + (y + 2)²。 -/
 theorem norm_sq_add_w_mul_I (z : ℂ) :
     ‖z + (2 + I) * I‖ ^ 2 = (z.re - 1) ^ 2 + (z.im + 2) ^ 2 := by
   have h : z + (2 + I) * I = ⟨z.re - 1, z.im + 2⟩ := by
     apply Complex.ext <;> simp [sub_eq_add_neg]
-  rw [h, norm_sq_eq]
+  rw [h, NyushiMath.norm_sq_eq_complex]
 
 /-- |2 + i|² = 5。 -/
 theorem norm_sq_w : ‖(2 : ℂ) + I‖ ^ 2 = 5 := by
   have h : (2 : ℂ) + I = ⟨2, 1⟩ := by
     apply Complex.ext <;> simp
-  rw [h, norm_sq_eq]
+  rw [h, NyushiMath.norm_sq_eq_complex]
   norm_num
 
 /-- (1) w = 2 + i のとき，|z + wi|² = |z|² + |w|² を満たす点 z 全体は，z = x + iy として
@@ -39,7 +35,8 @@ theorem norm_sq_w : ‖(2 : ℂ) + I‖ ^ 2 = 5 := by
 theorem part1 :
     {z : ℂ | ‖z + (2 + I) * I‖ ^ 2 = ‖z‖ ^ 2 + ‖2 + I‖ ^ 2} = {z | z.im = z.re / 2} := by
   ext z
-  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, norm_sq_add_w_mul_I, norm_sq_w, norm_sq_eq]
+  rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, norm_sq_add_w_mul_I, norm_sq_w,
+    NyushiMath.norm_sq_eq_complex]
   -- (x - 1)² + (y + 2)² = x² + y² + 5 を整理すると -2x + 4y = 0
   constructor <;> intro h <;> linarith
 

@@ -68,11 +68,6 @@ theorem part2 : {z : ℂ | IsReal (z - z ^ 2)} = {z | z.im = 0} ∪ {z | z.re = 
   ext z
   simp only [Set.mem_ofPred_eq, Set.mem_union, isReal_sub_sq_iff, conj_eq_iff_im]
 
-/-- |x + yi| = 1 ⇔ x² + y² = 1。 -/
-theorem norm_eq_one_iff_sq (z : ℂ) : ‖z‖ = 1 ↔ z.re ^ 2 + z.im ^ 2 = 1 := by
-  rw [← pow_eq_one_iff_of_nonneg (norm_nonneg z) two_ne_zero, Complex.sq_norm, normSq_apply]
-  ring_nf
-
 /-- 単位円上で実部が 1/2 の複素数は 1/2 ± (√3/2)i である（1/4 + a² = 1 を解く）。 -/
 theorem norm_eq_one_and_re_eq_iff (z : ℂ) :
     ‖z‖ = 1 ∧ z.re = 1 / 2 ↔ z = 1 / 2 + √3 / 2 * I ∨ z = 1 / 2 - √3 / 2 * I := by
@@ -81,7 +76,7 @@ theorem norm_eq_one_and_re_eq_iff (z : ℂ) :
     simp [Complex.ext_iff]
   have h₂ : z = 1 / 2 - √3 / 2 * I ↔ z.re = 1 / 2 ∧ z.im = -(√3 / 2) := by
     simp [Complex.ext_iff]
-  rw [norm_eq_one_iff_sq, h₁, h₂, ← and_or_left, and_comm]
+  rw [NyushiMath.norm_eq_iff_complex zero_le_one, one_pow, h₁, h₂, ← and_or_left, and_comm]
   refine and_congr_right fun hre ↦ ?_
   rw [← sq_eq_sq_iff_eq_or_eq_neg, hre, div_pow √3, hs]
   constructor <;> intro h <;> linarith
@@ -217,7 +212,7 @@ theorem isReal_add_one_div_iff {z : ℂ} (hz : z ≠ 0) :
 theorem part1 :
     {z : ℂ | z ≠ 0 ∧ IsReal (z + 1 / z)} = {z | ‖z‖ = 1} ∪ {z | z.im = 0 ∧ z ≠ 0} := by
   ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_union, norm_eq_one_iff_sq]
+  simp only [Set.mem_ofPred_eq, Set.mem_union, NyushiMath.norm_eq_iff_complex zero_le_one, one_pow]
   constructor
   · rintro ⟨hz, h⟩
     exact ((isReal_add_one_div_iff hz).1 h).imp id fun h ↦ ⟨h, hz⟩

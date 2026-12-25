@@ -147,12 +147,8 @@ theorem center_eq_midpoint_of_angle_eq_pi_div_two {V P : Type*} [NormedAddCommGr
     c = midpoint ℝ A B ∧ r = dist A B / 2 := by
   -- 直角があるので A，B，C は一直線上にない。
   have hind : AffineIndependent ℝ ![A, B, C] := by
-    rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B C,
-      collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
-    rintro (h' | h' | h' | h')
-    · exact hAC h'
-    · exact hBC h'
-    all_goals linarith [pi_pos]
+    rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B C, collinear_iff_angle hAC hBC, h]
+    rintro (h' | h') <;> linarith [pi_pos]
   set T : Affine.Triangle ℝ P := ⟨![A, B, C], hind⟩
   have hspan : affineSpan ℝ (Set.range T.points) = affineSpan ℝ {A, B, C} := by
     simp only [T, Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
@@ -185,11 +181,8 @@ theorem dist_eq_iff_of_angle_eq_pi_div_two {V P : Type*} [NormedAddCommGroup V]
     -- 平面では A，B，C を含む平面は平面全体。
     have hind : AffineIndependent ℝ ![A, B, C] := by
       rw [affineIndependent_iff_not_collinear_set, Set.pair_comm B C,
-        collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
-      rintro (h' | h' | h' | h')
-      · exact hAC h'
-      · exact hBC h'
-      all_goals linarith [pi_pos]
+        collinear_iff_angle hAC hBC, h]
+      rintro (h' | h') <;> linarith [pi_pos]
     have htop : affineSpan ℝ {A, B, C} = ⊤ := by
       have := hind.affineSpan_eq_top_iff_card_eq_finrank_add_one.2 (by simp [hV])
       simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty,

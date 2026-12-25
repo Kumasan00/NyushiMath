@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.RootsOfUnity
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東北大学 2025年度入試 後期 理系 第5問
@@ -96,48 +97,22 @@ theorem theta_iff (θ : ℝ) :
     (θ ∈ Set.Ico 0 (2 * π) ∧ Real.cos (5 * θ) = 1 / 2) ↔
       ∃ l ∈ Finset.range 5,
         θ = π / 15 + 2 * (l : ℝ) * π / 5 ∨ θ = π / 3 + 2 * (l : ℝ) * π / 5 := by
-  rw [← Real.cos_pi_div_three, eq_comm, Real.cos_eq_cos_iff]
+  have hπ := Real.pi_pos
+  have key (h : θ ∈ Set.Ico 0 (2 * π)) := NyushiMath.cos_eq_cos_iff_Icc_mul (n := 5) (θ := 5 * θ)
+    (α := π / 3) (by norm_num) ⟨by linarith [h.1], by push_cast; linarith [h.2]⟩
+    ⟨by linarith, by linarith⟩
+  rw [← Real.cos_pi_div_three]
   constructor
-  · rintro ⟨⟨h₀, h₁⟩, k, hk | hk⟩
-    · have hk₀ : (-1 : ℝ) < k := by
-        by_contra hk'
-        push Not at hk'
-        nlinarith [Real.pi_pos]
-      have hk₁ : (k : ℝ) < 5 := by
-        by_contra hk'
-        push Not at hk'
-        nlinarith [Real.pi_pos]
-      have hk₀' : -1 < k := by exact_mod_cast hk₀
-      have hk₁' : k < 5 := by exact_mod_cast hk₁
-      obtain ⟨l, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ k)
-      refine ⟨l, Finset.mem_range.2 (by omega), Or.inl ?_⟩
-      push_cast at hk
-      linarith
-    · have hk₀ : (0 : ℝ) < k := by
-        by_contra hk'
-        push Not at hk'
-        nlinarith [Real.pi_pos]
-      have hk₁ : (k : ℝ) < 6 := by
-        by_contra hk'
-        push Not at hk'
-        nlinarith [Real.pi_pos]
-      have hk₀' : 0 < k := by exact_mod_cast hk₀
-      have hk₁' : k < 6 := by exact_mod_cast hk₁
-      obtain ⟨l, rfl⟩ : ∃ l : ℕ, k = l + 1 := ⟨(k - 1).toNat, by omega⟩
-      refine ⟨l, Finset.mem_range.2 (by omega), Or.inr ?_⟩
-      push_cast at hk
-      linarith
-  · rintro ⟨l, hl, hθ | hθ⟩
-    · have hl' : (l : ℝ) ≤ 4 := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
-      refine ⟨⟨by rw [hθ]; positivity, by nlinarith [Real.pi_pos]⟩, l, Or.inl ?_⟩
-      rw [hθ]
-      push_cast
-      ring
-    · have hl' : (l : ℝ) ≤ 4 := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
-      refine ⟨⟨by rw [hθ]; positivity, by nlinarith [Real.pi_pos]⟩, l + 1, Or.inr ?_⟩
-      rw [hθ]
-      push_cast
-      ring
+  · rintro ⟨hθ, h⟩
+    obtain ⟨l, hl, h | h⟩ := (key hθ).1 h
+    · exact ⟨l, Finset.mem_range.2 hl, .inl (by linarith)⟩
+    · exact ⟨l, Finset.mem_range.2 hl, .inr (by linarith)⟩
+  · rintro ⟨l, hl, h⟩
+    have hl' : (l : ℝ) ≤ 4 := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
+    have hθ : θ ∈ Set.Ico 0 (2 * π) := by
+      rcases h with rfl | rfl <;> exact ⟨by positivity, by nlinarith⟩
+    exact ⟨hθ, (key hθ).2 ⟨l, Finset.mem_range.1 hl, h.imp (fun h ↦ by linarith)
+      fun h ↦ by linarith⟩⟩
 
 /-- θ のとり得る値は π/15 + 2lπ/5，π/3 + 2lπ/5（l = 0, 1, 2, 3, 4）。 -/
 theorem main (A B C D E : ℂ) (h : Setting A B C D E) :

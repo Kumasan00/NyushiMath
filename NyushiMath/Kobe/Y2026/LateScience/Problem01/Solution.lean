@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Triangle
@@ -232,8 +233,8 @@ theorem part1 {n : ℕ} (_hn : 0 < n) {O P₁ P₂ P₃ : Plane} (h : Setting n 
   have hv : ⟪P₂ - O, P₂ - O⟫ = 1 := by rw [real_inner_self_eq_norm_sq, ← dist_eq_norm, h₂]; norm_num
   -- cos θ = k，sin θ = √(1 - k²)
   have hcos : cos (∠ P₁ O P₂) = ⟪P₁ - O, P₂ - O⟫ := by
-    rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-      ← dist_eq_norm, ← dist_eq_norm, h₁, h₂, mul_one, div_one]
+    rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, dist_comm O P₁, dist_comm O P₂, h₁, h₂,
+      one_mul, one_mul]
   have hsin : sin (∠ P₁ O P₂) = √(1 - ⟪P₁ - O, P₂ - O⟫ ^ 2) := by
     rw [sin_eq_sqrt_one_sub_cos_sq (angle_nonneg _ _ _) (angle_le_pi _ _ _), hcos]
   -- P₃ - P₂ = (2k - 1)(P₂ - O) - (P₁ - O)

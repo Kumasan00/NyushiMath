@@ -181,20 +181,14 @@ theorem fst_image_inflectionPoints {n : ℕ} (hn : 2 ≤ n) :
         ((strictConvexOn_Ioi hn).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
   · rintro (rfl | rfl)
     · -- x = n - √n：左で下に凸，右で上に凸
-      refine ⟨((n : ℝ) - √n, f n ((n : ℝ) - √n)), ⟨by simpa using hsn, rfl,
-        min ((n : ℝ) - √n) √n, lt_min (by linarith) hs, Or.inl ⟨?_, ?_⟩⟩, rfl⟩
-      · exact (strictConvexOn_Ioo hn).subset
-          (Set.Ioo_subset_Ioo (by simp only; linarith [min_le_left ((n : ℝ) - √n) √n]) le_rfl)
-          (convex_Ioo _ _)
-      · exact (strictConcaveOn_Ioo hn).subset
-          (Set.Ioo_subset_Ioo le_rfl (by simp only; linarith [min_le_right ((n : ℝ) - √n) √n]))
-          (convex_Ioo _ _)
+      exact ⟨((n : ℝ) - √n, f n ((n : ℝ) - √n)), ⟨by simpa using hsn, rfl,
+        NyushiMath.exists_concavity_change (by simpa using hsn) (by simp only; linarith)
+          (.inl ⟨strictConvexOn_Ioo hn, strictConcaveOn_Ioo hn⟩)⟩, rfl⟩
     · -- x = n + √n：左で上に凸，右で下に凸
-      refine ⟨((n : ℝ) + √n, f n ((n : ℝ) + √n)), ⟨by simp only; linarith, rfl, √n, hs,
-        Or.inr ⟨?_, ?_⟩⟩, rfl⟩
-      · exact (strictConcaveOn_Ioo hn).subset
-          (Set.Ioo_subset_Ioo (by simp only; linarith) le_rfl) (convex_Ioo _ _)
-      · exact (strictConvexOn_Ioi hn).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)
+      exact ⟨((n : ℝ) + √n, f n ((n : ℝ) + √n)), ⟨by simp only; linarith, rfl,
+        NyushiMath.exists_concavity_change (by simp only; linarith) (lt_add_one _)
+          (.inr ⟨strictConcaveOn_Ioo hn,
+            (strictConvexOn_Ioi hn).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩, rfl⟩
 
 /-- (1) n ≥ 2 のとき，x > 0 の範囲での fₙ(x) の最大値は nⁿ/eⁿ で，そのグラフ（x > 0 の部分）の
 変曲点の x 座標は n - √n，n + √n。 -/

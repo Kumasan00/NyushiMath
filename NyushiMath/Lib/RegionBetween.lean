@@ -15,7 +15,11 @@ public import Mathlib
   （囲まれた部分を，それをなす不等式などで書いた集合と見なしてよいこと）。
 - S と交わらず，境界のうち S 上にない点を含まない2曲線で挟まれた部分は，Sᶜ の連結成分。
 - S と交わらずにいくらでも遠くへ行く道（半直線）が出る点を含む Sᶜ の連結成分は有界でない。
+- 2曲線の間を通って遠くへ行ける：点 p から右では常に u(x) < v(x) で，2曲線の間に S の点がなければ，
+  p を含む Sᶜ の連結成分は有界でない（左へ，上へ，下へも）。
 - 以上をまとめて，囲まれた部分 = 2曲線で挟まれた部分。
+- 2つのグラフ y = u(x)，y = v(x) と縦の直線 x = a，x = b で囲まれた部分は，2つのグラフの間の a ≤ x ≤ b の
+  縦線集合（直線全体が境界に入っていてもよく，a < x < b の外に別の境界があってもよい）。
 - 2点で交わる（または接する）2つのグラフ y = u(x)，y = v(x) で囲まれた部分（放物線と直線で囲まれた
   部分など）は，2つのグラフの間の縦線集合。
 - 2つの弧 y = u(x)，y = v(x)（a ≤ x ≤ b）と両端の縦の線分 x = a，x = b からなる閉曲線で囲まれた
@@ -334,6 +338,138 @@ theorem not_isBounded_connectedComponentIn_of_graphs {S : Set (ℝ × ℝ)} {u v
     dsimp only
     linarith [le_abs_self C]
 
+/-- 動く線分の上を通って遠くへ行ける：両端 U(t)，V(t)（t ≥ 0）が連続に動く線分（両端を除く）が S と
+交わらず，いくらでも遠くへ行くならば，t = 0 の線分上の点 p を含む Sᶜ の連結成分は有界でない（線分を p と
+同じ比に分ける点をたどる）。2曲線の間を通って右・左・上・下へ行く形の一般形。 -/
+theorem not_isBounded_connectedComponentIn_of_openSegment {S : Set (ℝ × ℝ)} {U V : ℝ → ℝ × ℝ}
+    {p : ℝ × ℝ} (hU : ContinuousOn U (Set.Ici 0)) (hV : ContinuousOn V (Set.Ici 0))
+    (hp : p ∈ openSegment ℝ (U 0) (V 0))
+    (hS : ∀ t, 0 ≤ t → ∀ q ∈ openSegment ℝ (U t) (V t), q ∉ S)
+    (hunb : ∀ C, ∃ t, 0 ≤ t ∧ ∀ q ∈ openSegment ℝ (U t) (V t), C < |q.1| ∨ C < |q.2|) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  obtain ⟨a, b, ha, hb, hab, rfl⟩ := hp
+  have hm : ∀ t : ℝ, max t 0 ∈ Set.Ici (0 : ℝ) := fun t ↦ Set.mem_Ici.2 (le_max_right _ _)
+  have hc : Continuous fun t : ℝ ↦ max t 0 := by fun_prop
+  have hmem (t : ℝ) : a • U t + b • V t ∈ openSegment ℝ (U t) (V t) := ⟨a, b, ha, hb, hab, rfl⟩
+  refine not_isBounded_connectedComponentIn_of_path
+    (fun t ↦ a • U (max t 0) + b • V (max t 0))
+    (((hU.comp_continuous hc hm).const_smul a).add ((hV.comp_continuous hc hm).const_smul b))
+    (by simp) (fun t _ ↦ hS _ (hm t) _ (hmem _)) fun C ↦ ?_
+  obtain ⟨t, ht, h⟩ := hunb C
+  exact ⟨t, ht, by simpa only [max_eq_left ht] using h _ (hmem t)⟩
+
+/-- 縦の線分（両端を除く）上の点：(x, c) と (x, d)（c < d）を結ぶ線分の点は，x 座標が x で，y 座標が
+c と d の間の点。 -/
+theorem mem_openSegment_vertical {x c d : ℝ} (h : c < d) {q : ℝ × ℝ} :
+    q ∈ openSegment ℝ (x, c) (x, d) ↔ q.1 = x ∧ c < q.2 ∧ q.2 < d := by
+  rw [← Prod.image_mk_openSegment_right, openSegment_eq_Ioo h]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨rfl, hy⟩
+  · rintro ⟨rfl, hy⟩
+    exact ⟨q.2, hy, rfl⟩
+
+/-- 横の線分（両端を除く）上の点：(c, y) と (d, y)（c < d）を結ぶ線分の点は，y 座標が y で，x 座標が
+c と d の間の点。 -/
+theorem mem_openSegment_horizontal {y c d : ℝ} (h : c < d) {q : ℝ × ℝ} :
+    q ∈ openSegment ℝ (c, y) (d, y) ↔ q.2 = y ∧ c < q.1 ∧ q.1 < d := by
+  rw [← Prod.image_mk_openSegment_left, openSegment_eq_Ioo h]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨rfl, hx⟩
+  · rintro ⟨rfl, hx⟩
+    exact ⟨q.1, hx, rfl⟩
+
+/-- 2曲線の間を通って右へ遠くへ行ける：点 p が2曲線 y = u(x)，y = v(x) の間にあり，p から右で u，v が
+連続かつ u(x) < v(x) で，2曲線の間に S の点がなければ，p を含む Sᶜ の連結成分は有界でない。S に2曲線の
+ほかの境界（座標軸など）があってもよい。`not_isBounded_connectedComponentIn_of_openSegment` で縦の線分を
+右へ動かす場合。 -/
+theorem not_isBounded_connectedComponentIn_of_between_right {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    {p : ℝ × ℝ} (hu : ContinuousOn u (Set.Ici p.1)) (hv : ContinuousOn v (Set.Ici p.1))
+    (huv : ∀ x, p.1 ≤ x → u x < v x) (h₁ : u p.1 < p.2) (h₂ : p.2 < v p.1)
+    (hS : ∀ q ∈ S, p.1 ≤ q.1 → ¬ (u q.1 < q.2 ∧ q.2 < v q.1)) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  have hm : Set.MapsTo (fun t : ℝ ↦ p.1 + t) (Set.Ici 0) (Set.Ici p.1) := fun t ht ↦
+    Set.mem_Ici.2 (le_add_of_nonneg_right ht)
+  have hc : ContinuousOn (fun t : ℝ ↦ p.1 + t) (Set.Ici 0) := by fun_prop
+  have hseg {t : ℝ} (ht : 0 ≤ t) (q : ℝ × ℝ) :=
+    mem_openSegment_vertical (q := q) (x := p.1 + t) (huv _ (hm ht))
+  refine not_isBounded_connectedComponentIn_of_openSegment
+    (U := fun t ↦ (p.1 + t, u (p.1 + t))) (V := fun t ↦ (p.1 + t, v (p.1 + t)))
+    (hc.prodMk (hu.comp hc hm)) (hc.prodMk (hv.comp hc hm))
+    ((hseg le_rfl p).2 (by simp [h₁, h₂])) (fun t ht q hq hqS ↦ ?_)
+    fun C ↦ ⟨|C| + |p.1| + 1, by positivity, fun q hq ↦ Or.inl ?_⟩
+  · obtain ⟨h, h'⟩ := (hseg ht q).1 hq
+    exact hS q hqS (h ▸ hm ht) (h ▸ h')
+  · rw [((hseg (by positivity) q).1 hq).1]
+    linarith [le_abs_self C, neg_abs_le p.1, le_abs_self (p.1 + (|C| + |p.1| + 1))]
+
+/-- 2曲線の間を通って左へ遠くへ行ける。`not_isBounded_connectedComponentIn_of_between_right` で左右を逆に
+したもの。 -/
+theorem not_isBounded_connectedComponentIn_of_between_left {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    {p : ℝ × ℝ} (hu : ContinuousOn u (Set.Iic p.1)) (hv : ContinuousOn v (Set.Iic p.1))
+    (huv : ∀ x, x ≤ p.1 → u x < v x) (h₁ : u p.1 < p.2) (h₂ : p.2 < v p.1)
+    (hS : ∀ q ∈ S, q.1 ≤ p.1 → ¬ (u q.1 < q.2 ∧ q.2 < v q.1)) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  have hm : Set.MapsTo (fun t : ℝ ↦ p.1 - t) (Set.Ici 0) (Set.Iic p.1) := fun t ht ↦
+    Set.mem_Iic.2 (sub_le_self _ ht)
+  have hc : ContinuousOn (fun t : ℝ ↦ p.1 - t) (Set.Ici 0) := by fun_prop
+  have hseg {t : ℝ} (ht : 0 ≤ t) (q : ℝ × ℝ) :=
+    mem_openSegment_vertical (q := q) (x := p.1 - t) (huv _ (hm ht))
+  refine not_isBounded_connectedComponentIn_of_openSegment
+    (U := fun t ↦ (p.1 - t, u (p.1 - t))) (V := fun t ↦ (p.1 - t, v (p.1 - t)))
+    (hc.prodMk (hu.comp hc hm)) (hc.prodMk (hv.comp hc hm))
+    ((hseg le_rfl p).2 (by simp [h₁, h₂])) (fun t ht q hq hqS ↦ ?_)
+    fun C ↦ ⟨|C| + |p.1| + 1, by positivity, fun q hq ↦ Or.inl ?_⟩
+  · obtain ⟨h, h'⟩ := (hseg ht q).1 hq
+    exact hS q hqS (h ▸ hm ht) (h ▸ h')
+  · rw [((hseg (by positivity) q).1 hq).1]
+    linarith [le_abs_self C, le_abs_self p.1, neg_abs_le (p.1 - (|C| + |p.1| + 1))]
+
+/-- 2曲線の間を通って上へ遠くへ行ける：2曲線 x = u(y)，x = v(y) の間を通る。
+`not_isBounded_connectedComponentIn_of_between_right` で x と y を入れ替えたもの。 -/
+theorem not_isBounded_connectedComponentIn_of_between_above {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    {p : ℝ × ℝ} (hu : ContinuousOn u (Set.Ici p.2)) (hv : ContinuousOn v (Set.Ici p.2))
+    (huv : ∀ y, p.2 ≤ y → u y < v y) (h₁ : u p.2 < p.1) (h₂ : p.1 < v p.2)
+    (hS : ∀ q ∈ S, p.2 ≤ q.2 → ¬ (u q.2 < q.1 ∧ q.1 < v q.2)) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  have hm : Set.MapsTo (fun t : ℝ ↦ p.2 + t) (Set.Ici 0) (Set.Ici p.2) := fun t ht ↦
+    Set.mem_Ici.2 (le_add_of_nonneg_right ht)
+  have hc : ContinuousOn (fun t : ℝ ↦ p.2 + t) (Set.Ici 0) := by fun_prop
+  have hseg {t : ℝ} (ht : 0 ≤ t) (q : ℝ × ℝ) :=
+    mem_openSegment_horizontal (q := q) (y := p.2 + t) (huv _ (hm ht))
+  refine not_isBounded_connectedComponentIn_of_openSegment
+    (U := fun t ↦ (u (p.2 + t), p.2 + t)) (V := fun t ↦ (v (p.2 + t), p.2 + t))
+    ((hu.comp hc hm).prodMk hc) ((hv.comp hc hm).prodMk hc)
+    ((hseg le_rfl p).2 (by simp [h₁, h₂])) (fun t ht q hq hqS ↦ ?_)
+    fun C ↦ ⟨|C| + |p.2| + 1, by positivity, fun q hq ↦ Or.inr ?_⟩
+  · obtain ⟨h, h'⟩ := (hseg ht q).1 hq
+    exact hS q hqS (h ▸ hm ht) (h ▸ h')
+  · rw [((hseg (by positivity) q).1 hq).1]
+    linarith [le_abs_self C, neg_abs_le p.2, le_abs_self (p.2 + (|C| + |p.2| + 1))]
+
+/-- 2曲線の間を通って下へ遠くへ行ける。`not_isBounded_connectedComponentIn_of_between_above` で上下を逆に
+したもの。 -/
+theorem not_isBounded_connectedComponentIn_of_between_below {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
+    {p : ℝ × ℝ} (hu : ContinuousOn u (Set.Iic p.2)) (hv : ContinuousOn v (Set.Iic p.2))
+    (huv : ∀ y, y ≤ p.2 → u y < v y) (h₁ : u p.2 < p.1) (h₂ : p.1 < v p.2)
+    (hS : ∀ q ∈ S, q.2 ≤ p.2 → ¬ (u q.2 < q.1 ∧ q.1 < v q.2)) :
+    ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p) := by
+  have hm : Set.MapsTo (fun t : ℝ ↦ p.2 - t) (Set.Ici 0) (Set.Iic p.2) := fun t ht ↦
+    Set.mem_Iic.2 (sub_le_self _ ht)
+  have hc : ContinuousOn (fun t : ℝ ↦ p.2 - t) (Set.Ici 0) := by fun_prop
+  have hseg {t : ℝ} (ht : 0 ≤ t) (q : ℝ × ℝ) :=
+    mem_openSegment_horizontal (q := q) (y := p.2 - t) (huv _ (hm ht))
+  refine not_isBounded_connectedComponentIn_of_openSegment
+    (U := fun t ↦ (u (p.2 - t), p.2 - t)) (V := fun t ↦ (v (p.2 - t), p.2 - t))
+    ((hu.comp hc hm).prodMk hc) ((hv.comp hc hm).prodMk hc)
+    ((hseg le_rfl p).2 (by simp [h₁, h₂])) (fun t ht q hq hqS ↦ ?_)
+    fun C ↦ ⟨|C| + |p.2| + 1, by positivity, fun q hq ↦ Or.inr ?_⟩
+  · obtain ⟨h, h'⟩ := (hseg ht q).1 hq
+    exact hS q hqS (h ▸ hm ht) (h ▸ h')
+  · rw [((hseg (by positivity) q).1 hq).1]
+    linarith [le_abs_self C, le_abs_self p.2, neg_abs_le (p.2 - (|C| + |p.2| + 1))]
+
 /-- 2曲線で挟まれた領域（囲まれた部分の特定）：S 上にない点のうち，S を横切らずに行ける範囲
 （Sᶜ の連結成分）が有界であるもの全体は，a ≤ x ≤ b で連続な2曲線 y = u(x)，y = v(x) で挟まれた
 a < x < b，u(x) < y < v(x) の部分 R に一致する。ただし R は S と交わらず，R に境界を加えた部分のうち
@@ -495,12 +631,53 @@ theorem closure_enclosed_eq_between {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
 
 /-! ### 2つのグラフで囲まれた部分 -/
 
+/-- 2つのグラフと縦の直線 x = a，x = b で囲まれた図形（境界を含む）：u，v は a ≤ x ≤ b で連続，
+a < x < b で u(x) < v(x) とする。S の a < x < b の部分が2つのグラフ y = u(x)，y = v(x) の弧で，S が x = a，
+x = b の線分 u(x) ≤ y ≤ v(x) を含むとき，S で囲まれた部分（境界を含む）は a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の
+表す図形に一致する。ただし，a < x < b の範囲にない S 上にない点を含む Sᶜ の連結成分は有界でないとする。
+S は直線 x = a，x = b の全体を含んでいてもよく，a < x < b の外に別の境界があってもよい。
+`closure_enclosed_eq_between` の仮定のうち，a < x < b の点についてのものを示したもの。 -/
+theorem closure_enclosed_eq_between_of_graphs_lines {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b)) (hab : a < b)
+    (huv : ∀ x ∈ Set.Ioo a b, u x < v x)
+    (hS : ∀ q ∈ S, q.1 ∈ Set.Ioo a b → q.2 = u q.1 ∨ q.2 = v q.1)
+    (hSu : ∀ x ∈ Set.Ioo a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Ioo a b, (x, v x) ∈ S)
+    (hSab : ∀ q : ℝ × ℝ, (q.1 = a ∨ q.1 = b) → q.2 ∈ Set.Icc (u q.1) (v q.1) → q ∈ S)
+    (hout : ∀ p, p ∉ S → p.1 ∉ Set.Ioo a b → ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
+    closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
+      {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
+  have hR {x y : ℝ} (hx : x ∈ Set.Ioo a b) (hy : y ∈ Set.Icc (u x) (v x)) (hq : (x, y) ∉ S) :
+      (x, y) ∈ regionBetween u v (Set.Ioo a b) :=
+    ⟨hx, lt_of_le_of_ne hy.1 fun h : u x = y ↦ hq (h ▸ hSu x hx),
+      lt_of_le_of_ne hy.2 fun h : y = v x ↦ hq (h ▸ hSv x hx)⟩
+  refine closure_enclosed_eq_between hu hv hab huv ?_ (fun q hx hy hq ↦ ?_) ?_
+  · rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
+    rcases hS _ hq hx with h | h
+    · exact h₁.ne' h
+    · exact h₂.ne h
+  · exact hR ⟨lt_of_le_of_ne hx.1 fun h ↦ hq (hSab _ (Or.inl h.symm) hy),
+      lt_of_le_of_ne hx.2 fun h ↦ hq (hSab _ (Or.inr h) hy)⟩ hy hq
+  · rintro ⟨x, y⟩ hq hnR
+    by_cases hx : x ∈ Set.Ioo a b
+    · have hSx {q : ℝ × ℝ} (hq' : q ∈ S) (hqx : q.1 = x) : q.2 = u x ∨ q.2 = v x :=
+        hqx ▸ hS q hq' (hqx ▸ hx)
+      rcases lt_or_ge (v x) y with hy | hy
+      · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
+        rcases hSx hq' hqx with h | h <;> rw [h]
+        exacts [(huv x hx).trans hy, hy]
+      rcases lt_or_ge y (u x) with hy' | hy'
+      · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
+        rcases hSx hq' hqx with h | h <;> rw [h]
+        exacts [hy', hy'.trans (huv x hx)]
+      exact absurd (hR hx ⟨hy', hy⟩ hq) hnR
+    · exact hout _ hq hx
+
 /-- 2つのグラフと縦の線分で囲まれた図形（境界を含む）：S が2つのグラフ y = u(x)，y = v(x)（u，v は
 a ≤ x ≤ b で連続）と縦の線分 x = a，x = b（u(x) ≤ y ≤ v(x)）の上にあり，a ≤ x ≤ b の部分の2つの弧と
 2つの線分を含み，a < x < b で u(x) < v(x)，u(a) ≤ v(a)，u(b) ≤ v(b) のとき，S で囲まれた部分（境界を
 含む）は a ≤ x ≤ b，u(x) ≤ y ≤ v(x) の表す図形に一致する。ただし，x < a または x > b にある S 上に
-ない点を含む Sᶜ の連結成分は有界でないとする。`closure_enclosed_eq_between` の仮定のうち，
-a ≤ x ≤ b の点についてのものを示したもの。 -/
+ない点を含む Sᶜ の連結成分は有界でないとする。`closure_enclosed_eq_between_of_graphs_lines` で，S が
+縦の線分だけを含む場合。 -/
 theorem closure_enclosed_eq_between_of_graphs_segments {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ}
     {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b)) (hv : ContinuousOn v (Set.Icc a b))
     (hab : a < b) (huv : ∀ x ∈ Set.Ioo a b, u x < v x) (ha : u a ≤ v a) (hb : u b ≤ v b)
@@ -512,57 +689,31 @@ theorem closure_enclosed_eq_between_of_graphs_segments {S : Set (ℝ × ℝ)} {u
       ¬ Bornology.IsBounded (connectedComponentIn Sᶜ p)) :
     closure {p | p ∉ S ∧ Bornology.IsBounded (connectedComponentIn Sᶜ p)} =
       {p | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.Icc (u p.1) (v p.1)} := by
-  -- a ≤ x ≤ b では u(x) ≤ v(x)
-  have hle {x : ℝ} (hx : x ∈ Set.Icc a b) : u x ≤ v x := by
-    rcases eq_or_lt_of_le hx.1 with rfl | h₁
-    · exact ha
-    rcases eq_or_lt_of_le hx.2 with rfl | h₂
-    · exact hb
-    exact (huv x ⟨h₁, h₂⟩).le
-  -- S 上の点 (x, y) で a ≤ x ≤ b のものは u(x) ≤ y ≤ v(x)
-  have hSK {q : ℝ × ℝ} (hq : q ∈ S) (hx : q.1 ∈ Set.Icc a b) :
-      q.2 ∈ Set.Icc (u q.1) (v q.1) := by
-    rcases hS q hq with h | h | ⟨-, h⟩
-    · rw [h]
-      exact ⟨le_rfl, hle hx⟩
-    · rw [h]
-      exact ⟨hle hx, le_rfl⟩
-    · exact h
-  -- a ≤ x ≤ b で S 上にない点 (x, y) が u(x) ≤ y ≤ v(x) ならば，a < x < b，u(x) < y < v(x)
-  have hR {x y : ℝ} (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc (u x) (v x)) (hq : (x, y) ∉ S) :
-      (x, y) ∈ regionBetween u v (Set.Ioo a b) := by
-    refine ⟨⟨lt_of_le_of_ne hx.1 fun h ↦ hq (hSab _ (Or.inl h.symm) hy),
-      lt_of_le_of_ne hx.2 fun h ↦ hq (hSab _ (Or.inr h) hy)⟩, lt_of_le_of_ne hy.1 ?_,
-      lt_of_le_of_ne hy.2 ?_⟩
-    · intro h
-      exact hq ((show (x, y) = (x, u x) from Prod.ext rfl h.symm) ▸ hSu x hx)
-    · intro h
-      exact hq ((show (x, y) = (x, v x) from Prod.ext rfl h) ▸ hSv x hx)
-  refine closure_enclosed_eq_between hu hv hab huv ?_ (fun q hx hy hq ↦ hR hx hy hq) ?_
-  · -- 2つのグラフで挟まれた a < x < b の部分は S と交わらない
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
-    rcases hS _ hq with h | h | ⟨h | h, -⟩
-    · exact h₁.ne' h
-    · exact h₂.ne h
-    · exact hx.1.ne' h
-    · exact hx.2.ne h
-  · -- 囲まれた部分の外の点：a ≤ x ≤ b でグラフより上なら上へ，下なら下へ，x < a，x > b なら仮定から
-    rintro ⟨x, y⟩ hq hnR
-    by_cases hx : x ∈ Set.Icc a b
-    · rcases lt_or_ge (v x) y with hy | hy
-      · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
-        dsimp only at hqx ⊢
-        have := (hSK hq' (hqx ▸ hx)).2
-        rw [hqx] at this
-        exact this.trans_lt hy
-      rcases lt_or_ge y (u x) with hy' | hy'
-      · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
-        dsimp only at hqx ⊢
-        have := (hSK hq' (hqx ▸ hx)).1
-        rw [hqx] at this
-        exact hy'.trans_le this
-      exact absurd (hR hx ⟨hy', hy⟩ hq) hnR
-    · exact hout _ hq hx
+  refine closure_enclosed_eq_between_of_graphs_lines hu hv hab huv (fun q hq hx ↦ ?_)
+    (fun x hx ↦ hSu x (Set.Ioo_subset_Icc_self hx)) (fun x hx ↦ hSv x (Set.Ioo_subset_Icc_self hx))
+    hSab fun p hp hx ↦ ?_
+  · rcases hS q hq with h | h | ⟨h | h, -⟩
+    · exact Or.inl h
+    · exact Or.inr h
+    · exact absurd h hx.1.ne'
+    · exact absurd h hx.2.ne
+  · by_cases hx' : p.1 ∈ Set.Icc a b
+    swap
+    · exact hout p hp hx'
+    -- x = a，b では，線分の外にある点から上または下へ遠くへ行ける
+    have hx₀ : p.1 = a ∨ p.1 = b := by
+      by_contra! h
+      exact hx ⟨hx'.1.lt_of_ne' h.1, hx'.2.lt_of_ne h.2⟩
+    have hle : u p.1 ≤ v p.1 := by rcases hx₀ with h | h <;> rw [h] <;> assumption
+    have hSK {q : ℝ × ℝ} (hq : q ∈ S) (hqx : q.1 = p.1) : q.2 ∈ Set.Icc (u p.1) (v p.1) := by
+      rw [← hqx] at hle ⊢
+      rcases hS q hq with h | h | ⟨-, h⟩
+      exacts [⟨h.ge, h.trans_le hle⟩, ⟨hle.trans_eq h.symm, h.le⟩, h]
+    rcases lt_or_ge (v p.1) p.2 with hy | hy
+    · exact not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ (hSK hq hqx).2.trans_lt hy
+    rcases lt_or_ge p.2 (u p.1) with hy' | hy'
+    · exact not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ hy'.trans_le (hSK hq hqx).1
+    exact absurd (hSab p hx₀ ⟨hy', hy⟩) hp
 
 /-- 2つのグラフで囲まれた図形（境界を含む）：S が2つのグラフ y = u(x)，y = v(x)（u，v は a ≤ x ≤ b で
 連続）の上にあり，a ≤ x ≤ b の部分の2つの弧を含み，a < x < b で u(x) < v(x)，x = a，b で

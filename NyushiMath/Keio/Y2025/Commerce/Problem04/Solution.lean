@@ -310,7 +310,7 @@ theorem cos_sin_beta {A B : ℕ → Plane} (h : Setting A B) :
     rw [hA2, hA3, Ne, NyushiMath.vec_eq_iff_fin_two]
     norm_num
   have hM : midpoint ℝ (A 2) (A 3) = !₂[5 / 4, 0] := by
-    rw [midpoint_eq_smul_add, hA2, hA3, NyushiMath.vec_add_fin_two, NyushiMath.vec_smul_fin_two]
+    rw [hA2, hA3, NyushiMath.vec_midpoint_fin_two]
     norm_num
   have hr := angle_left_midpoint_eq_pi_div_two_of_dist_eq
     ((dist_comm _ _).trans (h.2 2 le_rfl).c)

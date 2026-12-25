@@ -190,78 +190,28 @@ theorem sqrt_lt_line {x : ℝ} (hx : 0 ≤ x) (hxe : x ≠ exp 1) :
   have h : 0 < (√x - √(exp 1)) ^ 2 / (2 * √(exp 1)) := by positivity
   linarith [line_sub_sqrt hx]
 
-/-- 接点から遠ざかる向きには C₁ は ℓ から離れていく：x から接点 x = e と反対の向きに τ 進むと，
-e^(x/(2e)) は ℓ の傾き 1/(2√e) の τ 倍以上増える。 -/
-theorem exp_add_le {x τ : ℝ} (h : 0 ≤ (x - exp 1) * τ) :
-    exp (1 / (2 * exp 1) * x) + τ / (2 * √(exp 1)) ≤ exp (1 / (2 * exp 1) * (x + τ)) := by
-  have he := exp_pos 1
-  have hs : 0 < √(exp 1) := sqrt_pos.2 he
-  have hs2 : √(exp 1) ^ 2 = exp 1 := sq_sqrt he.le
-  have hat : 1 / (2 * exp 1) * exp 1 = 1 / 2 := by field_simp
-  have ha : 0 < 1 / (2 * exp 1) := by positivity
-  have h₁ := mul_le_mul_of_nonneg_left (add_one_le_exp (1 / (2 * exp 1) * τ))
-    (exp_pos (1 / (2 * exp 1) * x)).le
-  rw [← exp_add, ← mul_add] at h₁
-  -- x での C₁ の傾きと ℓ の傾きの差は，x - e と同符号
-  have h₂ : √(exp 1) * τ ≤ exp (1 / (2 * exp 1) * x) * τ := by
-    rcases le_total 0 τ with hτ | hτ
-    · rcases hτ.eq_or_lt with rfl | hτ
-      · simp
-      refine mul_le_mul_of_nonneg_right ?_ hτ.le
-      rw [sqrt_exp_one, exp_le_exp, ← hat]
-      exact mul_le_mul_of_nonneg_left (by nlinarith) ha.le
-    · rcases hτ.eq_or_lt with rfl | hτ
-      · simp
-      refine mul_le_mul_of_nonpos_right ?_ hτ.le
-      rw [sqrt_exp_one, exp_le_exp, ← hat]
-      exact mul_le_mul_of_nonneg_left (by nlinarith) ha.le
-  have h₃ : τ / (2 * √(exp 1)) = 1 / (2 * exp 1) * (√(exp 1) * τ) := by
-    field_simp
-    rw [hs2]
-  have h₄ := mul_le_mul_of_nonneg_left h₂ ha.le
-  rw [h₃]
-  linarith
-
-/-- 接点より右では C₂ は ℓ から離れていく：x ≧ e，t ≧ 0 ならば √(x + t) ≦ √x + t/(2√e)。 -/
-theorem sqrt_add_le {x t : ℝ} (hx : exp 1 ≤ x) (ht : 0 ≤ t) :
-    √(x + t) ≤ √x + t / (2 * √(exp 1)) := by
-  have he := exp_pos 1
-  have hs : 0 < √(exp 1) := sqrt_pos.2 he
-  have hsx : √(exp 1) ≤ √x := sqrt_le_sqrt hx
-  have h : √(exp 1) * (t / (2 * √(exp 1))) = t / 2 := by field_simp
-  have h₀ : 0 ≤ t / (2 * √(exp 1)) := by positivity
-  refine sqrt_le_iff.2 ⟨by positivity, ?_⟩
-  nlinarith [sq_sqrt (he.le.trans hx), mul_le_mul_of_nonneg_right hsx h₀,
-    sq_nonneg (t / (2 * √(exp 1)))]
-
 /-- C₁ と ℓ と y 軸で囲まれた部分は，0 ≦ x ≦ e で ℓ の上側，C₁ の下側の部分。 -/
 theorem region_C₁ : region (C₁ (1 / (2 * exp 1)))
     {X | X.2 = X.1 / (2 * √(exp 1)) + √(exp 1) / 2} =
     {p | p.1 ∈ Set.Icc 0 (exp 1) ∧ p.2 ∈ Set.Icc (p.1 / (2 * √(exp 1)) + √(exp 1) / 2)
       (exp (1 / (2 * exp 1) * p.1))} := by
   have he := exp_pos 1
-  refine NyushiMath.closure_enclosed_eq_between
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines
     (u := fun x ↦ x / (2 * √(exp 1)) + √(exp 1) / 2) (v := fun x ↦ exp (1 / (2 * exp 1) * x))
-    (by fun_prop) (by fun_prop) he (fun x hx ↦ line_lt_exp hx.2.ne) ?_ ?_ ?_
-  · rintro q ⟨hx, h₁, h₂⟩ ((h | h) | h)
-    · exact h₂.ne h
-    · exact h₁.ne' h
-    · exact hx.1.ne' h
-  · rintro q hx hy hq
-    have h₁ : q.2 ≠ exp (1 / (2 * exp 1) * q.1) := fun h ↦ hq (Or.inl (Or.inl h))
-    have h₂ : q.2 ≠ q.1 / (2 * √(exp 1)) + √(exp 1) / 2 := fun h ↦ hq (Or.inl (Or.inr h))
-    have h₃ : q.1 ≠ 0 := fun h ↦ hq (Or.inr h)
-    have hy' := (hy.1.lt_of_ne' h₂).trans (hy.2.lt_of_ne h₁)
-    have h₄ : q.1 ≠ exp 1 := fun h ↦ by
-      have h₅ : √(exp 1) = exp (1 / (2 * exp 1) * exp 1) := setting_tangent.2.1.1
-      have h₆ : √(exp 1) = exp 1 / (2 * √(exp 1)) + √(exp 1) / 2 := by
-        have := line_sub_sqrt he.le
-        rw [sub_self, zero_pow two_ne_zero, zero_div] at this
-        linarith
-      rw [h, ← h₅, ← h₆] at hy'
-      exact hy'.false
-    exact ⟨⟨hx.1.lt_of_ne' h₃, hx.2.lt_of_ne h₄⟩, hy.1.lt_of_ne' h₂, hy.2.lt_of_ne h₁⟩
-  · intro p hp hR
+    (by fun_prop) (by fun_prop) he (fun x hx ↦ line_lt_exp hx.2.ne) ?_
+    (fun _ _ ↦ .inl (.inr rfl)) (fun _ _ ↦ .inl (.inl rfl)) ?_ ?_
+  · rintro q ((h | h) | h) hx
+    exacts [.inr h, .inl h, absurd h hx.1.ne']
+  · -- x = 0 は y 軸，x = e では C₁ と ℓ が接する
+    rintro q (h | h) hy
+    · exact .inr h
+    · refine .inl (.inr (le_antisymm (hy.2.trans_eq ?_) hy.1))
+      have h₁ : √(exp 1) = exp (1 / (2 * exp 1) * exp 1) := setting_tangent.2.1.1
+      have h₂ := line_sub_sqrt he.le
+      rw [sub_self, zero_pow two_ne_zero, zero_div] at h₂
+      rw [h, ← h₁]
+      linarith
+  · intro p hp hx
     have h₁ : p.2 ≠ exp (1 / (2 * exp 1) * p.1) := fun h ↦ hp (Or.inl (Or.inl h))
     have h₂ : p.2 ≠ p.1 / (2 * √(exp 1)) + √(exp 1) / 2 := fun h ↦ hp (Or.inl (Or.inr h))
     have h₃ : p.1 ≠ 0 := fun h ↦ hp (Or.inr h)
@@ -286,57 +236,50 @@ theorem region_C₁ : region (C₁ (1 / (2 * exp 1)))
       · have h' : q.2 = q.1 / (2 * √(exp 1)) + √(exp 1) / 2 := h
         rwa [h', hq]
       · exact absurd (hq.symm.trans h) h₃
-    -- ℓ と C₁ の間で x < 0 または x ≧ e：接点と反対の向きに，ℓ と平行に遠くへ行ける
-    have key (d : ℝ) (hd : d ≠ 0) (hd₁ : 0 ≤ (p.1 - exp 1) * d) (hd₂ : 0 < p.1 * d) :
-        ¬ Bornology.IsBounded (connectedComponentIn
-          (C₁ (1 / (2 * exp 1)) ∪ {X | X.2 = X.1 / (2 * √(exp 1)) + √(exp 1) / 2} ∪ yAxis)ᶜ
-          p) := by
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (d, d / (2 * √(exp 1))))
-        (fun h ↦ hd (congrArg Prod.fst h)) fun t ht ↦ ?_
-      have hm : t * (d / (2 * √(exp 1))) = t * d / (2 * √(exp 1)) := by ring
-      rintro ((h | h) | h)
-      · have h' : p.2 + t * (d / (2 * √(exp 1))) = exp (1 / (2 * exp 1) * (p.1 + t * d)) := h
-        have := exp_add_le (x := p.1) (τ := t * d) (by nlinarith [mul_nonneg ht hd₁])
-        linarith
-      · have h' : p.2 + t * (d / (2 * √(exp 1))) =
-          (p.1 + t * d) / (2 * √(exp 1)) + √(exp 1) / 2 := h
-        rw [add_div] at h'
-        linarith
-      · have h' : p.1 + t * d = 0 := h
-        have h₀ : 0 < p.1 ^ 2 + t * (p.1 * d) := by positivity
-        have h₅ : p.1 ^ 2 + t * (p.1 * d) = p.1 * (p.1 + t * d) := by ring
-        rw [h₅, h', mul_zero] at h₀
-        exact h₀.false
+    -- ℓ と C₁ の間で x < 0 なら左へ，x > e なら右へ，2つの間を通って遠くへ行ける
+    have hS : ∀ q ∈ C₁ (1 / (2 * exp 1)) ∪ {X | X.2 = X.1 / (2 * √(exp 1)) + √(exp 1) / 2} ∪ yAxis,
+        q.1 ≠ 0 → ¬ (q.1 / (2 * √(exp 1)) + √(exp 1) / 2 < q.2 ∧
+          q.2 < exp (1 / (2 * exp 1) * q.1)) := by
+      rintro q ((h | h) | h) h₀ ⟨h₄, h₅⟩
+      exacts [h₅.ne h, h₄.ne' h, h₀ h]
     rcases h₃.lt_or_gt with h₃ | h₃
-    · exact key (-1) (by norm_num) (by linarith) (by linarith)
-    rcases lt_or_ge p.1 (exp 1) with h₄ | h₄
-    · exact absurd ⟨⟨h₃, h₄⟩, h₂, h₁⟩ hR
-    · exact key 1 one_ne_zero (by linarith) (by linarith)
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_between_left
+        (u := fun x ↦ x / (2 * √(exp 1)) + √(exp 1) / 2) (v := fun x ↦ exp (1 / (2 * exp 1) * x))
+        (by fun_prop) (by fun_prop) (fun x hx' ↦ line_lt_exp (by linarith)) h₂ h₁
+        fun q hq hqx ↦ hS q hq (hqx.trans_lt h₃).ne
+    · have h₄ : exp 1 ≤ p.1 := not_lt.1 fun h ↦ hx ⟨h₃, h⟩
+      have h₅ : p.1 ≠ exp 1 := fun h ↦ by
+        have h₆ : √(exp 1) = exp (1 / (2 * exp 1) * exp 1) := setting_tangent.2.1.1
+        have h₇ := line_sub_sqrt he.le
+        rw [sub_self, zero_pow two_ne_zero, zero_div] at h₇
+        rw [h] at h₁ h₂
+        linarith
+      exact NyushiMath.not_isBounded_connectedComponentIn_of_between_right
+        (u := fun x ↦ x / (2 * √(exp 1)) + √(exp 1) / 2) (v := fun x ↦ exp (1 / (2 * exp 1) * x))
+        (by fun_prop) (by fun_prop)
+        (fun x hx' ↦ line_lt_exp ((h₄.lt_of_ne' h₅).trans_le hx').ne') h₂ h₁
+        fun q hq hqx ↦ hS q hq (h₃.trans_le hqx).ne'
 
 /-- C₂ と ℓ と y 軸で囲まれた部分は，0 ≦ x ≦ e で C₂ の上側，ℓ の下側の部分。 -/
 theorem region_C₂ : region C₂ {X | X.2 = X.1 / (2 * √(exp 1)) + √(exp 1) / 2} =
     {p | p.1 ∈ Set.Icc 0 (exp 1) ∧
       p.2 ∈ Set.Icc (√p.1) (p.1 / (2 * √(exp 1)) + √(exp 1) / 2)} := by
   have he := exp_pos 1
-  refine NyushiMath.closure_enclosed_eq_between
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines
     (u := fun x ↦ √x) (v := fun x ↦ x / (2 * √(exp 1)) + √(exp 1) / 2)
-    (by fun_prop) (by fun_prop) he (fun x hx ↦ sqrt_lt_line hx.1.le hx.2.ne) ?_ ?_ ?_
-  · rintro q ⟨hx, h₁, h₂⟩ ((h | h) | h)
-    · exact h₁.ne' h.2
-    · exact h₂.ne h
-    · exact hx.1.ne' h
-  · rintro q hx hy hq
-    have h₁ : q.2 ≠ √q.1 := fun h ↦ hq (Or.inl (Or.inl ⟨hx.1, h⟩))
-    have h₂ : q.2 ≠ q.1 / (2 * √(exp 1)) + √(exp 1) / 2 := fun h ↦ hq (Or.inl (Or.inr h))
-    have h₃ : q.1 ≠ 0 := fun h ↦ hq (Or.inr h)
-    have hy' := (hy.1.lt_of_ne' h₁).trans (hy.2.lt_of_ne h₂)
-    have h₄ : q.1 ≠ exp 1 := fun h ↦ by
-      have := line_sub_sqrt he.le
-      rw [sub_self, zero_pow two_ne_zero, zero_div] at this
-      rw [h] at hy'
+    (by fun_prop) (by fun_prop) he (fun x hx ↦ sqrt_lt_line hx.1.le hx.2.ne) ?_
+    (fun x hx ↦ .inl (.inl ⟨hx.1.le, rfl⟩)) (fun _ _ ↦ .inl (.inr rfl)) ?_ ?_
+  · rintro q ((h | h) | h) hx
+    exacts [.inl h.2, .inr h, absurd h hx.1.ne']
+  · -- x = 0 は y 軸，x = e では C₂ と ℓ が接する
+    rintro q (h | h) hy
+    · exact .inr h
+    · refine .inl (.inr (le_antisymm hy.2 (Eq.trans_le ?_ hy.1)))
+      have h₁ := line_sub_sqrt he.le
+      rw [sub_self, zero_pow two_ne_zero, zero_div] at h₁
+      rw [h]
       linarith
-    exact ⟨⟨hx.1.lt_of_ne' h₃, hx.2.lt_of_ne h₄⟩, hy.1.lt_of_ne' h₁, hy.2.lt_of_ne h₂⟩
-  · intro p hp hR
+  · intro p hp hxI
     have h₂ : p.2 ≠ p.1 / (2 * √(exp 1)) + √(exp 1) / 2 := fun h ↦ hp (Or.inl (Or.inr h))
     have h₃ : p.1 ≠ 0 := fun h ↦ hp (Or.inr h)
     rcases h₂.lt_or_gt with h₂ | h₂
@@ -361,22 +304,18 @@ theorem region_C₂ : region C₂ {X | X.2 = X.1 / (2 * √(exp 1)) + √(exp 1)
       · exact absurd (hq.symm.trans h) h₃
     obtain ⟨hx, h₁⟩ := h₁
     have h₁ := h₁.lt_of_ne' fun h ↦ hp (Or.inl (Or.inl ⟨hx, h⟩))
-    rcases lt_or_ge p.1 (exp 1) with h₄ | h₄
-    · exact absurd ⟨⟨hx.lt_of_ne' h₃, h₄⟩, h₁, h₂⟩ hR
-    -- C₂ と ℓ の間で x ≧ e：右へ，ℓ と平行に遠くへ行ける
-    refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 1 / (2 * √(exp 1))))
-      (fun h ↦ one_ne_zero (congrArg Prod.fst h)) fun t ht ↦ ?_
-    have hm : t * (1 / (2 * √(exp 1))) = t / (2 * √(exp 1)) := by ring
-    rintro ((⟨-, h⟩ | h) | h)
-    · have h' : p.2 + t * (1 / (2 * √(exp 1))) = √(p.1 + t * 1) := h
-      rw [mul_one] at h'
-      linarith [sqrt_add_le h₄ ht]
-    · have h' : p.2 + t * (1 / (2 * √(exp 1))) =
-        (p.1 + t * 1) / (2 * √(exp 1)) + √(exp 1) / 2 := h
-      rw [mul_one, add_div] at h'
+    have h₄ : exp 1 ≤ p.1 := not_lt.1 fun h ↦ hxI ⟨hx.lt_of_ne' h₃, h⟩
+    have h₅ : p.1 ≠ exp 1 := fun h ↦ by
+      have h₆ := line_sub_sqrt he.le
+      rw [sub_self, zero_pow two_ne_zero, zero_div] at h₆
+      rw [h] at h₁ h₂
       linarith
-    · have h' : p.1 + t * 1 = 0 := h
-      linarith
+    -- C₂ と ℓ の間で x > e：2つの間を通って右へ遠くへ行ける
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_between_right (by fun_prop)
+      (by fun_prop) (fun x hx' ↦ sqrt_lt_line (hx.trans hx')
+        ((h₄.lt_of_ne' h₅).trans_le hx').ne') h₁ h₂ ?_
+    rintro q ((h | h) | h) hqx ⟨h₆, h₇⟩
+    exacts [h₆.ne' h.2, h₇.ne h, (he.trans_le (h₄.trans hqx)).ne' h]
 
 /-- ∫₀^e (x/(2√e) + √e/2) dx = (3/4)e√e。 -/
 theorem integral_line :

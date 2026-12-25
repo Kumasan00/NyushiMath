@@ -25,6 +25,7 @@ import NyushiMath.Lib.Coordinate
 - 範囲を限った三角方程式・不等式の解：0 ≤ θ ≤ 2π，0 ≤ α ≤ π のとき cos θ = cos α ⟺ θ = α または
   θ = 2π - α（cos θ = c なら α = arccos c）。-π/2 ≤ θ ≤ 3π/2，-π/2 ≤ α ≤ π/2 のとき
   sin θ = sin α ⟺ θ = α または θ = π - α（sin θ = k なら α = arcsin k）。
+  n 周分の範囲 0 ≤ θ ≤ 2nπ（-π/2 ≤ θ ≤ -π/2 + 2nπ）では，これを 2kπ（k = 0, 1, …, n - 1）ずらしたもの。
   cos x ≠ 0，cos y ≠ 0 のとき tan x = tan y ⟺ x = y + kπ（k は整数）。
   0 ≤ θ ≤ π，0 ≤ α ≤ π/2 のとき sin θ ≤ sin α ⟺ θ ≤ α または π - α ≤ θ。
   Mathlib には整数 k を使う形 `Real.cos_eq_cos_iff`・`Real.sin_eq_sin_iff` と，[0, π]・[-π/2, π/2] での
@@ -438,6 +439,46 @@ theorem sin_eq_iff_arcsin_Icc {θ k : ℝ} (hθ : θ ∈ Icc (-(π / 2)) (3 * π
     (hk : k ∈ Icc (-1) 1) : sin θ = k ↔ θ = arcsin k ∨ θ = π - arcsin k := by
   conv_lhs => rw [← sin_arcsin hk.1 hk.2]
   exact sin_eq_sin_iff_Icc hθ ⟨neg_pi_div_two_le_arcsin k, arcsin_le_pi_div_two k⟩
+
+/-- 三角方程式 cos θ = cos α の解（n 周分）：0 ≤ θ ≤ 2nπ，0 ≤ α ≤ π のとき，cos θ = cos α となるのは
+θ = 2kπ + α または θ = 2(k + 1)π - α（k = 0, 1, …, n - 1）のとき。θ を 2kπ だけずらして1周分の
+`cos_eq_cos_iff_Icc`（n = 1 の場合）に帰着する。 -/
+theorem cos_eq_cos_iff_Icc_mul {n : ℕ} (hn : 1 ≤ n) {θ α : ℝ}
+    (hθ : θ ∈ Icc 0 (2 * n * π)) (hα : α ∈ Icc 0 π) :
+    cos θ = cos α ↔ ∃ k < n, θ = 2 * k * π + α ∨ θ = 2 * (k + 1) * π - α := by
+  constructor
+  · intro h
+    obtain ⟨k, hk, h₁, h₂⟩ : ∃ k < n, 2 * k * π ≤ θ ∧ θ ≤ 2 * (k + 1) * π := by
+      induction n, hn using Nat.le_induction with
+      | base => exact ⟨0, one_pos, by simpa using hθ.1, by simpa using hθ.2⟩
+      | succ m _ ih =>
+        rcases le_total θ (2 * m * π) with h' | h'
+        · obtain ⟨k, hk, hk'⟩ := ih ⟨hθ.1, h'⟩
+          exact ⟨k, hk.trans m.lt_succ_self, hk'⟩
+        · exact ⟨m, m.lt_succ_self, h', by simpa using hθ.2⟩
+    have hc : cos (θ - 2 * k * π) = cos α := by
+      rw [← h, show θ - 2 * k * π = θ - k * (2 * π) by ring, cos_sub_nat_mul_two_pi]
+    refine ⟨k, hk, ?_⟩
+    rcases (cos_eq_cos_iff_Icc ⟨by linarith, by linarith⟩ hα).1 hc with h' | h'
+    · exact Or.inl (by linarith)
+    · exact Or.inr (by linarith)
+  · rintro ⟨k, -, rfl | rfl⟩
+    · rw [show 2 * k * π + α = α + k * (2 * π) by ring, cos_add_nat_mul_two_pi]
+    · rw [show 2 * (k + 1) * π - α = (k + 1 : ℕ) * (2 * π) - α by push_cast; ring,
+        cos_nat_mul_two_pi_sub]
+
+/-- 三角方程式 sin θ = sin α の解（n 周分）：-π/2 ≤ θ ≤ -π/2 + 2nπ，-π/2 ≤ α ≤ π/2 のとき，
+sin θ = sin α となるのは θ = 2kπ + α または θ = (2k + 1)π - α（k = 0, 1, …, n - 1）のとき。
+`cos_eq_cos_iff_Icc_mul` を θ + π/2，α + π/2 に使ったもの。n = 1 の場合が `sin_eq_sin_iff_Icc`。 -/
+theorem sin_eq_sin_iff_Icc_mul {n : ℕ} (hn : 1 ≤ n) {θ α : ℝ}
+    (hθ : θ ∈ Icc (-(π / 2)) (-(π / 2) + 2 * n * π)) (hα : α ∈ Icc (-(π / 2)) (π / 2)) :
+    sin θ = sin α ↔ ∃ k < n, θ = 2 * k * π + α ∨ θ = (2 * k + 1) * π - α := by
+  have h := cos_eq_cos_iff_Icc_mul hn (θ := θ + π / 2) (α := α + π / 2)
+    ⟨by linarith [hθ.1], by linarith [hθ.2]⟩ ⟨by linarith [hα.1], by linarith [hα.2]⟩
+  rw [cos_add_pi_div_two, cos_add_pi_div_two, neg_inj] at h
+  rw [h]
+  refine exists_congr fun k ↦ and_congr_right fun _ ↦ or_congr ?_ ?_ <;>
+    constructor <;> intro h <;> linarith
 
 /-- 三角方程式 tan x = tan y の解：cos x ≠ 0，cos y ≠ 0 のとき，tan x = tan y となるのは
 x = y + kπ（k は整数）のとき（tan x = tan y は sin(x - y) = 0 と同値）。 -/

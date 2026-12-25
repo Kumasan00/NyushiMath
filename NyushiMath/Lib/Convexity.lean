@@ -3,9 +3,9 @@ module
 public import Mathlib
 
 /-!
-# 凹凸が一定な区間には変曲点がない
+# 凹凸の表から変曲点を読む
 
-受験数学で（変曲点の候補を「凹凸が入れ替わる点」に絞るときに）暗黙に使われるが Mathlib に
+受験数学で（凹凸の表から変曲点を読むときに）暗黙に使われるが Mathlib に
 （その形では）ないもの。
 
 - 開区間で狭義に下に凸かつ狭義に上に凸な関数はない。
@@ -13,6 +13,8 @@ public import Mathlib
   狭義に上に凸（下に凸）でない。つまり c の左右で凹凸は入れ替わらない。
 - 変曲点の左右で凹凸が入れ替わる：開区間 (u, v) で狭義に下に凸（上に凸）なら，その内部の点 c の
   左右で凹凸は入れ替わらない。つまり (u, v) の内部に変曲点はない。
+- 逆に，c の左の区間 (u, c) と右の区間 (c, v) で凹凸が異なれば，c の左右で凹凸が入れ替わる（c は
+  変曲点の x 座標）。
 
 下に凸・上に凸は `StrictConvexOn`・`StrictConcaveOn` で表す。
 -/
@@ -116,5 +118,22 @@ theorem not_concavity_change_of_strictConcaveOn {g : ℝ → ℝ} {u v c : ℝ} 
         (by linarith [min_le_right (c - u) (v - c)])) (convex_Ioo _ _)
   · exact not_strictConvexOn_left_of_strictConcaveOn hδ hε hc h'.1
   · exact not_strictConvexOn_right_of_strictConcaveOn hδ hε hc h'.2
+
+/-- 凹凸が入れ替わる点は変曲点：c の左の区間 (u, c) と右の区間 (c, v) で凹凸が異なれば，c の左右で凹凸が
+入れ替わる（ある ε > 0 について，c - ε < x < c と c < x < c + ε の一方で狭義に下に凸，他方で狭義に
+上に凸）。`not_concavity_change_of_strictConvexOn`・`not_concavity_change_of_strictConcaveOn` と対に
+なる形で，ε = min (c - u) (v - c) とする。 -/
+theorem exists_concavity_change {g : ℝ → ℝ} {u v c : ℝ} (hu : u < c) (hv : c < v)
+    (h : (StrictConvexOn ℝ (Ioo u c) g ∧ StrictConcaveOn ℝ (Ioo c v) g) ∨
+      (StrictConcaveOn ℝ (Ioo u c) g ∧ StrictConvexOn ℝ (Ioo c v) g)) :
+    ∃ ε > 0, (StrictConvexOn ℝ (Ioo (c - ε) c) g ∧ StrictConcaveOn ℝ (Ioo c (c + ε)) g) ∨
+      (StrictConcaveOn ℝ (Ioo (c - ε) c) g ∧ StrictConvexOn ℝ (Ioo c (c + ε)) g) := by
+  have h₁ : Ioo (c - min (c - u) (v - c)) c ⊆ Ioo u c :=
+    Ioo_subset_Ioo (by linarith [min_le_left (c - u) (v - c)]) le_rfl
+  have h₂ : Ioo c (c + min (c - u) (v - c)) ⊆ Ioo c v :=
+    Ioo_subset_Ioo le_rfl (by linarith [min_le_right (c - u) (v - c)])
+  exact ⟨_, lt_min (sub_pos.2 hu) (sub_pos.2 hv), h.imp
+    (fun h ↦ ⟨h.1.subset h₁ (convex_Ioo _ _), h.2.subset h₂ (convex_Ioo _ _)⟩)
+    fun h ↦ ⟨h.1.subset h₁ (convex_Ioo _ _), h.2.subset h₂ (convex_Ioo _ _)⟩⟩
 
 end NyushiMath

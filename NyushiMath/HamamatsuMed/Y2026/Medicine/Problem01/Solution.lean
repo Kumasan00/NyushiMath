@@ -135,64 +135,51 @@ theorem upper_pos {α : ℝ} (hα : Real.exp (-α) = α) {x : ℝ} (hx : x ∈ S
     0 < upper α x :=
   (lt_upper_iff hα hx.1).2 ⟨Real.exp_pos _, neg_pos.2 (Real.log_neg hx.1 hx.2)⟩
 
-/-- 2曲線の間 -log x < y < e^(-x)（x, y > 0）の点は，点 (x + t, y e^(-t))（t ≧ 0）と動いても
-2曲線の間にある。 -/
-theorem between_curves_path {x y t : ℝ} (hx : 0 < x) (h₁ : -Real.log x < y)
-    (h₂ : y < Real.exp (-x)) (ht : 0 ≤ t) :
-    -Real.log (x + t) < y * Real.exp (-t) ∧ y * Real.exp (-t) < Real.exp (-(x + t)) := by
-  have he : Real.exp (-(x + t)) = Real.exp (-x) * Real.exp (-t) := by
-    rw [← Real.exp_add]
-    ring_nf
+/-- ある x > 0 で -log x < e^(-x) ならば，x' ≧ x でも -log x' < e^(-x')（e^(-x) + log x は x > 0 で
+増加する）。したがって x' ≧ x では，y = e^(-x) は x 軸と y = -log x の両方より上にある。 -/
+theorem max_neg_log_lt_exp_neg {x x' : ℝ} (hx : 0 < x) (h : -Real.log x < Real.exp (-x))
+    (hx' : x ≤ x') : max 0 (-Real.log x') < Real.exp (-x') := by
   have hmono := strictMonoOn_exp_neg_add_log.monotoneOn (Set.mem_Ioi.2 hx)
-    (Set.mem_Ioi.2 (by linarith : 0 < x + t)) (by linarith : x ≤ x + t)
-  simp only [he] at hmono
-  have ht1 : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-  refine ⟨?_, he ▸ mul_lt_mul_of_pos_right h₂ (Real.exp_pos _)⟩
-  linarith [mul_nonneg (sub_nonneg.2 h₂.le) (sub_nonneg.2 ht1)]
+    (Set.mem_Ioi.2 (hx.trans_le hx')) hx'
+  exact max_lt (Real.exp_pos _) (by linarith)
+
+/-- 2曲線の下側の境 y = max(0, -log x) は x ≧ x₀ > 0 で連続。 -/
+theorem continuousOn_max_neg_log {x₀ : ℝ} (h : 0 < x₀) :
+    ContinuousOn (fun x ↦ max 0 (-Real.log x)) (Set.Ici x₀) :=
+  continuousOn_const.sup (Real.continuousOn_log.mono fun _ hx ↦ (h.trans_le hx).ne').neg
 
 /-- 第1象限で y = -log x の上側，y = e^(-x) の下側にある点を含む連結成分は有界でない
 （2曲線の間を通って右へ遠くへ行ける）。 -/
 theorem not_isBounded_of_log_lt_of_lt_exp {p : ℝ × ℝ} (hx : 0 < p.1) (hy : 0 < p.2)
     (h₁ : -Real.log p.1 < p.2) (h₂ : p.2 < Real.exp (-p.1)) :
     ¬ Bornology.IsBounded (connectedComponentIn boundaryᶜ p) := by
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-    (fun t ↦ (p.1 + t, p.2 * Real.exp (-t))) (by fun_prop) (by simp) (fun t ht ↦ ?_)
-    fun C ↦ ⟨|C|, abs_nonneg C, Or.inl ?_⟩
-  · obtain ⟨h₃, h₄⟩ := between_curves_path hx h₁ h₂ ht
-    rintro (((h | ⟨-, h⟩) | h) | h)
-    · exact h₄.ne h
-    · exact h₃.ne' h
-    · exact (mul_pos hy (Real.exp_pos _)).ne' h
-    · exact (by linarith : 0 < p.1 + t).ne' h
-  · have := le_abs_self (p.1 + |C|)
-    simp only
-    linarith [le_abs_self C]
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_between_right
+    (continuousOn_max_neg_log hx) (by fun_prop)
+    (fun _ ↦ max_neg_log_lt_exp_neg hx (h₁.trans h₂)) (max_lt hy h₁) h₂ ?_
+  rintro q (((h | ⟨-, h⟩) | h) | h) hqx ⟨h₃, h₄⟩
+  · exact h₄.ne h
+  · exact ((le_max_right _ _).trans_lt h₃).ne' h
+  · exact ((le_max_left _ _).trans_lt h₃).ne' h
+  · exact (hx.trans_le hqx).ne' h
 
 /-- 第1象限で y = e^(-x) の上側，y = -log x の下側にある点を含む連結成分は有界でない
 （2曲線の間を通って上へ遠くへ行ける。2曲線は直線 y = x について対称）。 -/
 theorem not_isBounded_of_exp_lt_of_lt_log {p : ℝ × ℝ} (hx : 0 < p.1) (hy : 0 < p.2)
     (h₁ : Real.exp (-p.1) < p.2) (h₂ : p.2 < -Real.log p.1) :
     ¬ Bornology.IsBounded (connectedComponentIn boundaryᶜ p) := by
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-    (fun t ↦ (p.1 * Real.exp (-t), p.2 + t)) (by fun_prop) (by simp) (fun t ht ↦ ?_)
-    fun C ↦ ⟨|C|, abs_nonneg C, Or.inr ?_⟩
-  · have h₁' : -Real.log p.2 < p.1 := by linarith [(Real.lt_log_iff_exp_lt hy).2 h₁]
-    have h₂' : p.1 < Real.exp (-p.2) := (Real.log_lt_iff_lt_exp hx).1 (by linarith)
-    obtain ⟨h₃, h₄⟩ := between_curves_path hy h₁' h₂' ht
-    have hx' : 0 < p.1 * Real.exp (-t) := mul_pos hx (Real.exp_pos _)
-    have hy' : 0 < p.2 + t := by linarith
-    rintro (((h | ⟨-, h⟩) | h) | h)
-    · have h' : p.2 + t = Real.exp (-(p.1 * Real.exp (-t))) := h
-      rw [h', Real.log_exp] at h₃
-      linarith
-    · have h' : p.2 + t = -Real.log (p.1 * Real.exp (-t)) := h
-      rw [h', neg_neg, Real.exp_log hx'] at h₄
-      exact h₄.false
-    · exact hy'.ne' h
-    · exact hx'.ne' h
-  · have := le_abs_self (p.2 + |C|)
-    simp only
-    linarith [le_abs_self C]
+  have h₁' : -Real.log p.2 < p.1 := by linarith [(Real.lt_log_iff_exp_lt hy).2 h₁]
+  have h₂' : p.1 < Real.exp (-p.2) := (Real.log_lt_iff_lt_exp hx).1 (by linarith)
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_between_above
+    (continuousOn_max_neg_log hy) (by fun_prop)
+    (fun _ ↦ max_neg_log_lt_exp_neg hy (h₁'.trans h₂')) (max_lt hx h₁') h₂' ?_
+  rintro q (((h | ⟨h₀, h⟩) | h) | h) hqy ⟨h₃, h₄⟩
+  · have h₅ := (le_max_right _ _).trans_lt h₃
+    rw [show q.2 = Real.exp (-q.1) from h, Real.log_exp, neg_neg] at h₅
+    exact h₅.false
+  · rw [show q.2 = -Real.log q.1 from h, neg_neg, Real.exp_log h₀] at h₄
+    exact h₄.false
+  · exact (hy.trans_le hqy).ne' h
+  · exact ((le_max_left _ _).trans_lt h₃).ne' h
 
 /-- y 軸の左側にある点を含む連結成分は有界でない（曲線 y = e^(-x) より上なら上へ，x 軸より下なら
 下へ，その間なら左へ遠くへ行ける）。 -/

@@ -363,12 +363,9 @@ namespace Alt.Vector
 (AC→ + BC→)·AB→ = 0。AB→ = AC→ - BC→ だから |AC→|² - |BC→|² = 0。 -/
 theorem part1 {A B C P Q : Space} (h : Setting A B C P Q) : dist A C = dist B C := by
   have h₁ : inner ℝ (B - A) (C - A) = inner ℝ (A - B) (C - B) := by
-    have h₀ := h.1.2
-    simp only [EuclideanGeometry.angle, vsub_eq_sub] at h₀
-    rw [dist_comm A C, dist_comm B C, dist_eq_norm, dist_eq_norm] at h₀
-    rw [← InnerProductGeometry.cos_angle_mul_norm_mul_norm,
-      ← InnerProductGeometry.cos_angle_mul_norm_mul_norm, norm_sub_rev A B]
-    linear_combination ‖B - A‖ * h₀
+    rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos,
+      NyushiMath.inner_sub_sub_eq_dist_mul_cos, dist_comm B A]
+    linear_combination dist A B * h.1.2
   have h₂ : inner ℝ ((C - A) + (C - B)) ((C - A) - (C - B)) = 0 := by
     rw [← neg_sub B A, inner_neg_left] at h₁
     rw [show (C - A) - (C - B) = B - A by abel, real_inner_comm, inner_add_right]

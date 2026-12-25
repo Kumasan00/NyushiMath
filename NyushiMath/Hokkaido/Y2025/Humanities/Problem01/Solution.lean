@@ -36,18 +36,6 @@ theorem continuous_f : Continuous f := by
   unfold f
   fun_prop
 
-/-- f'(x) = 0 となるのは x = -1, 5。 -/
-theorem deriv_f_eq_zero_iff (x : ℝ) : deriv f x = 0 ↔ x = -1 ∨ x = 5 := by
-  rw [deriv_f]
-  constructor
-  · intro h
-    rcases mul_eq_zero.1 h with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · norm_num at h
-      · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · rintro (rfl | rfl) <;> norm_num
-
 /-- x < -1 で f'(x) > 0 だから，f は x ≤ -1 で増加する。 -/
 theorem strictMonoOn_Iic : StrictMonoOn f (Set.Iic (-1)) := by
   apply strictMonoOn_of_deriv_pos (convex_Iic _) continuous_f.continuousOn
@@ -72,50 +60,13 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici 5) := by
   rw [deriv_f]
   exact mul_pos (by linarith) (by linarith)
 
-/-- f は x = -1 で極大（x ≤ -1 で増加，-1 ≤ x ≤ 5 で減少）。 -/
-theorem isLocalMax_neg_one : IsLocalMax f (-1) :=
-  isLocalMax_of_mono_anti (by norm_num : (-2 : ℝ) < -1) (by norm_num : (-1 : ℝ) < 5)
-    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- f は x = 5 で極小（-1 ≤ x ≤ 5 で減少，x ≥ 5 で増加）。 -/
-theorem isLocalMin_five : IsLocalMin f 5 :=
-  isLocalMin_of_anti_mono (by norm_num : (-1 : ℝ) < 5) (by norm_num : (5 : ℝ) < 6)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
-    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
-
-/-- f は x = 5 で極大でない（x > 5 で f(x) > f(5)）。 -/
-theorem not_isLocalMax_five : ¬IsLocalMax f 5 :=
-  NyushiMath.not_isLocalMax_of_right (eventually_nhdsWithin_of_forall fun y (hy : 5 < y) ↦
-    strictMonoOn_Ici (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hy.le) hy)
-
-/-- f は x = -1 で極小でない（-1 < x < 5 で f(x) < f(-1)）。 -/
-theorem not_isLocalMin_neg_one : ¬IsLocalMin f (-1) :=
-  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by norm_num⟩ strictAntiOn_Icc
-
 /-- (1) f が極大値をとるのは x = -1 のときだけで極大値は 38，極小値をとるのは x = 5 のときだけで
 極小値は -70。 -/
 theorem part1 :
     {x | IsLocalMax f x} = {-1} ∧ {x | IsLocalMin f x} = {5} ∧ f (-1) = 38 ∧ f 5 = -70 := by
-  refine ⟨?_, ?_, by norm_num [f], by norm_num [f]⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-      · rfl
-      · exact absurd h not_isLocalMax_five
-    · rintro rfl
-      exact isLocalMax_neg_one
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-      · exact absurd h not_isLocalMin_neg_one
-      · rfl
-    · rintro rfl
-      exact isLocalMin_five
+  obtain ⟨hmax, hmin⟩ := NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono (by norm_num)
+    strictMonoOn_Iic strictAntiOn_Icc strictMonoOn_Ici
+  exact ⟨hmax, hmin, by norm_num [f], by norm_num [f]⟩
 
 /-- C: y = f(x) の x = t における接線：点 (t, f(t)) を通り，傾きが微分係数 f'(t) の直線。 -/
 noncomputable def tangent (t : ℝ) : Set (ℝ × ℝ) :=

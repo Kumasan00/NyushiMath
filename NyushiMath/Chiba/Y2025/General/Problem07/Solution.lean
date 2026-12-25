@@ -265,15 +265,10 @@ theorem isInflectionPoint_iff (Q : ℝ × ℝ) :
       exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one a)
         (strictConvexOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) h
   · rintro (rfl | rfl)
-    · refine ⟨f_two.2.symm, 2, by norm_num, Or.inl ⟨?_, ?_⟩⟩
-      · exact strictConvexOn_Iio.subset (fun x hx ↦ show x < -2 by simpa using hx.2)
-          (convex_Ioo _ _)
-      · exact strictConcaveOn_Ioo.subset (fun x hx ↦ ⟨by simpa using hx.1, by
-          have := hx.2; norm_num at this; linarith⟩) (convex_Ioo _ _)
-    · refine ⟨f_two.1.symm, 2, by norm_num, Or.inr ⟨?_, ?_⟩⟩
-      · exact strictConcaveOn_Ioo.subset (fun x hx ↦ ⟨by
-          have := hx.1; norm_num at this; linarith, by simpa using hx.2⟩) (convex_Ioo _ _)
-      · exact strictConvexOn_Ioi.subset (fun x hx ↦ show 2 < x by simpa using hx.1) (convex_Ioo _ _)
+    · exact ⟨f_two.2.symm, NyushiMath.exists_concavity_change (sub_one_lt _) (by norm_num) (.inl
+        ⟨strictConvexOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _), strictConcaveOn_Ioo⟩)⟩
+    · exact ⟨f_two.1.symm, NyushiMath.exists_concavity_change (by norm_num) (lt_add_one _) (.inr
+        ⟨strictConcaveOn_Ioo, strictConvexOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
 
 /-- x ≠ 0 のとき，分子・分母を x² で割ると f(x) = (16/x² - 1)/√(1 - 2/x² + 16/x⁴)。 -/
 theorem f_eq_of_ne_zero {x : ℝ} (hx : x ≠ 0) :

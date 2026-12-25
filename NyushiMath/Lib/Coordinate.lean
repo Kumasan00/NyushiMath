@@ -14,6 +14,7 @@ public import Mathlib
 - 一般の点・ベクトルの成分表示：u = (u₁, u₂, u₃)，v = (v₁, v₂, v₃) のとき u·v = u₁v₁ + u₂v₂ + u₃v₃，
   |u|² = u₁² + u₂² + u₃²，|u| = √(u₁² + u₂² + u₃²)，X = (a, b, c) ⟺ X の成分が a, b, c。
   2点 X，Y の距離の2乗は XY² = (X₀ - Y₀)² + (X₁ - Y₁)² + (X₂ - Y₂)²。
+- 中点の座標：(a, b, c) と (d, e, f) の中点は ((a + d)/2, (b + e)/2, (c + f)/2)。
 - 直線 y = mx + n 上の x 座標 α, β の2点の距離は √(1 + m²)|α - β|。
 - 2点を通る直線の方程式：2点 A(x₁, y₁)，B(x₂, y₂)（A ≠ B）を通る直線は
   (y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0。相異なる2点 B, C が直線 ax + by + c = 0 上にあれば，
@@ -32,6 +33,14 @@ public import Mathlib
 namespace NyushiMath
 
 open RealInnerProductSpace
+
+/-! ### 中点の座標 -/
+
+/-- 中点の座標（n 次元の一般形）：PQ の中点の第 i 成分は (Pᵢ + Qᵢ)/2。 -/
+theorem midpoint_apply {n : Type*} [Fintype n] (P Q : EuclideanSpace ℝ n) (i : n) :
+    midpoint ℝ P Q i = (P i + Q i) / 2 := by
+  simp [midpoint_eq_smul_add]
+  ring
 
 /-! ### 一般の点（座標平面） -/
 
@@ -141,6 +150,11 @@ theorem vec_dist_fin_two (a b c d : ℝ) :
     dist (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) !₂[c, d] = √((a - c) ^ 2 + (b - d) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs]
 
+/-- 中点の座標（平面）：(a, b) と (c, d) の中点は ((a + c)/2, (b + d)/2)。`midpoint_apply` で平面の場合。 -/
+theorem vec_midpoint_fin_two (a b c d : ℝ) :
+    midpoint ℝ (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) !₂[c, d] = !₂[(a + c) / 2, (b + d) / 2] := by
+  simp [eq_vec_iff_fin_two, midpoint_apply]
+
 /-! ### 成分を与えた点（座標空間） -/
 
 /-- 成分による相等（空間）：(a, b, c) = (d, e, f) ⟺ a = d かつ b = e かつ c = f
@@ -176,6 +190,13 @@ theorem vec_dist_fin_three (a b c d e f : ℝ) :
     dist (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) !₂[d, e, f] =
       √((a - d) ^ 2 + (b - e) ^ 2 + (c - f) ^ 2) := by
   simp [EuclideanSpace.dist_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs]
+
+/-- 中点の座標（空間）：(a, b, c) と (d, e, f) の中点は ((a + d)/2, (b + e)/2, (c + f)/2)。
+`midpoint_apply` で空間の場合。 -/
+theorem vec_midpoint_fin_three (a b c d e f : ℝ) :
+    midpoint ℝ (!₂[a, b, c] : EuclideanSpace ℝ (Fin 3)) !₂[d, e, f] =
+      !₂[(a + d) / 2, (b + e) / 2, (c + f) / 2] := by
+  simp [eq_vec_iff_fin_three, midpoint_apply]
 
 /-! ### 直線の方程式（座標平面） -/
 

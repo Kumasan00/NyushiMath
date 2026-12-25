@@ -188,21 +188,11 @@ theorem distSum_origin : distSum !₂[0, 0, 0] = 3 * √74 := by
   rw [distSum, ← zero_smul_m, zero_smul, dist_zero_right, dist_zero_right, norm_A, norm_B]
   ring
 
-/-- ℓ 上でつねに AP + BP ≧ 3√74 であり，等号が成り立つのが P = O のときに限るなら，最小値は 3√74 で，
-そのときの点 P は O だけである。 -/
-theorem isLeast_and_minimizers_eq (hle : ∀ P ∈ ℓ, 3 * √74 ≤ distSum P)
-    (heq : ∀ P ∈ ℓ, distSum P = 3 * √74 → P = !₂[0, 0, 0]) :
-    IsLeast (distSum '' ℓ) (3 * √74) ∧ minimizers = {!₂[0, 0, 0]} := by
-  have hmin : IsLeast (distSum '' ℓ) (3 * √74) :=
-    ⟨⟨_, origin_mem, distSum_origin⟩, by rintro _ ⟨P, hP, rfl⟩; exact hle P hP⟩
-  refine ⟨hmin, Set.ext fun P ↦ ⟨fun ⟨hP, h⟩ ↦ heq P hP (h.unique hmin), ?_⟩⟩
-  rintro rfl
-  exact ⟨origin_mem, distSum_origin ▸ hmin⟩
-
 /-- (3) AP + BP の最小値は 3√74 で，そのときの点 P は (0, 0, 0) だけである。 -/
 theorem part3 : IsLeast (distSum '' ℓ) (3 * √74) ∧ minimizers = {!₂[0, 0, 0]} := by
   -- AP + BP = AP + B'P ≧ AB'（等号は P が線分 AB' 上にあるとき）
-  refine isLeast_and_minimizers_eq (fun P hP ↦ ?_) (fun P hP h ↦ eq_origin_of_wbtw hP ?_)
+  refine NyushiMath.isLeast_and_sep_eq_singleton_of_le origin_mem distSum_origin
+    (fun P hP ↦ ?_) (fun P hP h ↦ eq_origin_of_wbtw hP ?_)
   · rw [distSum, ← dist_B'_eq hP, ← dist_A_B', dist_comm B']
     exact dist_triangle A P B'
   · rw [distSum, ← dist_B'_eq hP, ← dist_A_B', dist_comm B'] at h
@@ -320,7 +310,7 @@ theorem eq_zero_of_eq {t : ℝ} (h : √74 * dist A (t • m) = 148 - 65 * t) : 
 theorem part3 : IsLeast (distSum '' ℓ) (3 * √74) ∧ minimizers = {!₂[0, 0, 0]} := by
   have h74 : 0 < √74 := Real.sqrt_pos.2 (by norm_num)
   have hsq : √74 * √74 = 74 := Real.mul_self_sqrt (by norm_num)
-  refine isLeast_and_minimizers_eq ?_ ?_
+  refine NyushiMath.isLeast_and_sep_eq_singleton_of_le origin_mem distSum_origin ?_ ?_
   · rintro _ ⟨t, rfl⟩
     refine le_of_mul_le_mul_left ?_ h74
     rw [distSum]
@@ -416,7 +406,7 @@ theorem lt_distSum {t : ℝ} (ht : t ≠ 0) : 3 * √74 < distSum (t • m) := b
 /-- (3) 別解（微分）：AP + BP の最小値は 3√74 で，そのときの点 P は (0, 0, 0) だけである。
 P = tm→ とおき，AP + BP を t の関数とみて増減を調べる。 -/
 theorem part3 : IsLeast (distSum '' ℓ) (3 * √74) ∧ minimizers = {!₂[0, 0, 0]} := by
-  refine isLeast_and_minimizers_eq ?_ ?_
+  refine NyushiMath.isLeast_and_sep_eq_singleton_of_le origin_mem distSum_origin ?_ ?_
   · rintro _ ⟨t, rfl⟩
     rcases eq_or_ne t 0 with rfl | ht
     · rw [zero_smul_m, distSum_origin]

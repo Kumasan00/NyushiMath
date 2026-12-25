@@ -82,21 +82,8 @@ theorem deriv_f_lt {x : ℝ} (hx : x ∈ Set.Icc (-1) 0) (hne : x ≠ -1 / 2) :
 /-- -1 ≤ x ≤ 0 で f'(x) を最大にする x は，x ≠ -1/2 で f'(x) < f'(-1/2) となるとき -1/2 だけ。 -/
 theorem slopeMaximizers_eq_of_lt
     (h : ∀ x ∈ Set.Icc (-1 : ℝ) 0, x ≠ -1 / 2 → deriv f x < deriv f (-1 / 2)) :
-    slopeMaximizers = {-1 / 2} := by
-  have hmem : (-1 / 2 : ℝ) ∈ Set.Icc (-1) 0 := ⟨by norm_num, by norm_num⟩
-  have hle : ∀ x ∈ Set.Icc (-1 : ℝ) 0, deriv f x ≤ deriv f (-1 / 2) := fun x hx ↦ by
-    rcases eq_or_ne x (-1 / 2) with rfl | hne
-    · exact le_rfl
-    · exact (h x hx hne).le
-  ext x
-  simp only [slopeMaximizers, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hx, -, hub⟩
-    by_contra hne
-    have := hub ⟨-1 / 2, hmem, rfl⟩
-    exact absurd this (not_le.2 (h x hx hne))
-  · rintro rfl
-    exact ⟨hmem, ⟨-1 / 2, hmem, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hle y hy⟩
+    slopeMaximizers = {-1 / 2} :=
+  (NyushiMath.isGreatest_and_sep_eq_singleton (Set.mem_Icc.2 (by norm_num)) h).2
 
 /-- (1) -1 ≤ x ≤ 0 の範囲で C の接線の傾きが最大となる x はただ1つで，a = -1/2。 -/
 theorem part1 : slopeMaximizers = {-1 / 2} := by

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
@@ -246,6 +247,19 @@ theorem sq_lt_upper {x : ℝ} (hx : x ∈ Set.Ioo 0 (√3 / 2)) :
     have := mul_pos (sub_pos.2 hx.2) (sub_pos.2 hc)
     nlinarith
 
+/-- 0 ≤ x ≤ √3/2 では，放物線 y = x² は上側の境界以下にある（O，B では一致する）。 -/
+theorem sq_le_upper {x : ℝ} (hx : x ∈ Set.Icc 0 (√3 / 2)) :
+    x ^ 2 ≤ if x ≤ 1 - √3 / 2 then √(1 - (x - 1) ^ 2)
+      else (√3 + 1) / 8 * x + (9 - √3) / 16 := by
+  obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
+  rcases eq_or_lt_of_le hx.1 with h | h
+  · subst h
+    simp [show (0 : ℝ) ≤ 1 - √3 / 2 by linarith]
+  rcases eq_or_lt_of_le hx.2 with h' | h'
+  · rw [h', ite_eq_right (show ¬ (√3 / 2 ≤ 1 - √3 / 2) by linarith)]
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+  exact (sq_lt_upper ⟨h, h'⟩).le
+
 /-- 図形は 0 ≤ x ≤ √3/2，x² ≤ y ≤ v(x) の部分。 -/
 theorem region_eq : region = {p | p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 ∈ Set.Icc (p.1 ^ 2)
     (if p.1 ≤ 1 - √3 / 2 then √(1 - (p.1 - 1) ^ 2) else (√3 + 1) / 8 * p.1 + (9 - √3) / 16)} := by
@@ -301,16 +315,7 @@ theorem part3 : (volume region).toReal = π / 12 + (3 * √3 - 5) / 8 := by
   set v := fun x : ℝ ↦ if x ≤ 1 - √3 / 2 then √(1 - (x - 1) ^ 2)
     else (√3 + 1) / 8 * x + (9 - √3) / 16 with hv_def
   -- 0 ≤ x ≤ √3/2 で x² ≤ v(x)
-  have hle : ∀ x ∈ Set.Icc 0 (√3 / 2), x ^ 2 ≤ v x := by
-    intro x hx
-    rcases eq_or_lt_of_le hx.1 with h | h
-    · subst h
-      simp [hv_def, ha]
-    rcases eq_or_lt_of_le hx.2 with h' | h'
-    · rw [h']
-      simp only [hv_def, ite_eq_right (show ¬ (√3 / 2 ≤ 1 - √3 / 2) by linarith)]
-      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
-    exact (sq_lt_upper ⟨h, h'⟩).le
+  have hle : ∀ x ∈ Set.Icc 0 (√3 / 2), x ^ 2 ≤ v x := fun _ ↦ sq_le_upper
   have hsq : Continuous fun x : ℝ ↦ x ^ 2 := by fun_prop
   -- 面積は ∫_0^{√3/2} (v(x) - x²) dx
   have harea := NyushiMath.area_between (f := fun x ↦ x ^ 2) (g := v) (a := 0) (b := √3 / 2)
@@ -404,6 +409,135 @@ theorem volume_D :
       by ring, abs_of_pos (by nlinarith)]
   ring
 
+/-- (3) の別解で使う：扇形 O'OA は，円の周と内部のうち y ≥ 0 で，直線 AO' : x + √3y = 1 の
+下側（境界を含む）にある部分。 -/
+theorem mem_sector_iff (p : ℝ × ℝ) :
+    p ∈ {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
+      p = (1 + ρ * cos θ, ρ * sin θ)} ↔
+      (p.1 - 1) ^ 2 + p.2 ^ 2 ≤ 1 ∧ 0 ≤ p.2 ∧ p.1 + √3 * p.2 ≤ 1 := by
+  have hpi := pi_pos
+  have h := NyushiMath.sector_eq_disk_inter_halfPlanes (1, 0) zero_le_one (α := 5 * π / 6)
+    (β := π) (by linarith) (by linarith)
+  simp only [zero_add, sub_zero, one_pow, cos_pi, sin_pi,
+    show 5 * π / 6 = π - π / 6 by ring, cos_pi_sub, sin_pi_sub, cos_pi_div_six,
+    sin_pi_div_six] at h
+  rw [show 5 * π / 6 = π - π / 6 by ring, h, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, by linarith, by linarith⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, by linarith, by linarith⟩
+
+/-- (3) の別解で使う：△ABO' は，直線 AO' : x + √3y = 1 の上側，直線 AB の下側，直線 O'B の左側
+（いずれも境界を含む）の共通部分。 -/
+theorem mem_triangle_iff (p : ℝ × ℝ) :
+    p ∈ convexHull ℝ {A, B, ((1 : ℝ), (0 : ℝ))} ↔
+      1 ≤ p.1 + √3 * p.2 ∧ p.2 ≤ (√3 + 1) / 8 * p.1 + (9 - √3) / 16 ∧
+        (1 - √3 / 2) * p.2 ≤ 3 / 4 * (1 - p.1) := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
+  have hΔ : 0 < (5 * √3 - 4) / 8 := by linarith
+  have hw : 0 < √3 - 1 := by linarith
+  rw [NyushiMath.mem_convexHull_triangle_iff_cross (Δ := -((5 * √3 - 4) / 8))
+    (by simp only [A, B]; ring) (by linarith)]
+  simp only [A, B, neg_mul, ← mul_neg, mul_nonneg_iff_of_pos_left hΔ]
+  constructor
+  · rintro ⟨g1, g2, g3⟩
+    refine ⟨by linarith, ?_, by linarith⟩
+    refine le_of_mul_le_mul_left ?_ hw
+    linear_combination g3 + (1 / 16 - p.1 / 8) * h3
+  · rintro ⟨g1, g2, g3⟩
+    refine ⟨by linarith, by linarith, ?_⟩
+    have := mul_le_mul_of_nonneg_left g2 hw.le
+    linear_combination this + (p.1 / 8 - 1 / 16) * h3
+
+/-- (3) の別解で使う：三角形 B(√3/2, 0)O' は，x ≥ √3/2，y ≥ 0 で，直線 O'B の左側（境界を含む）に
+ある部分。 -/
+theorem mem_right_triangle_iff (p : ℝ × ℝ) :
+    p ∈ convexHull ℝ {B, (√3 / 2, 0), ((1 : ℝ), (0 : ℝ))} ↔
+      √3 / 2 ≤ p.1 ∧ 0 ≤ p.2 ∧ (1 - √3 / 2) * p.2 ≤ 3 / 4 * (1 - p.1) := by
+  obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
+  have hw : 0 < 1 - √3 / 2 := by linarith
+  have hΔ : 0 < 3 / 4 * (1 - √3 / 2) := by linarith
+  rw [NyushiMath.mem_convexHull_triangle_iff_cross (Δ := 3 / 4 * (1 - √3 / 2))
+    (by simp only [B]; ring) hΔ.ne']
+  simp only [B, mul_nonneg_iff_of_pos_left hΔ]
+  constructor
+  · rintro ⟨g1, g2, g3⟩
+    exact ⟨by linarith, nonneg_of_mul_nonneg_right (by linarith) hw, by linarith⟩
+  · rintro ⟨g1, g2, g3⟩
+    exact ⟨by linarith [mul_nonneg hw.le g2], by linarith, by linarith⟩
+
+/-- (3) の別解で使う：囲まれた図形と D の和集合は，扇形 O'OA と △ABO' の和集合に等しい。 -/
+theorem region_union_D :
+    region ∪ ({p : ℝ × ℝ | p.1 ∈ Set.Icc 0 (√3 / 2) ∧ p.2 ∈ Set.Icc 0 (p.1 ^ 2)} ∪
+        convexHull ℝ {B, (√3 / 2, 0), ((1 : ℝ), (0 : ℝ))}) =
+      {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
+        p = (1 + ρ * cos θ, ρ * sin θ)} ∪ convexHull ℝ {A, B, ((1 : ℝ), (0 : ℝ))} := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
+  rw [region_eq]
+  ext ⟨x, y⟩
+  rw [Set.mem_union, Set.mem_union, Set.mem_union, mem_sector_iff, mem_triangle_iff,
+    mem_right_triangle_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_Icc]
+  -- 囲まれた図形と，D の放物線の下の部分を合わせると 0 ≤ x ≤ √3/2，0 ≤ y ≤ v(x) の部分
+  rw [← or_assoc]
+  have hlow : (((0 ≤ x ∧ x ≤ √3 / 2) ∧ x ^ 2 ≤ y ∧ y ≤ if x ≤ 1 - √3 / 2 then √(1 - (x - 1) ^ 2)
+      else (√3 + 1) / 8 * x + (9 - √3) / 16) ∨ (0 ≤ x ∧ x ≤ √3 / 2) ∧ 0 ≤ y ∧ y ≤ x ^ 2) ↔
+      (0 ≤ x ∧ x ≤ √3 / 2) ∧ 0 ≤ y ∧ y ≤ if x ≤ 1 - √3 / 2 then √(1 - (x - 1) ^ 2)
+        else (√3 + 1) / 8 * x + (9 - √3) / 16 := by
+    constructor
+    · rintro (⟨hx, hy1, hy2⟩ | ⟨hx, hy1, hy2⟩)
+      · exact ⟨hx, (sq_nonneg x).trans hy1, hy2⟩
+      · exact ⟨hx, hy1, hy2.trans (sq_le_upper hx)⟩
+    · rintro ⟨hx, hy1, hy2⟩
+      rcases le_total (x ^ 2) y with h | h
+      · exact Or.inl ⟨hx, h, hy2⟩
+      · exact Or.inr ⟨hx, hy1, h⟩
+  rw [hlow]
+  constructor
+  · rintro (⟨⟨hx0, hx1⟩, hy0, hy⟩ | ⟨hx, hy0, hy⟩)
+    · split_ifs at hy with hxa
+      · -- x ≤ 1 - √3/2 のとき，円の内部で y ≤ 1/2 だから扇形の点
+        have hd := (Real.le_sqrt hy0 (by nlinarith)).1 hy
+        have hy' : y ≤ 1 / 2 := by nlinarith
+        exact Or.inl ⟨by linarith, hy0, by nlinarith⟩
+      · -- 1 - √3/2 < x ≤ √3/2 のとき，直線 AO' の下側なら扇形，上側なら三角形の点
+        rcases le_total (x + √3 * y) 1 with h | h
+        · refine Or.inl ⟨?_, hy0, h⟩
+          have : (√3 * y) ^ 2 ≤ (1 - x) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+          nlinarith
+        · exact Or.inr ⟨h, hy, by nlinarith⟩
+    · have hy' : y ≤ 3 / 4 := by nlinarith
+      rcases le_total (x + √3 * y) 1 with h | h
+      · refine Or.inl ⟨?_, hy0, h⟩
+        have : (√3 * y) ^ 2 ≤ (1 - x) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+        nlinarith
+      · exact Or.inr ⟨h, by nlinarith, hy⟩
+  · rintro (⟨hd, hy0, h⟩ | ⟨h, hy, hB⟩)
+    · have hx0 : 0 ≤ x := by nlinarith
+      have hx1 : x ≤ 1 := by nlinarith
+      rcases le_total x (√3 / 2) with hx | hx
+      · refine Or.inl ⟨⟨hx0, hx⟩, hy0, ?_⟩
+        split_ifs with hxa
+        · exact Real.le_sqrt_of_sq_le (by linarith)
+        · nlinarith
+      · refine Or.inr ⟨hx, hy0, ?_⟩
+        nlinarith
+    · -- 三角形の点は 1 - √3/2 ≤ x ≤ 1，y ≥ 0 を満たす
+      have hx1 : x ≤ 1 := by nlinarith
+      have hy0 : 0 ≤ y := by nlinarith
+      have hxa : 1 - √3 / 2 ≤ x := by nlinarith
+      rcases le_total x (√3 / 2) with hx | hx
+      · refine Or.inl ⟨⟨by linarith, hx⟩, hy0, ?_⟩
+        split_ifs with hxa'
+        · obtain rfl : x = 1 - √3 / 2 := le_antisymm hxa' hxa
+          rw [sqrt_at_A]
+          linarith
+        · exact hy
+      · exact Or.inr ⟨hx, hy0, hB⟩
+
 /-- (3) の別解で使う：囲まれた図形と D を合わせると，扇形 O'OA と △ABO' を合わせたものになり，
 どちらの合わせ方も重なりは面積 0 の線（弧 BO，線分 AO'）だけだから，
 （図形の面積）+（D の面積）=（扇形 O'OA の面積）+（△ABO' の面積）。 -/
@@ -414,7 +548,49 @@ theorem area_add_D :
       (volume {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
         p = (1 + ρ * cos θ, ρ * sin θ)}).toReal +
       (volume (convexHull ℝ {A, B, ((1 : ℝ), (0 : ℝ))})).toReal := by
-  sorry
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  obtain ⟨h1, h2⟩ := one_lt_sqrt_three_lt_two
+  have hsq : Continuous fun x : ℝ ↦ x ^ 2 := by fun_prop
+  have hK : IsCompact region := by
+    rw [region_eq]
+    exact NyushiMath.isCompact_between hsq.continuousOn continuous_upper.continuousOn
+  have hD := (NyushiMath.isCompact_between (a := 0) (b := √3 / 2)
+    (continuousOn_const (c := (0 : ℝ))) hsq.continuousOn).union
+    ((Set.toFinite {B, (√3 / 2, 0), ((1 : ℝ), (0 : ℝ))}).isCompact_convexHull (𝕜 := ℝ))
+  -- 扇形は長方形 0 ≤ ρ ≤ 1，5π/6 ≤ θ ≤ π の連続写像による像なのでコンパクト
+  have hS : IsCompact {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ θ ∈ Set.Icc (5 * π / 6) π,
+      p = (1 + ρ * cos θ, ρ * sin θ)} := by
+    convert (isCompact_Icc.prod isCompact_Icc :
+      IsCompact (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (5 * π / 6) π)).image
+      (f := fun q : ℝ × ℝ ↦ (1 + q.1 * cos q.2, q.1 * sin q.2)) (by fun_prop) using 1
+    ext p
+    constructor
+    · rintro ⟨ρ, hρ, θ, hθ, rfl⟩
+      exact ⟨(ρ, θ), ⟨hρ, hθ⟩, rfl⟩
+    · rintro ⟨⟨ρ, θ⟩, ⟨hρ, hθ⟩, rfl⟩
+      exact ⟨ρ, hρ, θ, hθ, rfl⟩
+  have hT : IsCompact (convexHull ℝ {A, B, ((1 : ℝ), (0 : ℝ))}) :=
+    (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
+  -- 図形と D の重なりは放物線 y = x² の上，扇形と三角形の重なりは直線 AO' の上にある
+  rw [← NyushiMath.volume_union_of_inter_subset_graph hK hD hsq.measurable MeasurableSet.univ,
+    ← NyushiMath.volume_union_of_inter_subset_line hS hT (a := 1) (b := √3) (Or.inl one_ne_zero) 1,
+    region_union_D]
+  · rintro p ⟨hp, hp'⟩
+    have g1 := ((mem_sector_iff p).1 hp).2.2
+    have g2 := ((mem_triangle_iff p).1 hp').1
+    simp only [Set.mem_ofPred_eq, one_mul]
+    exact le_antisymm g1 g2
+  · rintro p ⟨hp, hp'⟩
+    refine ⟨Set.mem_univ _, ?_⟩
+    rw [region_eq] at hp
+    obtain ⟨⟨hx0, hx1⟩, hy1, hy2⟩ := hp
+    rcases hp' with hp' | hp'
+    · exact le_antisymm hp'.2.2 hy1
+    · -- 三角形の部分とは点 B でしか重ならない
+      have hx : p.1 = √3 / 2 := le_antisymm hx1 ((mem_right_triangle_iff p).1 hp').1
+      rw [hx, ite_eq_right (show ¬ (√3 / 2 ≤ 1 - √3 / 2) by linarith)] at hy2
+      rw [hx] at hy1 ⊢
+      exact le_antisymm (by nlinarith) hy1
 
 /-- (3) 別解（扇形と三角形）：囲まれた図形の面積は
 （扇形 O'OA の面積）+（△ABO' の面積）-（D の面積）= π/12 + (3√3 - 5)/8。 -/

@@ -1052,6 +1052,75 @@ theorem slice_eq_union {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
     · rw [abs_mul, abs_of_nonneg hρ0]
       exact (mul_le_of_le_one_left (abs_nonneg _) hρ1).trans h2
 
+/-- (2)(ii) の別解で使う：原点を中心とする，偏角 a から b までと c から d までの角の範囲
+（b ≤ c，d ≤ a + 2π）は，偏角 a，c の半直線を含む直線上でしか重ならない。 -/
+theorem mem_line_of_mem_angles {a b c d ρ φ ρ' φ' : ℝ} (hbc : b ≤ c) (hd : d ≤ a + 2 * π)
+    (hρ : 0 ≤ ρ) (hφ : φ ∈ Set.Icc a b) (hρ' : 0 ≤ ρ') (hφ' : φ' ∈ Set.Icc c d)
+    (hx : ρ * cos φ = ρ' * cos φ') (hy : ρ * sin φ = ρ' * sin φ') :
+    sin a * (ρ * cos φ) - cos a * (ρ * sin φ) = 0 ∨
+      sin c * (ρ * cos φ) - cos c * (ρ * sin φ) = 0 := by
+  obtain ⟨h1, h2⟩ := hφ
+  obtain ⟨h3, h4⟩ := hφ'
+  rcases hρ.eq_or_lt with rfl | hpos
+  · simp
+  -- 原点以外の点では，原点からの距離が等しいから ρ = ρ'
+  have hsq : ρ ^ 2 = ρ' ^ 2 := by
+    linear_combination (ρ * cos φ + ρ' * cos φ') * hx + (ρ * sin φ + ρ' * sin φ') * hy -
+      ρ ^ 2 * sin_sq_add_cos_sq φ + ρ' ^ 2 * sin_sq_add_cos_sq φ'
+  obtain rfl : ρ = ρ' := (sq_eq_sq₀ hρ hρ').1 hsq
+  have hcos := mul_left_cancel₀ hpos.ne' hx
+  have hsin := mul_left_cancel₀ hpos.ne' hy
+  -- 0 ≤ φ' - φ ≤ 2π で cos(φ' - φ) = 1 だから，φ' = φ（= c）か φ' = φ + 2π（φ = a）
+  have h1' : cos (φ' - φ) = 1 := by
+    rw [cos_sub, ← hcos, ← hsin]
+    linear_combination sin_sq_add_cos_sq φ
+  rcases (show φ' - φ ≤ 2 * π by linarith).eq_or_lt with h | h
+  · obtain rfl : φ = a := by linarith
+    left
+    ring
+  · have h0 := (cos_eq_one_iff_of_lt_of_lt (by linarith [pi_pos]) h).1 h1'
+    obtain rfl : φ = c := by linarith
+    right
+    ring
+
+/-- (2)(ii) の別解で使う：偏角 α から β まで（α ≤ β < α + π）の，原点を中心とする半径 1 の扇形は，
+原点と弧の両端を頂点とする三角形を含む。 -/
+theorem triangle_subset_sector {α β : ℝ} (hαβ : α ≤ β) (hβ : β < α + π) :
+    convexHull ℝ {(0 : ℝ × ℝ), (cos α, sin α), (cos β, sin β)} ⊆
+      {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ φ ∈ Set.Icc α β, p = (ρ * cos φ, ρ * sin φ)} := by
+  intro p hp
+  obtain ⟨a, b, ha, hb, hab, rfl⟩ := NyushiMath.mem_convexHull_triangle_zero_iff.1 hp
+  simp only [Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk]
+  rcases hαβ.eq_or_lt with rfl | hlt
+  · -- α = β のとき，三角形は線分につぶれている
+    exact ⟨a + b, ⟨by linarith, hab⟩, α, ⟨le_rfl, le_rfl⟩, by rw [add_mul, add_mul]⟩
+  have hs : 0 ≤ sin (β - α) := sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+  rw [sin_sub] at hs
+  refine mem_sector_of hlt hβ.le ?_ ?_ ?_
+  · -- 2 つの単位ベクトルの内積は 1 以下なので，|aP + bQ|² ≤ (a + b)² ≤ 1
+    have hc := cos_le_one (β - α)
+    rw [cos_sub] at hc
+    have h : (a * cos α + b * cos β) ^ 2 + (a * sin α + b * sin β) ^ 2 =
+        a ^ 2 + b ^ 2 + 2 * (a * b) * (cos β * cos α + sin β * sin α) := by
+      linear_combination a ^ 2 * sin_sq_add_cos_sq α + b ^ 2 * sin_sq_add_cos_sq β
+    rw [h]
+    nlinarith [mul_le_mul_of_nonneg_left hc (mul_nonneg ha hb)]
+  · linarith [mul_nonneg hb hs]
+  · linarith [mul_nonneg ha hs]
+
+/-- (2)(ii) の別解で使う：扇形はコンパクト。 -/
+theorem isCompact_sector (α β : ℝ) :
+    IsCompact {p : ℝ × ℝ | ∃ ρ ∈ Set.Icc 0 1, ∃ φ ∈ Set.Icc α β,
+      p = (ρ * cos φ, ρ * sin φ)} := by
+  convert (isCompact_Icc.prod isCompact_Icc : IsCompact (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc α β)).image
+    (f := fun q : ℝ × ℝ ↦ (q.1 * cos q.2, q.1 * sin q.2)) (by fun_prop) using 1
+  ext p
+  constructor
+  · rintro ⟨ρ, hρ, φ, hφ, rfl⟩
+    exact ⟨(ρ, φ), ⟨hρ, hφ⟩, rfl⟩
+  · rintro ⟨⟨ρ, φ⟩, ⟨hρ, hφ⟩, rfl⟩
+    exact ⟨ρ, hρ, φ, hφ, rfl⟩
+
 /-- (2)(ii) の別解で使う：`slice_eq_union` の 8 つの部分は，境界の線分（原点からの半直線上）でしか
 重ならないので，和集合の面積は各部分の面積の和。 -/
 theorem volume_union_eq_sum {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
@@ -1069,7 +1138,89 @@ theorem volume_union_eq_sum {θ : ℝ} (hθ : θ ∈ Set.Icc 0 (π / 4)) :
         volume (convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)}) +
         volume (convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)}) +
         volume (convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)})) := by
-  sorry
+  obtain ⟨hθ0, hθ1⟩ := hθ
+  have hpi := pi_pos
+  -- 番号 k の扇形・三角形は，偏角 lo から hi までの範囲にある
+  let lo : Fin 4 ⊕ Fin 4 → ℝ :=
+    Sum.elim (fun k ↦ θ + (k : ℕ) * (π / 2)) fun k ↦ (k : ℕ) * (π / 2) - θ
+  let hi : Fin 4 ⊕ Fin 4 → ℝ :=
+    Sum.elim (fun k ↦ π / 2 - θ + (k : ℕ) * (π / 2)) fun k ↦ (k : ℕ) * (π / 2) + θ
+  let sector : ℝ → ℝ → Set (ℝ × ℝ) := fun α β ↦
+    {p | ∃ ρ ∈ Set.Icc 0 1, ∃ φ ∈ Set.Icc α β, p = (ρ * cos φ, ρ * sin φ)}
+  let S : Fin 4 ⊕ Fin 4 → Set (ℝ × ℝ) := Sum.elim (fun k ↦ sector (lo (.inl k)) (hi (.inl k)))
+    fun k ↦ convexHull ℝ {0, (cos (lo (.inr k)), sin (lo (.inr k))),
+      (cos (hi (.inr k)), sin (hi (.inr k)))}
+  have hsub : ∀ i, S i ⊆ sector (lo i) (hi i) := by
+    rintro (k | k)
+    · exact subset_rfl
+    · exact triangle_subset_sector (by simp only [lo, hi, Sum.elim_inr]; linarith)
+        (by simp only [lo, hi, Sum.elim_inr]; linarith)
+  have hcpt : ∀ i, IsCompact (S i) := by
+    rintro (k | k)
+    · exact isCompact_sector _ _
+    · exact (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
+  -- 8 つの角の範囲は，1 周の中で互いに重ならない
+  have hangle : ∀ i j, i ≠ j →
+      (hi i ≤ lo j ∧ hi j ≤ lo i + 2 * π) ∨ (hi j ≤ lo i ∧ hi i ≤ lo j + 2 * π) := by
+    have hlt : ∀ k l : Fin 4, k < l → ((k : ℕ) : ℝ) * (π / 2) + π / 2 ≤ (l : ℕ) * (π / 2) := by
+      intro k l h
+      have : ((k : ℕ) : ℝ) + 1 ≤ (l : ℕ) := by exact_mod_cast h
+      nlinarith
+    have hle : ∀ k l : Fin 4, ((k : ℕ) : ℝ) * (π / 2) ≤ (l : ℕ) * (π / 2) + 3 * (π / 2) := by
+      intro k l
+      have : ((k : ℕ) : ℝ) ≤ (l : ℕ) + 3 := by exact_mod_cast (by omega : (k : ℕ) ≤ l + 3)
+      nlinarith
+    rintro (k | k) (l | l) hkl <;> simp only [lo, hi, Sum.elim_inl, Sum.elim_inr] <;>
+      rcases lt_trichotomy k l with h | h | h
+    all_goals first
+      | exact absurd (congrArg _ h) hkl
+      | (left; constructor <;> linarith [hlt _ _ h, hle k l, hle l k])
+      | (right; constructor <;> linarith [hlt _ _ h, hle k l, hle l k])
+      | (subst h; left; constructor <;> linarith)
+      | (subst h; right; constructor <;> linarith)
+  -- 重なりは，原点を通る偏角 lo k の直線の上にある
+  let f : Fin 4 ⊕ Fin 4 → ℝ × ℝ →ₗ[ℝ] ℝ := fun k ↦
+    sin (lo k) • LinearMap.fst ℝ ℝ ℝ - cos (lo k) • LinearMap.snd ℝ ℝ ℝ
+  have hf : ∀ k, f k ≠ 0 := fun k h ↦ by
+    have h1 : sin (lo k) = 0 := by simpa [f] using LinearMap.congr_fun h (1, 0)
+    have h2 : cos (lo k) = 0 := by simpa [f] using LinearMap.congr_fun h (0, 1)
+    simpa [h1, h2] using sin_sq_add_cos_sq (lo k)
+  have hline : Pairwise fun i j ↦ S i ∩ S j ⊆ ⋃ k, {x | f k x = 0} := by
+    rintro i j hij p ⟨hpi, hpj⟩
+    obtain ⟨ρ, hρ, φ, hφ, rfl⟩ := hsub i hpi
+    obtain ⟨ρ', hρ', φ', hφ', h⟩ := hsub j hpj
+    obtain ⟨hx, hy⟩ := Prod.mk.inj h
+    rw [Set.mem_iUnion]
+    rcases hangle i j hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rcases mem_line_of_mem_angles h1 h2 hρ.1 hφ hρ'.1 hφ' hx hy with h | h
+      · exact ⟨i, by simpa [f] using h⟩
+      · exact ⟨j, by simpa [f] using h⟩
+    · rcases mem_line_of_mem_angles h1 h2 hρ'.1 hφ' hρ.1 hφ hx.symm hy.symm with h | h
+      · exact ⟨j, by simpa [f, hx, hy] using h⟩
+      · exact ⟨i, by simpa [f, hx, hy] using h⟩
+  have key := NyushiMath.volume_iUnion_of_inter_subset_hyperplanes volume hcpt hf 0 hline
+  rw [← ENNReal.toReal_sum fun i _ ↦ (hcpt i).measure_lt_top.ne,
+    ENNReal.toReal_eq_toReal_iff' (isCompact_iUnion hcpt).measure_lt_top.ne
+      (ENNReal.sum_ne_top.2 fun i _ ↦ (hcpt i).measure_lt_top.ne),
+    Set.iUnion_sum, Fintype.sum_sum_type] at key
+  -- 三角形の頂点を θ の三角関数で表す
+  have e2 : (2 : ℝ) * (π / 2) = π := by ring
+  have e3 : (3 : ℝ) * (π / 2) = π + π / 2 := by ring
+  have hT0 : S (.inr 0) = convexHull ℝ {0, (cos θ, -sin θ), (cos θ, sin θ)} := by
+    simp [S, lo, hi]
+  have hT1 : S (.inr 1) = convexHull ℝ {0, (sin θ, cos θ), (-sin θ, cos θ)} := by
+    simp [S, lo, hi, cos_pi_div_two_sub, sin_pi_div_two_sub, add_comm (π / 2) θ,
+      cos_add_pi_div_two, sin_add_pi_div_two]
+  have hT2 : S (.inr 2) = convexHull ℝ {0, (-cos θ, sin θ), (-cos θ, -sin θ)} := by
+    simp [S, lo, hi, e2, cos_pi_sub, sin_pi_sub, add_comm π θ, cos_add_pi, sin_add_pi]
+  have hT3 : S (.inr 3) = convexHull ℝ {0, (-sin θ, -cos θ), (sin θ, -cos θ)} := by
+    simp [S, lo, hi, e3, cos_sub, sin_sub, cos_add, sin_add]
+  have hU : ⋃ k : Fin 4, S (.inr k) = S (.inr 0) ∪ S (.inr 1) ∪ S (.inr 2) ∪ S (.inr 3) := by
+    ext p
+    simp only [Set.mem_iUnion, Set.mem_union, Fin.exists_fin_succ, or_assoc]
+    simp
+  rw [hU, Fin.sum_univ_four (fun k ↦ volume (S (.inr k))), hT0, hT1, hT2, hT3] at key
+  exact key
 
 /-- (2)(ii) の別解で使う：原点と 2 点 P(x₁, y₁)，Q(x₂, y₂) を頂点とする三角形の面積が
 c（c = ½|x₁y₂ - x₂y₁|）のとき，その面積（`volume`）は c。 -/

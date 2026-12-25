@@ -5,7 +5,6 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.InverseFunction
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -287,14 +286,6 @@ theorem exists_equiv : ∃ e : (ℝ × ℝ) ≃L[ℝ] Plane, ∀ t w, e (t, w) =
           linear_combination p 1 / 4 * hs }
   exact ⟨e.toContinuousLinearEquiv, fun _ _ ↦ rfl⟩
 
-/-- 平面の点 p は，座標 t = (p₀ + √3 p₁)/2，w = (p₁ - √3 p₀)/2 の点。 -/
-theorem eq_rot (p : Plane) : p = ρ[(p 0 + √3 * p 1) / 2, (p 1 - √3 * p 0) / 2] := by
-  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [NyushiMath.eq_vec_iff_fin_two]
-  constructor
-  · linear_combination -(p 0 / 4) * hs
-  · linear_combination -(p 1 / 4) * hs
-
 /-- 座標 (t, w) の点が L 上にあるのは w = 0 のとき。 -/
 theorem rot_mem_L_iff (t w : ℝ) : ρ[t, w] ∈ L ↔ w = 0 := by
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -530,85 +521,35 @@ theorem norm_dir : ‖𝐮‖ = 1 := by
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   linear_combination hs / 4
 
-/-- 座標空間の点 q から L へ下ろした垂線の足の，O を原点とする L 上の座標は (q₀ + √3 q₁)/2。 -/
-theorem inner_dir (q : Space) : inner ℝ 𝐮 (q - 0) = (q 0 + √3 * q 1) / 2 := by
-  simp [NyushiMath.inner_eq_fin_three]
-  ring
-
-/-- 座標空間の点 q と直線 L の距離の2乗は ((q₁ - √3 q₀)/2)² + q₂²。 -/
-theorem dist_axis_sq (q : Space) :
-    dist q (0 + inner ℝ 𝐮 (q - 0) • 𝐮) ^ 2 = ((q 1 - √3 * q 0) / 2) ^ 2 + q 2 ^ 2 := by
-  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [inner_dir, NyushiMath.dist_sq_eq_fin_three]
-  simp only [zero_add, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val, mul_zero, sub_zero]
-  linear_combination
-    ((-3 * q 0 ^ 2 + 2 * √3 * q 0 * q 1 + (√3 ^ 2 - 4) * q 1 ^ 2) / 16) * hs
-
-/-- 座標 (t, w)（w ≥ 0）の点を L の周りに角 θ だけ回転した点の座標は，
-t(1/2, √3/2, 0) + w cos θ(-√3/2, 1/2, 0) + w sin θ(0, 0, 1)。 -/
-theorem rotate_eq (t θ : ℝ) {w : ℝ} (hw : 0 ≤ w) :
-    embed (ρ[t, 0]) + cos θ • (embed (ρ[t, w]) - embed (ρ[t, 0])) +
-        (sin θ * dist (ρ[t, w]) (ρ[t, 0])) • !₂[0, 0, 1] =
-      !₂[(t - √3 * (w * cos θ)) / 2, (√3 * t + w * cos θ) / 2, w * sin θ] := by
-  have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hd : dist (ρ[t, w]) (ρ[t, 0]) = w := by
-    refine (pow_left_inj₀ dist_nonneg hw two_ne_zero).1 ?_
-    rw [NyushiMath.dist_sq_eq_fin_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    linear_combination w ^ 2 / 4 * hs
-  rw [hd, NyushiMath.eq_vec_iff_fin_three]
-  refine ⟨?_, ?_, ?_⟩
-  · simp [embed]
-    ring
-  · simp [embed]
-    ring
-  · simp [embed]
-    ring
-
-/-- 立体は，aₙ ≤ x ≤ aₙ₊₁ のある x について，L 上の座標が s(x)，L からの距離が d(x) 以下である点
-全体。 -/
+/-- 立体は，aₙ ≤ x ≤ aₙ₊₁ のある x について，O を原点とする L 上の座標が s(x)，L からの距離が d(x) 以下で
+ある点全体：座標 (t, w) の点を L の周りに回転した点は，L 上の座標が t，L からの距離が |w| の点。 -/
 theorem solid_eq {a : ℕ → ℝ} (ha : IsSeq a) {X : ℕ → Plane} (hX : IsFeet a X)
     {n : ℕ} (hn : 1 ≤ n) :
     solid a X n = {q : Space | ∃ x ∈ Set.Icc (a n) (a (n + 1)),
-      inner ℝ 𝐮 (q - 0) = 2 * x + √3 / 2 * exp (-x) ∧
-        dist q (0 + inner ℝ 𝐮 (q - 0) • 𝐮) ≤ exp (-x) / 2} := by
+      inner ℝ 𝐮 (q - embed O) = 2 * x + √3 / 2 * exp (-x) ∧
+        dist q (embed O + inner ℝ 𝐮 (q - embed O) • 𝐮) ≤ exp (-x) / 2} := by
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  ext q
+  refine (NyushiMath.rotate_plane_eq (O := O) (a := 1 / 2) (b := √3 / 2)
+    (by linear_combination hs / 4) (fun Y ↦ ?_) _).trans (Set.ext fun q ↦ ?_)
+  · change Y 1 = √3 * Y 0 ↔ _
+    simp only [O, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    constructor <;> intro h <;> linarith
+  change (∃ w : ℝ, !₂[O 0 + inner ℝ 𝐮 (q - embed O) * (1 / 2) - w * (√3 / 2),
+      O 1 + inner ℝ 𝐮 (q - embed O) * (√3 / 2) + w * (1 / 2)] ∈ region a X n ∧
+    dist q (embed O + inner ℝ 𝐮 (q - embed O) • 𝐮) = |w|) ↔ _
+  set t := inner ℝ 𝐮 (q - embed O)
+  have hρ (w : ℝ) :
+      (!₂[O 0 + t * (1 / 2) - w * (√3 / 2), O 1 + t * (√3 / 2) + w * (1 / 2)] : Plane) =
+        ρ[t, w] := by
+    rw [NyushiMath.vec_eq_iff_fin_two]
+    simp only [O, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    constructor <;> ring
+  simp only [hρ, rot_mem_region_iff ha hX hn]
   constructor
-  · rintro ⟨p, hp, H, hH, θ, hq⟩
-    -- p の座標を (t, w) とすると，p を回転した点 q の L 上の座標は t，L からの距離は w
-    rw [eq_rot p] at hp hH hq
-    set t := (p 0 + √3 * p 1) / 2
-    set w := (p 1 - √3 * p 0) / 2
-    obtain ⟨x, hx, ht, hw₀, hw₁⟩ := (rot_mem_region_iff ha hX hn t w).1 hp
-    rw [isFoot_rot_iff] at hH
-    rw [hH, rotate_eq t θ hw₀, NyushiMath.eq_vec_iff_fin_three] at hq
-    obtain ⟨h₀, h₁, h₂⟩ := hq
-    refine ⟨x, hx, ?_, le_trans (le_of_eq ?_) hw₁⟩
-    · rw [inner_dir, h₀, h₁]
-      linear_combination ht + t / 4 * hs
-    · refine (pow_left_inj₀ dist_nonneg hw₀ two_ne_zero).1 ?_
-      rw [dist_axis_sq, h₀, h₁, h₂]
-      have hc : ((√3 * t + w * cos θ) / 2 - √3 * ((t - √3 * (w * cos θ)) / 2)) / 2 =
-          w * cos θ := by
-        linear_combination w * cos θ / 4 * hs
-      rw [hc]
-      linear_combination w ^ 2 * sin_sq_add_cos_sq θ
+  · rintro ⟨w, ⟨x, hx, ht, hw₀, hw₁⟩, hd⟩
+    exact ⟨x, hx, ht, by rwa [hd, abs_of_nonneg hw₀]⟩
   · rintro ⟨x, hx, ht, hd⟩
-    -- q の L 上の座標を t，L からの距離を w とすると，q は座標 (t, w) の点を回転した点
-    set w := dist q (0 + inner ℝ 𝐮 (q - 0) • 𝐮) with hw
-    have hw₀ : 0 ≤ w := dist_nonneg
-    obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar (dist_axis_sq q).symm
-    rw [← hw] at hθ₁ hθ₂
-    rw [inner_dir] at ht
-    set t := (q 0 + √3 * q 1) / 2 with htdef
-    refine ⟨ρ[t, w], (rot_mem_region_iff ha hX hn t w).2 ⟨x, hx, ht, hw₀, hd⟩,
-      ρ[t, 0], (isFoot_rot_iff _ _ _).2 rfl, θ, ?_⟩
-    rw [rotate_eq t θ hw₀, ← hθ₁, ← hθ₂, NyushiMath.eq_vec_iff_fin_three, htdef]
-    refine ⟨?_, ?_, rfl⟩
-    · linear_combination -(q 0 / 4) * hs
-    · linear_combination -(q 1 / 4) * hs
+    exact ⟨_, ⟨x, hx, ht, dist_nonneg, hd⟩, (abs_of_nonneg dist_nonneg).symm⟩
 
 /-- π∫ PX² dOX の計算：∫ (e^{-x}/2)²(2 - (√3/2)e^{-x}) dx = [(√3/24)e^{-3x} - (1/4)e^{-2x}]。 -/
 theorem integral_eq (α β : ℝ) :
@@ -635,7 +576,7 @@ theorem part3 {a : ℕ → ℝ} (ha : IsSeq a) {X : ℕ → Plane} (hX : IsFeet 
   have ha₀ := (ha.spec hn).1
   have hab := ha.lt_succ hn
   -- 斜回転体の公式：Vₙ = π∫ PX² dOX = π∫ d(x)² s'(x) dx
-  have h := NyushiMath.volume_solid_of_revolution_axis_param (O := (0 : Space)) norm_dir
+  have h := NyushiMath.volume_solid_of_revolution_axis_param (O := embed O) norm_dir
     (φ := fun x ↦ 2 * x + √3 / 2 * exp (-x)) (φ' := fun x ↦ 2 - √3 / 2 * exp (-x))
     (r := fun x ↦ exp (-x) / 2) hab.le (by fun_prop) (fun x _ ↦ hasDerivAt_s x) (by fun_prop)
     (strictMonoOn_s.mono fun x hx ↦ ha₀.trans hx.1) (by fun_prop) (fun x _ ↦ by positivity)

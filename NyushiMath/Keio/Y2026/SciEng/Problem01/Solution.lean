@@ -9,7 +9,6 @@ import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -368,68 +367,30 @@ theorem triangle_embed {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :
     convexHull ℝ {embed O, embed P, embed Q} = embed '' triangle t := by
   rw [triangle, h.2, isLinearMap_embed.image_convexHull, image_insert_eq, image_pair]
 
-/-- l に垂直な平面上の回転：(1, t, 0) に垂直で大きさが等しい2つのベクトル (a, b, c)，(x, y, 0) に
-ついて，(a, b, c) は (x, y, 0) を角 θ だけ回転したもの cos θ (x, y, 0) + r sin θ (0, 0, 1)
-（r は大きさ）と書ける。 -/
-theorem exists_rotation {t a b c x y r : ℝ} (h1 : a + t * b = 0) (h2 : x + t * y = 0)
-    (h3 : x ^ 2 + y ^ 2 = r ^ 2) (h4 : a ^ 2 + b ^ 2 + c ^ 2 = r ^ 2) :
-    ∃ θ, a = cos θ * x ∧ b = cos θ * y ∧ c = sin θ * r := by
-  obtain rfl : a = -(t * b) := by linarith
-  obtain rfl : x = -(t * y) := by linarith
-  rcases eq_or_ne y 0 with rfl | hy
-  · -- 大きさが 0 なら，どちらも零ベクトル。
-    have hr : r ^ 2 = 0 := by rw [← h3]; ring
-    rw [hr] at h4
-    have hb : b = 0 := pow_eq_zero_iff two_ne_zero |>.1
-      (by nlinarith [sq_nonneg (t * b), sq_nonneg b, sq_nonneg c])
-    have hc : c = 0 := pow_eq_zero_iff two_ne_zero |>.1
-      (by nlinarith [sq_nonneg (t * b), sq_nonneg b, sq_nonneg c])
-    refine ⟨0, ?_, ?_, ?_⟩ <;> simp [hb, hc, pow_eq_zero_iff two_ne_zero |>.1 hr]
-  · have hr : r ≠ 0 := by
-      rintro rfl
-      have : 0 < y ^ 2 := by positivity
-      nlinarith [sq_nonneg (t * y)]
-    -- (a, b) = k(x, y) とおくと (kr)² + c² = r²。
-    obtain ⟨k, rfl⟩ : ∃ k, b = k * y := ⟨b / y, (div_mul_cancel₀ b hy).symm⟩
-    obtain ⟨θ, hk, hc⟩ := NyushiMath.exists_polar (x := k * r) (y := c) (t := r)
-      (by linear_combination h4 - k ^ 2 * h3)
-    have hk' : k = cos θ := mul_right_cancel₀ hr (by rw [hk, mul_comm])
-    exact ⟨θ, by rw [hk']; ring, by rw [hk'], by rw [hc, mul_comm]⟩
-
 /-- 立体は，三角形 OPQ を1辺 PQ を含む直線のまわりに1回転してできる立体：三角形の点 X から直線 PQ に
 引いた垂線と PQ の交点 H を中心とし，X を通る，PQ に垂直な円周上の点 R の全体。 -/
 theorem solid_eq {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :
     solid t = {R | ∃ X ∈ convexHull ℝ {embed O, embed P, embed Q},
       ∃ H ∈ line[ℝ, embed P, embed Q], inner ℝ (X - H) (embed Q - embed P) = 0 ∧
         inner ℝ (R - H) (embed Q - embed P) = 0 ∧ dist R H = dist X H} := by
+  have hPQ : embed Q - embed P ≠ 0 := by
+    rw [sub_ne_zero, ← dist_pos, dist_embed]
+    exact dist_pos.2 h.1.symm
   ext R
-  simp only [inner_embed_sub_eq_zero_iff h, ← SetLike.mem_coe (p := line[ℝ, _, _]),
-    line_embed h, triangle_embed h, solid, mem_ofPred_eq, exists_mem_image, isFoot_iff,
-    PiLp.sub_apply, dist_embed]
+  simp only [← SetLike.mem_coe (p := line[ℝ, _, _]), line_embed h, triangle_embed h, solid,
+    mem_ofPred_eq, exists_mem_image, dist_embed]
   refine exists_congr fun X ↦ and_congr_right fun _ ↦ exists_congr fun H ↦ ?_
-  rw [and_assoc]
-  refine and_congr_right fun _ ↦ ?_
-  have hX : embed X 0 - embed H 0 + t * (embed X 1 - embed H 1) = X 0 - H 0 + t * (X 1 - H 1) := by
+  have hX : inner ℝ (embed X - embed H) (embed Q - embed P) = 0 ↔
+      X 0 - H 0 + t * (X 1 - H 1) = 0 := by
+    rw [inner_embed_sub_eq_zero_iff h]
     simp [embed]
-  rw [hX]
-  refine and_congr_right fun hXH ↦ ?_
-  have hd := NyushiMath.dist_sq_eq_fin_two X H
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, NyushiMath.dist_sq_eq_fin_three]
-  constructor
-  · rintro ⟨θ, rfl⟩
-    simp only [embed, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-      Matrix.cons_val]
-    constructor
-    · linear_combination cos θ * hXH
-    · linear_combination -cos θ ^ 2 * hd + dist X H ^ 2 * sin_sq_add_cos_sq θ
-  · rintro ⟨h1, h2⟩
-    obtain ⟨θ, ha, hb, hc⟩ := exists_rotation h1 hXH hd.symm h2
-    refine ⟨θ, ?_⟩
-    ext i
-    fin_cases i <;>
-      simp only [embed, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-        Matrix.cons_val, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at ha hb hc ⊢ <;>
-      linarith
+  rw [isFoot_iff, ← hX, and_assoc]
+  refine and_congr_right fun _ ↦ and_congr_right fun hXH ↦ ?_
+  -- X を直線 PQ のまわりに1回転した点の全体は，H を中心とし X を通る，PQ に垂直な円周。
+  rw [← dist_embed X H]
+  exact NyushiMath.exists_rotate_eq_iff hPQ (by simp [NyushiMath.norm_eq_fin_three])
+    (by simp [NyushiMath.inner_eq_fin_three, embed]) hXH
+    (by simp [NyushiMath.inner_eq_fin_three, embed])
 
 /-- 直角三角形 OMP の三平方の定理：弦の長さは PQ = 2√(1 - OM²)。 -/
 theorem dist_eq_two_mul_sqrt {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :

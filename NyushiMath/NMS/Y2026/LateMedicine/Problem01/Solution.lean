@@ -66,8 +66,7 @@ def c (n : ℕ) : ℚ := prob n .C
 目 d で移動した点。 -/
 theorem position_snoc {n : ℕ} (τ : Fin n → Fin 4) (d : Fin 4) :
     position (Fin.snoc τ d : Fin (n + 1) → Fin 4) = move (position τ) d := by
-  simp only [position, List.ofFn_succ', Fin.snoc_castSucc, Fin.snoc_last, List.concat_eq_append,
-    List.foldl_append, List.foldl_cons, List.foldl_nil]
+  simp only [position, NyushiMath.ofFn_snoc, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 /-- 定点 p に移動するのは，「反時計回りの隣から時計回りに動く」（1 の目）「時計回りの隣から反時計回りに
 動く」（2，3 の目）「p で留まる」（4 の目）のいずれかである。 -/

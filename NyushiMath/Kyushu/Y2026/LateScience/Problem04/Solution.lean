@@ -6,7 +6,6 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
-import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -168,19 +167,6 @@ theorem norm_dir : ‖𝐮‖ = 1 := by
   simp [hs]
   norm_num
 
-/-- 座標空間の点 q から l へ下ろした垂線の足の，Q を原点とする l 上の座標は (q₀ + q₁ + 2)/√2。 -/
-theorem inner_dir (q : Space) : inner ℝ 𝐮 (q - embed Q) = (q 0 + q 1 + 2) / √2 := by
-  simp [NyushiMath.inner_eq_fin_three, embed, Q]
-  ring
-
-/-- 座標空間の点 q と，Q を原点とする l 上の座標が t の点との距離の2乗。 -/
-theorem dist_axis_sq (q : Space) (t : ℝ) :
-    dist q (embed Q + t • 𝐮) ^ 2 =
-      (q 0 - t / √2) ^ 2 + (q 1 + 2 - t / √2) ^ 2 + q 2 ^ 2 := by
-  rw [NyushiMath.dist_sq_eq_fin_three]
-  simp [embed, Q]
-  ring
-
 /-- 領域は 0 ≤ x ≤ 1 で 2x² - x - 2 ≤ y ≤ x - 2 の部分（`region_eq` を平面の点で書いたもの）。 -/
 theorem mem_region_iff (p : Plane) :
     p ∈ region ↔ (0 ≤ p 0 ∧ p 0 ≤ 1) ∧ 2 * p 0 ^ 2 - p 0 - 2 ≤ p 1 ∧ p 1 ≤ p 0 - 2 := by
@@ -195,122 +181,69 @@ theorem mem_region_iff (p : Plane) :
   rw [h]
   rfl
 
-/-- 回転体の点は，Q を原点とする l 上の座標が QH = √2k²，l からの距離が PH = √2k(1 - k) 以下
-（0 ≤ k ≤ 1）の点：領域の点 p を l のまわりに回転した点の l 上の座標と l からの距離は，p から l へ
+/-- 回転体は，Q を原点とする l 上の座標が QH = √2k²，l からの距離が PH = √2k(1 - k) 以下
+（0 ≤ k ≤ 1）の点全体：領域の点 p を l のまわりに回転した点の l 上の座標と l からの距離は，p から l へ
 下ろした垂線の足 H の座標 QH と距離 pH に等しい。H を垂線の足にもつ C 上の点を P(k) とすると
 QH = √2k² で，pH ≤ PH = √2k(1 - k)。 -/
-theorem solid_subset :
-    solid ⊆ {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-          dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} := by
-  rintro q ⟨p, hp, H, hH, θ, hq⟩
-  rw [mem_region_iff] at hp
-  obtain ⟨⟨hp₀, hp₁⟩, hC, hl⟩ := hp
-  rw [isFoot_iff] at hH
+theorem solid_eq :
+    solid = {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
+      dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} := by
   have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   have hs₀ : 0 < √2 := by positivity
-  -- H = (h, h - 2)，pH = √2 v とおく（h = (p₀ + p₁ + 2)/2，v = (p₀ - p₁ - 2)/2）
-  set h := (p 0 + p 1 + 2) / 2 with hh
-  set v := (p 0 - p 1 - 2) / 2 with hv
-  have hv₀ : 0 ≤ v := by linarith
-  -- p は C 上か C より上にあるので p₀² ≤ h
-  have hph : p 0 ^ 2 ≤ h := by linarith
-  have hh₀ : 0 ≤ h := by nlinarith
-  have hpH : dist p H = √2 * v := by
-    refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-    rw [hH, NyushiMath.dist_sq_eq_fin_two]
-    simp [mul_pow, hs]
-    ring
-  rw [hpH, hH] at hq
-  -- 回転した点 q の座標は (h + v cos θ, h - 2 - v cos θ, √2 v sin θ)
-  have hq₀ : q 0 = h + v * cos θ := by
-    rw [hq]
-    simp [embed]
-    ring
-  have hq₁ : q 1 = h - 2 - v * cos θ := by
-    rw [hq]
-    simp [embed]
-    ring
-  have hq₂ : q 2 = √2 * v * sin θ := by
-    rw [hq]
-    simp [embed]
-    ring
-  -- q の l 上の座標は √2 h
-  have ht : inner ℝ 𝐮 (q - embed Q) = √2 * h := by
-    rw [inner_dir, hq₀, hq₁]
-    field_simp
-    linear_combination (-h) * hs
-  -- q と l の距離は √2 v
-  have hd : dist q (embed Q + (√2 * h) • 𝐮) = √2 * v := by
-    refine (pow_left_inj₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
-    rw [dist_axis_sq, hq₀, hq₁, hq₂, show √2 * h / √2 = h by field_simp]
-    linear_combination (v ^ 2 * (sin θ ^ 2 - 1)) * hs + 2 * v ^ 2 * sin_sq_add_cos_sq θ
-  refine ⟨√h, ⟨Real.sqrt_nonneg h, Real.sqrt_le_one.2 (by linarith)⟩, ?_, ?_⟩
-  · rw [ht, Real.sq_sqrt hh₀]
-  · -- p₀ = h + v ≤ √h より v ≤ √h - h = √h(1 - √h)
-    rw [ht, hd]
-    have hk : p 0 ≤ √h := Real.le_sqrt_of_sq_le hph
-    have hv' : v ≤ √h * (1 - √h) := by
-      have := Real.sq_sqrt hh₀
-      nlinarith
-    calc √2 * v ≤ √2 * (√h * (1 - √h)) := mul_le_mul_of_nonneg_left hv' hs₀.le
-      _ = √2 * √h * (1 - √h) := by ring
-
-/-- l 上の座標が QH = √2k²，l からの距離が PH = √2k(1 - k) 以下（0 ≤ k ≤ 1）の点は，
-回転体の点。 -/
-theorem subset_solid :
-    {q : Space | ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
-        dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)} ⊆ solid := by
-  rintro q ⟨x, ⟨hx₀, hx₁⟩, ht, hd⟩
-  have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
-  have hs₀ : 0 < √2 := by positivity
-  set t := inner ℝ 𝐮 (q - embed Q) with ht_def
-  set d := dist q (embed Q + t • 𝐮) with hd_def
-  have hd₀ : 0 ≤ d := dist_nonneg
-  -- q₀ + q₁ + 2 = 2x²，q と l の距離 d について d² = 2(q₀ - x²)² + q₂²
-  have hsum : q 0 + q 1 + 2 = 2 * x ^ 2 := by
-    rw [ht_def, inner_dir] at ht
-    field_simp at ht
-    linear_combination ht + x ^ 2 * hs
-  have hd2 : d ^ 2 = (√2 * (q 0 - x ^ 2)) ^ 2 + q 2 ^ 2 := by
-    rw [hd_def, dist_axis_sq, ht, show √2 * x ^ 2 / √2 = x ^ 2 by field_simp]
-    linear_combination (-(q 0 - x ^ 2) ^ 2) * hs + (q 1 + 2 - q 0) * hsum
-  -- (√2(q₀ - x²), q₂) = (d cos θ, d sin θ) となる θ をとる
-  obtain ⟨θ, hθ₁, hθ₂⟩ := NyushiMath.exists_polar hd2.symm
-  -- 回転する前の点 p = (x² + d/√2, x² - 2 - d/√2)，垂線の足 H = (x², x² - 2)
-  set w := d / √2 with hw
-  have hw₀ : 0 ≤ w := by positivity
-  have hdw : d = √2 * w := by
-    rw [hw]
-    field_simp
-  have hwx : w ≤ x * (1 - x) := by
-    rw [hdw, mul_assoc] at hd
-    exact le_of_mul_le_mul_left hd hs₀
-  have hxw : x ^ 2 + w ≤ x := by linarith
-  refine ⟨!₂[x ^ 2 + w, x ^ 2 - 2 - w], ?_, !₂[x ^ 2, x ^ 2 - 2], ?_, θ, ?_⟩
-  · rw [mem_region_iff]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    refine ⟨⟨by positivity, by linarith⟩, ?_, by linarith⟩
-    nlinarith [pow_le_pow_left₀ (by positivity) hxw 2]
-  · rw [isFoot_iff]
-    ext i
-    fin_cases i <;> simp <;> ring
-  · have hpH : dist (!₂[x ^ 2 + w, x ^ 2 - 2 - w] : Plane) !₂[x ^ 2, x ^ 2 - 2] = d := by
-      have h2 : (x ^ 2 + w - x ^ 2) ^ 2 + (x ^ 2 - 2 - w - (x ^ 2 - 2)) ^ 2 = (√2 * w) ^ 2 := by
-        linear_combination (-w ^ 2) * hs
-      rw [NyushiMath.vec_dist_fin_two, h2, Real.sqrt_sq (by positivity), hdw]
-    rw [hpH]
-    have h₁ : q 0 - x ^ 2 = cos θ * w :=
-      mul_left_cancel₀ hs₀.ne' (by rw [hθ₁, hdw]; ring)
-    ext i
-    fin_cases i
-    · simp [embed]
-      linarith
-    · simp [embed]
-      linarith
-    · simp only [embed, Fin.reduceFinMk, Fin.isValue, PiLp.add_apply, PiLp.smul_apply,
-        PiLp.sub_apply, smul_eq_mul, Matrix.cons_val, mul_one]
-      rw [hθ₂]
+  refine (NyushiMath.rotate_plane_eq (O := Q) (a := 1 / √2) (b := 1 / √2)
+    (by rw [div_pow, hs]; norm_num) (fun Y ↦ ?_) _).trans (Set.ext fun q ↦ ?_)
+  · change Y 1 = Y 0 - 2 ↔ _
+    rw [mul_right_inj' (by positivity)]
+    simp only [Q, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    constructor <;> intro h <;> linarith
+  change (∃ w : ℝ, !₂[Q 0 + inner ℝ 𝐮 (q - embed Q) * (1 / √2) - w * (1 / √2),
+      Q 1 + inner ℝ 𝐮 (q - embed Q) * (1 / √2) + w * (1 / √2)] ∈ region ∧
+    dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) = |w|) ↔
+    ∃ x ∈ Set.Icc (0 : ℝ) 1, inner ℝ 𝐮 (q - embed Q) = √2 * x ^ 2 ∧
+      dist q (embed Q + inner ℝ 𝐮 (q - embed Q) • 𝐮) ≤ √2 * x * (1 - x)
+  set t := inner ℝ 𝐮 (q - embed Q)
+  set d := dist q (embed Q + t • 𝐮)
+  -- l 上の座標が t = √2 h，l からの符号つきの距離が w = -√2 v の点は (h + v, h - 2 - v)
+  have hmem (h v : ℝ) (ht : t = √2 * h) :
+      !₂[Q 0 + t * (1 / √2) - -(√2 * v) * (1 / √2), Q 1 + t * (1 / √2) + -(√2 * v) * (1 / √2)] ∈
+        region ↔ (0 ≤ h + v ∧ h + v ≤ 1) ∧ (h + v) ^ 2 ≤ h ∧ 0 ≤ v := by
+    have h₀ : Q 0 + t * (1 / √2) - -(√2 * v) * (1 / √2) = h + v := by
+      simp only [Q, ht, Matrix.cons_val_zero]
+      field_simp
       ring
+    have h₁ : Q 1 + t * (1 / √2) + -(√2 * v) * (1 / √2) = h - 2 - v := by
+      simp only [Q, ht, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      field_simp
+      ring
+    rw [h₀, h₁, mem_region_iff]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    refine and_congr_right fun _ ↦ and_congr ?_ ?_ <;> constructor <;> intro h <;> linarith
+  constructor
+  · rintro ⟨w, hw, hd⟩
+    obtain ⟨h, ht⟩ : ∃ h, t = √2 * h := ⟨t / √2, by field_simp⟩
+    obtain ⟨v, rfl⟩ : ∃ v, w = -(√2 * v) := ⟨-w / √2, by field_simp⟩
+    obtain ⟨⟨hp₀, hp₁⟩, hph, hv₀⟩ := (hmem h v ht).1 hw
+    have hh₀ : 0 ≤ h := (sq_nonneg _).trans hph
+    refine ⟨√h, ⟨Real.sqrt_nonneg h, Real.sqrt_le_one.2 (by linarith)⟩, ?_, ?_⟩
+    · rw [ht, Real.sq_sqrt hh₀]
+    · -- h + v ≤ √h より v ≤ √h - h = √h(1 - √h)
+      rw [hd, abs_neg, abs_of_nonneg (by positivity)]
+      have hv : v ≤ √h * (1 - √h) := by
+        linarith [Real.le_sqrt_of_sq_le hph, Real.mul_self_sqrt hh₀]
+      calc √2 * v ≤ √2 * (√h * (1 - √h)) := mul_le_mul_of_nonneg_left hv hs₀.le
+        _ = √2 * √h * (1 - √h) := by ring
+  · rintro ⟨x, ⟨hx₀, hx₁⟩, ht, hd⟩
+    -- 回転する前の点は (x² + v, x² - 2 - v)（v = d/√2 ≤ x(1 - x)）
+    obtain ⟨v, hdv⟩ : ∃ v, d = √2 * v := ⟨d / √2, by field_simp⟩
+    have hd₀ : 0 ≤ d := dist_nonneg
+    have hv₀ : 0 ≤ v := nonneg_of_mul_nonneg_right (hdv ▸ hd₀) hs₀
+    have hvx : v ≤ x * (1 - x) := by
+      rw [hdv, mul_assoc] at hd
+      exact le_of_mul_le_mul_left hd hs₀
+    have hxv : x ^ 2 + v ≤ x := by linarith
+    refine ⟨-(√2 * v), (hmem _ v ht).2 ⟨⟨by positivity, by linarith⟩, ?_, hv₀⟩, ?_⟩
+    · exact pow_le_pow_left₀ (by positivity) hxv 2
+    · rw [abs_neg, ← hdv, abs_of_nonneg hd₀]
 
 /-- QH = √2k² は 0 ≤ k ≤ 1 で狭義単調増加。 -/
 theorem strictMonoOn_QH : StrictMonoOn (fun x : ℝ ↦ √2 * x ^ 2) (Set.Icc 0 1) :=
@@ -344,7 +277,7 @@ theorem volume_param :
 /-- (3) 放物線 C と直線 l で囲まれた領域を l のまわりに一回転させてできる立体の体積は
 √2 π / 15。 -/
 theorem part3 : (volume solid).toReal = √2 * π / 15 := by
-  rw [solid_subset.antisymm subset_solid, volume_param]
+  rw [solid_eq, volume_param]
 
 namespace Alt.FootCoordinates
 

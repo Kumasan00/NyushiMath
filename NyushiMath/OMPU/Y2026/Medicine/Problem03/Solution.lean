@@ -45,22 +45,142 @@ def IsF (β : ℂ) : Prop := β ∈ ℓ₁ ∩ ℓ₂
 def IsEllipse (P Q : ℂ) (S : Set ℂ) : Prop :=
   ∃ k : ℝ, dist P Q < k ∧ S = {z | dist z P + dist z Q = k}
 
+/-- 線分 AC 上の点は直線 x = 1 上にある。 -/
+theorem re_eq_of_mem_segment_AC {b : ℝ} {z : ℂ} (hz : z ∈ segment ℝ A (C b)) : z.re = 1 := by
+  rw [segment_eq_image'] at hz
+  obtain ⟨t, -, rfl⟩ := hz
+  simp [A, C]
+
+/-- 線分 BD 上の点は直線 y = x/2 上にある。 -/
+theorem im_eq_of_mem_segment_BD {z : ℂ} (hz : z ∈ segment ℝ B D) : z.im = z.re / 2 := by
+  rw [segment_eq_image'] at hz
+  obtain ⟨t, -, rfl⟩ := hz
+  simp [B, D]
+  ring
+
+/-- b > 5 のとき，直線 x = 1 と直線 y = x/2 の交点 1 + (1/2)i は線分 AC 上にも線分 BD 上にもあり，
+E はこの点である。 -/
+theorem isE_iff {b : ℝ} (hb : 5 < b) {α : ℂ} : IsE b α ↔ α = 1 + 1 / 2 * I := by
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    have hre := re_eq_of_mem_segment_AC h₁
+    have him := im_eq_of_mem_segment_BD h₂
+    rw [hre] at him
+    apply Complex.ext <;> simp [hre, him]
+  · rintro rfl
+    have hb₀ : 0 < b := by linarith
+    refine ⟨?_, ?_⟩ <;> rw [segment_eq_image']
+    · refine ⟨1 / (2 * b), ⟨by positivity, ?_⟩, ?_⟩
+      · rw [div_le_one (by positivity)]
+        linarith
+      · apply Complex.ext <;> simp [A, C]
+        field_simp
+    · refine ⟨1 / 4, by norm_num, ?_⟩
+      apply Complex.ext <;> simp [B, D] <;> norm_num
+
 /-- b > 5 のとき，線分 AC と線分 BD の交点 E がただ1つ存在する。 -/
 theorem existsUnique_isE {b : ℝ} (hb : 5 < b) : ∃! α, IsE b α := by
-  sorry
+  simp only [isE_iff hb, existsUnique_eq]
+
+/-- 線分 AB の垂直二等分線 ℓ₁ の方程式は y = -x + 2。 -/
+theorem mem_ℓ₁_iff {z : ℂ} : z ∈ ℓ₁ ↔ z.im = -z.re + 2 := by
+  rw [ℓ₁, Set.mem_ofPred_eq, dist_eq_re_im, dist_eq_re_im,
+    Real.sqrt_inj (by positivity) (by positivity)]
+  simp only [A, B, one_re, one_im, add_re, add_im, re_ofNat, im_ofNat, I_re, I_im]
+  constructor <;> intro h <;> linarith
+
+/-- 線分 BD の垂直二等分線 ℓ₂ の方程式は y = -2x。 -/
+theorem mem_ℓ₂_iff {z : ℂ} : z ∈ ℓ₂ ↔ z.im = -2 * z.re := by
+  rw [ℓ₂, Set.mem_ofPred_eq, dist_eq_re_im, dist_eq_re_im,
+    Real.sqrt_inj (by positivity) (by positivity)]
+  simp only [B, D, add_re, add_im, sub_re, sub_im, neg_re, neg_im, re_ofNat, im_ofNat, I_re, I_im]
+  constructor <;> intro h <;> linarith
+
+/-- ℓ₁ と ℓ₂ の方程式を連立すると x = -2，y = 4 となり，F は -2 + 4i である。 -/
+theorem isF_iff {β : ℂ} : IsF β ↔ β = -2 + 4 * I := by
+  rw [IsF, Set.mem_inter_iff, mem_ℓ₁_iff, mem_ℓ₂_iff, Complex.ext_iff]
+  simp only [add_re, add_im, neg_re, neg_im, mul_re, mul_im, re_ofNat, im_ofNat, I_re, I_im]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 /-- ℓ₁ と ℓ₂ の交点 F がただ1つ存在する。 -/
 theorem existsUnique_isF : ∃! β, IsF β := by
-  sorry
+  simp only [isF_iff, existsUnique_eq]
 
 /-- (1) 点 E を表す複素数は α = 1 + (1/2)i，点 F を表す複素数は β = -2 + 4i。 -/
 theorem part1 {b : ℝ} (hb : 5 < b) {α β : ℂ} (hE : IsE b α) (hF : IsF β) :
-    α = 1 + 1 / 2 * I ∧ β = -2 + 4 * I := by
-  sorry
+    α = 1 + 1 / 2 * I ∧ β = -2 + 4 * I :=
+  ⟨(isE_iff hb).1 hE, isF_iff.1 hF⟩
+
+/-- 2点 A，B を焦点とする楕円が点 C と点 D の両方を通るならば，CA + CB = DA + DB。 -/
+theorem dist_add_dist_eq {b : ℝ} (h : ∃ S, IsEllipse A B S ∧ C b ∈ S ∧ D ∈ S) :
+    dist (C b) A + dist (C b) B = dist D A + dist D B := by
+  obtain ⟨_, ⟨k, -, rfl⟩, hC, hD⟩ := h
+  exact hC.trans hD.symm
+
+/-- b > 0 のとき CA = b。 -/
+theorem dist_C_A {b : ℝ} (hb : 0 < b) : dist (C b) A = b := by
+  simp [A, C, hb.le]
+
+/-- CB = √(1 + (b - 1)²)。 -/
+theorem dist_C_B (b : ℝ) : dist (C b) B = √(1 + (b - 1) ^ 2) := by
+  rw [dist_eq_re_im]
+  congr 1
+  simp [B, C]
+  ring
+
+/-- DA = √10。 -/
+theorem dist_D_A : dist D A = √10 := by
+  rw [dist_eq_re_im]
+  congr 1
+  simp [A, D]
+  norm_num
+
+/-- DB = √20（= 2√5）。 -/
+theorem dist_D_B : dist D B = √20 := by
+  rw [dist_eq_re_im]
+  congr 1
+  simp [B, D]
+  norm_num
 
 /-- (2) b > 5 を満たすどの b についても，2点 A，B を焦点とする楕円で，点 C と点 D の両方を通るものは
 存在しない。 -/
 theorem part2 {b : ℝ} (hb : 5 < b) : ¬∃ S, IsEllipse A B S ∧ C b ∈ S ∧ D ∈ S := by
-  sorry
+  intro h
+  have h := dist_add_dist_eq h
+  rw [dist_C_A (by linarith), dist_C_B, dist_D_A, dist_D_B] at h
+  have h₁ : √10 < √(1 + (b - 1) ^ 2) := Real.sqrt_lt_sqrt (by norm_num) (by nlinarith)
+  have h₂ : √20 < 5 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  linarith
+
+namespace Alt.Intersection
+
+/-- 半直線 AC 上の点 C が焦点からの距離の和 k の楕円上にあるとき，CB = k - b の両辺を2乗して
+b² が消え，2(k - 1)b = k² - 2 となる。 -/
+theorem two_mul_sub_one_mul_eq {b k : ℝ} (hb : 0 < b) (h : dist (C b) A + dist (C b) B = k) :
+    2 * (k - 1) * b = k ^ 2 - 2 := by
+  rw [dist_C_A hb, dist_C_B] at h
+  have hs := Real.sq_sqrt (show 0 ≤ 1 + (b - 1) ^ 2 by positivity)
+  rw [show √(1 + (b - 1) ^ 2) = k - b by linarith] at hs
+  linarith
+
+/-- 点 D を通る楕円の，焦点からの距離の和 k = √10 + √20 は 7 < k < 9 を満たす。 -/
+theorem dist_D_add_mem : dist D A + dist D B ∈ Set.Ioo 7 9 := by
+  rw [dist_D_A, dist_D_B]
+  have h₁ : 3 < √10 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have h₂ : √10 < 4 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have h₃ : 4 < √20 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have h₄ : √20 < 5 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  constructor <;> linarith
+
+/-- (2) 別解（楕円と半直線 AC の交点）：b > 5 を満たすどの b についても，2点 A，B を焦点とする楕円で，
+点 C と点 D の両方を通るものは存在しない。 -/
+theorem part2 {b : ℝ} (hb : 5 < b) : ¬∃ S, IsEllipse A B S ∧ C b ∈ S ∧ D ∈ S := by
+  intro h
+  have hk := two_mul_sub_one_mul_eq (by linarith) (dist_add_dist_eq h)
+  obtain ⟨h₁, h₂⟩ := dist_D_add_mem
+  -- b > 5 より k² - 2 > 10(k - 1)，すなわち k² - 10k + 8 > 0 だが，7 < k < 9 では負
+  nlinarith
+
+end Alt.Intersection
 
 end NyushiMath.OMPU.Y2026.Medicine.Problem03

@@ -177,25 +177,21 @@ theorem mem_D_iff {x y s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s ≤ 1) (hx : |x| = 
       field_simp
       ring
 
+/-- -1 ≤ x ≤ 1 のとき，s = |x|^{1/3} とおくと 0 ≤ s ≤ 1，|x| = s³，|x|^{2/3} = s²。 -/
+theorem exists_abs_eq_pow_three {x : ℝ} (hx : x ∈ Icc (-1) 1) :
+    ∃ s, 0 ≤ s ∧ s ≤ 1 ∧ |x| = s ^ 3 ∧ |x| ^ ((2 : ℝ) / 3) = s ^ 2 := by
+  refine ⟨|x| ^ ((1 : ℝ) / 3), rpow_nonneg (abs_nonneg x) _,
+    rpow_le_one (abs_nonneg x) (abs_le.2 hx) (by norm_num), ?_, ?_⟩ <;>
+  · rw [← rpow_natCast, ← rpow_mul (abs_nonneg x)]
+    norm_num
+
 /-- (1) -1 ≤ x ≤ 1 のとき，点 (x, y) が D に含まれるような y の範囲は
 -(1 - |x|^{2/3})^{3/2} ≤ y ≤ (1 - |x|^{2/3})^{3/2}。 -/
 theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
     (x, y) ∈ D ↔
       y ∈ Icc (-(1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2))
         ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) := by
-  set s := |x| ^ ((1 : ℝ) / 3) with hs
-  have hs₀ : 0 ≤ s := rpow_nonneg (abs_nonneg x) _
-  have hs3 : |x| = s ^ 3 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
-    norm_num
-  have hs₁ : s ≤ 1 := by
-    have : |x| ≤ 1 := abs_le.2 hx
-    by_contra! h
-    have := one_lt_pow₀ h (n := 3) (by norm_num)
-    linarith
-  have h23 : |x| ^ ((2 : ℝ) / 3) = s ^ 2 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
-    norm_num
+  obtain ⟨s, hs₀, hs₁, hs3, h23⟩ := exists_abs_eq_pow_three hx
   have ht : 0 ≤ 1 - s ^ 2 := by nlinarith
   have h32 : (1 - s ^ 2) ^ ((3 : ℝ) / 2) = √((1 - s ^ 2) ^ 3) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast_mul ht]
@@ -481,19 +477,7 @@ theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
     (x, y) ∈ D ↔
       y ∈ Icc (-(1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2))
         ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) := by
-  set s := |x| ^ ((1 : ℝ) / 3) with hs
-  have hs₀ : 0 ≤ s := rpow_nonneg (abs_nonneg x) _
-  have hs3 : |x| = s ^ 3 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
-    norm_num
-  have hs₁ : s ≤ 1 := by
-    have : |x| ≤ 1 := abs_le.2 hx
-    by_contra! h
-    have := one_lt_pow₀ h (n := 3) (by norm_num)
-    linarith
-  have h23 : |x| ^ ((2 : ℝ) / 3) = s ^ 2 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
-    norm_num
+  obtain ⟨s, hs₀, hs₁, hs3, h23⟩ := exists_abs_eq_pow_three hx
   have ht : 0 ≤ 1 - s ^ 2 := by nlinarith
   have h32 : (1 - s ^ 2) ^ ((3 : ℝ) / 2) = √((1 - s ^ 2) ^ 3) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast_mul ht]
@@ -684,23 +668,11 @@ theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
     (x, y) ∈ D ↔
       y ∈ Icc (-(1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2))
         ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) := by
-  set s := |x| ^ ((1 : ℝ) / 3) with hs
+  obtain ⟨s, hs₀, hs₁, hs3, h23⟩ := exists_abs_eq_pow_three hx
   set t := |y| ^ ((1 : ℝ) / 3) with ht
-  have hs₀ : 0 ≤ s := rpow_nonneg (abs_nonneg x) _
   have ht₀ : 0 ≤ t := rpow_nonneg (abs_nonneg y) _
-  have hs3 : |x| = s ^ 3 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
-    norm_num
   have ht3 : |y| = t ^ 3 := by
     rw [ht, ← rpow_natCast, ← rpow_mul (abs_nonneg y)]
-    norm_num
-  have hs₁ : s ≤ 1 := by
-    have : |x| ≤ 1 := abs_le.2 hx
-    by_contra! h
-    have := one_lt_pow₀ h (n := 3) (by norm_num)
-    linarith
-  have h23 : |x| ^ ((2 : ℝ) / 3) = s ^ 2 := by
-    rw [hs, ← rpow_natCast, ← rpow_mul (abs_nonneg x)]
     norm_num
   have h1 : 0 ≤ 1 - s ^ 2 := by nlinarith
   have h32 : (t ^ 2) ^ ((3 : ℝ) / 2) = t ^ 3 := by

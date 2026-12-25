@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RiemannSum
+import NyushiMath.Lib.Sum
 
 /-!
 # 電気通信大学 2025年度入試 後期 情報理工学域 第5問
@@ -440,16 +441,6 @@ theorem part6 : maxPoints = {(1 + 4 / Real.sqrt 5, 2 + 2 / Real.sqrt 5)} := by
 
 namespace Alt.SumFormula
 
-/-- Σ_{k=1}^n k³ = {n(n + 1)/2}²。 -/
-theorem sum_cube (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 3 = ((n : ℝ) * (n + 1) / 2) ^ 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih]
-    push_cast
-    ring
-
 /-- Σ_{k=1}^m (n + k)⁵ = S(n + m) - S(n)，S(x) = x²(x + 1)²(2x² + 2x - 1)/12
 （S(x) は Σ_{k=1}^x k⁵ の公式）。 -/
 theorem sum_fifth_shift (n m : ℕ) :
@@ -474,7 +465,7 @@ theorem tendsto_sum_cube_div :
   refine (h.comp tendsto_one_div_atTop_nhds_zero_nat).congr' ?_
   filter_upwards [eventually_ne_atTop 0] with n hn
   have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
-  simp only [Function.comp_apply, sum_cube]
+  simp only [Function.comp_apply, NyushiMath.sum_Icc_cube]
   field_simp
   ring
 

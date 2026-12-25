@@ -304,34 +304,14 @@ theorem b_div_a_of_even {n : ℕ} (hn : 3 ≤ n) (he : Even n) :
 /-- (n + 1)/(4(n - 2)) = (1 + 1/n)/(4(1 - 2/n)) → 1/4（n → ∞）。 -/
 theorem tendsto_odd :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1) / (4 * ((n : ℝ) - 2))) atTop (𝓝 (1 / 4)) := by
-  have h0 := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have h : Tendsto (fun n : ℕ ↦ (1 + 1 / (n : ℝ)) / (4 * (1 - 2 * (1 / (n : ℝ))))) atTop
-      (𝓝 ((1 + 0) / (4 * (1 - 2 * 0)))) :=
-    (tendsto_const_nhds.add h0).div
-      (tendsto_const_nhds.mul (tendsto_const_nhds.sub (tendsto_const_nhds.mul h0))) (by norm_num)
-  norm_num at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop 3] with n hn
-  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have h0 : (n : ℝ) ≠ 0 := by linarith
-  have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
-  field_simp
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (1 : ℝ) (-8) 1 (d := 4) (by norm_num) using 2
+  ring
 
 /-- (n - 4)/(4(n - 1)) = (1 - 4/n)/(4(1 - 1/n)) → 1/4（n → ∞）。 -/
 theorem tendsto_even :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) - 4) / (4 * ((n : ℝ) - 1))) atTop (𝓝 (1 / 4)) := by
-  have h0 := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have h : Tendsto (fun n : ℕ ↦ (1 - 4 * (1 / (n : ℝ))) / (4 * (1 - 1 / (n : ℝ)))) atTop
-      (𝓝 ((1 - 4 * 0) / (4 * (1 - 0)))) :=
-    (tendsto_const_nhds.sub (tendsto_const_nhds.mul h0)).div
-      (tendsto_const_nhds.mul (tendsto_const_nhds.sub h0)) (by norm_num)
-  norm_num at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop 3] with n hn
-  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have h0 : (n : ℝ) ≠ 0 := by linarith
-  have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
-  field_simp
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (-4 : ℝ) (-4) 1 (d := 4) (by norm_num) using 2
+  ring
 
 /-- (4) b_n/a_n → 1/4（n → ∞）。 -/
 theorem part4 : Tendsto (fun n ↦ (b n : ℝ) / a n) atTop (𝓝 (1 / 4)) := by

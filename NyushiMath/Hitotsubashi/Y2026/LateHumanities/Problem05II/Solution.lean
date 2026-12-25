@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Volume
 
 /-!
@@ -77,54 +78,14 @@ theorem integral_exp_neg_two_mul (a b : ℝ) :
     integral_exp, smul_eq_mul]
   ring
 
-/-- -(1/2)e^{-2x} は e^{-2x} の原始関数。 -/
-theorem hasDerivAt_neg_exp_div_two (x : ℝ) :
-    HasDerivAt (fun x ↦ -exp (-2 * x) / 2) (exp (-2 * x)) x := by
-  have h₁ : HasDerivAt (fun x ↦ -2 * x) (-2) x := by
-    simpa using (hasDerivAt_id x).const_mul (-2)
-  convert h₁.exp.neg.div_const 2 using 1
-  ring
-
-/-- 部分積分：端点で cos 2x = 1 なら，J = ∫_a^b cos 2x · e^{-2x} dx について
-J = [-(1/2)e^{-2x} cos 2x]_a^b - K = A - K（K = ∫_a^b sin 2x · e^{-2x} dx）。 -/
-theorem integral_cos_mul_exp {a b : ℝ} (ha : cos (2 * a) = 1) (hb : cos (2 * b) = 1) :
-    ∫ x in a..b, cos (2 * x) * exp (-2 * x) =
-      (exp (-2 * a) - exp (-2 * b)) / 2 - ∫ x in a..b, sin (2 * x) * exp (-2 * x) := by
-  have hu : ∀ x, HasDerivAt (fun x ↦ cos (2 * x)) (-sin (2 * x) * 2) x := fun x ↦ by
-    simpa using ((hasDerivAt_id x).const_mul 2).cos
-  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := a) (b := b)
-    (fun x _ ↦ hu x) (fun x _ ↦ hasDerivAt_neg_exp_div_two x)
-    ((by fun_prop : Continuous fun x ↦ -sin (2 * x) * 2).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun x ↦ exp (-2 * x)).intervalIntegrable _ _)
-  have hK : ∫ x in a..b, -sin (2 * x) * 2 * (-exp (-2 * x) / 2) =
-      ∫ x in a..b, sin (2 * x) * exp (-2 * x) :=
-    intervalIntegral.integral_congr fun x _ ↦ by ring
-  rw [h, hK, ha, hb]
-  ring
-
-/-- 部分積分：端点で sin 2x = 0 なら，K = [-(1/2)e^{-2x} sin 2x]_a^b + J = J。 -/
-theorem integral_sin_mul_exp {a b : ℝ} (ha : sin (2 * a) = 0) (hb : sin (2 * b) = 0) :
-    ∫ x in a..b, sin (2 * x) * exp (-2 * x) = ∫ x in a..b, cos (2 * x) * exp (-2 * x) := by
-  have hu : ∀ x, HasDerivAt (fun x ↦ sin (2 * x)) (cos (2 * x) * 2) x := fun x ↦ by
-    simpa using ((hasDerivAt_id x).const_mul 2).sin
-  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := a) (b := b)
-    (fun x _ ↦ hu x) (fun x _ ↦ hasDerivAt_neg_exp_div_two x)
-    ((by fun_prop : Continuous fun x ↦ cos (2 * x) * 2).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun x ↦ exp (-2 * x)).intervalIntegrable _ _)
-  have hJ : ∫ x in a..b, cos (2 * x) * 2 * (-exp (-2 * x) / 2) =
-      -∫ x in a..b, cos (2 * x) * exp (-2 * x) := by
-    rw [← intervalIntegral.integral_neg]
-    exact intervalIntegral.integral_congr fun x _ ↦ by ring
-  rw [h, hJ, ha, hb]
-  ring
-
-/-- J = A - K，K = J より J = A/2 = (e^{-2a} - e^{-2b})/4。 -/
+/-- 端点で cos 2x = 1，sin 2x = 0 なら，J = ∫_a^b cos 2x · e^{-2x} dx について
+J = [e^{-2x}(-2 cos 2x + 2 sin 2x)/8]_a^b = (e^{-2a} - e^{-2b})/4 = A/2。 -/
 theorem integral_cos_mul_exp_eq {a b : ℝ} (hca : cos (2 * a) = 1) (hcb : cos (2 * b) = 1)
     (hsa : sin (2 * a) = 0) (hsb : sin (2 * b) = 0) :
     ∫ x in a..b, cos (2 * x) * exp (-2 * x) = (exp (-2 * a) - exp (-2 * b)) / 4 := by
-  have h₁ := integral_cos_mul_exp hca hcb
-  have h₂ := integral_sin_mul_exp hsa hsb
-  linarith
+  simp_rw [mul_comm (cos _)]
+  rw [NyushiMath.integral_exp_mul_cos (by norm_num), hca, hcb, hsa, hsb]
+  ring
 
 /-- 半角公式 sin²x = (1 - cos 2x)/2 より ∫_a^b sin²x · e^{-2x} dx = (A - J)/2 = A/4。 -/
 theorem integral_sin_sq_mul_exp {a b : ℝ} (hca : cos (2 * a) = 1) (hcb : cos (2 * b) = 1)

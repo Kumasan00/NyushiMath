@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ArcLength
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -101,30 +102,6 @@ theorem g_of_three_le {x : ℝ} (hx : 3 ≤ x) : g x = x - 4 := by
   rw [g, abs_of_nonpos (by linarith : 2 - x ≤ 0), abs_of_nonneg (by linarith)]
   ring
 
-/-- 点 (a, c) と点 (b, d) を結ぶ傾き m の線分は，直線 y - c = m(x - a) の a ≦ x ≦ b の部分。 -/
-theorem mem_segment_iff {a b c d m : ℝ} (hab : a < b) (hd : d - c = m * (b - a)) (p : Plane) :
-    p ∈ segment ℝ (!₂[a, c] : Plane) !₂[b, d] ↔
-      p 0 ∈ Set.Icc a b ∧ p 1 - c = m * (p 0 - a) := by
-  have hba : 0 < b - a := sub_pos.2 hab
-  rw [segment_eq_image']
-  constructor
-  · rintro ⟨t, ⟨ht₀, ht₁⟩, rfl⟩
-    simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Set.mem_Icc]
-    refine ⟨⟨by nlinarith, by nlinarith⟩, ?_⟩
-    rw [hd]
-    ring
-  · rintro ⟨⟨h₁, h₂⟩, h⟩
-    refine ⟨(p 0 - a) / (b - a), ⟨div_nonneg (by linarith) hba.le,
-      (div_le_one hba).2 (by linarith)⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simp [div_mul_cancel₀ _ hba.ne']
-    · simp only [Fin.mk_one, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
-        Matrix.cons_val_one, Matrix.cons_val_zero]
-      rw [hd, mul_left_comm, div_mul_cancel₀ _ hba.ne']
-      linarith
-
 /-- (2) y = g(x) のグラフは，点 (1, -1)，(2, 0)，(3, -1) をこの順に線分でつなぎ，(1, -1) から
 傾き -1 の半直線を左へ，(3, -1) から傾き 1 の半直線を右へ延ばした折れ線。 -/
 theorem part2 :
@@ -132,10 +109,11 @@ theorem part2 :
       segment ℝ !₂[1, -1] !₂[2, 0] ∪ segment ℝ !₂[2, 0] !₂[3, -1] ∪
       {p : Plane | 3 ≤ p 0 ∧ p 1 - (-1) = 1 * (p 0 - 3)} := by
   ext p
-  simp only [Set.mem_union, mem_segment_iff (a := 1) (b := 2) (c := -1) (d := 0) (m := 1)
-      (by norm_num) (by norm_num),
-    mem_segment_iff (a := 2) (b := 3) (c := 0) (d := -1) (m := -1)
-      (by norm_num) (by norm_num),
+  -- 2つの線分は，直線 y = x - 2 の 1 ≦ x ≦ 2 の部分と，直線 y = -x + 2 の 2 ≦ x ≦ 3 の部分。
+  rw [NyushiMath.segment_eq_of_snd_eq_fin_two (m := 1) (k := -2) (by norm_num) (by norm_num),
+    NyushiMath.segment_eq_of_snd_eq_fin_two (m := -1) (k := 2) (by norm_num) (by norm_num)]
+  simp only [Set.mem_union, Matrix.cons_val_zero, Set.uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2),
+    Set.uIcc_of_le (by norm_num : (2 : ℝ) ≤ 3),
     graphG, Set.mem_ofPred_eq, Set.mem_Icc]
   constructor
   · intro h

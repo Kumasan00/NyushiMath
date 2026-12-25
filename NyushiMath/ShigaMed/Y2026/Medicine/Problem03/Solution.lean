@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.MeanInequality
 
@@ -191,21 +192,14 @@ theorem mem_locus_iff {a : ℝ} (ha : 0 < a) (P : Plane) :
 theorem mem_segment_iff {a b : ℝ} (ha : 0 < a) (P : Plane) :
     P ∈ segment ℝ (!₂[a / 2, a / 2] : Plane) !₂[a, b] ↔
       a * (P 1 - a / 2) = (2 * b - a) * (P 0 - a / 2) ∧ a / 2 ≤ P 0 ∧ P 0 ≤ a := by
-  rw [segment_eq_image]
-  simp only [Set.mem_image, NyushiMath.vec_smul_fin_two, NyushiMath.vec_add_fin_two]
-  constructor
-  · rintro ⟨t, ⟨ht0, ht1⟩, rfl⟩
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    exact ⟨by ring, by nlinarith, by nlinarith⟩
-  · rintro ⟨h, hl, hr⟩
-    refine ⟨(2 * P 0 - a) / a, ⟨div_nonneg (by linarith) ha.le, ?_⟩, ?_⟩
-    · rw [div_le_one ha]
-      linarith
-    · refine (NyushiMath.eq_vec_iff_fin_two.2 ⟨?_, ?_⟩).symm
-      · field_simp
-        ring
-      · field_simp
-        linear_combination 2 * h
+  rw [NyushiMath.segment_eq_of_snd_eq_fin_two (m := (2 * b - a) / a)
+    (k := a / 2 - (2 * b - a) / 2) (by simp; field_simp; ring) (by simp; field_simp; ring)]
+  simp only [Set.mem_ofPred_eq, Matrix.cons_val_zero, Set.uIcc_of_le (by linarith : a / 2 ≤ a),
+    Set.mem_Icc]
+  rw [and_comm]
+  refine and_congr_left fun _ ↦ ?_
+  field_simp
+  constructor <;> intro h <;> linarith
 
 /-- (3) P の軌跡は，点 (a/2, a/2) と点 (a, 0) を結ぶ線分と，点 (a/2, a/2) と点 (a, a) を結ぶ線分を
 合わせたものから，2点 (a, 0)，(a, a) を除いたもの（点 (a/2, a/2) は含む）。 -/

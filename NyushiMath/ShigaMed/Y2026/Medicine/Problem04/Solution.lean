@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -120,15 +121,8 @@ noncomputable def gap (t x : ℝ) : ℝ := f₁ t * (x - t) + f t - f x
 /-- 共通の接線をもつ条件：x = t で2曲線 y = g(x)，y = h(x) の接線が一致すれば，値と微分係数が
 それぞれ等しい。 -/
 theorem eq_of_tangent_eq {g h : ℝ → ℝ} {t : ℝ} (hT : tangent g t = tangent h t) :
-    g t = h t ∧ deriv g t = deriv h t := by
-  have h1 : (t, g t) ∈ tangent h t := by
-    rw [← hT]
-    simp [tangent]
-  have h2 : (t + 1, deriv g t + g t) ∈ tangent h t := by
-    rw [← hT]
-    simp [tangent]
-  simp only [tangent, Set.mem_ofPred_eq] at h1 h2
-  constructor <;> linarith
+    g t = h t ∧ deriv g t = deriv h t :=
+  (NyushiMath.line_eq_line_iff_point_slope.1 hT).symm
 
 /-- C の式 y = 2x log(x + 1) は f(x) + x² で，微分係数は f'(x) + 2x。 -/
 theorem hasDerivAt_curveC {x : ℝ} (hx : -1 < x) : HasDerivAt curveC (f₁ x + 2 * x) x := by

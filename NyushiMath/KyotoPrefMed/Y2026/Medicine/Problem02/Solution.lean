@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegularPolygon
+import NyushiMath.Lib.Triangle
 
 /-!
 # 京都府立医科大学 2026年度入試 医学部 第2問
@@ -426,37 +427,10 @@ theorem exists_circle {n : ℕ} [NeZero n] (hn : 3 ≤ n) {V : Fin n → Plane}
 theorem mem_segment_of_lineForm_eq_zero {A B X c : Plane} {r : ℝ} (hA : dist A c = r)
     (hB : dist B c = r) (hX : dist X c ≤ r) (hAB : A ≠ B) (h : lineForm A B X = 0) :
     X ∈ segment ℝ A B := by
-  have hd : 0 < dist A B ^ 2 := by have := dist_pos.2 hAB; positivity
-  have hr := pow_le_pow_left₀ dist_nonneg hX 2
-  have hA2 := congrArg (· ^ 2) hA
-  have hB2 := congrArg (· ^ 2) hB
-  simp only [NyushiMath.dist_sq_eq_fin_two] at hd hr hA2 hB2
   rw [lineForm_apply] at h
-  set d := (A 0 - B 0) ^ 2 + (A 1 - B 1) ^ 2 with hddef
-  set t := ((X 0 - A 0) * (B 0 - A 0) + (X 1 - A 1) * (B 1 - A 1)) / d with ht
-  have htd : t * d = (X 0 - A 0) * (B 0 - A 0) + (X 1 - A 1) * (B 1 - A 1) :=
-    div_mul_cancel₀ _ hd.ne'
-  have h0 : X 0 = A 0 + t * (B 0 - A 0) := by
-    apply mul_right_cancel₀ hd.ne'
-    linear_combination (-(B 0 - A 0)) * htd - (B 1 - A 1) * h + (X 0 - A 0) * hddef
-  have h1 : X 1 = A 1 + t * (B 1 - A 1) := by
-    apply mul_right_cancel₀ hd.ne'
-    linear_combination (-(B 1 - A 1)) * htd + (B 0 - A 0) * h + (X 1 - A 1) * hddef
-  -- 円の内部の条件は t(1 - t) ≧ 0
-  have hk : 0 ≤ t * (1 - t) := by
-    have : 0 ≤ (t * (1 - t)) * d := by
-      rw [h0, h1] at hr
-      refine (sub_nonneg.2 hr).trans_eq ?_
-      rw [hddef]
-      linear_combination (t - 1) * hA2 - t * hB2
-    exact nonneg_of_mul_nonneg_left this hd
-  have ht01 : 0 ≤ t ∧ t ≤ 1 := by constructor <;> nlinarith
-  rw [segment_eq_image_lineMap]
-  refine ⟨t, ht01, ?_⟩
-  ext i
-  fin_cases i
-  · simp [AffineMap.lineMap_apply, h0]; ring
-  · simp [AffineMap.lineMap_apply, h1]; ring
+  refine mem_segment_iff_wbtw.2 (Collinear.wbtw_of_dist_eq_of_dist_le ?_ hA hX hB hAB)
+  rw [NyushiMath.collinear_iff_cross_eq_zero_fin_two]
+  linarith
 
 /-- 両端の頂点の番号が a < b である線分（辺または対角線）の番号の組 (a, b) 全体。 -/
 def chords (n : ℕ) : Finset (Fin n × Fin n) := {e | e.1 < e.2}
@@ -1080,16 +1054,8 @@ theorem part3 {V : (n : ℕ) → Fin n → Plane}
     have : (n : ℝ) + 1 ≠ 0 := by linarith
     field_simp
   have h4 : Tendsto (fun n : ℕ ↦ ((n : ℝ) - 3) / (3 * (n + 1))) atTop (𝓝 (1 / 3)) := by
-    have h : Tendsto (fun n : ℕ ↦ (1 - 3 * (n : ℝ)⁻¹) / (3 * (1 + (n : ℝ)⁻¹)))
-        atTop (𝓝 ((1 - 3 * 0) / (3 * (1 + 0)))) :=
-      ((hinv.const_mul 3).const_sub 1).div ((hinv.const_add 1).const_mul 3) (by norm_num)
-    rw [show ((1 - 3 * 0) / (3 * (1 + 0)) : ℝ) = 1 / 3 by norm_num] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop 3] with n hn
-    have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-    have : (n : ℝ) ≠ 0 := by linarith
-    have : (n : ℝ) + 1 ≠ 0 := by linarith
-    field_simp
+    convert tendsto_add_mul_div_add_mul_atTop_nhds (-3 : ℝ) 3 1 (d := 3) (by norm_num) using 2
+    ring
   have h := ((h1.const_mul 2).const_sub 3).sub h2 |>.add h4
   rw [show (3 - 2 * 0 - 0 + 1 / 3 : ℝ) = 10 / 3 by norm_num] at h
   refine h.congr' ?_

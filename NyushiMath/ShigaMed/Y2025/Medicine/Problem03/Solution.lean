@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Vector
 
 /-!
 # 滋賀医科大学 2025年度入試 医学部 第3問
@@ -60,21 +61,9 @@ theorem deriv_f (a b t : ℝ) : deriv (f a b) t = 3 * a * t ^ 2 + b := by
 /-- x 座標が t の点における C の接線の方程式：y = (3at² + b)x - 2at³。 -/
 theorem mem_tangent_iff (a b t : ℝ) (X : Plane) :
     X ∈ tangent a b t ↔ X 1 = (3 * a * t ^ 2 + b) * X 0 + -2 * a * t ^ 3 := by
-  rw [tangent, AffineSubspace.mem_mk', Submodule.mem_span_singleton, deriv_f]
-  constructor
-  · rintro ⟨s, hs⟩
-    have h0 : s = X 0 - t := by simpa using congrArg (fun Y : Plane ↦ Y 0) hs
-    have h1 : s * (3 * a * t ^ 2 + b) = X 1 - (a * t ^ 3 + b * t) := by
-      simpa [f] using congrArg (fun Y : Plane ↦ Y 1) hs
-    rw [h0] at h1
-    linear_combination -h1
-  · intro h
-    refine ⟨X 0 - t, ?_⟩
-    ext i
-    fin_cases i
-    · simp
-    · simp [f, h]
-      ring
+  rw [tangent, deriv_f, NyushiMath.mem_mk'_span_slope_iff_fin_two]
+  simp only [f, Matrix.cons_val_zero, Matrix.cons_val_one]
+  constructor <;> intro h <;> linear_combination h
 
 /-- C の接線の方向ベクトルは (1, 3at² + b)。 -/
 theorem tangent_direction (a b t : ℝ) :

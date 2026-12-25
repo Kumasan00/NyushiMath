@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
@@ -206,21 +207,8 @@ theorem C_mem_and_l_eq : (!₂[√3 / 2, -1 / 2] : Plane) ∈ S ∧ l !₂[√3 
 /-- l の値を最大にする点 C は C(√3/2, -1/2) ただ1つで，AC · BC = 3。 -/
 theorem main : maximizers = {!₂[√3 / 2, -1 / 2]} ∧ IsGreatest (l '' S) 3 := by
   obtain ⟨hS, hl⟩ := C_mem_and_l_eq
-  have hG : IsGreatest (l '' S) 3 := by
-    refine ⟨⟨_, hS, hl⟩, ?_⟩
-    rintro _ ⟨P, hP, rfl⟩
-    exact l_le_three hP
-  refine ⟨?_, hG⟩
-  ext P
-  rw [Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hP, hmax⟩
-    have h₁ : 3 ≤ l P := hl ▸ hmax.2 ⟨_, hS, rfl⟩
-    exact eq_of_l_eq_three hP (le_antisymm (l_le_three hP) h₁)
-  · rintro rfl
-    refine ⟨hS, ?_⟩
-    rw [hl]
-    exact hG
+  exact (NyushiMath.isGreatest_and_sep_eq_singleton_of_le hS hl (fun _ hP ↦ l_le_three hP)
+    fun _ hP h ↦ eq_of_l_eq_three hP h).symm
 
 namespace Alt.Coordinate
 

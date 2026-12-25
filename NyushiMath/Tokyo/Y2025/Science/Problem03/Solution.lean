@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Vector
@@ -127,11 +128,9 @@ theorem coords (a b : ℝ) (A B C D E F G H : Plane) (hP : IsParallelogram A B C
       norm_comb_sq _ _ hpq] at hdAB
     linear_combination hdAB
   · -- ∠ABC = π/6
-    have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (A - B) (C - B)
-    rw [show InnerProductGeometry.angle (A - B) (C - B) = π / 6 from hang, cos_pi_div_six,
-      ← dist_eq_norm, hdAB, norm_sub_rev, ← dist_eq_norm, hdBC, hAB, hCB,
-      inner_comb _ _ hpq] at h
-    linear_combination -h
+    have h := NyushiMath.inner_sub_sub_eq_dist_mul_cos B A C
+    rw [hang, cos_pi_div_six, dist_comm B A, hdAB, hdBC, hAB, hCB, inner_comb _ _ hpq] at h
+    linear_combination h
   · -- 面積 = PQ
     rw [dist_eq_norm, dist_eq_norm, norm_sub_rev F G, hsAtC]
     ring
@@ -818,11 +817,9 @@ theorem right_angles (A B C D E F G H : Plane) (hABDC : A - B = D - C)
   obtain ⟨sA, tB, tC, -, -, -, -, -, hpq, hBF, hAF, hBG, hCG, -, -⟩ :=
     vec_repr A B C D E F G H hABDC hR
   constructor
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-      vsub_eq_sub, vsub_eq_sub, hBF, hAF, inner_comb _ _ hpq]
+  · rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero, hBF, hAF, inner_comb _ _ hpq]
     ring
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-      vsub_eq_sub, vsub_eq_sub, hBG, hCG, inner_comb _ _ hpq]
+  · rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero, hBG, hCG, inner_comb _ _ hpq]
     ring
 
 /-- △ABC = ½ ab sin(π/6) = ab/4。 -/
@@ -874,11 +871,9 @@ theorem angle_FAB (a b : ℝ) (hab : a ≤ b) (A B C D E F G H : Plane)
     ring
   have hdot : sA * ‖E - F‖ * (tC * ‖E - F‖) - tB * ‖G - F‖ * ((1 - tB) * ‖G - F‖) =
       a * b * (√3 / 2) := by
-    have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (A - B) (C - B)
-    rw [show InnerProductGeometry.angle (A - B) (C - B) = π / 6 from hang, cos_pi_div_six,
-      ← dist_eq_norm, hdAB, norm_sub_rev, ← dist_eq_norm, hdBC, hAB, hCB,
-      inner_comb _ _ hpq] at h
-    linear_combination -h
+    have h := NyushiMath.inner_sub_sub_eq_dist_mul_cos B A C
+    rw [hang, cos_pi_div_six, dist_comm B A, hdAB, hdBC, hAB, hCB, inner_comb _ _ hpq] at h
+    linear_combination h
   have hcross : sA * ‖E - F‖ * ((1 - tB) * ‖G - F‖) + tB * ‖G - F‖ * (tC * ‖E - F‖) =
       a * b / 2 := by
     linear_combination 2 * hABC

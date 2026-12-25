@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
@@ -62,8 +63,7 @@ theorem basis_data (h : IsoTriangle A B C θ) :
   have hu : ‖B - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, h₁]
   have hv : ‖C - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, h₂]
   refine ⟨hu, hv, ?_⟩
-  rw [← h₃, EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-    hu, hv, mul_one, div_one]
+  rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, h₁, h₂, h₃, one_mul, one_mul]
 
 /-- 斜交座標での2点間の距離の2乗は Q で表される。 -/
 theorem dist_pt (h : IsoTriangle A B C θ) (x y x' y' : ℝ) :

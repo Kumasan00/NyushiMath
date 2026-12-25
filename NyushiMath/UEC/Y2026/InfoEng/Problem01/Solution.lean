@@ -75,31 +75,10 @@ theorem part1 :
     {x | x ∈ Ioo 0 π ∧ IsLocalMax f x} = {π / 5} ∧
       {x | x ∈ Ioo 0 π ∧ IsLocalMin f x} = {3 * π / 5} := by
   have hπ := pi_pos
-  refine ⟨Subset.antisymm ?_ ?_, Subset.antisymm ?_ ?_⟩
-  · rintro x ⟨⟨h₀, h₁⟩, hx⟩
-    rcases lt_or_ge x (π / 5) with h | h
-    · exact absurd hx (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h₀.le, h⟩ strictMonoOn_left)
-    rcases h.eq_or_lt with h | h
-    · exact h.symm
-    rcases le_or_gt x (3 * π / 5) with h' | h'
-    · exact absurd hx (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, h'⟩ strictAntiOn_mid)
-    · exact absurd hx (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h'.le, h₁⟩ strictMonoOn_right)
-  · rintro x rfl
-    exact ⟨⟨by linarith, by linarith⟩, isLocalMax_of_mono_anti (by linarith) (by linarith)
-      (strictMonoOn_left.monotoneOn.mono Ioc_subset_Icc_self)
-      (strictAntiOn_mid.antitoneOn.mono Ico_subset_Icc_self)⟩
-  · rintro x ⟨⟨h₀, h₁⟩, hx⟩
-    rcases le_or_gt x (π / 5) with h | h
-    · exact absurd hx (NyushiMath.not_isLocalMin_of_strictMonoOn ⟨h₀, h⟩ strictMonoOn_left)
-    rcases lt_or_ge x (3 * π / 5) with h' | h'
-    · exact absurd hx (NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h.le, h'⟩ strictAntiOn_mid)
-    rcases h'.eq_or_lt with h' | h'
-    · exact h'.symm
-    · exact absurd hx (NyushiMath.not_isLocalMin_of_strictMonoOn ⟨h', h₁.le⟩ strictMonoOn_right)
-  · rintro x rfl
-    exact ⟨⟨by linarith, by linarith⟩, isLocalMin_of_anti_mono (by linarith) (by linarith)
-      (strictAntiOn_mid.antitoneOn.mono Ioc_subset_Icc_self)
-      (strictMonoOn_right.monotoneOn.mono Ico_subset_Icc_self)⟩
+  exact NyushiMath.sep_isLocalExtr_eq_of_mono_anti_mono isOpen_Ioo ⟨by linarith, by linarith⟩
+    ⟨by linarith, by linarith⟩ (by linarith)
+    (strictMonoOn_left.mono fun x hx ↦ ⟨hx.1.1.le, hx.2⟩) (strictAntiOn_mid.mono inter_subset_right)
+    (strictMonoOn_right.mono fun x hx ↦ ⟨hx.2, hx.1.2.le⟩)
 
 /-- 2倍角・3倍角の公式より f(x) = 2 sin x (4 cos x - 1)(cos x + 1)。 -/
 theorem f_eq_mul (x : ℝ) : f x = 2 * sin x * (4 * cos x - 1) * (cos x + 1) := by

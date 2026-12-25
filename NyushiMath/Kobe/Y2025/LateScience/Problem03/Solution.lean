@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Triangle
@@ -62,13 +63,9 @@ theorem affineIndependent_of_isTriangle {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π /
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto
   rw [affineIndependent_iff_not_collinear_set, hs,
-    collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, h.2.2]
-  obtain ⟨hB, hC, -⟩ := h
-  rintro (rfl | rfl | h | h)
-  · rw [dist_self] at hC
-    exact zero_ne_one hC
-  · rw [dist_self] at hB
-    exact zero_ne_one hB
+    NyushiMath.collinear_iff_angle (dist_pos.1 (by rw [dist_comm, h.2.1]; exact one_pos))
+      (dist_pos.1 (by rw [dist_comm, h.1]; exact one_pos)), h.2.2]
+  rintro (h | h)
   · linarith [hθ.1]
   · linarith [hθ.2]
 
@@ -320,9 +317,7 @@ theorem norm_inner_of_isTriangle {θ : ℝ} {A B C : Plane} (h : IsTriangle θ A
   have hB' : ‖B - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hB]
   have hC' : ‖C - A‖ = 1 := by rw [← dist_eq_norm, dist_comm, hC]
   refine ⟨hB', hC', ?_⟩
-  rw [← hθ, EuclideanGeometry.angle, InnerProductGeometry.cos_angle, vsub_eq_sub, vsub_eq_sub,
-    hB', hC', real_inner_comm]
-  simp
+  rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, hB, hC, angle_comm, hθ, one_mul, one_mul]
 
 /-- |u→| = |v→| = 1，u→・v→ = c のとき，u→・(au→ + bv→) = a + bc。 -/
 theorem inner_left_smul_add_smul {u v : Plane} {c : ℝ} (hu : ‖u‖ = 1)

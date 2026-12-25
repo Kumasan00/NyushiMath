@@ -1,12 +1,14 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.InscribedAngle
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 筑波大学 2025年度入試 文理共通 第3問
@@ -491,19 +493,15 @@ theorem D_eq_of_quadratic {a : ℝ} (ha : 1 < a) (hq : a ^ 2 - a - 1 = 0)
 /-- a² - a - 1 = 0 のとき，D(2a/3, 2(a + 2)/3) について DA→·DB→ = 0 なので ∠ADB = π/2。 -/
 theorem angle_ADB {a : ℝ} (hq : a ^ 2 - a - 1 = 0) :
     ∠ (A a) !₂[2 * a / 3, 2 * (a + 2) / 3] (B a) = π / 2 := by
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    vsub_eq_sub, vsub_eq_sub, NyushiMath.inner_eq_fin_two]
-  simp only [A, B, PiLp.sub_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+  rw [NyushiMath.angle_eq_pi_div_two_iff_fin_two]
+  simp only [A, B, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   linear_combination (-16 / 9) * hq
 
 /-- AB の中点は (a/2, 0)。 -/
 theorem midpoint_AB (a : ℝ) : midpoint ℝ (A a) (B a) = !₂[a / 2, 0] := by
-  ext i
-  fin_cases i
-  · simp [midpoint_eq_smul_add, A, B]
-    ring
-  · simp [midpoint_eq_smul_add, A, B]
+  rw [A, B, NyushiMath.vec_midpoint_fin_two, NyushiMath.vec_eq_iff_fin_two]
+  constructor <;> ring
 
 /-- a > 0 のとき，AB = 3a。 -/
 theorem dist_AB {a : ℝ} (ha : 0 < a) : dist (A a) (B a) = 3 * a := by
@@ -603,19 +601,9 @@ namespace Alt.Distance
 theorem exists_eq_affineSpan_pair {P : Plane} {ℓ : AffineSubspace ℝ Plane}
     (hdim : Module.finrank ℝ ℓ.direction = 1) (hP : P ∈ ℓ) :
     ∃ Q, P ≠ Q ∧ ℓ = line[ℝ, P, Q] := by
-  obtain ⟨v, hv, -⟩ := finrank_eq_one_iff'.1 hdim
-  have hv' : (v : Plane) ≠ 0 := fun h ↦ hv (Subtype.ext h)
-  have hQ : (v : Plane) +ᵥ P ∈ ℓ := AffineSubspace.vadd_mem_of_mem_direction v.property hP
-  have hne : P ≠ (v : Plane) +ᵥ P := fun h ↦ hv' (by
-    have := congrArg (· -ᵥ P) h
-    simpa using this.symm)
-  refine ⟨_, hne, ?_⟩
-  have hle : line[ℝ, P, (v : Plane) +ᵥ P] ≤ ℓ := affineSpan_le.2 (Set.pair_subset hP hQ)
-  refine (AffineSubspace.eq_of_direction_eq_of_nonempty_of_le ?_
-    ⟨P, left_mem_affineSpan_pair ℝ _ _⟩ hle).symm
-  refine Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le hle) ?_
-  rw [hdim, direction_affineSpan, vectorSpan_pair]
-  exact finrank_span_singleton (vsub_ne_zero.2 hne)
+  obtain ⟨v, hv, h⟩ := NyushiMath.exists_forall_mem_iff_eq_add_smul hdim hP
+  have hne : P ≠ P + v := by simpa using hv
+  exact ⟨_, hne, NyushiMath.eq_line_of_mem_of_mem hdim hP ((h _).2 ⟨1, by rw [one_smul]⟩) hne⟩
 
 /-- 点と直線の距離：Q ≠ A のとき，直線 AQ と C が接する（中心 (1, 1) と直線 AQ の距離が
 半径 1 に等しい）のは，u = x_Q - 2a，v = y_Q について v(2a(a - 1)v + (2a - 1)u) = 0 のとき。 -/

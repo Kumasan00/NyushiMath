@@ -35,13 +35,10 @@ def CCWOrder (T P Q R S : ℂ) : Prop :=
     P - T = ‖P - T‖ * exp (a * I) ∧ Q - T = ‖Q - T‖ * exp (b * I) ∧
     R - T = ‖R - T‖ * exp (c * I) ∧ S - T = ‖S - T‖ * exp (d * I)
 
-/-- ベクトル BA と BC の内積が 0 ならば ∠ABC = π/2。 -/
+/-- ベクトル BA と BC の内積が 0 ならば ∠ABC = π/2（成分を差のまま使う形）。 -/
 theorem angle_of_inner {a b c : ℂ}
-    (h : (a - b).re * (c - b).re + (a - b).im * (c - b).im = 0) : ∠ a b c = π / 2 := by
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    vsub_eq_sub, vsub_eq_sub, Complex.inner]
-  simp only [mul_re, conj_re, conj_im]
-  linarith
+    (h : (a - b).re * (c - b).re + (a - b).im * (c - b).im = 0) : ∠ a b c = π / 2 :=
+  NyushiMath.angle_eq_pi_div_two_iff_complex.2 h
 
 /-- p ≠ q，σ = ±1 のとき，r = q + σi(q - p)，s = p + σi(q - p) とすると PQRS は正方形。 -/
 theorem isSquareQuad_of {p q : ℂ} {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) (hpq : p ≠ q) :
@@ -134,14 +131,6 @@ theorem eq_I_mul_of_perp {u v : ℂ} (hn : ‖v‖ = ‖u‖) (hperp : u.re * v.
     have h2 : v.im + u.re = 0 := by nlinarith [sq_nonneg (v.re - u.im), sq_nonneg (v.im + u.re)]
     apply Complex.ext <;> simp <;> linarith
 
-/-- ∠ABC = π/2 ならば，ベクトル BA と BC の内積は 0。 -/
-theorem inner_of_angle {a b c : ℂ} (h : ∠ a b c = π / 2) :
-    (a - b).re * (c - b).re + (a - b).im * (c - b).im = 0 := by
-  have := (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 h
-  rw [vsub_eq_sub, vsub_eq_sub, Complex.inner] at this
-  simp only [mul_re, conj_re, conj_im] at this
-  linarith
-
 /-- 正方形 PQRS は，ある σ = ±1 で r = q + σi(q - p)，s = p + σi(q - p) と表せる（QR→ は
 PQ→ を 90° 回転したもので，4つの角が直角なので PS→ = QR→）。 -/
 theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
@@ -152,8 +141,8 @@ theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
   have hr : r - q = I * (q - p) ∨ r - q = -(I * (q - p)) := by
     refine eq_I_mul_of_perp ?_ ?_
     · rw [norm_sub_rev r q, ← h1, norm_sub_rev]
-    · have := inner_of_angle hQ
-      simp only [sub_re, sub_im] at this ⊢
+    · have := NyushiMath.angle_eq_pi_div_two_iff_complex.1 hQ
+      simp only [sub_re, sub_im]
       linarith
   -- 4つの角が直角なので PS→ = QR→
   have hw : r - q = s - p := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hP hQ hR hS

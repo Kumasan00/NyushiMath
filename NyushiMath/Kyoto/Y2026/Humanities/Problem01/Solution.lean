@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Vector
 
 /-!
 # 京都大学 2026年度入試 文系 第1問
@@ -40,24 +41,6 @@ def region (l : AffineSubspace ℝ (ℝ × ℝ)) : Set (ℝ × ℝ) :=
 /-- 図形の面積 S。 -/
 noncomputable def area (l : AffineSubspace ℝ (ℝ × ℝ)) : ℝ := (volume (region l)).toReal
 
-/-- P を通る直線 l の点は，方向ベクトル v ≠ 0 を用いて P + c v と表せる（逆も成り立つ）。 -/
-theorem exists_direction {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)}
-    (hd : Module.finrank ℝ l.direction = 1) (hP : P ∈ l) :
-    ∃ v : ℝ × ℝ, v ≠ 0 ∧ ∀ X, X ∈ l ↔ ∃ c : ℝ, X = P + c • v := by
-  obtain ⟨⟨v, hv⟩, hv0, hspan⟩ := finrank_eq_one_iff'.1 hd
-  refine ⟨v, fun h ↦ hv0 (Subtype.ext h), fun X ↦ ?_⟩
-  rw [← AffineSubspace.mk'_eq hP, AffineSubspace.mem_mk', vsub_eq_sub]
-  constructor
-  · intro hX
-    obtain ⟨c, hc⟩ := hspan ⟨X - P, hX⟩
-    refine ⟨c, ?_⟩
-    have := congrArg Subtype.val hc
-    simp only [SetLike.val_smul] at this
-    rw [this]
-    abel
-  · rintro ⟨c, rfl⟩
-    simpa using l.direction.smul_mem c hv
-
 /-- P = (s, t) が条件を満たし，l が P における C の接線ならば，l の方程式は s x + t y = 1：
 l の方向ベクトル v が OP→ に垂直でなければ，P + k v（k = -2 OP→·v/|v|²）が P 以外の共有点になる。 -/
 theorem mem_tangent_iff {t : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
@@ -65,7 +48,7 @@ theorem mem_tangent_iff {t : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ 
   obtain ⟨hC, rfl, hs, -⟩ := hP
   simp only [C, Set.mem_ofPred_eq] at hC
   obtain ⟨hd, hPl, hlC⟩ := hl
-  obtain ⟨v, hv, hmem⟩ := exists_direction hd hPl
+  obtain ⟨v, hv, hmem⟩ := NyushiMath.exists_forall_mem_iff_eq_add_smul hd hPl
   have hv2 : 0 < v.1 ^ 2 + v.2 ^ 2 := by
     by_contra h
     push Not at h

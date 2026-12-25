@@ -123,45 +123,10 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici (-1 / 3)) :=
     exact div_pos (mul_pos (by linarith [Set.mem_Ioi.1 hx]) (by linarith [Set.mem_Ioi.1 hx]))
       (sq_add_one_pos x)
 
-/-- x = -3 で極大：左の区間 x ≤ -3 で増加，右の区間 [-3, -1/3] で減少。 -/
-theorem isLocalMax_neg_three : IsLocalMax f (-3) :=
-  isLocalMax_of_mono_anti (a := -4) (by norm_num) (by norm_num : (-3 : ℝ) < -1 / 3)
-    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- x = -1/3 で極小：左の区間 [-3, -1/3] で減少，右の区間 x ≥ -1/3 で増加。 -/
-theorem isLocalMin_neg_one_third : IsLocalMin f (-1 / 3) :=
-  isLocalMin_of_anti_mono (by norm_num : (-3 : ℝ) < -1 / 3) (c := 0) (by norm_num)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
-    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
-
-/-- 極大となるのは x = -3 だけ（増減表より）。 -/
-theorem localMax_set : {x | IsLocalMax f x} = {-3} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  refine ⟨fun hm ↦ ?_, fun h ↦ h ▸ isLocalMax_neg_three⟩
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with h | h
-  · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
-      (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-  rcases lt_or_ge x (-1 / 3) with h' | h'
-  · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, h'.le⟩ strictAntiOn_Icc hm
-  · exact NyushiMath.not_isLocalMax_of_strictMonoOn (b := x + 1) ⟨h', by linarith⟩
-      (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
-
-/-- 極小となるのは x = -1/3 だけ（増減表より）。 -/
-theorem localMin_set : {x | IsLocalMin f x} = {-1 / 3} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  refine ⟨fun hm ↦ ?_, fun h ↦ h ▸ isLocalMin_neg_one_third⟩
-  by_contra hne
-  rcases le_or_gt x (-3) with h | h
-  · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x - 1) ⟨by linarith, h⟩
-      (strictMonoOn_Iic.mono Set.Icc_subset_Iic_self) hm
-  rcases lt_or_gt_of_ne hne with h' | h'
-  · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h.le, h'⟩ strictAntiOn_Icc hm
-  · exact NyushiMath.not_isLocalMin_of_strictMonoOn (b := x + 1) ⟨h', by linarith⟩
-      (strictMonoOn_Ici.mono Set.Icc_subset_Ici_self) hm
+/-- 極大となるのは x = -3 だけ，極小となるのは x = -1/3 だけ（増減表より）。 -/
+theorem localExtr_set : {x | IsLocalMax f x} = {-3} ∧ {x | IsLocalMin f x} = {-1 / 3} :=
+  NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono (by norm_num) strictMonoOn_Iic
+    strictAntiOn_Icc strictMonoOn_Ici
 
 /-- 極大値：f(-3) = 5 log 10 - 9。 -/
 theorem f_neg_three : f (-3) = 5 * log 10 - 9 := by
@@ -247,14 +212,10 @@ theorem inflection_set :
     · exact NyushiMath.not_concavity_change_of_strictConcaveOn (v := a + 1) h' (by linarith)
         (strictConcaveOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · refine ⟨f_neg_one.symm, 1, one_pos, Or.inr ⟨?_, ?_⟩⟩
-      · exact strictConcaveOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)
-      · exact strictConvexOn_Ioo.subset (Set.Ioo_subset_Ioo le_rfl (by norm_num))
-          (convex_Ioo _ _)
-    · refine ⟨f_one.symm, 1, one_pos, Or.inl ⟨?_, ?_⟩⟩
-      · exact strictConvexOn_Ioo.subset (Set.Ioo_subset_Ioo (by norm_num) le_rfl)
-          (convex_Ioo _ _)
-      · exact strictConcaveOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)
+    · exact ⟨f_neg_one.symm, NyushiMath.exists_concavity_change (sub_one_lt _) (by norm_num) (.inr
+        ⟨strictConcaveOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _), strictConvexOn_Ioo⟩)⟩
+    · exact ⟨f_one.symm, NyushiMath.exists_concavity_change (by norm_num) (lt_add_one _) (.inl
+        ⟨strictConvexOn_Ioo, strictConcaveOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
 
 /-- A は変曲点 (-1, 5 log 2 - 3)：変曲点のうち x 座標が負なのはこれだけ。 -/
 theorem isA_iff (A : ℝ × ℝ) : IsA A ↔ A = (-1, 5 * log 2 - 3) := by
@@ -322,8 +283,8 @@ theorem part1 :
       {Q | IsInflectionPoint f Q} = {(-1, 5 * log 2 - 3), (1, 5 * log 2 + 3)} ∧
       f 0 = 0 ∧ Tendsto f atBot atBot ∧ Tendsto f atTop atTop :=
   ⟨strictMonoOn_Iic.mono Set.Iio_subset_Iic_self, strictAntiOn_Icc.mono Set.Ioo_subset_Icc_self,
-    strictMonoOn_Ici.mono Set.Ioi_subset_Ici_self, localMax_set, f_neg_three, localMax_pos,
-    localMin_set, f_neg_one_third, localMin_neg, strictConcaveOn_Iio, strictConvexOn_Ioo,
+    strictMonoOn_Ici.mono Set.Ioi_subset_Ici_self, localExtr_set.1, f_neg_three, localMax_pos,
+    localExtr_set.2, f_neg_one_third, localMin_neg, strictConcaveOn_Iio, strictConvexOn_Ioo,
     strictConcaveOn_Ioi, inflection_set, f_zero, tendsto_f_atBot, tendsto_f_atTop⟩
 
 /-- (2) ℓ の方程式は y = -2x + 5 log 2 - 5。 -/
@@ -422,28 +383,21 @@ theorem not_isBounded_of_left {x y : ℝ} (hx : x < -1) (h₁ : f x < y)
 x > -1 で C は ℓ の上側，x < -1 で下側にある）。 -/
 theorem region_eq : region =
     {p | p.1 ∈ Set.Icc (-1) 0 ∧ p.2 ∈ Set.Icc (-2 * p.1 + 5 * log 2 - 5) (f p.1)} := by
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) continuous_f.continuousOn
-    (by norm_num) (fun x hx ↦ ell_lt_f hx.1) ?_ ?_ ?_
-  · -- -1 < x < 0 で C と ℓ の間の点は C，ℓ，y 軸のどれの上にもない
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ hq
-    rcases (mem_boundary_iff _).1 hq with h | h | h <;> simp only at h hx h₁ h₂
-    · exact h₂.ne h
-    · exact h₁.ne' h
-    · exact hx.2.ne h
-  · -- 境界を含めた部分のうち C，ℓ，y 軸の上にない点は，-1 < x < 0 で C と ℓ の間にある
-    rintro ⟨x, y⟩ hx hy hq
-    simp only at hx hy
-    have hx0 : x ≠ 0 := fun h ↦ hq ((mem_boundary_iff _).2 (Or.inr (Or.inr h)))
-    have hyf : y ≠ f x := fun h ↦ hq ((mem_boundary_iff _).2 (Or.inl h))
-    have hyl : y ≠ -2 * x + 5 * log 2 - 5 :=
-      fun h ↦ hq ((mem_boundary_iff _).2 (Or.inr (Or.inl h)))
-    have hx1 : x ≠ -1 := by
-      rintro rfl
-      exact hyf (le_antisymm hy.2 (f_neg_one_eq_ell ▸ hy.1))
-    exact ⟨⟨lt_of_le_of_ne hx.1 (Ne.symm hx1), lt_of_le_of_ne hx.2 hx0⟩,
-      lt_of_le_of_ne hy.1 (Ne.symm hyl), lt_of_le_of_ne hy.2 hyf⟩
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (by fun_prop)
+    continuous_f.continuousOn (by norm_num) (fun x hx ↦ ell_lt_f hx.1) (fun q hq hx ↦ ?_)
+    (fun x _ ↦ (mem_boundary_iff _).2 (.inr (.inl rfl)))
+    (fun x _ ↦ (mem_boundary_iff _).2 (.inl rfl)) ?_ ?_
+  · rcases (mem_boundary_iff q).1 hq with h | h | h
+    exacts [.inr h, .inl h, absurd h hx.2.ne]
+  · -- x = -1 では C と ℓ が接し，x = 0 は y 軸
+    rintro q (h | h) hy
+    · rw [h] at hy
+      refine (mem_boundary_iff q).2 (.inl ?_)
+      rw [h]
+      exact le_antisymm hy.2 (f_neg_one_eq_ell.trans_le hy.1)
+    · exact (mem_boundary_iff q).2 (.inr (.inr h))
   · -- それ以外の点：C と ℓ の上なら上へ，下なら下へ，間なら ℓ に平行に遠くへ行ける
-    rintro ⟨x, y⟩ hq hR
+    rintro ⟨x, y⟩ hq hxI
     have hx0 : x ≠ 0 := fun h ↦ hq ((mem_boundary_iff _).2 (Or.inr (Or.inr h)))
     have hyf : y ≠ f x := fun h ↦ hq ((mem_boundary_iff _).2 (Or.inl h))
     have hyl : y ≠ -2 * x + 5 * log 2 - 5 :=
@@ -483,7 +437,7 @@ theorem region_eq : region =
         lt_of_le_of_ne (not_lt.1 fun h' ↦ hdown ⟨by linarith, h'⟩) (Ne.symm hyl)
       have h₂ : y < f x := lt_of_le_of_ne (not_lt.1 fun h' ↦ hup ⟨h', by linarith⟩) hyf
       rcases lt_or_gt_of_ne hx0 with h₀ | h₀
-      · exact absurd ⟨⟨h, h₀⟩, h₁, h₂⟩ hR
+      · exact absurd ⟨h, h₀⟩ hxI
       · exact not_isBounded_of_right h₀ h₁ h₂
 
 /-- 部分積分と ∫ 1/(1 + x²) dx = arctan x により，

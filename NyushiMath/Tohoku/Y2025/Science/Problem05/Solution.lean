@@ -69,21 +69,14 @@ theorem coord_two_ne_one {P : Space} (hP : IsP P) : P 2 ≠ 1 :=
 /-- 2点 Y，N を通る直線上の点 X は，実数 t を用いて OX = (1 - t)ON + tOY と表せる点である。 -/
 theorem mem_line_iff (Y X : Space) :
     X ∈ line[ℝ, Y, N] ↔ ∃ t : ℝ, X 0 = t * Y 0 ∧ X 1 = t * Y 1 ∧ X 2 = 1 - t + t * Y 2 := by
-  rw [Set.pair_comm, mem_affineSpan_pair_iff_exists_lineMap_eq]
-  refine exists_congr fun t ↦ ?_
-  rw [AffineMap.lineMap_apply_module, eq_comm]
-  constructor
-  · intro h
-    refine ⟨?_, ?_, ?_⟩
-    · have := congrArg (fun Z : Space ↦ Z 0) h
-      simpa [N] using this
-    · have := congrArg (fun Z : Space ↦ Z 1) h
-      simpa [N] using this
-    · have := congrArg (fun Z : Space ↦ Z 2) h
-      simpa [N] using this
-  · rintro ⟨h0, h1, h2⟩
-    ext i
+  rw [Set.pair_comm, NyushiMath.mem_line_iff_exists_eq_add_smul]
+  refine exists_congr fun t ↦ ⟨?_, fun ⟨h0, h1, h2⟩ ↦ ?_⟩
+  · rintro rfl
+    simp [N]
+    ring
+  · ext i
     fin_cases i <;> simp [N, h0, h1, h2]
+    ring
 
 /-- X が直線 YN 上の N 以外の点ならば，Y は直線 XN 上にある。 -/
 theorem mem_line_swap {X Y : Space} (h : X ∈ line[ℝ, Y, N]) (hX : X ≠ N) :

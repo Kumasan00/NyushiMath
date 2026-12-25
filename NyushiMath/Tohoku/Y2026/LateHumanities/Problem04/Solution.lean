@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Integral
 
 /-!
 # 東北大学 2026年度入試 後期 文系 第4問
@@ -198,19 +199,12 @@ theorem integral_g_sub_f : ∫ x in (3 / 4 : ℝ)..1, (g x - f x) = 1201 / 1536 
 
 /-- x = 3/4 で積分を分けて，∫_0^1 (min(8x - 15, g(x)) - f(x)) dx = 837/512 + 1201/1536 = 29/12。 -/
 theorem integral_min_sub_f : ∫ x in (0 : ℝ)..1, (min (8 * x - 15) (g x) - f x) = 29 / 12 := by
-  have hc : Continuous fun x ↦ min (8 * x - 15) (g x) - f x := by unfold f g; fun_prop
-  have h₁ : ∫ x in (0 : ℝ)..3 / 4, (min (8 * x - 15) (g x) - f x) = 837 / 512 := by
-    rw [← integral_ℓ_sub_f]
-    refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hx
-    simp only [min_eq_ℓ hx]
-  have h₂ : ∫ x in (3 / 4 : ℝ)..1, (min (8 * x - 15) (g x) - f x) = 1201 / 1536 := by
-    rw [← integral_g_sub_f]
-    refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    rw [uIcc_of_le (by norm_num)] at hx
-    simp only [min_eq_g hx]
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 3 / 4) (hc.intervalIntegrable _ _)
-    (hc.intervalIntegrable _ _), h₁, h₂]
+  rw [NyushiMath.integral_eq_add_of_eqOn_Ioo (b := 3 / 4) (f₁ := fun x ↦ 8 * x - 15 - f x)
+    (f₂ := fun x ↦ g x - f x) (by norm_num) (by norm_num)
+    (Continuous.intervalIntegrable (by unfold f; fun_prop) _ _)
+    (Continuous.intervalIntegrable (by unfold f g; fun_prop) _ _)
+    (fun x hx ↦ by rw [min_eq_ℓ (Ioo_subset_Icc_self hx)])
+    (fun x hx ↦ by rw [min_eq_g (Ioo_subset_Icc_self hx)]), integral_ℓ_sub_f, integral_g_sub_f]
   norm_num
 
 /-- (3) ℓ の方程式が y = ax + b のとき，連立不等式の表す領域の面積 S は 29/12。 -/

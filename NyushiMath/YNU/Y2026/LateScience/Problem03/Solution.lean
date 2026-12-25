@@ -84,9 +84,7 @@ theorem part2 {O A B C D E : Space} (_h : IsRegularOctahedron O A B C D E) {p : 
 
 /-- 点 H が直線 OX 上にある ⇔ OH→ = k OX→ となる実数 k がある（X = M で使う）。 -/
 theorem mem_line_OM_iff {O X H : Space} : H ∈ line[ℝ, O, X] ↔ ∃ k : ℝ, H - O = k • (X - O) := by
-  conv_lhs => rw [← vsub_vadd H O]
-  rw [vadd_left_mem_affineSpan_pair]
-  simp only [vsub_eq_sub, eq_comm]
+  simp only [NyushiMath.mem_line_iff_exists_eq_add_smul, sub_eq_iff_eq_add']
 
 /-- 点 H が三角形 ABE の周または内部にある ⇔ OH→ = λ OA→ + μ OB→ + (1 - λ - μ) OE→
 （λ ≥ 0，μ ≥ 0，1 - λ - μ ≥ 0）と表される。 -/

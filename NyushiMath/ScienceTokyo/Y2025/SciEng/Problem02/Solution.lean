@@ -55,32 +55,17 @@ noncomputable def V (t : ℝ) : ℝ :=
 
 /-- ℓ 上の点は，実数 s を用いて (s, -s, 1) と表せる点である。 -/
 theorem mem_ℓ_iff (P : Space) : P ∈ ℓ ↔ ∃ s : ℝ, P = !₂[s, -s, 1] := by
-  rw [ℓ, AffineSubspace.mem_mk', Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨s, hs⟩
-    refine ⟨s, ?_⟩
-    ext i
-    have := congrArg (· i) hs
-    fin_cases i <;> simp at this ⊢ <;> linarith
-  · rintro ⟨s, rfl⟩
-    refine ⟨s, ?_⟩
-    ext i
-    fin_cases i <;> simp
+  rw [ℓ, NyushiMath.mem_mk'_span_singleton_iff]
+  refine exists_congr fun s ↦ ?_
+  rw [NyushiMath.vec_smul_fin_three, NyushiMath.vec_add_fin_three]
+  ring_nf
 
 /-- m 上の点は，実数 r を用いて (1, r, 3 - 2r) と表せる点である。 -/
 theorem mem_m_iff (Q : Space) : Q ∈ m ↔ ∃ r : ℝ, Q = !₂[1, r, 3 - 2 * r] := by
-  rw [m, AffineSubspace.mem_mk', Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨r, hr⟩
-    refine ⟨r, ?_⟩
-    ext i
-    have := congrArg (· i) hr
-    fin_cases i <;> simp at this ⊢ <;> linarith
-  · rintro ⟨r, rfl⟩
-    refine ⟨r, ?_⟩
-    ext i
-    fin_cases i <;> simp
-    ring
+  rw [m, NyushiMath.mem_mk'_span_singleton_iff]
+  refine exists_congr fun r ↦ ?_
+  rw [NyushiMath.vec_smul_fin_three, NyushiMath.vec_add_fin_three]
+  ring_nf
 
 /-- 直線 PQ が方向ベクトル v の直線と垂直であることは，PQ→ · v = 0 と同値。 -/
 theorem perp_iff (P Q v : Space) :

@@ -82,8 +82,7 @@ theorem collinear_iff_angle (a b : ℕ) :
     Collinear ℝ {O, A a, B b} ↔ ∠ (A a) O (B b) = 0 ∨ ∠ (A a) O (B b) = π := by
   have hA : A a ≠ O := fun h ↦ by simpa [h] using dist_O_A a
   have hB : B b ≠ O := fun h ↦ by simpa [h] using dist_O_B b
-  rw [Set.insert_comm, collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi]
-  simp [hA, hB]
+  rw [Set.insert_comm, NyushiMath.collinear_iff_angle hA hB]
 
 /-- 三角形 OAB の面積は (1/2) sin∠AOB（OA = OB = 1）。 -/
 theorem area_OAB (a b : ℕ) :

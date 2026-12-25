@@ -176,12 +176,8 @@ theorem part1 (A : Fin 5 → Plane) (hA : IsRegularPentagon A) (i : Fin 5) :
   have hb₂D : ∠ D (A (i + 2)) (A (i + 1)) = π / 5 := by
     rw [hD.symm.angle_eq_left, angle_comm, hb₂]
   have hcol : ¬ Collinear ℝ {A i, A (i + 1), A (i + 2)} := by
-    rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, hθ]
-    rintro (h | h | h | h)
-    · exact hne₀ h
-    · exact hne₂ h
-    · linarith [pi_pos]
-    · linarith [pi_pos]
+    rw [NyushiMath.collinear_iff_angle hne₀ hne₂, hθ]
+    rintro (h | h) <;> linarith [pi_pos]
   have hsim := dist_mul_dist_of_similar hcol (hθ.trans hθD.symm)
     (by rw [hb₂, hb₂D])
   rw [hD₂, h₂] at hsim

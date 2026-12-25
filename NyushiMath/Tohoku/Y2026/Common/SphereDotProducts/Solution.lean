@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Vector
 
@@ -239,29 +240,17 @@ theorem part3 :
   have hvmin : pdSq !₂[1 / 3 - 1 / √3, 1 / 3, 1 / 3 + 1 / √3] = 11 - 4 / √3 := by
     rw [hmin, pdSq_center_add_smul hk]
     ring
-  have hG : IsGreatest (pdSq '' wCircle) (11 + 4 / √3) := by
-    refine ⟨⟨_, hmax ▸ center_add_smul_mem hk', hvmax⟩, ?_⟩
-    rintro _ ⟨P, hP, rfl⟩
-    exact (pdSq_mem_Icc hP).2
-  have hL : IsLeast (pdSq '' wCircle) (11 - 4 / √3) := by
-    refine ⟨⟨_, hmin ▸ center_add_smul_mem hk, hvmin⟩, ?_⟩
-    rintro _ ⟨P, hP, rfl⟩
-    exact (pdSq_mem_Icc hP).1
-  refine ⟨hG, ?_, hL, ?_⟩
-  · rw [Set.eq_singleton_iff_unique_mem]
-    refine ⟨⟨hmax ▸ center_add_smul_mem hk', hvmax ▸ hG⟩, ?_⟩
-    rintro P ⟨hP, hPG⟩
-    have hv := hPG.unique hG
-    rw [pdSq_eq_of_mem_wCircle hP] at hv
-    have hu := sub_center_eq_smul hP hk' (by linear_combination (-1 / 2 : ℝ) * hv)
-    rw [hmax, ← hu, add_sub_cancel]
-  · rw [Set.eq_singleton_iff_unique_mem]
-    refine ⟨⟨hmin ▸ center_add_smul_mem hk, hvmin ▸ hL⟩, ?_⟩
-    rintro P ⟨hP, hPL⟩
-    have hv := hPL.unique hL
-    rw [pdSq_eq_of_mem_wCircle hP] at hv
-    have hu := sub_center_eq_smul hP hk (by linear_combination (-1 / 2 : ℝ) * hv)
-    rw [hmin, ← hu, add_sub_cancel]
+  have hG := NyushiMath.isGreatest_and_sep_eq_singleton_of_le (hmax ▸ center_add_smul_mem hk')
+    hvmax (fun _ hP ↦ (pdSq_mem_Icc hP).2) fun P hP hv ↦ by
+      rw [pdSq_eq_of_mem_wCircle hP] at hv
+      have hu := sub_center_eq_smul hP hk' (by linear_combination (-1 / 2 : ℝ) * hv)
+      rw [hmax, ← hu, add_sub_cancel]
+  have hL := NyushiMath.isLeast_and_sep_eq_singleton_of_le (hmin ▸ center_add_smul_mem hk)
+    hvmin (fun _ hP ↦ (pdSq_mem_Icc hP).1) fun P hP hv ↦ by
+      rw [pdSq_eq_of_mem_wCircle hP] at hv
+      have hu := sub_center_eq_smul hP hk (by linear_combination (-1 / 2 : ℝ) * hv)
+      rw [hmin, ← hu, add_sub_cancel]
+  exact ⟨hG.1, hG.2, hL.1, hL.2⟩
 
 namespace Alt.Projection
 

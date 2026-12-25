@@ -37,16 +37,6 @@ theorem continuous_f : Continuous f := by
   unfold f
   fun_prop
 
-/-- f'(x) = 0 となるのは x = 0, 4/3。 -/
-theorem deriv_f_eq_zero_iff (x : ℝ) : deriv f x = 0 ↔ x = 0 ∨ x = 4 / 3 := by
-  rw [deriv_f]
-  constructor
-  · intro h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl h
-    · exact Or.inr (by linarith)
-  · rintro (rfl | rfl) <;> norm_num
-
 /-- x < 0 で f'(x) > 0 だから，f は x ≤ 0 で増加する。 -/
 theorem strictMonoOn_Iic : StrictMonoOn f (Set.Iic 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Iic _) continuous_f.continuousOn
@@ -71,55 +61,15 @@ theorem strictMonoOn_Ici : StrictMonoOn f (Set.Ici (4 / 3)) := by
   rw [deriv_f]
   exact mul_pos (by linarith) (by linarith)
 
-/-- f は x = 0 で極大（x ≤ 0 で増加，0 ≤ x ≤ 4/3 で減少）。 -/
-theorem isLocalMax_zero : IsLocalMax f 0 :=
-  isLocalMax_of_mono_anti (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 4 / 3)
-    (strictMonoOn_Iic.monotoneOn.mono Set.Ioc_subset_Iic_self)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- f は x = 4/3 で極小（0 ≤ x ≤ 4/3 で減少，x ≥ 4/3 で増加）。 -/
-theorem isLocalMin_four_thirds : IsLocalMin f (4 / 3) :=
-  isLocalMin_of_anti_mono (by norm_num : (0 : ℝ) < 4 / 3) (by norm_num : (4 / 3 : ℝ) < 2)
-    (strictAntiOn_Icc.antitoneOn.mono Set.Ioc_subset_Icc_self)
-    (strictMonoOn_Ici.monotoneOn.mono Set.Ico_subset_Ici_self)
-
-/-- f は x = 4/3 で極大でない（x > 4/3 で f(x) > f(4/3)）。 -/
-theorem not_isLocalMax_four_thirds : ¬IsLocalMax f (4 / 3) :=
-  NyushiMath.not_isLocalMax_of_right (eventually_nhdsWithin_of_forall fun y (hy : 4 / 3 < y) ↦
-    strictMonoOn_Ici (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hy.le) hy)
-
-/-- f は x = 0 で極小でない（0 < x < 4/3 で f(x) < f(0)）。 -/
-theorem not_isLocalMin_zero : ¬IsLocalMin f 0 :=
-  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by norm_num⟩ strictAntiOn_Icc
-
-/-- f が極大となるのは x = 0 のときだけ。 -/
-theorem setOf_isLocalMax : {x | IsLocalMax f x} = {0} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · intro h
-    rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-    · rfl
-    · exact absurd h not_isLocalMax_four_thirds
-  · rintro rfl
-    exact isLocalMax_zero
-
-/-- f が極小となるのは x = 4/3 のときだけ。 -/
-theorem setOf_isLocalMin : {x | IsLocalMin f x} = {4 / 3} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · intro h
-    rcases (deriv_f_eq_zero_iff x).1 h.deriv_eq_zero with rfl | rfl
-    · exact absurd h not_isLocalMin_zero
-    · rfl
-  · rintro rfl
-    exact isLocalMin_four_thirds
+/-- f が極大となるのは x = 0 のときだけ，極小となるのは x = 4/3 のときだけ（増減表より）。 -/
+theorem setOf_isLocalExtr : {x | IsLocalMax f x} = {0} ∧ {x | IsLocalMin f x} = {4 / 3} :=
+  NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono (by norm_num) strictMonoOn_Iic
+    strictAntiOn_Icc strictMonoOn_Ici
 
 /-- (1) f の極大値は 0 だけ，極小値は -32/27 だけである。 -/
 theorem part1 :
     f '' {x | IsLocalMax f x} = {0} ∧ f '' {x | IsLocalMin f x} = {-32 / 27} := by
-  rw [setOf_isLocalMax, setOf_isLocalMin, Set.image_singleton, Set.image_singleton]
+  rw [setOf_isLocalExtr.1, setOf_isLocalExtr.2, Set.image_singleton, Set.image_singleton]
   constructor <;> norm_num [f]
 
 /-- f(x) = x²(x - 2)。 -/

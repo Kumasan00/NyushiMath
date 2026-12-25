@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Circle
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
 
@@ -25,8 +26,8 @@ def region : Set ℂ := {w | ∃ α ∈ C, ∃ β ∈ C, α ≠ β ∧ 1 / α ^ 
 
 /-- 円周 |z - 1/2| = 1/2 は x² + y² = x と同値。 -/
 theorem norm_sub_half_eq_iff (z : ℂ) : ‖z - 1 / 2‖ = 1 / 2 ↔ z.re ^ 2 + z.im ^ 2 = z.re := by
-  rw [← sq_eq_sq₀ (norm_nonneg _) (by norm_num), ← normSq_eq_norm_sq, normSq_apply]
-  simp only [sub_re, sub_im, div_ofNat_re, div_ofNat_im, one_re, one_im]
+  rw [NyushiMath.norm_sub_eq_iff_complex (by norm_num)]
+  simp only [div_ofNat_re, div_ofNat_im, one_re, one_im]
   constructor <;> intro h <;> nlinarith
 
 /-- (1) C 上の z に対し 1/z の実部は 1。 -/

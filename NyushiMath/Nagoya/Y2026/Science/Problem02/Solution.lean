@@ -51,16 +51,6 @@ theorem mem_H_iff (a : ℝ) (P : Space) :
   rw [H, Set.pair_comm, Set.insert_comm, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
   simp only [vsub_eq_sub, sub_eq_iff_eq_add', add_assoc]
 
-/-- 直線 DE 上の点 P は，実数 t を用いて DP→ = t DE→ と表せる（逆も成り立つ）。 -/
-theorem mem_lineDE_iff (P : Space) : P ∈ line[ℝ, D, E] ↔ ∃ t : ℝ, P = D + t • (E - D) := by
-  simp only [mem_affineSpan_pair_iff_exists_lineMap_eq, AffineMap.lineMap_apply, vsub_eq_sub,
-    vadd_eq_add]
-  constructor
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by abel⟩
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by abel⟩
-
 /-- 線分 DE 上の点 P は，0 ≤ t ≤ 1 の実数 t を用いて DP→ = t DE→ と表せる（逆も成り立つ）。 -/
 theorem mem_segmentDE_iff (P : Space) :
     P ∈ segment ℝ D E ↔ ∃ t ∈ Set.Icc (0 : ℝ) 1, P = D + t • (E - D) := by
@@ -119,10 +109,11 @@ theorem part1 (a : ℝ) : (∃ P, P ∈ H a ∧ P ∈ line[ℝ, D, E]) ↔ a ≠
   rw [← exists_t_iff]
   constructor
   · rintro ⟨P, hH, hl⟩
-    obtain ⟨t, rfl⟩ := (mem_lineDE_iff P).1 hl
+    obtain ⟨t, rfl⟩ := NyushiMath.mem_line_iff_exists_eq_add_smul.1 hl
     exact ⟨t, (exists_mem_H_iff a t).1 ((mem_H_iff a _).1 hH)⟩
   · rintro ⟨t, ht⟩
-    exact ⟨_, (mem_H_iff a _).2 ((exists_mem_H_iff a t).2 ht), (mem_lineDE_iff _).2 ⟨t, rfl⟩⟩
+    exact ⟨_, (mem_H_iff a _).2 ((exists_mem_H_iff a t).2 ht),
+      NyushiMath.mem_line_iff_exists_eq_add_smul.2 ⟨t, rfl⟩⟩
 
 /-- (2) 平面 H が線分 DE（両端を含む）と共有点をもつための条件は -19/3 ≤ a ≤ -2。 -/
 theorem part2 (a : ℝ) : (∃ P, P ∈ H a ∧ P ∈ segment ℝ D E) ↔ a ∈ Set.Icc (-19 / 3) (-2) := by
@@ -179,14 +170,7 @@ theorem H_eq (a : ℝ) :
 
 /-- 直線 DE 上の点 P は，実数 t を用いて OP→ = OE→ + t ED→ と表せる（逆も成り立つ）。 -/
 theorem mem_lineDE_iff (P : Space) : P ∈ line[ℝ, D, E] ↔ ∃ t : ℝ, P = E + t • (D - E) := by
-  rw [Set.pair_comm]
-  simp only [mem_affineSpan_pair_iff_exists_lineMap_eq, AffineMap.lineMap_apply, vsub_eq_sub,
-    vadd_eq_add]
-  constructor
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by abel⟩
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by abel⟩
+  rw [Set.pair_comm, NyushiMath.mem_line_iff_exists_eq_add_smul]
 
 /-- 直線 DE 上の点 OE→ + t ED→ = (2t - 3, t + 1, t) を平面 H の方程式の左辺に代入すると
 (2a - 9)t + 3a + 19。 -/

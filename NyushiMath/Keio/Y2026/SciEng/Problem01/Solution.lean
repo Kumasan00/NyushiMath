@@ -176,17 +176,12 @@ theorem IsIntersections.x_ne {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q)
   · exact hx
   · simp only [Fin.mk_one, hP, hQ, hx]
 
-/-- 中点の座標は，それぞれの座標の平均。 -/
-theorem midpoint_apply (P Q : Plane) (i : Fin 2) : midpoint ℝ P Q i = (P i + Q i) / 2 := by
-  rw [midpoint_eq_smul_add, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, invOf_eq_inv]
-  ring
-
 /-- 中点 M は l 上にある。 -/
 theorem midpoint_mem_l {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :
     midpoint ℝ P Q ∈ l t := by
   obtain ⟨⟨-, hP⟩, -, hQ⟩ := h.mem
   rw [mem_l] at hP hQ ⊢
-  rw [midpoint_apply, midpoint_apply, hP, hQ]
+  rw [NyushiMath.midpoint_apply, NyushiMath.midpoint_apply, hP, hQ]
   ring
 
 /-- OP = OQ だから，二等辺三角形 OPQ の底辺の中点 M について OM ⊥ l（l の方向ベクトル (1, t) との
@@ -196,7 +191,7 @@ theorem midpoint_perp {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :
   obtain ⟨⟨hPC, hP⟩, hQC, hQ⟩ := h.mem
   rw [mem_C] at hPC hQC
   rw [mem_l] at hP hQ
-  rw [midpoint_apply, midpoint_apply]
+  rw [NyushiMath.midpoint_apply, NyushiMath.midpoint_apply]
   refine mul_left_cancel₀ (sub_ne_zero.2 h.x_ne) ?_
   linear_combination (hPC - hQC) / 2 - (P 1 + Q 1) / 2 * (hP - hQ)
 
@@ -398,8 +393,8 @@ theorem dist_eq_two_mul_sqrt {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q)
   obtain ⟨⟨hPC, -⟩, hQC, -⟩ := h.mem
   rw [mem_C] at hPC hQC
   have : 1 - dist O (midpoint ℝ P Q) ^ 2 = (dist P Q / 2) ^ 2 := by
-    rw [div_pow, NyushiMath.dist_sq_eq_fin_two, NyushiMath.dist_sq_eq_fin_two, midpoint_apply,
-      midpoint_apply, O_eq_zero]
+    rw [div_pow, NyushiMath.dist_sq_eq_fin_two, NyushiMath.dist_sq_eq_fin_two,
+      NyushiMath.midpoint_apply, NyushiMath.midpoint_apply, O_eq_zero]
     simp only [PiLp.zero_apply]
     linear_combination -(hPC + hQC) / 2
   rw [this, sqrt_sq (by positivity)]
@@ -602,7 +597,7 @@ theorem midpoint_eq {t : ℝ} {P Q : Plane} (h : IsIntersections t P Q) :
     refine mul_left_cancel₀ (sub_ne_zero.2 h.x_ne) ?_
     linear_combination hP2 - hQ2
   have hpos : t ^ 2 + 1 ≠ 0 := by positivity
-  rw [NyushiMath.eq_vec_iff_fin_two, midpoint_apply, midpoint_apply, hP1, hQ1]
+  rw [NyushiMath.eq_vec_iff_fin_two, NyushiMath.midpoint_apply, NyushiMath.midpoint_apply, hP1, hQ1]
   constructor
   · rw [eq_div_iff hpos]
     linear_combination hsum / 2

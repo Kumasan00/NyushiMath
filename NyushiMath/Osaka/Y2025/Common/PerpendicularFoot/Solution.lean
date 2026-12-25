@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Triangle
+import NyushiMath.Lib.Vector
 
 /-!
 # 三角形 OAB と垂線の足（大阪大学 2025年度入試 理系・文系 第1問）
@@ -55,8 +56,8 @@ theorem inner_pos_of_triangle {t : ℝ} {O A B : Plane} (h : Triangle t O A B) :
 /-- 直線 OB 上の点 X は，実数 s を用いて OX→ = s OB→ と表せる。 -/
 theorem exists_smul_of_mem_line {O B X : Plane} (h : X ∈ line[ℝ, O, B]) :
     ∃ s : ℝ, X - O = s • (B - O) := by
-  obtain ⟨s, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 h
-  exact ⟨s, by rw [AffineMap.lineMap_apply, vadd_eq_add, vsub_eq_sub, add_sub_cancel_right]⟩
+  obtain ⟨s, rfl⟩ := NyushiMath.mem_line_iff_exists_eq_add_smul.1 h
+  exact ⟨s, add_sub_cancel_left _ _⟩
 
 /-- OC→ = s OB→ で AC ⊥ OB ならば，OA→ · OB→ = s|OB→|²。 -/
 theorem inner_eq_of_perp {O A B C : Plane} {s : ℝ} (hs : C - O = s • (B - O))
@@ -300,9 +301,8 @@ theorem part1 {t : ℝ} {O A B C P R : Plane} (h : Setting t O A B C P R) :
     inner ℝ (A - O) (B - O) = t := by
   obtain ⟨hT, hC, -, -⟩ := h
   have hcos := cos_angle_AOC hT hC
-  rw [angle_AOC_eq hT hC, EuclideanGeometry.angle] at hcos
-  rw [← InnerProductGeometry.cos_angle_mul_norm_mul_norm, ← vsub_eq_sub, ← vsub_eq_sub, hcos,
-    ← dist_eq_norm_vsub', ← dist_eq_norm_vsub', hT.2.2.1, hT.2.2.2]
+  rw [angle_AOC_eq hT hC] at hcos
+  rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, hcos, hT.2.2.1, hT.2.2.2]
   ring
 
 end Alt.Cosine
@@ -406,9 +406,9 @@ theorem sub_OH {t : ℝ} {O A B C H : Plane} (hT : Triangle t O A B) (hC : IsC O
 /-- PH ∥ CA ⊥ OB なので ∠PHO = 90°，つまり H は P から直線 OB に下ろした垂線の足。 -/
 theorem angle_PHO {t : ℝ} {O A B C P H : Plane} (hT : Triangle t O A B) (hC : IsC O A B C)
     (hP : IsP A B P) (hH : H = AffineMap.lineMap C B (2 / 3 : ℝ)) : ∠ P H O = π / 2 := by
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    vsub_eq_sub, vsub_eq_sub, sub_PH hP hH, show O - H = -(H - O) by abel, sub_OH hT hC hH,
-    inner_neg_right, real_inner_smul_left, real_inner_smul_right, Alt.Coordinate.inner_CA_OC hT hC]
+  rw [NyushiMath.angle_eq_pi_div_two_iff_inner_eq_zero, sub_PH hP hH,
+    show O - H = -(H - O) by abel, sub_OH hT hC hH, inner_neg_right, real_inner_smul_left,
+    real_inner_smul_right, Alt.Coordinate.inner_CA_OC hT hC]
   ring
 
 /-- OH = (2t + 1)/3。 -/

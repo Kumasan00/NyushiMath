@@ -210,22 +210,22 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
       q.2 ≠ f q.1 ∧ q.2 ≠ 2 * a * (q.1 - a) + f a ∧ q.1 ≠ 0 := by
     intro q
     simp only [C, tangent_eq, yAxis, mem_union, mem_ofPred_eq, not_or, and_assoc, ne_eq]
-  have hRS : regionBetween (fun x ↦ 2 * a * (x - a) + f a) f (Ioo (0 ⊓ a) (0 ⊔ a)) ⊆
-      (C ∪ tangent a ∪ yAxis)ᶜ := by
-    rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩
-    rw [mem_compl_iff, hS]
-    exact ⟨h₂.ne, h₁.ne', ne_of_mem_of_not_mem hx left_notMem_uIoo⟩
-  refine NyushiMath.closure_enclosed_eq_between (by fun_prop) hf.continuousOn (inf_lt_sup.2 ha.symm)
-    (fun x hx ↦ tangent_lt_f (ne_of_mem_of_not_mem hx right_notMem_uIoo)) hRS ?_ ?_
-  · rintro ⟨x, y⟩ hx ⟨h₁, h₂⟩ hq
-    rw [mem_compl_iff, hS] at hq
-    obtain ⟨hc, hl, h0⟩ := hq
-    dsimp only at hx h₁ h₂ hc hl h0
-    have hxa : x ≠ a := by
-      rintro rfl
-      exact hc (le_antisymm h₂ (by linarith))
-    exact ⟨mem_uIoo_of_mem_uIcc hx h0 hxa, lt_of_le_of_ne h₁ (Ne.symm hl),
-      lt_of_le_of_ne h₂ hc⟩
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (by fun_prop) hf.continuousOn
+    (inf_lt_sup.2 ha.symm) (fun x hx ↦ tangent_lt_f (ne_of_mem_of_not_mem hx right_notMem_uIoo))
+    (fun q hq hx ↦ ?_) (fun x _ ↦ by_contra fun h ↦ ((hS _).1 h).2.1 rfl)
+    (fun x _ ↦ by_contra fun h ↦ ((hS _).1 h).1 rfl) (fun q hq hy ↦ by_contra fun h ↦ ?_) ?_
+  · by_contra! h
+    exact (hS q).2 ⟨h.2, h.1, ne_of_mem_of_not_mem hx left_notMem_uIoo⟩ hq
+  · -- x = 0 は y 軸，x = a では C と ℓ が接する
+    obtain ⟨hc, -, h0⟩ := (hS q).1 h
+    have hqa : q.1 = a := by
+      rcases hq with hq | hq
+      exacts [((min_choice 0 a).imp hq.trans hq.trans).resolve_left h0,
+        ((max_choice 0 a).imp hq.trans hq.trans).resolve_left h0]
+    refine hc (le_antisymm hy.2 ?_)
+    have := hy.1
+    simp only [hqa] at this ⊢
+    linarith
   rintro ⟨x, y⟩ hp hR
   rw [hS] at hp
   obtain ⟨hc, hl, h0⟩ := hp
@@ -246,7 +246,7 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
     · have hxa' : x < a := by
         by_contra h
         push Not at h
-        exact hR ⟨mem_uIoo_of_gt (lt_of_le_of_ne h (Ne.symm hxa)) hx, hl, by linarith [e x]⟩
+        exact hR (mem_uIoo_of_gt (lt_of_le_of_ne h (Ne.symm hxa)) hx)
       refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (-1, -(2 * a)))
         (by simp) (fun t ht ↦ ?_)
       rw [hS, e]
@@ -256,7 +256,7 @@ theorem regionT_eq {a : ℝ} (ha : a ≠ 0) :
     · have hxa' : a < x := by
         by_contra h
         push Not at h
-        exact hR ⟨mem_uIoo_of_lt hx (lt_of_le_of_ne h hxa), hl, by linarith [e x]⟩
+        exact hR (mem_uIoo_of_lt hx (lt_of_le_of_ne h hxa))
       refine NyushiMath.not_isBounded_connectedComponentIn_of_ray (v := (1, 2 * a))
         (by simp) (fun t ht ↦ ?_)
       rw [hS, e]

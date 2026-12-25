@@ -197,8 +197,7 @@ theorem eq_of_setting {P Q R S : Plane} (h : Setting P Q R S) :
   have hv0 : R 0 - Q 0 = S 0 - P 0 := by simpa using congrArg (fun X : Plane ↦ X 0) hv
   have hv1 : R 1 - Q 1 = S 1 - P 1 := by simpa using congrArg (fun X : Plane ↦ X 1) hv
   -- PS→ ⊥ PQ→，|PS→| = |PQ→|
-  have hin := (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 a1
-  simp only [vsub_eq_sub, NyushiMath.inner_eq_fin_two, PiLp.sub_apply] at hin
+  have hin := NyushiMath.angle_eq_pi_div_two_iff_fin_two.1 a1
   have hd : dist S P ^ 2 = dist P Q ^ 2 := by rw [h1, h2, h3]
   rw [NyushiMath.dist_sq_eq_fin_two, NyushiMath.dist_sq_eq_fin_two] at hd
   have hP0 := mem_Icc_of_mem_C₁ hP

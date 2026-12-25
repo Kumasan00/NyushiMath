@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Trigonometric
 
@@ -21,8 +22,7 @@ def C : Set ℂ := {z | ‖z‖ = 1}
 
 /-- α = x + yi とおくと，α が C 上にあることは x² + y² = 1 と同値。 -/
 theorem mem_C_iff (α : ℂ) : α ∈ C ↔ α.re ^ 2 + α.im ^ 2 = 1 := by
-  rw [C, Set.mem_ofPred_eq, ← sq_eq_sq₀ (norm_nonneg _) zero_le_one, Complex.sq_norm,
-    normSq_apply, one_pow, sq, sq]
+  rw [C, Set.mem_ofPred_eq, NyushiMath.norm_eq_iff_complex zero_le_one, one_pow]
 
 /-- α = x + yi とおくと α + ᾱ = 2x，α - ᾱ = 2yi なので，|α + ᾱ| = |α - ᾱ| は |x| = |y| と
 同値。 -/

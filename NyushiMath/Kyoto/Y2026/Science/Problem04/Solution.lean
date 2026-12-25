@@ -34,13 +34,6 @@ def IsUnitSquare (P Q R S : Plane) : Prop :=
 def Cond (A B C : Plane) : Prop :=
   ∃ P Q R S, IsUnitSquare P Q R S ∧ {P, Q, R, S} ⊆ convexHull ℝ {A, B, C}
 
-/-- ∠xyz が直角であることの座標による言い換え。 -/
-theorem angle_eq_pi_div_two_iff (x y z : Plane) :
-    ∠ x y z = π / 2 ↔ (x 0 - y 0) * (z 0 - y 0) + (x 1 - y 1) * (z 1 - y 1) = 0 := by
-  rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-    NyushiMath.inner_eq_fin_two]
-  simp
-
 /-- √3 について，(√3)² = 3 かつ 3/2 ≤ √3 ≤ 2。 -/
 theorem sqrt3_bounds : √3 ^ 2 = 3 ∧ 3 / 2 ≤ √3 ∧ √3 ≤ 2 := by
   have ht : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -65,7 +58,8 @@ theorem isEquilateral_example :
 theorem isUnitSquare_example :
     IsUnitSquare !₂[√3 / 3, 0] !₂[√3 / 3 + 1, 0] !₂[√3 / 3 + 1, 1] !₂[√3 / 3, 1] := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [NyushiMath.vec_dist_fin_two, angle_eq_pi_div_two_iff]
+    simp [NyushiMath.vec_dist_fin_two,
+      NyushiMath.angle_eq_pi_div_two_iff_fin_two]
 
 /-- 構成：上の正方形の頂点は，下の2頂点が辺 BC 上，左上が辺 BA 上，右上が辺 CA 上にあり，
 すべて三角形に含まれる。 -/

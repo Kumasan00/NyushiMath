@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
@@ -67,9 +68,7 @@ theorem exists_isPyramid : ∃ O A B C D, IsPyramid O A B C D := by
   refine ⟨!₂[1 / 2, 1 / 2, √2 / 2], !₂[0, 0, 0], !₂[1, 0, 0], !₂[1, 1, 0], !₂[0, 1, 0],
     ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   all_goals first
-    | (rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two,
-        vsub_eq_sub, vsub_eq_sub, NyushiMath.vec_sub_fin_three, NyushiMath.vec_sub_fin_three,
-        NyushiMath.vec_inner_fin_three]
+    | (rw [NyushiMath.angle_eq_pi_div_two_iff_fin_three]
        norm_num)
     | (rw [Ne, NyushiMath.vec_eq_iff_fin_three]
        norm_num)

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # ベクトルのなす角
@@ -27,6 +28,11 @@ public import Mathlib
   余弦で表す向きで，内積の形は
   `real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two`（ベクトル x, y の形）
   しかない。点は内積空間 `V` 上のアフィン空間 `P` の点とする。
+- 内積の定義 AB→·AC→ = AB · AC cos∠BAC（3点の形）。Mathlib にあるのはベクトルとノルムの形
+  `InnerProductGeometry.cos_angle_mul_norm_mul_norm`。
+- 直角 ⟺ 内積が 0：∠ABC = π/2 ⟺ BA→·BC→ = 0（座標平面・座標空間では成分の式）。
+- 角と「一直線上にない」：A ≠ B，C ≠ B のとき，A, B, C が一直線上にある ⟺ ∠ABC = 0 または π。
+  0 < ∠ABC < π なら A, B, C は三角形をなす。
 - 二等辺三角形の底角：BA = BC なら ∠BAC = (π - ∠ABC)/2。
 - 2つのベクトルのなす角は偏角の差：大きさ r, s（> 0），偏角 α, β のベクトルのなす角の余弦は
   cos(α - β)，|α - β| ≤ π ならなす角は |α - β|（中心角 ∠XOY の形も）。傾き m₁, m₂ の向きのベクトル
@@ -295,7 +301,59 @@ theorem angle_eq_pi_sub_div_two_of_dist_eq {A B C : P} (h : dist B A = dist B C)
   rw [EuclideanGeometry.angle_comm C A B] at h₂
   linarith
 
+/-- 内積の定義（3点の形）：AB→·AC→ = AB · AC cos∠BAC。 -/
+theorem inner_vsub_vsub_eq_dist_mul_cos (A B C : P) :
+    ⟪B -ᵥ A, C -ᵥ A⟫ = dist A B * dist A C * cos (∠ B A C) := by
+  rw [EuclideanGeometry.angle, dist_comm A B, dist_comm A C, dist_eq_norm_vsub V,
+    dist_eq_norm_vsub V, ← InnerProductGeometry.cos_angle_mul_norm_mul_norm, mul_comm]
+
+/-- 角と「一直線上にない」の言い換え：A ≠ B，C ≠ B のとき，3点 A, B, C が一直線上にあるのは
+∠ABC = 0 または ∠ABC = π のとき。Mathlib の
+`EuclideanGeometry.collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi` から，A = B，C = B の場合を
+除いたもの。 -/
+theorem collinear_iff_angle {A B C : P} (hA : A ≠ B) (hC : C ≠ B) :
+    Collinear ℝ {A, B, C} ↔ ∠ A B C = 0 ∨ ∠ A B C = π := by
+  rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, or_iff_right hA, or_iff_right hC]
+
+/-- 0 < ∠ABC < π なら A, B, C は三角形をなす（一直線上にない）。`collinear_iff_angle` から。 -/
+theorem affineIndependent_of_angle_mem_Ioo {A B C : P} (hA : A ≠ B) (hC : C ≠ B)
+    (h : ∠ A B C ∈ Set.Ioo 0 π) : AffineIndependent ℝ ![A, B, C] := by
+  rw [affineIndependent_iff_not_collinear_set, collinear_iff_angle hA hC]
+  exact not_or.2 ⟨h.1.ne', h.2.ne⟩
+
 end LawOfCosines
+
+section RightAngle
+
+open RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- 内積の定義（3点の形。ベクトルを差 B - A で書いたもの）：AB→·AC→ = AB · AC cos∠BAC。
+`inner_vsub_vsub_eq_dist_mul_cos` で点が内積空間の元の場合。 -/
+theorem inner_sub_sub_eq_dist_mul_cos (A B C : E) :
+    ⟪B - A, C - A⟫ = dist A B * dist A C * cos (∠ B A C) :=
+  inner_vsub_vsub_eq_dist_mul_cos A B C
+
+/-- 直角 ⟺ 内積が 0：∠ABC = π/2 ⟺ BA→·BC→ = 0。 -/
+theorem angle_eq_pi_div_two_iff_inner_eq_zero {A B C : E} :
+    ∠ A B C = π / 2 ↔ ⟪A - B, C - B⟫ = 0 :=
+  (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).symm
+
+/-- 直角 ⟺ 内積が 0（座標平面の成分表示）。`angle_eq_pi_div_two_iff_inner_eq_zero` で座標平面の場合。 -/
+theorem angle_eq_pi_div_two_iff_fin_two {A B C : EuclideanSpace ℝ (Fin 2)} :
+    ∠ A B C = π / 2 ↔ (A 0 - B 0) * (C 0 - B 0) + (A 1 - B 1) * (C 1 - B 1) = 0 := by
+  rw [angle_eq_pi_div_two_iff_inner_eq_zero, inner_eq_fin_two]
+  rfl
+
+/-- 直角 ⟺ 内積が 0（座標空間の成分表示）。`angle_eq_pi_div_two_iff_inner_eq_zero` で座標空間の場合。 -/
+theorem angle_eq_pi_div_two_iff_fin_three {A B C : EuclideanSpace ℝ (Fin 3)} :
+    ∠ A B C = π / 2 ↔ (A 0 - B 0) * (C 0 - B 0) + (A 1 - B 1) * (C 1 - B 1) +
+      (A 2 - B 2) * (C 2 - B 2) = 0 := by
+  rw [angle_eq_pi_div_two_iff_inner_eq_zero, inner_eq_fin_three]
+  rfl
+
+end RightAngle
 
 section Polar
 

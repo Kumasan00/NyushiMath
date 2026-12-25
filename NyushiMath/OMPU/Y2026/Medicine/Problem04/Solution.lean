@@ -194,24 +194,18 @@ theorem preimage_region {a : ℝ} {f : ℝ → ℝ}
   have hmem (p : ℝ × ℝ) : p ∈ S ↔
       (((p.1 ∈ Icc 0 (2 * π) ∧ p.2 = f p.1) ∨ p.2 = 0) ∨ p.1 = 0) ∨ p.1 = 2 * π := by
     simp [hS, boundary, hF, xAxis, vertical]
-  refine NyushiMath.closure_enclosed_eq_between (u := fun _ ↦ 0) (v := f) continuousOn_const hf
-    two_pi_pos (fun x hx ↦ hpos x (Ioo_subset_Icc_self hx)) ?_ ?_ ?_
-  · rintro p ⟨hx, hy⟩ hp
-    rcases (hmem p).1 hp with ((⟨-, h⟩ | h) | h) | h
-    · exact hy.2.ne h
-    · exact hy.1.ne' h
-    · exact hx.1.ne' h
-    · exact hx.2.ne h
-  · intro q hx hy hq
-    simp only [mem_compl_iff, hmem, not_or] at hq
-    obtain ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩ := hq
-    exact ⟨⟨hx.1.lt_of_ne' h₃, hx.2.lt_of_ne h₄⟩, hy.1.lt_of_ne' h₂,
-      hy.2.lt_of_ne fun h ↦ h₁ ⟨hx, h⟩⟩
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0) (v := f)
+    continuousOn_const hf two_pi_pos (fun x hx ↦ hpos x (Ioo_subset_Icc_self hx))
+    (fun q hq hx ↦ ?_) (fun x _ ↦ (hmem _).2 (.inl (.inl (.inr rfl))))
+    (fun x hx ↦ (hmem _).2 (.inl (.inl (.inl ⟨Ioo_subset_Icc_self hx, rfl⟩))))
+    (fun q hq _ ↦ (hmem q).2 (hq.imp .inr id)) ?_
+  · rcases (hmem q).1 hq with ((⟨-, h⟩ | h) | h) | h
+    exacts [.inr h, .inl h, absurd h hx.1.ne', absurd h hx.2.ne]
   · -- 図形の外の点からは，境界と交わらない半直線が出る
-    intro p hp hpR
+    intro p hp hxI
     have hp' := hp
     simp only [hmem, not_or] at hp'
-    obtain ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩ := hp'
+    obtain ⟨⟨⟨-, h₂⟩, h₃⟩, h₄⟩ := hp'
     rcases lt_or_gt_of_ne h₃ with hx | hx
     · -- x < 0：左向き
       refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqp ↦ ?_
@@ -221,34 +215,14 @@ theorem preimage_region {a : ℝ} {f : ℝ → ℝ}
       · rwa [h]
       · rw [h]
         exact hx.trans two_pi_pos
-    rcases lt_or_gt_of_ne h₄ with hx' | hx'
-    swap
     · -- x > 2π：右向き
+      have hx' : 2 * π < p.1 := (not_lt.1 fun h ↦ hxI ⟨hx, h⟩).lt_of_ne' h₄
       refine NyushiMath.not_isBounded_connectedComponentIn_of_right fun q hq hqp ↦ ?_
       rcases (hmem q).1 hq with ((⟨h, -⟩ | h) | h) | h
       · exact h.2.trans_lt hx'
       · exact absurd (hqp ▸ h) h₂
       · rwa [h]
       · rwa [h]
-    have hxI : p.1 ∈ Icc 0 (2 * π) := ⟨hx.le, hx'.le⟩
-    rcases lt_or_gt_of_ne h₂ with hy | hy
-    · -- 0 < x < 2π，y < 0：下向き
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqp ↦ ?_
-      rcases (hmem q).1 hq with ((⟨-, h⟩ | h) | h) | h
-      · rw [h, hqp]
-        exact hy.trans (hpos _ hxI)
-      · rwa [h]
-      · exact absurd (hqp ▸ h) h₃
-      · exact absurd (hqp ▸ h) h₄
-    · -- 0 < x < 2π，y > f(x)：上向き
-      have hfy : f p.1 < p.2 :=
-        (not_lt.1 fun h ↦ hpR ⟨⟨hx, hx'⟩, hy, h⟩).lt_of_ne' fun h ↦ h₁ ⟨hxI, h⟩
-      refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ ?_
-      rcases (hmem q).1 hq with ((⟨-, h⟩ | h) | h) | h
-      · rwa [h, hqp]
-      · rwa [h]
-      · exact absurd (hqp ▸ h) h₃
-      · exact absurd (hqp ▸ h) h₄
 
 /-- 回転体の体積：F が 0 ≤ x ≤ 2π で連続な関数 y = f(x)（f(x) > 0）のグラフであるとき，
 V = π∫_0^{2π} y² dx。 -/

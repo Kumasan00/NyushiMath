@@ -115,40 +115,12 @@ theorem strictMonoOn_f_Ici : StrictMonoOn f (Ici (logb 2 (7 / 2))) := by
 theorem logb_lt_logb : logb 2 (3 / 2) < logb 2 (7 / 2) :=
   Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
 
-/-- 増減表から，f が極大となるのは x = log₂(3/2) のときだけ。 -/
-theorem isLocalMax_f_iff (x : ℝ) : IsLocalMax f x ↔ x = logb 2 (3 / 2) := by
-  constructor
-  · intro h
-    rcases lt_trichotomy x (logb 2 (3 / 2)) with hx | hx | hx
-    · exact absurd h (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨le_rfl, hx⟩
-        (strictMonoOn_f_Iic.mono Icc_subset_Iic_self))
-    · exact hx
-    · rcases le_or_gt x (logb 2 (7 / 2)) with hx' | hx'
-      · exact absurd h (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hx, hx'⟩ strictAntiOn_f_Icc)
-      · exact absurd h (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx'.le, lt_add_one x⟩
-          (strictMonoOn_f_Ici.mono Icc_subset_Ici_self))
-  · rintro rfl
-    exact isLocalMax_of_mono_anti (sub_one_lt _) logb_lt_logb
-      (strictMonoOn_f_Iic.monotoneOn.mono Ioc_subset_Iic_self)
-      (strictAntiOn_f_Icc.antitoneOn.mono Ico_subset_Icc_self)
-
-/-- 増減表から，f が極小となるのは x = log₂(7/2) のときだけ。 -/
-theorem isLocalMin_f_iff (x : ℝ) : IsLocalMin f x ↔ x = logb 2 (7 / 2) := by
-  constructor
-  · intro h
-    rcases lt_trichotomy x (logb 2 (7 / 2)) with hx | hx | hx
-    · rcases le_or_gt x (logb 2 (3 / 2)) with hx' | hx'
-      · exact absurd h (NyushiMath.not_isLocalMin_of_strictMonoOn ⟨sub_one_lt x, hx'⟩
-          (strictMonoOn_f_Iic.mono Icc_subset_Iic_self))
-      · exact absurd h (NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hx'.le, hx⟩
-          strictAntiOn_f_Icc)
-    · exact hx
-    · exact absurd h (NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx, le_rfl⟩
-        (strictMonoOn_f_Ici.mono Icc_subset_Ici_self))
-  · rintro rfl
-    exact isLocalMin_of_anti_mono logb_lt_logb (lt_add_one _)
-      (strictAntiOn_f_Icc.antitoneOn.mono Ioc_subset_Icc_self)
-      (strictMonoOn_f_Ici.monotoneOn.mono Ico_subset_Ici_self)
+/-- 増減表から，f が極大となるのは x = log₂(3/2) のときだけ，極小となるのは x = log₂(7/2) の
+ときだけ。 -/
+theorem setOf_isLocalExtr_f :
+    {x | IsLocalMax f x} = {logb 2 (3 / 2)} ∧ {x | IsLocalMin f x} = {logb 2 (7 / 2)} :=
+  NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono logb_lt_logb strictMonoOn_f_Iic
+    strictAntiOn_f_Icc strictMonoOn_f_Ici
 
 /-- f(log₂(3/2)) = g(3/2) = 3。 -/
 theorem f_logb_three_div_two : f (logb 2 (3 / 2)) = 3 := by
@@ -162,7 +134,7 @@ theorem f_logb_seven_div_two : f (logb 2 (7 / 2)) = -1 := by
 
 /-- (1) f(x) の極大値は M = 3 だけ，極小値は m = -1 だけである。 -/
 theorem part1 : f '' {x | IsLocalMax f x} = {3} ∧ f '' {x | IsLocalMin f x} = {-1} := by
-  simp only [isLocalMax_f_iff, isLocalMin_f_iff, ofPred_eq_eq_singleton, image_singleton,
+  simp only [setOf_isLocalExtr_f, image_singleton,
     f_logb_three_div_two, f_logb_seven_div_two, and_self]
 
 /-- g(t) - 3 = (t - 3/2)²(t - 9/2)。 -/

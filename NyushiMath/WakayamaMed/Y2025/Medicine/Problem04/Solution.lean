@@ -357,23 +357,10 @@ theorem mem_triangle_iff {p q r s : ℝ} (hd : 0 < p * s - r * q) {X : Plane} :
     X ∈ convexHull ℝ {0, (!₂[p, q] : Plane), !₂[r, s]} ↔
       0 ≤ X 0 * s - r * X 1 ∧ 0 ≤ p * X 1 - X 0 * q ∧
         (X 0 * s - r * X 1) + (p * X 1 - X 0 * q) ≤ p * s - r * q := by
-  rw [NyushiMath.mem_convexHull_triangle_zero_iff]
-  constructor
-  · rintro ⟨u, v, hu, hv, huv, rfl⟩
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-    refine ⟨?_, ?_, ?_⟩
-    · linarith [mul_nonneg hu hd.le]
-    · linarith [mul_nonneg hv hd.le]
-    · linarith [mul_nonneg (sub_nonneg.2 huv) hd.le]
-  · rintro ⟨h₁, h₂, h₃⟩
-    refine ⟨_, _, div_nonneg h₁ hd.le, div_nonneg h₂ hd.le, ?_, ?_⟩
-    · rwa [← add_div, div_le_one hd]
-    · have := hd.ne'
-      ext i
-      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, PiLp.add_apply, PiLp.smul_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul] <;>
-        rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff this] <;> ring
+  rw [NyushiMath.mem_convexHull_triangle_iff_cross_fin_two (Δ := p * s - r * q) (by simp) hd.ne',
+    mul_nonneg_iff_of_pos_left hd, mul_nonneg_iff_of_pos_left hd, mul_nonneg_iff_of_pos_left hd]
+  simp only [PiLp.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  constructor <;> rintro ⟨h₁, h₂, h₃⟩ <;> refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 /-- 原点 O と P(p, q)，Q(r, s)（ps - rq > 0）を頂点とする三角形の面積は (ps - rq)/2。 -/
 theorem area_triangle_of_pos {p q r s : ℝ} (hd : 0 < p * s - r * q) :
@@ -708,35 +695,11 @@ theorem extrema_of_lt
     IsGreatest (S '' Set.Icc (-1) (1 / 2)) (17 / 4) ∧ maximizers = {-(1 / 4)} ∧
       IsLeast (S '' Set.Icc (-1) (1 / 2)) (7 / 2) ∧ minimizers = {1 / 2} := by
   obtain ⟨-, v₁, v₂⟩ := S_values
-  have m₁ : (-(1 / 4) : ℝ) ∈ Set.Icc (-1 : ℝ) (1 / 2) := by constructor <;> norm_num
-  have m₂ : (1 / 2 : ℝ) ∈ Set.Icc (-1 : ℝ) (1 / 2) := by constructor <;> norm_num
-  have hG : IsGreatest (S '' Set.Icc (-1) (1 / 2)) (17 / 4) := by
-    refine ⟨⟨_, m₁, v₁⟩, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    rcases eq_or_ne a (-(1 / 4)) with rfl | h
-    · exact v₁.le
-    · exact (hM a ha h).le
-  have hL : IsLeast (S '' Set.Icc (-1) (1 / 2)) (7 / 2) := by
-    refine ⟨⟨_, m₂, v₂⟩, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    rcases eq_or_ne a (1 / 2) with rfl | h
-    · exact v₂.ge
-    · exact (hm a ha h).le
-  refine ⟨hG, ?_, hL, ?_⟩
-  · ext a
-    constructor
-    · rintro ⟨ha, h⟩
-      by_contra hne
-      exact (hM a ha hne).ne (h.unique hG)
-    · rintro rfl
-      exact ⟨m₁, v₁ ▸ hG⟩
-  · ext a
-    constructor
-    · rintro ⟨ha, h⟩
-      by_contra hne
-      exact (hm a ha hne).ne' (h.unique hL)
-    · rintro rfl
-      exact ⟨m₂, v₂ ▸ hL⟩
+  have hG := NyushiMath.isGreatest_and_sep_eq_singleton (f := S) (D := Set.Icc (-1) (1 / 2))
+    (b := -(1 / 4)) (by constructor <;> norm_num) (by rwa [v₁])
+  have hL := NyushiMath.isLeast_and_sep_eq_singleton (f := S) (D := Set.Icc (-1) (1 / 2))
+    (b := 1 / 2) (by constructor <;> norm_num) (by rwa [v₂])
+  exact ⟨v₁ ▸ hG.1, hG.2, v₂ ▸ hL.1, hL.2⟩
 
 /-- (2) S は a = -1/4 のときだけ最大値 17/4 をとり，a = 1/2 のときだけ最小値 7/2 をとる。 -/
 theorem part2 :

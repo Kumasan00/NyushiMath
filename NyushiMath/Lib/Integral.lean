@@ -22,6 +22,8 @@ import NyushiMath.Lib.InverseFunction
 - e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）。
 - x cos ωx・x sin ωx の定積分（部分積分）と，その特別な場合（ω = 1）の
   ∫ x cos x dx = [x sin x + cos x]，∫ x sin x dx = [sin x - x cos x]。
+- 区間の途中で式が変わる関数の定積分：a < x < b で f = f₁，b < x < c で f = f₂ なら
+  ∫_a^c f(x) dx = ∫_a^b f₁(x) dx + ∫_b^c f₂(x) dx。端点・分点での f の値は問わず，f の可積分性も仮定しない。
 - 絶対値を含む定積分は符号の変わる点で区間を分ける：∫_a^b |f(x)| dx = ∫_a^c f(x) dx - ∫_c^b f(x) dx
   （a ≤ x ≤ c で f ≥ 0，c ≤ x ≤ b で f ≤ 0。符号が逆の場合も）。
 - ∫_a^b f'(x)/f(x) dx = log|f(b)| - log|f(a)| と，その特別な場合の ∫ tan x dx = -log|cos x| + C。
@@ -394,6 +396,19 @@ open Real in
 theorem integral_mul_sin (a b : ℝ) :
     ∫ x in a..b, x * sin x = (sin b - b * cos b) - (sin a - a * cos a) := by
   simpa using integral_mul_sin_mul one_ne_zero a b
+
+/-- 区間の途中で式が変わる関数の定積分：a ≤ b ≤ c で，a < x < b では f(x) = f₁(x)，b < x < c では
+f(x) = f₂(x) のとき，∫_a^c f(x) dx = ∫_a^b f₁(x) dx + ∫_b^c f₂(x) dx（区間を分けてそれぞれの式で
+積分する）。3つ以上に分けるときは，くり返し使う。 -/
+theorem integral_eq_add_of_eqOn_Ioo {f f₁ f₂ : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
+    (hf₁ : IntervalIntegrable f₁ volume a b) (hf₂ : IntervalIntegrable f₂ volume b c)
+    (h₁ : ∀ x ∈ Ioo a b, f x = f₁ x) (h₂ : ∀ x ∈ Ioo b c, f x = f₂ x) :
+    ∫ x in a..c, f x = (∫ x in a..b, f₁ x) + ∫ x in b..c, f₂ x := by
+  have h₁' : EqOn f f₁ (uIoo a b) := by rwa [uIoo_of_le hab]
+  have h₂' : EqOn f f₂ (uIoo b c) := by rwa [uIoo_of_le hbc]
+  rw [← intervalIntegral.integral_congr_uIoo h₁', ← intervalIntegral.integral_congr_uIoo h₂',
+    intervalIntegral.integral_add_adjacent_intervals (hf₁.congr_uIoo h₁'.symm)
+      (hf₂.congr_uIoo h₂'.symm)]
 
 /-- 絶対値を含む定積分（符号が正から負に変わる場合）：a ≤ c ≤ b で，a ≤ x ≤ c では f(x) ≥ 0，
 c ≤ x ≤ b では f(x) ≤ 0 のとき，x = c で区間を分けて

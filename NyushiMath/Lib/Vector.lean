@@ -10,6 +10,9 @@ public import Mathlib
 - 3点を通る平面上の点のベクトル表示：X が3点 O, P, Q を通る平面上にある ⇔
   OX = s OP + t OQ と書ける。任意の点 O から見ると，X が平面 LMN 上にある ⇔
   OX = a OL + b OM + c ON，a + b + c = 1 と書ける。
+- 直線のベクトル方程式：直線 ℓ（1次元）とその上の点 P について，ℓ 上の点は X = P + tv（v ≠ 0）と書ける。
+  点 P と方向ベクトル v，2点 A, B，点 P と傾き m で与えた直線も同じ形・方程式で書く。直線は，その上の
+  異なる2点を通る直線に一致する。
 - 共面条件（逆）：4点 A, D, E, P が同一平面上にあり AD, AE が1次独立ならば AP = s AD + u AE と
   書ける。
 - 4点 O, A, B, C が同一平面上にない ⟺ OA, OB, OC が1次独立。このとき OX を OA, OB, OC で表す
@@ -49,6 +52,81 @@ open RealInnerProductSpace
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-! ### 直線のベクトル方程式 -/
+
+/-- 直線のベクトル方程式（点と方向ベクトル）：点 P を通り v に平行な直線上の点は，X = P + tv と
+表される点。 -/
+theorem mem_mk'_span_singleton_iff {P v X : V} :
+    X ∈ AffineSubspace.mk' P (ℝ ∙ v) ↔ ∃ t : ℝ, X = P + t • v := by
+  rw [AffineSubspace.mem_mk', Submodule.mem_span_singleton]
+  exact exists_congr fun t ↦ by rw [vsub_eq_sub, eq_comm, sub_eq_iff_eq_add']
+
+/-- 直線のベクトル方程式：直線 ℓ（1次元）とその上の点 P について，v ≠ 0 があって，ℓ 上の点は
+X = P + tv と表される点。 -/
+theorem exists_forall_mem_iff_eq_add_smul {ℓ : AffineSubspace ℝ V}
+    (hℓ : Module.finrank ℝ ℓ.direction = 1) {P : V} (hP : P ∈ ℓ) :
+    ∃ v : V, v ≠ 0 ∧ ∀ X, X ∈ ℓ ↔ ∃ t : ℝ, X = P + t • v := by
+  obtain ⟨v, hv, h⟩ := finrank_eq_one_iff'.1 hℓ
+  refine ⟨v, fun h' ↦ hv (Subtype.ext h'), fun X ↦ ?_⟩
+  have hs : ℓ.direction = ℝ ∙ (v : V) := by
+    refine le_antisymm (fun w hw ↦ ?_) ((Submodule.span_singleton_le_iff_mem _ _).2 v.property)
+    obtain ⟨c, hc⟩ := h ⟨w, hw⟩
+    exact Submodule.mem_span_singleton.2 ⟨c, congrArg ((↑) : ℓ.direction → V) hc⟩
+  rw [← mem_mk'_span_singleton_iff, ← hs, AffineSubspace.mk'_eq hP]
+
+/-- 直線のベクトル方程式（2点）：直線 AB 上の点は，X = A + t AB→ と表される点。 -/
+theorem mem_line_iff_exists_eq_add_smul {A B X : V} :
+    X ∈ line[ℝ, A, B] ↔ ∃ t : ℝ, X = A + t • (B - A) := by
+  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
+  exact exists_congr fun t ↦ by rw [AffineMap.lineMap_apply_module', eq_comm, add_comm]
+open Filter Topology Set
+
+/-- 直線は，その上の異なる2点を通る直線：直線 ℓ（1次元）上の異なる2点 P, Q について ℓ は直線 PQ。 -/
+theorem eq_line_of_mem_of_mem {ℓ : AffineSubspace ℝ V}
+    (hℓ : Module.finrank ℝ ℓ.direction = 1) {P Q : V} (hP : P ∈ ℓ) (hQ : Q ∈ ℓ) (hPQ : P ≠ Q) :
+    ℓ = line[ℝ, P, Q] := by
+  obtain ⟨v, hv, h⟩ := exists_forall_mem_iff_eq_add_smul hℓ hP
+  obtain ⟨q, rfl⟩ := (h Q).1 hQ
+  have hq : q ≠ 0 := by rintro rfl; simp at hPQ
+  ext X
+  rw [h, mem_line_iff_exists_eq_add_smul]
+  constructor
+  · rintro ⟨t, rfl⟩
+    exact ⟨t / q, by rw [add_sub_cancel_left, smul_smul, div_mul_cancel₀ _ hq]⟩
+  · rintro ⟨t, rfl⟩
+    exact ⟨t * q, by rw [add_sub_cancel_left, smul_smul]⟩
+
+/-- 点と傾きで与えた直線の方程式：点 P を通り傾き m の直線は y = m(x - p₁) + p₂。
+`mem_mk'_span_singleton_iff` で v = (1, m) の場合。 -/
+theorem mem_mk'_span_slope_iff {P X : ℝ × ℝ} {m : ℝ} :
+    X ∈ AffineSubspace.mk' P (ℝ ∙ ((1, m) : ℝ × ℝ)) ↔ X.2 = m * (X.1 - P.1) + P.2 := by
+  rw [mem_mk'_span_singleton_iff]
+  constructor
+  · rintro ⟨t, rfl⟩
+    simp
+    ring
+  · intro h
+    exact ⟨X.1 - P.1, Prod.ext (by simp) (by simp [h]; ring)⟩
+
+/-- 点と傾きで与えた直線の方程式（`EuclideanSpace` の形）：点 P を通り傾き m の直線は
+y = m(x - p₁) + p₂。`mem_mk'_span_singleton_iff` で v = (1, m) の場合。 -/
+theorem mem_mk'_span_slope_iff_fin_two {P X : EuclideanSpace ℝ (Fin 2)} {m : ℝ} :
+    X ∈ AffineSubspace.mk' P (ℝ ∙ (!₂[1, m] : EuclideanSpace ℝ (Fin 2))) ↔
+      X 1 = m * (X 0 - P 0) + P 1 := by
+  rw [mem_mk'_span_singleton_iff]
+  constructor
+  · rintro ⟨t, rfl⟩
+    simp
+    ring
+  · intro h
+    refine ⟨X 0 - P 0, ?_⟩
+    ext i
+    fin_cases i
+    · simp
+    · simp [h]; ring
+
+/-! ### 平面上の点のベクトル表示 -/
 
 /-- 3点を通る平面上の点のベクトル表示：点 X が3点 O, P, Q を通る平面上にあるのは，
 OX→ = s OP→ + t OQ→ をみたす実数 s, t があるとき。 -/

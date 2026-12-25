@@ -462,10 +462,8 @@ theorem inner_OE_OB {p : ℝ} {O A B C D E F : Plane} (h : Setting₂ p O A B C 
         (1 - p) ^ 2 / (1 - p + p ^ 2) := by
   have hE := part2_1 h
   obtain ⟨-, hOA, hOB, -⟩ := h
-  rw [dist_comm, dist_eq_norm] at hOA hOB
   rw [hE, inner_add_left, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
-    ← InnerProductGeometry.cos_angle_mul_norm_mul_norm, hOA, hOB, EuclideanGeometry.angle,
-    vsub_eq_sub, vsub_eq_sub]
+    NyushiMath.inner_sub_sub_eq_dist_mul_cos, ← dist_eq_norm', hOA, hOB]
   ring
 
 /-- (2) (ii) AF : FB = 9 : 4，OE→・OB→ = 1/2 であるのは，(エ) p = 2/5，(オ) cos∠AOB = 1/8 のとき。 -/

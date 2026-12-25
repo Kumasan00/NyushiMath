@@ -202,13 +202,9 @@ theorem isLeast_and_minimizers_of_sq
     refine ((sqrt_eq_iff_eq_sq (by norm_num) (norm_nonneg _)).2 ?_).symm
     rw [← distA, distA_sq]
     norm_num
-  have hl : IsLeast (distA '' S) √17 := by
-    refine ⟨⟨_, hS, hv⟩, ?_⟩
-    rintro _ ⟨X, hX, rfl⟩
-    exact sqrt_le_iff.2 ⟨norm_nonneg _, (h X hX).1⟩
-  refine ⟨hl, Set.eq_singleton_iff_unique_mem.2 ⟨⟨hS, hv ▸ hl⟩, fun X ⟨hX, hXl⟩ ↦ ?_⟩⟩
-  refine (h X hX).2 ?_
-  rw [hXl.unique hl, sq_sqrt (by norm_num)]
+  refine NyushiMath.isLeast_and_sep_eq_singleton_of_le hS hv
+    (fun X hX ↦ sqrt_le_iff.2 ⟨norm_nonneg _, (h X hX).1⟩) fun X hX hXl ↦ (h X hX).2 ?_
+  rw [hXl, sq_sqrt (by norm_num)]
 
 /-- 問4 点 X が S 上を動くとき，|AX→| は X の座標が ((ク) 2, (ケ) 3/5, (コ) 4/5) のとき（そのときに
 限り），最小値 (サ) √17 をとる。 -/

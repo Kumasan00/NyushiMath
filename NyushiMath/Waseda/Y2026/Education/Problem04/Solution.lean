@@ -241,24 +241,20 @@ theorem mem_region_iff {P : Plane} (h : P ∈ parabola) (hb : 0 < P 1) (X : Plan
   have key : e ⁻¹' region P = {q | q.1 ∈ Icc 0 (P 1) ∧
       q.2 ∈ Icc (q.1 ^ 2) (1 / 4 + (P 1 - 1 / (4 * P 1)) * q.1)} := by
     rw [region, NyushiMath.preimage_closure_enclosed]
-    refine NyushiMath.closure_enclosed_eq_between (by fun_prop) (by fun_prop) hb hpos ?_ ?_
-      fun p hp hpR ↦ not_isBounded_of_notMem hb hB hp hpR
-    · rintro q ⟨hq, hq₁, hq₂⟩ hqB
-      rcases (hB q).1 hqB with ⟨h₁, -⟩ | h₁ | h₁
-      · exact hq₁.ne h₁
-      · exact hq₂.ne h₁
-      · exact hq.1.ne' h₁
-    · intro q hq hq' hqB
-      rw [mem_compl_iff, hB, not_or, not_or] at hqB
-      obtain ⟨h₁, h₂, h₃⟩ := hqB
-      have hl := lt_of_le_of_ne hq'.1 fun h ↦ h₁ ⟨h, hq.1⟩
-      have hr := lt_of_le_of_ne hq'.2 h₂
-      refine ⟨⟨lt_of_le_of_ne hq.1 (Ne.symm h₃), lt_of_le_of_ne hq.2 fun h ↦ ?_⟩, hl, hr⟩
-      -- y = b では2つの境界が交わる
-      have := line_sub_parabola hb q.1
-      rw [h, sub_self, mul_zero] at this
-      rw [h] at hl hr
-      linarith
+    refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (by fun_prop) (by fun_prop) hb
+      hpos (fun q hq hy ↦ ?_) (fun y hy ↦ (hB _).2 (.inl ⟨rfl, hy.1.le⟩))
+      (fun y _ ↦ (hB _).2 (.inr (.inl rfl))) ?_
+      fun p hp hy ↦ not_isBounded_of_notMem hb hB hp fun h' ↦ hy h'.1
+    · rcases (hB q).1 hq with ⟨h₁, -⟩ | h₁ | h₁
+      exacts [.inl h₁.symm, .inr h₁, absurd h₁ hy.1.ne']
+    · rintro q (h₁ | h₁) hq
+      · exact (hB q).2 (.inr (.inr h₁))
+      · -- y = b では2つの境界が交わる
+        have := line_sub_parabola hb q.1
+        rw [h₁, sub_self, mul_zero] at this
+        refine (hB q).2 (.inr (.inl ?_))
+        rw [h₁] at hq ⊢
+        linarith [hq.1, hq.2]
   rw [← hX, ← mem_preimage, key, hX]
   rfl
 

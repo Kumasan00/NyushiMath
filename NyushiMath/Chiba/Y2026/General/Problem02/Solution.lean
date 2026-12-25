@@ -67,8 +67,7 @@ theorem exists_basis_of_angle {O P Q : Plane} (hP : dist O P = 1) (hQ : dist O Q
   have hun : ‖u‖ = 1 := by rw [hu, ← dist_eq_norm, dist_comm]; exact hP
   have hwn : ‖w‖ = 1 := by rw [hw, ← dist_eq_norm, dist_comm]; exact hQ
   have hcos : ⟪u, w⟫ = cos (∠ P O Q) := by
-    rw [EuclideanGeometry.angle, ← InnerProductGeometry.cos_angle_mul_norm_mul_norm,
-      vsub_eq_sub, vsub_eq_sub, ← hu, ← hw, hun, hwn, mul_one, mul_one]
+    rw [hu, hw, NyushiMath.inner_sub_sub_eq_dist_mul_cos, hP, hQ, one_mul, one_mul]
   rw [← hu, ← hw]
   -- OP に垂直な単位ベクトル v をとる。
   have hu2 : u 0 ^ 2 + u 1 ^ 2 = 1 := by rw [← NyushiMath.norm_sq_eq_fin_two, hun, one_pow]
@@ -334,14 +333,9 @@ theorem exists_isUnitSquare : ∃ A B C D : Plane, IsUnitSquare A B C D := by
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
   · rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [NyushiMath.inner_eq_fin_two]
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [NyushiMath.inner_eq_fin_two]
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [NyushiMath.inner_eq_fin_two]
-  · rw [EuclideanGeometry.angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
-    simp [NyushiMath.inner_eq_fin_two]
+  all_goals
+    rw [NyushiMath.angle_eq_pi_div_two_iff_fin_two]
+    simp
 
 /-- 正方形 ABCD では，A を原点，AB，AD の向きを x 軸，y 軸の正の向きとする直交座標がとれ，
 B = (1, 0)，D = (0, 1)，C = (1, 1)。 -/

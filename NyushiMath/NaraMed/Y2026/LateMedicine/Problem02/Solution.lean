@@ -61,12 +61,8 @@ theorem exists_triangle : ∃ A B C, Triangle A B C := by
 theorem inner_values {A B C : Plane} (hT : Triangle A B C) :
     ‖B - A‖ ^ 2 = 4 ∧ ‖C - A‖ ^ 2 = 4 ∧ inner ℝ (B - A) (C - A) = 4 / 5 := by
   obtain ⟨-, hB, hC, hcos⟩ := hT
-  rw [dist_comm, dist_eq_norm] at hB hC
-  have h := InnerProductGeometry.cos_angle_mul_norm_mul_norm (B - A) (C - A)
-  rw [← vsub_eq_sub, ← vsub_eq_sub, ← EuclideanGeometry.angle, hcos, vsub_eq_sub, vsub_eq_sub,
-    hB, hC] at h
-  rw [hB, hC]
-  exact ⟨by norm_num, by norm_num, by linarith⟩
+  rw [← dist_eq_norm', ← dist_eq_norm', NyushiMath.inner_sub_sub_eq_dist_mul_cos, hB, hC, hcos]
+  norm_num
 
 /-- 三角形の頂点 B と C は異なる。 -/
 theorem B_ne_C {A B C : Plane} (hT : Triangle A B C) : B ≠ C :=

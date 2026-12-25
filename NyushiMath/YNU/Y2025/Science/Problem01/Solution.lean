@@ -185,47 +185,15 @@ theorem f_eleven_pi_div_six : f (11 * π / 6) = √3 / 3 := by
   rw [f, NyushiMath.cos_eleven_pi_div_six, NyushiMath.sin_eleven_pi_div_six]
   ring
 
-/-- x = 7π/6 で極小：左の区間 [0, 7π/6] で減少，右の区間 [7π/6, 11π/6] で増加。 -/
-theorem isLocalMin_f : IsLocalMin f (7 * π / 6) :=
-  isLocalMin_of_anti_mono (a := 0) (c := 11 * π / 6) (by linarith [pi_pos])
-    (by linarith [pi_pos]) (strictAntiOn_f_Icc_left.antitoneOn.mono Set.Ioc_subset_Icc_self)
-    (strictMonoOn_f_Icc.monotoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- x = 11π/6 で極大：左の区間 [7π/6, 11π/6] で増加，右の区間 [11π/6, 2π] で減少。 -/
-theorem isLocalMax_f : IsLocalMax f (11 * π / 6) :=
-  isLocalMax_of_mono_anti (a := 7 * π / 6) (c := 2 * π) (by linarith [pi_pos])
-    (by linarith [pi_pos]) (strictMonoOn_f_Icc.monotoneOn.mono Set.Ioc_subset_Icc_self)
-    (strictAntiOn_f_Icc_right.antitoneOn.mono Set.Ico_subset_Icc_self)
-
-/-- 極小となるのは x = 7π/6 だけ（増減表より）。 -/
-theorem localMin_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMin f x} = {7 * π / 6} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨⟨h₀, h₁⟩, hm⟩
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h₀.le, h⟩ strictAntiOn_f_Icc_left hm
-    rcases le_or_gt x (11 * π / 6) with h' | h'
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨h, h'⟩ strictMonoOn_f_Icc hm
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨h'.le, h₁⟩ strictAntiOn_f_Icc_right hm
-  · rintro rfl
-    exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, isLocalMin_f⟩
-
-/-- 極大となるのは x = 11π/6 だけ（増減表より）。 -/
-theorem localMax_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMax f x} = {11 * π / 6} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨⟨h₀, h₁⟩, hm⟩
-    by_contra hne
-    rcases le_or_gt x (7 * π / 6) with h | h
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h₀, h⟩ strictAntiOn_f_Icc_left hm
-    rcases lt_or_gt_of_ne hne with h' | h'
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn ⟨h.le, h'⟩ strictMonoOn_f_Icc hm
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h', h₁.le⟩ strictAntiOn_f_Icc_right hm
-  · rintro rfl
-    exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, isLocalMax_f⟩
+/-- 極小となるのは x = 7π/6 だけ，極大となるのは x = 11π/6 だけ（増減表より）。 -/
+theorem localExtr_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMin f x} = {7 * π / 6} ∧
+    {x ∈ Set.Ioo 0 (2 * π) | IsLocalMax f x} = {11 * π / 6} := by
+  have := pi_pos
+  exact NyushiMath.sep_isLocalExtr_eq_of_anti_mono_anti isOpen_Ioo
+    ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
+    (strictAntiOn_f_Icc_left.mono fun x hx ↦ ⟨hx.1.1.le, hx.2⟩)
+    (strictMonoOn_f_Icc.mono Set.inter_subset_right)
+    (strictAntiOn_f_Icc_right.mono fun x hx ↦ ⟨hx.2, hx.1.2.le⟩)
 
 /-- 変曲点は (π/2, 0)，(3π/2, 0)：x = π/2, 3π/2 の左右で凹凸が入れ替わり，それ以外の点では
 そのまわりで凹凸が一定。 -/
@@ -250,19 +218,14 @@ theorem inflection_set :
     · exact NyushiMath.not_concavity_change_of_strictConvexOn h h' strictConvexOn_mid hQ.2
     · exact NyushiMath.not_concavity_change_of_strictConcaveOn h' h₁ strictConcaveOn_right hQ.2
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, by simp [f], π / 2, by
-        linarith [pi_pos], Or.inr ⟨?_, ?_⟩⟩
-      · exact strictConcaveOn_left.subset (Set.Ioo_subset_Ioo (by simp) le_rfl) (convex_Ioo _ _)
-      · exact strictConvexOn_mid.subset (Set.Ioo_subset_Ioo le_rfl (by linarith [pi_pos]))
-          (convex_Ioo _ _)
-    · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, ?_, π / 2, by
-        linarith [pi_pos], Or.inl ⟨?_, ?_⟩⟩
-      · rw [f, NyushiMath.cos_three_pi_div_two]
-        simp
-      · exact strictConvexOn_mid.subset (Set.Ioo_subset_Ioo (by linarith [pi_pos]) le_rfl)
-          (convex_Ioo _ _)
-      · exact strictConcaveOn_right.subset
-          (Set.Ioo_subset_Ioo le_rfl (by linarith [pi_pos])) (convex_Ioo _ _)
+    · exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, by simp [f],
+        NyushiMath.exists_concavity_change (by linarith [pi_pos]) (by linarith [pi_pos])
+          (.inr ⟨strictConcaveOn_left, strictConvexOn_mid⟩)⟩
+    · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, ?_,
+        NyushiMath.exists_concavity_change (by linarith [pi_pos]) (by linarith [pi_pos])
+          (.inl ⟨strictConvexOn_mid, strictConcaveOn_right⟩)⟩
+      rw [f, NyushiMath.cos_three_pi_div_two]
+      simp
 
 /-- x → +0 で f(x) → f(0) = 1/2（f は連続）。 -/
 theorem tendsto_f_zero : Tendsto f (𝓝[>] 0) (𝓝 (1 / 2)) := by
@@ -293,8 +256,8 @@ theorem part1 :
       Tendsto f (𝓝[>] 0) (𝓝 (1 / 2)) ∧ Tendsto f (𝓝[<] (2 * π)) (𝓝 (1 / 2)) := by
   refine ⟨strictAntiOn_f_Icc_left.mono Set.Ioo_subset_Icc_self,
     strictMonoOn_f_Icc.mono Set.Ioo_subset_Icc_self,
-    strictAntiOn_f_Icc_right.mono Set.Ioo_subset_Icc_self, localMin_set, f_seven_pi_div_six,
-    localMax_set, f_eleven_pi_div_six, strictConcaveOn_left, strictConvexOn_mid,
+    strictAntiOn_f_Icc_right.mono Set.Ioo_subset_Icc_self, localExtr_set.1, f_seven_pi_div_six,
+    localExtr_set.2, f_eleven_pi_div_six, strictConcaveOn_left, strictConvexOn_mid,
     strictConcaveOn_right, inflection_set, tendsto_f_zero, tendsto_f_two_pi⟩
 
 /-- 部分積分により x log x - x は log x の原始関数の 1 つで，1 ≤ t のとき

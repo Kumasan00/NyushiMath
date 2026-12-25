@@ -100,50 +100,15 @@ theorem strictMonoOn_Ici {k : ℝ} (hk₀ : 0 < k) : StrictMonoOn (f k) (Set.Ici
   rw [deriv_f]
   positivity
 
-/-- (オ) 増減表より，-1 < t < 1 の範囲で f(t) が極大となるのは t = -k/6 のとき。 -/
-theorem isLocalMax_set_eq {k : ℝ} (hk₀ : 0 < k) (hk₆ : k < 6) :
-    {t ∈ Set.Ioo (-1) 1 | IsLocalMax (f k) t} = {-(k / 6)} := by
-  have h₁ := strictMonoOn_Iic hk₀
-  have h₂ := strictAntiOn_Icc k
-  have h₃ := strictMonoOn_Ici hk₀
-  ext t
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨ht, hmax⟩
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := -1) ⟨ht.1.le, h⟩
-        (h₁.mono Set.Icc_subset_Iic_self) hmax
-    · rcases le_or_gt t 0 with h0 | h0
-      · exact NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, h0⟩ h₂ hmax
-      · exact NyushiMath.not_isLocalMax_of_strictMonoOn (b := 1) ⟨h0.le, ht.2⟩
-          (h₃.mono Set.Icc_subset_Ici_self) hmax
-  · rintro rfl
-    refine ⟨⟨by linarith, by linarith⟩, isLocalMax_of_mono_anti (a := -1) (c := 0) (by linarith)
-      (by linarith) (h₁.monotoneOn.mono Set.Ioc_subset_Iic_self)
-      (h₂.antitoneOn.mono Set.Ico_subset_Icc_self)⟩
-
-/-- (カ) 増減表より，-1 < t < 1 の範囲で f(t) が極小となるのは t = 0 のとき。 -/
-theorem isLocalMin_set_eq {k : ℝ} (hk₀ : 0 < k) :
-    {t ∈ Set.Ioo (-1) 1 | IsLocalMin (f k) t} = {0} := by
-  have h₁ := strictMonoOn_Iic hk₀
-  have h₂ := strictAntiOn_Icc k
-  have h₃ := strictMonoOn_Ici hk₀
-  ext t
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨ht, hmin⟩
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · rcases le_or_gt t (-(k / 6)) with hk | hk
-      · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := -1) ⟨ht.1, hk⟩
-          (h₁.mono Set.Icc_subset_Iic_self) hmin
-      · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hk.le, h⟩ h₂ hmin
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn (b := 1) ⟨h, ht.2.le⟩
-        (h₃.mono Set.Icc_subset_Ici_self) hmin
-  · rintro rfl
-    exact ⟨by norm_num, isLocalMin_of_anti_mono (a := -(k / 6)) (c := 1) (by linarith) one_pos
-      (h₂.antitoneOn.mono Set.Ioc_subset_Icc_self) (h₃.monotoneOn.mono Set.Ico_subset_Ici_self)⟩
+/-- 増減表より，-1 < t < 1 の範囲で f(t) が (オ) 極大となるのは t = -k/6 のとき，(カ) 極小となるのは
+t = 0 のとき。 -/
+theorem isLocalExtr_set_eq {k : ℝ} (hk₀ : 0 < k) (hk₆ : k < 6) :
+    {t ∈ Set.Ioo (-1) 1 | IsLocalMax (f k) t} = {-(k / 6)} ∧
+      {t ∈ Set.Ioo (-1) 1 | IsLocalMin (f k) t} = {0} :=
+  NyushiMath.sep_isLocalExtr_eq_of_mono_anti_mono isOpen_Ioo ⟨by linarith, by linarith⟩
+    ⟨by norm_num, by norm_num⟩ (by linarith) ((strictMonoOn_Iic hk₀).mono Set.inter_subset_right)
+    ((strictAntiOn_Icc k).mono Set.inter_subset_right)
+    ((strictMonoOn_Ici hk₀).mono Set.inter_subset_right)
 
 /-- T が -1 < t < 1 の範囲の n 個の値からなるとき，sin x が T の値のどれかになる x（0 ≦ x < 2π）は
 2n 個。 -/
@@ -288,8 +253,8 @@ theorem part1 {k : ℝ} (hk₀ : 0 < k) (hk₆ : k < 6) :
       (k < 4 → (solutions k).encard = 1) ∧
       (k = 4 → (solutions k).encard = 3) ∧
       (4 < k → (solutions k).encard = 5) := by
-  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, isLocalMax_set_eq hk₀ hk₆,
-    isLocalMin_set_eq hk₀, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
+  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, (isLocalExtr_set_eq hk₀ hk₆).1,
+    (isLocalExtr_set_eq hk₀ hk₆).2, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
   · simpa using encard_solutions (by simp) (roots_eq_of_lt hk₀ hk)
   · rintro rfl
     rw [encard_solutions (by simp) roots_eq_of_eq, card_singleton]
@@ -706,8 +671,8 @@ theorem part1 {k : ℝ} (hk₀ : 0 < k) (hk₆ : k < 6) :
       (k < 4 → (solutions k).encard = 1) ∧
       (k = 4 → (solutions k).encard = 3) ∧
       (4 < k → (solutions k).encard = 5) := by
-  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, isLocalMax_set_eq hk₀ hk₆,
-    isLocalMin_set_eq hk₀, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
+  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, (isLocalExtr_set_eq hk₀ hk₆).1,
+    (isLocalExtr_set_eq hk₀ hk₆).2, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
   · simpa using encard_solutions (by simp) (roots_eq_of_lt hk₀ hk)
   · rintro rfl
     rw [encard_solutions (by simp) roots_eq_of_eq, card_singleton]
@@ -825,8 +790,8 @@ theorem part1 {k : ℝ} (hk₀ : 0 < k) (hk₆ : k < 6) :
       (k < 4 → (solutions k).encard = 1) ∧
       (k = 4 → (solutions k).encard = 3) ∧
       (4 < k → (solutions k).encard = 5) := by
-  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, isLocalMax_set_eq hk₀ hk₆,
-    isLocalMin_set_eq hk₀, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
+  refine ⟨fun x ↦ lhs_eq k x, f_neg_one k, f_one k, (isLocalExtr_set_eq hk₀ hk₆).1,
+    (isLocalExtr_set_eq hk₀ hk₆).2, f_zero k, fun hk ↦ ?_, ?_, fun hk ↦ ?_⟩
   · -- 最小値 g(0) = 4 より小さい k の値はとらない
     have h : {t ∈ Set.Ioo (-1) 1 | g t = k} = ↑(∅ : Finset ℝ) := by
       rw [coe_empty, Set.eq_empty_iff_forall_notMem]
@@ -859,14 +824,6 @@ end Alt.Separation
 
 namespace Alt.Coordinate
 
-/-- 直角の条件を座標で書く：∠YXZ = π/2 は，ベクトル XY，XZ の内積が 0 であることと同値。 -/
-theorem angle_eq_pi_div_two_iff (X Y Z : ℂ) :
-    ∠ Y X Z = π / 2 ↔ (Y.re - X.re) * (Z.re - X.re) + (Y.im - X.im) * (Z.im - X.im) = 0 := by
-  rw [angle, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two, Complex.inner]
-  simp only [vsub_eq_sub, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.sub_re,
-    Complex.sub_im]
-  constructor <;> intro h <;> linear_combination h
-
 /-- 2辺の長さが等しい条件を座標で書く：XY = XZ は，XY² = XZ² と同値。 -/
 theorem dist_eq_iff (X Y Z : ℂ) :
     dist X Y = dist X Z ↔ (X.re - Y.re) ^ 2 + (X.im - Y.im) ^ 2 =
@@ -881,7 +838,7 @@ theorem A_coord : A.re = 2 ∧ A.im = 4 := by simp [A]
 theorem right_at_O_iff (B : ℂ) :
     ∠ A 0 B = π / 2 ∧ dist 0 A = dist 0 B ↔
       B = -4 + 2 * Complex.I ∨ B = 4 - 2 * Complex.I := by
-  rw [angle_eq_pi_div_two_iff, dist_eq_iff, A_coord.1, A_coord.2]
+  rw [NyushiMath.angle_eq_pi_div_two_iff_complex, dist_eq_iff, A_coord.1, A_coord.2]
   constructor
   · rintro ⟨h₁, h₂⟩
     simp only [Complex.zero_re, Complex.zero_im] at h₁ h₂
@@ -898,7 +855,7 @@ theorem right_at_O_iff (B : ℂ) :
 theorem right_at_A_iff (B : ℂ) :
     ∠ 0 A B = π / 2 ∧ dist A 0 = dist A B ↔
       B = -2 + 6 * Complex.I ∨ B = 6 + 2 * Complex.I := by
-  rw [angle_eq_pi_div_two_iff, dist_eq_iff, A_coord.1, A_coord.2]
+  rw [NyushiMath.angle_eq_pi_div_two_iff_complex, dist_eq_iff, A_coord.1, A_coord.2]
   constructor
   · rintro ⟨h₁, h₂⟩
     simp only [Complex.zero_re, Complex.zero_im] at h₁ h₂
@@ -915,7 +872,7 @@ theorem right_at_A_iff (B : ℂ) :
 theorem right_at_B_iff (B : ℂ) :
     ∠ 0 B A = π / 2 ∧ dist B 0 = dist B A ↔
       B = -1 + 3 * Complex.I ∨ B = 3 + Complex.I := by
-  rw [angle_eq_pi_div_two_iff, dist_eq_iff, A_coord.1, A_coord.2]
+  rw [NyushiMath.angle_eq_pi_div_two_iff_complex, dist_eq_iff, A_coord.1, A_coord.2]
   constructor
   · rintro ⟨h₁, h₂⟩
     simp only [Complex.zero_re, Complex.zero_im] at h₁ h₂

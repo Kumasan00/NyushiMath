@@ -63,16 +63,6 @@ theorem deriv_f (a x : ℝ) : deriv (f a) x = 6 * x * (x + a / 3) := by
   rw [(hasDerivAt_f a x).deriv]
   ring
 
-/-- f'(x) = 0 となるのは x = 0，-a/3。 -/
-theorem deriv_f_eq_zero_iff (a x : ℝ) : deriv (f a) x = 0 ↔ x = 0 ∨ x = -a / 3 := by
-  rw [deriv_f]
-  constructor
-  · intro h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · rintro (rfl | rfl) <;> ring
-
 /-- f は連続。 -/
 theorem continuous_f (a : ℝ) : Continuous (f a) :=
   continuous_iff_continuousAt.2 fun x ↦ (hasDerivAt_f a x).continuousAt
@@ -107,54 +97,16 @@ theorem strictMonoOn_Ici_of_nonneg {a : ℝ} (ha : 0 ≤ a) : StrictMonoOn (f a)
   rw [deriv_f]
   exact mul_pos (by linarith) (by linarith)
 
-/-- a > 0 のとき，f は x = -a/3 で極大（x ≤ -a/3 で増加，-a/3 ≤ x ≤ 0 で減少）。 -/
-theorem isLocalMax_neg_div_three {a : ℝ} (ha : 0 < a) : IsLocalMax (f a) (-a / 3) :=
-  isLocalMax_of_mono_anti (by linarith : -a / 3 - 1 < -a / 3) (by linarith : -a / 3 < 0)
-    ((strictMonoOn_Iic_of_nonneg ha.le).monotoneOn.mono fun _ hy ↦ hy.2)
-    ((strictAntiOn_Icc_neg_div_three_zero a).antitoneOn.mono fun _ hy ↦ ⟨hy.1, hy.2.le⟩)
-
-/-- a > 0 のとき，f は x = 0 で極小（-a/3 ≤ x ≤ 0 で減少，x ≥ 0 で増加）。 -/
-theorem isLocalMin_zero {a : ℝ} (ha : 0 < a) : IsLocalMin (f a) 0 :=
-  isLocalMin_of_anti_mono (by linarith : -a / 3 < 0) one_pos
-    ((strictAntiOn_Icc_neg_div_three_zero a).antitoneOn.mono fun _ hy ↦ ⟨hy.1.le, hy.2⟩)
-    ((strictMonoOn_Ici_of_nonneg ha.le).monotoneOn.mono fun _ hy ↦ hy.1)
-
-/-- a ≥ 0 のとき，f は x = 0 で極大でない（x > 0 で f(x) > f(0)）。 -/
-theorem not_isLocalMax_zero {a : ℝ} (ha : 0 ≤ a) : ¬IsLocalMax (f a) 0 :=
-  NyushiMath.not_isLocalMax_of_right (eventually_nhdsWithin_of_forall fun y (hy : 0 < y) ↦
-    strictMonoOn_Ici_of_nonneg ha (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hy.le) hy)
-
-/-- a > 0 のとき，f は x = -a/3 で極小でない（-a/3 < x < 0 で f(x) < f(-a/3)）。 -/
-theorem not_isLocalMin_neg_div_three {a : ℝ} (ha : 0 < a) : ¬IsLocalMin (f a) (-a / 3) :=
-  NyushiMath.not_isLocalMin_of_strictAntiOn ⟨le_rfl, by linarith⟩
-    (strictAntiOn_Icc_neg_div_three_zero a)
-
 /-- (2) a = 3（(1) の答えを代入）のとき，f が極大値をとるのは x = -1 のときだけで極大値は 0，
 極小値をとるのは x = 0 のときだけで極小値は -1。 -/
 theorem part2 :
     {x : ℝ | IsLocalMax (f 3) x} = {-1} ∧ {x : ℝ | IsLocalMin (f 3) x} = {0} ∧
       f (3 : ℝ) (-1) = 0 ∧ f (3 : ℝ) 0 = -1 := by
-  have e : -(3 : ℝ) / 3 = -1 := by norm_num
-  have ha : (0 : ℝ) < 3 := by norm_num
-  refine ⟨?_, ?_, by norm_num [f], f_zero 3⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff 3 x).1 h.deriv_eq_zero with rfl | rfl
-      · exact absurd h (not_isLocalMax_zero ha.le)
-      · exact e
-    · rintro rfl
-      exact e ▸ isLocalMax_neg_div_three ha
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases (deriv_f_eq_zero_iff 3 x).1 h.deriv_eq_zero with rfl | rfl
-      · rfl
-      · exact absurd h (not_isLocalMin_neg_div_three ha)
-    · rintro rfl
-      exact isLocalMin_zero ha
+  have ha : (0 : ℝ) ≤ 3 := by norm_num
+  obtain ⟨hmax, hmin⟩ := NyushiMath.setOf_isLocalExtr_eq_of_mono_anti_mono (by norm_num)
+    (strictMonoOn_Iic_of_nonneg ha) (strictAntiOn_Icc_neg_div_three_zero 3)
+    (strictMonoOn_Ici_of_nonneg ha)
+  exact ⟨by rw [hmax]; norm_num, hmin, by norm_num [f], f_zero 3⟩
 
 /-- (3) 方程式 f(x) = 0 が異なる3つの実数解をもつのは a > 3 のときである。 -/
 theorem part3 (a : ℝ) : {x : ℝ | f a x = 0}.encard = 3 ↔ 3 < a := by

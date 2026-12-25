@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Trigonometric
 
@@ -22,8 +23,13 @@ import NyushiMath.Lib.Trigonometric
 複素数平面に移したもの）。
 
 - 3点が一直線上にある条件：α ≠ β のとき，A(α)，B(β)，C(γ) が一直線上にある ⟺ (γ - α)/(β - α) が実数。
-- 垂直の条件：β ≠ α，γ ≠ α のとき，∠BAC = π/2 ⟺ (γ - α)/(β - α) が純虚数。
+- 垂直の条件：β ≠ α，γ ≠ α のとき，∠BAC = π/2 ⟺ (γ - α)/(β - α) が純虚数。実部・虚部の式（内積が 0）も
+  置く。
 - 正三角形の条件：AB = BC = CA ⟺ γ - α = (cos(π/3) ± i sin(π/3))(β - α)（±π/3 の回転）。
+
+- 絶対値の成分表示 |z|² = x² + y²（z = x + yi）と，円の方程式 |z - c| = r ⟺ (x - a)² + (y - b)² = r²
+  （c = a + bi，r ≥ 0。円の内部・周を含む円板も）。Mathlib にあるのは `Complex.normSq` を経由する形と，
+  √ の形 `Complex.norm_eq_sqrt_sq_add_sq`。
 
 一直線上にあることは `Collinear`，角は `EuclideanGeometry.angle`（∠）で書く。
 
@@ -177,6 +183,17 @@ theorem angle_eq_pi_div_two_iff_re_div_eq_zero {α β γ : ℂ} (hβ : β ≠ α
       (h.trans Real.cos_pi_div_two.symm)⟩
   rw [h0, hcos, hdiv, div_eq_zero_iff, div_eq_zero_iff, or_iff_left (mul_ne_zero hb hc),
     or_iff_left (Complex.normSq_pos.2 (sub_ne_zero.2 hβ)).ne']
+
+open EuclideanGeometry in
+/-- 直角 ⟺ 内積が 0（実部・虚部の形）：∠ABC = π/2（A(α)，B(β)，C(γ)）となるのは，BA→·BC→ = 0 のとき。
+`angle_eq_pi_div_two_iff_inner_eq_zero` で複素数平面の場合。 -/
+theorem angle_eq_pi_div_two_iff_complex {α β γ : ℂ} :
+    ∠ α β γ = Real.pi / 2 ↔
+      (α.re - β.re) * (γ.re - β.re) + (α.im - β.im) * (γ.im - β.im) = 0 := by
+  rw [angle_eq_pi_div_two_iff_inner_eq_zero, Complex.inner, Complex.mul_re, Complex.conj_re,
+    Complex.conj_im]
+  simp only [Complex.sub_re, Complex.sub_im]
+  constructor <;> intro h <;> linarith
 
 open Complex in
 /-- 複素数平面上の正三角形の条件：3点 A(α)，B(β)，C(γ) について AB = BC = CA となるのは，
@@ -353,5 +370,35 @@ theorem encard_norm_eq_one_eq_encard_Ico (P : ℂ → Prop) (α : ℝ) :
     exact ⟨by simp, hP⟩
 
 end Polar
+
+/-! ### 絶対値の成分表示と円の方程式 -/
+
+/-- 絶対値の成分表示：z = x + yi のとき |z|² = x² + y²。 -/
+theorem norm_sq_eq_complex (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  ring
+
+/-- 円の方程式：r ≥ 0 のとき，z = x + yi，c = a + bi について |z - c| = r ⟺ (x - a)² + (y - b)² = r²。 -/
+theorem norm_sub_eq_iff_complex {z c : ℂ} {r : ℝ} (hr : 0 ≤ r) :
+    ‖z - c‖ = r ↔ (z.re - c.re) ^ 2 + (z.im - c.im) ^ 2 = r ^ 2 := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) hr, norm_sq_eq_complex, Complex.sub_re, Complex.sub_im]
+
+/-- 円の周と内部：r ≥ 0 のとき |z - c| ≤ r ⟺ (x - a)² + (y - b)² ≤ r²。`norm_sub_eq_iff_complex` と
+対になる形。 -/
+theorem norm_sub_le_iff_complex {z c : ℂ} {r : ℝ} (hr : 0 ≤ r) :
+    ‖z - c‖ ≤ r ↔ (z.re - c.re) ^ 2 + (z.im - c.im) ^ 2 ≤ r ^ 2 := by
+  rw [← sq_le_sq₀ (norm_nonneg _) hr, norm_sq_eq_complex, Complex.sub_re, Complex.sub_im]
+
+/-- 円の内部：r ≥ 0 のとき |z - c| < r ⟺ (x - a)² + (y - b)² < r²。`norm_sub_eq_iff_complex` と
+対になる形。 -/
+theorem norm_sub_lt_iff_complex {z c : ℂ} {r : ℝ} (hr : 0 ≤ r) :
+    ‖z - c‖ < r ↔ (z.re - c.re) ^ 2 + (z.im - c.im) ^ 2 < r ^ 2 := by
+  rw [← sq_lt_sq₀ (norm_nonneg _) hr, norm_sq_eq_complex, Complex.sub_re, Complex.sub_im]
+
+/-- 原点を中心とする円の方程式：r ≥ 0 のとき |z| = r ⟺ x² + y² = r²。`norm_sub_eq_iff_complex` で
+c = 0 の場合。 -/
+theorem norm_eq_iff_complex {z : ℂ} {r : ℝ} (hr : 0 ≤ r) :
+    ‖z‖ = r ↔ z.re ^ 2 + z.im ^ 2 = r ^ 2 := by
+  simpa using norm_sub_eq_iff_complex (z := z) (c := 0) hr
 
 end NyushiMath

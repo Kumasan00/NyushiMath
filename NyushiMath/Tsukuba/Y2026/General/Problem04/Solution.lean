@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -191,10 +192,6 @@ theorem f_eq_zero_minus : (-1 - √3 * I) / 2 ∈ C ∧ f ((-1 - √3 * I) / 2) 
   rw [f_eq_abs h, Real.cos_neg, NyushiMath.cos_two_pi_div_three]
   norm_num
 
-/-- w が C 上を動くとき，|1/w + 1/w² + 1/w³| の最大値は 3。 -/
-theorem isGreatest_f : IsGreatest (f '' C) 3 :=
-  ⟨⟨1, by simp [C], f_one⟩, by rintro _ ⟨w, hw, rfl⟩; exact f_le_three hw⟩
-
 /-- w が C 上を動くとき，|1/w + 1/w² + 1/w³| の最小値は 0。 -/
 theorem isLeast_f : IsLeast (f '' C) 0 :=
   ⟨⟨_, f_eq_zero_plus.1, f_eq_zero_plus.2⟩, by rintro _ ⟨w, -, rfl⟩; exact norm_nonneg _⟩
@@ -204,20 +201,15 @@ theorem isLeast_f : IsLeast (f '' C) 0 :=
 theorem part2 :
     IsGreatest (f '' C) 3 ∧ fMaximizers = {1} ∧
       IsLeast (f '' C) 0 ∧ fMinimizers = {(-1 + √3 * I) / 2, (-1 - √3 * I) / 2} := by
-  refine ⟨isGreatest_f, ?_, isLeast_f, ?_⟩
-  · ext w
-    constructor
-    · rintro ⟨hw, hg⟩
-      exact eq_one_of_f_eq_three hw (hg.unique isGreatest_f)
-    · rintro rfl
-      exact ⟨by simp [C], f_one ▸ isGreatest_f⟩
-  · ext w
-    constructor
-    · rintro ⟨hw, hl⟩
-      exact eq_of_f_eq_zero hw (hl.unique isLeast_f)
-    · rintro (rfl | rfl)
-      · exact ⟨f_eq_zero_plus.1, f_eq_zero_plus.2 ▸ isLeast_f⟩
-      · exact ⟨f_eq_zero_minus.1, f_eq_zero_minus.2 ▸ isLeast_f⟩
+  have hmax := NyushiMath.isGreatest_and_sep_eq_singleton_of_le (f := f) (D := C) (b := 1)
+    (by simp [C]) f_one (fun _ hw ↦ f_le_three hw) fun _ hw h ↦ eq_one_of_f_eq_three hw h
+  refine ⟨hmax.1, hmax.2, isLeast_f, (NyushiMath.sep_isLeast_eq isLeast_f).trans ?_⟩
+  ext w
+  constructor
+  · rintro ⟨hw, h⟩
+    exact eq_of_f_eq_zero hw h
+  · rintro (rfl | rfl)
+    exacts [f_eq_zero_plus, f_eq_zero_minus]
 
 /-- z = cos α + i sin α のとき，(1) で θ₁ = 0，θ₂ = 5α，θ₃ = 10α とすると
 |1 + 1/z⁵ + 1/z¹⁰|² = (2cos 5α + 1)²，よって |1 + 1/z⁵ + 1/z¹⁰| = |2cos 5α + 1|。 -/
@@ -247,13 +239,8 @@ theorem exists_isLeast_g : ∃ m, IsLeast (g '' C) m := by
   exact ⟨0, isLeast_g⟩
 
 /-- |1 + 1/z⁵ + 1/z¹⁰| を最小にする z は，C 上で |1 + 1/z⁵ + 1/z¹⁰| = 0 となる z。 -/
-theorem gMinimizers_eq : gMinimizers = {z | z ∈ C ∧ g z = 0} := by
-  ext z
-  constructor
-  · rintro ⟨hz, hl⟩
-    exact ⟨hz, hl.unique isLeast_g⟩
-  · rintro ⟨hz, h⟩
-    exact ⟨hz, h ▸ isLeast_g⟩
+theorem gMinimizers_eq : gMinimizers = {z | z ∈ C ∧ g z = 0} :=
+  NyushiMath.sep_isLeast_eq isLeast_g
 
 /-- 0 ≤ α < 2π のとき，cos 5α = -1/2 となるのは，整数 k = 0, 1, 2, 3, 4 を用いて
 5α = 2kπ + 2π/3 または 5α = 2kπ + 4π/3 と書けるとき。 -/
@@ -261,30 +248,16 @@ theorem cos_five_mul_eq_iff {α : ℝ} (hα : α ∈ Set.Ico 0 (2 * π)) :
     Real.cos (5 * α) = -1 / 2 ↔
       (∃ k : ℤ, k ∈ Set.Icc 0 4 ∧ α = (2 * k * π + 2 * π / 3) / 5) ∨
         ∃ k : ℤ, k ∈ Set.Icc 0 4 ∧ α = (2 * k * π + 4 * π / 3) / 5 := by
-  obtain ⟨h0, h1⟩ := hα
   have hπ := Real.pi_pos
-  rw [← NyushiMath.cos_two_pi_div_three, eq_comm, Real.cos_eq_cos_iff]
+  rw [← NyushiMath.cos_two_pi_div_three, NyushiMath.cos_eq_cos_iff_Icc_mul (n := 5) (by norm_num)
+    ⟨by linarith [hα.1], by push_cast; linarith [hα.2]⟩ ⟨by linarith, by linarith⟩]
   constructor
-  · rintro ⟨k, hk | hk⟩
-    · left
-      refine ⟨k, ⟨?_, ?_⟩, by linarith⟩
-      · have : (-1 : ℝ) < k := by nlinarith
-        have : (-1 : ℤ) < k := by exact_mod_cast this
-        omega
-      · have : (k : ℝ) < 5 := by nlinarith
-        have : k < (5 : ℤ) := by exact_mod_cast this
-        omega
-    · right
-      refine ⟨k - 1, ⟨?_, ?_⟩, by push_cast; linarith⟩
-      · have : (0 : ℝ) < k := by nlinarith
-        have : (0 : ℤ) < k := by exact_mod_cast this
-        omega
-      · have : (k : ℝ) < 6 := by nlinarith
-        have : k < (6 : ℤ) := by exact_mod_cast this
-        omega
-  · rintro (⟨k, -, rfl⟩ | ⟨k, -, rfl⟩)
-    · exact ⟨k, Or.inl (by ring)⟩
-    · exact ⟨k + 1, Or.inr (by push_cast; ring)⟩
+  · rintro ⟨k, hk, h | h⟩
+    · exact .inl ⟨k, ⟨by omega, by omega⟩, by push_cast; linarith⟩
+    · exact .inr ⟨k, ⟨by omega, by omega⟩, by push_cast; linarith⟩
+  · rintro (⟨k, ⟨h₀, h₁⟩, rfl⟩ | ⟨k, ⟨h₀, h₁⟩, rfl⟩) <;> lift k to ℕ using h₀
+    · exact ⟨k, by omega, .inl (by push_cast; ring)⟩
+    · exact ⟨k, by omega, .inr (by push_cast; ring)⟩
 
 /-- 0 ≤ α < 2π で cos 5α = -1/2 を満たす α は 5 + 5 = 10 個。 -/
 theorem encard_angles :
@@ -389,10 +362,7 @@ theorem abs_re_le_one {w : ℂ} (hw : w ∈ C) : |w.re| ≤ 1 := by
 
 /-- w が C 上にあるとき，(Re w)² + (Im w)² = 1。 -/
 theorem re_sq_add_im_sq {w : ℂ} (hw : w ∈ C) : w.re ^ 2 + w.im ^ 2 = 1 := by
-  have h1 : ‖w‖ = 1 := hw
-  have := Complex.sq_norm w
-  rw [h1, normSq_apply] at this
-  linarith
+  rw [← NyushiMath.norm_sq_eq_complex, show ‖w‖ = 1 from hw, one_pow]
 
 /-- |1/w + 1/w² + 1/w³| = 3 となるのは Re w = 1 のときで，このとき Im w = 0，すなわち w = 1。 -/
 theorem eq_one_of_f_eq_three_re {w : ℂ} (hw : w ∈ C) (h : f w = 3) : w = 1 := by

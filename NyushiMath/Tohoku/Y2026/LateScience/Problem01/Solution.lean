@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import NyushiMath.Tohoku.Y2026.Common.SphereDotProducts.Solution
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 東北大学 2026年度入試 後期 理系 第1問
@@ -84,31 +85,19 @@ theorem part1 :
     rw [w_const hk]
     field_simp
     linear_combination 2 * h3
-  have hG : IsGreatest (w '' S) (3 + 2 * √3) := by
-    refine ⟨⟨_, const_mem_S hk', hvmax⟩, ?_⟩
-    rintro _ ⟨P, hP, rfl⟩
-    exact (w_mem_Icc hP).2
-  have hL : IsLeast (w '' S) (3 - 2 * √3) := by
-    refine ⟨⟨_, const_mem_S hk, hvmin⟩, ?_⟩
-    rintro _ ⟨P, hP, rfl⟩
-    exact (w_mem_Icc hP).1
-  refine ⟨hG, ?_, hL, ?_⟩
-  · rw [Set.eq_singleton_iff_unique_mem]
-    refine ⟨⟨const_mem_S hk', hvmax ▸ hG⟩, ?_⟩
-    rintro P ⟨hP, hPG⟩
-    have hv := hPG.unique hG
-    rw [w_eq_of_mem_S hP] at hv
-    refine eq_const_of_sum_eq hP hk' ?_
-    field_simp
-    linear_combination (-1 / 2 : ℝ) * √3 * hv - h3
-  · rw [Set.eq_singleton_iff_unique_mem]
-    refine ⟨⟨const_mem_S hk, hvmin ▸ hL⟩, ?_⟩
-    rintro P ⟨hP, hPL⟩
-    have hv := hPL.unique hL
-    rw [w_eq_of_mem_S hP] at hv
-    refine eq_const_of_sum_eq hP hk ?_
-    field_simp
-    linear_combination (-1 / 2 : ℝ) * √3 * hv + h3
+  have hG := NyushiMath.isGreatest_and_sep_eq_singleton_of_le (const_mem_S hk') hvmax
+    (fun _ hP ↦ (w_mem_Icc hP).2) fun P hP hv ↦ by
+      rw [w_eq_of_mem_S hP] at hv
+      refine eq_const_of_sum_eq hP hk' ?_
+      field_simp
+      linear_combination (-1 / 2 : ℝ) * √3 * hv - h3
+  have hL := NyushiMath.isLeast_and_sep_eq_singleton_of_le (const_mem_S hk) hvmin
+    (fun _ hP ↦ (w_mem_Icc hP).1) fun P hP hv ↦ by
+      rw [w_eq_of_mem_S hP] at hv
+      refine eq_const_of_sum_eq hP hk ?_
+      field_simp
+      linear_combination (-1 / 2 : ℝ) * √3 * hv + h3
+  exact ⟨hG.1, hG.2, hL.1, hL.2⟩
 
 /-- (2) 球面 S 上の点 P で w = 1 を満たすもの全体は，ある平面上の，
 中心 (1/3, 1/3, 1/3)，半径 √(2/3) の円である。 -/

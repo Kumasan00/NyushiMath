@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Apollonius
+import NyushiMath.Lib.ComplexPlane
 
 /-!
 # 横浜国立大学 2025年度入試 後期 理系 第3問
@@ -42,7 +43,7 @@ theorem part1 : C = Metric.sphere (√2 * I) 2 := by
 theorem re_sq_add_im_sq {z : ℂ} (hz : z ∈ C) : z.re ^ 2 + z.im ^ 2 = 2 * √2 * z.im + 2 := by
   have h := (mem_C_iff z).1 hz
   have h3 : ‖z - √2 * I‖ ^ 2 = z.re ^ 2 + (z.im - √2) ^ 2 := by
-    rw [Complex.sq_norm, normSq_apply]; simp; ring
+    rw [NyushiMath.norm_sq_eq_complex]; simp
   rw [h] at h3
   nlinarith [sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
 

@@ -205,20 +205,9 @@ def IsMaximizer (t : ℝ) : Prop := t ∈ Set.Ioo 0 1 ∧ IsGreatest (S '' Set.I
 theorem part2 :
     IsGreatest (S '' Set.Ioo 0 1) ((5 * √5 - 11) / 3) ∧
       ∀ t, IsMaximizer t ↔ t = (√5 - 1) / 2 := by
-  have hα := mem_Ioo_alpha
-  have hle : ∀ t ∈ Set.Ioo (0 : ℝ) 1, S t ≤ S ((√5 - 1) / 2) := fun t ht ↦ by
-    by_cases h : t = (√5 - 1) / 2
-    · rw [h]
-    · exact (S_lt_S_alpha ht.1 ht.2 h).le
-  have hgreat : IsGreatest (S '' Set.Ioo 0 1) ((5 * √5 - 11) / 3) := by
-    rw [← S_alpha]
-    exact ⟨⟨_, hα, rfl⟩, by rintro _ ⟨t, ht, rfl⟩; exact hle t ht⟩
-  refine ⟨hgreat, fun t ↦ ⟨?_, ?_⟩⟩
-  · rintro ⟨ht, hmax⟩
-    by_contra hne
-    exact (hmax.2 ⟨_, hα, rfl⟩).not_gt (S_lt_S_alpha ht.1 ht.2 hne)
-  · rintro rfl
-    exact ⟨hα, S_alpha ▸ hgreat⟩
+  have h := NyushiMath.isGreatest_and_sep_eq_singleton (f := S) mem_Ioo_alpha
+    fun t ht hne ↦ S_lt_S_alpha ht.1 ht.2 hne
+  exact ⟨S_alpha ▸ h.1, Set.ext_iff.1 h.2⟩
 
 namespace Alt.InnerProduct
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Vector
 
 /-!
 # 慶應義塾大学 2026年度入試 商学部 第3問
@@ -55,14 +56,8 @@ theorem deriv_f_four : deriv f 4 = 8 := by
 
 /-- 点 (a, b) を通り，方向ベクトルが (1, k) の直線の方程式は y = k(x - a) + b。 -/
 theorem mem_mk'_iff (a b k x y : ℝ) :
-    (x, y) ∈ AffineSubspace.mk' (a, b) (ℝ ∙ ((1, k) : ℝ × ℝ)) ↔ y = k * (x - a) + b := by
-  rw [AffineSubspace.mem_mk', Submodule.mem_span_singleton]
-  simp only [vsub_eq_sub, Prod.mk_sub_mk, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
-  constructor
-  · rintro ⟨c, h₁, h₂⟩
-    linear_combination k * h₁ - h₂
-  · intro h
-    exact ⟨x - a, by ring, by linear_combination -h⟩
+    (x, y) ∈ AffineSubspace.mk' (a, b) (ℝ ∙ ((1, k) : ℝ × ℝ)) ↔ y = k * (x - a) + b :=
+  NyushiMath.mem_mk'_span_slope_iff
 
 /-- l の方程式は y = 8(x - 4) + 16 = 8x - 16。 -/
 theorem mem_l_iff (x y : ℝ) : (x, y) ∈ l ↔ y = 8 * x - 16 := by

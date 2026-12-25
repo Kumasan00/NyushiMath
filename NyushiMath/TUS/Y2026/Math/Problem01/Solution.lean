@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
@@ -109,13 +110,11 @@ theorem f_rot_eq_zero_iff (w : ℂ) :
     f (1 / √2 * (1 + I) * w) = 0 ↔ w.re ^ 2 + w.im ^ 2 / 4 = 1 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt zero_le_three
   have hd₁ : ‖w - √3 * I‖ ^ 2 = w.re ^ 2 + (w.im - √3) ^ 2 := by
-    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    rw [NyushiMath.norm_sq_eq_complex]
     simp
-    ring
   have hd₂ : ‖w + √3 * I‖ ^ 2 = w.re ^ 2 + (w.im + √3) ^ 2 := by
-    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    rw [NyushiMath.norm_sq_eq_complex]
     simp
-    ring
   have hn₁ := norm_nonneg (w - √3 * I)
   have hn₂ := norm_nonneg (w + √3 * I)
   rw [f_rot, sub_eq_zero]

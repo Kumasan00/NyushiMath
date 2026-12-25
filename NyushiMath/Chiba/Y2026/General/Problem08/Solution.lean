@@ -49,24 +49,17 @@ theorem sin_lt_one {x : ℝ} (hx : x ∈ Ioo 0 (π / 2)) : sin x < 1 := by
 
 /-- D は 0 ≤ x ≤ π/2，sin x ≤ y ≤ 1 の表す図形。 -/
 theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 2) ∧ p.2 ∈ Icc (sin p.1) 1} := by
-  refine NyushiMath.closure_enclosed_eq_between continuous_sin.continuousOn continuousOn_const
-    (by positivity) (fun x hx ↦ sin_lt_one hx) ?_ ?_ ?_
-  · rintro ⟨x, y⟩ ⟨hx, h₁, h₂⟩ ((h | h) | h)
-    · exact absurd h.2 h₁.ne'
-    · exact absurd h hx.1.ne'
-    · exact absurd h h₂.ne
-  · rintro ⟨x, y⟩ ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hq
-    have hc : y ≠ sin x := fun h ↦ hq (Or.inl (Or.inl ⟨⟨hx₁, hx₂⟩, h⟩))
-    have ha : x ≠ 0 := fun h ↦ hq (Or.inl (Or.inr h))
-    have hl : y ≠ 1 := fun h ↦ hq (Or.inr h)
-    dsimp only at hx₁ hx₂ hy₁ hy₂
-    refine ⟨⟨lt_of_le_of_ne hx₁ ha.symm, lt_of_le_of_ne hx₂ ?_⟩, lt_of_le_of_ne hy₁ hc.symm,
-      lt_of_le_of_ne hy₂ hl⟩
-    rintro rfl
-    rw [sin_pi_div_two] at hy₁
-    exact hl (le_antisymm hy₂ hy₁)
-  · rintro ⟨x, y⟩ hpS hR
-    have hc : ¬ (x ∈ Icc 0 (π / 2) ∧ y = sin x) := fun h ↦ hpS (Or.inl (Or.inl h))
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines continuous_sin.continuousOn
+    continuousOn_const (by positivity) (fun x hx ↦ sin_lt_one hx) ?_
+    (fun x hx ↦ .inl (.inl ⟨Ioo_subset_Icc_self hx, rfl⟩)) (fun _ _ ↦ .inr rfl) ?_ ?_
+  · rintro q ((h | h) | h) hx
+    exacts [.inl h.2, absurd h hx.1.ne', .inr h]
+  · -- x = π/2 では曲線と直線 y = 1 が接する
+    rintro q (h | h) hy
+    · exact .inl (.inr h)
+    · rw [h, sin_pi_div_two] at hy
+      exact .inr (le_antisymm hy.2 hy.1)
+  · rintro ⟨x, y⟩ hpS hx
     have ha : x ≠ 0 := fun h ↦ hpS (Or.inl (Or.inr h))
     have hl : y ≠ 1 := fun h ↦ hpS (Or.inr h)
     rcases lt_or_gt_of_ne ha with ha | ha
@@ -79,14 +72,9 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 2) ∧ p.2 ∈ Icc (sin p.1) 1} := b
     rcases lt_or_gt_of_ne hl with hl | hl
     · -- y 軸より右，直線 y = 1 より下で，曲線より下または x > π/2：下向きの半直線
       have hlow : π / 2 < x ∨ y < sin x := by
-        by_contra h
-        push Not at h
-        obtain ⟨h₁, h₂⟩ := h
-        have hne : y ≠ sin x := fun h ↦ hc ⟨⟨ha.le, h₁⟩, h⟩
-        refine hR ⟨⟨ha, lt_of_le_of_ne h₁ ?_⟩, lt_of_le_of_ne h₂ hne.symm, hl⟩
-        rintro rfl
-        rw [sin_pi_div_two] at h₂
-        linarith
+        rcases (not_lt.1 fun h ↦ hx ⟨ha, h⟩ : π / 2 ≤ x).eq_or_lt with rfl | h
+        · exact Or.inr (by rwa [sin_pi_div_two])
+        · exact Or.inl h
       refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
       rcases hq with (⟨⟨-, h₁⟩, h₂⟩ | hq) | hq
       · rw [h₂, hqx]

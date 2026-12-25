@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Volume
 
@@ -647,8 +647,8 @@ theorem exists_solid_eq {s t : ℝ} {A B C D P : Space} (h : Setting s t A B C D
   -- PA→・u = -AP cos θ。
   have hin : inner ℝ u (A - P) = -(2 * (1 - t) * cos θ) := by
     have h1 : inner ℝ (A - P) (B - P) = cos θ * (2 * (1 - t) * (2 * t)) := by
-      rw [hθ, EuclideanGeometry.angle, ← hAP, ← hBP, dist_eq_norm, dist_eq_norm]
-      exact (InnerProductGeometry.cos_angle_mul_norm_mul_norm (A - P) (B - P)).symm
+      rw [NyushiMath.inner_sub_sub_eq_dist_mul_cos, ← hθ, dist_comm P A, dist_comm P B, hAP, hBP]
+      ring
     rw [show B - P = (-(2 * t)) • u by linear_combination (norm := module) -hP,
       real_inner_smul_right, real_inner_comm] at h1
     have : 2 * t * (inner ℝ u (A - P) + 2 * (1 - t) * cos θ) = 0 := by linarith

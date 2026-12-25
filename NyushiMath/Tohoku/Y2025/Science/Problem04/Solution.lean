@@ -370,49 +370,22 @@ theorem not_isBounded_of_f_lt_neg {n : ℕ} {x y : ℝ} (hx : 0 < x) (hf : f n x
     right
     linarith [le_abs_self C]
 
-/-- x > e^(1/n)，f(x) < y < g(x) の点 (x, y) を含む連結成分は有界でない：2曲線の間を，
-差 g - f を同じ比 s で分ける点をとりながら右へ進む道がとれる（x > e^(1/n) で 0 < f < g）。 -/
+/-- x > e^(1/n)，f(x) < y < g(x) の点 (x, y) を含む連結成分は有界でない：2曲線の間を通って右へ進む
+道がとれる（x > e^(1/n) で 0 < f < g）。 -/
 theorem not_isBounded_of_gt {n : ℕ} (hn : 0 < n) {x y : ℝ} (hx : exp (1 / n) < x)
     (hf : f n x < y) (hg : y < g n (1 / exp 1) x) :
     ¬ Bornology.IsBounded
       (connectedComponentIn (curveF n ∪ curveG n (1 / exp 1) ∪ xAxis)ᶜ (x, y)) := by
-  have ht1 : 1 ≤ exp (1 / (n : ℝ)) := one_le_exp (by positivity)
-  have hx0 : 0 < x := by linarith
-  set s := (y - f n x) / (g n (1 / exp 1) x - f n x) with hs
-  have hd : 0 < g n (1 / exp 1) x - f n x := by linarith
-  have hs₀ : 0 < s := div_pos (by linarith) hd
-  have hs₁ : s < 1 := by rw [hs, div_lt_one hd]; linarith
-  have hX : Continuous fun τ : ℝ ↦ x + |τ| := continuous_const.add continuous_abs
-  have hc : Continuous fun τ : ℝ ↦ f n (x + |τ|) := continuous_const.mul
-    (hX.log fun τ ↦ (add_pos_of_pos_of_nonneg hx0 (abs_nonneg τ)).ne')
-  have hgc : Continuous (g n (1 / exp 1)) := by unfold g; fun_prop
-  refine NyushiMath.not_isBounded_connectedComponentIn_of_path
-    (fun τ ↦ (x + |τ|, f n (x + |τ|) + s * (g n (1 / exp 1) (x + |τ|) - f n (x + |τ|))))
-    (hX.prodMk (hc.add (continuous_const.mul ((hgc.comp hX).sub hc)))) ?_ (fun τ hτ ↦ ?_)
-    (fun C ↦ ⟨|C| + |x| + 1, by positivity, Or.inl ?_⟩)
-  · simp only [abs_zero, add_zero, Prod.mk.injEq, true_and]
-    rw [hs, div_mul_cancel₀ _ hd.ne']
-    ring
-  · rw [abs_of_nonneg hτ]
-    have hx' : exp (1 / n) < x + τ := by linarith
-    have hD : 0 < g n (1 / exp 1) (x + τ) - f n (x + τ) :=
-      sub_pos.2 (f_lt_g hn (by linarith) hx'.ne')
-    have hfp : 0 < f n (x + τ) := by
-      unfold f
-      exact mul_pos (by exact_mod_cast hn) (log_pos (by linarith))
-    have e₁ := mul_pos hs₀ hD
-    have e₂ := mul_pos (sub_pos.2 hs₁) hD
-    refine notMem_iff.2 ⟨fun _ ↦ ?_, ?_, ?_⟩ <;> simp only
-    · exact (by linarith : f n (x + τ) <
-        f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ))).ne'
-    · exact (by linarith : f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ)) <
-        g n (1 / exp 1) (x + τ)).ne
-    · exact (by linarith : 0 <
-        f n (x + τ) + s * (g n (1 / exp 1) (x + τ) - f n (x + τ))).ne'
-  · simp only
-    rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ |C| + |x| + 1), lt_abs]
-    left
-    linarith [le_abs_self C, neg_abs_le x]
+  have hx1 : 1 < x := (one_le_exp (by positivity)).trans_lt hx
+  refine NyushiMath.not_isBounded_connectedComponentIn_of_between_right (u := f n)
+    (v := g n (1 / exp 1))
+    (continuousOn_const.mul (continuousOn_log.mono fun z hz ↦
+      (one_pos.trans (hx1.trans_le hz)).ne'))
+    (by unfold g; fun_prop)
+    (fun z hz ↦ f_lt_g hn (one_pos.trans (hx1.trans_le hz)) (hx.trans_le hz).ne') hf hg ?_
+  rintro q hq hxq ⟨h₁, h₂⟩
+  have : 0 < f n q.1 := mul_pos (by exact_mod_cast hn) (log_pos (hx1.trans_le hxq))
+  exact notMem_iff.2 ⟨fun _ ↦ h₁.ne', h₂.ne, (this.trans h₁).ne'⟩ hq
 
 /-- 0 < x < e^(1/n)，f(max(x, 1)) < y < g(x) の部分の外にあり，2つの曲線，x 軸のどれの上にもない
 点 (x, y) を含む連結成分は有界でない：x ≤ 0 なら上の道，x > 0 では，g より上なら上向き，

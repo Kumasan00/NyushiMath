@@ -11,6 +11,8 @@ public import Mathlib
   四面体 ABCD の周と内部は AX→ = s AB→ + t AC→ + u AD→（s, t, u ≥ 0，s + t + u ≤ 1）の点 X 全体。
   任意の点 O から見ると，三角形 ABC の周と内部は OX→ = a OA→ + b OB→ + c OC→（a, b, c ≥ 0，
   a + b + c = 1）の点 X 全体（四面体も同様）。
+- 座標平面の三角形 ABC の周と内部は，3直線 BC，CA，AB のそれぞれについて，残りの頂点と同じ側（直線上を
+  含む）にある点全体（1次不等式3つで表す）。
 - 平面上の三角形 ABC の内部（周を除く）は AX→ = s AB→ + t AC→（s, t > 0，s + t < 1）の点 X 全体。
 - 平行四辺形 ABCD の周と内部は AX→ = s AB→ + t AD→（0 ≤ s ≤ 1，0 ≤ t ≤ 1）の点 X 全体。
 - 凸四角形 ABCD（対角線 AC と BD が交わる）は対角線 AC で2つの三角形 ABC，ACD に分かれる。
@@ -120,6 +122,55 @@ theorem mem_convexHull_triangle_iff_sub {O A B C p : E} :
     refine ⟨b, c, hb, hc, by linarith, ?_⟩
     rw [show a = 1 - b - c by linarith] at hp
     linear_combination (norm := module) hp
+
+/-- 三角形の周と内部（不等式）：三角形 ABC（Δ は符号付き面積の2倍で，Δ ≠ 0）の周と内部は，3直線
+BC，CA，AB のそれぞれについて，残りの頂点と同じ側（直線上を含む）にある点 X 全体。頂点の回る向きは
+問わない。`mem_convexHull_triangle_iff` の係数を解いたもの。 -/
+theorem mem_convexHull_triangle_iff_cross {A B C X : ℝ × ℝ} {Δ : ℝ}
+    (hΔ : (B.1 - A.1) * (C.2 - A.2) - (C.1 - A.1) * (B.2 - A.2) = Δ) (h : Δ ≠ 0) :
+    X ∈ convexHull ℝ {A, B, C} ↔
+      0 ≤ Δ * ((C.1 - B.1) * (X.2 - B.2) - (X.1 - B.1) * (C.2 - B.2)) ∧
+      0 ≤ Δ * ((A.1 - C.1) * (X.2 - C.2) - (X.1 - C.1) * (A.2 - C.2)) ∧
+      0 ≤ Δ * ((B.1 - A.1) * (X.2 - A.2) - (X.1 - A.1) * (B.2 - A.2)) := by
+  have hd : 0 < Δ ^ 2 := by positivity
+  rw [mem_convexHull_triangle_iff]
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub,
+      Prod.snd_sub, smul_eq_mul]
+    refine ⟨?_, ?_, ?_⟩
+    · convert mul_nonneg hd.le (by linarith : 0 ≤ 1 - s - t) using 1
+      rw [← hΔ]; ring
+    · convert mul_nonneg hd.le hs using 1
+      rw [← hΔ]; ring
+    · convert mul_nonneg hd.le ht using 1
+      rw [← hΔ]; ring
+  · rintro ⟨h₁, h₂, h₃⟩
+    refine ⟨_, _, div_nonneg h₂ hd.le, div_nonneg h₃ hd.le, ?_, Prod.ext ?_ ?_⟩
+    · rw [← add_div, div_le_one hd]
+      rw [← sub_nonneg]
+      convert h₁ using 1
+      rw [← hΔ]; ring
+    all_goals
+      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub,
+        Prod.snd_sub, smul_eq_mul]
+      field_simp
+      rw [← hΔ]; ring
+
+/-- 三角形の周と内部（不等式。`EuclideanSpace` の形）。`mem_convexHull_triangle_iff_cross` と型だけが
+違う。 -/
+theorem mem_convexHull_triangle_iff_cross_fin_two {A B C X : EuclideanSpace ℝ (Fin 2)} {Δ : ℝ}
+    (hΔ : (B 0 - A 0) * (C 1 - A 1) - (C 0 - A 0) * (B 1 - A 1) = Δ) (h : Δ ≠ 0) :
+    X ∈ convexHull ℝ {A, B, C} ↔
+      0 ≤ Δ * ((C 0 - B 0) * (X 1 - B 1) - (X 0 - B 0) * (C 1 - B 1)) ∧
+      0 ≤ Δ * ((A 0 - C 0) * (X 1 - C 1) - (X 0 - C 0) * (A 1 - C 1)) ∧
+      0 ≤ Δ * ((B 0 - A 0) * (X 1 - A 1) - (X 0 - A 0) * (B 1 - A 1)) := by
+  rw [← mem_convexHull_triangle_iff_cross (A := (A 0, A 1)) (B := (B 0, B 1)) (C := (C 0, C 1))
+    (X := (X 0, X 1)) hΔ h, mem_convexHull_triangle_iff, mem_convexHull_triangle_iff]
+  refine exists₂_congr fun s t ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ ?_
+  rw [Prod.ext_iff, PiLp.ext_iff, Fin.forall_fin_two]
+  simp
 
 /-- 四面体の周と内部（任意の点 O から見た形）：四面体 ABCD の点は，
 OX→ = a OA→ + b OB→ + c OC→ + d OD→（a, b, c, d ≥ 0，a + b + c + d = 1）と表される点 X。

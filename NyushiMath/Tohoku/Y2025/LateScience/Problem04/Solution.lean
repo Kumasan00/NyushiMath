@@ -231,15 +231,13 @@ theorem inflectionPoints_eq {k : ℝ} (hk : 0 < k) :
         ((strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · -- x = 2 - √2：左で下に凸，右で上に凸
-      refine ⟨rfl, √2, hs, Or.inl ⟨?_, ?_⟩⟩
-      · exact (strictConvexOn_Iio hk).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)
-      · exact (strictConcaveOn_Ioo hk).subset (Set.Ioo_subset_Ioo le_rfl (by linarith))
-          (convex_Ioo _ _)
+      exact ⟨rfl, NyushiMath.exists_concavity_change (sub_one_lt _) (by linarith) (.inl
+        ⟨(strictConvexOn_Iio hk).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _),
+          strictConcaveOn_Ioo hk⟩)⟩
     · -- x = 2 + √2：左で上に凸，右で下に凸
-      refine ⟨rfl, √2, hs, Or.inr ⟨?_, ?_⟩⟩
-      · exact (strictConcaveOn_Ioo hk).subset (Set.Ioo_subset_Ioo (by linarith) le_rfl)
-          (convex_Ioo _ _)
-      · exact (strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)
+      exact ⟨rfl, NyushiMath.exists_concavity_change (by linarith) (lt_add_one _) (.inr
+        ⟨strictConcaveOn_Ioo hk,
+          (strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
 
 /-- 変曲点の y 座標：f(2 - √2) = (6 - 4√2)e^(-1 + √2)（k = e）。 -/
 theorem f_two_sub_sqrt_two : f (exp 1) (2 - √2) = (6 - 4 * √2) * exp (-1 + √2) := by

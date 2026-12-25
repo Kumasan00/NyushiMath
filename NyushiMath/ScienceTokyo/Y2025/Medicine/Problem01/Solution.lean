@@ -2338,11 +2338,71 @@ theorem nApartPair_three : nApartPair 3 = 2 := by
   rw [nApartPair_eq, apart_three]
   decide +kernel
 
+/-- 正二十面体を，原点を動かさない等長変換（回転など）で移したものは正二十面体。 -/
+theorem IsRegularIcosahedron.image {I : Set Space} (hI : IsRegularIcosahedron I)
+    (T : Space ≃ₗᵢ[ℝ] Space) : IsRegularIcosahedron (T '' I) := by
+  obtain ⟨⟨⟨S, hS⟩, hint⟩, h20, ⟨s, hs⟩, h5⟩ := hI
+  have hinj : Function.Injective (T '' · : Set Space → Set Space) :=
+    Set.image_injective.mpr T.injective
+  have hconv : ∀ X : Set Space, T '' convexHull ℝ X = convexHull ℝ (T '' X) := fun X ↦
+    T.toLinearEquiv.toLinearMap.image_convexHull X
+  have hfaces : Faces (T '' I) = (T '' ·) '' Faces I :=
+    faces_image T.toLinearEquiv.toAffineEquiv I
+  refine ⟨⟨⟨S.image T, by rw [hS, hconv, Finset.coe_image]⟩, ?_⟩, ?_, ⟨s, ?_⟩, ?_⟩
+  · have h := T.toHomeomorph.image_interior I
+    rw [LinearIsometryEquiv.coe_toHomeomorph] at h
+    rw [← h]
+    exact hint.image T
+  · rw [hfaces, Set.ncard_image_of_injective _ hinj, h20]
+  · rw [hfaces]
+    rintro _ ⟨F, hF, rfl⟩
+    obtain ⟨a, b, c, rfl, hab, hbc, hca⟩ := hs F hF
+    refine ⟨T a, T b, T c, ?_, by rwa [T.dist_map], by rwa [T.dist_map], by rwa [T.dist_map]⟩
+    beta_reduce
+    rw [hconv, Set.image_insert_eq, Set.image_pair]
+  · intro v hv
+    -- T '' I の頂点は I の頂点の像で，その頂点を含む面は，もとの頂点を含む面の像
+    have hv' : v ∈ T '' Vertices I := by
+      exact (image_extremePoints T.toLinearEquiv I).ge hv
+    obtain ⟨u, hu, rfl⟩ := hv'
+    have : {F ∈ Faces (T '' I) | T u ∈ F} = (T '' ·) '' {F ∈ Faces I | u ∈ F} := by
+      rw [hfaces]
+      ext F
+      constructor
+      · rintro ⟨⟨G, hG, rfl⟩, hu⟩
+        exact ⟨G, ⟨hG, (T.injective.mem_set_image).1 hu⟩, rfl⟩
+      · rintro ⟨G, ⟨hG, hu⟩, rfl⟩
+        exact ⟨⟨G, hG, rfl⟩, Set.mem_image_of_mem T hu⟩
+    rw [this, Set.ncard_image_of_injective _ hinj, h5 u hu]
+
 /-- 1つの面が xy 平面と平行な正二十面体が存在する（(1) の仮定が空でないことの確認）。
-正二十面体は面を水平にして置けるという，受験で証明なしに使われる事実で，証明は未完（`sorry`）。 -/
+標準の正二十面体を，面 tri 2 に垂直な方向 frame 2 が z 軸の方向になるように回転したもの。 -/
 theorem exists_isRegularIcosahedron_horizontal :
     ∃ I, IsRegularIcosahedron I ∧ ∃ F ∈ Faces I, ∃ c : ℝ, ∀ p ∈ F, p 2 = c := by
-  sorry
+  -- 正規直交基底 frame についての座標をとる等長変換 T
+  have hsp : ⊤ ≤ Submodule.span ℝ (Set.range frame) :=
+    (orthonormal_frame.linearIndependent.span_eq_top_of_card_eq_finrank (by simp)).ge
+  let T : Space ≃ₗᵢ[ℝ] Space := (OrthonormalBasis.mk orthonormal_frame hsp).repr
+  have hT : ∀ y, T y 2 = inner ℝ (frame 2) y := fun y ↦ by
+    rw [OrthonormalBasis.repr_apply_apply, OrthonormalBasis.coe_mk]
+  refine ⟨_, isRegularIcosahedron_ico.image T, T '' convexHull ℝ (ico '' ↑(tri 2)), ?_,
+    inner ℝ (frame 2) (ico (0, true, true)), ?_⟩
+  · rw [show Faces (T '' convexHull ℝ (Set.range ico)) = _ from
+      faces_image T.toLinearEquiv.toAffineEquiv _, faces_ico]
+    exact ⟨_, ⟨2, rfl⟩, rfl⟩
+  · -- 面 tri 2 の 3 頂点は frame 2 の方向の座標が等しいので，凸包の点もすべて等しい
+    rintro _ ⟨p, hp, rfl⟩
+    rw [hT]
+    refine convexHull_min (t := {y | inner ℝ (frame 2) y = inner ℝ (frame 2) (ico (0, true, true))})
+      ?_ (convex_hyperplane (innerₛₗ ℝ (frame 2)).isLinear _) hp
+    rintro _ ⟨x, hx, rfl⟩
+    have hx' : x = (0, true, true) ∨ x = (1, true, true) ∨ x = (2, true, true) := by
+      simpa [tri] using hx
+    obtain ⟨h1, h2⟩ := inner_frame_two_ico
+    rcases hx' with rfl | rfl | rfl
+    · rfl
+    · exact h1.symm
+    · exact (h1.trans h2).symm
 
 /-- (1) I の1つの面が xy 平面と平行なとき，I' は，外周が正六角形 H₀H₁…H₅ で，その内部に
 向きが互いに逆の2つの正三角形 S₀S₂S₄，S₁S₃S₅ が六芒星の形に重なり，各 S_k が外周の隣り合う

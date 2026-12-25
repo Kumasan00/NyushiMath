@@ -23,6 +23,10 @@ import NyushiMath.Lib.Volume
   底面が平面 H 上の3点 X, Y, Z の形では，底面積を `μHE[2]`（2 次元のユークリッド Hausdorff 測度），
   高さを頂点と平面 H の距離で書く（3点が一直線上にあっても成り立つ）。高さが共通な四面体の体積比は
   底面積の比。
+- 四面体の体積と内接球の半径 V = (1/3)r(S₁ + S₂ + S₃ + S₄)。四面体の内部または面上の点と4つの面で，
+  四面体が4つの四面体に分けられること（体積の和）から導く。内接球は，中心と4つの面を含む平面との
+  距離がすべて r であることで書く。Mathlib の `Affine.Simplex.volume_eq_inradius_mul` は中心・半径を
+  `incenter`・`inradius` で書いているので，それらを使わない形で示す。
 - 向かい合う2辺 AD, BC と共通垂線 EF による体積公式 (1/6) AD · BC · EF sin θ（θ は2辺のなす角。
   AD · BC sin θ は √(|AD→|²|BC→|² - (AD→·BC→)²) と書く）。
 - 座標空間を `ℝ × ℝ × ℝ` で表す問題のための体積公式 (1/6)|det(AB→, AC→, AD→)|。平面
@@ -238,6 +242,46 @@ theorem volume_tetrahedron_mul_area_eq {O X Y Z X' Y' Z' : EuclideanSpace ℝ (F
         (μHE[2] (convexHull ℝ {X, Y, Z})).toReal := by
   rw [volume_tetrahedron_eq_area_mul_infDist hH hX hY hZ,
     volume_tetrahedron_eq_area_mul_infDist hH hX' hY' hZ']
+  ring
+
+/-- 四面体の分割：四面体 ABCD の内部または面上の点 X と4つの面で，四面体は4つの四面体に分けられ，
+V(ABCD) = V(ABCX) + V(ACDX) + V(ADBX) + V(BCDX)。AX→ = sAB→ + tAC→ + uAD→ とおくと，右辺の体積は順に
+V(ABCD) の u 倍，s 倍，t 倍，1 - s - t - u 倍（`volume_tetrahedron` の行列式による）。
+A, B, C, D が同一平面上にあってもよい。 -/
+theorem volume_tetrahedron_eq_add {A B C D X : EuclideanSpace ℝ (Fin 3)}
+    (hX : X ∈ convexHull ℝ {A, B, C, D}) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      (volume (convexHull ℝ {A, B, C, X})).toReal + (volume (convexHull ℝ {A, C, D, X})).toReal +
+        (volume (convexHull ℝ {A, D, B, X})).toReal +
+        (volume (convexHull ℝ {B, C, D, X})).toReal := by
+  obtain ⟨s, t, u, hs, ht, hu, hstu, rfl⟩ := mem_convexHull_tetrahedron_iff.1 hX
+  simp only [volume_tetrahedron, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+  have key {d x y z w : ℝ} (hx : x = u * d) (hy : y = s * d) (hz : z = t * d)
+      (hw : w = -((1 - s - t - u) * d)) :
+      |d| / 6 = |x| / 6 + |y| / 6 + |z| / 6 + |w| / 6 := by
+    rw [hx, hy, hz, hw, abs_neg, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_nonneg hu,
+      abs_of_nonneg hs, abs_of_nonneg ht, abs_of_nonneg (by linarith : 0 ≤ 1 - s - t - u)]
+    ring
+  refine key ?_ ?_ ?_ ?_ <;> ring
+
+/-- 四面体の体積と内接球の半径（V = (1/3)r(S₁ + S₂ + S₃ + S₄)）：四面体 ABCD の内部または面上の点 I と，
+4つの面 ABC，ACD，ADB，BCD を含む平面との距離がすべて r（I は内接球の中心，r は半径）のとき，
+四面体 ABCD の体積は (1/3)r(△ABC + △ACD + △ADB + △BCD)。面積は 2 次元のユークリッド
+Hausdorff 測度 `μHE[2]` で書く。`volume_tetrahedron_eq_add` で X = I とし，4つの四面体の高さがすべて
+r の場合。 -/
+theorem volume_tetrahedron_eq_inradius_mul {A B C D I : EuclideanSpace ℝ (Fin 3)} {r : ℝ}
+    (hI : I ∈ convexHull ℝ {A, B, C, D})
+    (h₁ : Metric.infDist I (affineSpan ℝ {A, B, C}) = r)
+    (h₂ : Metric.infDist I (affineSpan ℝ {A, C, D}) = r)
+    (h₃ : Metric.infDist I (affineSpan ℝ {A, D, B}) = r)
+    (h₄ : Metric.infDist I (affineSpan ℝ {B, C, D}) = r) :
+    (volume (convexHull ℝ {A, B, C, D})).toReal =
+      1 / 3 * r * ((μHE[2] (convexHull ℝ {A, B, C})).toReal +
+        (μHE[2] (convexHull ℝ {A, C, D})).toReal + (μHE[2] (convexHull ℝ {A, D, B})).toReal +
+        (μHE[2] (convexHull ℝ {B, C, D})).toReal) := by
+  simp only [volume_tetrahedron_eq_add hI, volume_tetrahedron_base_height, h₁, h₂, h₃, h₄,
+    area_triangle_inner_hausdorff, vsub_eq_sub]
   ring
 
 /-- 向かい合う2辺と共通垂線による四面体の体積：四面体 ABCD の向かい合う2辺を含む直線 AD, BC 上に

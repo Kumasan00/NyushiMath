@@ -221,7 +221,17 @@ theorem allTails_four_iff (ω : Fin 4 → Coin) :
   rw [allTails_iff]
   simp only [forall_mem_insert, mem_singleton, forall_eq, exists_mem_insert, exists_eq_left,
     Nat.odd_iff, Nat.even_iff]
-  omega
+  constructor
+  · rintro ⟨⟨h₂, h₅⟩, h₁, h₃, h₄, h₆⟩
+    -- ②，⑤ の回数は奇数で和が 4 以下だから，(1, 1)，(1, 3)，(3, 1) のいずれか
+    obtain h₂ | h₂ : timesChosen ω c₂ = 1 ∨ timesChosen ω c₂ = 3 := by omega
+    · obtain h₅ | h₅ : timesChosen ω c₅ = 1 ∨ timesChosen ω c₅ = 3 := by omega
+      · refine .inr (.inr ?_)
+        simp only [h₂, h₅, true_and]
+        omega
+      · exact .inr (.inl ⟨h₂, h₅⟩)
+    · exact .inl ⟨h₂, by omega⟩
+  · omega
 
 /-- 4回の選び方のうち，各コインを選ぶ回数を k で指定したもの（k の合計は 4）は，同じものを含む
 順列の数 4! / ∏ (k c)! 通り。 -/

@@ -130,25 +130,31 @@ theorem pathCount_succ (n : ℕ) (x : ℤ) :
 theorem pathCount_eleven : pathCount 11 (-1) = 42 := by
   simp [pathCount_succ, pathCount_zero]
 
-/-- S₁₂ = 0 で S₁，…，S₁₁ がすべて負となる結果は，横軸より下を通って点 (11, -1) に至る経路のあとに
-12 回目で表を出したもの。 -/
-theorem card_S_eq_zero_and_neg :
-    #{ω | S 12 ω = 0 ∧ ∀ k ∈ Icc (1 : ℕ) 11, S k ω < 0} = pathCount 11 (-1) := by
-  change #{ω : Fin (11 + 1) → Bool | T (11 + 1) ω = 0 ∧ ∀ k ∈ Icc (1 : ℕ) 11, T k ω < 0} = _
-  have h (τ : Fin 11 → Bool) (d : Bool) :
-      (T (11 + 1) (Fin.snoc τ d : Fin (11 + 1) → Bool) = 0 ∧
-        ∀ k ∈ Icc (1 : ℕ) 11, T k (Fin.snoc τ d : Fin (11 + 1) → Bool) < 0) ↔
-      d = true ∧ T 11 τ = -1 ∧ ∀ k ∈ Icc (1 : ℕ) 11, T k τ < 0 := by
-    have hI : (∀ k ∈ Icc (1 : ℕ) 11, T k (Fin.snoc τ d : Fin (11 + 1) → Bool) < 0) ↔
-        ∀ k ∈ Icc (1 : ℕ) 11, T k τ < 0 :=
+/-- n + 1 回の合計得点が 0 で，1 回目から n 回目までの合計得点がすべて負となる結果は，横軸より下を
+通って点 (n, -1) に至る経路のあとに n + 1 回目で表を出したもの。 -/
+theorem card_T_eq_zero_and_neg {n : ℕ} (hn : 1 ≤ n) :
+    #{ω : Fin (n + 1) → Bool | T (n + 1) ω = 0 ∧ ∀ k ∈ Icc (1 : ℕ) n, T k ω < 0} =
+      pathCount n (-1) := by
+  have h (τ : Fin n → Bool) (d : Bool) :
+      (T (n + 1) (Fin.snoc τ d : Fin (n + 1) → Bool) = 0 ∧
+        ∀ k ∈ Icc (1 : ℕ) n, T k (Fin.snoc τ d : Fin (n + 1) → Bool) < 0) ↔
+      d = true ∧ T n τ = -1 ∧ ∀ k ∈ Icc (1 : ℕ) n, T k τ < 0 := by
+    have hI : (∀ k ∈ Icc (1 : ℕ) n, T k (Fin.snoc τ d : Fin (n + 1) → Bool) < 0) ↔
+        ∀ k ∈ Icc (1 : ℕ) n, T k τ < 0 :=
       forall₂_congr fun k hk ↦ by rw [T_snoc_of_le (mem_Icc.1 hk).2]
     rw [hI, T_snoc_succ, ← and_assoc]
     refine and_congr_left fun hneg ↦ ?_
-    have h11 := hneg 11 (by simp)
+    have h' := hneg n (by simp [hn])
     cases d <;> simp [score] <;> omega
   rw [NyushiMath.card_filter_snoc]
   simp only [h, Fintype.sum_bool]
   simp [pathCount]
+
+/-- S₁₂ = 0 で S₁，…，S₁₁ がすべて負となる結果は，横軸より下を通って点 (11, -1) に至る経路のあとに
+12 回目で表を出したもの。 -/
+theorem card_S_eq_zero_and_neg :
+    #{ω | S 12 ω = 0 ∧ ∀ k ∈ Icc (1 : ℕ) 11, S k ω < 0} = pathCount 11 (-1) :=
+  card_T_eq_zero_and_neg (by norm_num)
 
 /-- 条件付き確率は，S₁₂ = 0 となる 924 通りのうち S₁，…，S₁₁ がすべて負となるものの割合。 -/
 theorem condProb_eq : condProb = pathCount 11 (-1) / 924 := by
@@ -242,16 +248,16 @@ theorem hitCount_eq (n : ℕ) {a b : ℤ} (ha : a ≤ 0) (hb : b ≤ 0) :
     · rintro ⟨k, hk, h⟩
       exact ⟨k + 1, by omega, by rwa [T_cons_succ]⟩
 
-/-- 横軸より下だけを通って点 (11, -1) に至る経路は，1 回目に裏が出て点 (1, -1) を通るので，点 (1, -1) から
-点 (11, -1) に至る経路のうち横軸に達しないもの。 -/
-theorem pathCount_add_hitCount :
-    pathCount 11 (-1) + hitCount 10 (-1) (-1) = pathCountFrom 10 (-1) (-1) := by
-  have h (d : Bool) (τ : Fin 10 → Bool) :
-      (T (10 + 1) (Fin.cons d τ : Fin (10 + 1) → Bool) = -1 ∧
-        ∀ k ∈ Icc (1 : ℕ) (10 + 1), T k (Fin.cons d τ : Fin (10 + 1) → Bool) < 0) ↔
-      d = false ∧ -1 + T 10 τ = -1 ∧ ¬∃ k : ℕ, k ≤ 10 ∧ 0 ≤ -1 + T k τ := by
-    have hI : (∀ k ∈ Icc (1 : ℕ) (10 + 1), T k (Fin.cons d τ : Fin (10 + 1) → Bool) < 0) ↔
-        ∀ k ≤ 10, score d + T k τ < 0 := by
+/-- 横軸より下だけを通って点 (n + 1, -1) に至る経路は，1 回目に裏が出て点 (1, -1) を通るので，
+点 (1, -1) から点 (n + 1, -1) に至る経路のうち横軸に達しないもの。 -/
+theorem pathCount_add_hitCount (n : ℕ) :
+    pathCount (n + 1) (-1) + hitCount n (-1) (-1) = pathCountFrom n (-1) (-1) := by
+  have h (d : Bool) (τ : Fin n → Bool) :
+      (T (n + 1) (Fin.cons d τ : Fin (n + 1) → Bool) = -1 ∧
+        ∀ k ∈ Icc (1 : ℕ) (n + 1), T k (Fin.cons d τ : Fin (n + 1) → Bool) < 0) ↔
+      d = false ∧ -1 + T n τ = -1 ∧ ¬∃ k : ℕ, k ≤ n ∧ 0 ≤ -1 + T k τ := by
+    have hI : (∀ k ∈ Icc (1 : ℕ) (n + 1), T k (Fin.cons d τ : Fin (n + 1) → Bool) < 0) ↔
+        ∀ k ≤ n, score d + T k τ < 0 := by
       constructor
       · intro h k hk
         rw [← T_cons_succ]
@@ -270,8 +276,8 @@ theorem pathCount_add_hitCount :
       intro _ h
       have := h 0 (by omega)
       simp [T, score] at this
-  have hc : pathCount 11 (-1) =
-      #{τ : Fin 10 → Bool | -1 + T 10 τ = -1 ∧ ¬∃ k : ℕ, k ≤ 10 ∧ 0 ≤ -1 + T k τ} := by
+  have hc : pathCount (n + 1) (-1) =
+      #{τ : Fin n → Bool | -1 + T n τ = -1 ∧ ¬∃ k : ℕ, k ≤ n ∧ 0 ≤ -1 + T k τ} := by
     rw [pathCount, NyushiMath.card_filter_cons]
     simp only [h, Fintype.sum_bool]
     simp

@@ -50,7 +50,16 @@ theorem even_triple_iff {u v w : ℕ} (h : u + v + w = 4) :
     Even u ∧ Even v ∧ Even w ↔ (u, v, w) ∈ ({(4, 0, 0), (0, 4, 0), (0, 0, 4), (2, 2, 0),
       (2, 0, 2), (0, 2, 2)} : Finset (ℕ × ℕ × ℕ)) := by
   simp only [Nat.even_iff, mem_insert, mem_singleton, Prod.mk.injEq]
-  omega
+  constructor
+  · rintro ⟨hu, hv, hw⟩
+    -- u，v は 4 以下の偶数。それぞれの場合に w が決まる
+    obtain rfl | rfl | rfl : u = 0 ∨ u = 2 ∨ u = 4 := by omega
+    all_goals
+      obtain rfl | rfl | rfl : v = 0 ∨ v = 2 ∨ v = 4 := by omega
+      all_goals
+        simp
+        omega
+  · omega
 
 /-- 2 種類の掛ける数 p，q だけを使い，p を k 回，q を l 回掛ける n 回（n = k + l）の目の列は
 ₙCₖ Aᵏ Bˡ 通り（A，B はそれぞれ p，q を掛ける目の数）：p を掛ける k 回の選び方が ₙCₖ 通りで，

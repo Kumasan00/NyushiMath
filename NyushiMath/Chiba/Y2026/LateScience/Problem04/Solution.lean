@@ -136,27 +136,14 @@ theorem a_bounds {a : ℕ → ℝ} (ha : IsA a) {n : ℕ} (hn : 1 ≤ n) :
 /-- n → ∞ のとき (n - 7)/(6(2n + 1)) → 1/12。 -/
 theorem tendsto_lower :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) - 7) / (6 * (2 * n + 1))) atTop (𝓝 (1 / 12)) := by
-  have h : Tendsto (fun n : ℕ ↦ (1 - 7 / (n : ℝ)) / (6 * (2 + 1 / (n : ℝ)))) atTop
-      (𝓝 ((1 - 0) / (6 * (2 + 0)))) :=
-    ((tendsto_const_div_atTop_nhds_zero_nat 7).const_sub 1).div
-      ((tendsto_one_div_atTop_nhds_zero_nat.const_add 2).const_mul 6) (by norm_num)
-  have h12 : ((1 : ℝ) - 0) / (6 * (2 + 0)) = 1 / 12 := by norm_num
-  rw [h12] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  field_simp
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (-7 : ℝ) 6 1 (d := 12) (by norm_num) using 2
+  ring
 
 /-- n → ∞ のとき (n - 1)/(12n) → 1/12。 -/
 theorem tendsto_upper :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) - 1) / (12 * n)) atTop (𝓝 (1 / 12)) := by
-  have h : Tendsto (fun n : ℕ ↦ (1 - 1 / (n : ℝ)) / 12) atTop (𝓝 ((1 - 0) / 12)) :=
-    (tendsto_one_div_atTop_nhds_zero_nat.const_sub 1).div_const 12
-  rw [sub_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  field_simp
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (-1 : ℝ) 0 1 (d := 12) (by norm_num) using 2
+  ring
 
 /-- (2) n → ∞ のとき aₙ → 1/12。 -/
 theorem part2 {a : ℕ → ℝ} (ha : IsA a) : Tendsto a atTop (𝓝 (1 / 12)) := by

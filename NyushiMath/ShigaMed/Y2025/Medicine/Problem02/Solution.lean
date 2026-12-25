@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
@@ -71,18 +72,9 @@ theorem isB_iff (B : Plane) : IsB B ↔ B = !₂[1, √3] := by
 /-- 線分 AB は x = 1，0 ≤ y ≤ √3 の部分。 -/
 theorem mem_segment_iff {B : Plane} (hB : IsB B) (P : Plane) :
     P ∈ segment ℝ A B ↔ P 0 = 1 ∧ P 1 ∈ Set.Icc 0 √3 := by
-  have h3 : 0 < √3 := by positivity
-  rw [(isB_iff B).1 hB, segment_eq_image', Set.mem_image]
-  constructor
-  · rintro ⟨t, ⟨ht₀, ht₁⟩, rfl⟩
-    simp only [A, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply]
-    refine ⟨by simp, ?_, ?_⟩ <;> simp <;> nlinarith
-  · rintro ⟨h₀, h₁, h₂⟩
-    refine ⟨P 1 / √3, ⟨by positivity, (div_le_one h3).2 h₂⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simp [A, h₀]
-    · simp [A, h3.ne']
+  rw [(isB_iff B).1 hB, A, NyushiMath.segment_vertical_fin_two,
+    Set.uIcc_of_le (Real.sqrt_nonneg 3)]
+  rfl
 
 /-- 点 B の条件を満たす点が存在する。 -/
 theorem exists_isB : ∃ B, IsB B := ⟨_, (isB_iff _).2 rfl⟩

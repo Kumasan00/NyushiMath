@@ -480,23 +480,13 @@ theorem sin_mul_sum_cos_angle (n : ℕ) :
 /-- n/(4n + 1) → 1/4。 -/
 theorem tendsto_div_four_mul_add_one :
     Tendsto (fun n : ℕ ↦ (n : ℝ) / (4 * n + 1)) atTop (𝓝 (1 / 4)) := by
-  have h : Tendsto (fun n : ℕ ↦ 1 / (4 + 1 / (n : ℝ))) atTop (𝓝 (1 / (4 + 0))) :=
-    tendsto_const_nhds.div (tendsto_one_div_atTop_nhds_zero_nat.const_add 4) (by norm_num)
-  rw [add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  field_simp
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (0 : ℝ) 1 1 (d := 4) (by norm_num) using 2
+  ring
 
 /-- 1/(4n + 1) → 0。 -/
 theorem tendsto_one_div_four_mul_add_one :
     Tendsto (fun n : ℕ ↦ 1 / (4 * (n : ℝ) + 1)) atTop (𝓝 0) := by
-  have h := (tendsto_div_four_mul_add_one.const_mul 4).const_sub 1
-  norm_num only at h
-  refine h.congr fun n ↦ ?_
-  have : (4 * n + 1 : ℝ) ≠ 0 := by positivity
-  field_simp
-  ring
+  convert tendsto_add_mul_div_add_mul_atTop_nhds (1 : ℝ) 1 0 (d := 4) (by norm_num) using 2 <;> ring
 
 /-- sin x/x → 1（x → 0）より n sin (π/(4n + 1)) → π/4。 -/
 theorem tendsto_mul_sin :

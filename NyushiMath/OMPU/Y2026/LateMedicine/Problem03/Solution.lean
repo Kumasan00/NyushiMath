@@ -4,8 +4,8 @@ public import Mathlib
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
+import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
 /-!
@@ -267,46 +267,19 @@ theorem isInscribed_center :
 
 open MeasureTheory RealInnerProductSpace
 
-/-- 四面体 KLMN の内部または面上の点 X と4つの面で，四面体 KLMN は4つの四面体に分けられる：
-V(KLMN) = V(KLMX) + V(KMNX) + V(KNLX) + V(LMNX)。KX→ = s KL→ + t KM→ + u KN→ とおくと，右辺の体積は順に
-V(KLMN) の u 倍，s 倍，t 倍，1 - s - t - u 倍。 -/
-theorem volume_eq_add {K L M N X : Space} (hX : X ∈ convexHull ℝ {K, L, M, N}) :
-    (volume (convexHull ℝ {K, L, M, N})).toReal =
-      (volume (convexHull ℝ {K, L, M, X})).toReal + (volume (convexHull ℝ {K, M, N, X})).toReal +
-        (volume (convexHull ℝ {K, N, L, X})).toReal +
-        (volume (convexHull ℝ {L, M, N, X})).toReal := by
-  obtain ⟨s, t, u, hs, ht, hu, hstu, rfl⟩ := NyushiMath.mem_convexHull_tetrahedron_iff.1 hX
-  simp only [NyushiMath.volume_tetrahedron, Matrix.det_fin_three, Matrix.of_apply,
-    Matrix.cons_val', Matrix.cons_val, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply,
-    smul_eq_mul]
-  have key {d x y z w : ℝ} (hx : x = u * d) (hy : y = s * d) (hz : z = t * d)
-      (hw : w = -((1 - s - t - u) * d)) :
-      |d| / 6 = |x| / 6 + |y| / 6 + |z| / 6 + |w| / 6 := by
-    rw [hx, hy, hz, hw, abs_neg, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_nonneg hu,
-      abs_of_nonneg hs, abs_of_nonneg ht, abs_of_nonneg (by linarith : 0 ≤ 1 - s - t - u)]
-    ring
-  refine key ?_ ?_ ?_ ?_ <;> ring
-
 /-- 球の中心 I と，球が接する面 KLM を含む平面との距離は，半径 r。 -/
 theorem infDist_eq_radius {I K L M : Space} {r : ℝ}
     (h : Touches (Metric.sphere I r) (convexHull ℝ {K, L, M})) :
     Metric.infDist I (affineSpan ℝ {K, L, M}) = r := by
-  obtain ⟨P, hP, hPs⟩ := h
-  rw [affineSpan_convexHull] at hPs
-  have ht := (NyushiMath.inter_sphere_eq_singleton_iff ⟨I, r⟩ _ P).1 hPs
-  rw [NyushiMath.infDist_eq_dist_of_inner_eq_zero ht.mem_space fun X hX ↦ ?_, dist_comm]
-  · exact ht.mem_sphere
-  · have := EuclideanGeometry.Sphere.mem_orthRadius_iff_inner_left.1 (ht.le_orthRadius hX)
-    rw [vsub_eq_sub, vsub_eq_sub] at this
-    rw [← neg_sub P I, inner_neg_left, real_inner_comm, this, neg_zero]
+  obtain ⟨P, -, hP⟩ := h
+  rw [affineSpan_convexHull] at hP
+  exact ((NyushiMath.inter_sphere_eq_singleton_iff ⟨I, r⟩ _ P).1 hP).isTangent.infDist_eq_radius
 
-/-- 球の中心 I を頂点，球が接する面 KLM を底面とする四面体の体積は (1/3) △KLM r。 -/
-theorem volume_eq_area_mul_radius {I K L M : Space} {r S : ℝ}
-    (h : Touches (Metric.sphere I r) (convexHull ℝ {K, L, M})) (hS : 0 ≤ S)
-    (hKLM : ‖L -ᵥ K‖ ^ 2 * ‖M -ᵥ K‖ ^ 2 - ⟪L -ᵥ K, M -ᵥ K⟫ ^ 2 = (2 * S) ^ 2) :
-    (volume (convexHull ℝ {K, L, M, I})).toReal = 1 / 3 * S * r := by
-  rw [NyushiMath.volume_tetrahedron_base_height, infDist_eq_radius h, hKLM,
-    Real.sqrt_sq (by positivity)]
+/-- 三角形 KLM の面積は S = (1/2)√(|KL→|²|KM→|² - (KL→・KM→)²)。 -/
+theorem area_eq {K L M : Space} {S : ℝ} (hS : 0 ≤ S)
+    (h : ‖L - K‖ ^ 2 * ‖M - K‖ ^ 2 - ⟪L - K, M - K⟫ ^ 2 = (2 * S) ^ 2) :
+    (μHE[2] (convexHull ℝ {K, L, M})).toReal = S := by
+  rw [NyushiMath.area_triangle_inner_hausdorff, h, Real.sqrt_sq (by positivity)]
   ring
 
 /-- 内接球の中心は四面体 OABC の内部または面上にある。 -/
@@ -330,21 +303,22 @@ theorem part2 (r : ℝ) : (∃ I, IsInscribed I r) ↔ r = 2 * √5 - 4 := by
       rw [NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
       norm_num [O, A, B, C]
     -- △OAB = 2，△OBC = △OCA = 2√5，△ABC = 6
-    have v₁ := volume_eq_area_mul_radius (S := 2) h₁ (by norm_num) (by
+    have s₁ := area_eq (K := O) (L := A) (M := B) (S := 2) (by norm_num) (by
       simp only [NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three]
       norm_num [O, A, B])
-    have v₂ := volume_eq_area_mul_radius (S := 2 * √5) h₂ (by positivity) (by
+    have s₂ := area_eq (K := O) (L := B) (M := C) (S := 2 * √5) (by positivity) (by
       simp only [NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three, mul_pow, h5]
       norm_num [O, B, C])
-    have v₃ := volume_eq_area_mul_radius (S := 2 * √5) h₃ (by positivity) (by
+    have s₃ := area_eq (K := O) (L := C) (M := A) (S := 2 * √5) (by positivity) (by
       simp only [NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three, mul_pow, h5]
       norm_num [O, A, C])
-    have v₄ := volume_eq_area_mul_radius (S := 6) h₄ (by norm_num) (by
+    have s₄ := area_eq (K := A) (L := B) (M := C) (S := 6) (by norm_num) (by
       simp only [NyushiMath.norm_sq_eq_fin_three, NyushiMath.inner_eq_fin_three]
       norm_num [A, B, C])
     -- 体積を比べて 8/3 = (1/3)(2 + 2√5 + 2√5 + 6)r
-    have e := volume_eq_add (center_mem h)
-    rw [hV, v₁, v₂, v₃, v₄] at e
+    have e := NyushiMath.volume_tetrahedron_eq_inradius_mul (center_mem h) (infDist_eq_radius h₁)
+      (infDist_eq_radius h₂) (infDist_eq_radius h₃) (infDist_eq_radius h₄)
+    rw [hV, s₁, s₂, s₃, s₄] at e
     linear_combination (2 - √5) * 3 / 4 * e - r * h5
   · rintro rfl
     exact ⟨_, isInscribed_center⟩

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.RegionBetween
@@ -36,6 +37,8 @@ import NyushiMath.Lib.Trigonometric
   共通部分）の面積 πr²/2。
 - 空間内の平面図形の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，その平面に直交座標を
   とって測った面積。
+- 正射影の面積 S' = S cos φ（平面図形を，角 φ をなす別の平面に正射影すると，面積は cos φ 倍になる）。
+  座標空間の平面 ax + by + cz = d 上の図形の面積を，xy 平面への正射影の面積から求める形も置く。
 
 図形は `ℝ × ℝ` の点集合，面積はその `volume` で表す。
 座標平面 `EuclideanSpace ℝ (Fin 2)` の図形に使うため，`ℝ × ℝ` との同一視で面積が変わらないこと
@@ -992,6 +995,8 @@ theorem volume_convexHull_triangle_toLp_fin_two (A B C : ℝ × ℝ) :
 
 section HausdorffMeasure
 
+open RealInnerProductSpace
+
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MeasurableSpace V]
   [BorelSpace V]
 
@@ -1036,6 +1041,172 @@ theorem euclideanHausdorffMeasure_two_eq_volume_coord {E e₁ e₂ : V}
   congr 1
   ext w
   simp [Fin.sum_univ_two, add_assoc]
+
+/-- 正射影の面積 S' = S cos φ：単位ベクトル n に垂直な平面 ⟪n, p⟫ = c 上の図形 K を，単位ベクトル m に
+垂直な平面 ⟪m, p⟫ = 0 に正射影した図形（点 p の正射影は p - ⟪m, p⟫ m）の面積は，K の面積の |⟪m, n⟫| 倍
+（2平面のなす角を φ とすると cos φ = |⟪m, n⟫|）。φ = 90° なら，正射影は1直線上にあって面積は 0。
+2平面の交線の方向の長さは変わらず，それに垂直な方向の長さは cos φ 倍になることによる。 -/
+theorem euclideanHausdorffMeasure_orthogonalProjection_plane
+    [Fact (Module.finrank ℝ V = 3)] {m n : V} (hm : ‖m‖ = 1) (hn : ‖n‖ = 1) {c : ℝ} {K : Set V}
+    (hK : K ⊆ {p | ⟪n, p⟫ = c}) :
+    μHE[2] ((fun p ↦ p - ⟪m, p⟫ • m) '' K) = ENNReal.ofReal |⟪m, n⟫| * μHE[2] K := by
+  have hdim : Module.finrank ℝ V = 3 := Fact.out
+  have : FiniteDimensional ℝ V := .of_finrank_pos (by lia)
+  -- 2つのベクトルの両方に垂直な単位ベクトルがとれる
+  have hex (x y : V) : ∃ e : V, ‖e‖ = 1 ∧ ⟪x, e⟫ = 0 ∧ ⟪y, e⟫ = 0 := by
+    have h₁ := (Submodule.span ℝ {x, y}).finrank_add_finrank_orthogonal
+    have h₂ : Module.finrank ℝ (Submodule.span ℝ {x, y}) ≤ 2 := by
+      classical
+      have h := finrank_span_finset_le_card (R := ℝ) ({x, y} : Finset V)
+      rw [Finset.coe_pair] at h
+      exact h.trans Finset.card_le_two
+    have : Nontrivial (Submodule.span ℝ {x, y})ᗮ :=
+      Module.nontrivial_of_finrank_pos (R := ℝ) (by lia)
+    obtain ⟨⟨e, he⟩, he₁⟩ := exists_norm_eq (Submodule.span ℝ {x, y})ᗮ zero_le_one
+    exact ⟨e, he₁, he x (Submodule.subset_span (by simp)), he y (Submodule.subset_span (by simp))⟩
+  -- e₁ は2平面の交線の方向，e₂ は K を含む平面上で e₁ に垂直な方向
+  obtain ⟨e₁, h₁, hm₁, hn₁⟩ := hex m n
+  obtain ⟨e₂, h₂, h₁₂, hn₂⟩ := hex e₁ n
+  have honb : Orthonormal ℝ ![e₁, e₂, n] := by
+    simp [orthonormal_vecCons_iff, Fin.forall_fin_two, h₁, h₂, hn, h₁₂, real_inner_comm n, hn₁, hn₂]
+  have hexp (v : V) : v = ⟪e₁, v⟫ • e₁ + ⟪e₂, v⟫ • e₂ + ⟪n, v⟫ • n := by
+    have h := (OrthonormalBasis.mk honb
+      (honb.linearIndependent.span_eq_top_of_card_eq_finrank (by simp [hdim])).ge).sum_repr v
+    simpa [Fin.sum_univ_three, OrthonormalBasis.repr_apply_apply] using h.symm
+  -- m = α e₂ + β n（α² + β² = 1，β = ⟪m, n⟫）
+  set α := ⟪e₂, m⟫ with hα
+  set β := ⟪m, n⟫ with hβ
+  have hmαβ : m = α • e₂ + β • n := by
+    have h := hexp m
+    rwa [real_inner_comm m e₁, hm₁, zero_smul, zero_add, real_inner_comm m n, ← hβ] at h
+  have e₂₂ : ⟪e₂, e₂⟫ = 1 := by rw [real_inner_self_eq_norm_sq, h₂, one_pow]
+  have enn : ⟪n, n⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hn, one_pow]
+  have hn₂' : ⟪e₂, n⟫ = 0 := by rw [real_inner_comm, hn₂]
+  have hn₁' : ⟪e₁, n⟫ = 0 := by rw [real_inner_comm, hn₁]
+  have hαβ : α ^ 2 + β ^ 2 = 1 := by
+    have h : ⟪m, m⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hm, one_pow]
+    rw [hmαβ] at h
+    simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right, e₂₂,
+      enn, hn₂, hn₂'] at h
+    linarith
+  -- 正射影は e₁ を e₁ に，e₂ を β f₂ に移す（f₂ = β e₂ - α n は m，e₁ に垂直な単位ベクトル）
+  set f₂ := β • e₂ - α • n with hf₂
+  have hf : Orthonormal ℝ ![e₁, f₂] := by
+    have h : ‖f₂‖ = 1 := by
+      rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← real_inner_self_eq_norm_sq, hf₂]
+      simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, e₂₂,
+        enn, hn₂, hn₂']
+      linarith
+    have h' : ⟪e₁, f₂⟫ = 0 := by
+      rw [hf₂, inner_sub_right, real_inner_smul_right, real_inner_smul_right, h₁₂, hn₁']
+      ring
+    simp [orthonormal_vecCons_iff, h₁, h, h']
+  have he : Orthonormal ℝ ![e₁, e₂] := by simp [orthonormal_vecCons_iff, h₁, h₂, h₁₂]
+  set E := c • n - ⟪m, c • n⟫ • m with hE
+  have hproj (u v : ℝ) : (c • n + u • e₁ + v • e₂) - ⟪m, c • n + u • e₁ + v • e₂⟫ • m =
+      E + u • e₁ + (β * v) • f₂ := by
+    have h : ⟪m, c • n + u • e₁ + v • e₂⟫ = ⟪m, c • n⟫ + v * α := by
+      rw [inner_add_right, inner_add_right, real_inner_smul_right _ e₁, real_inner_smul_right _ e₂,
+        hm₁, real_inner_comm e₂ m]
+      ring
+    have h' : e₂ - α • m = β • f₂ := by
+      rw [hf₂, hmαβ]
+      linear_combination (norm := module) (-hαβ) • e₂
+    rw [h, mul_comm β, mul_smul, ← h', hE]
+    module
+  have hK' (p : V) (hp : p ∈ K) : p = c • n + ⟪e₁, p⟫ • e₁ + ⟪e₂, p⟫ • e₂ := by
+    have h : ⟪n, p⟫ = c := hK hp
+    conv_lhs => rw [hexp p, h]
+    abel
+  have hsub : K ⊆ (AffineSubspace.mk' (c • n) (Submodule.span ℝ {e₁, e₂}) : Set V) := by
+    intro p hp
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_span_pair]
+    exact ⟨_, _, by rw [sub_eq_of_eq_add']; rw [← add_assoc]; exact hK' p hp⟩
+  have hsub' : (fun p ↦ p - ⟪m, p⟫ • m) '' K ⊆
+      (AffineSubspace.mk' E (Submodule.span ℝ {e₁, f₂}) : Set V) := by
+    rintro _ ⟨p, hp, rfl⟩
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_span_pair]
+    refine ⟨⟪e₁, p⟫, β * ⟪e₂, p⟫, ?_⟩
+    beta_reduce
+    conv_rhs => rw [hK' p hp, hproj]
+    abel
+  -- 座標でみると，正射影は1次変換 (u, v) ↦ (u, βv)
+  let L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ := LinearMap.prodMap LinearMap.id (β • LinearMap.id)
+  have hL : LinearMap.det L = β := by simp [L, LinearMap.det_prodMap]
+  have hset : {w : ℝ × ℝ | E + w.1 • e₁ + w.2 • f₂ ∈ (fun p ↦ p - ⟪m, p⟫ • m) '' K} =
+      L '' {w | c • n + w.1 • e₁ + w.2 • e₂ ∈ K} := by
+    have hinj {u v u' v' : ℝ} (h : E + u • e₁ + v • f₂ = E + u' • e₁ + v' • f₂) :
+        u = u' ∧ v = v' := by
+      rw [add_assoc, add_assoc, add_right_inj] at h
+      exact hf.linearIndependent.eq_of_pair h
+    ext w
+    constructor
+    · rintro ⟨p, hp, h⟩
+      beta_reduce at h
+      have hp' := hK' p hp
+      rw [hp', hproj] at h
+      obtain ⟨h₃, h₄⟩ := hinj h
+      exact ⟨(⟪e₁, p⟫, ⟪e₂, p⟫), by rw [mem_ofPred_eq, ← hp']; exact hp, Prod.ext h₃ h₄⟩
+    · rintro ⟨w, hw, rfl⟩
+      exact ⟨_, hw, hproj _ _⟩
+  rw [euclideanHausdorffMeasure_two_eq_volume_coord hf hsub',
+    euclideanHausdorffMeasure_two_eq_volume_coord he hsub, hset, Measure.addHaar_image_linearMap,
+    hL]
+
+/-- 平面の切り口の面積を正射影から求める公式：座標空間の平面 ax + by + cz = d（c ≠ 0）上の，xy 平面への
+正射影が D である図形の面積 S は，D の面積 S' の √(a² + b² + c²)/|c| 倍（平面と xy 平面のなす角を φ とすると
+S' = S cos φ，cos φ = |c|/√(a² + b² + c²)）。
+`euclideanHausdorffMeasure_orthogonalProjection_plane` で m = (0, 0, 1)，n が (a, b, c) の向きの
+単位ベクトルの場合。 -/
+theorem area_plane_section_eq {a b c d : ℝ} (hc : c ≠ 0) (D : Set (ℝ × ℝ)) :
+    μHE[2] {p : EuclideanSpace ℝ (Fin 3) | a * p 0 + b * p 1 + c * p 2 = d ∧ (p 0, p 1) ∈ D} =
+      ENNReal.ofReal (√(a ^ 2 + b ^ 2 + c ^ 2) / |c|) * volume D := by
+  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3) := ⟨by simp⟩
+  set N := √(a ^ 2 + b ^ 2 + c ^ 2) with hN
+  have hN₀ : 0 < N := by positivity
+  have hN₂ : N ^ 2 = a ^ 2 + b ^ 2 + c ^ 2 := sq_sqrt (by positivity)
+  set K := {p : EuclideanSpace ℝ (Fin 3) | a * p 0 + b * p 1 + c * p 2 = d ∧ (p 0, p 1) ∈ D}
+  set m : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, 1]
+  set n : EuclideanSpace ℝ (Fin 3) := !₂[a / N, b / N, c / N]
+  have hm : ‖m‖ = 1 := by simp [m, norm_eq_fin_three]
+  have hn : ‖n‖ = 1 := by
+    rw [norm_eq_fin_three, sqrt_eq_one]
+    simp only [n, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    field_simp
+    exact hN₂.symm
+  have hmn : ⟪m, n⟫ = c / N := by simp [inner_eq_fin_three, m, n]
+  have hK : K ⊆ {p | ⟪n, p⟫ = d / N} := by
+    rintro p ⟨hp, -⟩
+    simp only [mem_ofPred_eq, inner_eq_fin_three, n, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val, ← hp]
+    ring
+  -- 正射影 {(x, y, 0) | (x, y) ∈ D} の面積は D の面積
+  have himg : (fun p ↦ p - ⟪m, p⟫ • m) '' K = {p | p 2 = 0 ∧ (p 0, p 1) ∈ D} := by
+    ext p
+    constructor
+    · rintro ⟨p, ⟨-, hp⟩, rfl⟩
+      simpa [inner_eq_fin_three, m] using hp
+    · rintro ⟨hp₂, hp⟩
+      refine ⟨!₂[p 0, p 1, (d - a * p 0 - b * p 1) / c], ⟨?_, by simpa using hp⟩, ?_⟩
+      · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        field_simp
+        ring
+      · ext i
+        fin_cases i <;> simp [inner_eq_fin_three, m, hp₂]
+  have hS' : μHE[2] {p : EuclideanSpace ℝ (Fin 3) | p 2 = 0 ∧ (p 0, p 1) ∈ D} = volume D := by
+    have he : Orthonormal ℝ ![(!₂[1, 0, 0] : EuclideanSpace ℝ (Fin 3)), !₂[0, 1, 0]] := by
+      simp [orthonormal_vecCons_iff, norm_eq_fin_three, inner_eq_fin_three]
+    rw [euclideanHausdorffMeasure_two_eq_volume_coord (E := 0) he]
+    · simp
+    · rintro p ⟨hp, -⟩
+      rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_span_pair]
+      refine ⟨p 0, p 1, ?_⟩
+      ext i
+      fin_cases i <;> simp [hp]
+  have h := euclideanHausdorffMeasure_orthogonalProjection_plane hm hn hK
+  rw [himg, hS', hmn, abs_div, abs_of_pos hN₀] at h
+  rw [h, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+    div_mul_div_cancel₀ (abs_ne_zero.2 hc), div_self hN₀.ne', ENNReal.ofReal_one, one_mul]
 
 end HausdorffMeasure
 

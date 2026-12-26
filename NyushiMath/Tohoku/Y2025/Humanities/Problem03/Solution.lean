@@ -208,52 +208,6 @@ theorem part1 {O A B C D : Space} (h : Setting O A B C D) :
   rw [tetraVolume_OABD h.2, tetraVolume_OADC h.2]
   ring
 
-namespace Alt.Determinant
-
-/-- 四面体 OABD の体積は 2V：△ABD = 2△ABC（行列式で det(a→, b→, OD→) = 2 det(a→, b→, c→)）。 -/
-theorem tetraVolume_OABD {O A B C D : Space} (hD : IsD A B C D) :
-    tetraVolume O A B D = 2 * tetraVolume O A B C := by
-  have hi : ∀ i, D i = -4 * A i + 3 * B i + 2 * C i := fun i ↦ by rw [D_eq hD]; simp
-  rw [tetraVolume, tetraVolume, NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron]
-  have hdet : Matrix.det !![A 0 - O 0, A 1 - O 1, A 2 - O 2; B 0 - O 0, B 1 - O 1, B 2 - O 2;
-      D 0 - O 0, D 1 - O 1, D 2 - O 2] = 2 * Matrix.det !![A 0 - O 0, A 1 - O 1, A 2 - O 2;
-      B 0 - O 0, B 1 - O 1, B 2 - O 2; C 0 - O 0, C 1 - O 1, C 2 - O 2] := by
-    simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val', Matrix.cons_val_fin_one,
-      Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons, hi]
-    ring
-  rw [hdet, abs_mul, abs_two]
-  ring
-
-/-- 四面体 OADC の体積は 3V：△ADC = 3△ABC（行列式で det(a→, OD→, c→) = 3 det(a→, b→, c→)）。 -/
-theorem tetraVolume_OADC {O A B C D : Space} (hD : IsD A B C D) :
-    tetraVolume O A D C = 3 * tetraVolume O A B C := by
-  have hi : ∀ i, D i = -4 * A i + 3 * B i + 2 * C i := fun i ↦ by rw [D_eq hD]; simp
-  rw [tetraVolume, tetraVolume, NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron]
-  have hdet : Matrix.det !![A 0 - O 0, A 1 - O 1, A 2 - O 2; D 0 - O 0, D 1 - O 1, D 2 - O 2;
-      C 0 - O 0, C 1 - O 1, C 2 - O 2] = 3 * Matrix.det !![A 0 - O 0, A 1 - O 1, A 2 - O 2;
-      B 0 - O 0, B 1 - O 1, B 2 - O 2; C 0 - O 0, C 1 - O 1, C 2 - O 2] := by
-    simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val', Matrix.cons_val_fin_one,
-      Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons, hi]
-    ring
-  rw [hdet, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
-  ring
-
-/-- (1) 別解（行列式）：四面体 OABC の体積を V とすると，四角錐 OABDC の体積は 5V。 -/
-theorem part1 {O A B C D : Space} (h : Setting O A B C D) :
-    pyramidVolume O A B D C = 5 * tetraVolume O A B C := by
-  have hc₁ := (Set.toFinite ({O, A, B, D} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  have hc₂ := (Set.toFinite ({O, A, D, C} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  rw [pyramidVolume, convexHull_eq_union h.2,
-    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
-      hc₁ hc₂ (inter_subset_planeOAD h)]
-  change tetraVolume O A B D + tetraVolume O A D C = _
-  rw [tetraVolume_OABD h.2, tetraVolume_OADC h.2]
-  ring
-
-end Alt.Determinant
-
 /-- (2) OD→ = -4a→ + 3b→ + 2c→。 -/
 theorem part2 {O A B C D : Space} (h : Setting O A B C D) :
     D -ᵥ O = (-4 : ℝ) • (A -ᵥ O) + (3 : ℝ) • (B -ᵥ O) + (2 : ℝ) • (C -ᵥ O) := by

@@ -222,25 +222,10 @@ theorem card_mul_lt_eq_zero (n s : ℕ) (hs : 15 ≤ s) :
   have := Nat.one_le_two_pow (n := (List.ofFn ω).length)
   nlinarith
 
-/-- 1 回目に掛ける数で分けて数える：持ち点 s から n + 1 回試行したあとの持ち点が 15 未満で，
-持ち点 t から同じ列のとおりに試行したあとの持ち点が 15 以上となる列の数は，1 回目に 2 倍（4 通りの
-目），3 倍，5 倍したあとの持ち点 s，t から n 回試行して数えたものの和（`card_endsAtLast_succ` のあと，
-t は s に最後の回の掛ける数を掛けたものとして使う）。 -/
-theorem card_mul_between_succ (n s t : ℕ) :
-    #{ω : Fin (n + 1) → Fin 6 | s * score (List.ofFn ω) < 15 ∧ 15 ≤ t * score (List.ofFn ω)} =
-      4 * #{τ : Fin n → Fin 6 |
-          s * 2 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 2 * score (List.ofFn τ)} +
-        #{τ : Fin n → Fin 6 |
-          s * 3 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 3 * score (List.ofFn τ)} +
-        #{τ : Fin n → Fin 6 |
-          s * 5 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 5 * score (List.ofFn τ)} := by
-  rw [NyushiMath.card_filter_cons, Fin.sum_univ_six]
-  simp only [score_ofFn_cons, ← mul_assoc, show mult 0 = 2 from rfl, show mult 1 = 2 from rfl,
-    show mult 2 = 3 from rfl, show mult 3 = 2 from rfl, show mult 4 = 5 from rfl,
-    show mult 5 = 2 from rfl]
-  ring
-
-/-- 持ち点 1 から始める場合の `card_mul_between_succ`。 -/
+/-- 1 回目に掛ける数で分けて数える：n + 1 回試行したあとの持ち点が 15 未満で，持ち点 t から同じ列の
+とおりに試行したあとの持ち点が 15 以上となる列の数は，1 回目に 2 倍（4 通りの目），3 倍，5 倍したあとの
+持ち点から n 回試行して数えたものの和（`card_endsAtLast_succ` のあと，t は最後の回の掛ける数として
+使う）。 -/
 theorem card_between_succ (n t : ℕ) :
     #{ω : Fin (n + 1) → Fin 6 | score (List.ofFn ω) < 15 ∧ 15 ≤ t * score (List.ofFn ω)} =
       4 * #{τ : Fin n → Fin 6 |
@@ -249,7 +234,11 @@ theorem card_between_succ (n t : ℕ) :
           3 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 3 * score (List.ofFn τ)} +
         #{τ : Fin n → Fin 6 |
           5 * score (List.ofFn τ) < 15 ∧ 15 ≤ t * 5 * score (List.ofFn τ)} := by
-  simpa only [one_mul] using card_mul_between_succ n 1 t
+  rw [NyushiMath.card_filter_cons, Fin.sum_univ_six]
+  simp only [score_ofFn_cons, ← mul_assoc, show mult 0 = 2 from rfl, show mult 1 = 2 from rfl,
+    show mult 2 = 3 from rfl, show mult 3 = 2 from rfl, show mult 4 = 5 from rfl,
+    show mult 5 = 2 from rfl]
+  ring
 
 /-- 0 回試行した（試行しない）ときに数える列（空の列 1 通り）があるのは s < 15 ≤ t のとき。 -/
 theorem card_mul_between_zero (s t : ℕ) :
@@ -327,31 +316,6 @@ theorem part2 : HasSum (fun k : ℕ ↦ (k : ℝ) * probEnd k) (371 / 108) := by
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, probEnd_zero, probEnd_one, probEnd_two,
     probEnd_three, probEnd_four]
   norm_num
-
-namespace Alt.Direct
-
-/-- ちょうど 3 回目で終了する確率は 43/108：2 回のあとの持ち点が 15 未満で，3 回目の掛ける数を
-掛けると 15 以上になる列を，掛ける数の列で直接数えると 86 通り。 -/
-theorem probEnd_three : probEnd 3 = 43 / 108 := by
-  have h : #{ω : Fin 3 → Fin 6 | EndsAtLast (List.ofFn ω)} = 86 := by
-    simp only [card_endsAtLast_succ, card_between_succ, card_mul_between_succ,
-      card_mul_between_zero, Nat.reduceMul]
-    decide
-  rw [probEnd, prob, h]
-  norm_num
-
-/-- (2) 別解（各回で終了する確率の直接計算）：終了するまでに試行した回数の期待値は 371/108。 -/
-theorem part2 : HasSum (fun k : ℕ ↦ (k : ℝ) * probEnd k) (371 / 108) := by
-  have h : HasSum (fun k : ℕ ↦ (k : ℝ) * probEnd k) (∑ k ∈ range 5, (k : ℝ) * probEnd k) :=
-    hasSum_sum_of_ne_finset_zero fun k hk ↦ by
-      rw [Finset.mem_range, not_lt] at hk
-      simp [probEnd_eq_zero_of_five_le k hk]
-  convert h using 1
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, probEnd_zero, probEnd_one, probEnd_two,
-    Alt.Direct.probEnd_three, probEnd_four]
-  norm_num
-
-end Alt.Direct
 
 namespace Alt.TailSum
 

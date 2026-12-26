@@ -185,9 +185,16 @@ theorem isReal_iff_im_eq_zero (w : ℂ) : IsReal w ↔ w.im = 0 := by
     exact ⟨w.re, Complex.ext (by simp) (by simp [h])⟩
 
 /-- z = x + yi ≠ 0 のとき，z + 1/z の虚部は y - y/(x² + y²)。 -/
-theorem im_add_one_div (z : ℂ) :
+theorem im_add_one_div {z : ℂ} (hz : z ≠ 0) :
     (z + 1 / z).im = z.im - z.im / (z.re ^ 2 + z.im ^ 2) := by
-  rw [add_im, one_div, inv_im, normSq_apply]
+  have hr : ((z.re ^ 2 + z.im ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    have h := (normSq_pos.2 hz).ne'
+    rw [normSq_apply, ← sq, ← sq] at h
+    exact_mod_cast h
+  -- 分母・分子に z の共役複素数 x - yi をかけて，1/z = (x - yi)/(x² + y²)
+  have h : 1 / z = (starRingEnd ℂ) z / ((z.re ^ 2 + z.im ^ 2 : ℝ) : ℂ) := by
+    rw [div_eq_div_iff hz hr, one_mul, ← normSq_eq_conj_mul_self, normSq_apply, ← sq, ← sq]
+  rw [add_im, h, div_ofReal_im, conj_im]
   ring
 
 /-- z = x + yi のとき，z - z² の虚部は y(1 - 2x)。 -/
@@ -204,7 +211,7 @@ theorem isReal_add_one_div_iff {z : ℂ} (hz : z ≠ 0) :
   have hd : z.im - z.im / (z.re ^ 2 + z.im ^ 2) =
       (z.re ^ 2 + z.im ^ 2 - 1) * z.im / (z.re ^ 2 + z.im ^ 2) := by
     field_simp
-  rw [isReal_iff_im_eq_zero, im_add_one_div, hd, div_eq_zero_iff, or_iff_left hr, mul_eq_zero,
+  rw [isReal_iff_im_eq_zero, im_add_one_div hz, hd, div_eq_zero_iff, or_iff_left hr, mul_eq_zero,
     sub_eq_zero]
 
 /-- (1) 別解（z = x + yi とおく）：z + 1/z が実数となるような複素数 z（z ≠ 0）全体は，原点を中心とする

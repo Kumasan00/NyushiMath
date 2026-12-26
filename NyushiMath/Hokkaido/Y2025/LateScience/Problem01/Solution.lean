@@ -82,24 +82,4 @@ theorem part3 {α : ℝ} (hα : |α - 3 / 5| ≤ 1 / 16) {a : ℕ → ℝ} (ha :
       _ ≤ 3 / 4 * (1 / 12 * (3 / 4) ^ k) := by gcongr
       _ = 1 / 12 * ((3 / 4) ^ k * (3 / 4)) := by ring
 
-namespace Alt.CompleteSquare
-
-/-- f(x) = 3/5 は平方完成して (x - 1/2)² = 1/100 と同値。 -/
-theorem f_eq_iff (x : ℝ) : f x = 3 / 5 ↔ (x - 1 / 2) ^ 2 = (1 / 10) ^ 2 := by
-  unfold f
-  constructor <;> intro h <;> linarith
-
-/-- (1) 別解（平方完成）：方程式 f(x) = 3/5 の解は x = 2/5，3/5。 -/
-theorem part1 : {x : ℝ | f x = 3 / 5} = {2 / 5, 3 / 5} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, f_eq_iff,
-    sq_eq_sq_iff_eq_or_eq_neg]
-  constructor
-  · rintro (h | h)
-    · exact Or.inr (by linarith)
-    · exact Or.inl (by linarith)
-  · rintro (rfl | rfl) <;> norm_num
-
-end Alt.CompleteSquare
-
 end NyushiMath.Hokkaido.Y2025.LateScience.Problem01

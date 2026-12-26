@@ -423,8 +423,9 @@ end Alt.Bijection
 
 namespace Alt.Recurrence
 
-/-- 正の整数 x, y, z で x + y + z = 0 となるものはないので，n = 0 のとき点はない。 -/
-theorem pointsEq_zero : pointsEq 0 = ∅ := by
+/-- 正の整数 x < y < z の和は 1 + 2 + 3 = 6 以上で，x + y + z = 3 となるものはないので，
+n = 1 のとき点はない。 -/
+theorem pointsEq_one : pointsEq 1 = ∅ := by
   ext ⟨x, y, z⟩
   simp only [pointsEq, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   omega
@@ -449,8 +450,8 @@ theorem pointsEq_succ (n : ℕ) :
     · exact h
 
 /-- x = 1 のとき，y は 1 < y < 3n + 2 - y すなわち 2 ≤ y ≤ (3n + 1)/2 の整数で，
-z = 3n + 2 - y と定まるので，n + 1 の場合の点で x = 1 のものは ⌊(3n - 1)/2⌋ 個。 -/
-theorem ncard_pointsEq_succ_x_eq_one (n : ℕ) :
+z = 3n + 2 - y と定まるので，n ≥ 1 のとき，n + 1 の場合の点で x = 1 のものは ⌊(3n - 1)/2⌋ 個。 -/
+theorem ncard_pointsEq_succ_x_eq_one {n : ℕ} (hn : 1 ≤ n) :
     {p ∈ pointsEq (n + 1) | p.1 = 1}.ncard = (3 * n - 1) / 2 := by
   have : {p ∈ pointsEq (n + 1) | p.1 = 1} =
       ↑((Finset.Icc (2 : ℤ) ((3 * n + 1) / 2)).image fun y : ℤ ↦ ((1 : ℤ), y, 3 * n + 2 - y)) := by
@@ -461,10 +462,15 @@ theorem ncard_pointsEq_succ_x_eq_one (n : ℕ) :
     omega
   rw [this, Set.ncard_coe_finset, Finset.card_image_of_injective _
     (fun a b h ↦ by simp only [Prod.mk.injEq] at h; exact h.2.1), Int.card_Icc]
+  -- n ≥ 1 なので 3n - 1 は（切り捨てのない）自然数の引き算
+  have h : ((3 * n - 1 : ℕ) : ℤ) = 3 * n - 1 := by
+    rw [Nat.cast_sub (by linarith)]
+    push_cast
+    ring
   omega
 
-/-- 漸化式：(n + 1 の場合の個数) = (n の場合の個数) + ⌊(3n - 1)/2⌋。 -/
-theorem ncard_pointsEq_succ (n : ℕ) :
+/-- 漸化式：n ≥ 1 のとき，(n + 1 の場合の個数) = (n の場合の個数) + ⌊(3n - 1)/2⌋。 -/
+theorem ncard_pointsEq_succ {n : ℕ} (hn : 1 ≤ n) :
     (pointsEq (n + 1)).ncard = (pointsEq n).ncard + (3 * n - 1) / 2 := by
   have hinj : Function.Injective fun p : ℤ × ℤ × ℤ ↦ (p.1 + 1, p.2.1 + 1, p.2.2 + 1) := by
     rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ h
@@ -477,7 +483,7 @@ theorem ncard_pointsEq_succ (n : ℕ) :
     omega
   rw [pointsEq_succ n, Set.ncard_union_eq hdisj ((pointsEq_finite n).image _)
     ((pointsEq_finite (n + 1)).sep _), Set.ncard_image_of_injective _ hinj,
-    ncard_pointsEq_succ_x_eq_one]
+    ncard_pointsEq_succ_x_eq_one hn]
 
 /-- 漸化式から，2m + 1 の場合の個数は 3m²，2m + 2 の場合の個数は 3m² + 3m + 1。 -/
 theorem ncard_pointsEq_odd_even (m : ℕ) :
@@ -486,17 +492,16 @@ theorem ncard_pointsEq_odd_even (m : ℕ) :
   induction m with
   | zero =>
     have h₁ : (pointsEq (2 * 0 + 1)).ncard = 3 * 0 ^ 2 := by
-      rw [ncard_pointsEq_succ]
-      simp [pointsEq_zero]
+      simp [pointsEq_one]
     refine ⟨h₁, ?_⟩
-    rw [show 2 * 0 + 2 = 2 * 0 + 1 + 1 by rfl, ncard_pointsEq_succ, h₁]
+    rw [show 2 * 0 + 2 = 2 * 0 + 1 + 1 by rfl, ncard_pointsEq_succ (by omega), h₁]
   | succ m ih =>
     have h₁ : (pointsEq (2 * (m + 1) + 1)).ncard = 3 * (m + 1) ^ 2 := by
-      rw [show 2 * (m + 1) + 1 = 2 * m + 2 + 1 by ring, ncard_pointsEq_succ, ih.2,
+      rw [show 2 * (m + 1) + 1 = 2 * m + 2 + 1 by ring, ncard_pointsEq_succ (by omega), ih.2,
         show (3 * (2 * m + 2) - 1) / 2 = 3 * m + 2 by omega]
       ring
     refine ⟨h₁, ?_⟩
-    rw [show 2 * (m + 1) + 2 = 2 * (m + 1) + 1 + 1 by ring, ncard_pointsEq_succ, h₁,
+    rw [show 2 * (m + 1) + 2 = 2 * (m + 1) + 1 + 1 by ring, ncard_pointsEq_succ (by omega), h₁,
       show (3 * (2 * (m + 1) + 1) - 1) / 2 = 3 * m + 4 by omega]
     ring
 

@@ -258,7 +258,7 @@ theorem part2 :
 
 /-! ### 別解 -/
 
-namespace Alt.Stirling
+namespace Alt.Complement
 
 /-- (シ) 余事象 ab ≠ 0 は「前半・後半のどちらにも表が1回以上出る」なので，(2ⁿ - 1)² 通り。 -/
 theorem card_mul_ne_zero (n : ℕ) :
@@ -275,7 +275,24 @@ theorem card_mul_ne_zero (n : ℕ) :
     exact_mod_cast this
   rw [h, card_product, Nat.cast_mul, hc]
 
-/-- (ス) はじめの n 回で表が k 回，続く n 回で表が n - k 回出る場合の数を足して，
+/-- (1) (シ) 別解（余事象）：a と b の積が 0 である確率は，余事象の確率 ((2ⁿ - 1)/2ⁿ)² を1から引いて
+(2ⁿ⁺¹ - 1)/4ⁿ。 -/
+theorem prob₁_mul_eq_zero (n : ℕ) :
+    prob₁ n (fun ω ↦ a ω * b ω = 0) = (2 ^ (n + 1) - 1) / 4 ^ n := by
+  have h := card_filter_add_card_filter_not (s := univ) fun ω : Outcome₁ n ↦ a ω * b ω = 0
+  rw [← univ_product_univ, card_product, card_tosses, univ_product_univ] at h
+  have h' : (#{ω : Outcome₁ n | a ω * b ω = 0} : ℚ) =
+      2 ^ n * 2 ^ n - (2 ^ n - 1) * (2 ^ n - 1) := by
+    rw [← card_mul_ne_zero, eq_sub_iff_add_eq]
+    exact_mod_cast h
+  rw [prob₁, h', show (4 : ℚ) = 2 * 2 by norm_num, mul_pow]
+  ring
+
+end Alt.Complement
+
+namespace Alt.Vandermonde
+
+/-- はじめの n 回で表が k 回，続く n 回で表が n - k 回出る場合の数を足して，
 M_n = Σ_{k=0}^n ₙCₖ ₙCₙ₋ₖ = ₂ₙCₙ（ヴァンデルモンドの畳み込み）。 -/
 theorem M_eq (n : ℕ) : M n = (2 * n).choose n := by
   rw [two_mul, Nat.add_choose_eq, M,
@@ -291,6 +308,15 @@ theorem M_eq (n : ℕ) : M n = (2 * n).choose n := by
   · exact fun h ↦ h.2
   · rintro ⟨h₁, h₂⟩
     exact ⟨by rw [h₁, h₂, this], h₁, h₂⟩
+
+/-- (1) (ス) 別解（ヴァンデルモンドの畳み込み）：M₅ = Σ_{k=0}^5 ₅Cₖ ₅C₅₋ₖ = ₁₀C₅ = 252。 -/
+theorem M_five : M 5 = 252 := by
+  rw [M_eq]
+  rfl
+
+end Alt.Vandermonde
+
+namespace Alt.Stirling
 
 /-- sₙ = n!/(√(2n)(n/e)ⁿ) とおくと，n ≥ 1 のとき，n! M_n / nⁿ = (2n)!/(n! nⁿ) より，
 (1/n) log(n! M_n / nⁿ) = (log s₂ₙ - log sₙ + (log 2)/2)/n + (2 log 2 - 1)。 -/
@@ -317,32 +343,21 @@ theorem log_div_eq {n : ℕ} (hn : 1 ≤ n) :
   field_simp
   ring
 
-/-- (1) 別解（余事象，前半の表の回数での場合分け，スターリングの公式）：(シ) は余事象の確率
-((2ⁿ - 1)/2ⁿ)² を1から引く。(ス) は ₙCₖ ₙCₙ₋ₖ の和。(セ) は sₙ → √π から従う。 -/
-theorem part1 :
-    (∀ n : ℕ, 1 ≤ n → prob₁ n (fun ω ↦ a ω * b ω = 0) = (2 ^ (n + 1) - 1) / 4 ^ n) ∧
-      M 5 = 252 ∧
-      Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) * Real.log (n.factorial * M n / (n : ℝ) ^ n)) atTop
-        (𝓝 (2 * Real.log 2 - 1)) := by
-  refine ⟨fun n _ ↦ ?_, by rw [M_eq]; rfl, ?_⟩
-  · have h := card_filter_add_card_filter_not (s := univ) fun ω : Outcome₁ n ↦ a ω * b ω = 0
-    rw [← univ_product_univ, card_product, card_tosses, univ_product_univ] at h
-    have h' : (#{ω : Outcome₁ n | a ω * b ω = 0} : ℚ) =
-        2 ^ n * 2 ^ n - (2 ^ n - 1) * (2 ^ n - 1) := by
-      rw [← card_mul_ne_zero, eq_sub_iff_add_eq]
-      exact_mod_cast h
-    rw [prob₁, h', show (4 : ℚ) = 2 * 2 by norm_num, mul_pow]
-    ring
-  · -- log s₂ₙ - log sₙ + (log 2)/2 は収束するので，n で割ると 0 に収束する
-    have hs : Tendsto (fun n ↦ Real.log (Stirling.stirlingSeq n)) atTop (𝓝 (Real.log √Real.pi)) :=
-      Stirling.tendsto_stirlingSeq_sqrt_pi.log (by positivity)
-    have hs₂ := hs.comp (tendsto_id.const_mul_atTop' (r := 2) two_pos)
-    have h := (((hs₂.sub hs).add_const (Real.log 2 / 2)).div_atTop
-      tendsto_natCast_atTop_atTop).add_const (2 * Real.log 2 - 1)
-    rw [zero_add] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    exact (log_div_eq hn).symm
+/-- (1) (セ) 別解（スターリングの公式）：sₙ → √π から，n → ∞ のとき
+(1/n) log(n! M_n / nⁿ) → 2 log 2 - 1。 -/
+theorem tendsto_log_factorial_mul_M_div :
+    Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) * Real.log (n.factorial * M n / (n : ℝ) ^ n)) atTop
+      (𝓝 (2 * Real.log 2 - 1)) := by
+  -- log s₂ₙ - log sₙ + (log 2)/2 は収束するので，n で割ると 0 に収束する
+  have hs : Tendsto (fun n ↦ Real.log (Stirling.stirlingSeq n)) atTop (𝓝 (Real.log √Real.pi)) :=
+    Stirling.tendsto_stirlingSeq_sqrt_pi.log (by positivity)
+  have hs₂ := hs.comp (tendsto_id.const_mul_atTop' (r := 2) two_pos)
+  have h := (((hs₂.sub hs).add_const (Real.log 2 / 2)).div_atTop
+    tendsto_natCast_atTop_atTop).add_const (2 * Real.log 2 - 1)
+  rw [zero_add] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  exact (log_div_eq hn).symm
 
 end Alt.Stirling
 

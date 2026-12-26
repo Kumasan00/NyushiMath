@@ -128,7 +128,8 @@ theorem part1 {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
     push_cast
     ring
 
-/-- log₂ aₙ = log₂ a₁ + Σ_{k=1}^{n-1} bₖ = (n - 1) + n(n - 1)(n - 2)/6 · log₂ 3。 -/
+/-- 漸化式 log₂ aₙ₊₁ = log₂ aₙ + bₙ と n についての帰納法により，
+log₂ aₙ = (n - 1) + n(n - 1)(n - 2)/6 · log₂ 3。 -/
 theorem logb_a {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
     Real.logb 2 (a n) = (n - 1 : ℝ) + (n : ℝ) * (n - 1) * (n - 2) / 6 * Real.logb 2 3 := by
   induction n, hn using Nat.le_induction with

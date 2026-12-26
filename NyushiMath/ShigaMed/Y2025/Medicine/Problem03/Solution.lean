@@ -469,7 +469,7 @@ theorem part3 :
     refine Or.inr ⟨ha, ?_⟩
     rcases hlt with h | h | h <;> exact (key _).trans_lt h
 
-namespace Alt.TripleAngle
+namespace Alt.SymmetricFunctions
 
 /-- 正三角形を囲む3直線の傾きの関係：m₁m₂ + m₂m₃ + m₃m₁ = -3，
 m₁ + m₂ + m₃ + 3m₁m₂m₃ = 0（3つの傾きは，3倍角の公式からできる t の3次方程式
@@ -520,6 +520,6 @@ theorem part3 :
       nlinarith [mul_nonneg ha.le (sq_nonneg t)]
     linarith [mul_nonneg (mul_nonneg (key t₁) (key t₂)) (key t₃)]
 
-end Alt.TripleAngle
+end Alt.SymmetricFunctions
 
 end NyushiMath.ShigaMed.Y2025.Medicine.Problem03

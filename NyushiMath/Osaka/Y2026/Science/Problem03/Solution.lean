@@ -160,48 +160,46 @@ theorem part1 (a : ℝ) (z : ℂ) : (f a z).im = 0 :=
 
 end Alt.Conjugate
 
-namespace Alt.Bijection
+namespace Alt.Rotation
 
-/-- 単位円と直線 x + ay = c の共有点は，ax - y = e とおくことで
-e² = 1 + a² - c² の実数解 e と1対1に対応する。 -/
+/-- w = (1 - ai)z とおく（原点のまわりの回転と拡大）と，Re w = x + ay，|w|² = (1 + a²)|z|² なので，
+z が単位円と直線 x + ay = c の共有点であるのは，Re w = c かつ (Im w)² = 1 + a² - c² のとき。 -/
+theorem norm_eq_one_and_iff (a c : ℝ) (z : ℂ) :
+    (‖z‖ = 1 ∧ z.re + a * z.im = c) ↔
+      ((1 - a * I) * z).re = c ∧ ((1 - a * I) * z).im ^ 2 = 1 + a ^ 2 - c ^ 2 := by
+  have hs : (0 : ℝ) < 1 + a ^ 2 := by positivity
+  have hre : ((1 - a * I) * z).re = z.re + a * z.im := by simp
+  have him : ((1 - a * I) * z).im = z.im - a * z.re := by simp; ring
+  -- |w|² = (Re w)² + (Im w)² = (1 + a²)|z|²
+  have hw : (z.re + a * z.im) ^ 2 + (z.im - a * z.re) ^ 2 =
+      (1 + a ^ 2) * (z.re ^ 2 + z.im ^ 2) := by ring
+  rw [NyushiMath.norm_eq_iff_complex zero_le_one, one_pow, hre, him, and_comm]
+  refine and_congr_right fun hc ↦ ?_
+  rw [hc] at hw
+  constructor <;> intro h
+  · rw [h] at hw
+    linarith
+  · exact mul_left_cancel₀ hs.ne' (by linarith)
+
+/-- 単位円と直線 x + ay = c の共有点 z は，w = (1 - ai)z とおくと，e = Im w により
+e² = 1 + a² - c² の実数解 e と1対1に対応する（w = c + ei，z = w/(1 - ai)）。 -/
 theorem encard_circle_line (a c : ℝ) :
     {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c}.encard =
       {e : ℝ | e ^ 2 = 1 + a ^ 2 - c ^ 2}.encard := by
-  have hs : (0 : ℝ) < 1 + a ^ 2 := by positivity
-  set φ : ℂ → ℝ := fun z => a * z.re - z.im with hφ
-  have hinj : Set.InjOn φ {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = c} := by
-    rintro z ⟨-, hz⟩ w ⟨-, hw⟩ h
-    simp only [hφ] at h
-    have h1 : (1 + a ^ 2) * z.re = (1 + a ^ 2) * w.re := by
-      linear_combination hz - hw + a * h
-    have h2 : (1 + a ^ 2) * z.im = (1 + a ^ 2) * w.im := by
-      linear_combination a * (hz - hw) - h
-    apply Complex.ext
-    · exact mul_left_cancel₀ hs.ne' h1
-    · exact mul_left_cancel₀ hs.ne' h2
+  have hu : (1 - a * I : ℂ) ≠ 0 := fun h ↦ by simpa using congrArg re h
+  simp only [norm_eq_one_and_iff]
+  have hinj : Set.InjOn (fun z : ℂ ↦ ((1 - a * I) * z).im)
+      {z : ℂ | ((1 - a * I) * z).re = c ∧ ((1 - a * I) * z).im ^ 2 = 1 + a ^ 2 - c ^ 2} :=
+    fun z hz w hw h ↦ mul_left_cancel₀ hu (Complex.ext (hz.1.trans hw.1.symm) h)
   rw [← hinj.encard_image]
   congr 1
   ext e
-  simp only [Set.mem_image, Set.mem_ofPred_eq, hφ]
   constructor
-  · rintro ⟨z, ⟨hn, hz⟩, rfl⟩
-    have hn2 : z.re ^ 2 + z.im ^ 2 = 1 := by
-      have := Complex.sq_norm z
-      rw [hn, Complex.normSq_apply] at this
-      nlinarith
-    rw [← hz]
-    nlinarith
+  · rintro ⟨z, ⟨-, hz⟩, rfl⟩
+    exact hz
   · intro he
-    refine ⟨⟨(c + a * e) / (1 + a ^ 2), (a * c - e) / (1 + a ^ 2)⟩, ⟨?_, ?_⟩, ?_⟩
-    · rw [Complex.norm_def, Real.sqrt_eq_one, Complex.normSq_apply]
-      field_simp
-      nlinarith
-    · simp only
-      field_simp
-      ring
-    · simp only
-      field_simp
-      ring
+    have hz : (1 - a * I) * ((⟨c, e⟩ : ℂ) / (1 - a * I)) = ⟨c, e⟩ := mul_div_cancel₀ _ hu
+    exact ⟨⟨c, e⟩ / (1 - a * I), ⟨by rw [hz], by rw [hz]; exact he⟩, by simp only [hz]⟩
 
 /-- e² = d の実数解は d > 0 のとき2個，d = 0 のとき1個，d < 0 のとき0個。 -/
 theorem encard_sq_eq (d : ℝ) :
@@ -213,7 +211,8 @@ theorem encard_line_a (a : ℝ) :
     {z : ℂ | ‖z‖ = 1 ∧ z.re + a * z.im = a}.encard = 2 := by
   rw [encard_circle_line, encard_sq_eq, ite_eq_left (by linarith)]
 
-/-- (2) 別解（共有点と実数解の対応）：N(a) は，|a| < √3 または a = 2 のとき 2，a = ±√3 のとき 3，
+/-- (2) 別解（w = (1 - ai)z とおく）：共有点の個数は (Im w)² = 1 + a² - c² の実数解の個数に等しい。
+N(a) は，|a| < √3 または a = 2 のとき 2，a = ±√3 のとき 3，
 |a| > √3 かつ a ≠ 2 のとき 4。 -/
 theorem part2 (a : ℝ) :
     N a = if |a| < √3 ∨ a = 2 then 2 else if |a| = √3 then 3 else 4 := by
@@ -238,7 +237,7 @@ theorem part2 (a : ℝ) :
       encard_sq_eq, ite_eq_left (by nlinarith [abs_nonneg a])]
     rfl
 
-end Alt.Bijection
+end Alt.Rotation
 
 namespace Alt.Trigonometric
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 360" width="410" height="360" role="img" aria-label="双曲線 (x − 1)² − y² = 1 から 2 頂点を除いた図形">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="350" height="300"/></clipPath>
+  </defs>
+  <rect width="410" height="360" fill="white"/>
+  <g clip-path="url(#plot)">
+    
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 185H380" marker-end="url(#arrow)"/><path d="M150 335V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M0 385 L400 -15" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M0 -15 L400 385" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M367.6 345 L365.2 342.5 L362.9 340 L360.5 337.5 L358.1 335 L355.7 332.5 L353.4 330 L351 327.5 L348.7 325 L346.3 322.5 L344 320 L341.6 317.5 L339.3 315 L337 312.5 L334.6 310 L332.3 307.5 L330 305 L327.7 302.5 L325.4 300 L323.1 297.5 L320.8 295 L318.6 292.5 L316.3 290 L314 287.5 L311.8 285 L309.6 282.5 L307.4 280 L305.1 277.5 L303 275 L300.8 272.5 L298.6 270 L296.5 267.5 L294.3 265 L292.2 262.5 L290.1 260 L288.1 257.5 L286 255 L284 252.5 L282 250 L280 247.5 L278.1 245 L276.2 242.5 L274.3 240 L272.5 237.5 L270.7 235 L269 232.5 L267.3 230 L265.6 227.5 L264 225 L262.5 222.5 L261 220 L259.6 217.5 L258.3 215 L257.1 212.5 L255.9 210 L254.8 207.5 L253.9 205 L253 202.5 L252.2 200 L251.5 197.5 L251 195 L250.6 192.5 L250.2 190 L250.1 187.5 L250 185 L250.1 182.5 L250.2 180 L250.6 177.5 L251 175 L251.5 172.5 L252.2 170 L253 167.5 L253.9 165 L254.8 162.5 L255.9 160 L257.1 157.5 L258.3 155 L259.6 152.5 L261 150 L262.5 147.5 L264 145 L265.6 142.5 L267.3 140 L269 137.5 L270.7 135 L272.5 132.5 L274.3 130 L276.2 127.5 L278.1 125 L280 122.5 L282 120 L284 117.5 L286 115 L288.1 112.5 L290.1 110 L292.2 107.5 L294.3 105 L296.5 102.5 L298.6 100 L300.8 97.5 L303 95 L305.1 92.5 L307.4 90 L309.6 87.5 L311.8 85 L314 82.5 L316.3 80 L318.6 77.5 L320.8 75 L323.1 72.5 L325.4 70 L327.7 67.5 L330 65 L332.3 62.5 L334.6 60 L337 57.5 L339.3 55 L341.6 52.5 L344 50 L346.3 47.5 L348.7 45 L351 42.5 L353.4 40 L355.7 37.5 L358.1 35 L360.5 32.5 L362.9 30 L365.2 27.5 L367.6 25" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M32.4 345 L34.8 342.5 L37.1 340 L39.5 337.5 L41.9 335 L44.3 332.5 L46.6 330 L49 327.5 L51.3 325 L53.7 322.5 L56 320 L58.4 317.5 L60.7 315 L63 312.5 L65.4 310 L67.7 307.5 L70 305 L72.3 302.5 L74.6 300 L76.9 297.5 L79.2 295 L81.4 292.5 L83.7 290 L86 287.5 L88.2 285 L90.4 282.5 L92.6 280 L94.9 277.5 L97 275 L99.2 272.5 L101.4 270 L103.5 267.5 L105.7 265 L107.8 262.5 L109.9 260 L111.9 257.5 L114 255 L116 252.5 L118 250 L120 247.5 L121.9 245 L123.8 242.5 L125.7 240 L127.5 237.5 L129.3 235 L131 232.5 L132.7 230 L134.4 227.5 L136 225 L137.5 222.5 L139 220 L140.4 217.5 L141.7 215 L142.9 212.5 L144.1 210 L145.2 207.5 L146.1 205 L147 202.5 L147.8 200 L148.5 197.5 L149 195 L149.4 192.5 L149.8 190 L149.9 187.5 L150 185 L149.9 182.5 L149.8 180 L149.4 177.5 L149 175 L148.5 172.5 L147.8 170 L147 167.5 L146.1 165 L145.2 162.5 L144.1 160 L142.9 157.5 L141.7 155 L140.4 152.5 L139 150 L137.5 147.5 L136 145 L134.4 142.5 L132.7 140 L131 137.5 L129.3 135 L127.5 132.5 L125.7 130 L123.8 127.5 L121.9 125 L120 122.5 L118 120 L116 117.5 L114 115 L111.9 112.5 L109.9 110 L107.8 107.5 L105.7 105 L103.5 102.5 L101.4 100 L99.2 97.5 L97 95 L94.9 92.5 L92.6 90 L90.4 87.5 L88.2 85 L86 82.5 L83.7 80 L81.4 77.5 L79.2 75 L76.9 72.5 L74.6 70 L72.3 67.5 L70 65 L67.7 62.5 L65.4 60 L63 57.5 L60.7 55 L58.4 52.5 L56 50 L53.7 47.5 L51.3 45 L49 42.5 L46.6 40 L44.3 37.5 L41.9 35 L39.5 32.5 L37.1 30 L34.8 27.5 L32.4 25" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M200 182v6" stroke="#222" stroke-width="1.2"/>
+    <path d="M147 135h6" stroke="#222" stroke-width="1.2"/>
+    <path d="M147 235h6" stroke="#222" stroke-width="1.2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="150" cy="185" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="250" cy="185" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="196.1" y="206" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="255.1" y="205" font-size="15" fill="#222" xml:space="preserve">2</text>
+    <text x="158" y="137" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="156" y="246" font-size="15" fill="#222" xml:space="preserve">−</text>
+    <text x="165.3" y="246" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="353" y="178" font-size="15" fill="#222" xml:space="preserve">実軸</text>
+    <text x="135" y="23" font-size="15" fill="#222" xml:space="preserve">虚軸</text>
+    <text x="135.2" y="204" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

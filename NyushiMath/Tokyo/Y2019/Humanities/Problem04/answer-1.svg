@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382.4 370" width="382.4" height="370" role="img" aria-label="頂点が軸上にある 2 つの正方形 D と E">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="322.4" height="310"/></clipPath>
+  </defs>
+  <rect width="382.4" height="370" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M310.2 190 L186.2 66 L62.2 190 L186.2 314Z" fill="#1f5f8b" fill-opacity="0.2"/>
+    <path d="M248.2 190 L186.2 128 L124.2 190 L186.2 252Z" fill="#b5541c" fill-opacity="0.35"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 190H352.4" marker-end="url(#arrow)"/><path d="M186.2 345V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M310.2 190 L186.2 66 L62.2 190 L186.2 314Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M248.2 190 L186.2 128 L124.2 190 L186.2 252Z" fill="none" stroke="#b5541c" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="251.3" y="209" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="313.3" y="209" font-size="15" fill="#222" xml:space="preserve">2</text>
+    <text x="105.7" y="209" font-size="15" fill="#222" xml:space="preserve">−1</text>
+    <text x="41.7" y="209" font-size="15" fill="#222" xml:space="preserve">−2</text>
+    <text x="191.3" y="125" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="192.3" y="65" font-size="15" fill="#222" xml:space="preserve">2</text>
+    <text x="189.7" y="267" font-size="15" fill="#222" xml:space="preserve">−1</text>
+    <text x="191.7" y="327" font-size="15" fill="#222" xml:space="preserve">−2</text>
+    <text x="202.8" y="174.5" font-size="15" fill="#b5541c" font-style="italic" xml:space="preserve">D</text>
+    <text x="235" y="148.5" font-size="15" fill="#1f5f8b" font-style="italic" xml:space="preserve">E</text>
+    <text x="358.4" y="195" font-size="15" fill="#222" font-style="italic" xml:space="preserve">x</text>
+    <text x="182.3" y="23" font-size="15" fill="#222" font-style="italic" xml:space="preserve">y</text>
+    <text x="172.4" y="208" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

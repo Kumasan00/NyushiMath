@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 378" width="480" height="378" role="img" aria-label="複素数平面上の六角形とその内部">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="420" height="318"/></clipPath>
+  </defs>
+  <rect width="480" height="378" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M157 317 L337 257 L397 137 L337 77 L157 137 L97 257Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 197H450" marker-end="url(#arrow)"/><path d="M157 353V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M157 317 L337 257 L397 137 L337 77 L157 137 L97 257Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M217 194v6" stroke="#222" stroke-width="1.2"/>
+    <path d="M337 194v6" stroke="#222" stroke-width="1.2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="157" cy="317" r="3.6" fill="#1f5f8b"/>
+    <circle cx="337" cy="257" r="3.6" fill="#1f5f8b"/>
+    <circle cx="397" cy="137" r="3.6" fill="#1f5f8b"/>
+    <circle cx="337" cy="77" r="3.6" fill="#1f5f8b"/>
+    <circle cx="157" cy="137" r="3.6" fill="#1f5f8b"/>
+    <circle cx="97" cy="257" r="3.6" fill="#1f5f8b"/>
+    <text x="165" y="334" font-size="15" fill="#222" xml:space="preserve">−2</text>
+    <text x="182.1" y="334" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="345" y="270" font-size="15" fill="#222" xml:space="preserve">3 − </text>
+    <text x="371.1" y="270" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="405" y="136" font-size="15" fill="#222" xml:space="preserve">4 + </text>
+    <text x="431.1" y="136" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="316.1" y="68" font-size="15" fill="#222" xml:space="preserve">3 + 2</text>
+    <text x="350" y="68" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="140.2" y="132" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="44.8" y="262" font-size="15" fill="#222" xml:space="preserve">−1 − </text>
+    <text x="80.2" y="262" font-size="15" fill="#222" font-style="italic" xml:space="preserve">i</text>
+    <text x="213.1" y="218" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="333.1" y="218" font-size="15" fill="#222" xml:space="preserve">3</text>
+    <text x="423" y="190" font-size="15" fill="#222" xml:space="preserve">実軸</text>
+    <text x="142" y="23" font-size="15" fill="#222" xml:space="preserve">虚軸</text>
+    <text x="143.2" y="191" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

@@ -183,4 +183,40 @@ theorem part2 {b : ℝ} (hb : 5 < b) : ¬∃ S, IsEllipse A B S ∧ C b ∈ S �
 
 end Alt.Intersection
 
+namespace Alt.TriangleInequality
+
+/-- 三角不等式：点 E が線分 CA 上にも線分 BD 上にもあるとき，
+CA + CB ≧ (CE + EA) + (CE - EB)，DA + DB ≦ (DE + EA) + (DE + EB) より，
+(CA + CB) - (DA + DB) ≧ 2(CE - BD)。 -/
+theorem two_mul_sub_le {A B C D E : ℂ} (h₁ : E ∈ segment ℝ A C) (h₂ : E ∈ segment ℝ B D) :
+    2 * (dist C E - dist D B) ≤ dist C A + dist C B - (dist D A + dist D B) := by
+  have hCA := dist_add_dist_of_mem_segment h₁
+  have hBD := dist_add_dist_of_mem_segment h₂
+  have hCB := dist_triangle C B E
+  have hDA := dist_triangle D E A
+  rw [dist_comm A E, dist_comm E C, dist_comm A C] at hCA
+  rw [dist_comm E D, dist_comm B D] at hBD
+  linarith
+
+/-- (1) の点 E(1 + (1/2)i) について，b > 5 のとき CE = b - 1/2。 -/
+theorem dist_C_E {b : ℝ} (hb : 5 < b) : dist (C b) (1 + 1 / 2 * I) = b - 1 / 2 := by
+  have h : C b - (1 + 1 / 2 * I) = ((b - 1 / 2 : ℝ) : ℂ) * I := by
+    rw [C]
+    push_cast
+    ring
+  rw [dist_eq, h, norm_mul, norm_I, mul_one, norm_real, Real.norm_of_nonneg (by linarith)]
+
+/-- (2) 別解（交点 E と三角不等式）：b > 5 を満たすどの b についても，2点 A，B を焦点とする楕円で，
+点 C と点 D の両方を通るものは存在しない。 -/
+theorem part2 {b : ℝ} (hb : 5 < b) : ¬∃ S, IsEllipse A B S ∧ C b ∈ S ∧ D ∈ S := by
+  intro h
+  obtain ⟨h₁, h₂⟩ := (isE_iff hb).2 rfl
+  have hE := two_mul_sub_le h₁ h₂
+  rw [dist_add_dist_eq h, dist_C_E hb, dist_D_B] at hE
+  -- CE > 9/2 > √20 = BD
+  have h₃ : √20 < 9 / 2 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  linarith
+
+end Alt.TriangleInequality
+
 end NyushiMath.OMPU.Y2026.Medicine.Problem03

@@ -188,4 +188,169 @@ theorem main : centerC = {!₂[14, 10, 2]} := by
     simp
     nlinarith [sq_nonneg (c' 0 - 14), sq_nonneg (c' 1 - 10), sq_nonneg (c' 2 - 2)]
 
+namespace Alt.AngleBisector
+
+open InnerProductGeometry RealInnerProductSpace
+
+/-- D の辺 OQ₁ 上の点 Q₁(1, 2, -2)（t = 1/5 の向き）。 -/
+def Q₁ : Space := !₂[1, 2, -2]
+
+/-- D の辺 OQ₂ 上の点 Q₂(3, 0, 4)（t = 3/5 の向き）。 -/
+def Q₂ : Space := !₂[3, 0, 4]
+
+/-- OQ₁ = 3，OQ₂ = 5，OQ₁→ · OQ₂→ = -5。 -/
+theorem norm_inner_Q : ‖Q₁‖ = 3 ∧ ‖Q₂‖ = 5 ∧ ⟪Q₁, Q₂⟫ = -5 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← sq_eq_sq₀ (norm_nonneg _) (by norm_num), NyushiMath.norm_sq_eq_fin_three]
+    simp [Q₁]
+    norm_num
+  · rw [← sq_eq_sq₀ (norm_nonneg _) (by norm_num), NyushiMath.norm_sq_eq_fin_three]
+    simp [Q₂]
+    norm_num
+  · rw [NyushiMath.inner_eq_fin_three]
+    simp [Q₁, Q₂]
+    norm_num
+
+/-- θ = ∠Q₁OQ₂ とすると cos θ = -5/(3 · 5) = -1/3 なので，sin²(θ/2) = (1 - cos θ)/2 = 2/3。 -/
+theorem sin_half_sq : sin (angle Q₁ Q₂ / 2) ^ 2 = 2 / 3 := by
+  obtain ⟨h₁, h₂, h₃⟩ := norm_inner_Q
+  rw [sin_sq_eq_half_sub, mul_div_cancel₀ _ two_ne_zero, cos_angle, h₁, h₂, h₃]
+  norm_num
+
+/-- D に含まれる半径 10√2 の円の中心 c は OQ₁→，OQ₂→ のなす角の内部にあり，
+c = a OQ₁→ + b OQ₂→（a ≥ 5，b ≥ 3）と表せる（2辺からの距離が 10√2 以上であることの言い換え）。 -/
+theorem exists_eq_add {α : AffineSubspace ℝ Space} {c : Space} (h : IsCircleInD α c) :
+    ∃ a b : ℝ, 5 ≤ a ∧ 3 ≤ b ∧ c = a • Q₁ + b • Q₂ := by
+  obtain ⟨h₁, h₂⟩ := le_of_isCircleInD h
+  -- c は平面 OAB 上にある
+  have hv : (!₂[-8, -10, 6] : Space) ∈ α.direction := by
+    rw [direction_eq h, Submodule.mem_orthogonal_singleton_iff_inner_right,
+      NyushiMath.inner_eq_fin_three]
+    simp
+    norm_num
+  have h₀ := (of_mem_D (add_mem_D h hv (by rw [norm_eq_iff]; simp; norm_num))).1
+  simp only [Fin.isValue, PiLp.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val] at h₀
+  refine ⟨(4 * c 0 + 5 * c 1 - 3 * c 2) / 20, (16 * c 0 + 5 * c 1 + 13 * c 2) / 100, by linarith,
+    by linarith, ?_⟩
+  ext i
+  fin_cases i <;> simp [Q₁, Q₂] <;> linarith
+
+/-- c = a OQ₁→ + b OQ₂→（a, b > 0）と2辺のなす角の和は θ。 -/
+theorem angle_add_angle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    angle Q₁ (a • Q₁ + b • Q₂) + angle Q₂ (a • Q₁ + b • Q₂) = angle Q₁ Q₂ := by
+  have hQ : Q₂ ≠ 0 := by
+    rw [← norm_ne_zero_iff, norm_inner_Q.2.1]
+    norm_num
+  have h := angle_eq_angle_add_add_angle_add (a • Q₁) (smul_ne_zero hb.ne' hQ)
+  rw [angle_smul_left_of_pos _ _ ha, angle_smul_right_of_pos _ _ hb, angle_smul_left_of_pos _ _ ha,
+    angle_smul_left_of_pos _ _ hb] at h
+  exact h.symm
+
+/-- c = a OQ₁→ + b OQ₂→ と辺 OQ₁，OQ₂ の距離 |c| sin∠(OQ₁→, c)，|c| sin∠(OQ₂→, c) は，それぞれ
+(10√2/3)b，2√2 a。 -/
+theorem norm_mul_sin {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ‖a • Q₁ + b • Q₂‖ * sin (angle Q₁ (a • Q₁ + b • Q₂)) = 10 * √2 / 3 * b ∧
+      ‖a • Q₁ + b • Q₂‖ * sin (angle Q₂ (a • Q₁ + b • Q₂)) = 2 * √2 * a := by
+  obtain ⟨h₁, h₂, h₃⟩ := norm_inner_Q
+  have h200 : √200 = 10 * √2 := by
+    rw [show (200 : ℝ) = 10 ^ 2 * 2 by norm_num, sqrt_mul (by norm_num), sqrt_sq (by norm_num)]
+  have e₁ := sin_angle_mul_norm_mul_norm Q₁ (a • Q₁ + b • Q₂)
+  have e₂ := sin_angle_mul_norm_mul_norm Q₂ (a • Q₁ + b • Q₂)
+  rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, NyushiMath.norm_smul_add_smul_sq,
+    inner_add_right, inner_smul_right, inner_smul_right, real_inner_self_eq_norm_sq, h₁, h₂, h₃]
+    at e₁
+  rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, NyushiMath.norm_smul_add_smul_sq,
+    inner_add_right, inner_smul_right, inner_smul_right, real_inner_self_eq_norm_sq,
+    real_inner_comm Q₁ Q₂, h₁, h₂, h₃] at e₂
+  rw [show 3 ^ 2 * (a ^ 2 * 3 ^ 2 + 2 * a * b * -5 + b ^ 2 * 5 ^ 2) -
+      (a * 3 ^ 2 + b * -5) * (a * 3 ^ 2 + b * -5) = 200 * b ^ 2 by ring,
+    sqrt_mul (by norm_num), sqrt_sq hb, h200] at e₁
+  rw [show 5 ^ 2 * (a ^ 2 * 3 ^ 2 + 2 * a * b * -5 + b ^ 2 * 5 ^ 2) -
+      (a * -5 + b * 5 ^ 2) * (a * -5 + b * 5 ^ 2) = 200 * a ^ 2 by ring,
+    sqrt_mul (by norm_num), sqrt_sq ha, h200] at e₂
+  constructor <;> linarith
+
+/-- 中心 c と2辺のなす角の小さいほうは θ/2 以下なので，その辺との距離から
+10√2 ≤ |c| sin(θ/2)。 -/
+theorem norm_mul_sin_half_ge {a b : ℝ} (ha : 5 ≤ a) (hb : 3 ≤ b) :
+    10 * √2 ≤ ‖a • Q₁ + b • Q₂‖ * sin (angle Q₁ Q₂ / 2) := by
+  have hadd := angle_add_angle (by linarith : 0 < a) (by linarith : 0 < b)
+  obtain ⟨e₁, e₂⟩ := norm_mul_sin (by linarith : 0 ≤ a) (by linarith : 0 ≤ b)
+  have h2 : 0 < √2 := by positivity
+  have hπ := angle_le_pi Q₁ Q₂
+  rcases le_total (angle Q₁ (a • Q₁ + b • Q₂)) (angle Q₂ (a • Q₁ + b • Q₂)) with h | h
+  · have hs := sin_le_sin_of_le_of_le_pi_div_two
+      (by linarith [angle_nonneg Q₁ (a • Q₁ + b • Q₂), pi_pos])
+      (by linarith) (by linarith : angle Q₁ (a • Q₁ + b • Q₂) ≤ angle Q₁ Q₂ / 2)
+    have := mul_le_mul_of_nonneg_left hs (norm_nonneg (a • Q₁ + b • Q₂))
+    nlinarith
+  · have hs := sin_le_sin_of_le_of_le_pi_div_two
+      (by linarith [angle_nonneg Q₂ (a • Q₁ + b • Q₂), pi_pos])
+      (by linarith) (by linarith : angle Q₂ (a • Q₁ + b • Q₂) ≤ angle Q₁ Q₂ / 2)
+    have := mul_le_mul_of_nonneg_left hs (norm_nonneg (a • Q₁ + b • Q₂))
+    nlinarith
+
+/-- sin²(θ/2) = 2/3 より |c| ≥ 10√2/sin(θ/2) = 10√3，すなわち |c|² ≥ 300。 -/
+theorem norm_sq_ge {a b : ℝ} (ha : 5 ≤ a) (hb : 3 ≤ b) : 300 ≤ ‖a • Q₁ + b • Q₂‖ ^ 2 := by
+  have h := pow_le_pow_left₀ (by positivity) (norm_mul_sin_half_ge ha hb) 2
+  rw [mul_pow, mul_pow, sq_sqrt (by norm_num), sin_half_sq] at h
+  linarith
+
+/-- |c|² = 300 となるのは，c と2辺のなす角がどちらも θ/2（c が角の二等分線上にある）で，2辺との
+距離がどちらも 10√2 のとき。このとき a = 5，b = 3。 -/
+theorem eq_of_norm_sq_le {a b : ℝ} (ha : 5 ≤ a) (hb : 3 ≤ b)
+    (h : ‖a • Q₁ + b • Q₂‖ ^ 2 ≤ 300) : a = 5 ∧ b = 3 := by
+  have hadd := angle_add_angle (by linarith : 0 < a) (by linarith : 0 < b)
+  obtain ⟨e₁, e₂⟩ := norm_mul_sin (by linarith : 0 ≤ a) (by linarith : 0 ≤ b)
+  have h2 : 0 < √2 := by positivity
+  have hπ := angle_le_pi Q₁ Q₂
+  have hc : 0 < ‖a • Q₁ + b • Q₂‖ := by
+    have := norm_sq_ge ha hb
+    exact (norm_nonneg _).lt_of_ne fun h0 ↦ by rw [← h0] at this; norm_num at this
+  -- |c| sin(θ/2) = 10√2
+  have hle : ‖a • Q₁ + b • Q₂‖ * sin (angle Q₁ Q₂ / 2) ≤ 10 * √2 := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, mul_pow, sq_sqrt (by norm_num), sin_half_sq]
+    linarith
+  -- 辺とのなす角が θ/2 より小さければ，その辺との距離は 10√2 より小さい
+  have h₁ : angle Q₁ Q₂ / 2 ≤ angle Q₁ (a • Q₁ + b • Q₂) := by
+    by_contra! hlt
+    have hs := sin_lt_sin_of_lt_of_le_pi_div_two
+      (by linarith [angle_nonneg Q₁ (a • Q₁ + b • Q₂), pi_pos]) (by linarith) hlt
+    nlinarith [mul_lt_mul_of_pos_left hs hc]
+  have h₂ : angle Q₁ Q₂ / 2 ≤ angle Q₂ (a • Q₁ + b • Q₂) := by
+    by_contra! hlt
+    have hs := sin_lt_sin_of_lt_of_le_pi_div_two
+      (by linarith [angle_nonneg Q₂ (a • Q₁ + b • Q₂), pi_pos]) (by linarith) hlt
+    nlinarith [mul_lt_mul_of_pos_left hs hc]
+  rw [show angle Q₁ (a • Q₁ + b • Q₂) = angle Q₁ Q₂ / 2 by linarith] at e₁
+  rw [show angle Q₂ (a • Q₁ + b • Q₂) = angle Q₁ Q₂ / 2 by linarith] at e₂
+  constructor <;> nlinarith
+
+/-- 別解（角の二等分線）：円 C の中心は 5 OQ₁→ + 3 OQ₂→ = (14, 10, 2)。 -/
+theorem main : centerC = {!₂[14, 10, 2]} := by
+  have hO : O = 0 := by ext i; fin_cases i <;> simp [O]
+  have hcQ : (!₂[14, 10, 2] : Space) = (5 : ℝ) • Q₁ + (3 : ℝ) • Q₂ := by
+    ext i
+    fin_cases i <;> simp [Q₁, Q₂] <;> norm_num
+  have hn : ‖(!₂[14, 10, 2] : Space)‖ ^ 2 = 300 := by
+    rw [NyushiMath.norm_sq_eq_fin_three]
+    simp
+    norm_num
+  ext c
+  simp only [centerC, Set.mem_ofPred_eq, Set.mem_singleton_iff, hO, dist_zero_right]
+  constructor
+  · rintro ⟨α, hα, hle⟩
+    obtain ⟨a, b, ha, hb, rfl⟩ := exists_eq_add hα
+    have h := pow_le_pow_left₀ (norm_nonneg _) (hle _ _ isCircleInD_center) 2
+    obtain ⟨rfl, rfl⟩ := eq_of_norm_sq_le ha hb (h.trans hn.le)
+    exact hcQ.symm
+  · rintro rfl
+    refine ⟨_, isCircleInD_center, fun α' c' h' ↦ ?_⟩
+    obtain ⟨a, b, ha, hb, rfl⟩ := exists_eq_add h'
+    exact le_of_sq_le_sq (hn.trans_le (norm_sq_ge ha hb)) (norm_nonneg _)
+
+end Alt.AngleBisector
+
 end NyushiMath.Hitotsubashi.Y2025.Humanities.Problem04

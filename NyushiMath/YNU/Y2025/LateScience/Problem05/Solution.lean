@@ -1281,4 +1281,189 @@ theorem part2_2 {t : ℝ} (ht : t ∈ eightPoints) {P Q : Space} (hP : IsP t P) 
 
 end Alt.Sector
 
+namespace Alt.VerticalSlice
+
+/-- E のうち |y| ≤ |x| の部分：高さは 0 ≤ z ≤ 2 - |x|。 -/
+def part : Set (ℝ × ℝ × ℝ) :=
+  {q | |q.2.1| ≤ |q.1| ∧ q.1 ^ 2 + q.2.1 ^ 2 ≤ 1 ∧ 0 ≤ q.2.2 ∧ q.2.2 ≤ 2 - |q.1|}
+
+/-- |y| ≤ |x| の部分は閉集合。 -/
+theorem isClosed_part : IsClosed part :=
+  IsClosed.inter (isClosed_le (f := fun q : ℝ × ℝ × ℝ ↦ |q.2.1|) (g := fun q ↦ |q.1|)
+      (by fun_prop) (by fun_prop)) <|
+    IsClosed.inter (isClosed_le (f := fun q : ℝ × ℝ × ℝ ↦ q.1 ^ 2 + q.2.1 ^ 2) (g := fun _ ↦ 1)
+      (by fun_prop) (by fun_prop)) <|
+    IsClosed.inter (isClosed_le (f := fun _ : ℝ × ℝ × ℝ ↦ (0 : ℝ)) (g := fun q ↦ q.2.2)
+      (by fun_prop) (by fun_prop)) <|
+    isClosed_le (f := fun q : ℝ × ℝ × ℝ ↦ q.2.2) (g := fun q ↦ 2 - |q.1|)
+      (by fun_prop) (by fun_prop)
+
+/-- |y| ≤ |x| の部分の点は |x| ≤ 1，|y| ≤ 1，0 ≤ z ≤ 2 を満たす。 -/
+theorem part_subset : part ⊆ Set.Icc (-1) 1 ×ˢ Set.Icc (-1) 1 ×ˢ Set.Icc 0 2 := by
+  rintro ⟨x, y, z⟩ ⟨-, h₂, h₃, h₄⟩
+  dsimp only at h₂ h₃ h₄
+  exact ⟨abs_le.1 (abs_le_one_iff_mul_self_le_one.2 (by nlinarith)),
+    abs_le.1 (abs_le_one_iff_mul_self_le_one.2 (by nlinarith)), h₃, by linarith [abs_nonneg x]⟩
+
+/-- E は，|y| ≤ |x| の部分と，それを平面 x = y に関して折り返した |x| ≤ |y| の部分の和集合。 -/
+theorem preimage_E :
+    (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : Space)) ⁻¹' E =
+      part ∪ (fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) ⁻¹' part := by
+  ext ⟨x, y, z⟩
+  simp only [Set.mem_preimage, mem_E_iff, Set.mem_union, part, Set.mem_ofPred_eq,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  constructor
+  · rintro ⟨hz, hx, hy, h⟩
+    rcases le_total |y| |x| with hxy | hxy
+    · exact Or.inl ⟨hxy, h, hz, by linarith⟩
+    · exact Or.inr ⟨hxy, by linarith, hz, by linarith⟩
+  · rintro (⟨hxy, h, hz, hx⟩ | ⟨hxy, h, hz, hy⟩)
+    · exact ⟨hz, by linarith, by linarith, h⟩
+    · exact ⟨hz, by linarith, by linarith, by linarith⟩
+
+/-- 2 平面 y = x，y = -x の体積は 0。 -/
+theorem volume_abs_eq : volume {q : ℝ × ℝ × ℝ | |q.1| = |q.2.1|} = 0 := by
+  have : (volume : Measure (ℝ × ℝ × ℝ)).IsAddHaarMeasure :=
+    Measure.prod.instIsAddHaarMeasure _ _
+  let f : ℝ → ℝ × ℝ × ℝ →ₗ[ℝ] ℝ := fun c ↦
+    LinearMap.fst ℝ ℝ (ℝ × ℝ) - c • (LinearMap.fst ℝ ℝ ℝ ∘ₗ LinearMap.snd ℝ ℝ (ℝ × ℝ))
+  have hf : ∀ c, f c ≠ 0 := fun c h ↦ by
+    have := LinearMap.congr_fun h (1, 0, 0)
+    simp [f] at this
+  have h : ∀ c, volume {q | f c q = 0} = 0 := fun c ↦
+    NyushiMath.addHaar_setOf_linear_eq volume (hf c) 0
+  refine measure_mono_null (t := {q | f 1 q = 0} ∪ {q | f (-1) q = 0}) ?_
+    (measure_union_null (h 1) (h (-1)))
+  intro q hq
+  rcases abs_eq_abs.1 hq with hq | hq
+  · left
+    simp [f, hq]
+  · right
+    simp [f, hq]
+
+/-- 対称性より，E の体積は |y| ≤ |x| の部分の体積の 2 倍。 -/
+theorem volume_E_eq : (volume E).toReal = 2 * (volume part).toReal := by
+  have hs := NyushiMath.volume_preserving_swap_xy
+  have hfin : volume part ≠ ⊤ :=
+    ((isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)).isBounded.subset
+      part_subset).measure_lt_top.ne
+  have hd : AEDisjoint volume part ((fun q : ℝ × ℝ × ℝ ↦ (q.2.1, q.1, q.2.2)) ⁻¹' part) :=
+    measure_mono_null (fun q hq ↦ le_antisymm hq.2.1 hq.1.1) volume_abs_eq
+  have hm := isClosed_part.measurableSet.nullMeasurableSet (μ := volume)
+  rw [← NyushiMath.volume_preimage_toLp_fin_three, preimage_E,
+    measure_union₀ (hm.preimage hs.quasiMeasurePreserving) hd, hs.measure_preimage hm,
+    ENNReal.toReal_add hfin hfin, two_mul]
+
+/-- |y| ≤ |x| の部分の，平面 x = u（-1 ≤ u ≤ 1）による切り口は，|y| ≤ min(|u|, √(1 - u²))，
+0 ≤ z ≤ 2 - |u| の長方形で，面積は 2 min(|u|, √(1 - u²))・(2 - |u|)。 -/
+theorem area_slice {u : ℝ} (hu : u ∈ Set.Icc (-1) 1) :
+    (volume {w : ℝ × ℝ | (u, w) ∈ part}).toReal = 2 * min |u| √(1 - u ^ 2) * (2 - |u|) := by
+  have hu₁ : |u| ≤ 1 := abs_le.2 hu
+  have hu₂ : 0 ≤ 1 - u ^ 2 := by nlinarith [hu.1, hu.2]
+  have h : {w : ℝ × ℝ | (u, w) ∈ part} =
+      Set.Icc (-min |u| √(1 - u ^ 2)) (min |u| √(1 - u ^ 2)) ×ˢ Set.Icc 0 (2 - |u|) := by
+    ext ⟨y, z⟩
+    have hy : u ^ 2 + y ^ 2 ≤ 1 ↔ |y| ≤ √(1 - u ^ 2) := by
+      rw [Real.le_sqrt (abs_nonneg y) hu₂, sq_abs, le_sub_iff_add_le']
+    simp only [part, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_Icc]
+    rw [← abs_le, le_min_iff, ← hy, le_sub_iff_add_le', and_assoc]
+  have hm : 0 ≤ min |u| √(1 - u ^ 2) := le_min (abs_nonneg u) (Real.sqrt_nonneg _)
+  rw [h, Measure.volume_eq_prod, Measure.prod_prod, ENNReal.toReal_mul, Real.volume_Icc,
+    Real.volume_Icc, ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal (by linarith)]
+  ring
+
+/-- 0 ≤ x ≤ √2/2 では min(x, √(1 - x²)) = x で，
+∫_0^{√2/2} 2x(2 - x) dx = 1 - √2/6。 -/
+theorem integral_left :
+    ∫ u in (0 : ℝ)..√2 / 2, 2 * min |u| √(1 - u ^ 2) * (2 - |u|) = 1 - √2 / 6 := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h : Set.EqOn (fun u ↦ 2 * min |u| √(1 - u ^ 2) * (2 - |u|)) (fun u ↦ 4 * u - 2 * u ^ 2)
+      (Set.uIcc 0 (√2 / 2)) := by
+    intro u hu
+    rw [Set.uIcc_of_le (by positivity)] at hu
+    have hu2 : u ^ 2 ≤ 1 / 2 := by nlinarith [hu.1, hu.2]
+    simp only [abs_of_nonneg hu.1,
+      min_eq_left (Real.le_sqrt_of_sq_le (by linarith : u ^ 2 ≤ 1 - u ^ 2))]
+    ring
+  have hc₁ : Continuous fun u : ℝ ↦ 4 * u := by fun_prop
+  have hc₂ : Continuous fun u : ℝ ↦ 2 * u ^ 2 := by fun_prop
+  rw [intervalIntegral.integral_congr h, intervalIntegral.integral_sub
+    (hc₁.intervalIntegrable _ _) (hc₂.intervalIntegrable _ _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_id,
+    integral_pow]
+  linear_combination (1 / 2 - √2 / 12) * h2
+
+/-- ∫_{√2/2}^1 2x√(1 - x²) dx = ∫_0^{1/2} √s ds = √2/6（s = 1 - x²）。 -/
+theorem integral_mul_sqrt : ∫ u in √2 / 2..1, 2 * u * √(1 - u ^ 2) = √2 / 6 := by
+  have h := intervalIntegral.integral_comp_mul_deriv (a := √2 / 2) (b := 1)
+    (f := fun u : ℝ ↦ 1 - u ^ 2) (f' := fun u ↦ -(2 * u)) (g := fun s ↦ √s)
+    (fun u _ ↦ by simpa using (hasDerivAt_pow 2 u).const_sub 1) (by fun_prop) (by fun_prop)
+  have h2 : (√2 / 2) ^ 2 = 1 / 2 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have h2' : √(1 / 2) = √2 / 2 := by
+    rw [← h2, Real.sqrt_sq (by positivity)]
+  have e : ∀ u : ℝ, 2 * u * √(1 - u ^ 2) =
+      -(((fun s ↦ √s) ∘ fun u : ℝ ↦ 1 - u ^ 2) u * -(2 * u)) := fun u ↦ by
+    simp only [Function.comp]
+    ring
+  rw [intervalIntegral.integral_congr fun u _ ↦ e u, intervalIntegral.integral_neg, h]
+  simp only [h2]
+  rw [NyushiMath.integral_sqrt (by norm_num) (by norm_num),
+    show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, h2']
+  norm_num
+  ring
+
+/-- √2/2 ≤ x ≤ 1 では min(x, √(1 - x²)) = √(1 - x²) で，∫_{√2/2}^1 2√(1 - x²)(2 - x) dx は，
+2 の部分（弓形の面積の 2 倍）が 2(π/4 - 1/2)，x の部分が √2/6 なので，π/2 - 1 - √2/6。 -/
+theorem integral_right :
+    ∫ u in √2 / 2..1, 2 * min |u| √(1 - u ^ 2) * (2 - |u|) = π / 2 - 1 - √2 / 6 := by
+  have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h0 : 0 < √2 := by positivity
+  have h1 : √2 / 2 ≤ 1 := by nlinarith
+  have h : Set.EqOn (fun u ↦ 2 * min |u| √(1 - u ^ 2) * (2 - |u|))
+      (fun u ↦ 2 * (2 * √(1 - u ^ 2)) - 2 * u * √(1 - u ^ 2)) (Set.uIcc (√2 / 2) 1) := by
+    intro u hu
+    rw [Set.uIcc_of_le h1] at hu
+    have hu0 : 0 ≤ u := by linarith [hu.1]
+    have hu2 : 1 / 2 ≤ u ^ 2 := by nlinarith [hu.1]
+    simp only [abs_of_nonneg hu0,
+      min_eq_right (Real.sqrt_le_iff.2 ⟨hu0, (by linarith : 1 - u ^ 2 ≤ u ^ 2)⟩)]
+    ring
+  have hφ := NyushiMath.integral_sqrt_one_sub_sq_cos (φ := π / 4)
+    ⟨by positivity, by linarith [pi_pos]⟩
+  rw [cos_pi_div_four, sin_pi_div_four] at hφ
+  have hc₁ : Continuous fun u : ℝ ↦ 2 * (2 * √(1 - u ^ 2)) := by fun_prop
+  have hc₂ : Continuous fun u : ℝ ↦ 2 * u * √(1 - u ^ 2) := by fun_prop
+  rw [intervalIntegral.integral_congr h, intervalIntegral.integral_sub
+    (hc₁.intervalIntegrable _ _) (hc₂.intervalIntegrable _ _), intervalIntegral.integral_const_mul,
+    hφ, integral_mul_sqrt]
+  linear_combination (-1 / 2 : ℝ) * h2
+
+/-- |y| ≤ |x| の部分の体積は，x ≥ 0 の部分の 2 倍で，
+2{(1 - √2/6) + (π/2 - 1 - √2/6)} = π - 2√2/3。 -/
+theorem volume_part : (volume part).toReal = π - 2 * √2 / 3 := by
+  have hb : Bornology.IsBounded part :=
+    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)).isBounded.subset part_subset
+  have hc : Continuous fun u : ℝ ↦ 2 * min |u| √(1 - u ^ 2) * (2 - |u|) := by fun_prop
+  have hi := fun a b ↦ hc.intervalIntegrable (μ := volume) a b
+  have hsymm : ∫ u in (-1 : ℝ)..0, 2 * min |u| √(1 - u ^ 2) * (2 - |u|) =
+      ∫ u in (0 : ℝ)..1, 2 * min |u| √(1 - u ^ 2) * (2 - |u|) := by
+    have h := intervalIntegral.integral_comp_neg (a := 0) (b := 1)
+      fun u : ℝ ↦ 2 * min |u| √(1 - u ^ 2) * (2 - |u|)
+    simpa only [abs_neg, neg_sq, neg_zero] using h.symm
+  rw [NyushiMath.volume_eq_integral_slice isClosed_part.measurableSet hb (by norm_num)
+      (fun q hq ↦ (part_subset hq).1),
+    intervalIntegral.integral_congr fun u hu ↦ area_slice (by
+      rwa [Set.uIcc_of_le (by norm_num)] at hu),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi (-1) 0) (hi 0 1), hsymm,
+    ← intervalIntegral.integral_add_adjacent_intervals (hi 0 (√2 / 2)) (hi (√2 / 2) 1),
+    integral_left, integral_right]
+  ring
+
+/-- (3) 別解（x 軸に垂直な平面で切る）：E の体積は V = 2π - 4√2/3。 -/
+theorem part3 : (volume E).toReal = 2 * π - 4 * √2 / 3 := by
+  rw [volume_E_eq, volume_part]
+  ring
+
+end Alt.VerticalSlice
+
 end NyushiMath.YNU.Y2025.LateScience.Problem05

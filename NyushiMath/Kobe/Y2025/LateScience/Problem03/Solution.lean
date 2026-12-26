@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
 
@@ -521,5 +522,98 @@ theorem part1 {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) {A B C : Plane} (h : 
   ring
 
 end Alt.Vector
+
+namespace Alt.AMGM
+
+/-- u = sin θ/(1 + sin θ) とおくと，0 < θ < π/2 で u > 0，1 - 2u = (1 - sin θ)/(1 + sin θ) > 0
+であり，(sin θ cos θ/(1 + sin θ)²)² = u · u · (1 - 2u)。 -/
+theorem sq_ratio_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
+    0 < sin θ / (1 + sin θ) ∧ 0 < 1 - 2 * (sin θ / (1 + sin θ)) ∧
+      (sin θ * cos θ / (1 + sin θ) ^ 2) ^ 2 =
+        sin θ / (1 + sin θ) * (sin θ / (1 + sin θ)) * (1 - 2 * (sin θ / (1 + sin θ))) := by
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  have hs1 : 1 + sin θ ≠ 0 := by positivity
+  have hs2 : sin θ < 1 := by nlinarith [sin_sq_add_cos_sq θ]
+  have hu : 1 - 2 * (sin θ / (1 + sin θ)) = (1 - sin θ) / (1 + sin θ) := by
+    field_simp
+    ring
+  refine ⟨by positivity, ?_, ?_⟩
+  · rw [hu]
+    exact div_pos (by linarith) (by positivity)
+  · rw [hu]
+    field_simp
+    linear_combination sin_sq_add_cos_sq θ
+
+/-- 3数 u，u，1 - 2u の相加平均と相乗平均の関係：u > 0，1 - 2u > 0 のとき
+u · u · (1 - 2u) ≤ ((u + u + (1 - 2u))/3)³ = 1/27。 -/
+theorem mul_mul_le {u : ℝ} (hu : 0 < u) (hu' : 0 < 1 - 2 * u) : u * u * (1 - 2 * u) ≤ 1 / 27 := by
+  have h := NyushiMath.mul_mul_le_add_add_div_three_pow hu.le hu.le hu'.le
+  rwa [show ((u + u + (1 - 2 * u)) / 3) ^ 3 = 1 / 27 by ring] at h
+
+/-- 3数 u，u，1 - 2u の相加平均と相乗平均の関係の等号は u = 1 - 2u のときに限るので，
+u · u · (1 - 2u) = 1/27 なら u = 1/3。 -/
+theorem eq_one_third {u : ℝ} (hu : 0 < u) (hu' : 0 < 1 - 2 * u)
+    (h : u * u * (1 - 2 * u) = 1 / 27) : u = 1 / 3 := by
+  have h₁ := (NyushiMath.prod_eq_sum_div_card_pow_iff Finset.univ_nonempty
+    (x := ![u, u, 1 - 2 * u]) (by simp [Fin.forall_fin_succ, hu.le, hu'.le])).1 (by
+      simp only [Fin.prod_univ_three, Fin.sum_univ_three, Finset.card_univ, Fintype.card_fin,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      rw [h]
+      push_cast
+      ring)
+  have h₂ : u = 1 - 2 * u := h₁ 0 (Finset.mem_univ _) 2 (Finset.mem_univ _)
+  linarith
+
+/-- (√3/9)² = 1/27。 -/
+theorem sq_sqrt_three_div_nine : (√3 / 9) ^ 2 = 1 / 27 := by
+  rw [div_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  norm_num
+
+/-- 0 < θ < π/2 のとき，(sin θ cos θ/(1 + sin θ)²)² ≤ 1/27 = (√3/9)² より
+sin θ cos θ/(1 + sin θ)² ≤ √3/9。 -/
+theorem ratio_le {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
+    sin θ * cos θ / (1 + sin θ) ^ 2 ≤ √3 / 9 := by
+  obtain ⟨hs, hk⟩ := sin_pos_cos_pos hθ
+  obtain ⟨hu, hu', h⟩ := sq_ratio_eq hθ
+  rw [← pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero, h, sq_sqrt_three_div_nine]
+  exact mul_mul_le hu hu'
+
+/-- 0 < θ < π/2 で sin θ cos θ/(1 + sin θ)² = √3/9 となるのは，u = sin θ/(1 + sin θ) = 1/3
+すなわち sin θ = 1/2 のときで，θ = π/6。 -/
+theorem eq_pi_div_six {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2))
+    (h : sin θ * cos θ / (1 + sin θ) ^ 2 = √3 / 9) : θ = π / 6 := by
+  obtain ⟨hs, -⟩ := sin_pos_cos_pos hθ
+  obtain ⟨hu, hu', h'⟩ := sq_ratio_eq hθ
+  rw [h, sq_sqrt_three_div_nine] at h'
+  have h3 := eq_one_third hu hu' h'.symm
+  rw [div_eq_div_iff (by positivity) (by norm_num)] at h3
+  have hs2 : sin θ = sin (π / 6) := by
+    rw [sin_pi_div_six]
+    linarith
+  exact injOn_sin ⟨by linarith [hθ.1, pi_pos], hθ.2.le⟩
+    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ hs2
+
+/-- (2) 別解（相加・相乗平均）：S₂/S₁ の最大値は √3π/9 で，最大となる θ はただ1つで θ = π/6。 -/
+theorem part2 : IsGreatest ratios (√3 * π / 9) ∧ maximizers = {π / 6} := by
+  have h6 : π / 6 ∈ Set.Ioo 0 (π / 2) := ⟨by positivity, by linarith [pi_pos]⟩
+  have hmax : IsGreatest ratios (√3 * π / 9) := by
+    refine ⟨(mem_ratios_iff _).2 ⟨π / 6, h6, ?_⟩, fun x hx ↦ ?_⟩
+    · rw [ratio_pi_div_six]
+      ring
+    · obtain ⟨θ, hθ, rfl⟩ := (mem_ratios_iff _).1 hx
+      have := mul_le_mul_of_nonneg_left (ratio_le hθ) pi_pos.le
+      linarith
+  refine ⟨hmax, Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩⟩
+  · obtain ⟨A, B, C, h⟩ := exists_isTriangle h6
+    obtain ⟨ω, hω⟩ := exists_isIncircle h6 h
+    refine ⟨h6, A, B, C, ω, h, hω, ?_⟩
+    rw [ratio_eq h6 h hω, ratio_pi_div_six, show π * (√3 / 9) = √3 * π / 9 by ring]
+    exact hmax
+  · rintro θ ⟨hθ, A, B, C, ω, h, hω, hg⟩
+    have he := hg.unique hmax
+    rw [ratio_eq hθ h hω] at he
+    exact eq_pi_div_six hθ (mul_left_cancel₀ pi_pos.ne' (he.trans (by ring)))
+
+end Alt.AMGM
 
 end NyushiMath.Kobe.Y2025.LateScience.Problem03

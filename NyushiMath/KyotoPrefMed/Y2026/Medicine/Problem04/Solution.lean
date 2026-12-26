@@ -207,4 +207,61 @@ theorem part5 {a : ℕ → ℝ} (ha : ∀ n, 1 ≤ n → IsA n (a n)) :
   · calc n * a n ≤ n * (1 / (2 * n * π) * (1 + 1 / n)) := by gcongr; exact part4 hn (ha n hn)
       _ = 1 / (2 * π) * (1 + 1 / n) := by field_simp
 
+namespace Alt.DirectEstimate
+
+/-- 接線の条件：0 = -sin a·(2nπ - a) + cos a の両辺を cos a（> 0）で割って，tan a·(2nπ - a) = 1。 -/
+theorem tan_mul_sub_eq_one {n : ℕ} {a : ℝ} (ha : IsA n a) : tan a * (2 * n * π - a) = 1 := by
+  obtain ⟨ha, h⟩ := ha
+  have hc := (cos_pos_of_mem (Ioo_subset_Ico_self ha)).ne'
+  simp only [tangent, mem_ofPred_eq, Real.deriv_cos] at h
+  rw [tan_eq_sin_div_cos]
+  field_simp
+  linarith
+
+/-- 両辺に aₙ を掛けて aₙ ≤ tan aₙ を使うと，2nπaₙ ≤ 1 + aₙ²。 -/
+theorem two_mul_le {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : IsA n a) :
+    2 * n * π * a ≤ 1 + a ^ 2 := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hle := mul_le_mul_of_nonneg_right (le_tan ha.1.1.le ha.1.2)
+    (show 0 ≤ 2 * n * π - a by nlinarith [ha.1.2, pi_pos])
+  rw [tan_mul_sub_eq_one ha] at hle
+  linarith
+
+/-- aₙ < π/2 ≤ nπ/2 より 2nπ - aₙ > (3/2)nπ だから，aₙ ≤ tan aₙ = 1/(2nπ - aₙ) < 2/(3nπ)。 -/
+theorem lt_two_div {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : IsA n a) : a < 2 / (3 * n * π) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hlt : 3 / 2 * n * π < 2 * n * π - a := by nlinarith [ha.1.2, pi_pos]
+  have hpos : 0 < 3 / 2 * n * π := by positivity
+  calc a ≤ tan a := le_tan ha.1.1.le ha.1.2
+    _ = 1 / (2 * n * π - a) :=
+      eq_one_div_of_mul_eq_one_left (tan_mul_sub_eq_one ha)
+    _ < 1 / (3 / 2 * n * π) := one_div_lt_one_div_of_lt hpos hlt
+    _ = 2 / (3 * n * π) := by field_simp
+
+/-- aₙ² < 4/(9n²π²) < 1/n。 -/
+theorem sq_lt {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : IsA n a) : a ^ 2 < 1 / n := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn2 : (n : ℝ) ≤ n ^ 2 := by nlinarith
+  calc a ^ 2 < (2 / (3 * n * π)) ^ 2 := by
+        have := ha.1.1.le
+        have := lt_two_div hn ha
+        gcongr
+    _ = 4 / (9 * π ^ 2 * n ^ 2) := by
+        rw [div_pow]
+        ring
+    _ < 1 / n := by
+        rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+        have h9 : 4 < 9 * π ^ 2 := by nlinarith [pi_gt_three]
+        nlinarith [mul_lt_mul_of_pos_right h9 (by positivity : (0 : ℝ) < n ^ 2)]
+
+/-- (4) 別解（接線の条件から直接評価）：2nπaₙ ≤ 1 + aₙ² < 1 + 1/n より，
+aₙ ≤ 1/(2nπ)·(1 + 1/n) である。 -/
+theorem part4 {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : IsA n a) :
+    a ≤ 1 / (2 * n * π) * (1 + 1 / n) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [one_div_mul_eq_div, le_div_iff₀ (by positivity)]
+  linarith [two_mul_le hn ha, sq_lt hn ha]
+
+end Alt.DirectEstimate
+
 end NyushiMath.KyotoPrefMed.Y2026.Medicine.Problem04

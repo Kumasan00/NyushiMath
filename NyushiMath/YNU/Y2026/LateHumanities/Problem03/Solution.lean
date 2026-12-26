@@ -303,4 +303,165 @@ theorem part4 (n : ℕ) (hn : 0 < n) (hn3 : n % 3 = 1) :
 
 end Alt.RootsOfUnity
 
+namespace Alt.Conditioning
+
+/-- n + 1 回の結果のうち，i + 1 回目にはじめて z 以外が出て，合計が P を満たすものの個数は，ほかの
+n 回の結果 τ（i 回目までは z ばかり）ごとの，i + 1 回目の結果 x（z 以外）で，τ の合計に x で出た
+整数を足したものが P を満たすものの個数の和。 -/
+theorem card_first_ne {m n : ℕ} (z : Fin m) (i : Fin (n + 1)) (P : ℕ → Prop) [DecidablePred P] :
+    #{ω : Fin (n + 1) → Fin m | (ω i ≠ z ∧ ∀ j < i, ω j = z) ∧ P (M ω)} =
+      ∑ τ : Fin n → Fin m with ∀ j, i.succAbove j < i → τ j = z,
+        #{x : Fin m | x ≠ z ∧ P (M τ + num x)} := by
+  rw [card_filter, ← (Fin.insertNthEquiv (fun _ ↦ Fin m) i).sum_comp, Fintype.sum_prod_type,
+    sum_comm, sum_filter]
+  refine sum_congr rfl fun τ _ ↦ ?_
+  have hM : ∀ x, M (Fin.insertNth (α := fun _ ↦ Fin m) i x τ) = M τ + num x := fun x ↦ by
+    simp [M, Fin.sum_univ_succAbove _ i, add_comm]
+  have hz : ∀ x, (∀ j < i, Fin.insertNth (α := fun _ ↦ Fin m) i x τ j = z) ↔
+      ∀ j, i.succAbove j < i → τ j = z := fun x ↦ by
+    rw [Fin.forall_iff_succAbove i]
+    simp
+  simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_same, hM, hz]
+  split_ifs with h
+  · simp only [eq_true h, and_true, card_filter]
+  · simp only [eq_false h, and_false, false_and, ite_false, sum_const_zero]
+
+/-- z 以外が 1 回でも出る結果は，はじめて z 以外が出る回によって分けられる。 -/
+theorem card_exists_ne {m n : ℕ} (z : Fin m) (E : (Fin n → Fin m) → Prop) [DecidablePred E] :
+    #{ω : Fin n → Fin m | (∃ i, ω i ≠ z) ∧ E ω} =
+      ∑ i, #{ω : Fin n → Fin m | (ω i ≠ z ∧ ∀ j < i, ω j = z) ∧ E ω} := by
+  rw [← card_biUnion]
+  · congr 1
+    ext ω
+    simp only [mem_filter, mem_univ, true_and, mem_biUnion]
+    constructor
+    · rintro ⟨h, hE⟩
+      obtain ⟨i, hi, hmin⟩ := WellFounded.has_min wellFounded_lt {i | ω i ≠ z} h
+      exact ⟨i, ⟨hi, fun j hj ↦ not_not.1 fun h ↦ hmin j h hj⟩, hE⟩
+    · rintro ⟨i, ⟨hi, -⟩, hE⟩
+      exact ⟨⟨i, hi⟩, hE⟩
+  · intro i _ i' _ hne
+    rw [Function.onFun, disjoint_left]
+    intro ω h h'
+    simp only [mem_filter, mem_univ, true_and] at h h'
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · exact h.1.1 (h'.1.2 i hlt)
+    · exact h'.1.1 (h.1.2 i' hlt)
+
+/-- z 以外の整数を d で割った余りが均等（どの c についても，c に足して d で割り切れるものが z 以外の
+1/d）ならば，z 以外が 1 回でも出る結果のうち，合計が d で割り切れるものは 1/d：はじめて z 以外が
+出る回のほかの回の結果を固定すると，その回に出る整数の余りが均等だから。 -/
+theorem card_dvd_of_uniform {m d : ℕ} (z : Fin m)
+    (h : ∀ c, d * #{x : Fin m | x ≠ z ∧ d ∣ c + num x} = #{x : Fin m | x ≠ z}) (n : ℕ) :
+    d * #{ω : Fin n → Fin m | (∃ i, ω i ≠ z) ∧ d ∣ M ω} =
+      #{ω : Fin n → Fin m | ∃ i, ω i ≠ z} := by
+  obtain _ | n := n
+  · simp
+  have h₁ := card_exists_ne (n := n + 1) z fun _ ↦ True
+  simp only [and_true] at h₁
+  rw [card_exists_ne, h₁, mul_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  have h₂ := card_first_ne z i fun _ ↦ True
+  simp only [and_true] at h₂
+  rw [card_first_ne z i (d ∣ ·), h₂, mul_sum]
+  exact sum_congr rfl fun τ _ ↦ h _
+
+/-- z 以外が 1 回でも出る結果は，mⁿ 通りから「すべて z」の 1 通りを除いたもの。 -/
+theorem card_exists_ne_add_one {m : ℕ} (z : Fin m) (n : ℕ) :
+    #{ω : Fin n → Fin m | ∃ i, ω i ≠ z} + 1 = m ^ n := by
+  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n → Fin m)))
+    fun ω ↦ ∃ i, ω i ≠ z
+  have h₁ : ({ω | ¬∃ i, ω i ≠ z} : Finset (Fin n → Fin m)) = {fun _ ↦ z} := by
+    ext ω
+    simp [funext_iff]
+  rwa [h₁, card_singleton, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at h
+
+/-- 合計が d で割り切れる結果を，z 以外が 1 回でも出るものと，すべて z のもの（合計は
+n × (z で出る整数)）に分けて数える。 -/
+theorem card_dvd_eq {m : ℕ} (z : Fin m) (n d : ℕ) :
+    #{ω : Fin n → Fin m | d ∣ M ω} =
+      #{ω : Fin n → Fin m | (∃ i, ω i ≠ z) ∧ d ∣ M ω} + if d ∣ n * num z then 1 else 0 := by
+  rw [← card_filter_add_card_filter_not (s := ({ω | d ∣ M ω} : Finset (Fin n → Fin m)))
+    fun ω ↦ ∃ i, ω i ≠ z, filter_filter, filter_filter]
+  congr 1
+  · exact congrArg card (filter_congr fun ω _ ↦ and_comm)
+  · have h : ∀ ω : Fin n → Fin m, (d ∣ M ω ∧ ¬∃ i, ω i ≠ z) ↔
+        d ∣ n * num z ∧ ω = fun _ ↦ z := fun ω ↦ by
+      have hω : (¬∃ i, ω i ≠ z) ↔ ω = fun _ ↦ z := by simp [funext_iff]
+      rw [hω]
+      refine and_congr_left ?_
+      rintro rfl
+      simp [M]
+    simp only [h]
+    split_ifs with hd
+    · refine card_eq_one.2 ⟨fun _ ↦ z, ?_⟩
+      ext ω
+      simp [hd]
+    · simp [hd]
+
+/-- (2) 別解（均等に出る部分で条件づけ）：1，2 が 1 回でも出れば合計が偶数になる確率は 1/2，
+すべて 3（確率 1/3ⁿ）なら合計 3n の偶奇は n の偶奇なので，確率は
+(1/2)(1 - 1/3ⁿ) + (n が偶数なら 1/3ⁿ) = (1/2){1 + (-1/3)ⁿ}。 -/
+theorem part2 (n : ℕ) (_hn : 0 < n) :
+    prob 3 n (fun ω ↦ 2 ∣ M ω) = 1 / 2 * (1 + (-1 / 3) ^ n) := by
+  -- 1，2 の偶奇は均等
+  have hu : ∀ c, 2 * #{x : Fin 3 | x ≠ 2 ∧ 2 ∣ c + num x} = #{x : Fin 3 | x ≠ 2} := fun c ↦ by
+    have h : ∀ x : Fin 3, 2 ∣ c + num x ↔ 2 ∣ c % 2 + num x := fun x ↦ by
+      simp only [Nat.dvd_iff_mod_eq_zero]; omega
+    simp only [h]
+    rcases Nat.mod_two_eq_zero_or_one c with hc | hc <;>
+      simp only [hc, Nat.dvd_iff_mod_eq_zero] <;> decide
+  have h₁ := card_dvd_of_uniform 2 hu n
+  have h₂ := card_exists_ne_add_one (2 : Fin 3) n
+  have h₁' : (2 : ℚ) * #{ω : Fin n → Fin 3 | (∃ i, ω i ≠ 2) ∧ 2 ∣ M ω} + 1 = 3 ^ n := by
+    exact_mod_cast h₁ ▸ h₂
+  have h₃ : 2 ∣ n * num (2 : Fin 3) ↔ Even n := by
+    rw [even_iff_two_dvd, show num (2 : Fin 3) = 3 from rfl]
+    omega
+  rw [prob, card_dvd_eq 2, div_pow, div_eq_iff (by positivity)]
+  push_cast
+  rw [mul_assoc, add_mul, div_mul_cancel₀ _ (by positivity), one_mul, ← h₁']
+  simp only [h₃]
+  split_ifs with hn
+  · rw [hn.neg_one_pow]
+    ring
+  · rw [(Nat.not_even_iff_odd.1 hn).neg_one_pow]
+    ring
+
+/-- (4) 別解（均等に出る部分で条件づけ）：1 から 2025 までが 1 回でも出れば合計が 3 で割り切れる
+確率は 1/3，すべて 2026（確率 1/2026ⁿ）なら合計 2026n を 3 で割った余りは n と同じく 1 で
+割り切れないので，確率は (1/3)(1 - 1/2026ⁿ)。 -/
+theorem part4 (n : ℕ) (_hn : 0 < n) (hn3 : n % 3 = 1) :
+    prob 2026 n (fun ω ↦ 3 ∣ M ω) = 1 / 3 * (1 - 1 / 2026 ^ n) := by
+  -- 1 から 2025 までを 3 で割った余りは均等（675 個ずつ）
+  have hz : num (Fin.last 2025) = 2026 := rfl
+  have hu : ∀ c, 3 * #{x : Fin 2026 | x ≠ Fin.last 2025 ∧ 3 ∣ c + num x} =
+      #{x : Fin 2026 | x ≠ Fin.last 2025} := fun c ↦ by
+    have h : #{x : Fin 2026 | 3 ∣ c + num x} = _ :=
+      (congrArg card (filter_congr fun x _ ↦ Nat.dvd_iff_mod_eq_zero)).trans
+        (card_mod_three c (j := 0) (by norm_num))
+    have h' : ({x | x ≠ Fin.last 2025 ∧ 3 ∣ c + num x} : Finset (Fin 2026)) =
+        ({x | 3 ∣ c + num x} : Finset (Fin 2026)).erase (Fin.last 2025) := by
+      ext x
+      simp
+    rw [filter_ne', card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin, h',
+      card_erase_eq_ite, h]
+    simp only [mem_filter, mem_univ, true_and, hz]
+    split_ifs <;> omega
+  have h₁ := card_dvd_of_uniform (Fin.last 2025) hu n
+  have h₂ := card_exists_ne_add_one (Fin.last 2025) n
+  have h₁' : (3 : ℚ) * #{ω : Fin n → Fin 2026 | (∃ i, ω i ≠ Fin.last 2025) ∧ 3 ∣ M ω} + 1 =
+      2026 ^ n := by
+    exact_mod_cast h₁ ▸ h₂
+  have h₃ : ¬3 ∣ n * num (Fin.last 2025) := by
+    rw [hz]
+    omega
+  rw [prob, card_dvd_eq (Fin.last 2025), ite_eq_right_iff.2 fun h ↦ absurd h h₃, add_zero,
+    div_eq_iff (by positivity)]
+  simp only [Nat.cast_ofNat]
+  rw [mul_assoc, sub_mul, div_mul_cancel₀ _ (by positivity), one_mul, ← h₁']
+  ring
+
+end Alt.Conditioning
+
 end NyushiMath.YNU.Y2026.LateHumanities.Problem03

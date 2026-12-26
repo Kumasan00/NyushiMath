@@ -310,4 +310,85 @@ theorem main :
 
 end Alt.Separation
 
+namespace Alt.Hyperbola
+
+/-- 3点が一直線上にないので，D に含まれる三角形 PQR は y > 0 の点を含む（x 軸に含まれない）。 -/
+theorem exists_snd_pos {P Q R : ℝ × ℝ} (h : IsTriangleInD P Q R) :
+    ∃ p ∈ convexHull ℝ {P, Q, R}, 0 < p.2 := by
+  by_contra! hc
+  have hy : ∀ p ∈ ({P, Q, R} : Set (ℝ × ℝ)), p.2 = 0 := fun p hp ↦
+    have hp' := subset_convexHull ℝ _ hp
+    (hc p hp').antisymm (nonneg_of_mem_D (h.2 hp')).2
+  refine affineIndependent_iff_not_collinear_set.1 h.1
+    ((collinear_iff_exists_forall_eq_smul_vadd _).2 ⟨0, (1, 0), fun p hp ↦ ⟨p.1, ?_⟩⟩)
+  ext <;> simp [hy p hp]
+
+/-- D に含まれる三角形 T は xy > 0 の点を含む：x > 0 の点と y > 0 の点の中点をとればよい。 -/
+theorem exists_mul_pos {P Q R : ℝ × ℝ} (h : IsTriangleInD P Q R) :
+    ∃ p ∈ convexHull ℝ {P, Q, R}, 0 < p.1 * p.2 := by
+  obtain ⟨p, hp, hpx⟩ := exists_pos_of_isTriangleInD h
+  obtain ⟨q, hq, hqy⟩ := exists_snd_pos h
+  have hp₀ := nonneg_of_mem_D (h.2 hp)
+  have hq₀ := nonneg_of_mem_D (h.2 hq)
+  refine ⟨_, convex_convexHull ℝ _ hp hq (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num), ?_⟩
+  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+  exact mul_pos (by linarith [hq₀.1]) (by linarith [hp₀.2])
+
+/-- D に含まれる三角形 T 上で積 xy を最大にする点を K(p, q) とすると，p > 0，q > 0 で，T は双曲線
+xy = pq の K における接線 x/p + y/q = 2 の下側にある：T は凸だから，K から T の点 (x, y) へ向かう
+ときの xy の変化率 q(x - p) + p(y - q) は 0 以下。 -/
+theorem exists_hyperbola_tangent {P Q R : ℝ × ℝ} (h : IsTriangleInD P Q R) :
+    ∃ K ∈ convexHull ℝ {P, Q, R}, 0 < K.1 ∧ 0 < K.2 ∧
+      ∀ p ∈ convexHull ℝ {P, Q, R}, K.2 * p.1 + K.1 * p.2 ≤ 2 * (K.1 * K.2) := by
+  obtain ⟨p₀, hp₀, hpos⟩ := exists_mul_pos h
+  obtain ⟨K, hK, hmax⟩ := ((Set.toFinite {P, Q, R}).isCompact_convexHull ℝ).exists_isMaxOn
+    ⟨p₀, hp₀⟩ (f := fun p : ℝ × ℝ ↦ p.1 * p.2) (by fun_prop)
+  have hKpos : 0 < K.1 * K.2 := hpos.trans_le (hmax hp₀)
+  have hK₀ := nonneg_of_mem_D (h.2 hK)
+  refine ⟨K, hK, pos_of_mul_pos_left hKpos hK₀.2, pos_of_mul_pos_right hKpos hK₀.1,
+    fun p hp ↦ ?_⟩
+  have hd : HasFDerivAt (fun q : ℝ × ℝ ↦ q.1 * q.2) _ K :=
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := K)).mul (hasFDerivAt_snd (𝕜 := ℝ) (p := K))
+  have hle := hmax.isLocalMaxOn.hasFDerivWithinAt_nonpos hd.hasFDerivWithinAt
+    (sub_mem_posTangentConeAt_of_segment_subset ((convex_convexHull ℝ _).segment_subset hK hp))
+  simp at hle
+  linarith
+
+/-- D の点 (p, q)（p > 0）では pq ≦ 1/e：p ≦ e^(-q) と q ≦ e^(q - 1) をかける。 -/
+theorem mul_le_of_mem_D {p : ℝ × ℝ} (hp : p ∈ D) (hx : 0 < p.1) :
+    p.1 * p.2 ≤ 1 / Real.exp 1 := by
+  have h₁ : p.1 ≤ Real.exp (-p.2) :=
+    (Real.log_le_iff_le_exp hx).1 (by linarith [log_add_nonpos_of_mem_D hp hx])
+  have h₂ : p.2 ≤ Real.exp (p.2 - 1) := by linarith [Real.add_one_le_exp (p.2 - 1)]
+  refine (mul_le_mul h₁ h₂ (nonneg_of_mem_D hp).2 (Real.exp_pos _).le).trans_eq ?_
+  rw [← Real.exp_add, one_div, ← Real.exp_neg]
+  congr 1
+  ring
+
+/-- 別解（双曲線 xy = 1/e）：D に含まれる三角形の面積の最大値は 2/e である。三角形上で xy を最大に
+する点 K(p, q) をとると，双曲線 xy = pq の K における接線と両軸が作る三角形の面積は 2pq で，
+pq ≦ 1/e。 -/
+theorem main :
+    IsGreatest {S | ∃ P Q R, IsTriangleInD P Q R ∧ area P Q R = S} (2 / Real.exp 1) := by
+  refine ⟨⟨_, _, _, isTriangleInD_tangent, ?_⟩, ?_⟩
+  · rw [area_intercepts (by positivity) two_pos]
+    ring
+  · rintro _ ⟨P, Q, R, h, rfl⟩
+    obtain ⟨K, hK, hp, hq, hle⟩ := exists_hyperbola_tangent h
+    calc area P Q R ≤ K.1 / K.2 * (2 * K.2) ^ 2 / 2 :=
+          area_le_of_below_line h (div_pos hp hq) (by linarith) fun p hpT ↦ by
+            rw [← sub_nonneg]
+            have h₁ : -(1 / (K.1 / K.2)) * p.1 + 2 * K.2 - p.2 =
+                (2 * (K.1 * K.2) - (K.2 * p.1 + K.1 * p.2)) / K.1 := by
+              field_simp
+              ring
+            rw [h₁]
+            exact div_nonneg (sub_nonneg.2 (hle p hpT)) hp.le
+      _ = 2 * (K.1 * K.2) := by field_simp
+      _ ≤ 2 * (1 / Real.exp 1) := by linarith [mul_le_of_mem_D (h.2 hK) hp]
+      _ = 2 / Real.exp 1 := by ring
+
+end Alt.Hyperbola
+
 end NyushiMath.Waseda.Y2025.SciEng.Problem02

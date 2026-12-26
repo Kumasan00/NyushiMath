@@ -979,4 +979,119 @@ theorem part2 (A : Fin 5 → Plane) (hA : IsRegularPentagon A) (O : Plane)
     rw [ℓ_eq hA hO hθ, ← ℓ_min_value]
     exact ℓ_formula_ge hθ
 
+namespace Alt.Ptolemy
+
+/-! ### (1) 別解（トレミーの定理） -/
+
+/-- 四角形 PQRS で，R，S が直線 PQ の，P，S が直線 QR の，P，Q が直線 RS のそれぞれ同じ側にあれば，
+対角線 PR，QS はそれぞれの内部の点 X で交わる（∠PXR = ∠QXS = π）。
+符号つき面積の2倍を a = [PQR]，b = [PQS]，c = [QRS]，d = [RSP] とおくと，これらは同符号で
+a + d = b + c，X = (cP + bR)/(b + c) = (dQ + aS)/(a + d)。 -/
+theorem exists_diagonals_inter {P Q R S : Plane} (hPQ : dist P Q = 1) (hQR : dist Q R = 1)
+    (hRS : dist R S = 1) (h₁ : line[ℝ, P, Q].SSameSide R S) (h₂ : line[ℝ, Q, R].SSameSide P S)
+    (h₃ : line[ℝ, R, S].SSameSide P Q) : ∃ X, ∠ P X R = π ∧ ∠ Q X S = π := by
+  have k₁ := cross_mul_cross_pos hPQ h₁
+  have k₂ := cross_mul_cross_pos hQR h₂
+  have k₃ := cross_mul_cross_pos hRS h₃
+  set a := (Q 0 - P 0) * (R 1 - P 1) - (Q 1 - P 1) * (R 0 - P 0) with ha
+  set b := (Q 0 - P 0) * (S 1 - P 1) - (Q 1 - P 1) * (S 0 - P 0) with hb
+  set c := (R 0 - Q 0) * (S 1 - Q 1) - (R 1 - Q 1) * (S 0 - Q 0) with hc
+  set d := (S 0 - R 0) * (P 1 - R 1) - (S 1 - R 1) * (P 0 - R 0) with hd
+  have ea : (R 0 - Q 0) * (P 1 - Q 1) - (R 1 - Q 1) * (P 0 - Q 0) = a := by rw [ha]; ring
+  have ec : (S 0 - R 0) * (Q 1 - R 1) - (S 1 - R 1) * (Q 0 - R 0) = c := by rw [hc]; ring
+  rw [ea] at k₂
+  rw [ec] at k₃
+  -- 同符号の数 x，y について 0 < x/(x + y) < 1
+  have hmem {x y : ℝ} (h : 0 < x * y) : x / (x + y) ∈ Set.Ioo 0 1 := by
+    rcases pos_and_pos_or_neg_and_neg_of_mul_pos h with ⟨hx, hy⟩ | ⟨hx, hy⟩
+    · exact ⟨by positivity, (div_lt_one (by linarith)).2 (by linarith)⟩
+    · exact ⟨div_pos_of_neg_of_neg hx (by linarith),
+        (div_lt_one_of_neg (by linarith)).2 (by linarith)⟩
+  have hbc : 0 < b * c := by
+    have ha2 : 0 < a ^ 2 := by have := left_ne_zero_of_mul k₁.ne'; positivity
+    exact (mul_pos_iff_of_pos_left ha2).1 (by linarith [mul_pos k₁ k₂])
+  have had : 0 < a * d := by
+    have hc2 : 0 < c ^ 2 := by have := right_ne_zero_of_mul k₂.ne'; positivity
+    exact (mul_pos_iff_of_pos_left hc2).1 (by linarith [mul_pos k₂ k₃])
+  have hsum : b + c = a + d := by rw [ha, hb, hc, hd]; ring
+  have hne : b + c ≠ 0 := fun h ↦ by
+    rw [eq_neg_of_add_eq_zero_right h] at hbc
+    nlinarith [sq_nonneg b]
+  have hPR : P ≠ R := by
+    rintro rfl
+    exact left_ne_zero_of_mul k₁.ne' (by rw [ha]; ring)
+  have hQS : Q ≠ S := by
+    rintro rfl
+    exact right_ne_zero_of_mul k₂.ne' (by rw [hc]; ring)
+  have hX : AffineMap.lineMap P R (b / (b + c)) =
+      (AffineMap.lineMap Q S (a / (a + d)) : Plane) := by
+    rw [← hsum]
+    ext i
+    fin_cases i <;> simp [AffineMap.lineMap_apply] <;> field_simp <;>
+      rw [ha, hb, hc] <;> ring
+  refine ⟨AffineMap.lineMap P R (b / (b + c)),
+    (sbtw_lineMap_iff.2 ⟨hPR, hmem hbc⟩).angle₁₂₃_eq_pi, ?_⟩
+  rw [hX]
+  exact (sbtw_lineMap_iff.2 ⟨hQS, hmem had⟩).angle₁₂₃_eq_pi
+
+/-- 対角線の長さはすべて等しい：△A_iA_{i+1}A_{i+2} ≡ △A_jA_{j+1}A_{j+2}（2辺とその間の角）。 -/
+theorem diagonal_eq {A : Fin 5 → Plane} (hA : IsRegularPentagon A) (i j : Fin 5) :
+    dist (A i) (A (i + 2)) = dist (A j) (A (j + 2)) := by
+  have h2 (k : Fin 5) : k + 1 + 1 = k + 2 := by rw [add_assoc]; rfl
+  have hang := hA.2.2 (i + 1) (j + 1)
+  rw [add_sub_cancel_right, add_sub_cancel_right, h2, h2] at hang
+  have hside (k : Fin 5) : dist (A (k + 1)) (A (k + 2)) = 1 := by rw [← h2]; exact hA.2.1 (k + 1)
+  have hcong := side_angle_side hang (by rw [hA.2.1 i, hA.2.1 j]) (by rw [hside i, hside j])
+  simpa using hcong.dist_eq 0 2
+
+/-- 四角形 A_iA_{i+1}A_{i+2}A_{i+3} は円に内接するので，トレミーの定理より
+A_iA_{i+2} · A_{i+1}A_{i+3} = A_iA_{i+1} · A_{i+2}A_{i+3} + A_{i+1}A_{i+2} · A_{i+3}A_i。 -/
+theorem ptolemy {A : Fin 5 → Plane} (hA : IsRegularPentagon A) (i : Fin 5) :
+    dist (A i) (A (i + 1)) * dist (A (i + 2)) (A (i + 3)) +
+        dist (A (i + 1)) (A (i + 2)) * dist (A (i + 3)) (A i) =
+      dist (A i) (A (i + 2)) * dist (A (i + 1)) (A (i + 3)) := by
+  have e₁ : ∀ i : Fin 5, i + 1 + 1 = i + 2 := by decide
+  have e₂ : ∀ i : Fin 5, i + 2 + 1 = i + 3 := by decide
+  have n₁ : ∀ i : Fin 5, i + 2 ≠ i ∧ i + 2 ≠ i + 1 ∧ i + 3 ≠ i ∧ i + 3 ≠ i + 1 := by decide
+  have n₂ : ∀ i : Fin 5, i ≠ i + 1 ∧ i ≠ i + 2 ∧ i + 3 ≠ i + 2 ∧ i + 1 ≠ i + 3 := by decide
+  obtain ⟨n20, n21, n30, n31⟩ := n₁ i
+  obtain ⟨n01, n02, n32, n13⟩ := n₂ i
+  -- へこみがないので対角線 A_iA_{i+2}，A_{i+1}A_{i+3} は交わる
+  obtain ⟨X, hX₁, hX₂⟩ := exists_diagonals_inter (hA.2.1 i)
+    (by have := hA.2.1 (i + 1); rwa [e₁] at this) (by have := hA.2.1 (i + 2); rwa [e₂] at this)
+    (hA.1 i (i + 2) (i + 3) n20 n21 n30 n31)
+    (by
+      have := hA.1 (i + 1) i (i + 3) n01 (by rwa [e₁]) n31 (by rwa [e₁])
+      rwa [e₁] at this)
+    (by
+      have := hA.1 (i + 2) i (i + 1) n02 (by rw [e₂]; exact n30.symm) n21.symm (by rwa [e₂])
+      rwa [e₂] at this)
+  -- 5頂点は同一円周上にある
+  obtain ⟨O, hO⟩ := exists_circumcenter hA
+  refine mul_dist_add_mul_dist_eq_mul_dist_of_cospherical ⟨O, dist (A 0) O, ?_⟩ hX₁ hX₂
+  rintro p (rfl | rfl | rfl | rfl) <;> exact hO _
+
+/-- (1) 別解（トレミーの定理）：対角線の長さを x とすると x² = 1 + x なので，K の対角線の長さは
+(1 + √5)/2。 -/
+theorem part1 (A : Fin 5 → Plane) (hA : IsRegularPentagon A) (i : Fin 5) :
+    dist (A i) (A (i + 2)) = (1 + √5) / 2 := by
+  have e₁ : ∀ i : Fin 5, i + 1 + 1 = i + 2 := by decide
+  have e₂ : ∀ i : Fin 5, i + 2 + 1 = i + 3 := by decide
+  have e₃ : ∀ i : Fin 5, i + 1 + 2 = i + 3 := by decide
+  have e₄ : ∀ i : Fin 5, i + 3 + 2 = i := by decide
+  have h := ptolemy hA i
+  have s₁ := hA.2.1 (i + 1)
+  have s₂ := hA.2.1 (i + 2)
+  have d₁ := diagonal_eq hA (i + 1) i
+  have d₃ := diagonal_eq hA (i + 3) i
+  rw [e₁] at s₁
+  rw [e₂] at s₂
+  rw [e₃] at d₁
+  rw [e₄] at d₃
+  rw [hA.2.1 i, s₁, s₂, d₁, d₃] at h
+  have h0 := dist_nonneg (x := A i) (y := A (i + 2))
+  exact eq_of_mul_sub_one (by nlinarith) (by linarith)
+
+end Alt.Ptolemy
+
 end NyushiMath.Tohoku.Y2025.Science.Problem06

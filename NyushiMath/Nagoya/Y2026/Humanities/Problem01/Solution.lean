@@ -377,4 +377,150 @@ theorem part4 (p : ℝ) :
 
 end Alt.InnerProduct
 
+namespace Alt.SubtendedAngle
+
+/-- 平面のベクトル u，v と u'，v' について，内積と，張る平行四辺形の符号つき面積 u₀v₁ - v₀u₁ が
+それぞれ等しければ，なす角も等しい（‖u‖²‖v‖² = (内積)² + (面積)² より cos が等しい）。 -/
+theorem angle_eq_of_inner_eq {u v u' v' : Plane}
+    (hi : u 0 * v 0 + u 1 * v 1 = u' 0 * v' 0 + u' 1 * v' 1)
+    (hc : u 0 * v 1 - v 0 * u 1 = u' 0 * v' 1 - v' 0 * u' 1) :
+    InnerProductGeometry.angle u v = InnerProductGeometry.angle u' v' := by
+  have hn : ‖u‖ * ‖v‖ = ‖u'‖ * ‖v'‖ := by
+    rw [← sq_eq_sq₀ (by positivity) (by positivity), mul_pow, mul_pow,
+      EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+      EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
+    simp only [Fin.sum_univ_two]
+    linear_combination (u 0 * v 0 + u 1 * v 1 + (u' 0 * v' 0 + u' 1 * v' 1)) * hi +
+      (u 0 * v 1 - v 0 * u 1 + (u' 0 * v' 1 - v' 0 * u' 1)) * hc
+  rw [InnerProductGeometry.angle, InnerProductGeometry.angle, hn, NyushiMath.inner_eq_fin_two,
+    NyushiMath.inner_eq_fin_two, hi]
+
+/-- d > 0，t < 0，M(1, -d)，N(1, d)，P(0, t) とする。3点 O，M，N を通る円
+x² + y² = (1 + d²)x は O で y 軸に接し，P はその円の外にある。線分 PN とこの円の N 以外の交点を K とすると，K は P と N の間にあり
+（方べきの定理 PK · PN = PO² より PK/PN = t²/(1 + (d - t)²)），∠MKN = ∠MON（円周角。ここでは
+内積と面積を比べて確かめる）。 -/
+theorem exists_inscribed {d t : ℝ} (hd : 0 < d) (ht : t < 0) :
+    ∃ K : Plane, Sbtw ℝ !₂[0, t] K !₂[1, d] ∧ K 0 ^ 2 + K 1 ^ 2 = (1 + d ^ 2) * K 0 ∧
+      ∠ !₂[1, -d] K !₂[1, d] = ∠ !₂[1, -d] (0 : Plane) !₂[1, d] := by
+  have hD : 0 < 1 + (d - t) ^ 2 := by positivity
+  set l := t ^ 2 / (1 + (d - t) ^ 2)
+  have hl : l * (1 + (d - t) ^ 2) = t ^ 2 := div_mul_cancel₀ _ hD.ne'
+  have hl0 : 0 < l := div_pos (pow_pos (neg_pos.2 ht) 2 |>.trans_eq (neg_sq t)) hD
+  have hl1 : l < 1 := by
+    rw [div_lt_one hD]
+    nlinarith
+  refine ⟨AffineMap.lineMap !₂[0, t] !₂[1, d] l,
+    sbtw_lineMap_iff.2 ⟨fun h ↦ ?_, hl0, hl1⟩, ?_, ?_⟩
+  · have := congrArg (fun v : Plane ↦ v 0) h
+    simp at this
+  · simp [AffineMap.lineMap_apply]
+    linear_combination (l - 1) * hl
+  · -- KN→ = (1 - l)PN→ なので，KM→ と PN→ = (1, d - t) のなす角を OM→ と ON→ のなす角と比べる。
+    have hN : (!₂[1, d] : Plane) -ᵥ AffineMap.lineMap !₂[0, t] !₂[1, d] l =
+        (1 - l) • !₂[1, d - t] := by
+      ext i
+      fin_cases i <;> simp [AffineMap.lineMap_apply]
+      ring
+    rw [EuclideanGeometry.angle, EuclideanGeometry.angle, hN,
+      InnerProductGeometry.angle_smul_right_of_pos _ _ (sub_pos.2 hl1)]
+    apply angle_eq_of_inner_eq
+    · simp [AffineMap.lineMap_apply]
+      linear_combination -hl
+    · simp [AffineMap.lineMap_apply]
+      ring
+
+/-- 点 P(0, t) から線分 MN（M(1, -d)，N(1, d)）を見込む角は，傾き -d - t，d - t の2つの向きの
+なす角 |arctan(-d - t) - arctan(d - t)|。 -/
+theorem angle_eq (d t : ℝ) :
+    ∠ (!₂[1, -d] : Plane) !₂[0, t] !₂[1, d] = |arctan (-d - t) - arctan (d - t)| := by
+  have e (m : ℝ) : (!₂[1, m] : Plane) -ᵥ !₂[0, t] = !₂[1, m - t] := by
+    ext i
+    fin_cases i <;> simp
+  rw [EuclideanGeometry.angle, e, e, NyushiMath.angle_slope_fin_two]
+
+/-- K が線分 PN の内部の点のとき，∠MKN は三角形 MPK の外角なので ∠MPN ≤ ∠MKN。 -/
+theorem angle_le_of_sbtw {M P K N : Plane} (h : Sbtw ℝ P K N) : ∠ M P N ≤ ∠ M K N := by
+  have h1 : ∠ M K N = ∠ K M P + ∠ M P K := exterior_angle_eq_angle_add_angle N h.symm
+  have h2 : ∠ M P K = ∠ M P N := h.angle_eq_right M
+  have h3 : 0 ≤ ∠ K M P := EuclideanGeometry.angle_nonneg K M P
+  rw [h1, h2]
+  exact le_add_of_nonneg_left h3
+
+/-- P(0, t) が原点の下側（t < 0）にあるとき ∠MPN ≤ ∠MON：線分 PN と円の交点 K をとると
+∠MPN ≤ ∠MKN = ∠MON。 -/
+theorem angle_le_of_neg {d t : ℝ} (hd : 0 < d) (ht : t < 0) :
+    ∠ (!₂[1, -d] : Plane) !₂[0, t] !₂[1, d] ≤ ∠ !₂[1, -d] (0 : Plane) !₂[1, d] := by
+  obtain ⟨K, hK, -, h⟩ := exists_inscribed hd ht
+  rw [← h]
+  exact angle_le_of_sbtw hK
+
+/-- 長さ一定の線分 MN（M(1, -d)，N(1, d)）を y 軸上の点 P(0, t) から見込む角は，P が MN の
+垂直二等分線上にあるとき（t = 0）に最大（t > 0 のときは x 軸に関して対称に移す）。 -/
+theorem angle_le {d : ℝ} (hd : 0 < d) (t : ℝ) :
+    ∠ (!₂[1, -d] : Plane) !₂[0, t] !₂[1, d] ≤ ∠ !₂[1, -d] (0 : Plane) !₂[1, d] := by
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · exact angle_le_of_neg hd ht
+  · rw [show (!₂[0, 0] : Plane) = 0 by ext i; fin_cases i <;> simp]
+  · have h := angle_le_of_neg hd (neg_neg_of_pos ht)
+    rw [angle_eq] at h ⊢
+    rwa [show -d - -t = -(d - t) by ring, show d - -t = -(-d - t) by ring, arctan_neg, arctan_neg,
+      show -arctan (d - t) - -arctan (-d - t) = arctan (-d - t) - arctan (d - t) by ring] at h
+
+/-- 見込む角の最大値は ∠MON = 2 arctan d。 -/
+theorem angle_origin {d : ℝ} (hd : 0 < d) :
+    ∠ (!₂[1, -d] : Plane) 0 !₂[1, d] = 2 * arctan d := by
+  have h := angle_eq d 0
+  rw [show (!₂[0, 0] : Plane) = 0 by ext i; fin_cases i <;> simp, sub_zero, sub_zero,
+    arctan_neg] at h
+  rw [h, show -arctan d - arctan d = -(2 * arctan d) by ring, abs_neg,
+    abs_of_pos (mul_pos two_pos (arctan_pos.2 hd))]
+
+/-- AB→ は (1, 2b) と逆向き，AC→ は (1, 2c) と同じ向きなので，θ は2つの傾き 2b，2c の向きのなす角の
+補角。2b = 2a - 2√p，2c = 2a + 2√p なので，その角は点 P(0, -2a) から長さ 4√p の線分 MN
+（M(1, -2√p)，N(1, 2√p)）を見込む角に等しい。 -/
+theorem θ_eq_pi_sub (p a : ℝ) (hp : 0 < p) :
+    θ p a (a - √p) (a + √p) =
+      π - ∠ (!₂[1, -(2 * √p)] : Plane) !₂[0, -(2 * a)] !₂[1, 2 * √p] := by
+  have hs0 : 0 < √p := Real.sqrt_pos.2 hp
+  obtain ⟨hb, hc⟩ := mem_tangent_sqrt p a hp
+  rw [θ, EuclideanGeometry.angle, vsub_eq_smul hc, vsub_eq_smul hb, add_sub_cancel_left,
+    sub_sub_cancel_left, neg_smul, InnerProductGeometry.angle_neg_right,
+    InnerProductGeometry.angle_smul_left_of_pos _ _ hs0,
+    InnerProductGeometry.angle_smul_right_of_pos _ _ hs0, InnerProductGeometry.angle_comm,
+    NyushiMath.angle_slope_fin_two, angle_eq]
+  ring_nf
+
+/-- π - 2 arctan(2√p) ≥ π/3 ⇔ 2√p ≤ √3 ⇔ p ≤ 3/4。 -/
+theorem pi_div_three_le_iff {p : ℝ} (hp : 0 < p) :
+    π / 3 ≤ π - 2 * arctan (2 * √p) ↔ p ≤ 3 / 4 := by
+  have h2 : π / 3 ≤ π - 2 * arctan (2 * √p) ↔ arctan (2 * √p) ≤ arctan √3 := by
+    rw [arctan_sqrt_three]
+    constructor <;> intro h <;> linarith
+  rw [h2, arctan_strictMono.le_iff_le, ← sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _), mul_pow,
+    Real.sq_sqrt hp.le, Real.sq_sqrt (by norm_num)]
+  constructor <;> intro h <;> linarith
+
+/-- (4) 別解（線分を見込む角）：すべての実数 a に対して θ ≥ π/3 となる正の実数 p の範囲は
+0 < p ≤ 3/4。 -/
+theorem part4 (p : ℝ) :
+    (0 < p ∧ ∀ a b c, Cond p a b c → π / 3 ≤ θ p a b c) ↔ p ∈ Set.Ioc 0 (3 / 4) := by
+  constructor
+  · rintro ⟨hp, H⟩
+    have hd : 0 < 2 * √p := mul_pos two_pos (Real.sqrt_pos.2 hp)
+    -- a = 0 のとき θ = π - 2 arctan(2√p)。
+    have h := H 0 _ _ (cond_sqrt p 0 hp)
+    rw [θ_eq_pi_sub p 0 hp, mul_zero, neg_zero,
+      show (!₂[0, 0] : Plane) = 0 by ext i; fin_cases i <;> simp, angle_origin hd] at h
+    exact ⟨hp, (pi_div_three_le_iff hp).1 h⟩
+  · rintro ⟨hp, hp'⟩
+    have hd : 0 < 2 * √p := mul_pos two_pos (Real.sqrt_pos.2 hp)
+    refine ⟨hp, fun a b c h ↦ ?_⟩
+    obtain ⟨rfl, rfl⟩ := part1 p a b c hp h
+    rw [θ_eq_pi_sub p a hp]
+    have h1 := angle_le hd (-(2 * a))
+    rw [angle_origin hd] at h1
+    linarith [(pi_div_three_le_iff hp).2 hp']
+
+end Alt.SubtendedAngle
+
 end NyushiMath.Nagoya.Y2026.Humanities.Problem01

@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
+import NyushiMath.Lib.VolumeRatio
 
 /-!
 # 北海道大学 2026年度入試 理系 第4問
@@ -290,5 +291,87 @@ theorem part3 :
     exact Alt.AMGM.le_V hh
 
 end Alt.AMGM
+
+namespace Alt.Similarity
+
+/-- 点 H(0, 0, 3)（P，Q から z 軸に下ろした垂線の足）。 -/
+def H : Space := (0, 0, 3)
+
+/-- C，P は xz 平面（y = 0）上にあり，Q はないので，α と xz 平面の交線は直線 CP。
+A は xz 平面上にあるから，直線 CP 上にある。 -/
+theorem isA_mem_line {h : ℝ} {A : Space} (hA : IsA h A) : A ∈ line[ℝ, C h, P] := by
+  obtain ⟨hα, hy, -⟩ := hA
+  obtain ⟨s, t, rfl⟩ := mem_α_iff.1 hα
+  have ht : t = 0 := by simpa [C, P, Q] using hy
+  exact NyushiMath.mem_line_iff_exists_eq_add_smul.2 ⟨s, by rw [ht, zero_smul, add_zero]⟩
+
+/-- C，Q は yz 平面（x = 0）上にあり，P はないので，α と yz 平面の交線は直線 CQ。
+B は yz 平面上にあるから，直線 CQ 上にある。 -/
+theorem isB_mem_line {h : ℝ} {B : Space} (hB : IsB h B) : B ∈ line[ℝ, C h, Q] := by
+  obtain ⟨hα, hx, -⟩ := hB
+  obtain ⟨s, t, rfl⟩ := mem_α_iff.1 hα
+  have hs : s = 0 := by simpa [C, P, Q] using hx
+  exact NyushiMath.mem_line_iff_exists_eq_add_smul.2 ⟨t, by rw [hs, zero_smul, add_zero]⟩
+
+/-- CO→ = h/(h - 3) CH→（OC : HC = h : (h - 3)）。 -/
+theorem O_sub_C {h : ℝ} (hh : 3 < h) : O - C h = (h / (h - 3)) • (H - C h) := by
+  have h3 : h - 3 ≠ 0 := (sub_pos.2 hh).ne'
+  simp only [O, C, H, Prod.mk_sub_mk, Prod.smul_mk, smul_eq_mul, sub_zero, mul_zero, Prod.mk.injEq,
+    true_and]
+  field_simp
+  ring
+
+/-- z 座標が 3 の点 X（X = P，Q）と C を通る直線が，平面 z = 0 と点 Y で交わるとき，
+HX ∥ OY より △CHX ∽ △COY で，相似比は CH : CO = (h - 3) : h だから CY→ = h/(h - 3) CX→。 -/
+theorem sub_C_of_mem_line {h : ℝ} (hh : 3 < h) {X Y : Space} (hX : X.2.2 = 3)
+    (hY : Y ∈ line[ℝ, C h, X]) (hz : Y.2.2 = 0) : Y - C h = (h / (h - 3)) • (X - C h) := by
+  obtain ⟨k, rfl⟩ := NyushiMath.mem_line_iff_exists_eq_add_smul.1 hY
+  have hk : k = h / (h - 3) := by
+    rw [eq_div_iff (sub_pos.2 hh).ne']
+    simp only [C, Prod.snd_add, Prod.smul_snd, Prod.snd_sub, hX, smul_eq_mul] at hz
+    linarith
+  rw [hk, add_sub_cancel_left]
+
+/-- (1) 別解（相似）：A の x 座標は h/(h - 3)。 -/
+theorem part1 {h : ℝ} (hh : 3 < h) {A : Space} (hA : IsA h A) : A.1 = h / (h - 3) := by
+  -- △CHP ∽ △COA より OA = h/(h - 3) HP で，HP = 1
+  have := congrArg Prod.fst (sub_C_of_mem_line hh rfl (isA_mem_line hA) hA.2.2)
+  simpa [C, P] using this
+
+/-- 四面体 CHPQ は，底面が直角三角形 HPQ（HP = 1，HQ = 2），高さが h - 3 で，体積は (h - 3)/3。 -/
+theorem volume_CHPQ {h : ℝ} (hh : 3 < h) :
+    (volume (convexHull ℝ ({C h, H, P, Q} : Set Space))).toReal = (h - 3) / 3 := by
+  rw [NyushiMath.volume_tetrahedron_prod, Matrix.det_fin_three]
+  simp only [C, H, P, Q, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val, Matrix.cons_val_fin_one]
+  rw [abs_of_nonpos (by linarith)]
+  ring
+
+/-- (2) 別解（相似）：V = h³/(3(h - 3)²)。 -/
+theorem part2 {h : ℝ} (hh : 3 < h) {A B : Space} (hA : IsA h A) (hB : IsB h B) :
+    V h A B = h ^ 3 / (3 * (h - 3) ^ 2) := by
+  have h3 : 0 < h - 3 := sub_pos.2 hh
+  have h0 : 0 < h := by linarith
+  -- ℝ × ℝ × ℝ の体積は Haar 測度（インスタンス探索が届かないので明示する）
+  have : (volume : Measure Space).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  -- 四面体 COAB は四面体 CHPQ と相似で，相似比は h/(h - 3)，体積比はその3乗
+  have hr := NyushiMath.addHaar_convexHull_insert_of_forall_sub_eq_smul volume (n := 3)
+    (by simp) (C h) (A := ![H, P, Q]) (M := ![O, A, B]) (s := fun _ ↦ h / (h - 3)) (by
+      intro i
+      fin_cases i
+      · exact O_sub_C hh
+      · exact sub_C_of_mem_line hh rfl (isA_mem_line hA) hA.2.2
+      · exact sub_C_of_mem_line hh rfl (isB_mem_line hB) hB.2.2)
+  have hrange (X Y Z : Space) : insert (C h) (Set.range ![X, Y, Z]) = {C h, X, Y, Z} := by
+    rw [Matrix.range_cons, Matrix.range_cons_cons_empty, Set.singleton_union]
+  rw [hrange, hrange, Fin.prod_const, abs_of_nonneg (by positivity)] at hr
+  have hset : ({O, A, B, C h} : Set Space) = {C h, O, A, B} := by
+    ext
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  rw [V, hset, hr, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), volume_CHPQ hh]
+  field_simp
+
+end Alt.Similarity
 
 end NyushiMath.Hokkaido.Y2026.Science.Problem04

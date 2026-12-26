@@ -332,4 +332,234 @@ theorem part3 : (fun z ↦ (w z).im) '' C = Set.Icc 0 (2 * √2) := by
 
 end Alt.Polar
 
+namespace Alt.InscribedAngle
+
+-- ℂ を実平面とみて向き付きの角を使う
+attribute [local instance] Complex.finrank_real_complex_fact
+
+/-- C は中心 c = √2 i の円で ±√2 を通り，弦を見込む中心角（c から見て -√2 から √2 までの角）は
+π/2 だから，円周角の定理より，±√2 以外の C 上の点 z から見て -√2 から √2 までの角の 2 倍は
+π/2。 -/
+theorem two_zsmul_oangle {z : ℂ} (hz : z ∈ C) (h₁ : z ≠ √2) (h₂ : z ≠ -√2) :
+    (2 : ℤ) • Complex.orientation.oangle (-√2 - z) (√2 - z) = ((π / 2 : ℝ) : Real.Angle) := by
+  have hs : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have hnorm : ∀ x : ℝ, x ^ 2 = 2 → ‖(x : ℂ) - √2 * I‖ = 2 := fun x hx ↦ by
+    apply (pow_left_inj₀ (norm_nonneg _) (by norm_num) two_ne_zero).1
+    rw [Complex.sq_norm, normSq_apply]
+    simp only [sub_re, sub_im, mul_re, mul_im, ofReal_re, ofReal_im, I_re, I_im]
+    linear_combination hx + hs
+  have hn₁ : ‖(√2 : ℂ) - √2 * I‖ = 2 := hnorm _ hs
+  have hn₂ : ‖-(√2 : ℂ) - √2 * I‖ = 2 := by
+    have := hnorm (-√2) (by rw [neg_sq, hs])
+    rwa [ofReal_neg] at this
+  have hn := (mem_C_iff z).1 hz
+  have h := Complex.orientation.oangle_eq_two_zsmul_oangle_sub_of_norm_eq
+    (x := z - √2 * I) (y := -√2 - √2 * I) (z := √2 - √2 * I)
+    (by simpa using h₂) (by simpa using h₁) (by rw [hn, hn₂]) (by rw [hn, hn₁])
+  simp only [sub_sub_sub_cancel_right] at h
+  rw [← h, Complex.oangle]
+  congr 1
+  rw [Complex.arg_eq_pi_div_two_iff]
+  constructor
+  · simp
+  · simp
+
+/-- ±√2 以外の C 上の z について，(z - √2)/(z + √2) の偏角の 2 倍は π/2（偏角は π/4 か -3π/4）
+だから，{(z - √2)/(z + √2)}² の偏角は π/2。 -/
+theorem arg_sq_eq {z : ℂ} (hz : z ∈ C) (h₁ : z ≠ √2) (h₂ : z ≠ -√2) :
+    arg (((z - √2) / (z + √2)) ^ 2) = π / 2 := by
+  have h := two_zsmul_oangle hz h₁ h₂
+  have h₁' : z - √2 ≠ 0 := sub_ne_zero.2 h₁
+  have h₂' : z + √2 ≠ 0 := by rwa [← sub_neg_eq_add, sub_ne_zero]
+  -- (z - √2)/(z + √2) は conj(-√2 - z)(√2 - z) の正の実数倍
+  have hq : (z - √2) / (z + √2) =
+      (((normSq (z + √2))⁻¹ : ℝ) : ℂ) * ((starRingEnd ℂ) (-√2 - z) * (√2 - z)) := by
+    rw [div_eq_mul_inv, Complex.inv_def,
+      show (-√2 - z : ℂ) = -(z + √2) by ring, map_neg]
+    ring
+  rw [Complex.oangle, ← Complex.arg_ofReal_mul (inv_pos.2 (normSq_pos.2 h₂')), ← hq, two_zsmul,
+    ← Complex.arg_mul_coe_angle (div_ne_zero h₁' h₂') (div_ne_zero h₁' h₂'), ← sq] at h
+  rw [← Complex.arg_coe_angle_toReal_eq_arg, h, Real.Angle.toReal_pi_div_two]
+
+/-- z ≠ 0，z ≠ -√2 のとき，w + 2√2 = (z + √2)²/z ≠ 0。 -/
+theorem w_add_ne_zero {z : ℂ} (hz : z ≠ 0) (h : z ≠ -√2) : w z + (2 * √2 : ℝ) ≠ 0 := by
+  have hs : (√2 : ℂ) ^ 2 = 2 := by exact_mod_cast sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h' : z + √2 ≠ 0 := by rwa [← sub_neg_eq_add, sub_ne_zero]
+  have e : w z + (2 * √2 : ℝ) = (z + √2) ^ 2 / z := by
+    rw [w]
+    push_cast
+    field_simp
+    linear_combination -hs
+  rw [e]
+  exact div_ne_zero (pow_ne_zero 2 h') hz
+
+/-- (w - 2√2)/(w + 2√2) = {(z - √2)/(z + √2)}²：z + 2/z ∓ 2√2 = (z ∓ √2)²/z による。 -/
+theorem w_sub_div_w_add {z : ℂ} (hz : z ≠ 0) (h : z ≠ -√2) :
+    (w z - (2 * √2 : ℝ)) / (w z + (2 * √2 : ℝ)) = ((z - √2) / (z + √2)) ^ 2 := by
+  have hs : (√2 : ℂ) ^ 2 = 2 := by exact_mod_cast sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h' : z + √2 ≠ 0 := by rwa [← sub_neg_eq_add, sub_ne_zero]
+  have e₁ : w z - (2 * √2 : ℝ) = (z - √2) ^ 2 / z := by
+    rw [w]
+    push_cast
+    field_simp
+    linear_combination -hs
+  have e₂ : w z + (2 * √2 : ℝ) = (z + √2) ^ 2 / z := by
+    rw [w]
+    push_cast
+    field_simp
+    linear_combination -hs
+  rw [e₁, e₂, div_div_div_cancel_right₀ hz, div_pow]
+
+/-- a > 0，w ≠ -a のとき，(w - a)/(w + a) の偏角が π/2 になるのは，w が，±a を直径の両端とする円の
+上半分（両端を除く）にあるとき（円周角が直角）。 -/
+theorem arg_sub_div_add_eq_iff {a : ℝ} (ha : 0 < a) {w : ℂ} (hw : w ≠ -a) :
+    arg ((w - a) / (w + a)) = π / 2 ↔ ‖w‖ = a ∧ 0 < w.im := by
+  have hn : 0 < normSq (w + a) :=
+    normSq_pos.2 (by rwa [← sub_neg_eq_add, sub_ne_zero])
+  have hre : ((w - a) / (w + a)).re = (‖w‖ ^ 2 - a ^ 2) / normSq (w + a) := by
+    rw [div_re, ← add_div, Complex.sq_norm, normSq_apply w]
+    simp only [sub_re, sub_im, add_re, add_im, ofReal_re, ofReal_im]
+    ring
+  have him : ((w - a) / (w + a)).im = 2 * a * w.im / normSq (w + a) := by
+    rw [div_im, ← sub_div]
+    simp only [sub_re, sub_im, add_re, add_im, ofReal_re, ofReal_im]
+    ring
+  rw [Complex.arg_eq_pi_div_two_iff, hre, him, div_eq_zero_iff, or_iff_left hn.ne',
+    div_pos_iff_of_pos_right hn, sub_eq_zero, pow_left_inj₀ (norm_nonneg _) ha.le two_ne_zero,
+    mul_pos_iff_of_pos_left (by positivity)]
+
+/-- z = ±√2 のとき w = ±2√2（複号同順）。 -/
+theorem w_sqrt_two : w √2 = (2 * √2 : ℝ) ∧ w (-√2) = -(2 * √2 : ℝ) := by
+  have hs : (√2 : ℂ) ^ 2 = 2 := by exact_mod_cast sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h0 : (√2 : ℂ) ≠ 0 := by exact_mod_cast (sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num)).ne'
+  constructor
+  · rw [w]
+    push_cast
+    field_simp
+    linear_combination -hs
+  · rw [w]
+    push_cast
+    field_simp
+    linear_combination hs
+
+/-- z が C 上を動くとき，w は ±2√2 を直径の両端とする円の上半分（両端を含む）にある。 -/
+theorem w_mem_semicircle {z : ℂ} (hz : z ∈ C) : ‖w z‖ = 2 * √2 ∧ 0 ≤ (w z).im := by
+  have ha : 0 < 2 * √2 := by positivity
+  by_cases h₁ : z = √2
+  · rw [h₁, w_sqrt_two.1, Complex.norm_real, Real.norm_of_nonneg ha.le, ofReal_im]
+    exact ⟨rfl, le_rfl⟩
+  by_cases h₂ : z = -√2
+  · rw [h₂, w_sqrt_two.2, norm_neg, Complex.norm_real, Real.norm_of_nonneg ha.le, neg_im,
+      ofReal_im, neg_zero]
+    exact ⟨rfl, le_rfl⟩
+  have h := arg_sq_eq hz h₁ h₂
+  have hw : w z ≠ -(2 * √2 : ℝ) := fun hw ↦
+    w_add_ne_zero (ne_zero_of_mem_C hz) h₂ (by rw [hw, neg_add_cancel])
+  rw [← w_sub_div_w_add (ne_zero_of_mem_C hz) h₂, arg_sub_div_add_eq_iff ha hw] at h
+  exact ⟨h.1, h.2.le⟩
+
+/-- (2) 別解（円周角）：C 上の z について |w| = 2√2。 -/
+theorem part2 : ∀ z ∈ C, ‖w z‖ = 2 * √2 := fun _ hz ↦ (w_mem_semicircle hz).1
+
+/-- t > 0，u = t(1 + i) のとき，(z - √2)/(z + √2) = u となる z = √2(1 + u)/(1 - u) は C 上にある：
+z - √2 i = √2(1 + i)(u - i)/(1 - u) で，|u - i| = |u - 1|。 -/
+theorem mem_C_of_smul {t : ℝ} (ht : 0 < t) :
+    √2 * (1 + t * (1 + I)) / (1 - t * (1 + I)) ∈ C := by
+  have h0 : 1 - (t : ℂ) * (1 + I) ≠ 0 := fun h ↦ by
+    have := congrArg Complex.im h
+    simp only [sub_im, one_im, mul_im, ofReal_re, add_im, I_im, zero_add, mul_one, ofReal_im,
+      add_re, one_re, I_re, add_zero, zero_sub, zero_im, neg_eq_zero] at this
+    exact ht.ne' this
+  have e : √2 * (1 + t * (1 + I)) / (1 - t * (1 + I)) - √2 * I =
+      √2 * ((1 + I) * (t * (1 + I) - I)) / (1 - t * (1 + I)) := by
+    field_simp
+    linear_combination I_sq
+  have h₁ : ‖(1 + I : ℂ)‖ = √2 := by
+    rw [Complex.norm_eq_sqrt_sq_add_sq]
+    norm_num
+  have h₂ : ‖t * (1 + I) - I‖ = ‖1 - t * (1 + I)‖ := by
+    rw [Complex.norm_eq_sqrt_sq_add_sq, Complex.norm_eq_sqrt_sq_add_sq]
+    congr 1
+    simp
+    ring
+  rw [mem_C_iff, e, norm_div, norm_mul, norm_mul, h₁, h₂, Complex.norm_real,
+    Real.norm_of_nonneg (sqrt_nonneg 2), ← mul_assoc, mul_self_sqrt (by norm_num),
+    mul_div_cancel_right₀ _ (norm_ne_zero_iff.2 h0)]
+
+/-- 逆に，±2√2 を直径の両端とする円の上半分（両端を除く）の点 W は，C 上のある z に対する w になる：
+(W - 2√2)/(W + 2√2) = si（s > 0）なので，u = √(s/2)(1 + i) とおくと u² = si で，
+(z - √2)/(z + √2) = u となる z をとればよい。 -/
+theorem exists_w_eq {W : ℂ} (hW : ‖W‖ = 2 * √2) (him : 0 < W.im) : ∃ z ∈ C, w z = W := by
+  have ha : 0 < 2 * √2 := by positivity
+  have hW' : W ≠ -(2 * √2 : ℝ) := by
+    rintro rfl
+    simp at him
+  have hW'' : W + (2 * √2 : ℝ) ≠ 0 := by rwa [← sub_neg_eq_add, sub_ne_zero]
+  obtain ⟨hre, hs⟩ := Complex.arg_eq_pi_div_two_iff.1
+    ((arg_sub_div_add_eq_iff ha hW').2 ⟨hW, him⟩)
+  set q := (W - (2 * √2 : ℝ)) / (W + (2 * √2 : ℝ)) with hq
+  have ht : 0 < √(q.im / 2) := sqrt_pos.2 (by positivity)
+  have hz := mem_C_of_smul ht
+  refine ⟨_, hz, ?_⟩
+  set u : ℂ := √(q.im / 2) * (1 + I) with hu
+  have huq : u ^ 2 = q := by
+    have h2 : (√(q.im / 2) : ℂ) ^ 2 = (q.im / 2 : ℝ) := by
+      exact_mod_cast sq_sqrt (show 0 ≤ q.im / 2 by positivity)
+    have hq' : q = q.im * I := by
+      apply Complex.ext <;> simp [hre]
+    rw [hu, mul_pow, h2]
+    conv_rhs => rw [hq']
+    push_cast
+    linear_combination (q.im / 2 : ℂ) * I_sq
+  have hu1 : 1 - u ≠ 0 := fun h ↦ by
+    have := congrArg Complex.im h
+    simp only [hu, sub_im, one_im, mul_im, ofReal_re, ofReal_im, add_im, I_im,
+      zero_im] at this
+    linarith
+  have hs2 : (√2 : ℂ) ^ 2 = 2 := by exact_mod_cast sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h20 : (√2 : ℂ) ≠ 0 := by exact_mod_cast (sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num)).ne'
+  -- (z - √2)/(z + √2) = u
+  have e₁ : √2 * (1 + u) / (1 - u) - √2 = √2 * 2 * u / (1 - u) := by field_simp; ring
+  have e₂ : √2 * (1 + u) / (1 - u) + √2 = √2 * 2 / (1 - u) := by field_simp; ring
+  have hz2 : √2 * (1 + u) / (1 - u) ≠ -√2 := by
+    rw [ne_eq, ← sub_eq_zero, sub_neg_eq_add, e₂]
+    exact div_ne_zero (mul_ne_zero h20 two_ne_zero) hu1
+  have h := w_sub_div_w_add (ne_zero_of_mem_C hz) hz2
+  rw [e₁, e₂, div_div_div_cancel_right₀ hu1,
+    mul_div_cancel_left₀ _ (mul_ne_zero h20 two_ne_zero), huq, hq] at h
+  -- (w - 2√2)/(w + 2√2) = (W - 2√2)/(W + 2√2) より w = W
+  have hw := w_add_ne_zero (ne_zero_of_mem_C hz) hz2
+  rw [div_eq_div_iff hw hW''] at h
+  have ha' : ((2 * √2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  exact mul_left_cancel₀ (mul_ne_zero two_ne_zero ha') (by linear_combination h)
+
+/-- (3) 別解（円周角）：w は ±2√2 を直径の両端とする円の上半分（両端を含む）全体を動くので，
+Im w のとりうる値の範囲は 0 以上 2√2 以下。 -/
+theorem part3 : (fun z ↦ (w z).im) '' C = Set.Icc 0 (2 * √2) := by
+  ext v
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    obtain ⟨h₁, h₂⟩ := w_mem_semicircle hz
+    exact ⟨h₂, h₁ ▸ Complex.im_le_norm (w z)⟩
+  · rintro ⟨h₁, h₂⟩
+    rcases h₁.eq_or_lt with rfl | h₁
+    · -- v = 0 は z = √2 のとき
+      refine ⟨√2, ?_, by simp only [w_sqrt_two.1, ofReal_im]⟩
+      rw [mem_C_iff, ← sub_zero (√2 : ℂ), sub_right_comm, sub_zero]
+      apply (pow_left_inj₀ (norm_nonneg _) (by norm_num) two_ne_zero).1
+      rw [Complex.sq_norm, normSq_apply]
+      simp
+      norm_num
+    · -- v > 0 は半円上の点 √(8 - v²) + vi をとる
+      have hs : (2 * √2) ^ 2 = 8 := by rw [mul_pow, sq_sqrt (by norm_num)]; norm_num
+      have h8 : 0 ≤ 8 - v ^ 2 := by
+        rw [← hs]
+        exact sub_nonneg.2 (pow_le_pow_left₀ h₁.le h₂ 2)
+      obtain ⟨z, hz, hw⟩ := exists_w_eq (W := ⟨√(8 - v ^ 2), v⟩) (by
+        rw [Complex.norm_eq_sqrt_sq_add_sq, sq_sqrt h8, sub_add_cancel, ← hs,
+          sqrt_sq (by positivity)]) h₁
+      exact ⟨z, hz, by simp only [hw]⟩
+
+end Alt.InscribedAngle
+
 end NyushiMath.YNU.Y2025.LateScience.Problem03

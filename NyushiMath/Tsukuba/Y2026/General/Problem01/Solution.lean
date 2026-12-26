@@ -287,4 +287,110 @@ theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 
 
 end Alt.CrossProduct
 
+namespace Alt.SkewLines
+
+/-- 直線 PQ は平面 x + y + z = 1/3 に含まれる。 -/
+theorem line_PQ_subset {X : Space} (hX : X ∈ line[ℝ, P, Q]) : X 0 + X 1 + X 2 = 1 / 3 := by
+  obtain ⟨t, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hX
+  simp [AffineMap.lineMap_apply_module, P, Q]
+  ring
+
+/-- S(0, r, 1 - r) は平面 x + y + z = 1 上にあるので，直線 PQ 上の点 X について，XS→ の成分の和は
+2/3 で，|XS→|² = 4/27 + (XS→ - (2/9)(1, 1, 1) の大きさの 2 乗)（2 平面 x + y + z = 1/3，
+x + y + z = 1 の距離は 2√3/9 で，(1, 1, 1) は平面に垂直）。 -/
+theorem dist_sq_eq {X : Space} (hX : X ∈ line[ℝ, P, Q]) (r : ℝ) :
+    dist !₂[0, r, 1 - r] X ^ 2 =
+      4 / 27 + ((-X 0 - 2 / 9) ^ 2 + (r - X 1 - 2 / 9) ^ 2 + (1 - r - X 2 - 2 / 9) ^ 2) := by
+  rw [NyushiMath.dist_sq_eq_fin_three]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  linear_combination (-4 / 9 : ℝ) * line_PQ_subset hX
+
+/-- (2√3/9)² = 4/27。 -/
+theorem two_mul_sqrt_three_div_sq : (2 * √3 / 9) ^ 2 = 4 / 27 := by
+  rw [div_pow, mul_pow, Real.sq_sqrt (by norm_num)]
+  norm_num
+
+/-- S と直線 PQ の距離 h は，平行な 2 平面 x + y + z = 1/3，x + y + z = 1 の距離 2√3/9 以上。 -/
+theorem le_infDist (r : ℝ) :
+    2 * √3 / 9 ≤ Metric.infDist !₂[0, r, 1 - r] (line[ℝ, P, Q] : Set Space) := by
+  refine (Metric.le_infDist ⟨P, left_mem_affineSpan_pair ℝ P Q⟩).2 fun X hX ↦ ?_
+  refine le_of_sq_le_sq ?_ dist_nonneg
+  rw [two_mul_sqrt_three_div_sq, dist_sq_eq hX]
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- h = 2√3/9 となるのは r = 7/9 のときだけ：S から直線 PQ に下ろした垂線の足 K について
+KS→ = (2/9)(1, 1, 1)，つまり K(-2/9, r - 2/9, 7/9 - r) となるときで，K が直線 PQ 上にあるのは
+r = 7/9 のとき。 -/
+theorem infDist_eq_iff (r : ℝ) :
+    Metric.infDist !₂[0, r, 1 - r] (line[ℝ, P, Q] : Set Space) = 2 * √3 / 9 ↔ r = 7 / 9 := by
+  constructor
+  · intro h
+    obtain ⟨K, hK, hKd⟩ := (AffineSubspace.isClosed_of_finiteDimensional
+      line[ℝ, P, Q]).exists_infDist_eq_dist ⟨P, left_mem_affineSpan_pair ℝ P Q⟩ !₂[0, r, 1 - r]
+    have hd := dist_sq_eq hK r
+    rw [← hKd, h, two_mul_sqrt_three_div_sq] at hd
+    -- z 座標を比べて 1 - r - 0 = 2/9
+    have hz : (1 - r - K 2 - 2 / 9) ^ 2 = 0 := by
+      linarith [sq_nonneg (-K 0 - 2 / 9), sq_nonneg (r - K 1 - 2 / 9),
+        sq_nonneg (1 - r - K 2 - 2 / 9)]
+    rw [coord_two_eq_zero_of_mem_line_PQ hK] at hz
+    linarith [pow_eq_zero_iff two_ne_zero |>.1 hz]
+  · rintro rfl
+    refine le_antisymm ?_ (le_infDist _)
+    -- K(-2/9, 5/9, 0) は OK→ = OP→ + (5/3)PQ→ より直線 PQ 上にある
+    have hK : (!₂[-2 / 9, 5 / 9, 0] : Space) ∈ line[ℝ, P, Q] := by
+      refine mem_affineSpan_pair_iff_exists_lineMap_eq.2 ⟨5 / 3, ?_⟩
+      rw [AffineMap.lineMap_apply_module, P, Q, NyushiMath.vec_smul_fin_three,
+        NyushiMath.vec_smul_fin_three, NyushiMath.vec_add_fin_three,
+        NyushiMath.vec_eq_iff_fin_three]
+      norm_num
+    refine (Metric.infDist_le_dist_of_mem hK).trans (le_of_sq_le_sq ?_ (by positivity))
+    rw [dist_sq_eq hK, two_mul_sqrt_three_div_sq]
+    simp
+    norm_num
+
+/-- 底辺 PQ = √2/3 は一定で，三角形 PQS の面積は (√2/6)h（h は S と直線 PQ の距離）。 -/
+theorem area_eq (r : ℝ) : area !₂[0, r, 1 - r] =
+    √2 / 3 * Metric.infDist !₂[0, r, 1 - r] (line[ℝ, P, Q] : Set Space) / 2 := by
+  have hPQ : dist P Q = √2 / 3 := by
+    rw [dist_comm, dist_eq_norm, ← Real.sqrt_sq (norm_nonneg _), norm_sq_PQ,
+      show (2 / 9 : ℝ) = 2 / 3 ^ 2 by norm_num, Real.sqrt_div' _ (by positivity),
+      Real.sqrt_sq (by norm_num)]
+  rw [area, show ({P, Q, !₂[0, r, 1 - r]} : Set Space) = {!₂[0, r, 1 - r], P, Q} by
+    rw [Set.pair_comm Q, Set.insert_comm P],
+    NyushiMath.area_triangle_infDist_hausdorff, hPQ]
+
+/-- h = 2√3/9 のときの面積は (1/2)・(√2/3)・(2√3/9) = √6/27。 -/
+theorem area_min : √2 / 3 * (2 * √3 / 9) / 2 = √6 / 27 := by
+  rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
+  ring
+
+/-- 面積の最小値は √6/27（r = 7/9 で h が最小値 2√3/9 をとる）。 -/
+theorem isLeast_values : IsLeast values (√6 / 27) := by
+  have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+  constructor
+  · refine ⟨7 / 9, h79, _, isS_of_eq h79, ?_⟩
+    rw [area_eq, (infDist_eq_iff _).2 rfl, area_min]
+  · rintro a ⟨r, hr, S, hS, rfl⟩
+    rw [(part2 r hr S).1 hS, area_eq, ← area_min]
+    gcongr
+    exact le_infDist r
+
+/-- (3) 別解（ねじれの位置の 2 直線の距離）：三角形 PQS の面積の最小値は √6/27 で，そのときの r の
+値は 7/9。 -/
+theorem part3 : IsLeast values (√6 / 27) ∧ ∀ r, IsMinimizer r ↔ r = 7 / 9 := by
+  refine ⟨isLeast_values, fun r ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨hr, S, hS, hl⟩
+    have h := hl.unique isLeast_values
+    rw [(part2 r hr S).1 hS, area_eq, ← area_min] at h
+    have h2 : 0 < √2 / 3 := by positivity
+    exact (infDist_eq_iff r).1 (mul_left_cancel₀ h2.ne' (by linarith))
+  · rintro rfl
+    have h79 : (7 / 9 : ℝ) ∈ Set.Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+    refine ⟨h79, _, isS_of_eq h79, ?_⟩
+    rw [area_eq, (infDist_eq_iff _).2 rfl, area_min]
+    exact isLeast_values
+
+end Alt.SkewLines
+
 end NyushiMath.Tsukuba.Y2026.General.Problem01

@@ -631,4 +631,73 @@ theorem part2 {a : ℝ} {f : ℝ → ℝ} {Q : Plane} (ha : a ∈ Ioo 0 1) (hf :
   · rw [← sub_eq_zero, hdiff, mul_eq_zero, or_iff_right hpos.ne', sub_eq_zero]
   · rw [← sub_pos, hdiff, mul_pos_iff_of_pos_left hpos, sub_pos]
 
+namespace Alt.IntegrationByParts
+
+/-- 部分積分の後の被積分関数の積分：2ax²/(a² - x²) = a{(a² + x²)/(a² - x²) - 1} で，第1項の積分は
+条件 (i) の曲線の長さなので，∫_0^{a/2} 2ax²/(a² - x²) dx = a{(a log 3 - a/2) - a/2}
+= a²(log 3 - 1)。 -/
+theorem integral_eq_length {a : ℝ} (ha : 0 < a) :
+    ∫ x in 0..a / 2, x * (2 * a * x / (a ^ 2 - x ^ 2)) = a ^ 2 * (log 3 - 1) := by
+  have h2 : a / 2 ∈ Ico 0 a := ⟨by linarith, by linarith⟩
+  have h3 : (a + a / 2) / (a - a / 2) = 3 := by
+    rw [div_eq_iff (by linarith)]
+    ring
+  have hcongr : ∀ x ∈ uIcc 0 (a / 2), x * (2 * a * x / (a ^ 2 - x ^ 2)) =
+      a * ((a ^ 2 + x ^ 2) / (a ^ 2 - x ^ 2) - 1) := fun x hx ↦ by
+    rw [uIcc_of_le h2.1] at hx
+    have : a ^ 2 - x ^ 2 ≠ 0 := by nlinarith [hx.1, hx.2]
+    field_simp
+    ring
+  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub ((continuousOn_speed h2.2).intervalIntegrable_of_Icc h2.1)
+      (by simp), integral_speed h2, h3, intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
+/-- S₁(a) = [x f(x)]_0^{a/2} - ∫_0^{a/2} x f'(x) dx = ∫_0^{a/2} 2ax²/(a² - x²) dx = a²(log 3 - 1)。
+f(a/2) = 0 なので，部分積分の端の項は両端で消える。 -/
+theorem S₁_eq {a : ℝ} {f : ℝ → ℝ} (ha : 0 < a) (hf : IsF a f) :
+    S₁ a f = a ^ 2 * (log 3 - 1) := by
+  have h2 : a / 2 ∈ Ico 0 a := ⟨by linarith, by linarith⟩
+  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+    (u := f) (v := fun x ↦ x) (u' := fun x ↦ -(2 * a * x / (a ^ 2 - x ^ 2))) (v' := fun _ ↦ 1)
+    (a := 0) (b := a / 2)
+    (by
+      rw [uIcc_of_le h2.1]
+      exact hf.1.continuousOn.mono fun x hx ↦ ⟨hx.1, hx.2.trans_lt h2.2⟩)
+    continuousOn_id
+    (fun x hx ↦ by
+      rw [min_eq_left h2.1, max_eq_right h2.1] at hx
+      exact (hasDerivWithinAt_f hf ⟨hx.1.le, hx.2.trans h2.2⟩).hasDerivAt
+        (Ico_mem_nhds hx.1 (hx.2.trans h2.2)))
+    (fun x _ ↦ hasDerivAt_id' x)
+    ((continuousOn_slope h2.2).intervalIntegrable_of_Icc h2.1) (by simp)
+  simp only [mul_one, hf.2.2.2, zero_mul, mul_zero, sub_zero, zero_sub] at hparts
+  rw [S₁_eq_integral ha hf, hparts, ← integral_eq_length ha, ← intervalIntegral.integral_neg]
+  exact intervalIntegral.integral_congr fun x _ ↦ by ring
+
+/-- 問2 別解（部分積分）：0 < a < 1 のとき，S₁(a) と S₂(a) の大小は a = 20 - 18 log 3（0 と 1 の間の
+数）を境に入れかわる：S₁(a) < S₂(a) となるのは a < 20 - 18 log 3，S₁(a) = S₂(a) となるのは
+a = 20 - 18 log 3，S₁(a) > S₂(a) となるのは a > 20 - 18 log 3 のとき。 -/
+theorem part2 {a : ℝ} {f : ℝ → ℝ} {Q : Plane} (ha : a ∈ Ioo 0 1) (hf : IsF a f)
+    (hQ : IsQ a f Q) :
+    20 - 18 * log 3 ∈ Ioo 0 1 ∧
+      (S₁ a f < S₂ a Q ↔ a < 20 - 18 * log 3) ∧
+      (S₁ a f = S₂ a Q ↔ a = 20 - 18 * log 3) ∧
+      (S₂ a Q < S₁ a f ↔ 20 - 18 * log 3 < a) := by
+  have hlo : 1.09 < log 3 := by linarith [log_three_gt_d9]
+  have hhi : log 3 < 1.10 := by linarith [log_three_lt_d9]
+  -- S₁(a) - S₂(a) = a²{a - (20 - 18 log 3)}/18
+  have hdiff : S₁ a f - S₂ a Q = a ^ 2 / 18 * (a - (20 - 18 * log 3)) := by
+    rw [S₁_eq ha.1 hf, S₂_eq ha hf hQ]
+    ring
+  have hpos : 0 < a ^ 2 / 18 := by
+    have := ha.1
+    positivity
+  refine ⟨⟨by linarith, by linarith⟩, ?_, ?_, ?_⟩
+  · rw [← sub_neg, hdiff, ← mul_zero (a ^ 2 / 18), mul_lt_mul_iff_right₀ hpos, sub_neg]
+  · rw [← sub_eq_zero, hdiff, mul_eq_zero, or_iff_right hpos.ne', sub_eq_zero]
+  · rw [← sub_pos, hdiff, mul_pos_iff_of_pos_left hpos, sub_pos]
+
+end Alt.IntegrationByParts
+
 end NyushiMath.NMS.Y2026.Medicine.Problem04

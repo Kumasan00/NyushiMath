@@ -292,4 +292,140 @@ theorem part2 : points = {!₂[0, 3 / 2]} := by
     · rw [vsub_eq_smul hmP, vsub_eq_smul hmQ, lineAngle_normal_iff (by simp) (by norm_num)]
       norm_num
 
+namespace Alt.TanAddition
+
+/-- 2法線のなす角は2接線のなす角に等しい：(-p, 1)，(-q, 1) は (1, p)，(1, q) を 90° 回転した
+ベクトルなので，(-p, 1)，(-q, 1) のなす角は (1, p)，(1, q) のなす角に等しい。 -/
+theorem angle_normal_eq (p q : ℝ) :
+    InnerProductGeometry.angle (!₂[-p, 1] : Plane) !₂[-q, 1] =
+      InnerProductGeometry.angle (!₂[1, p] : Plane) !₂[1, q] := by
+  have hn (t : ℝ) : ‖(!₂[-t, 1] : Plane)‖ = ‖(!₂[1, t] : Plane)‖ := by
+    rw [← pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero,
+      NyushiMath.norm_sq_eq_fin_two, NyushiMath.norm_sq_eq_fin_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    ring
+  rw [InnerProductGeometry.angle, InnerProductGeometry.angle, hn, hn,
+    NyushiMath.inner_eq_fin_two, NyushiMath.inner_eq_fin_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  ring_nf
+
+/-- 傾き p，q の2接線の x 軸とのなす角を α，β（tan α = p，tan β = q，-π/2 < α，β < π/2）とすると，
+法線の方向ベクトル (-p, 1)，(-q, 1)（の 0 でない定数倍）を方向ベクトルとする2直線のなす角は，
+|α - β| と π - |α - β| の小さい方。 -/
+theorem lineAngle_normal_eq {p q k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0) :
+    lineAngle (k • !₂[-p, 1]) (l • !₂[-q, 1]) =
+      min |arctan p - arctan q| (π - |arctan p - arctan q|) := by
+  rw [lineAngle, NyushiMath.lineAngle_smul_smul hk hl, angle_normal_eq,
+    NyushiMath.angle_slope_fin_two]
+
+/-- |δ| と π - |δ| の小さい方が 45°，すなわち δ が ±45° か ±135° のとき，|tan δ| = 1，cos δ ≠ 0。 -/
+theorem abs_tan_eq_one {δ : ℝ} (h : min |δ| (π - |δ|) = π / 4) : |tan δ| = 1 ∧ cos δ ≠ 0 := by
+  have hc : cos (π / 4) ≠ 0 := (cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith [pi_pos]⟩).ne'
+  have h' : |δ| = π / 4 ∨ |δ| = π - π / 4 := by
+    rcases min_choice |δ| (π - |δ|) with e | e
+    · exact Or.inl (e ▸ h)
+    · exact Or.inr (by linarith)
+  have ht : tan |δ| = 1 ∨ tan |δ| = -1 :=
+    h'.imp (fun e ↦ by rw [e, tan_pi_div_four]) fun e ↦ by rw [e, tan_pi_sub, tan_pi_div_four]
+  have hc' : cos |δ| ≠ 0 := by
+    rcases h' with e | e
+    · rwa [e]
+    · rwa [e, cos_pi_sub, neg_ne_zero]
+  rw [cos_abs] at hc'
+  refine ⟨?_, hc'⟩
+  rcases abs_choice δ with e | e <;> rw [e] at ht
+  · rcases ht with ht | ht <;> simp [ht]
+  · rw [tan_neg] at ht
+    rcases ht with ht | ht
+    · rw [← abs_neg, ht, abs_one]
+    · rw [← abs_neg, ht, abs_neg, abs_one]
+
+/-- 1 + pq = 0 のとき2接線は垂直で，cos(α - β) = 0（tan α = p，tan β = q）。 -/
+theorem cos_sub_eq_zero {p q : ℝ} (h : 1 + p * q = 0) : cos (arctan p - arctan q) = 0 := by
+  rw [cos_sub, cos_arctan, cos_arctan, sin_arctan, sin_arctan, div_mul_div_comm, div_mul_div_comm,
+    ← add_div, one_mul, h, zero_div]
+
+/-- tan の加法定理：傾き p，q の2接線（したがって2法線）のなす角が 45° なら，1 + pq ≠ 0 で
+|(p - q)/(1 + pq)| = tan 45° = 1。 -/
+theorem abs_div_eq_one {p q k l : ℝ} (hk : k ≠ 0) (hl : l ≠ 0)
+    (h : lineAngle (k • !₂[-p, 1]) (l • !₂[-q, 1]) = π / 4) :
+    1 + p * q ≠ 0 ∧ |(p - q) / (1 + p * q)| = 1 := by
+  rw [lineAngle_normal_eq hk hl] at h
+  obtain ⟨ht, hc⟩ := abs_tan_eq_one h
+  refine ⟨fun h0 ↦ hc (cos_sub_eq_zero h0), ?_⟩
+  rwa [tan_sub' ⟨fun _ ↦ arctan_ne_mul_pi_div_two _, fun _ ↦ arctan_ne_mul_pi_div_two _⟩,
+    tan_arctan, tan_arctan] at ht
+
+/-- p + q = 1 のとき，(p - q)² = (p + q)² - 4pq = 1 - 4pq なので，|(p - q)/(1 + pq)| = 1 から
+s = pq は 1 - 4s = (1 + s)²，すなわち s² + 6s = 0 を満たし，pq = 0 または pq = -6。 -/
+theorem pq_eq {p q : ℝ} (hpq : p + q = 1) (h1 : 1 + p * q ≠ 0)
+    (h : |(p - q) / (1 + p * q)| = 1) : p * q = 0 ∨ p * q = -6 := by
+  rw [abs_div, div_eq_one_iff_eq (abs_ne_zero.2 h1), ← sq_eq_sq_iff_abs_eq_abs] at h
+  have hs : p * q * (p * q + 6) = 0 := by
+    linear_combination -h + (p + q + 1) * hpq
+  exact (mul_eq_zero.1 hs).imp_right fun h ↦ by linarith
+
+/-- (2) 別解（tan の加法定理）：条件を満たす点 A は (0, 3/2) だけ。 -/
+theorem part2 : points = {!₂[0, 3 / 2]} := by
+  ext A
+  rw [Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨p, q, P, Q, rfl, rfl, hAP, hAQ, hmP, hmQ, hang, hpq⟩
+    rw [meetsPerpAt_line_iff] at hmP hmQ
+    -- A ≠ P，A ≠ Q より，ベクトル AP，AQ の係数は 0 でない
+    have hkP : p ^ 2 / 2 - A 1 ≠ 0 := by
+      intro h
+      apply hAP
+      rw [eq_comm, ← vsub_eq_zero_iff_eq, vsub_eq_smul hmP, h, zero_smul]
+    have hkQ : q ^ 2 / 2 - A 1 ≠ 0 := by
+      intro h
+      apply hAQ
+      rw [eq_comm, ← vsub_eq_zero_iff_eq, vsub_eq_smul hmQ, h, zero_smul]
+    rw [vsub_eq_smul hmP, vsub_eq_smul hmQ] at hang
+    obtain ⟨h1, ht⟩ := abs_div_eq_one hkP hkQ hang
+    have hne : p ≠ q := by
+      rintro rfl
+      simp at ht
+    obtain ⟨hb, ha⟩ := intersection hne hmP hmQ
+    have hb' : A 1 = 1 + (1 - p * q) / 2 := by
+      rw [hb]
+      linear_combination (p + q + 1) / 2 * hpq
+    rcases pq_eq hpq h1 ht with h | h
+    · -- pq = 0 のとき A = (0, 3/2)
+      ext i
+      fin_cases i
+      · simp [ha, h]
+      · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one, hb', h]
+        norm_num
+    · -- pq = -6 のとき {p, q} = {3, -2} で，A = (3, 9/2) は P または Q に一致してしまう
+      exfalso
+      have hp : (p - 3) * (p + 2) = 0 := by linear_combination p * hpq - h
+      rcases mul_eq_zero.1 hp with h' | h'
+      · have hp : p = 3 := by linarith
+        exact hkP (by rw [hb', h, hp]; norm_num)
+      · have hq : q = 3 := by linarith
+        exact hkQ (by rw [hb', h, hq]; norm_num)
+  · rintro rfl
+    have hmP :
+        (0 : ℝ) ^ 3 / 2 + (1 - (!₂[0, 3 / 2] : Plane) 1) * 0 - (!₂[0, 3 / 2] : Plane) 0 = 0 := by
+      simp
+    have hmQ :
+        (1 : ℝ) ^ 3 / 2 + (1 - (!₂[0, 3 / 2] : Plane) 1) * 1 - (!₂[0, 3 / 2] : Plane) 0 = 0 := by
+      simp
+      norm_num
+    refine ⟨0, 1, _, _, rfl, rfl, ?_, ?_, (meetsPerpAt_line_iff _ _).2 hmP,
+      (meetsPerpAt_line_iff _ _).2 hmQ, ?_, by norm_num⟩
+    · intro h
+      have := congrArg (· 1) h
+      norm_num at this
+    · intro h
+      have := congrArg (· 1) h
+      norm_num at this
+    · -- 傾き 0，1 の2接線の x 軸とのなす角は 0，π/4
+      rw [vsub_eq_smul hmP, vsub_eq_smul hmQ, lineAngle_normal_eq (by simp) (by norm_num),
+        arctan_zero, arctan_one, zero_sub, abs_neg, abs_of_pos (by positivity),
+        min_eq_left (by linarith [pi_pos])]
+
+end Alt.TanAddition
+
 end NyushiMath.Chiba.Y2025.LateScience.Problem03

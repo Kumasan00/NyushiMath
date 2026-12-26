@@ -146,4 +146,113 @@ theorem main :
     · rw [he, hc, div_div, mul_one_div_cancel hneg.ne, div_one]
     · rw [he, hs, div_div, mul_one_div_cancel hneg.ne, div_one]
 
+namespace Alt.FocusDirectrix
+
+/-- -π/4 < θ < π/4 のとき，k = 1/(1 - √2 cos θ) とおくと k < 0 で，Q = (k cos θ, k sin θ)，
+k = 1 + √2x。 -/
+theorem exists_k {θ x y : ℝ} (h₁ : -(π / 4) < θ) (h₂ : θ < π / 4) (hQ : IsQ θ (x, y, 0)) :
+    ∃ k < 0, x = k * cos θ ∧ y = k * sin θ ∧ k = 1 + √2 * x := by
+  have hd := one_sub_sqrt_two_mul_cos_neg h₁ h₂
+  obtain ⟨hx, hy⟩ := (isQ_iff hd.ne).1 hQ
+  have hk : 1 / (1 - √2 * cos θ) * (1 - √2 * cos θ) = 1 := one_div_mul_cancel hd.ne
+  have hx' : x = 1 / (1 - √2 * cos θ) * cos θ := by rw [hx]; ring
+  refine ⟨1 / (1 - √2 * cos θ), one_div_neg.2 hd, hx', by rw [hy]; ring, ?_⟩
+  linear_combination hk - √2 * hx'
+
+/-- 原点からの距離が，直線 x = -1/√2 からの距離の √2 倍である点 (x, y) の軌跡（O を焦点，
+x = -1/√2 を準線とする離心率 √2 の2次曲線）は，双曲線 (x + √2)² - y² = 1。 -/
+theorem focus_directrix_iff (x y : ℝ) :
+    √(x ^ 2 + y ^ 2) = √2 * |x + 1 / √2| ↔ (x + √2) ^ 2 - y ^ 2 = 1 := by
+  have hs := sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h2 : √2 ≠ 0 := (sqrt_pos.2 two_pos).ne'
+  rw [← sq_eq_sq₀ (sqrt_nonneg _) (by positivity), sq_sqrt (by positivity), mul_pow, sq_abs,
+    ← mul_pow, show √2 * (x + 1 / √2) = 1 + √2 * x by field_simp; ring]
+  constructor <;> intro h
+  · linear_combination -h + (1 - x ^ 2) * hs
+  · linear_combination -h + (1 - x ^ 2) * hs
+
+/-- k = 1 + √2x，(x, y) = (k cos θ, k sin θ) のとき，OQ = |k| = √2|x + 1/√2|：
+原点からの距離と直線 x = -1/√2 からの距離の比は一定値 √2。 -/
+theorem dist_eq {k θ x y : ℝ} (hx : x = k * cos θ) (hy : y = k * sin θ) (hk : k = 1 + √2 * x) :
+    √(x ^ 2 + y ^ 2) = √2 * |x + 1 / √2| := by
+  have h2 : 0 < √2 := sqrt_pos.2 two_pos
+  have h : x ^ 2 + y ^ 2 = k ^ 2 := by
+    rw [hx, hy]
+    linear_combination k ^ 2 * cos_sq_add_sin_sq θ
+  rw [h, sqrt_sq_eq_abs, ← abs_of_pos h2, ← abs_mul, abs_of_pos h2, hk]
+  congr 1
+  field_simp
+  ring
+
+/-- 双曲線 (x + √2)² - y² = 1 上では，準線の左側（1 + √2x < 0）にあることは左の枝（x < -√2）に
+あることと同値（右の枝は x ≥ 1 - √2 > -1/√2）。 -/
+theorem left_branch_iff {x y : ℝ} (h : (x + √2) ^ 2 - y ^ 2 = 1) :
+    1 + √2 * x < 0 ↔ x < -√2 := by
+  have hs := sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h2 : 0 < √2 := sqrt_pos.2 two_pos
+  constructor
+  · intro hk
+    by_contra! hx
+    -- x + √2 ≥ 0 なら x + √2 ≥ 1 で，1 + √2x ≥ √2 - 1 > 0。
+    have h1 : 1 ≤ x + √2 := by nlinarith [sq_nonneg y]
+    nlinarith
+  · intro hx
+    nlinarith
+
+/-- 左の枝の点 (x, y) では，k = 1 + √2x < 0，x² + y² = k² なので，(x, y) = (k cos θ, k sin θ)
+となる θ が -π/4 < θ < π/4 にとれる（1 - √2 cos θ = 1/k < 0 より cos θ > √2/2）。 -/
+theorem exists_theta {x y : ℝ} (hk : 1 + √2 * x < 0)
+    (hd : √(x ^ 2 + y ^ 2) = √2 * |x + 1 / √2|) :
+    ∃ θ, -(π / 4) < θ ∧ θ < π / 4 ∧ x = (1 + √2 * x) * cos θ ∧ y = (1 + √2 * x) * sin θ ∧
+      1 - √2 * cos θ = 1 / (1 + √2 * x) := by
+  have hs := sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have h2 : 0 < √2 := sqrt_pos.2 two_pos
+  have hsq : x ^ 2 + y ^ 2 = (1 + √2 * x) ^ 2 := by
+    linear_combination (-1 : ℝ) * (focus_directrix_iff x y).1 hd + (1 - x ^ 2) * hs
+  obtain ⟨θ, ⟨hθ₁, hθ₂⟩, hc, hs'⟩ := NyushiMath.exists_cos_sin_Ico
+    (x := x / (1 + √2 * x)) (y := y / (1 + √2 * x))
+    (by rw [div_pow, div_pow, ← add_div, hsq, div_self (pow_ne_zero 2 hk.ne)]) (-π)
+  have he : 1 - √2 * cos θ = 1 / (1 + √2 * x) := by
+    have := hk.ne
+    rw [← hc]
+    field_simp
+    ring
+  have hcos : √2 / 2 < cos θ := by
+    have : 1 / (1 + √2 * x) < 0 := one_div_neg.2 hk
+    nlinarith
+  -- |θ| ≤ π で cos |θ| > cos (π/4) なので |θ| < π/4。
+  have habs : |θ| < π / 4 := by
+    by_contra! h
+    have := cos_le_cos_of_nonneg_of_le_pi (by positivity : 0 ≤ π / 4)
+      (abs_le.2 ⟨hθ₁, by linarith⟩) h
+    rw [cos_abs, cos_pi_div_four] at this
+    linarith
+  obtain ⟨h₁, h₂⟩ := abs_lt.1 habs
+  exact ⟨θ, h₁, h₂, by rw [← hc, mul_div_cancel₀ _ hk.ne], by rw [← hs', mul_div_cancel₀ _ hk.ne],
+    he⟩
+
+/-- 別解（焦点と準線）：θ が -π/4 < θ < π/4 を動くときの Q の軌跡は，双曲線 (x + √2)² - y² = 1 の
+x < -√2 の部分（左側の枝全体）である。 -/
+theorem main :
+    {X : ℝ × ℝ | ∃ θ, -(π / 4) < θ ∧ θ < π / 4 ∧ IsQ θ (X.1, X.2, 0)} =
+      {X | (X.1 + √2) ^ 2 - X.2 ^ 2 = 1 ∧ X.1 < -√2} := by
+  ext ⟨x, y⟩
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨θ, h₁, h₂, hQ⟩
+    obtain ⟨k, hk0, hx, hy, hk⟩ := exists_k h₁ h₂ hQ
+    have hh := (focus_directrix_iff x y).1 (dist_eq hx hy hk)
+    exact ⟨hh, (left_branch_iff hh).1 (hk ▸ hk0)⟩
+  · rintro ⟨hh, hx⟩
+    have hk := (left_branch_iff hh).2 hx
+    obtain ⟨θ, h₁, h₂, hxθ, hyθ, he⟩ := exists_theta hk ((focus_directrix_iff x y).2 hh)
+    have hd := one_sub_sqrt_two_mul_cos_neg h₁ h₂
+    refine ⟨θ, h₁, h₂, (isQ_iff hd.ne).2 ⟨?_, ?_⟩⟩
+    · rw [he, div_div_eq_mul_div, div_one, mul_comm]
+      exact hxθ
+    · rw [he, div_div_eq_mul_div, div_one, mul_comm]
+      exact hyθ
+
+end Alt.FocusDirectrix
+
 end NyushiMath.Kyoto.Y2025.Science.Problem05

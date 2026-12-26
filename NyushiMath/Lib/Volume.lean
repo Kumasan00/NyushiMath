@@ -62,8 +62,8 @@ open MeasureTheory Set Real RealInnerProductSpace
 
 /-- x 軸のまわりの回転体（x 軸からの距離が g(x) 以上 f(x) 以下の点全体）は，f，g が a ≤ x ≤ b で
 連続なら可測（閉集合）。 -/
-theorem measurableSet_solid_of_revolution {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a b))
-    (hg : ContinuousOn g (Icc a b)) :
+private theorem measurableSet_solid_of_revolution {f g : ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b)) :
     MeasurableSet {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
       g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
   have hc : IsClosed {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b} := isClosed_Icc.preimage continuous_fst
@@ -136,7 +136,7 @@ theorem radius_le_of_le {u v : ℝ} (huv : u ≤ v) :
 
 /-- u ≤ v，s ≥ 0 のとき，t が u ≤ t ≤ v を動くときの t² の値域は
 max(0, u, -v)² ≤ s ≤ max(v, -u)²（`solid_of_revolution_Icc_eq` で使う）。 -/
-theorem exists_mem_Icc_sq_eq_iff {u v s : ℝ} (huv : u ≤ v) (hs : 0 ≤ s) :
+private theorem exists_mem_Icc_sq_eq_iff {u v s : ℝ} (huv : u ≤ v) (hs : 0 ≤ s) :
     (∃ t ∈ Icc u v, s = t ^ 2) ↔ max 0 (max u (-v)) ^ 2 ≤ s ∧ s ≤ max v (-u) ^ 2 := by
   obtain ⟨h₀, h₁⟩ := radius_le_of_le huv
   constructor
@@ -557,7 +557,7 @@ theorem volume_shell {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Icc a
 
 /-- 座標空間で立体を x 軸方向に平行移動しても体積は変わらない（直線 x = c（z = 0）のまわりの
 回転体を y 軸のまわりの回転体に帰着するのに使う）。 -/
-theorem volume_preimage_sub_fst (c : ℝ) (S : Set (ℝ × ℝ × ℝ)) :
+private theorem volume_preimage_sub_fst (c : ℝ) (S : Set (ℝ × ℝ × ℝ)) :
     volume ((fun q : ℝ × ℝ × ℝ ↦ (q.1 - c, q.2)) ⁻¹' S) = volume S := by
   have h : (fun q : ℝ × ℝ × ℝ ↦ (q.1 - c, q.2)) = fun q ↦ ((-c, 0) : ℝ × ℝ × ℝ) + q := by
     funext q
@@ -914,7 +914,7 @@ theorem rotate_plane_eq {O : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hab : a ^ 
 /-- 円錐の側面（傘）を軸に垂直な円板に直しても体積は変わらない：各点を軸（x 軸）の向きに，軸からの
 距離の c 倍だけずらす変換 (t, y, z) ↦ (t + c√(y² + z²), y, z) は体積を保つ（傘型分割
 `volume_umbrella` で使う）。 -/
-theorem volume_preserving_flatten (c : ℝ) :
+private theorem volume_preserving_flatten (c : ℝ) :
     MeasurePreserving
       (fun q : ℝ × ℝ × ℝ ↦ (q.1 + c * √(q.2.1 ^ 2 + q.2.2 ^ 2), q.2)) volume volume := by
   have h : MeasurePreserving
@@ -1143,7 +1143,7 @@ theorem triangle_revolution_eq {A B P u : EuclideanSpace ℝ (Fin 3)} {m h p : �
 座標 x が dm ≤ hx，d(p - m) ≤ h(p - x) を満たす点全体の体積は πh²p/3。軸からの距離が r（0 ≤ r ≤ h）の
 円筒面による切り口の，軸に平行な長さは，垂線の足の座標 m によらず p(1 - r/h) だから，体積は
 2π∫_0^h r·p(1 - r/h) dr（バウムクーヘン積分）。 -/
-theorem volume_triangle_revolution_axis {B u : EuclideanSpace ℝ (Fin 3)} {m h p : ℝ}
+private theorem volume_triangle_revolution_axis {B u : EuclideanSpace ℝ (Fin 3)} {m h p : ℝ}
     (hu : ‖u‖ = 1) (hh : 0 < h) (hp : 0 < p) :
     (volume {Q | dist Q (B + inner ℝ u (Q - B) • u) * m ≤ h * inner ℝ u (Q - B) ∧
       dist Q (B + inner ℝ u (Q - B) • u) * (p - m) ≤ h * (p - inner ℝ u (Q - B))}).toReal =
@@ -1337,7 +1337,7 @@ theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCom
 
 /-- 四角錐を底面の対角線で分けた2つの四面体の重なり：底面 ABCD の対角線 AC と BD（線分）が交わるとき，
 四面体 PABC と PACD の共通部分は平面 PAC に含まれる。 -/
-theorem convexHull_pyramid_inter_subset_affineSpan {E : Type*} [NormedAddCommGroup E]
+private theorem convexHull_pyramid_inter_subset_affineSpan {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {P A B C D : E}
     (h : (segment ℝ A C ∩ segment ℝ B D).Nonempty) :
     convexHull ℝ {P, A, B, C} ∩ convexHull ℝ {P, A, C, D} ⊆ (affineSpan ℝ {P, A, C} : Set E) := by

@@ -337,7 +337,7 @@ theorem sum_prod_ite_card_eq {K : Type*} [CommRing K] {n : ℕ} (p : K) (k : ℕ
 /-- 最後の 1 回の結果で分ける（一般の形）：n + 1 回の試行の結果 ω : Fin (n + 1) → α についての f の和は，
 最初の n 回の結果 τ ごとの，τ のあとに最後の 1 回の結果 d を続けた列についての f の和を足したもの。袋の中身や
 今の位置によって次の回の確率が変わる試行など，列の確率が各回の重みの積にならないときにも使える。 -/
-theorem sum_snoc {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
+theorem sum_univ_snoc {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
     (f : (Fin (n + 1) → α) → M) :
     ∑ ω, f ω = ∑ τ : Fin n → α, ∑ d, f (Fin.snoc τ d) := by
   rw [← (Fin.snocEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type, sum_comm]
@@ -345,7 +345,7 @@ theorem sum_snoc {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
 
 /-- 最初の 1 回の結果で分ける（一般の形）：n + 1 回の試行の結果 ω : Fin (n + 1) → α についての f の和は，
 最初の 1 回の結果 d ごとの，d のあとに残りの n 回の結果 τ を続けた列についての f の和を足したもの。 -/
-theorem sum_cons {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
+theorem sum_univ_cons {α M : Type*} [Fintype α] [AddCommMonoid M] {n : ℕ}
     (f : (Fin (n + 1) → α) → M) :
     ∑ ω, f ω = ∑ d, ∑ τ : Fin n → α, f (Fin.cons d τ) := by
   rw [← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
@@ -359,35 +359,35 @@ theorem ofFn_snoc {α : Type*} {n : ℕ} (τ : Fin n → α) (d : α) :
 
 /-- 最後の 1 回の結果で分ける（結果をリストで受ける形）：n + 1 回の試行の結果のリスト l についての f の和は，
 最初の n 回の結果のリストごとの，そのあとに最後の 1 回の結果 d を続けたリストについての f の和を足したもの。
-`sum_snoc` で f が結果のリストだけで決まる場合。 -/
+`sum_univ_snoc` で f が結果のリストだけで決まる場合。 -/
 theorem sum_ofFn_append {α M : Type*} [Fintype α] [AddCommMonoid M] (n : ℕ) (f : List α → M) :
     ∑ ω : Fin (n + 1) → α, f (List.ofFn ω) =
       ∑ τ : Fin n → α, ∑ d, f (List.ofFn τ ++ [d]) := by
-  simp only [sum_snoc, ofFn_snoc]
+  simp only [sum_univ_snoc, ofFn_snoc]
 
 /-- 最後の 1 回の結果で場合分けする（重み付き）：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
 Q を満たすものについての，各回の結果の重み w（確率など）の積の和は，最後の 1 回の結果 d ごとの，
 w d と，最初の n 回の結果 τ で τ のあとに d を続けた列が Q を満たすものについての重みの積の和との
-積の和。`sum_snoc` で f が重みの積（Q を満たさない列では 0）の場合。 -/
+積の和。`sum_univ_snoc` で f が重みの積（Q を満たさない列では 0）の場合。 -/
 theorem sum_filter_prod_snoc {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ} (w : α → K)
     (Q : (Fin (n + 1) → α) → Prop) [DecidablePred Q] :
     ∑ ω with Q ω, ∏ i, w (ω i) =
       ∑ d, w d * ∑ τ : Fin n → α with Q (Fin.snoc τ d), ∏ i, w (τ i) := by
   simp only [sum_filter, mul_sum]
-  rw [sum_snoc, sum_comm]
+  rw [sum_univ_snoc, sum_comm]
   refine sum_congr rfl fun d _ ↦ sum_congr rfl fun τ _ ↦ ?_
   simp [Fin.prod_univ_castSucc, mul_ite, mul_comm]
 
 /-- 最初の 1 回の結果で場合分けする（重み付き）：n + 1 回の試行の結果 ω : Fin (n + 1) → α のうち
 Q を満たすものについての，各回の結果の重み w（確率など）の積の和は，最初の 1 回の結果 d ごとの，
 w d と，残りの n 回の結果 τ で d のあとに τ を続けた列が Q を満たすものについての重みの積の和との
-積の和。`sum_cons` で f が重みの積（Q を満たさない列では 0）の場合。 -/
+積の和。`sum_univ_cons` で f が重みの積（Q を満たさない列では 0）の場合。 -/
 theorem sum_filter_prod_cons {α K : Type*} [Fintype α] [CommSemiring K] {n : ℕ} (w : α → K)
     (Q : (Fin (n + 1) → α) → Prop) [DecidablePred Q] :
     ∑ ω with Q ω, ∏ i, w (ω i) =
       ∑ d, w d * ∑ τ : Fin n → α with Q (Fin.cons d τ), ∏ i, w (τ i) := by
   simp only [sum_filter, mul_sum]
-  rw [sum_cons]
+  rw [sum_univ_cons]
   refine sum_congr rfl fun d _ ↦ sum_congr rfl fun τ _ ↦ ?_
   simp [Fin.prod_univ_succ, mul_ite]
 

@@ -113,7 +113,7 @@ theorem gaussianReal_real_Icc_zero {u : ℝ} (hu : 0 ≤ u) :
 
 /-- e⁻ᵗ のべき級数の打ち切り：t ≧ 0 のとき，Σ (-t)ᵏ/k! を n 項で打ち切った和は，n が偶数なら e⁻ᵗ 以下，
 奇数なら e⁻ᵗ 以上。n についての帰納法で，差を微分して増減を調べて示す。 -/
-theorem exp_neg_sub_sum_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+private theorem exp_neg_sub_sum_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ (-1) ^ n * (Real.exp (-t) - ∑ k ∈ Finset.range n, (-t) ^ k / k.factorial) := by
   induction n generalizing t with
   | zero => simpa using (Real.exp_pos _).le
@@ -147,7 +147,7 @@ theorem exp_neg_sub_sum_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     simp [Finset.sum_range_succ']
 
 /-- e^(-x²/2) のべき級数を n 項で打ち切った和の項別積分。 -/
-theorem integral_sum_neg_sq_div_two_pow (n : ℕ) (u : ℝ) :
+private theorem integral_sum_neg_sq_div_two_pow (n : ℕ) (u : ℝ) :
     ∫ x in (0 : ℝ)..u, ∑ k ∈ Finset.range n, (-(x ^ 2 / 2)) ^ k / k.factorial =
       ∑ k ∈ Finset.range n, (-1 / 2) ^ k / k.factorial * (u ^ (2 * k + 1) / (2 * k + 1)) := by
   rw [intervalIntegral.integral_finsetSum

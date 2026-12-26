@@ -30,7 +30,7 @@ open MeasureTheory Set
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- 弦の長さは速さの積分以下：‖f(y) - f(x)‖ ≤ ∫_x^y ‖f'(t)‖ dt。 -/
-theorem norm_sub_le_integral_norm {f f' : ℝ → E} {x y : ℝ} (hxy : x ≤ y)
+private theorem norm_sub_le_integral_norm {f f' : ℝ → E} {x y : ℝ} (hxy : x ≤ y)
     (hf : ∀ t ∈ Icc x y, HasDerivAt f (f' t) t) (hf' : ContinuousOn f' (Icc x y)) :
     ‖f y - f x‖ ≤ ∫ t in x..y, ‖f' t‖ := by
   rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -40,7 +40,7 @@ theorem norm_sub_le_integral_norm {f f' : ℝ → E} {x y : ℝ} (hxy : x ≤ y)
 omit [CompleteSpace E] in
 /-- [x, y] で f' の値が f'(x) から ε 以内なら，弦の長さは速さの積分から 2ε(y - x) 以内：
 ∫_x^y ‖f'(t)‖ dt ≤ ‖f(y) - f(x)‖ + 2ε(y - x)。 -/
-theorem integral_norm_le_norm_sub_add {f f' : ℝ → E} {x y ε : ℝ} (hxy : x ≤ y)
+private theorem integral_norm_le_norm_sub_add {f f' : ℝ → E} {x y ε : ℝ} (hxy : x ≤ y)
     (hf : ∀ t ∈ Icc x y, HasDerivAt f (f' t) t) (hf' : ContinuousOn f' (Icc x y))
     (hε : ∀ t ∈ Icc x y, ‖f' t - f' x‖ ≤ ε) :
     ∫ t in x..y, ‖f' t‖ ≤ ‖f y - f x‖ + 2 * ε * (y - x) := by
@@ -70,7 +70,7 @@ theorem integral_norm_le_norm_sub_add {f f' : ℝ → E} {x y ε : ℝ} (hxy : x
   linarith
 
 /-- 曲線の長さは速さの積分以下：内接する折れ線の各辺は対応する区間での速さの積分以下。 -/
-theorem arcLength_le_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
+private theorem arcLength_le_integral_norm {f f' : ℝ → E} {a b : ℝ} (hab : a ≤ b)
     (hf : ∀ t ∈ Icc a b, HasDerivAt f (f' t) t) (hf' : ContinuousOn f' (Icc a b)) :
     arcLength f a b ≤ ENNReal.ofReal (∫ t in a..b, ‖f' t‖) := by
   rw [arcLength]
@@ -216,7 +216,7 @@ theorem arcLength_eq_ofReal_integral_abs {x v : ℝ → ℝ} {a b : ℝ} (hab : 
 
 /-- 連結な図形の長さは，その上の2点の距離以上：S が連結で x，y ∈ S なら，
 |xy| ≤ (S の1次元ハウスドルフ測度)。 -/
-theorem edist_le_hausdorffMeasure_of_isPreconnected {X : Type*} [MetricSpace X]
+private theorem edist_le_hausdorffMeasure_of_isPreconnected {X : Type*} [MetricSpace X]
     [MeasurableSpace X] [BorelSpace X] {S : Set X} (hS : IsPreconnected S) {x y : X}
     (hx : x ∈ S) (hy : y ∈ S) : edist x y ≤ μH[1] S := by
   -- x からの距離は S 上で 0 から |xy| までのすべての値をとり，距離をとる写像は長さを増やさない。
@@ -231,7 +231,7 @@ theorem edist_le_hausdorffMeasure_of_isPreconnected {X : Type*} [MetricSpace X]
         simpa using (LipschitzWith.dist_left x).hausdorffMeasure_image_le zero_le_one S
 
 /-- 曲線を点集合とみた長さは曲線の長さ以下（同じところを2度通る曲線では等しいとは限らない）。 -/
-theorem hausdorffMeasure_image_le_arcLength {X : Type*} [MetricSpace X] [MeasurableSpace X]
+private theorem hausdorffMeasure_image_le_arcLength {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] {f : ℝ → X} {a b : ℝ} (hf : ContinuousOn f (Icc a b)) :
     μH[1] (f '' Icc a b) ≤ arcLength f a b := by
   rcases lt_or_ge b a with hab | hab

@@ -28,7 +28,7 @@ open MeasureTheory Real
 
 /-- 直線 (x - O)·(cos β, sin β) = r 上の，接点 O + r(cos β, sin β) からの符号つき距離が t の点
 O + r(cos β, sin β) + t(-sin β, cos β) の，(cos γ, sin γ) 方向の成分は r cos(γ - β) + t sin(γ - β)。 -/
-theorem inner_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β γ t : ℝ) :
+private theorem inner_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β γ t : ℝ) :
     (!₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β] 0 - O 0) * cos γ +
       (!₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β] 1 - O 1) * sin γ =
       r * cos (γ - β) + t * sin (γ - β) := by
@@ -38,7 +38,7 @@ theorem inner_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β γ t : ℝ) :
 
 /-- 直線 (x - O)·(cos β, sin β) = r 上の点 x は，接点からの符号つき距離
 t = (x - O)·(-sin β, cos β) で O + r(cos β, sin β) + t(-sin β, cos β) と表せる。 -/
-theorem eq_tangentLine {O x : EuclideanSpace ℝ (Fin 2)} {r β : ℝ}
+private theorem eq_tangentLine {O x : EuclideanSpace ℝ (Fin 2)} {r β : ℝ}
     (h : (x 0 - O 0) * cos β + (x 1 - O 1) * sin β = r) :
     x = !₂[O 0 + r * cos β - (-(x 0 - O 0) * sin β + (x 1 - O 1) * cos β) * sin β,
       O 1 + r * sin β + (-(x 0 - O 0) * sin β + (x 1 - O 1) * cos β) * cos β] := by
@@ -51,7 +51,7 @@ theorem eq_tangentLine {O x : EuclideanSpace ℝ (Fin 2)} {r β : ℝ}
     linear_combination (-(x 1 - O 1)) * hs
 
 /-- t ↦ O + r(cos β, sin β) + t(-sin β, cos β) は等長写像。 -/
-theorem isometry_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β : ℝ) :
+private theorem isometry_tangentLine (O : EuclideanSpace ℝ (Fin 2)) (r β : ℝ) :
     Isometry fun t : ℝ ↦ !₂[O 0 + r * cos β - t * sin β, O 1 + r * sin β + t * cos β] := by
   refine Isometry.of_dist_eq fun s t ↦ ?_
   rw [Real.dist_eq, ← pow_left_inj₀ dist_nonneg (abs_nonneg _) two_ne_zero, sq_abs,
@@ -69,7 +69,7 @@ theorem cos_le_cos_of_mem_Icc {h y : ℝ} (h0 : 0 ≤ h) (hy : y ∈ Set.Icc h (
 
 /-- 0 < b < π のとき，r cos b + t sin b ≤ r ならば t ≤ r tan(b/2)
 （隣の辺の直線による制限）。 -/
-theorem le_mul_tan_half {r b t : ℝ} (hb : b ∈ Set.Ioo 0 π) (h : r * cos b + t * sin b ≤ r) :
+private theorem le_mul_tan_half {r b t : ℝ} (hb : b ∈ Set.Ioo 0 π) (h : r * cos b + t * sin b ≤ r) :
     t ≤ r * tan (b / 2) := by
   have hs : 0 < sin (b / 2) :=
     sin_pos_of_pos_of_lt_pi (by linarith [hb.1]) (by linarith [hb.2, pi_pos])
@@ -84,7 +84,7 @@ theorem le_mul_tan_half {r b t : ℝ} (hb : b ∈ Set.Ioo 0 π) (h : r * cos b +
   exact le_of_mul_le_mul_left this hs
 
 /-- b ≤ δ ≤ 2π - a のとき r cos δ + r tan(b/2) sin δ ≤ r（辺の一端が他の半平面に含まれる）。 -/
-theorem tangentLine_upper_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π)
+private theorem tangentLine_upper_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π)
     (hb : b ∈ Set.Ioo 0 π) (hδ : δ ∈ Set.Icc b (2 * π - a)) :
     r * cos δ + r * tan (b / 2) * sin δ ≤ r := by
   have hc : 0 < cos (b / 2) := cos_pos_of_mem_Ioo ⟨by linarith [hb.1, pi_pos], by linarith [hb.2]⟩
@@ -98,7 +98,7 @@ theorem tangentLine_upper_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0
   nlinarith
 
 /-- b ≤ δ ≤ 2π - a のとき r cos δ - r tan(a/2) sin δ ≤ r（辺の他端が他の半平面に含まれる）。 -/
-theorem tangentLine_lower_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π)
+private theorem tangentLine_lower_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0 π)
     (hb : b ∈ Set.Ioo 0 π) (hδ : δ ∈ Set.Icc b (2 * π - a)) :
     r * cos δ + -(r * tan (a / 2)) * sin δ ≤ r := by
   have hc : 0 < cos (a / 2) := cos_pos_of_mem_Ioo ⟨by linarith [ha.1, pi_pos], by linarith [ha.2]⟩
@@ -112,7 +112,7 @@ theorem tangentLine_lower_le {r a b δ : ℝ} (hr : 0 < r) (ha : a ∈ Set.Ioo 0
   nlinarith
 
 /-- t の1次式 r cos δ + t sin δ が区間の両端で r 以下なら，区間全体で r 以下。 -/
-theorem affine_le_of_endpoints {r δ L R t : ℝ} (ht : t ∈ Set.Icc L R)
+private theorem affine_le_of_endpoints {r δ L R t : ℝ} (ht : t ∈ Set.Icc L R)
     (hL : r * cos δ + L * sin δ ≤ r) (hR : r * cos δ + R * sin δ ≤ r) :
     r * cos δ + t * sin δ ≤ r := by
   rcases le_total 0 (sin δ) with h | h
@@ -123,7 +123,7 @@ theorem affine_le_of_endpoints {r δ L R t : ℝ} (ht : t ∈ Set.Icc L R)
 直線 j の隣の直線の法線の角が β_j + b と β_j - a（0 < a, b < π）で，他の法線の角は β_j + b から
 β_j + 2π - a の間にあるならば，直線 j 上の部分（辺）は，接点からの符号つき距離が -r tan(a/2) 以上
 r tan(b/2) 以下の点全体。 -/
-theorem face_circumscribedPolygon {ι : Type*} (O : EuclideanSpace ℝ (Fin 2)) (β : ι → ℝ)
+private theorem face_circumscribedPolygon {ι : Type*} (O : EuclideanSpace ℝ (Fin 2)) (β : ι → ℝ)
     {r : ℝ} (hr : 0 < r) (j : ι) {a b : ℝ} (ha : a ∈ Set.Ioo 0 π) (hb : b ∈ Set.Ioo 0 π)
     (hnext : ∃ k, ∃ m : ℤ, β k = β j + b + m * (2 * π))
     (hprev : ∃ k, ∃ m : ℤ, β k = β j - a + m * (2 * π))
@@ -162,7 +162,7 @@ theorem face_circumscribedPolygon {ι : Type*} (O : EuclideanSpace ℝ (Fin 2)) 
 
 /-- 有限個の半平面 (x - O)·(cos β_k, sin β_k) ≤ r の共通部分の境界は，各直線上の部分（辺）の
 和集合。 -/
-theorem frontier_inter_halfPlanes {ι : Type*} [Finite ι] (O : EuclideanSpace ℝ (Fin 2))
+private theorem frontier_inter_halfPlanes {ι : Type*} [Finite ι] (O : EuclideanSpace ℝ (Fin 2))
     (β : ι → ℝ) (r : ℝ) :
     frontier {x : EuclideanSpace ℝ (Fin 2) |
         ∀ k, (x 0 - O 0) * cos (β k) + (x 1 - O 1) * sin (β k) ≤ r} =
@@ -208,7 +208,7 @@ theorem frontier_inter_halfPlanes {ι : Type*} [Finite ι] (O : EuclideanSpace �
 
 /-- 平面の閉集合の有限族で，どの2つの共通部分も高々1点ならば，和集合の μH[1] は各集合の μH[1]
 の和。 -/
-theorem hausdorffMeasure_iUnion_of_subsingleton {ι : Type*} [Fintype ι]
+private theorem hausdorffMeasure_iUnion_of_subsingleton {ι : Type*} [Fintype ι]
     (F : ι → Set (EuclideanSpace ℝ (Fin 2))) (hF : ∀ i, IsClosed (F i))
     (hdisj : ∀ i j, i ≠ j → (F i ∩ F j).Subsingleton) :
     μH[1] (⋃ i, F i) = ∑ i, μH[1] (F i) := by
@@ -274,7 +274,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- 凸集合 K の閉包の外の点 p と K の点 c について，c から p へ向かう半直線の p より先の部分
 {c + t(p - c) | t ≥ 1} は K の閉包と交わらない（交わると，凸性から p が K の閉包に入る）。 -/
-theorem add_smul_sub_notMem_closure {K : Set E} (hK : Convex ℝ K) {c p : E} (hc : c ∈ K)
+private theorem add_smul_sub_notMem_closure {K : Set E} (hK : Convex ℝ K) {c p : E} (hc : c ∈ K)
     (hp : p ∉ closure K) {t : ℝ} (ht : 1 ≤ t) : c + t • (p - c) ∉ closure K := by
   intro h
   apply hp

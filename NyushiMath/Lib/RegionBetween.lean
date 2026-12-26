@@ -940,7 +940,7 @@ theorem isOpen_between_uIoo {u v : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u
 
 /-- S が a ≤ x ≤ b の範囲では2つのグラフ y = u(x)，y = v(x) の上にあるとき，2つのグラフの間
 （上下を決めない。境界を除く）にある a < x < b の部分は S と交わらない。 -/
-theorem between_uIoo_subset_compl {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+private theorem between_uIoo_subset_compl {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
     (hS : ∀ q ∈ S, q.1 ∈ Set.Icc a b → q.2 = u q.1 ∨ q.2 = v q.1) :
     {p : ℝ × ℝ | p.1 ∈ Set.Ioo a b ∧ p.2 ∈ Set.uIoo (u p.1) (v p.1)} ⊆ Sᶜ := by
   rintro q ⟨hx, hy⟩ hq
@@ -951,7 +951,7 @@ theorem between_uIoo_subset_compl {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a 
 /-- S が a ≤ x ≤ b の範囲の2つの弧 y = u(x)，y = v(x) を含み，x = a，b で u(x) = v(x) のとき，
 a ≤ x ≤ b で y が u(x) と v(x) の間（境界を含む）にある点のうち S 上にないものは，a < x < b で
 y が u(x) と v(x) の間（境界を除く）にある。 -/
-theorem compl_inter_between_uIcc_subset {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
+private theorem compl_inter_between_uIcc_subset {S : Set (ℝ × ℝ)} {u v : ℝ → ℝ} {a b : ℝ}
     (ha : u a = v a) (hb : u b = v b)
     (hSu : ∀ x ∈ Set.Icc a b, (x, u x) ∈ S) (hSv : ∀ x ∈ Set.Icc a b, (x, v x) ∈ S) :
     Sᶜ ∩ {p : ℝ × ℝ | p.1 ∈ Set.Icc a b ∧ p.2 ∈ Set.uIcc (u p.1) (v p.1)} ⊆

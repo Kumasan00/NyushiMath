@@ -59,8 +59,8 @@ open RealInnerProductSpace
 中心 P(x₀, y₀)，半径 r の円と直線 ax + by + c = 0 の共有点は，直線上の点
 (x₀ - ka/N - bs, y₀ - kb/N + as) のうち N s² = r² - k²/N（r ≥ 0）となるものである
 （垂線の足から直線に沿って s だけ進んだ点。中心からの距離の2乗は k²/N + N s²）。 -/
-theorem sphere_inter_line_eq_image (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0)
-    (c r : ℝ) :
+private theorem sphere_inter_line_eq_image (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ}
+    (hab : a ≠ 0 ∨ b ≠ 0) (c r : ℝ) :
     Metric.sphere P r ∩ {X : EuclideanSpace ℝ (Fin 2) | a * X 0 + b * X 1 + c = 0} =
       (fun s : ℝ ↦ !₂[P 0 - (a * P 0 + b * P 1 + c) * a / (a ^ 2 + b ^ 2) - b * s,
         P 1 - (a * P 0 + b * P 1 + c) * b / (a ^ 2 + b ^ 2) + a * s]) ''
@@ -112,7 +112,7 @@ theorem sphere_inter_line_eq_image (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} 
       ring
 
 /-- `sphere_inter_line_eq_image` の媒介変数表示は単射。 -/
-theorem injective_line_param (x₀ y₀ : ℝ) {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
+private theorem injective_line_param (x₀ y₀ : ℝ) {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
     Function.Injective (fun s : ℝ ↦ (!₂[x₀ - b * s, y₀ + a * s] : EuclideanSpace ℝ (Fin 2))) := by
   intro s t h
   have h0 := congrArg (· 0) h
@@ -166,7 +166,7 @@ theorem encard_sphere_inter_line (P : EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (h
     nlinarith [sq_nonneg s]
 
 /-- 座標平面 ℝ × ℝ の点 (x, y) を `EuclideanSpace ℝ (Fin 2)` の点に移す写像は単射。 -/
-theorem injective_toEuclidean_fin_two :
+private theorem injective_toEuclidean_fin_two :
     Function.Injective (fun Z : ℝ × ℝ ↦ (!₂[Z.1, Z.2] : EuclideanSpace ℝ (Fin 2))) := by
   intro Z W h
   have h0 := congrArg (· 0) h
@@ -176,7 +176,7 @@ theorem injective_toEuclidean_fin_two :
 
 /-- 座標平面 ℝ × ℝ の直線 ax + by + c = 0 と円 (x - x₀)² + (y - y₀)² = r²（r ≥ 0）の共有点を
 `EuclideanSpace ℝ (Fin 2)` に移すと，中心 (x₀, y₀)，半径 r の円と直線の共有点になる。 -/
-theorem image_inter_circle (a b c x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+private theorem image_inter_circle (a b c x₀ y₀ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     (fun Z : ℝ × ℝ ↦ (!₂[Z.1, Z.2] : EuclideanSpace ℝ (Fin 2))) ''
         ({Z : ℝ × ℝ | a * Z.1 + b * Z.2 + c = 0} ∩
           {Z : ℝ × ℝ | (Z.1 - x₀) ^ 2 + (Z.2 - y₀) ^ 2 = r ^ 2}) =
@@ -295,7 +295,7 @@ theorem inter_circle_eq_singleton_iff_slope (m k x₀ y₀ : ℝ) {r : ℝ} (hr 
 
 /-- `encard_sphere_inter_sphere` で使う同値：中心間の距離 D > 0，半径 r₁, r₂ > 0 のとき，
 |D² + r₁² - r₂²|/(2D) < r₁ ⇔ |r₁ - r₂| < D < r₁ + r₂。 -/
-theorem radicalAxis_dist_lt_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r₁) (h₂ : 0 < r₂) :
+private theorem radicalAxis_dist_lt_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r₁) (h₂ : 0 < r₂) :
     |D ^ 2 + r₁ ^ 2 - r₂ ^ 2| / (2 * D) < r₁ ↔ |r₁ - r₂| < D ∧ D < r₁ + r₂ := by
   rw [div_lt_iff₀ (by positivity), abs_lt, abs_sub_lt_iff]
   constructor
@@ -308,7 +308,7 @@ theorem radicalAxis_dist_lt_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r�
 
 /-- `encard_sphere_inter_sphere` で使う同値：中心間の距離 D > 0，半径 r₁, r₂ > 0 のとき，
 |D² + r₁² - r₂²|/(2D) = r₁ ⇔ D = r₁ + r₂ または D = |r₁ - r₂|。 -/
-theorem radicalAxis_dist_eq_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r₁) (h₂ : 0 < r₂) :
+private theorem radicalAxis_dist_eq_iff {D r₁ r₂ : ℝ} (hD : 0 < D) (h₁ : 0 < r₁) (h₂ : 0 < r₂) :
     |D ^ 2 + r₁ ^ 2 - r₂ ^ 2| / (2 * D) = r₁ ↔ D = r₁ + r₂ ∨ D = |r₁ - r₂| := by
   rw [div_eq_iff (by positivity), abs_eq (by positivity), eq_comm (a := D) (b := |r₁ - r₂|),
     abs_eq hD.le]

@@ -23,7 +23,7 @@ namespace NyushiMath
 
 /-- 平行でない2直線 a₁x + b₁y = c₁，a₂x + b₂y = c₂ の交点はただ1つ：2点 X, Y で a₁x + b₁y の値も
 a₂x + b₂y の値も等しければ X = Y。 -/
-theorem eq_of_lines_eq {a₁ b₁ a₂ b₂ : ℝ} (h : a₁ * b₂ ≠ a₂ * b₁) {X Y : ℝ × ℝ}
+private theorem eq_of_lines_eq {a₁ b₁ a₂ b₂ : ℝ} (h : a₁ * b₂ ≠ a₂ * b₁) {X Y : ℝ × ℝ}
     (h₁ : a₁ * X.1 + b₁ * X.2 = a₁ * Y.1 + b₁ * Y.2)
     (h₂ : a₂ * X.1 + b₂ * X.2 = a₂ * Y.1 + b₂ * Y.2) : X = Y := by
   have hd : a₁ * b₂ - a₂ * b₁ ≠ 0 := sub_ne_zero.2 h
@@ -34,7 +34,7 @@ theorem eq_of_lines_eq {a₁ b₁ a₂ b₂ : ℝ} (h : a₁ * b₂ ≠ a₂ * b
 
 /-- 直線 ax + by = c 上にない点 p と，直線に関して p と同じ側にない点 V（直線上の点を含む）について，
 p から V と反対の向きに伸ばした半直線 {p + t(p - V) | t ≥ 0} は直線と交わらない。 -/
-theorem ray_not_mem_line {a b c : ℝ} {p V : ℝ × ℝ} (hp : a * p.1 + b * p.2 ≠ c)
+private theorem ray_not_mem_line {a b c : ℝ} {p V : ℝ × ℝ} (hp : a * p.1 + b * p.2 ≠ c)
     (hV : (a * V.1 + b * V.2 - c) * (a * p.1 + b * p.2 - c) ≤ 0) {t : ℝ} (ht : 0 ≤ t) :
     a * (p.1 + t * (p.1 - V.1)) + b * (p.2 + t * (p.2 - V.2)) ≠ c := by
   intro h
@@ -49,7 +49,7 @@ theorem ray_not_mem_line {a b c : ℝ} {p V : ℝ × ℝ} (hp : a * p.1 + b * p.
 /-- 3直線の和集合 S 上にない点 p と，p と異なる点 V が，どの直線に関しても p と同じ側にない
 （直線上を含む）ならば，S 上の点を除いた集合で p を含む連結成分は有界でない（p から V と反対の向きに
 伸ばした半直線が S と交わらない）。 -/
-theorem not_isBounded_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ} {S : Set (ℝ × ℝ)}
+private theorem not_isBounded_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ} {S : Set (ℝ × ℝ)}
     (hS : S = {X | a₁ * X.1 + b₁ * X.2 = c₁} ∪ {X | a₂ * X.1 + b₂ * X.2 = c₂} ∪
       {X | a₃ * X.1 + b₃ * X.2 = c₃})
     {p V : ℝ × ℝ} (hp : p ∉ S) (hpV : p ≠ V)
@@ -65,7 +65,7 @@ theorem not_isBounded_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c�
   exact ⟨⟨ray_not_mem_line hp₁ h₁ ht, ray_not_mem_line hp₂ h₂ ht⟩, ray_not_mem_line hp₃ h₃ ht⟩
 
 /-- 3直線の和集合 S について，各直線に関して符号 d₁, d₂, d₃ の側にある点は S 上にない。 -/
-theorem notMem_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ} {S : Set (ℝ × ℝ)}
+private theorem notMem_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ} {S : Set (ℝ × ℝ)}
     (hS : S = {X | a₁ * X.1 + b₁ * X.2 = c₁} ∪ {X | a₂ * X.1 + b₂ * X.2 = c₂} ∪
       {X | a₃ * X.1 + b₃ * X.2 = c₃})
     {d₁ d₂ d₃ : ℝ} {p : ℝ × ℝ}
@@ -82,7 +82,7 @@ theorem notMem_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : �
 
 /-- 3直線の和集合 S について，各直線に関して p が符号 d₁, d₂, d₃ の側にあるならば，S 上の点を除いた
 集合で p を含む連結成分の点もすべて同じ側にある（直線を横切らなければ側は変わらない）。 -/
-theorem connectedComponentIn_subset_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
+private theorem connectedComponentIn_subset_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
     {S : Set (ℝ × ℝ)}
     (hS : S = {X | a₁ * X.1 + b₁ * X.2 = c₁} ∪ {X | a₂ * X.1 + b₂ * X.2 = c₂} ∪
       {X | a₃ * X.1 + b₃ * X.2 = c₃})
@@ -128,7 +128,7 @@ theorem connectedComponentIn_subset_of_three_lines {a₁ b₁ c₁ a₂ b₂ c�
     exact Or.inl ⟨h₁, h₂, h₃⟩
 
 /-- 直線 ax + by = c の片側（境界を含む）{(ax + by - c)d ≥ 0} は凸。 -/
-theorem convex_halfPlane (a b c d : ℝ) :
+private theorem convex_halfPlane (a b c d : ℝ) :
     Convex ℝ {X : ℝ × ℝ | 0 ≤ (a * X.1 + b * X.2 - c) * d} := by
   have h : IsLinearMap ℝ fun X : ℝ × ℝ ↦ (a * X.1 + b * X.2) * d :=
     ⟨fun X Y ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring,
@@ -137,7 +137,7 @@ theorem convex_halfPlane (a b c d : ℝ) :
 
 /-- 直線 ax + by = c（(a, b) ≠ (0, 0)）の片側 {(ax + by - c)d ≥ 0}（d ≠ 0）の内部の点は，
 直線上にない。 -/
-theorem pos_of_mem_interior_halfPlane {a b c d : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (hd : d ≠ 0)
+private theorem pos_of_mem_interior_halfPlane {a b c d : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (hd : d ≠ 0)
     {X : ℝ × ℝ} (hX : X ∈ interior {Y : ℝ × ℝ | 0 ≤ (a * Y.1 + b * Y.2 - c) * d}) :
     0 < (a * X.1 + b * X.2 - c) * d := by
   have h₀ : 0 ≤ (a * X.1 + b * X.2 - c) * d := interior_subset hX
@@ -167,7 +167,7 @@ theorem pos_of_mem_interior_halfPlane {a b c d : ℝ} (hab : a ≠ 0 ∨ b ≠ 0
 a₃x + b₃y = c₃，a₂x + b₂y = c₂ 上の点で，直線 a₁x + b₁y = c₁ が B, C を通るとする。点 X が
 3直線のそれぞれに関して，その直線上にない頂点と同じ側にあれば，X は三角形 ABC に含まれる
 （X = (1 - s - t)A + sB + tC，s, t, 1 - s - t > 0）。 -/
-theorem mem_convexHull_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
+private theorem mem_convexHull_of_three_lines {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℝ}
     (h₂₃ : a₂ * b₃ ≠ a₃ * b₂) {A B C : ℝ × ℝ}
     (hA₂ : a₂ * A.1 + b₂ * A.2 = c₂) (hA₃ : a₃ * A.1 + b₃ * A.2 = c₃)
     (hB₁ : a₁ * B.1 + b₁ * B.2 = c₁) (hB₃ : a₃ * B.1 + b₃ * B.2 = c₃)

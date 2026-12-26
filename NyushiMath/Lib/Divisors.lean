@@ -59,7 +59,7 @@ theorem isSquare_prod_pow_iff (hp : ∀ i ∈ s, (p i).Prime) (hinj : Set.InjOn 
 
 /-- 相異なる素数の累乗は互いに素：pⱼ，pᵢ（i ∈ s，j ∉ s）が相異なる素数ならば，pⱼ^aⱼ と
 ∏_{i ∈ s} pᵢ^aᵢ は互いに素。約数の個数・総和の公式の帰納法で使う。 -/
-theorem coprime_pow_prod_pow [DecidableEq ι] {j : ι} (hp : ∀ i ∈ insert j s, (p i).Prime)
+private theorem coprime_pow_prod_pow [DecidableEq ι] {j : ι} (hp : ∀ i ∈ insert j s, (p i).Prime)
     (hj : j ∉ s) (hinj : Set.InjOn p (insert j s : Finset ι)) (a : ι → ℕ) :
     (p j ^ a j).Coprime (∏ i ∈ s, p i ^ a i) := by
   refine Nat.Coprime.prod_right fun i hi ↦ Nat.Coprime.pow _ _ ?_

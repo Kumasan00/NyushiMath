@@ -72,7 +72,7 @@ theorem probRemainFrom_zero (s : Bags) (k : ℕ) :
 theorem probRemainFrom_succ (s : Bags) (n k : ℕ) :
     probRemainFrom s (n + 1) k = ∑ d, drawProb s d * probRemainFrom (after s d) n k := by
   simp only [probRemainFrom, Finset.sum_filter, Finset.mul_sum]
-  rw [NyushiMath.sum_cons]
+  rw [NyushiMath.sum_univ_cons]
   simp only [List.ofFn_cons, List.foldl_cons, pathProb, mul_ite, mul_zero]
 
 /-- 袋の状態 s で操作を 1 回行うとき，玉を取り除くことになる取り出し方。 -/

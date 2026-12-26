@@ -154,7 +154,7 @@ theorem prob_succ {n : ℕ} (hn : 1 ≤ n) (S : (Fin (n + 1) → Pt) → Prop) [
     (hS : ∀ Q y', S (Fin.snoc (α := fun _ ↦ Pt) Q y') ↔ R Q ∧ y' = y) :
     prob (n + 1) S = ∑ x, prob n (fun Q ↦ pt Q n = x ∧ R Q) * move x y := by
   simp only [prob_eq_sum_ite, Finset.sum_mul]
-  rw [NyushiMath.sum_snoc, Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (γ := Pt)]
+  rw [NyushiMath.sum_univ_snoc, Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (γ := Pt)]
   apply Finset.sum_congr rfl
   intro Q _
   simp only [pt_snoc_of_le Q _ hn, hS, weight_snoc hn]

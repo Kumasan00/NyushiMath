@@ -45,7 +45,7 @@ open MeasureTheory Set Pointwise RealInnerProductSpace
 /-- 基準四面体：原点と3点 (1, 0, 0), (0, 1, 0), (0, 0, 1) を頂点とする四面体は
 x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1 の部分。四面体の周と内部
 （`mem_convexHull_tetrahedron_zero_iff`）で P, Q, R が基本ベクトルの場合。 -/
-theorem convexHull_unit_tetrahedron :
+private theorem convexHull_unit_tetrahedron :
     convexHull ℝ {0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1,
       EuclideanSpace.single 2 1} =
       {p : EuclideanSpace ℝ (Fin 3) | 0 ≤ p 0 ∧ 0 ≤ p 1 ∧ 0 ≤ p 2 ∧ p 0 + p 1 + p 2 ≤ 1} := by
@@ -62,7 +62,7 @@ theorem convexHull_unit_tetrahedron :
 
 /-- 基準四面体の体積は 1/6：平面 x = t による断面は直角をはさむ2辺が 1 - t の直角二等辺三角形で，
 その面積 (1 - t)²/2 を 0 から 1 まで積分する。 -/
-theorem volume_unit_tetrahedron :
+private theorem volume_unit_tetrahedron :
     (volume (convexHull ℝ ({0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1,
       EuclideanSpace.single 2 1} : Set (EuclideanSpace ℝ (Fin 3))))).toReal = 1 / 6 := by
   set S : Set (ℝ × ℝ × ℝ) :=

@@ -577,7 +577,7 @@ theorem encard_sin_eq_of_abs_eq_one {t : ℝ} (ht : |t| = 1) (a : ℝ) :
 
 /-- cos x = sin(x + π/2) なので，a ≤ x < a + 2π での cos x = t の解の個数は，a + π/2 から始まる
 1周期の範囲での sin x = t の解の個数に等しい。 -/
-theorem encard_cos_eq_encard_sin_eq (t a : ℝ) :
+private theorem encard_cos_eq_encard_sin_eq (t a : ℝ) :
     {x ∈ Ico a (a + 2 * π) | cos x = t}.encard =
       {x ∈ Ico (a + π / 2) (a + π / 2 + 2 * π) | sin x = t}.encard := by
   rw [← (add_left_injective (π / 2)).encard_image]

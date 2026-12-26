@@ -497,7 +497,7 @@ theorem affineIndependent_origin_iff_cross_ne_zero_fin_two {B C : EuclideanSpace
 /-- 点集合が直線 AB 上にあれば一直線上にある（`ℝ × ℝ`）：A ∈ S，B ≠ A で，S のどの点 C も
 AB→ × AC→ = 0 を満たすなら，S は一直線上にある。ここで (a, b) × (c, d) = ad - bc。
 `collinear_iff_cross_eq_zero`・`collinear_iff_forall_cross_eq_zero` の ⇐ で使う。 -/
-theorem collinear_of_forall_cross_eq_zero {S : Set (ℝ × ℝ)} {A B : ℝ × ℝ} (hA : A ∈ S)
+private theorem collinear_of_forall_cross_eq_zero {S : Set (ℝ × ℝ)} {A B : ℝ × ℝ} (hA : A ∈ S)
     (hAB : A ≠ B) (h : ∀ C ∈ S, (B.1 - A.1) * (C.2 - A.2) - (B.2 - A.2) * (C.1 - A.1) = 0) :
     Collinear ℝ S := by
   have hp : (B.1 - A.1) ^ 2 + (B.2 - A.2) ^ 2 ≠ 0 := by
@@ -600,7 +600,7 @@ theorem tangent_segment_coords {X Y : EuclideanSpace ℝ (Fin 2)}
 等しく（(u→ × w→)²|v→|² = (v→ × w→)²|u→|²），v→・w→ ≥ 0 ならば，w→ は直線 u→ について v→ と
 同じ側にある（(u→ × w→)(u→ × v→) ≥ 0）。ここで (a, b) × (c, d) = ad - bc。
 `area_triangle_eq_inradius` で，内接円の中心が三角形の内側にあることを示すのに使う。 -/
-theorem cross_mul_cross_nonneg {u₀ u₁ v₀ v₁ w₀ w₁ : ℝ} (hΔ : u₀ * v₁ - u₁ * v₀ ≠ 0)
+private theorem cross_mul_cross_nonneg {u₀ u₁ v₀ v₁ w₀ w₁ : ℝ} (hΔ : u₀ * v₁ - u₁ * v₀ ≠ 0)
     (hvw : 0 ≤ v₀ * w₀ + v₁ * w₁)
     (heq : (u₀ * w₁ - u₁ * w₀) ^ 2 * (v₀ ^ 2 + v₁ ^ 2) =
       (v₀ * w₁ - v₁ * w₀) ^ 2 * (u₀ ^ 2 + u₁ ^ 2)) :

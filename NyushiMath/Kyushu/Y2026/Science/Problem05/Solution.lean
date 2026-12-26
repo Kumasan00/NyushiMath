@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Limit
 import NyushiMath.Lib.LocalExtremum
@@ -110,38 +109,12 @@ theorem part1 :
     {x | IsLocalMin f x} = {-1 / 2} ∧ {x | IsLocalMax f x} = ∅ ∧
       f (-1 / 2) = log 2 + π / 2 - 2 := by
   -- 増減表：x = -1/2 の左で減少，右で増加
-  have hmin : ∀ y, y ≠ -1 / 2 → f (-1 / 2) < f y := fun y hy ↦
-    NyushiMath.lt_of_strictAntiOn_of_strictMonoOn (D := univ)
-      (strictAntiOn_f.mono inter_subset_right) (strictMonoOn_f.mono inter_subset_right) trivial
-      trivial hy
-  refine ⟨?_, ?_, ?_⟩
-  · ext x
-    simp only [mem_ofPred_eq, mem_singleton_iff]
-    constructor
-    · intro hx
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h | h
-      · exact NyushiMath.not_isLocalMin_of_strictAntiOn (a := x - 1) (b := -1 / 2)
-          ⟨by linarith, h⟩ (strictAntiOn_f.mono Icc_subset_Iic_self) hx
-      · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := -1 / 2) (b := x + 1)
-          ⟨h, by linarith⟩ (strictMonoOn_f.mono Icc_subset_Ici_self) hx
-    · rintro rfl
-      refine Filter.Eventually.of_forall fun y ↦ ?_
-      rcases eq_or_ne y (-1 / 2) with rfl | hy
-      · exact le_rfl
-      · exact (hmin y hy).le
-  · ext x
-    simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
-    intro hx
-    rcases lt_or_ge x (-1 / 2) with h | h
-    · exact NyushiMath.not_isLocalMax_of_strictAntiOn (a := x - 1) (b := -1 / 2)
-        ⟨by linarith, h.le⟩ (strictAntiOn_f.mono Icc_subset_Iic_self) hx
-    · exact NyushiMath.not_isLocalMax_of_strictMonoOn (a := -1 / 2) (b := x + 1)
-        ⟨h, by linarith⟩ (strictMonoOn_f.mono Icc_subset_Ici_self) hx
-  · -- 極小値の計算（部分積分）
-    have e : (-1 / 2 : ℝ) + 1 = 1 / 2 := by norm_num
-    rw [f, e, integral_by_parts, integral_rational]
-    ring
+  obtain ⟨hmin, hmax⟩ := NyushiMath.setOf_isLocalExtr_eq_of_anti_mono strictAntiOn_f strictMonoOn_f
+  refine ⟨hmin, hmax, ?_⟩
+  -- 極小値の計算（部分積分）
+  have e : (-1 / 2 : ℝ) + 1 = 1 / 2 := by norm_num
+  rw [f, e, integral_by_parts, integral_rational]
+  ring
 
 /-- 平均値の定理：f(x) - f(x - 1) = f'(c) となる c が x - 1 < c < x にある。 -/
 theorem exists_eq_deriv (x : ℝ) : ∃ c ∈ Ioo (x - 1) x,

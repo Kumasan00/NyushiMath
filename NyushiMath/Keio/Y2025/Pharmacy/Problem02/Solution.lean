@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.NormalDistribution
 
 /-!
@@ -123,27 +124,15 @@ def thresholds (σ c : ℝ) : Set ℕ := {n | ∀ k ∈ Set.Icc n 1000, zScore �
 theorem sum_binomial (n : ℕ) (p : ℝ) (f : ℕ → ℝ) :
     ∑ ω : Fin n → Bool, f (Finset.card {i | ω i}) * ∏ i, (if ω i then p else 1 - p) =
       ∑ k ∈ Finset.range (n + 1), f k * (n.choose k * p ^ k * (1 - p) ^ (n - k)) := by
-  -- ちょうど k 人の集合に効果が認められる確率は pᵏ(1 - p)ⁿ⁻ᵏ
-  have hw (ω : Fin n → Bool) : ∏ i, (if ω i then p else 1 - p) =
-      p ^ Finset.card {i | ω i} * (1 - p) ^ (n - Finset.card {i | ω i}) := by
-    have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i ↦ ω i = true)
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const]
-    congr 2
-    omega
-  simp_rw [hw]
-  -- k 人の選び方は ₙCₖ 通り
-  have h := Finset.sum_powerset_apply_card
-    (fun k ↦ f k * (p ^ k * (1 - p) ^ (n - k))) (x := (Finset.univ : Finset (Fin n)))
-  rw [Finset.card_univ, Fintype.card_fin, Finset.powerset_univ] at h
-  calc _ = ∑ s : Finset (Fin n), f s.card * (p ^ s.card * (1 - p) ^ (n - s.card)) :=
-        Finset.sum_nbij' (fun ω ↦ Finset.univ.filter fun i ↦ ω i) (fun s i ↦ decide (i ∈ s))
-          (by simp) (by simp) (fun ω _ ↦ by ext; simp) (fun s _ ↦ by ext; simp) (fun _ _ ↦ rfl)
-    _ = _ := by
-        rw [h]
-        refine Finset.sum_congr rfl fun k _ ↦ ?_
-        rw [nsmul_eq_mul]
-        ring
+  -- 人数 k ごとにまとめる
+  have hmem : ∀ ω ∈ (Finset.univ : Finset (Fin n → Bool)),
+      Finset.card {i | ω i} ∈ Finset.range (n + 1) := fun ω _ ↦
+    Finset.mem_range_succ_iff.2 ((Finset.card_le_univ _).trans_eq (Fintype.card_fin n))
+  rw [← Finset.sum_fiberwise_of_maps_to hmem]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  -- ちょうど k 人に効果が認められる確率は ₙCₖ pᵏ(1 - p)ⁿ⁻ᵏ（反復試行の確率）
+  rw [← NyushiMath.sum_prod_ite_card_eq, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun ω hω ↦ by rw [(Finset.mem_filter.1 hω).2]
 
 /-- 二項分布 B(n, p) の平均は np。 -/
 theorem binomial_mean (n : ℕ) (p : ℝ) :

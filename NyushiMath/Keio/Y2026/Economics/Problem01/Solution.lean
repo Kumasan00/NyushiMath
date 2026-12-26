@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Triangle
 
 /-!
@@ -171,24 +172,12 @@ theorem mem_sides_iff (P : Plane) :
     P ∈ segment ℝ C D ∪ segment ℝ D E ∪ segment ℝ E C ↔
       (P 1 = 3 ∧ -2 ≤ P 0 ∧ P 0 ≤ 1) ∨ (P 0 = -2 ∧ 0 ≤ P 1 ∧ P 1 ≤ 3) ∨
         (P 1 = P 0 + 2 ∧ -2 ≤ P 0 ∧ P 0 ≤ 1) := by
-  have key (a b c d : ℝ) : P ∈ segment ℝ (!₂[a, b] : Plane) !₂[c, d] ↔
-      ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ P 0 = (1 - t) * a + t * c ∧ P 1 = (1 - t) * b + t * d := by
-    simp only [segment_eq_image, Set.mem_image, Set.mem_Icc, NyushiMath.vec_smul_fin_two,
-      NyushiMath.vec_add_fin_two, and_assoc, eq_comm (b := P), NyushiMath.eq_vec_iff_fin_two]
-  rw [Set.mem_union, Set.mem_union, or_assoc, C, D, E, key, key, key]
-  refine or_congr ⟨?_, ?_⟩ (or_congr ⟨?_, ?_⟩ ⟨?_, ?_⟩)
-  · rintro ⟨t, h₀, h₁, hx, hy⟩
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · rintro ⟨hy, h₀, h₁⟩
-    exact ⟨(1 - P 0) / 3, by linarith, by linarith, by ring, by linarith⟩
-  · rintro ⟨t, h₀, h₁, hx, hy⟩
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · rintro ⟨hx, h₀, h₁⟩
-    exact ⟨(3 - P 1) / 3, by linarith, by linarith, by linarith, by ring⟩
-  · rintro ⟨t, h₀, h₁, hx, hy⟩
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · rintro ⟨hy, h₀, h₁⟩
-    exact ⟨(P 0 + 2) / 3, by linarith, by linarith, by ring, by linarith⟩
+  rw [C, D, E, NyushiMath.segment_horizontal_fin_two, NyushiMath.segment_vertical_fin_two,
+    NyushiMath.segment_eq_of_snd_eq_fin_two (m := 1) (k := 2) (by norm_num) (by norm_num)]
+  simp only [Set.mem_union, Set.mem_ofPred_eq, Matrix.cons_val_zero,
+    Set.uIcc_of_ge (by norm_num : (-2 : ℝ) ≤ 1), Set.uIcc_of_ge (by norm_num : (0 : ℝ) ≤ 3),
+    Set.uIcc_of_le (by norm_num : (-2 : ℝ) ≤ 1), Set.mem_Icc, one_mul, or_assoc]
+  exact or_congr and_comm (or_congr Iff.rfl and_comm)
 
 /-- △CDE の辺上では y ≧ 0。 -/
 theorem nonneg_of_mem_sides {P : Plane}

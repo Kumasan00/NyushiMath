@@ -267,26 +267,8 @@ theorem card_filter_selections_cons {x : ℤ} {m : Multiset ℤ} (hx : x ∉ m)
 theorem card_powersetCard_filter_subset {α : Type*} [DecidableEq α] {S A : Finset α} (hA : A ⊆ S)
     {k i n : ℕ} (hS : #S = #A + k) (hn : n = #A + i) :
     #{T ∈ powersetCard n S | A ⊆ T} = Nat.choose k i := by
-  have hk : #(S \ A) = k := by
-    have := card_sdiff_add_card_eq_card hA
-    omega
-  rw [← hk, ← card_powersetCard]
-  refine (card_bij' (fun P _ ↦ P ∪ A) (fun T _ ↦ T \ A) ?_ ?_ ?_ ?_).symm
-  · intro P hP
-    obtain ⟨hP, hPi⟩ := mem_powersetCard.1 hP
-    obtain ⟨hPS, hPA⟩ := subset_sdiff.1 hP
-    refine mem_filter.2 ⟨mem_powersetCard.2 ⟨union_subset hPS hA, ?_⟩, subset_union_right⟩
-    rw [card_union_of_disjoint hPA, hPi, hn, add_comm]
-  · intro T hT
-    obtain ⟨hT, hAT⟩ := mem_filter.1 hT
-    obtain ⟨hTS, hTn⟩ := mem_powersetCard.1 hT
-    refine mem_powersetCard.2 ⟨sdiff_subset_sdiff hTS subset_rfl, ?_⟩
-    have := card_sdiff_add_card_eq_card hAT
-    omega
-  · intro P hP
-    exact union_sdiff_cancel_right (subset_sdiff.1 (mem_powersetCard.1 hP).1).2
-  · intro T hT
-    exact sdiff_union_of_subset (mem_filter.1 hT).2
+  rw [card_filter_powersetCard_subset A S n hA (by omega), hS, hn, Nat.add_sub_cancel_left,
+    Nat.add_sub_cancel_left]
 
 /-- 両面が x であるコインはただ 1 枚（その表と裏の面を c，c' とする）。 -/
 theorem exists_faces_opp_self {x : ℤ} (hx : x ∈ nums) :

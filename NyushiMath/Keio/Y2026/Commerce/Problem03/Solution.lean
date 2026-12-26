@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Order
 import NyushiMath.Lib.Vector
 
 /-!
@@ -118,23 +119,13 @@ theorem part1 {g h : ℝ → ℝ} (hgh : Setting g h) (x : ℝ) : g x = 8 * x - 
   have hx : (x, g x) ∈ (l : Set (ℝ × ℝ)) := hgh.1 ▸ (rfl : g x = g x)
   exact (mem_l_iff x (g x)).1 hx
 
-/-- 小さい順に並べた 3 数は，集合として等しければそれぞれ等しい。 -/
-theorem eq_of_insert_eq {a b c a' b' c' : ℝ} (hab : a < b) (hbc : b < c) (hab' : a' < b')
-    (hbc' : b' < c') (h : ({a, b, c} : Set ℝ) = {a', b', c'}) : a = a' ∧ b = b' ∧ c = c' := by
-  have ha : a ∈ ({a', b', c'} : Set ℝ) := h ▸ by simp
-  have hb : b ∈ ({a', b', c'} : Set ℝ) := h ▸ by simp
-  have hc : c ∈ ({a', b', c'} : Set ℝ) := h ▸ by simp
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb hc
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
-    rcases hc with rfl | rfl | rfl <;> first | exact ⟨rfl, rfl, rfl⟩ | (exfalso; linarith)
-
 /-- (ii) (46)(47)(48) x₁ = 2 - 2√3，(49) x₂ = 2，(50)(51)(52) x₃ = 2 + 2√3，
 (53)(54) f(x₂) = 16。 -/
 theorem part2 {g h : ℝ → ℝ} (hgh : Setting g h) {x₁ x₂ x₃ : ℝ} (hx : IsX h x₁ x₂ x₃) :
     x₁ = 2 - 2 * √3 ∧ x₂ = 2 ∧ x₃ = 2 + 2 * √3 ∧ f x₂ = 16 := by
   obtain ⟨h₁₂, h₂₃, hx⟩ := hx
   have h₃ : 0 < √3 := Real.sqrt_pos.2 (by norm_num)
-  obtain ⟨rfl, rfl, rfl⟩ := eq_of_insert_eq h₁₂ h₂₃ (by linarith) (by linarith)
+  obtain ⟨rfl, rfl, rfl⟩ := NyushiMath.eq_of_lt_lt_of_set_eq h₁₂ h₂₃ (by linarith) (by linarith)
     (hx.symm.trans (fst_image_inter hgh))
   exact ⟨rfl, rfl, rfl, by rw [f]; norm_num⟩
 

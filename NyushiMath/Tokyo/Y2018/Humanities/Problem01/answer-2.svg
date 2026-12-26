@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 300" width="396" height="300" role="img" aria-label="原点から出る 2 つの半直線の下側の範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="336" height="240"/></clipPath>
+  </defs>
+  <rect width="396" height="300" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M193 107 L-191 161.9 L-191 491 L577 491Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 107H366" marker-end="url(#arrow)"/><path d="M193 275V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M193 107 L1 134.4" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M193 107 L385 299" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="193" cy="107" r="3.6" fill="#1f5f8b"/>
+    <text x="303.8" y="206.8" font-size="15" fill="#222" font-style="italic" xml:space="preserve">q</text>
+    <text x="311.6" y="206.8" font-size="15" fill="#222" xml:space="preserve"> = −</text>
+    <text x="339.2" y="206.8" font-size="15" fill="#222" font-style="italic" xml:space="preserve">p</text>
+    <text x="59.9" y="153.8" font-size="15" fill="#222" font-style="italic" xml:space="preserve">q</text>
+    <text x="67.7" y="153.8" font-size="15" fill="#222" xml:space="preserve"> = </text>
+    <text x="91.7" y="144.8" font-size="12" text-anchor="middle" fill="#222">p</text><path d="M87 148.8H96.3" stroke="#222" stroke-width="0.9"/><text x="91.7" y="159.8" font-size="12" text-anchor="middle" fill="#222">7</text>
+    <text x="372" y="112" font-size="15" fill="#222" font-style="italic" xml:space="preserve">p</text>
+    <text x="189.1" y="23" font-size="15" fill="#222" font-style="italic" xml:space="preserve">q</text>
+    <text x="179.2" y="100" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

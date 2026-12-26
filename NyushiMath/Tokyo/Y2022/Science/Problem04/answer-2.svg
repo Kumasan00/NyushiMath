@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-label="直線 y = −x と y 軸で区切られた，右上と左下の範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="300" height="300"/></clipPath>
+  </defs>
+  <rect width="360" height="360" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M175 185 L175 5 L355 5 L355 365Z" fill="#1f5f8b" fill-opacity="0.2"/>
+    <path d="M175 185 L175 365 L-5 365 L-5 5Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 185H330" marker-end="url(#arrow)"/><path d="M175 335V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M175 185 L175 335" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M175 185 L175 35" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M175 185 L355 365" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M175 185 L-5 5" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M175 185 L175 35" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M175 185 L175 335" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="175" cy="185" r="3.6" fill="#1f5f8b"/>
+    <text x="89" y="88" font-size="15" fill="#222" font-style="italic" xml:space="preserve">y</text>
+    <text x="96.8" y="88" font-size="15" fill="#222" xml:space="preserve"> = −</text>
+    <text x="124.4" y="88" font-size="15" fill="#222" font-style="italic" xml:space="preserve">x</text>
+    <text x="336" y="190" font-size="15" fill="#222" font-style="italic" xml:space="preserve">x</text>
+    <text x="171.1" y="23" font-size="15" fill="#222" font-style="italic" xml:space="preserve">y</text>
+    <text x="161.2" y="203" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 378" width="480" height="378" role="img" aria-label="平面 y = 0 上の四角形 APCE と直線 z = x − 1">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="420" height="318"/></clipPath>
+  </defs>
+  <rect width="480" height="378" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M313 197 L403 77 L73 197 L193 317Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 197H450" marker-end="url(#arrow)"/><path d="M193 353V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M313 197 L403 77 L73 197 L193 317Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M403 77 L403 197" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M403 77 L193 77" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M97 353 L415 35" fill="none" stroke="#b5541c" stroke-width="2"/>
+    <path d="M253 194v6" stroke="#222" stroke-width="1.2"/>
+    <path d="M403 194v6" stroke="#222" stroke-width="1.2"/>
+    <path d="M190 77h6" stroke="#222" stroke-width="1.2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="317.1" y="216" font-size="15" fill="#222" xml:space="preserve">A</text>
+    <text x="411.1" y="76" font-size="15" fill="#222" xml:space="preserve">P</text>
+    <text x="61.1" y="190" font-size="15" fill="#222" xml:space="preserve">C</text>
+    <text x="201.1" y="330" font-size="15" fill="#222" xml:space="preserve">E</text>
+    <text x="254.1" y="216" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="399.1" y="218" font-size="15" fill="#222" font-style="italic" xml:space="preserve">p</text>
+    <text x="177.2" y="82" font-size="15" fill="#222" xml:space="preserve">2</text>
+    <text x="56.4" y="216" font-size="15" fill="#222" xml:space="preserve">−2</text>
+    <text x="165.9" y="330" font-size="15" fill="#222" xml:space="preserve">−2</text>
+    <text x="363.1" y="55" font-size="15" fill="#b5541c" font-style="italic" xml:space="preserve">α</text>
+    <circle cx="163" cy="287" r="3.6" fill="#1f5f8b"/>
+    <text x="91.9" y="294" font-size="15" fill="#222" xml:space="preserve">(−</text>
+    <text x="111.3" y="285" font-size="12" text-anchor="middle" fill="#222">1</text><path d="M106.7 289H116" stroke="#222" stroke-width="0.9"/><text x="111.3" y="300" font-size="12" text-anchor="middle" fill="#222">2</text>
+    <text x="117" y="294" font-size="15" fill="#222" xml:space="preserve">, −</text>
+    <text x="140.9" y="285" font-size="12" text-anchor="middle" fill="#222">3</text><path d="M136.3 289H145.5" stroke="#222" stroke-width="0.9"/><text x="140.9" y="300" font-size="12" text-anchor="middle" fill="#222">2</text>
+    <text x="146.5" y="294" font-size="15" fill="#222" xml:space="preserve">)</text>
+    <text x="456" y="202" font-size="15" fill="#222" font-style="italic" xml:space="preserve">x</text>
+    <text x="189.1" y="23" font-size="15" fill="#222" font-style="italic" xml:space="preserve">z</text>
+    <text x="179.2" y="215" font-size="15" fill="#222" xml:space="preserve">O</text>
+  </g>
+</svg>

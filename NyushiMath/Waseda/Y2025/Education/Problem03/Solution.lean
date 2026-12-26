@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Vector
@@ -49,39 +50,13 @@ def upperRegion (L : AffineSubspace ℝ (ℝ × ℝ)) : Set (ℝ × ℝ) :=
     Bornology.IsBounded (connectedComponentIn ((L : Set (ℝ × ℝ)) ∪ C)ᶜ p) ∧ IsAbove L p}
 
 /-- 接線の方程式：H から引いた接線 L と C の共有点が P = (p, q) なら，L 上の点は px + 2qy = 8 を
-満たす（L 上の別の点 X について，P + t(X - P) が C 上にあるのは t = 0 のときだけだから）。 -/
+満たす。 -/
 theorem tangent_eq {L : AffineSubspace ℝ (ℝ × ℝ)} {P X : ℝ × ℝ} (h : IsTangentFromH L P)
     (hX : X ∈ L) : P.1 * X.1 + 2 * P.2 * X.2 = 8 := by
-  obtain ⟨-, -, h⟩ := h
-  have hP : P ∈ (L : Set (ℝ × ℝ)) ∩ C := h ▸ rfl
-  have hPC : P.1 ^ 2 + 2 * P.2 ^ 2 = 8 := hP.2
-  obtain ⟨p, q⟩ := P
-  obtain ⟨x, y⟩ := X
-  dsimp only at *
-  set k := p * (x - p) + 2 * q * (y - q) with hk
-  suffices k = 0 by linarith
-  by_cases hN : (x - p) ^ 2 + 2 * (y - q) ^ 2 = 0
-  · have h₁ : x - p = 0 := by nlinarith [sq_nonneg (x - p), sq_nonneg (y - q)]
-    have h₂ : y - q = 0 := by nlinarith [sq_nonneg (x - p), sq_nonneg (y - q)]
-    rw [hk, h₁, h₂]
-    ring
-  -- P + t(X - P) は t = -2k/N（N = (x - p)² + 2(y - q)²）のときも C 上にある。
-  set N := (x - p) ^ 2 + 2 * (y - q) ^ 2 with hNdef
-  set t := -2 * k / N with ht
-  have htN : t * N = -2 * k := div_mul_cancel₀ _ hN
-  have hmem : (p + t * (x - p), q + t * (y - q)) ∈ (L : Set (ℝ × ℝ)) ∩ C := by
-    refine ⟨?_, ?_⟩
-    · have he : (p + t * (x - p), q + t * (y - q)) = AffineMap.lineMap (p, q) (x, y) t := by
-        ext <;> simp [AffineMap.lineMap_apply, add_comm]
-      exact he ▸ AffineMap.lineMap_mem t hP.1 hX
-    · change (p + t * (x - p)) ^ 2 + 2 * (q + t * (y - q)) ^ 2 = 8
-      linear_combination hPC + 2 * t * hk.symm + t * htN + t ^ 2 * hNdef.symm
-  rw [h, Set.mem_singleton_iff, Prod.mk.injEq] at hmem
-  have h₁ : t * (x - p) = 0 := by linarith [hmem.1]
-  have h₂ : t * (y - q) = 0 := by linarith [hmem.2]
-  have : t * N = 0 := by
-    linear_combination (x - p) * h₁ + 2 * (y - q) * h₂ + t * hNdef
-  linarith
+  have hL := NyushiMath.inter_ellipse_origin_eq_singleton_iff (A := 1) (B := 2) (k := 8) one_pos
+    two_pos (by norm_num) h.1 P
+  simp only [one_mul] at hL
+  exact (hL.1 h.2.2).2.subset hX
 
 /-- 接線が H(0, 2√2) を通るので，共有点は (2, √2) か (-2, √2)。 -/
 theorem tangent_point {L : AffineSubspace ℝ (ℝ × ℝ)} {P : ℝ × ℝ} (h : IsTangentFromH L P) :
@@ -433,69 +408,18 @@ theorem upperRegion_eq_preimage : upperRegion line[ℝ, ((2, √2) : ℝ × ℝ)
     exact ⟨abs_le.1 (abs_le_of_sq_le_sq (by linarith) zero_le_two), h₁,
       (lt_arc_iff (h0.trans_le h₁)).2.2 h₂⟩
 
-/-- 弓形の面積は，中心角 π/2 の扇形の面積 2π から，O，(2, 2)，(-2, 2) を頂点とする直角二等辺三角形
-（|x| ≤ y ≤ 2）の面積 4 を引いて 2π - 4。 -/
+/-- 弓形の面積は，弦の中心からの距離が 2 = 2√2 cos(π/4)，中心角が π/2 なので，
+(2√2)²(π/4 - sin(π/4)cos(π/4)) = 2π - 4（扇形 2π から直角二等辺三角形 4 を引いたもの）。 -/
 theorem volume_segment : (volume segment).toReal = 2 * π - 4 := by
   have h2 : √2 ^ 2 = 2 := sq_sqrt zero_le_two
-  have h0 : 0 < √2 := by positivity
-  set T : Set (ℝ × ℝ) := {p | p.2 ∈ Set.Icc 0 2 ∧ p.1 ∈ Set.Icc (-p.2) p.2} with hTdef
-  have hT : (volume T).toReal = 4 := by
-    rw [NyushiMath.area_between_y (f := fun y ↦ -y) (g := fun y ↦ y) zero_le_two
-      continuous_neg.integrableOn_Icc continuous_id.integrableOn_Icc
-      fun y hy ↦ by linarith [hy.1]]
-    simp only [sub_neg_eq_add, ← two_mul]
-    rw [intervalIntegral.integral_const_mul, integral_id]
-    norm_num
-  have hbd {A : Set (ℝ × ℝ)} (hA : ∀ p ∈ A, p.1 ^ 2 + p.2 ^ 2 ≤ 8) : Bornology.IsBounded A := by
-    refine (Metric.isBounded_Icc ((-3, -3) : ℝ × ℝ) (3, 3)).subset fun p hp ↦ ?_
-    have := hA p hp
-    exact ⟨⟨by dsimp only; nlinarith [sq_nonneg p.2], by dsimp only; nlinarith [sq_nonneg p.1]⟩,
-      ⟨by dsimp only; nlinarith [sq_nonneg p.2], by dsimp only; nlinarith [sq_nonneg p.1]⟩⟩
-  have hTC : IsCompact T := Metric.isCompact_of_isClosed_isBounded
-    (by
-      simp only [hTdef, Set.mem_Icc, Set.ofPred_and]
-      exact ((isClosed_le (by fun_prop) (by fun_prop)).inter
-        (isClosed_le (by fun_prop) (by fun_prop))).inter
-        ((isClosed_le (by fun_prop) (by fun_prop)).inter
-        (isClosed_le (by fun_prop) (by fun_prop))))
-    (hbd fun p ⟨⟨h₁, h₂⟩, h₃, h₄⟩ ↦ by nlinarith)
-  have hKC : IsCompact segment := Metric.isCompact_of_isClosed_isBounded
-    (by
-      simp only [segment, Set.ofPred_and]
-      exact (isClosed_le (by fun_prop) (by fun_prop)).inter
-        (isClosed_le (by fun_prop) (by fun_prop)))
-    (hbd fun p hp ↦ hp.1)
-  -- 弓形と三角形を合わせると扇形になる。
-  have hsec := NyushiMath.volume_disk_inter_halfPlanes (0, 0) (r := 2 * √2) (α := π / 4)
-    (β := 3 * π / 4) (by positivity) (by linarith [pi_pos]) (by linarith [pi_pos])
-  have hun : segment ∪ T = {p : ℝ × ℝ | (p.1 - 0) ^ 2 + (p.2 - 0) ^ 2 ≤ (2 * √2) ^ 2 ∧
-      0 ≤ (p.2 - 0) * cos (π / 4) - (p.1 - 0) * sin (π / 4) ∧
-      0 ≤ (p.1 - 0) * sin (3 * π / 4) - (p.2 - 0) * cos (3 * π / 4)} := by
-    have hang : 3 * π / 4 = π - π / 4 := by ring
-    ext ⟨x, y⟩
-    rw [hang, sin_pi_sub, cos_pi_sub, sin_pi_div_four, cos_pi_div_four]
-    have e₁ : 0 ≤ y * (√2 / 2) - x * (√2 / 2) ↔ x ≤ y := by
-      rw [show y * (√2 / 2) - x * (√2 / 2) = (√2 / 2) * (y - x) by ring,
-        mul_nonneg_iff_of_pos_left (by positivity), sub_nonneg]
-    have e₂ : 0 ≤ x * (√2 / 2) - y * -(√2 / 2) ↔ -y ≤ x := by
-      rw [show x * (√2 / 2) - y * -(√2 / 2) = (√2 / 2) * (x - -y) by ring,
-        mul_nonneg_iff_of_pos_left (by positivity), sub_nonneg]
-    have e₃ : (2 * √2) ^ 2 = 8 := by linear_combination 4 * h2
-    simp only [segment, hTdef, Set.mem_union, Set.mem_ofPred_eq, Set.mem_Icc, sub_zero, e₁, e₂, e₃]
-    constructor
-    · rintro (⟨h₁, h₂⟩ | ⟨⟨h₁, h₂⟩, h₃, h₄⟩)
-      · have := abs_le.1 (abs_le_of_sq_le_sq (by nlinarith : x ^ 2 ≤ 2 ^ 2) zero_le_two)
-        exact ⟨h₁, by linarith, by linarith⟩
-      · exact ⟨by nlinarith, h₄, h₃⟩
-    · rintro ⟨h₁, h₂, h₃⟩
-      rcases le_total 2 y with hy | hy
-      · exact .inl ⟨h₁, hy⟩
-      · exact .inr ⟨⟨by linarith, hy⟩, h₃, h₂⟩
-  have hadd := NyushiMath.volume_union_of_inter_subset_graph hKC hTC (g := fun _ ↦ 2)
-    measurable_const MeasurableSet.univ
-    fun p hp ↦ ⟨Set.mem_univ _, le_antisymm hp.2.1.2 hp.1.2⟩
-  rw [hT, hun, hsec, ENNReal.toReal_ofReal (by nlinarith [pi_pos])] at hadd
-  linear_combination -hadd + π * h2
+  have h := NyushiMath.volume_circularSegment (0, 0) (r := 2 * √2) (φ := π / 4) (π / 2)
+    (by positivity) ⟨by positivity, by linarith [pi_pos]⟩
+  rw [sin_pi_div_four, cos_pi_div_four, sin_pi_div_two, cos_pi_div_two,
+    show (2 * √2) ^ 2 = 8 by linear_combination 4 * h2,
+    show 2 * √2 * (√2 / 2) = 2 by linear_combination h2,
+    show 8 * (π / 4 - √2 / 2 * (√2 / 2)) = 2 * π - 4 by linear_combination -2 * h2] at h
+  simp only [sub_zero, mul_zero, zero_add, mul_one] at h
+  rw [segment, h, ENNReal.toReal_ofReal (by linarith [pi_gt_three])]
 
 /-- (2) 別解（円への拡大）：2点 P₁，P₂ を通る直線 L₃ と楕円 C で囲まれた2つの部分のうち，L₃ の
 上側にある方の面積は √2π - 2√2。 -/

@@ -8,7 +8,7 @@ public import Mathlib
 受験数学で公式として使われるが Mathlib に（その形では）ないもの。
 
 - n 数の相加平均と相乗平均の関係：x₁, …, xₙ ≥ 0 のとき x₁ ⋯ xₙ ≤ ((x₁ + ⋯ + xₙ)/n)ⁿ。
-  等号はすべて等しいときに限る。3 数の形 xyz ≤ ((x + y + z)/3)³。
+  等号はすべて等しいときに限る。3 数の形 xyz ≤ ((x + y + z)/3)³（等号は x = y = z のときに限る）。
 - 2 数の等号条件：x, y ≥ 0 のとき x + y = 2√(xy) ⟺ x = y。
 - ax + b/x の形：a, x > 0，b ≥ 0 のとき ax + b/x ≥ 2√(ab)，等号は x = √(b/a) のときに限る。
   a = 1 の形 x + c/x ≥ 2√c（等号は x = √c）。
@@ -78,6 +78,26 @@ theorem mul_mul_le_add_add_div_three_pow {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 �
   have h := prod_le_sum_div_card_pow (s := univ) (x := ![x, y, z]) univ_nonempty
     (fun i _ ↦ by fin_cases i <;> assumption)
   simpa [Fin.prod_univ_three, Fin.sum_univ_three] using h
+
+/-- 相加平均と相乗平均の関係の等号（3 数）：x, y, z ≥ 0 のとき xyz = ((x + y + z)/3)³ ⟺ x = y = z。
+`prod_eq_sum_div_card_pow_iff` で n = 3 の場合。 -/
+theorem mul_mul_eq_add_add_div_three_pow_iff {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    x * y * z = ((x + y + z) / 3) ^ 3 ↔ x = y ∧ y = z := by
+  have h := prod_eq_sum_div_card_pow_iff (s := univ) (x := ![x, y, z]) univ_nonempty
+    (fun i _ ↦ by fin_cases i <;> assumption)
+  simp only [Fin.prod_univ_three, Fin.sum_univ_three, card_univ, Fintype.card_fin,
+    Matrix.cons_val] at h
+  refine h.trans ⟨fun h ↦ ⟨h 0 (by simp) 1 (by simp), h 1 (by simp) 2 (by simp)⟩, ?_⟩
+  rintro ⟨rfl, rfl⟩ i - j -
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- 相加平均と相乗平均の関係の等号が成り立たない場合（3 数）：x, y, z ≥ 0 のとき
+xyz < ((x + y + z)/3)³ ⟺ x = y = z でない。`mul_mul_le_add_add_div_three_pow` と等号条件
+`mul_mul_eq_add_add_div_three_pow_iff` を合わせたもの。 -/
+theorem mul_mul_lt_add_add_div_three_pow_iff {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    x * y * z < ((x + y + z) / 3) ^ 3 ↔ ¬(x = y ∧ y = z) := by
+  rw [← mul_mul_eq_add_add_div_three_pow_iff hx hy hz]
+  exact (mul_mul_le_add_add_div_three_pow hx hy hz).lt_iff_ne
 
 /-- 相加平均と相乗平均の関係の等号（2 数）：x, y ≥ 0 のとき x + y = 2√(xy) ⟺ x = y
 （(√x - √y)² = x + y - 2√(xy)）。不等式 2√(xy) ≤ x + y は Mathlib の

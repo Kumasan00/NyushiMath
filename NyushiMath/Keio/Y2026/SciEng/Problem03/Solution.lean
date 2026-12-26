@@ -129,13 +129,8 @@ theorem prob₁_mul_eq_zero (n : ℕ) :
     prob₁ n (fun ω ↦ a ω * b ω = 0) = (2 ^ (n + 1) - 1) / 4 ^ n := by
   have h : prob₁ n (fun ω ↦ a ω * b ω = 0) = prob₁ n (fun ω ↦ a ω = 0) +
       prob₁ n (fun ω ↦ b ω = 0) - prob₁ n (fun ω ↦ a ω = 0 ∧ b ω = 0) := by
-    have hc := card_union_add_card_inter ({ω | a ω = 0} : Finset (Outcome₁ n)) {ω | b ω = 0}
-    rw [← filter_or, ← filter_and] at hc
-    simp only [prob₁, mul_eq_zero]
-    rw [← add_div, ← sub_div]
-    congr 1
-    rw [eq_sub_iff_add_eq]
-    exact_mod_cast hc
+    simp only [mul_eq_zero]
+    exact eq_sub_of_add_eq (NyushiMath.prob_or_add_prob_and _ _ _)
   rw [h, prob₁_a_eq_zero, prob₁_b_eq_zero, prob₁_a_b_eq_zero, one_div_pow, one_div_pow,
     show (4 : ℚ) = 2 * 2 by norm_num, mul_pow, two_mul n, pow_add]
   field_simp

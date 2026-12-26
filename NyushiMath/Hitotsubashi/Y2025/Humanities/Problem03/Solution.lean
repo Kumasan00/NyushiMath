@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 一橋大学 2025年度入試 文系 第3問
@@ -159,33 +160,30 @@ theorem g_strictAntiOn_Ici :
   rw [g_of_four_le (by linarith), g_of_four_le (by linarith)]
   nlinarith
 
-/-- 集合 T の元が高々1つで，T が空でないことが条件 p と同値なら，T の元の個数は p のとき 1，
-そうでないとき 0。 -/
-theorem encard_eq_ite {T : Set ℝ} {p : Prop} [Decidable p] (hs : T.Subsingleton)
-    (hn : T.Nonempty ↔ p) : T.encard = if p then 1 else 0 := by
-  split_ifs with h
-  · obtain ⟨x, hx⟩ := hn.2 h
-    rw [hs.eq_singleton_of_mem hx, Set.encard_singleton]
-  · rw [Set.not_nonempty_iff_eq_empty.1 (mt hn.1 h), Set.encard_empty]
+/-- g が範囲 D で単調（単射）で，D に解があることが条件 p と同値なら，D における解の個数は p のとき
+1，そうでないとき 0。 -/
+theorem encard_eq_ite {k : ℝ} {D : Set ℝ} {p : Prop} [Decidable p]
+    (hg : Set.InjOn (fun a : ℝ ↦ 6 * (∫ x in (0 : ℝ)..2, |x ^ 2 - a|) - a ^ 2 + 2 * a) D)
+    (hn : ({a | Holds k a} ∩ D).Nonempty ↔ p) :
+    ({a | Holds k a} ∩ D).encard = if p then 1 else 0 := by
+  simp only [holds_iff] at hn ⊢
+  rw [Set.inter_comm] at hn ⊢
+  exact NyushiMath.encard_sep_eq_of_injOn hg hn
 
 /-- a < -5 の範囲の解は，k < 41 のとき1つ，そうでないとき0個。 -/
 theorem encard_Iio (k : ℝ) :
     ({a | Holds k a} ∩ Set.Iio (-5)).encard = if k < 41 then 1 else 0 := by
-  refine encard_eq_ite ?_ ?_
-  · intro a ⟨ha, ha'⟩ b ⟨hb, hb'⟩
-    rw [Set.mem_ofPred_eq, holds_iff] at ha hb
-    exact g_strictMonoOn_Iic.injOn (Set.mem_Iic.2 (le_of_lt ha')) (Set.mem_Iic.2 (le_of_lt hb'))
-      (ha.trans hb.symm)
-  · constructor
-    · rintro ⟨a, ha, ha'⟩
-      rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by simp at ha'; linarith)] at ha
-      simp only [Set.mem_Iio] at ha'
-      nlinarith
-    · intro hk
-      have hs := Real.sqrt_pos.2 (sub_pos.2 hk)
-      refine ⟨-5 - √(41 - k), ?_, by simp only [Set.mem_Iio]; linarith⟩
-      rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by linarith)]
-      nlinarith [Real.sq_sqrt (sub_pos.2 hk).le]
+  refine encard_eq_ite (g_strictMonoOn_Iic.injOn.mono Set.Iio_subset_Iic_self) ?_
+  constructor
+  · rintro ⟨a, ha, ha'⟩
+    rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by simp at ha'; linarith)] at ha
+    simp only [Set.mem_Iio] at ha'
+    nlinarith
+  · intro hk
+    have hs := Real.sqrt_pos.2 (sub_pos.2 hk)
+    refine ⟨-5 - √(41 - k), ?_, by simp only [Set.mem_Iio]; linarith⟩
+    rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by linarith)]
+    nlinarith [Real.sq_sqrt (sub_pos.2 hk).le]
 
 /-- -5 ≤ a < 1 の範囲の解は，13 < k ≤ 41 のとき1つ，そうでないとき0個。 -/
 theorem encard_Ico_neg_five_one (k : ℝ) :
@@ -198,34 +196,31 @@ theorem encard_Ico_neg_five_one (k : ℝ) :
   have h₅ : 6 * (∫ x in (0 : ℝ)..2, |x ^ 2 - (-5)|) - (-5) ^ 2 + 2 * (-5) = 41 := by
     rw [g_of_nonpos (by norm_num)]
     norm_num
-  refine encard_eq_ite ?_ ?_
-  · intro a ⟨ha, ha'⟩ b ⟨hb, hb'⟩
-    rw [Set.mem_ofPred_eq, holds_iff] at ha hb
-    exact hg.injOn (Set.Ico_subset_Icc_self ha') (Set.Ico_subset_Icc_self hb') (ha.trans hb.symm)
-  · constructor
-    · rintro ⟨a, ha, ha'⟩
-      rw [Set.mem_ofPred_eq, holds_iff] at ha
-      constructor
-      · rw [← ha, ← h₁]
-        exact hg (Set.Ico_subset_Icc_self ha') (Set.right_mem_Icc.2 (by norm_num)) ha'.2
-      · rw [← ha, ← h₅]
-        exact hg.antitoneOn (Set.left_mem_Icc.2 (by norm_num)) (Set.Ico_subset_Icc_self ha') ha'.1
-    · rintro ⟨hk, hk'⟩
-      rcases le_or_gt 16 k with h16 | h16
-      · have hs := Real.sqrt_nonneg (41 - k)
-        have hs' : √(41 - k) ≤ 5 := by
-          rw [Real.sqrt_le_left (by norm_num)]
-          linarith
-        refine ⟨-5 + √(41 - k), ?_, ⟨by linarith, by linarith⟩⟩
-        rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by linarith)]
-        nlinarith [Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 41 - k)]
-      · obtain ⟨t, ⟨ht0, ht1⟩, ht⟩ := intermediate_value_Icc' (zero_le_one' ℝ)
-          (f := fun t : ℝ ↦ -t ^ 4 + 8 * t ^ 3 - 10 * t ^ 2 + 16) (by fun_prop)
-          ⟨by norm_num; linarith, by norm_num; linarith⟩
-        have ht1' : t < 1 := lt_of_le_of_ne ht1 (by rintro rfl; norm_num at ht; linarith)
-        refine ⟨t ^ 2, ?_, ⟨by nlinarith, by nlinarith⟩⟩
-        rw [Set.mem_ofPred_eq, holds_iff, g_of_sq ht0 (by linarith)]
-        exact ht
+  refine encard_eq_ite (hg.injOn.mono Set.Ico_subset_Icc_self) ?_
+  constructor
+  · rintro ⟨a, ha, ha'⟩
+    rw [Set.mem_ofPred_eq, holds_iff] at ha
+    constructor
+    · rw [← ha, ← h₁]
+      exact hg (Set.Ico_subset_Icc_self ha') (Set.right_mem_Icc.2 (by norm_num)) ha'.2
+    · rw [← ha, ← h₅]
+      exact hg.antitoneOn (Set.left_mem_Icc.2 (by norm_num)) (Set.Ico_subset_Icc_self ha') ha'.1
+  · rintro ⟨hk, hk'⟩
+    rcases le_or_gt 16 k with h16 | h16
+    · have hs := Real.sqrt_nonneg (41 - k)
+      have hs' : √(41 - k) ≤ 5 := by
+        rw [Real.sqrt_le_left (by norm_num)]
+        linarith
+      refine ⟨-5 + √(41 - k), ?_, ⟨by linarith, by linarith⟩⟩
+      rw [Set.mem_ofPred_eq, holds_iff, g_of_nonpos (by linarith)]
+      nlinarith [Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 41 - k)]
+    · obtain ⟨t, ⟨ht0, ht1⟩, ht⟩ := intermediate_value_Icc' (zero_le_one' ℝ)
+        (f := fun t : ℝ ↦ -t ^ 4 + 8 * t ^ 3 - 10 * t ^ 2 + 16) (by fun_prop)
+        ⟨by norm_num; linarith, by norm_num; linarith⟩
+      have ht1' : t < 1 := lt_of_le_of_ne ht1 (by rintro rfl; norm_num at ht; linarith)
+      refine ⟨t ^ 2, ?_, ⟨by nlinarith, by nlinarith⟩⟩
+      rw [Set.mem_ofPred_eq, holds_iff, g_of_sq ht0 (by linarith)]
+      exact ht
 
 /-- 1 ≤ a < 7 の範囲の解は，13 ≤ k < 33 のとき1つ，そうでないとき0個。 -/
 theorem encard_Ico_one_seven (k : ℝ) :
@@ -238,51 +233,45 @@ theorem encard_Ico_one_seven (k : ℝ) :
   have h₇ : 6 * (∫ x in (0 : ℝ)..2, |x ^ 2 - 7|) - 7 ^ 2 + 2 * 7 = 33 := by
     rw [g_of_four_le (by norm_num)]
     norm_num
-  refine encard_eq_ite ?_ ?_
-  · intro a ⟨ha, ha'⟩ b ⟨hb, hb'⟩
-    rw [Set.mem_ofPred_eq, holds_iff] at ha hb
-    exact hg.injOn (Set.Ico_subset_Icc_self ha') (Set.Ico_subset_Icc_self hb') (ha.trans hb.symm)
-  · constructor
-    · rintro ⟨a, ha, ha'⟩
-      rw [Set.mem_ofPred_eq, holds_iff] at ha
-      constructor
-      · rw [← ha, ← h₁]
-        exact hg.monotoneOn (Set.left_mem_Icc.2 (by norm_num)) (Set.Ico_subset_Icc_self ha') ha'.1
-      · rw [← ha, ← h₇]
-        exact hg (Set.Ico_subset_Icc_self ha') (Set.right_mem_Icc.2 (by norm_num)) ha'.2
-    · rintro ⟨hk, hk'⟩
-      rcases le_or_gt 24 k with h24 | h24
-      · have hs := Real.sqrt_pos.2 (sub_pos.2 hk')
-        have hs' : √(33 - k) ≤ 3 := by
-          rw [Real.sqrt_le_left (by norm_num)]
-          linarith
-        refine ⟨7 - √(33 - k), ?_, ⟨by linarith, by linarith⟩⟩
-        rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)]
-        nlinarith [Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 33 - k)]
-      · obtain ⟨t, ⟨ht1, ht2⟩, ht⟩ := intermediate_value_Icc (by norm_num : (1 : ℝ) ≤ 2)
-          (f := fun t : ℝ ↦ -t ^ 4 + 8 * t ^ 3 - 10 * t ^ 2 + 16) (by fun_prop)
-          ⟨by norm_num; linarith, by norm_num; linarith⟩
-        refine ⟨t ^ 2, ?_, ⟨by nlinarith, by nlinarith⟩⟩
-        rw [Set.mem_ofPred_eq, holds_iff, g_of_sq (by linarith) ht2]
-        exact ht
+  refine encard_eq_ite (hg.injOn.mono Set.Ico_subset_Icc_self) ?_
+  constructor
+  · rintro ⟨a, ha, ha'⟩
+    rw [Set.mem_ofPred_eq, holds_iff] at ha
+    constructor
+    · rw [← ha, ← h₁]
+      exact hg.monotoneOn (Set.left_mem_Icc.2 (by norm_num)) (Set.Ico_subset_Icc_self ha') ha'.1
+    · rw [← ha, ← h₇]
+      exact hg (Set.Ico_subset_Icc_self ha') (Set.right_mem_Icc.2 (by norm_num)) ha'.2
+  · rintro ⟨hk, hk'⟩
+    rcases le_or_gt 24 k with h24 | h24
+    · have hs := Real.sqrt_pos.2 (sub_pos.2 hk')
+      have hs' : √(33 - k) ≤ 3 := by
+        rw [Real.sqrt_le_left (by norm_num)]
+        linarith
+      refine ⟨7 - √(33 - k), ?_, ⟨by linarith, by linarith⟩⟩
+      rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)]
+      nlinarith [Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 33 - k)]
+    · obtain ⟨t, ⟨ht1, ht2⟩, ht⟩ := intermediate_value_Icc (by norm_num : (1 : ℝ) ≤ 2)
+        (f := fun t : ℝ ↦ -t ^ 4 + 8 * t ^ 3 - 10 * t ^ 2 + 16) (by fun_prop)
+        ⟨by norm_num; linarith, by norm_num; linarith⟩
+      refine ⟨t ^ 2, ?_, ⟨by nlinarith, by nlinarith⟩⟩
+      rw [Set.mem_ofPred_eq, holds_iff, g_of_sq (by linarith) ht2]
+      exact ht
 
 /-- a ≥ 7 の範囲の解は，k ≤ 33 のとき1つ，そうでないとき0個。 -/
 theorem encard_Ici (k : ℝ) :
     ({a | Holds k a} ∩ Set.Ici 7).encard = if k ≤ 33 then 1 else 0 := by
-  refine encard_eq_ite ?_ ?_
-  · intro a ⟨ha, ha'⟩ b ⟨hb, hb'⟩
-    rw [Set.mem_ofPred_eq, holds_iff] at ha hb
-    exact g_strictAntiOn_Ici.injOn ha' hb' (ha.trans hb.symm)
-  · constructor
-    · rintro ⟨a, ha, ha'⟩
-      simp only [Set.mem_Ici] at ha'
-      rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)] at ha
-      nlinarith
-    · intro hk
-      have hs := Real.sqrt_nonneg (33 - k)
-      refine ⟨7 + √(33 - k), ?_, by simp only [Set.mem_Ici]; linarith⟩
-      rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)]
-      nlinarith [Real.sq_sqrt (sub_nonneg.2 hk)]
+  refine encard_eq_ite g_strictAntiOn_Ici.injOn ?_
+  constructor
+  · rintro ⟨a, ha, ha'⟩
+    simp only [Set.mem_Ici] at ha'
+    rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)] at ha
+    nlinarith
+  · intro hk
+    have hs := Real.sqrt_nonneg (33 - k)
+    refine ⟨7 + √(33 - k), ?_, by simp only [Set.mem_Ici]; linarith⟩
+    rw [Set.mem_ofPred_eq, holds_iff, g_of_four_le (by linarith)]
+    nlinarith [Real.sq_sqrt (sub_nonneg.2 hk)]
 
 /-- 等式が成り立つ実数 a がちょうど 4 つ存在するのは，13 < k < 33 のとき。 -/
 theorem main (k : ℝ) : {a : ℝ | Holds k a}.encard = 4 ↔ k ∈ Set.Ioo 13 33 := by

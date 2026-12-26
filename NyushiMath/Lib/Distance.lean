@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Coordinate
 
 /-!
 # 点と直線・点と平面の距離
@@ -12,6 +13,8 @@ public import Mathlib
   |ax₀ + by₀ + cz₀ + d|/√(a² + b² + c²)。
 - 点と直線・平面の距離は垂線の長さ：点 P から直線・平面に下ろした垂線の足を H とすると，
   P と直線・平面の距離は PH。
+- 垂線の足の座標：点 (x₀, y₀) から直線 ax + by + c = 0 に下ろした垂線の足は
+  (x₀ - ak, y₀ - bk)（k = (ax₀ + by₀ + c)/(a² + b²)）。直線が y = mx + n の形も置く。
 
 円と直線・2円の位置関係は `NyushiMath/Lib/Circle.lean`，2点を通る直線の方程式は
 `NyushiMath/Lib/Coordinate.lean` にある。
@@ -94,6 +97,77 @@ theorem infDist_plane (P : EuclideanSpace ℝ (Fin 3)) {a b c : ℝ} (habc : a �
   rw [hs, infDist_hyperplane hv, EuclideanSpace.norm_eq]
   simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three, dotProduct, mul_comm,
     add_assoc]
+
+/-- 超平面に下ろした垂線の足：a ≠ 0 のとき，点 p から超平面 ⟪a, x⟫ + c = 0 に下ろした垂線の足 h
+（超平面上の点で，超平面上のすべての点 y について ⟪p - h, y - h⟫ = 0 となるもの）は
+p - ((⟪a, p⟫ + c)/‖a‖²) a。 -/
+theorem foot_hyperplane_iff {a : E} (ha : a ≠ 0) (c : ℝ) (p h : E) :
+    (h ∈ {x | ⟪a, x⟫ + c = 0} ∧ ∀ y ∈ {x | ⟪a, x⟫ + c = 0}, ⟪p - h, y - h⟫ = 0) ↔
+      h = p - ((⟪a, p⟫ + c) / ‖a‖ ^ 2) • a := by
+  simp only [Set.mem_ofPred_eq]
+  set k := (⟪a, p⟫ + c) / ‖a‖ ^ 2
+  have hk : k * ‖a‖ ^ 2 = ⟪a, p⟫ + c := div_mul_cancel₀ _ (by positivity)
+  -- p - ka は超平面上にある。
+  have h₁ : ⟪a, p - k • a⟫ + c = 0 := by
+    rw [inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq]
+    linarith
+  constructor
+  · rintro ⟨hh, h₀⟩
+    -- u = (p - ka) - h は，p - h とも a とも垂直なので，|u|² = 0。
+    have h₂ : ⟪a, p - k • a - h⟫ = 0 := by
+      rw [inner_sub_right]
+      linarith
+    have h₃ : ⟪p - k • a - h, p - k • a - h⟫ = 0 := by
+      nth_rw 1 [show p - k • a - h = (p - h) - k • a by abel]
+      rw [inner_sub_left, h₀ _ h₁, real_inner_smul_left, h₂]
+      ring
+    exact (sub_eq_zero.1 (inner_self_eq_zero.1 h₃)).symm
+  · rintro rfl
+    refine ⟨h₁, fun y hy ↦ ?_⟩
+    rw [sub_sub_cancel, real_inner_smul_left, inner_sub_right,
+      show ⟪a, y⟫ - ⟪a, p - k • a⟫ = 0 by linarith, mul_zero]
+
+/-- 直線に下ろした垂線の足：a ≠ 0 または b ≠ 0 のとき，点 X(x₀, y₀) から直線 ax + by + c = 0 に下ろした
+垂線の足 H は (x₀ - ak, y₀ - bk)（k = (ax₀ + by₀ + c)/(a² + b²)）。`foot_hyperplane_iff` で
+座標平面の場合。 -/
+theorem foot_line_iff {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) (c : ℝ) (X H : EuclideanSpace ℝ (Fin 2)) :
+    (H ∈ {Y : EuclideanSpace ℝ (Fin 2) | a * Y 0 + b * Y 1 + c = 0} ∧
+      ∀ Y ∈ {Y : EuclideanSpace ℝ (Fin 2) | a * Y 0 + b * Y 1 + c = 0}, ⟪X - H, Y - H⟫ = 0) ↔
+      H = !₂[X 0 - a * ((a * X 0 + b * X 1 + c) / (a ^ 2 + b ^ 2)),
+        X 1 - b * ((a * X 0 + b * X 1 + c) / (a ^ 2 + b ^ 2))] := by
+  have hne : (!₂[a, b] : EuclideanSpace ℝ (Fin 2)) ≠ 0 := fun h ↦ by
+    have h₀ := congrArg (· 0) h
+    have h₁ := congrArg (· 1) h
+    simp at h₀ h₁
+    tauto
+  have h := foot_hyperplane_iff hne c X H
+  simp only [inner_eq_fin_two, norm_sq_eq_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one] at h ⊢
+  rw [h, eq_vec_iff_fin_two, PiLp.ext_iff, Fin.forall_fin_two]
+  simp [mul_comm]
+
+/-- 直線 y = mx + n に下ろした垂線の足：点 X(x₀, y₀) から直線 y = mx + n に下ろした垂線の足 H は，
+x 座標が t = (x₀ + m(y₀ - n))/(1 + m²) の点 (t, mt + n)。`foot_line_iff` で直線が
+mx - y + n = 0 の場合。 -/
+theorem foot_slope_iff (m n : ℝ) (X H : EuclideanSpace ℝ (Fin 2)) :
+    (H ∈ {p : EuclideanSpace ℝ (Fin 2) | p 1 = m * p 0 + n} ∧
+      ∀ Y ∈ {p : EuclideanSpace ℝ (Fin 2) | p 1 = m * p 0 + n}, ⟪X - H, Y - H⟫ = 0) ↔
+      H = !₂[(X 0 + m * (X 1 - n)) / (1 + m ^ 2),
+        m * ((X 0 + m * (X 1 - n)) / (1 + m ^ 2)) + n] := by
+  have hs : {p : EuclideanSpace ℝ (Fin 2) | p 1 = m * p 0 + n} =
+      {p | m * p 0 + -1 * p 1 + n = 0} := by
+    ext p
+    simp only [Set.mem_ofPred_eq]
+    constructor <;> intro h <;> linarith
+  have hm : 1 + m ^ 2 ≠ 0 := by positivity
+  have hm' : m ^ 2 + (-1) ^ 2 ≠ 0 := by positivity
+  rw [hs, foot_line_iff (.inr (by norm_num))]
+  congr! 3
+  · field_simp
+    ring
+  · congr 1
+    field_simp
+    ring
 
 /-- 点と直線・平面の距離は垂線の長さ：集合 s 上の点 h について，s 上のすべての点 x で
 ⟪p - h, x - h⟫ = 0（PH→ ⊥ HX→）なら，p と s の距離は PH。s 上の点 x について

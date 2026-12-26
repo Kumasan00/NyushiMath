@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Limit
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RegionBetween
@@ -565,17 +566,6 @@ theorem solutions_eq (k : ℝ) :
       ring
     · exact ⟨⟨hd.1, hd.2.1⟩, (eq_zero_iff_f_eq (cos_ne_zero_of_mem_domain hd)).2 h⟩
 
-/-- f が単射な集合 J で f(θ) = k となる θ の個数は，k が J での f の値域に属せば 1，属さなければ 0。 -/
-theorem encard_sep_eq {J : Set ℝ} (hJ : Set.InjOn f J) {k : ℝ} {P : Prop} [Decidable P]
-    (hP : k ∈ f '' J ↔ P) : {θ ∈ J | f θ = k}.encard = if P then 1 else 0 := by
-  split_ifs with hk
-  · obtain ⟨θ₀, hθ₀, rfl⟩ := hP.2 hk
-    rw [Set.encard_eq_one]
-    exact ⟨θ₀, Set.ext fun θ ↦ ⟨fun ⟨hθ, he⟩ ↦ hJ hθ hθ₀ he, by rintro rfl; exact ⟨hθ₀, rfl⟩⟩⟩
-  · rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
-    rintro θ ⟨hθ, rfl⟩
-    exact hk (hP.1 ⟨θ, hθ, rfl⟩)
-
 /-- f(-π) = -1。 -/
 theorem f_neg_pi : f (-π) = -1 := by
   rw [f, cos_neg, sin_neg, cos_pi, sin_pi]
@@ -759,11 +749,15 @@ theorem encard_sep_domain (k : ℝ) :
   have hd : ∀ {s t : Set ℝ}, (∀ θ ∈ s, ∀ θ' ∈ t, θ < θ') → Disjoint s t := fun h ↦
     Set.disjoint_left.2 fun θ hs ht ↦ (h θ hs θ ht).false
   rw [hsplit, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq,
-    encard_sep_eq (strictAntiOn_f₁.injOn.mono Set.Ioc_subset_Icc_self) (mem_image₁ k),
-    encard_sep_eq (strictMonoOn_f₂.injOn.mono Set.Ioo_subset_Ico_self) (mem_image₂ k),
-    encard_sep_eq strictMonoOn_f₃.injOn (mem_image₃ k),
-    encard_sep_eq (strictAntiOn_f₄.injOn.mono Set.Ioo_subset_Ico_self) (mem_image₄ k),
-    encard_sep_eq (strictAntiOn_f₅.injOn.mono Set.Ioo_subset_Ioc_self) (mem_image₅ k)]
+    NyushiMath.encard_sep_eq_of_injOn
+      (strictAntiOn_f₁.injOn.mono Set.Ioc_subset_Icc_self) (mem_image₁ k),
+    NyushiMath.encard_sep_eq_of_injOn
+      (strictMonoOn_f₂.injOn.mono Set.Ioo_subset_Ico_self) (mem_image₂ k),
+    NyushiMath.encard_sep_eq_of_injOn strictMonoOn_f₃.injOn (mem_image₃ k),
+    NyushiMath.encard_sep_eq_of_injOn
+      (strictAntiOn_f₄.injOn.mono Set.Ioo_subset_Ico_self) (mem_image₄ k),
+    NyushiMath.encard_sep_eq_of_injOn
+      (strictAntiOn_f₅.injOn.mono Set.Ioo_subset_Ioc_self) (mem_image₅ k)]
   -- 5つの区間は左から順に並んでいるので，互いに交わらない
   all_goals
     try simp only [Set.disjoint_union_left]

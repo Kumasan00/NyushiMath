@@ -401,11 +401,9 @@ theorem prob_false (n : ℕ) : prob n (fun _ ↦ False) = 0 := by
 /-- 和事象と積事象：P(A ∪ B) + P(A ∩ B) = P(A) + P(B)。 -/
 theorem prob_or_add_prob_and (n : ℕ) (P Q : List Bool → Prop) [DecidablePred P]
     [DecidablePred Q] :
-    prob n (fun l ↦ P l ∨ Q l) + prob n (fun l ↦ P l ∧ Q l) = prob n P + prob n Q := by
-  simp only [prob, ← add_div]
-  congr 1
-  norm_cast
-  rw [filter_or, filter_and, card_union_add_card_inter]
+    prob n (fun l ↦ P l ∨ Q l) + prob n (fun l ↦ P l ∧ Q l) = prob n P + prob n Q :=
+  NyushiMath.prob_or_add_prob_and (fun s : Fin n → Bool ↦ P (balls (List.ofFn s)))
+    (fun s ↦ Q (balls (List.ofFn s))) _
 
 /-- n + 1 回目のコインの表裏で場合を分ける：右端2つについての事象 Q の確率は，n 回目の時点の
 右端2つ v から，白をおいて Q となる確率と黒をおいて Q となる確率の平均。 -/

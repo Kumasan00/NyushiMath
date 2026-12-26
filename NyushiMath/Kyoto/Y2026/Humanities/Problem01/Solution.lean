@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
-import NyushiMath.Lib.Vector
+import NyushiMath.Lib.Circle
 
 /-!
 # 京都大学 2026年度入試 文系 第1問
@@ -41,55 +41,13 @@ def region (l : AffineSubspace ℝ (ℝ × ℝ)) : Set (ℝ × ℝ) :=
 /-- 図形の面積 S。 -/
 noncomputable def area (l : AffineSubspace ℝ (ℝ × ℝ)) : ℝ := (volume (region l)).toReal
 
-/-- P = (s, t) が条件を満たし，l が P における C の接線ならば，l の方程式は s x + t y = 1：
-l の方向ベクトル v が OP→ に垂直でなければ，P + k v（k = -2 OP→·v/|v|²）が P 以外の共有点になる。 -/
+/-- P = (s, t) が条件を満たし，l が P における C の接線ならば，l の方程式は s x + t y = 1。 -/
 theorem mem_tangent_iff {t : ℝ} {P : ℝ × ℝ} {l : AffineSubspace ℝ (ℝ × ℝ)} (hP : IsP t P)
     (hl : IsTangent P l) (X : ℝ × ℝ) : X ∈ l ↔ P.1 * X.1 + t * X.2 = 1 := by
-  obtain ⟨hC, rfl, hs, -⟩ := hP
-  simp only [C, Set.mem_ofPred_eq] at hC
-  obtain ⟨hd, hPl, hlC⟩ := hl
-  obtain ⟨v, hv, hmem⟩ := NyushiMath.exists_forall_mem_iff_eq_add_smul hd hPl
-  have hv2 : 0 < v.1 ^ 2 + v.2 ^ 2 := by
-    by_contra h
-    push Not at h
-    have h₁ : v.1 = 0 := by nlinarith [sq_nonneg v.1, sq_nonneg v.2]
-    have h₂ : v.2 = 0 := by nlinarith [sq_nonneg v.1, sq_nonneg v.2]
-    exact hv (Prod.ext h₁ h₂)
-  -- 方向ベクトル v は OP→ に垂直
-  have hperp : P.1 * v.1 + P.2 * v.2 = 0 := by
-    by_contra hne
-    set k := -2 * (P.1 * v.1 + P.2 * v.2) / (v.1 ^ 2 + v.2 ^ 2) with hk_def
-    have hk : k ≠ 0 := div_ne_zero (mul_ne_zero (by norm_num) hne) hv2.ne'
-    have hkv : k * (v.1 ^ 2 + v.2 ^ 2) = -2 * (P.1 * v.1 + P.2 * v.2) :=
-      div_mul_cancel₀ _ hv2.ne'
-    have hX : P + k • v ∈ (l : Set (ℝ × ℝ)) ∩ C := by
-      refine ⟨(hmem _).2 ⟨k, rfl⟩, ?_⟩
-      simp only [C, Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
-        Prod.smul_snd, smul_eq_mul]
-      linear_combination hC + k * hkv
-    rw [hlC, Set.mem_singleton_iff, add_eq_left] at hX
-    rcases smul_eq_zero.1 hX with h | h
-    · exact hk h
-    · exact hv h
-  rw [hmem]
-  constructor
-  · rintro ⟨c, rfl⟩
-    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    linear_combination hC + c * hperp
-  · intro h
-    have hw : P.1 * (X.1 - P.1) + P.2 * (X.2 - P.2) = 0 := by linear_combination h - hC
-    -- X - P も v も OP→ に垂直なので平行
-    have hcross : (X.1 - P.1) * v.2 - (X.2 - P.2) * v.1 = 0 := by
-      have : P.1 * ((X.1 - P.1) * v.2 - (X.2 - P.2) * v.1) = 0 := by
-        linear_combination v.2 * hw - (X.2 - P.2) * hperp
-      exact (mul_eq_zero.1 this).resolve_left hs.ne'
-    refine ⟨((X.1 - P.1) * v.1 + (X.2 - P.2) * v.2) / (v.1 ^ 2 + v.2 ^ 2), Prod.ext ?_ ?_⟩
-    · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-      field_simp
-      linear_combination v.2 * hcross
-    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-      field_simp
-      linear_combination -v.1 * hcross
+  obtain ⟨-, rfl, -⟩ := hP
+  have h := NyushiMath.inter_ellipse_origin_eq_singleton_iff one_pos one_pos one_ne_zero hl.1 P
+  simp only [one_mul] at h
+  exact Set.ext_iff.1 (h.1 hl.2.2).2 X
 
 /-- P = (s, t) が条件を満たすとき，P を通り方向ベクトルが (-t, s) の直線は P における C の接線：
 その上の点 P + c(-t, s) は |P + c(-t, s)|² = 1 + c² なので，C 上にあるのは c = 0 のときだけ。 -/

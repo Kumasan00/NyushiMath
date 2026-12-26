@@ -656,20 +656,9 @@ namespace Alt.AMGM
 u²(1 - u) = 4·(u/2)·(u/2)·(1 - u) ≤ 4·(1/3)³ = 4/27。等号は u/2 = 1 - u，すなわち u = 2/3 の
 ときだけ。 -/
 theorem f_lt {u : ℝ} (hu : u ∈ Icc 0 1) (hne : u ≠ 2 / 3) : u ^ 2 * (1 - u) < 4 / 27 := by
-  have h0 : ∀ i ∈ Finset.univ, 0 ≤ (![u / 2, u / 2, 1 - u] : Fin 3 → ℝ) i := by
-    intro i _
-    fin_cases i
-    · exact div_nonneg hu.1 zero_le_two
-    · exact div_nonneg hu.1 zero_le_two
-    · exact sub_nonneg.2 hu.2
-  have h := (NyushiMath.prod_lt_sum_div_card_pow_iff Finset.univ_nonempty h0).2
-    ⟨0, Finset.mem_univ _, 2, Finset.mem_univ _, fun h ↦ hne (by
-      simp only [Matrix.cons_val] at h
-      linarith)⟩
-  rw [Fin.prod_univ_three, Fin.sum_univ_three, Finset.card_univ, Fintype.card_fin] at h
-  simp only [Matrix.cons_val] at h
+  have h := (NyushiMath.mul_mul_lt_add_add_div_three_pow_iff (div_nonneg hu.1 zero_le_two)
+    (div_nonneg hu.1 zero_le_two) (sub_nonneg.2 hu.2)).2 fun h ↦ hne (by linarith [h.2])
   rw [show u / 2 + u / 2 + (1 - u) = 1 by ring] at h
-  norm_num at h
   linarith
 
 /-- (5) 別解（相加平均と相乗平均の関係）：V = (2/3)π√(u²(1 - u))（u = OM²）の最大を，微分せずに

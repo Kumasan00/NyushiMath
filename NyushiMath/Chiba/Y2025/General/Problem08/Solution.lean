@@ -111,26 +111,6 @@ theorem exists_square (p q : ℂ) (hpq : p ≠ q) :
       simp only [v]; push_cast; ring_nf; rw [I_sq]; ring
     rw [h]; exact mul_eq_norm_mul_exp e3
 
-/-- 長さが等しく直交する2つのベクトル：v は u を ±90° 回転したもの（v = ±iu）。 -/
-theorem eq_I_mul_of_perp {u v : ℂ} (hn : ‖v‖ = ‖u‖) (hperp : u.re * v.re + u.im * v.im = 0) :
-    v = I * u ∨ v = -(I * u) := by
-  have hn2 : v.re ^ 2 + v.im ^ 2 = u.re ^ 2 + u.im ^ 2 := by
-    have := congrArg (· ^ 2) hn
-    simpa [Complex.sq_norm, Complex.normSq_apply, ← sq] using this
-  have key : (u.re * v.im - u.im * v.re) ^ 2 = (u.re ^ 2 + u.im ^ 2) ^ 2 := by
-    linear_combination (u.re ^ 2 + u.im ^ 2) * hn2 - (u.re * v.re + u.im * v.im) * hperp
-  rcases sq_eq_sq_iff_eq_or_eq_neg.1 key with h | h
-  · left
-    have h0 : (v.re + u.im) ^ 2 + (v.im - u.re) ^ 2 = 0 := by nlinarith
-    have h1 : v.re + u.im = 0 := by nlinarith [sq_nonneg (v.re + u.im), sq_nonneg (v.im - u.re)]
-    have h2 : v.im - u.re = 0 := by nlinarith [sq_nonneg (v.re + u.im), sq_nonneg (v.im - u.re)]
-    apply Complex.ext <;> simp <;> linarith
-  · right
-    have h0 : (v.re - u.im) ^ 2 + (v.im + u.re) ^ 2 = 0 := by nlinarith
-    have h1 : v.re - u.im = 0 := by nlinarith [sq_nonneg (v.re - u.im), sq_nonneg (v.im + u.re)]
-    have h2 : v.im + u.re = 0 := by nlinarith [sq_nonneg (v.re - u.im), sq_nonneg (v.im + u.re)]
-    apply Complex.ext <;> simp <;> linarith
-
 /-- 正方形 PQRS は，ある σ = ±1 で r = q + σi(q - p)，s = p + σi(q - p) と表せる（QR→ は
 PQ→ を 90° 回転したもので，4つの角が直角なので PS→ = QR→）。 -/
 theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
@@ -139,11 +119,10 @@ theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
   simp only [Complex.dist_eq] at h1
   -- QR→ は PQ→ を ±90° 回転したもの
   have hr : r - q = I * (q - p) ∨ r - q = -(I * (q - p)) := by
-    refine eq_I_mul_of_perp ?_ ?_
-    · rw [norm_sub_rev r q, ← h1, norm_sub_rev]
-    · have := NyushiMath.angle_eq_pi_div_two_iff_complex.1 hQ
-      simp only [sub_re, sub_im]
-      linarith
+    refine NyushiMath.norm_eq_and_inner_eq_zero_iff.1 ⟨?_, ?_⟩
+    · rw [norm_sub_rev q p, h1, norm_sub_rev]
+    · rw [← neg_sub p q, inner_neg_left, neg_eq_zero]
+      exact (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hQ
   -- 4つの角が直角なので PS→ = QR→
   have hw : r - q = s - p := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two hP hQ hR hS
   rcases hr with hr | hr

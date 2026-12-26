@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.IntermediateValue
 
 /-!
 # 早稲田大学 2025年度入試 教育学部 第4問
@@ -193,14 +194,8 @@ theorem image_Ioi : g '' Set.Ioi 3 = Set.Ioo 0 (26 * exp (-3)) := by
 とき0個。 -/
 theorem encard_eq_ite {D I : Set ℝ} (hD : Set.InjOn g D) (hI : g '' D = I) (k : ℝ)
     [Decidable (k ∈ I)] : ({x | g x = k} ∩ D).encard = if k ∈ I then 1 else 0 := by
-  subst hI
-  split_ifs with h
-  · obtain ⟨x, hx, rfl⟩ := h
-    refine Set.encard_eq_one.2 ⟨x, Set.Subset.antisymm (fun y hy ↦ hD hy.2 hx hy.1) ?_⟩
-    rintro _ rfl
-    exact ⟨rfl, hx⟩
-  · rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
-    exact fun x hx ↦ h ⟨x, hx.2, hx.1⟩
+  rw [Set.inter_comm]
+  exact NyushiMath.encard_sep_eq_of_injOn hD (by rw [hI])
 
 /-- f(k) は方程式 g(x) = k の実数解の個数。 -/
 theorem f_eq_encard (k : ℝ) : f k = {x | g x = k}.encard := by

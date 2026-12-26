@@ -7,6 +7,7 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.ParametricCurve
 import NyushiMath.Lib.Trigonometric
+import NyushiMath.Lib.Vector
 
 /-!
 # 体積
@@ -47,6 +48,7 @@ import NyushiMath.Lib.Trigonometric
 - 平面の体積は 0（立体を平面で分けて体積を足すとき，境界の重なりを無視するのに使う）。
 - 平面で切り分けた立体の体積は，分けた部分の体積の和（共通部分が座標空間の平面 ax + by + cz = d，
   3点を通る平面に含まれるとき）。一般形は `NyushiMath/Lib/Area.lean` にある。
+- 四角錐の体積は，底面の対角線を含む平面で分けた2つの四面体の体積の和。
 - 立体を平面で切り分けた部分：凸な（一般に，ある点に関して星形の）立体 K を平面で切ると，切り口を
   除いた K の連結成分（の閉包）は，K と半空間の共通部分（「平面で切った2つの立体」をそれぞれ
   不等式で書いてよいこと）。平面と空間によらない形（超平面 φ(x) = d）で置く。
@@ -1332,6 +1334,63 @@ theorem volume_union_of_inter_subset_affineSpan_triple {E : Type*} [NormedAddCom
   have h2 := coplanar_iff_finrank_le_two.1 (coplanar_triple ℝ P Q R)
   rw [← direction_affineSpan, htop, AffineSubspace.direction_top, finrank_top, hE] at h2
   omega
+
+/-- 四角錐を底面の対角線で分けた2つの四面体の重なり：底面 ABCD の対角線 AC と BD（線分）が交わるとき，
+四面体 PABC と PACD の共通部分は平面 PAC に含まれる。 -/
+theorem convexHull_pyramid_inter_subset_affineSpan {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {P A B C D : E}
+    (h : (segment ℝ A C ∩ segment ℝ B D).Nonempty) :
+    convexHull ℝ {P, A, B, C} ∩ convexHull ℝ {P, A, C, D} ⊆ (affineSpan ℝ {P, A, C} : Set E) := by
+  obtain ⟨X, ⟨a, c, -, -, hac, hX⟩, ⟨b, d, hb, hd, hbd, hX'⟩⟩ := h
+  rintro p ⟨h₁, h₂⟩
+  obtain ⟨x, y, z, -, hy, -, -, h₁⟩ := mem_convexHull_tetrahedron_iff.1 h₁
+  obtain ⟨x', y', z', -, -, hz', -, h₂⟩ := mem_convexHull_tetrahedron_iff.1 h₂
+  obtain rfl : a = 1 - c := by linarith
+  have hBD : b • (B - P) + d • (D - P) = (1 - c) • (A - P) + c • (C - P) := by
+    obtain rfl : b = 1 - d := by linarith
+    linear_combination (norm := module) hX' - hX
+  rw [SetLike.mem_coe, mem_affineSpan_iff_exists_vsub_eq]
+  simp only [vsub_eq_sub]
+  have e : y • (B - P) - z' • (D - P) = (x' - x) • (A - P) + (y' - z) • (C - P) := by
+    linear_combination (norm := module) h₂ - h₁
+  -- BD→ 上の交点 X の2通りの表し方を使って，D を消去する
+  have hk : 0 ≤ y * d + z' * b := by positivity
+  rcases hk.eq_or_lt with hk | hk
+  · have h1 : y * d = 0 := by nlinarith [mul_nonneg hy hd, mul_nonneg hz' hb]
+    have h2 : z' * b = 0 := by nlinarith [mul_nonneg hy hd, mul_nonneg hz' hb]
+    rcases mul_eq_zero.1 h1 with h0 | h0
+    · exact ⟨x, z, by rw [h₁, h0]; module⟩
+    · have hb1 : b = 1 := by linarith
+      rw [hb1, mul_one] at h2
+      exact ⟨x', y', by rw [h₂, h2]; module⟩
+  · set k := y * d + z' * b with hkdef
+    refine ⟨x + y * (d * (x' - x) + z' * (1 - c)) / k, z + y * (d * (y' - z) + z' * c) / k, ?_⟩
+    have hB : k • (B - P) = (d * (x' - x) + z' * (1 - c)) • (A - P) +
+        (d * (y' - z) + z' * c) • (C - P) := by
+      rw [hkdef]
+      linear_combination (norm := module) d • e + z' • hBD
+    have hB' : B - P = k⁻¹ • ((d * (x' - x) + z' * (1 - c)) • (A - P) +
+        (d * (y' - z) + z' * c) • (C - P)) := by rw [← hB, inv_smul_smul₀ hk.ne']
+    rw [h₁]
+    have : p - P = x • (A - P) + y • (B - P) + z • (C - P) := by rw [h₁]; module
+    rw [← h₁, this, hB']
+    module
+
+/-- 四角錐の体積は，対角線で分けた2つの四面体の体積の和：底面 ABCD の対角線 AC と BD（線分）が
+交わるとき，四角錐 P-ABCD（5点の凸包）の体積は，四面体 PABC，PACD の体積の和。
+和集合になること（`convexHull_pyramid_eq_union`）と，重なりが平面 PAC に含まれること
+（`convexHull_pyramid_inter_subset_affineSpan`）から，
+`volume_union_of_inter_subset_affineSpan_triple` を使う。 -/
+theorem volume_convexHull_pyramid {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = 3)
+    (μ : Measure E) [μ.IsAddHaarMeasure] {P A B C D : E}
+    (h : (segment ℝ A C ∩ segment ℝ B D).Nonempty) :
+    (μ (convexHull ℝ {P, A, B, C, D})).toReal =
+      (μ (convexHull ℝ {P, A, B, C})).toReal + (μ (convexHull ℝ {P, A, C, D})).toReal := by
+  rw [convexHull_pyramid_eq_union h]
+  exact volume_union_of_inter_subset_affineSpan_triple hE μ
+    ((Set.toFinite _).isCompact_convexHull ℝ) ((Set.toFinite _).isCompact_convexHull ℝ)
+    (convexHull_pyramid_inter_subset_affineSpan h)
 
 /-! ### 錐体の体積 -/
 

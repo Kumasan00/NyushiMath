@@ -196,26 +196,19 @@ theorem eq_of_setting {P Q R S : Plane} (h : Setting P Q R S) :
   have hv := NyushiMath.sub_eq_sub_of_angle_eq_pi_div_two a1 a2 a3 a4
   have hv0 : R 0 - Q 0 = S 0 - P 0 := by simpa using congrArg (fun X : Plane ↦ X 0) hv
   have hv1 : R 1 - Q 1 = S 1 - P 1 := by simpa using congrArg (fun X : Plane ↦ X 1) hv
-  -- PS→ ⊥ PQ→，|PS→| = |PQ→|
-  have hin := NyushiMath.angle_eq_pi_div_two_iff_fin_two.1 a1
-  have hd : dist S P ^ 2 = dist P Q ^ 2 := by rw [h1, h2, h3]
-  rw [NyushiMath.dist_sq_eq_fin_two, NyushiMath.dist_sq_eq_fin_two] at hd
+  -- PS→ ⊥ PQ→，|PS→| = |PQ→| より PS→ = (-b, a) または (b, -a)
+  have hr := (NyushiMath.norm_eq_and_inner_eq_zero_iff_fin_two (u := Q - P) (v := S - P)).1
+    ⟨by rw [← dist_eq_norm, ← dist_eq_norm, dist_comm, h1, h2, h3], by
+      rw [real_inner_comm]
+      exact (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 a1⟩
+  rw [NyushiMath.eq_vec_iff_fin_two, NyushiMath.eq_vec_iff_fin_two] at hr
+  simp only [PiLp.sub_apply] at hr
   have hP0 := mem_Icc_of_mem_C₁ hP
   obtain ⟨hQ0, hQ1⟩ := mem_Icc_of_mem_C₂ hQ
-  have ha : 0 < Q 0 - P 0 := by linarith [hP0.2, hQ0.1]
-  -- PS→ の y 成分 d は d² = a²。d = -a なら R の y 座標が負になる。
-  have hsq : (S 1 - P 1) ^ 2 = (Q 0 - P 0) ^ 2 := by
-    have hL : 0 < (Q 0 - P 0) ^ 2 + (Q 1 - P 1) ^ 2 := by positivity
-    refine mul_left_cancel₀ hL.ne' ?_
-    linear_combination (Q 0 - P 0) ^ 2 * hd -
-      ((S 0 - P 0) * (Q 0 - P 0) - (S 1 - P 1) * (Q 1 - P 1)) * hin
-  have hS1 : S 1 - P 1 = Q 0 - P 0 := by
-    refine (sq_eq_sq_iff_eq_or_eq_neg.1 hsq).resolve_right fun hneg ↦ ?_
+  rcases hr with ⟨hS0, hS1⟩ | ⟨-, hS1⟩
+  · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+  · -- PS→ = (b, -a) なら R の y 座標が負になる
     linarith [hP0.2, hQ0.1, hQ1.2]
-  have hS0 : S 0 - P 0 = -(Q 1 - P 1) := by
-    refine mul_right_cancel₀ ha.ne' ?_
-    linear_combination hin - (Q 1 - P 1) * hS1
-  exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 /-- C₁ 上の点 P，C₂ 上の点 Q に対し，PQ→ = (a, b) を反時計回りに π/2 回転した (-b, a) を
 P，Q に加えた点を S，R とすると，設定をみたす。 -/

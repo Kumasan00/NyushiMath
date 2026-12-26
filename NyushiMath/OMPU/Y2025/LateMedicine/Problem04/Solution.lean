@@ -44,12 +44,8 @@ theorem prob_not (E : (Fin 3 → Fin 10) → Prop) [DecidablePred E] :
 
 /-- 和事象の確率：P(E または F) = P(E) + P(F) - P(E かつ F)。 -/
 theorem prob_or (E F : (Fin 3 → Fin 10) → Prop) [DecidablePred E] [DecidablePred F] :
-    prob (fun ω ↦ E ω ∨ F ω) = prob E + prob F - prob (fun ω ↦ E ω ∧ F ω) := by
-  have h : (#{ω | E ω ∨ F ω} : ℚ) + #{ω | E ω ∧ F ω} = #{ω | E ω} + #{ω | F ω} := by
-    rw [filter_or, filter_and]
-    exact_mod_cast card_union_add_card_inter _ _
-  simp only [prob]
-  linear_combination h / 10 ^ 3
+    prob (fun ω ↦ E ω ∨ F ω) = prob E + prob F - prob (fun ω ↦ E ω ∧ F ω) :=
+  eq_sub_of_add_eq (NyushiMath.prob_or_add_prob_and E F _)
 
 /-- 最大値が u 以下であるのは，3 回とも u 以下の数字を取り出すとき。 -/
 theorem X_le_iff (ω : Fin 3 → Fin 10) (u : ℕ) : X ω ≤ u ↔ ∀ i, num (ω i) ≤ u := by

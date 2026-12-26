@@ -13,7 +13,8 @@ import NyushiMath.Lib.Coordinate
   r(tan(a/2) + tan(b/2))，周の長さはその和。
 
 - 凸多角形の周で囲まれた部分は多角形の内部：有界な凸集合 K の境界の補集合の連結成分のうち，
-  有界なものに属する点全体は K の内部。
+  有界なものに属する点全体は K の内部。K がコンパクトで内部が空でなければ，その閉包（境界を含む
+  囲まれた部分）は K。
 
 多角形の周は境界 `frontier` の1次元ハウスドルフ測度 `μH[1]` で書く。直線 j は，単位法線
 (cos β_j, sin β_j) で O からの距離が r の直線 (x - O)·(cos β_j, sin β_j) = r。
@@ -324,6 +325,16 @@ theorem enclosed_frontier_eq_interior {K : Set E} (hK : Convex ℝ K)
       by_cases h : x ∈ interior K
       · exact Or.inl h
       · exact Or.inr fun hc ↦ hx' ⟨hc, h⟩
+
+/-- 凸な図形の周で囲まれた部分（境界を含む）はもとの図形：内部が空でないコンパクトな凸集合 K に
+ついて，境界 `frontier K` で囲まれた部分の閉包は K。`enclosed_frontier_eq_interior` の両辺の閉包を
+とったもの（内部が空でない閉凸集合は，内部の閉包に等しい）。 -/
+theorem closure_enclosed_frontier_eq {K : Set E} (hK : Convex ℝ K) (hc : IsCompact K)
+    (hne : (interior K).Nonempty) :
+    closure {p | p ∉ frontier K ∧ Bornology.IsBounded (connectedComponentIn (frontier K)ᶜ p)} =
+      K := by
+  rw [enclosed_frontier_eq_interior hK hc.isBounded (hne.mono interior_subset),
+    hK.closure_interior_eq_closure_of_nonempty_interior hne, hc.isClosed.closure_eq]
 
 end Enclosed
 

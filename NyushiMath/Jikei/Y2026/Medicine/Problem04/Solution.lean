@@ -332,26 +332,18 @@ theorem integral_left :
     intervalIntegral.integral_const_mul, integral_id, integral_pow]
   ring
 
-/-- ∫_(2/3)^2 (2(log 2 - 1)k + k² - 2k log k) dk = 64/81 - (4/9) log 3。
-∫ k log k dk = (1/2)k² log k - (1/4)k² + C を使う。 -/
+/-- ∫_(2/3)^2 (2(log 2 - 1)k + k² - 2k log k) dk = 64/81 - (4/9) log 3。 -/
 theorem integral_right :
     ∫ k in (2 / 3 : ℝ)..2, (2 * (Real.log 2 - 1) * k + k ^ 2 - 2 * (k * Real.log k)) =
       64 / 81 - 4 / 9 * Real.log 3 := by
-  have hd : ∀ k ∈ uIcc (2 / 3 : ℝ) 2, HasDerivAt (fun k ↦ (Real.log 2 - 1) * k ^ 2 + k ^ 3 / 3 -
-      2 * (k ^ 2 / 2 * Real.log k - k ^ 2 / 4))
-      (2 * (Real.log 2 - 1) * k + k ^ 2 - 2 * (k * Real.log k)) k := fun k hk ↦ by
-    rw [uIcc_of_le (by norm_num)] at hk
-    have hk₀ : k ≠ 0 := by linarith [hk.1]
-    convert (((hasDerivAt_pow 2 k).const_mul (Real.log 2 - 1)).add
-      ((hasDerivAt_pow 3 k).div_const 3)).sub
-      (((((hasDerivAt_pow 2 k).div_const 2).mul (Real.hasDerivAt_log hk₀)).sub
-        ((hasDerivAt_pow 2 k).div_const 4)).const_mul 2) using 1
-    field_simp
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd, Real.log_div two_ne_zero three_ne_zero]
-  · ring
-  · exact ContinuousOn.intervalIntegrable (ContinuousOn.sub (by fun_prop)
-      (Real.continuous_mul_log.const_mul 2).continuousOn)
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      ((Real.continuous_mul_log.const_mul 2).intervalIntegrable _ _),
+    intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_id,
+    integral_pow, NyushiMath.integral_mul_log (by norm_num) two_pos,
+    Real.log_div two_ne_zero three_ne_zero]
+  ring
 
 /-- 体積は断面積 L(k) の 0 ≤ k ≤ 2 での積分。 -/
 theorem volume_eq_integral : (volume (K ∩ {X | X.1 ≤ 2 * X.2.1})).toReal =

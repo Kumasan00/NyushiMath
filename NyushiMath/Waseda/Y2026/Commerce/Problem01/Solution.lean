@@ -370,8 +370,8 @@ theorem frontier_piece {O A B P : Plane} (hA : dist A O = 1) (hB : dist B O = 1)
     · exact ⟨⟨hAP ((mem_segment_iff h Z).2 ⟨ha, hb, hx⟩), ha, hb.ge⟩, .inr (.inr hb.le)⟩
     · exact ⟨⟨hBP ((hmB Z).2 ⟨hb, ha, hx⟩), ha.ge, hb⟩, .inr (.inl ha.le)⟩
 
-/-- 点 P を含まない弧 AB と 2 つの弦 AP，BP で囲まれる部分は `piece`：凸な図形の周で囲まれる部分は，その図形の
-内部。 -/
+/-- 点 P を含まない弧 AB と 2 つの弦 AP，BP で囲まれる部分は `piece`：凸な図形の周で囲まれる部分は，その図形
+自身。 -/
 theorem region_eq_piece {O A B P : Plane} (hA : dist A O = 1) (hB : dist B O = 1)
     (hP : dist P O = 1) (h : cross A B P ≠ 0) : region O A B P = piece O A B P := by
   obtain ⟨hc, hK⟩ := piece_props O A B P
@@ -385,9 +385,7 @@ theorem region_eq_piece {O A B P : Plane} (hA : dist A O = 1) (hB : dist B O = 1
     have := dist_pos.2 (ne_of_cross_ne_zero h).1
     have : 0 < dist A B ^ 2 := by positivity
     nlinarith [sq_nonneg (dist A P), sq_nonneg (dist B P)]
-  rw [region, ← frontier_piece hA hB hP h,
-    NyushiMath.enclosed_frontier_eq_interior hc hK.isBounded (hne.mono interior_subset),
-    hc.closure_interior_eq_closure_of_nonempty_interior hne, hK.isClosed.closure_eq]
+  rw [region, ← frontier_piece hA hB hP h, NyushiMath.closure_enclosed_frontier_eq hc hK hne]
 
 /-- `piece` を直線 AB で弓形と三角形 ABX に分けると，面積は（弓形の面積）+（三角形 ABX の面積）。 -/
 theorem volume_piece {O A B X : Plane} (hA : dist A O = 1) (hB : dist B O = 1)

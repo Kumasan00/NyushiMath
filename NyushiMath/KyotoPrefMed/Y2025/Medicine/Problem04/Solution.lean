@@ -119,20 +119,11 @@ theorem localExtr_set :
 
 /-- 変曲点は (3, 2/9) だけ：x = 3 の左右で凹凸が入れ替わり，それ以外の点では入れ替わらない。 -/
 theorem inflection_set : {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} = {(3, 2 / 9)} := by
-  have h3 : f 3 = 2 / 9 := by norm_num [f]
-  ext ⟨a, b⟩
-  constructor
-  · rintro ⟨ha, hb, h⟩
-    dsimp only at ha hb h
-    rcases lt_trichotomy a 3 with h' | rfl | h'
-    · exact absurd h (NyushiMath.not_concavity_change_of_strictConcaveOn ha h' strictConcaveOn_f)
-    · rw [hb, h3]
-      rfl
-    · exact absurd h (NyushiMath.not_concavity_change_of_strictConvexOn h' (lt_add_one a)
-        (strictConvexOn_f.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)))
-  · rintro ⟨rfl, rfl⟩
-    exact ⟨three_pos, h3.symm, NyushiMath.exists_concavity_change three_pos (lt_add_one _) (.inr
-      ⟨strictConcaveOn_f, strictConvexOn_f.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
+  have h₂ : Set.Ioi (0 : ℝ) ∩ Set.Ioi 3 = Set.Ioi 3 :=
+    Set.inter_eq_right.2 (Set.Ioi_subset_Ioi three_pos.le)
+  have h := NyushiMath.inflectionPoints_eq_singleton isOpen_Ioi (g := f) (Set.mem_Ioi.2 three_pos)
+    (.inr (by rw [Set.Ioi_inter_Iio, h₂]; exact ⟨strictConcaveOn_f, strictConvexOn_f⟩))
+  rwa [show f 3 = 2 / 9 by norm_num [f]] at h
 
 /-- (1) x > 0 において，f(x) が極大となるのは x = 2 だけで極大値は 1/4，極小値はない。グラフの
 変曲点は (3, 2/9) だけである。 -/

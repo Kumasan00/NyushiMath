@@ -5,6 +5,7 @@ import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Vector
 
 /-!
 # 円と直線・2円の位置関係
@@ -24,6 +25,9 @@ import NyushiMath.Lib.Sphere
   あることとも同値で，円上の点 (x₁, y₁) での接線は (x₁ - a)(x - a) + (y₁ - b)(y - b) = r²。
   直線が2点 X，Y を通るときは，垂直であることを内積 XY→・(Q - 中心) = 0 で書ける。円が辺 XY に
   辺上の点で接すること（内接円の条件）も，接点を X + t(Y - X)（0 ≤ t ≤ 1）とおいて同じ形で書ける。
+- 楕円の接線の方程式：楕円 A(x - x₀)² + B(y - y₀)² = k（A，B > 0，k ≠ 0。A = B なら円）と直線の
+  共有点が P(p, q) だけであることは，P が楕円上にあり，直線が
+  A(p - x₀)(x - x₀) + B(q - y₀)(y - y₀) = k であることと同値。
 - 2円の共有点を通る直線（根軸）：2円の共有点は，一方の円と，2円の方程式の差をとった直線の共有点。
 - 円と直線が共有点をもつ条件：中心と直線の距離が半径以下のとき（球と直線・平面も同じ）。
 - 球面と平面の交わり：中心から平面までの距離が d ≤ r のとき，半径 r の球面と平面の交わりは，
@@ -979,5 +983,91 @@ theorem isLeast_dist_sphere {O M : E} {r : ℝ} (hr : 0 ≤ r) (hOM : O ≠ M) :
   simpa using isLeast_dist_sphere_inter (s := ⊤) hr hOM trivial trivial
 
 end Distance
+
+/-! ### 楕円の接線 -/
+
+/-- 楕円の接線の方程式：A，B > 0，k ≠ 0 のとき，直線 l と楕円 A(x - x₀)² + B(y - y₀)² = k の共有点が
+P(p, q) だけであることは，P が楕円上にあり，l が直線 A(p - x₀)(x - x₀) + B(q - y₀)(y - y₀) = k である
+ことと同値（A = B なら円の接線）。直線上の点 P + tv が楕円上にある条件は t(Dt + 2K) = 0（D > 0）で，
+共有点が P だけなら K = 0，つまり v は接線の方向。 -/
+theorem inter_ellipse_eq_singleton_iff {A B k : ℝ} (hA : 0 < A) (hB : 0 < B) (hk : k ≠ 0)
+    (x₀ y₀ : ℝ) {l : AffineSubspace ℝ (ℝ × ℝ)} (hl : Module.finrank ℝ l.direction = 1)
+    (P : ℝ × ℝ) :
+    (l : Set (ℝ × ℝ)) ∩ {X | A * (X.1 - x₀) ^ 2 + B * (X.2 - y₀) ^ 2 = k} = {P} ↔
+      A * (P.1 - x₀) ^ 2 + B * (P.2 - y₀) ^ 2 = k ∧
+      (l : Set (ℝ × ℝ)) =
+        {X | A * (P.1 - x₀) * (X.1 - x₀) + B * (P.2 - y₀) * (X.2 - y₀) = k} := by
+  constructor
+  · intro h
+    obtain ⟨hPl, hP⟩ := h.symm.subset (Set.mem_singleton P)
+    simp only [Set.mem_ofPred_eq] at hP
+    refine ⟨hP, ?_⟩
+    obtain ⟨⟨p, q⟩, hv, hmem⟩ := exists_forall_mem_iff_eq_add_smul hl hPl
+    have hD : 0 < A * p ^ 2 + B * q ^ 2 := by
+      by_cases hp : p = 0
+      · have hq : q ≠ 0 := fun hq ↦ hv (by rw [hp, hq]; rfl)
+        positivity
+      · positivity
+    -- t = -2K/D のときも P + tv は共有点なので，K = 0
+    set K := A * (P.1 - x₀) * p + B * (P.2 - y₀) * q with hK
+    set t := -(2 * K) / (A * p ^ 2 + B * q ^ 2)
+    have htD : t * (A * p ^ 2 + B * q ^ 2) = -(2 * K) := div_mul_cancel₀ _ hD.ne'
+    have hQ : P + t • (p, q) ∈ (l : Set (ℝ × ℝ)) ∩
+        {X | A * (X.1 - x₀) ^ 2 + B * (X.2 - y₀) ^ 2 = k} := by
+      refine ⟨(hmem _).2 ⟨t, rfl⟩, ?_⟩
+      simp only [Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_mk, smul_eq_mul]
+      linear_combination hP + t * htD + 2 * t * hK
+    rw [h, Set.mem_singleton_iff, add_eq_left, smul_eq_zero, or_iff_left hv] at hQ
+    have hK₀ : K = 0 := by
+      rw [hQ, zero_mul] at htD
+      linarith
+    ext X
+    rw [SetLike.mem_coe, hmem, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨s, rfl⟩
+      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_mk, smul_eq_mul]
+      linear_combination hP + s * hK₀ - s * hK
+    · intro hX
+      -- PX→ も v も，(A(p - x₀), B(q - y₀)) に垂直なので平行
+      have hw : A * (P.1 - x₀) * (X.1 - P.1) + B * (P.2 - y₀) * (X.2 - P.2) = 0 := by
+        linear_combination hX - hP
+      have hc : (X.1 - P.1) * q - (X.2 - P.2) * p = 0 := by
+        refine (mul_eq_zero.1 ?_).resolve_left hk
+        linear_combination ((P.1 - x₀) * q - (P.2 - y₀) * p) * hw +
+          ((P.2 - y₀) * (X.1 - P.1) - (P.1 - x₀) * (X.2 - P.2)) * (hK₀ - hK) -
+          ((X.1 - P.1) * q - (X.2 - P.2) * p) * hP
+      refine ⟨(A * (X.1 - P.1) * p + B * (X.2 - P.2) * q) / (A * p ^ 2 + B * q ^ 2),
+        Prod.ext ?_ ?_⟩
+      · simp only [Prod.fst_add, Prod.smul_mk, smul_eq_mul]
+        field_simp
+        linear_combination B * q * hc
+      · simp only [Prod.snd_add, Prod.smul_mk, smul_eq_mul]
+        field_simp
+        linear_combination -A * p * hc
+  · rintro ⟨hP, h⟩
+    rw [h]
+    ext X
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      -- 2式から A(x - p)² + B(y - q)² = 0
+      have h₃ : A * (X.1 - P.1) ^ 2 + B * (X.2 - P.2) ^ 2 = 0 := by
+        linear_combination h₂ + hP - 2 * h₁
+      have h₄ := (add_eq_zero_iff_of_nonneg (mul_nonneg hA.le (sq_nonneg _))
+        (mul_nonneg hB.le (sq_nonneg _))).1 h₃
+      simp only [mul_eq_zero, hA.ne', hB.ne', false_or, sq_eq_zero_iff, sub_eq_zero] at h₄
+      exact Prod.ext h₄.1 h₄.2
+    · rintro rfl
+      exact ⟨by linear_combination hP, hP⟩
+
+/-- 楕円の接線の方程式（中心が原点の場合）：直線 l と楕円 Ax² + By² = k の共有点が P(p, q) だけである
+ことは，P が楕円上にあり，l が直線 Apx + Bqy = k であることと同値（A = B = 1 なら円 x² + y² = k の
+接線 px + qy = k）。`inter_ellipse_eq_singleton_iff` で x₀ = y₀ = 0 の場合。 -/
+theorem inter_ellipse_origin_eq_singleton_iff {A B k : ℝ} (hA : 0 < A) (hB : 0 < B) (hk : k ≠ 0)
+    {l : AffineSubspace ℝ (ℝ × ℝ)} (hl : Module.finrank ℝ l.direction = 1) (P : ℝ × ℝ) :
+    (l : Set (ℝ × ℝ)) ∩ {X | A * X.1 ^ 2 + B * X.2 ^ 2 = k} = {P} ↔
+      A * P.1 ^ 2 + B * P.2 ^ 2 = k ∧
+      (l : Set (ℝ × ℝ)) = {X | A * P.1 * X.1 + B * P.2 * X.2 = k} := by
+  simpa using inter_ellipse_eq_singleton_iff hA hB hk 0 0 hl P
 
 end NyushiMath

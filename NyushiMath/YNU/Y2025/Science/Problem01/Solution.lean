@@ -199,33 +199,20 @@ theorem localExtr_set : {x ∈ Set.Ioo 0 (2 * π) | IsLocalMin f x} = {7 * π / 
 そのまわりで凹凸が一定。 -/
 theorem inflection_set :
     {Q | Q.1 ∈ Set.Ioo 0 (2 * π) ∧ IsInflectionPoint f Q} = {(π / 2, 0), (3 * π / 2, 0)} := by
-  ext ⟨a, b⟩
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-  constructor
-  · rintro ⟨⟨h₀, h₁⟩, hQ⟩
-    have hb : b = f a := hQ.1
-    suffices ha : a = π / 2 ∨ a = 3 * π / 2 by
-      rcases ha with rfl | rfl
-      · exact Or.inl ⟨rfl, by simp [hb, f]⟩
-      · refine Or.inr ⟨rfl, ?_⟩
-        rw [hb, f, NyushiMath.cos_three_pi_div_two]
-        simp
-    by_contra ha
-    push Not at ha
-    rcases lt_or_gt_of_ne ha.1 with h | h
-    · exact NyushiMath.not_concavity_change_of_strictConcaveOn h₀ h strictConcaveOn_left hQ.2
-    rcases lt_or_gt_of_ne ha.2 with h' | h'
-    · exact NyushiMath.not_concavity_change_of_strictConvexOn h h' strictConvexOn_mid hQ.2
-    · exact NyushiMath.not_concavity_change_of_strictConcaveOn h' h₁ strictConcaveOn_right hQ.2
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, by simp [f],
-        NyushiMath.exists_concavity_change (by linarith [pi_pos]) (by linarith [pi_pos])
-          (.inr ⟨strictConcaveOn_left, strictConvexOn_mid⟩)⟩
-    · refine ⟨⟨by linarith [pi_pos], by linarith [pi_pos]⟩, ?_,
-        NyushiMath.exists_concavity_change (by linarith [pi_pos]) (by linarith [pi_pos])
-          (.inl ⟨strictConvexOn_mid, strictConcaveOn_right⟩)⟩
-      rw [f, NyushiMath.cos_three_pi_div_two]
-      simp
+  have hπ := pi_pos
+  have h₁ : Set.Ioo 0 (2 * π) ∩ Set.Iio (π / 2) = Set.Ioo 0 (π / 2) := by grind
+  have h₂ : Set.Ioo 0 (2 * π) ∩ Set.Ioo (π / 2) (3 * π / 2) = Set.Ioo (π / 2) (3 * π / 2) := by
+    grind
+  have h₃ : Set.Ioo 0 (2 * π) ∩ Set.Ioi (3 * π / 2) = Set.Ioo (3 * π / 2) (2 * π) := by grind
+  have h := NyushiMath.inflectionPoints_eq_pair isOpen_Ioo (g := f)
+    (show π / 2 ∈ Set.Ioo 0 (2 * π) from ⟨by linarith, by linarith⟩)
+    (show 3 * π / 2 ∈ Set.Ioo 0 (2 * π) from ⟨by linarith, by linarith⟩) (by linarith)
+    (.inr (by rw [h₁, h₂, h₃]; exact ⟨strictConcaveOn_left, strictConvexOn_mid,
+      strictConcaveOn_right⟩))
+  have f₁ : f (π / 2) = 0 := by simp [f]
+  have f₂ : f (3 * π / 2) = 0 := by rw [f, NyushiMath.cos_three_pi_div_two, zero_div]
+  rw [f₁, f₂] at h
+  exact h
 
 /-- x → +0 で f(x) → f(0) = 1/2（f は連続）。 -/
 theorem tendsto_f_zero : Tendsto f (𝓝[>] 0) (𝓝 (1 / 2)) := by

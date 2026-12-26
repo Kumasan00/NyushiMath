@@ -14,6 +14,8 @@ public import Mathlib
 - 一般の点・ベクトルの成分表示：u = (u₁, u₂, u₃)，v = (v₁, v₂, v₃) のとき u·v = u₁v₁ + u₂v₂ + u₃v₃，
   |u|² = u₁² + u₂² + u₃²，|u| = √(u₁² + u₂² + u₃²)，X = (a, b, c) ⟺ X の成分が a, b, c。
   2点 X，Y の距離の2乗は XY² = (X₀ - Y₀)² + (X₁ - Y₁)² + (X₂ - Y₂)²。
+- 長さが等しく垂直 ⟺ ±90° の回転（座標平面）：|u| = |v| かつ u ⊥ v ⟺ v = (-u₂, u₁) または
+  v = (u₂, -u₁)。複素数平面の形は `NyushiMath/Lib/ComplexPlane.lean` に置く。
 - 中点の座標：(a, b, c) と (d, e, f) の中点は ((a + d)/2, (b + e)/2, (c + f)/2)。
 - 直線 y = mx + n 上の x 座標 α, β の2点の距離は √(1 + m²)|α - β|。
 - 2点を通る直線の方程式：2点 A(x₁, y₁)，B(x₂, y₂)（A ≠ B）を通る直線は
@@ -80,6 +82,23 @@ theorem dist_of_mem_line_fin_two {m n : ℝ} {P Q : EuclideanSpace ℝ (Fin 2)}
     ← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (by positivity)]
   congr 1
   ring
+
+/-- 長さが等しく垂直 ⟺ ±90° の回転：座標平面のベクトル u，v について，|u| = |v| かつ u ⊥ v ⟺
+v = (-u₂, u₁) または v = (u₂, -u₁)。 -/
+theorem norm_eq_and_inner_eq_zero_iff_fin_two {u v : EuclideanSpace ℝ (Fin 2)} :
+    ‖u‖ = ‖v‖ ∧ ⟪u, v⟫ = 0 ↔ v = !₂[-u 1, u 0] ∨ v = !₂[u 1, -u 0] := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_fin_two, norm_sq_eq_fin_two,
+    inner_eq_fin_two, eq_vec_iff_fin_two, eq_vec_iff_fin_two]
+  constructor
+  · rintro ⟨hn, hi⟩
+    -- |v - (-u₂, u₁)|²|v - (u₂, -u₁)|² = 0
+    have h : ((v 0 + u 1) ^ 2 + (v 1 - u 0) ^ 2) * ((v 0 - u 1) ^ 2 + (v 1 + u 0) ^ 2) = 0 := by
+      linear_combination (u 0 ^ 2 + u 1 ^ 2 - v 0 ^ 2 - v 1 ^ 2) * hn +
+        4 * (u 0 * v 0 + u 1 * v 1) * hi
+    rcases mul_eq_zero.1 h with h | h
+    · left; constructor <;> nlinarith [sq_nonneg (v 0 + u 1), sq_nonneg (v 1 - u 0)]
+    · right; constructor <;> nlinarith [sq_nonneg (v 0 - u 1), sq_nonneg (v 1 + u 0)]
+  · rintro (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩) <;> rw [h₁, h₂] <;> constructor <;> ring
 
 /-! ### 一般の点（座標空間） -/
 

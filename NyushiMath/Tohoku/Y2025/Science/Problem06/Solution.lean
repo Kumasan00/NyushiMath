@@ -826,7 +826,7 @@ theorem center_mem_interior_halfPlanes {ι : Type*} [Finite ι] (O : Plane) (α 
   exact (hx k).le
 
 /-- P は5頂点の凸包（へこみのない多角形の周で囲まれた部分は，頂点の凸包）。凸包の内部は外接円の
-中心を含み空でないので，内部の閉包は凸包に戻る。 -/
+中心を含み空でない。 -/
 theorem P_eq_convexHull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
     P A = convexHull ℝ (Set.range A) := by
   have hb : IsCompact (convexHull ℝ (Set.range A)) :=
@@ -841,10 +841,7 @@ theorem P_eq_convexHull {A : Fin 5 → Plane} (hA : IsRegularPentagon A) :
   have hne : (interior (convexHull ℝ (Set.range A))).Nonempty :=
     ⟨O, by rw [hP]; exact center_mem_interior_halfPlanes O _ hr⟩
   rw [P, perimeter_eq_frontier hA,
-    NyushiMath.enclosed_frontier_eq_interior (convex_convexHull ℝ _) hb.isBounded
-      ⟨A 0, subset_convexHull ℝ _ (Set.mem_range_self 0)⟩,
-    (convex_convexHull ℝ _).closure_interior_eq_closure_of_nonempty_interior hne,
-    hb.isClosed.closure_eq]
+    NyushiMath.closure_enclosed_frontier_eq (convex_convexHull ℝ _) hb hne]
 
 /-- 0 < θ < 2π/5 のとき，P と P_θ の共通部分は，K の内接円（半径 r）に外接する十角形で，各辺は
 接点で長さ r tan(θ/2) と r tan(π/5 - θ/2) に分かれる。よって

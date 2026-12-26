@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.EnclosedTriangle
+import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Polynomial
 import NyushiMath.Lib.Recurrence
 import NyushiMath.Lib.RegionBetween
@@ -74,44 +75,15 @@ theorem strictAntiOn_strictMonoOn (c : ℝ) :
 /-- x⁴ - 4c³x + 1 = 0（c > 0）がただ 1 つの実数解をもつのは，最小値 f(c) = 1 - 3c⁴ が 0 のとき。 -/
 theorem encard_roots_eq_one_iff {c : ℝ} (hc : 0 < c) :
     {x : ℝ | x ^ 4 - 2 * (2 * c ^ 3) * x + 1 = 0}.encard = 1 ↔ 3 * c ^ 4 = 1 := by
-  set f : ℝ → ℝ := fun x ↦ x ^ 4 - 2 * (2 * c ^ 3) * x + 1 with hf
   obtain ⟨hanti, hmono⟩ := strictAntiOn_strictMonoOn c
-  have hfc : f c = 1 - 3 * c ^ 4 := by simp only [hf]; ring
-  have hmin {x : ℝ} (hx : x ≠ c) : f c < f x := by
-    rcases hx.lt_or_gt with h | h
-    · exact hanti h.le (Set.mem_Iic.2 le_rfl) h
-    · exact hmono (Set.mem_Ici.2 le_rfl) h.le h
-  have hcont : Continuous f := by fun_prop
-  constructor
-  · intro h
-    obtain ⟨p, hp⟩ := Set.encard_eq_one.1 h
-    have hroot (x : ℝ) : f x = 0 ↔ x = p := Set.ext_iff.1 hp x
-    have hp0 : f p = 0 := (hroot p).2 rfl
-    -- f(c) < 0 なら，f(0) > 0，f(2c) > 0 より 0 と c の間，c と 2c の間に解がある
-    have hge : 0 ≤ f c := by
-      by_contra! hneg
-      have h0 : 0 < f 0 := by simp [hf]
-      have h2 : 0 < f (2 * c) := by
-        have : f (2 * c) = 8 * c ^ 4 + 1 := by simp only [hf]; ring
-        rw [this]; positivity
-      obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo' hc.le hcont.continuousOn ⟨hneg, h0⟩
-      obtain ⟨y, hy, hy0⟩ := intermediate_value_Ioo (show c ≤ 2 * c by linarith)
-        hcont.continuousOn ⟨hneg, h2⟩
-      have hxy : x = y := ((hroot x).1 hx0).trans ((hroot y).1 hy0).symm
-      linarith [hx.2, hy.1]
-    -- f(c) > 0 なら解はないので，f(c) = 0
-    by_cases hpc : p = c
-    · rw [hpc, hfc] at hp0; linarith
-    · linarith [hmin hpc]
-  · intro h
-    refine Set.encard_eq_one.2 ⟨c, Set.ext fun x ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
-    · by_contra hxc
-      have := hmin hxc
-      rw [hfc, h, sub_self] at this
-      exact this.ne' hx
-    · rintro rfl
-      change f x = 0
-      rw [hfc, h, sub_self]
+  -- c の左右の 0，2c で値は正
+  have h := NyushiMath.encard_sep_eq_one_iff_of_strictAntiOn_of_strictMonoOn (k := 0)
+    Set.ordConnected_univ (hanti.mono Set.inter_subset_right) (hmono.mono Set.inter_subset_right)
+    (by fun_prop) trivial (fun _ ↦ ⟨0, trivial, hc, by norm_num⟩)
+    (fun _ ↦ ⟨2 * c, trivial, by linarith, by ring_nf; positivity⟩)
+  simp only [Set.mem_univ, true_and] at h
+  rw [h]
+  constructor <;> intro h <;> linarith
 
 /-- c > 0 のとき，3c⁴ = 1 は a = 2c³ が 2/3^(3/4) であることと同値。 -/
 theorem three_mul_pow_four_eq_one_iff {c : ℝ} (hc : 0 < c) :

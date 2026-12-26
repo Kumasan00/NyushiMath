@@ -157,38 +157,21 @@ theorem strictConvexOn_Ioi {n : ℕ} (hn : 2 ≤ n) :
   have h₂ : 0 < (x - (n - √n)) * (x - (n + √n)) := mul_pos (by linarith) (by linarith)
   positivity
 
-/-- n ≥ 2 のとき，曲線 y = fₙ(x) の x > 0 の部分の変曲点の x 座標は n ± √n：x 座標がそれ以外の
-正の数である点では，その点のまわりで凹凸が一定（0 < x < n - √n，n - √n < x < n + √n，x > n + √n の
-いずれかの中）で，x = n ± √n の左右では凹凸が入れ替わる。 -/
+/-- n ≥ 2 のとき，曲線 y = fₙ(x) の x > 0 の部分の変曲点の x 座標は n ± √n：凹凸は
+0 < x < n - √n で下に凸，n - √n < x < n + √n で上に凸，x > n + √n で下に凸。 -/
 theorem fst_image_inflectionPoints {n : ℕ} (hn : 2 ≤ n) :
     Prod.fst '' {Q | 0 < Q.1 ∧ IsInflectionPoint (f n) Q} = {(n : ℝ) - √n, (n : ℝ) + √n} := by
   obtain ⟨hs, hsn⟩ := sqrt_pos_and_lt hn
-  ext c
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨Q, ⟨hpos, hQ⟩, rfl⟩
-    by_contra hne
-    push Not at hne
-    obtain ⟨h₁, h₂⟩ := hne
-    rcases lt_or_gt_of_ne h₁ with h₁ | h₁
-    · -- 0 < a < n - √n
-      exact NyushiMath.not_concavity_change_of_strictConvexOn hpos h₁ (strictConvexOn_Ioo hn) hQ.2
-    rcases lt_or_gt_of_ne h₂ with h₂ | h₂
-    · -- n - √n < a < n + √n
-      exact NyushiMath.not_concavity_change_of_strictConcaveOn h₁ h₂ (strictConcaveOn_Ioo hn) hQ.2
-    · -- a > n + √n
-      exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one Q.1)
-        ((strictConvexOn_Ioi hn).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
-  · rintro (rfl | rfl)
-    · -- x = n - √n：左で下に凸，右で上に凸
-      exact ⟨((n : ℝ) - √n, f n ((n : ℝ) - √n)), ⟨by simpa using hsn, rfl,
-        NyushiMath.exists_concavity_change (by simpa using hsn) (by simp only; linarith)
-          (.inl ⟨strictConvexOn_Ioo hn, strictConcaveOn_Ioo hn⟩)⟩, rfl⟩
-    · -- x = n + √n：左で上に凸，右で下に凸
-      exact ⟨((n : ℝ) + √n, f n ((n : ℝ) + √n)), ⟨by simp only; linarith, rfl,
-        NyushiMath.exists_concavity_change (by simp only; linarith) (lt_add_one _)
-          (.inr ⟨strictConcaveOn_Ioo hn,
-            (strictConvexOn_Ioi hn).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩, rfl⟩
+  have h₂ : Set.Ioi (0 : ℝ) ∩ Set.Ioo (n - √n) (n + √n) = Set.Ioo (n - √n) (n + √n) :=
+    Set.inter_eq_right.2 fun x hx ↦ (sub_pos.2 hsn).trans hx.1
+  have h₃ : Set.Ioi (0 : ℝ) ∩ Set.Ioi (n + √n) = Set.Ioi (n + √n) :=
+    Set.inter_eq_right.2 fun x hx ↦ Set.mem_Ioi.2 (by linarith [Set.mem_Ioi.1 hx])
+  have h := NyushiMath.inflectionPoints_eq_pair isOpen_Ioi (g := f n)
+    (Set.mem_Ioi.2 (sub_pos.2 hsn)) (Set.mem_Ioi.2 (by linarith : 0 < (n : ℝ) + √n))
+    (by linarith) (.inl (by
+      rw [Set.Ioi_inter_Iio, h₂, h₃]
+      exact ⟨strictConvexOn_Ioo hn, strictConcaveOn_Ioo hn, strictConvexOn_Ioi hn⟩))
+  exact (congrArg (Prod.fst '' ·) h).trans (Set.image_pair _ _ _)
 
 /-- (1) n ≥ 2 のとき，x > 0 の範囲での fₙ(x) の最大値は nⁿ/eⁿ で，そのグラフ（x > 0 の部分）の
 変曲点の x 座標は n - √n，n + √n。 -/

@@ -508,12 +508,10 @@ theorem pyramid_subset {c z d : ℝ} (hc : 0 < c) (hd : 0 < z + d) :
     · nlinarith [mul_le_mul_of_nonneg_left hx4 hs, mul_le_mul_of_nonneg_left hy4 ht]
     · nlinarith [mul_le_mul_of_nonneg_left hx6 hs, mul_le_mul_of_nonneg_left hy6 ht]
 
-/-- 四角錐 D-O'A'B'C' は2つの四面体 DO'A'B'，DO'B'C' を合わせたもの（底面の対角線 O'B' と A'C' は
-正方形の中心で交わる）。 -/
-theorem pyramid_eq_union (c z d : ℝ) :
-    convexHull ℝ {D d, O' z, A' c z, B' c z, C' c z} =
-      convexHull ℝ {D d, O' z, A' c z, B' c z} ∪ convexHull ℝ {D d, O' z, B' c z, C' c z} :=
-  NyushiMath.convexHull_pyramid_eq_union ⟨!₂[c / 2, c / 2, z],
+/-- 四角錐 D-O'A'B'C' の底面の対角線 O'B' と A'C' は正方形の中心で交わる。 -/
+theorem diagonals_inter (c z : ℝ) :
+    (segment ℝ (O' z) (B' c z) ∩ segment ℝ (A' c z) (C' c z)).Nonempty :=
+  ⟨!₂[c / 2, c / 2, z],
     ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by
       ext i; fin_cases i <;> simp [O', B'] <;> ring⟩,
     ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by
@@ -524,33 +522,20 @@ theorem pyramid_eq {c z d : ℝ} (hc : 0 < c) (hd : 0 < z + d) :
     convexHull ℝ {D d, O' z, A' c z, B' c z, C' c z} =
       {p : Space | 0 ≤ p 2 + d ∧ p 2 ≤ z ∧ 0 ≤ p 0 ∧ (z + d) * p 0 ≤ c * (p 2 + d) ∧
         0 ≤ p 1 ∧ (z + d) * p 1 ≤ c * (p 2 + d)} :=
-  (pyramid_subset hc hd).antisymm (pyramid_eq_union c z d ▸ subset_tetrahedra hc hd)
+  (pyramid_subset hc hd).antisymm
+    (NyushiMath.convexHull_pyramid_eq_union (diagonals_inter c z) ▸ subset_tetrahedra hc hd)
 
 /-- 四角錐 D-OABC の体積 V₁ = (1/3)・OA²・OD。 -/
 theorem volume_pyramid {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
     (volume (convexHull ℝ {D d, O, A a, B a, C a})).toReal = 1 / 3 * a ^ 2 * d := by
-  -- 2つの四面体は平面 x = y で接する。
-  have hf : (EuclideanSpace.proj 0 - EuclideanSpace.proj 1 : Space →L[ℝ] ℝ).toLinearMap ≠ 0 := by
-    intro h
-    simpa using LinearMap.congr_fun h (EuclideanSpace.single 0 1)
-  have hdiv := pyramid_eq_union a 0 d
-  rw [show convexHull ℝ {D d, O, A a, B a, C a} = _ from hdiv,
-    NyushiMath.volume_union_of_inter_subset_hyperplane volume
-      ((Set.toFinite _).isCompact_convexHull ℝ) ((Set.toFinite _).isCompact_convexHull ℝ) hf 0 ?_,
+  -- 底面の対角線 OB で2つの四面体に分ける。
+  have h := NyushiMath.volume_convexHull_pyramid finrank_euclideanSpace_fin volume (P := D d)
+    (diagonals_inter a 0)
+  rw [show convexHull ℝ {D d, O, A a, B a, C a} =
+      convexHull ℝ {D d, O' 0, A' a 0, B' a 0, C' a 0} from rfl, h,
     NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron]
-  · simp [Matrix.det_fin_three, D, O', A', B', C', abs_of_pos, ha, hd]
-    ring
-  · rintro p ⟨h₁, h₂⟩
-    obtain ⟨s, t, u, -, ht, -, -, rfl⟩ := NyushiMath.mem_convexHull_tetrahedron_iff.1 h₁
-    obtain ⟨s', t', u', -, -, hu', -, h⟩ := NyushiMath.mem_convexHull_tetrahedron_iff.1 h₂
-    have h0 := congrArg (fun q : Space ↦ q 0) h
-    have h1 := congrArg (fun q : Space ↦ q 1) h
-    simp only [D, O', A', B', C', PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
-      Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
-    have h2 := mul_nonneg ht ha.le
-    have h3 := mul_nonneg hu' ha.le
-    simp [D, O', A', B', -mul_eq_zero]
-    linarith
+  simp [Matrix.det_fin_three, D, O', A', B', C', abs_of_pos, ha, hd]
+  ring
 
 /-- 四角錐 D-O'A'B'C' は四角錐 D-OABC を D を中心に b/a 倍に拡大したもので，体積は (b/a)³ 倍。
 D が4直線 OO'，AA'，BB'，CC' の交点であることは OD・(b - a) = ah と書ける。 -/

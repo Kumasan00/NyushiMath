@@ -79,11 +79,8 @@ theorem prob_congr {n : ℕ} {E E' : (Fin n → Bool) → Prop} [DecidablePred E
 
 /-- 確率の加法定理：排反な事象 E，E' について P(E または E') = P(E) + P(E')。 -/
 theorem prob_or {n : ℕ} {E E' : (Fin n → Bool) → Prop} [DecidablePred E] [DecidablePred E']
-    (h : ∀ ω, E ω → ¬ E' ω) : prob n (fun ω ↦ E ω ∨ E' ω) = prob n E + prob n E' := by
-  have hd : Disjoint (univ.filter E) (univ.filter E') := disjoint_filter.2 fun ω _ ↦ h ω
-  rw [prob, prob, prob, filter_or, card_union_of_disjoint hd]
-  push_cast
-  ring
+    (h : ∀ ω, E ω → ¬ E' ω) : prob n (fun ω ↦ E ω ∨ E' ω) = prob n E + prob n E' :=
+  NyushiMath.prob_or_of_disjoint h _
 
 /-- 最後の 1 分の向きで場合分けする：n + 1 分間の事象の確率は，最後の向きのそれぞれについての
 n 分間の事象の確率の和の 1/2 倍。 -/

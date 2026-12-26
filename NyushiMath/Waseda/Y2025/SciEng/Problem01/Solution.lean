@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Area
+import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
@@ -39,11 +40,7 @@ theorem w_eq (θ : ℝ) :
     ((1 + √2) / 2 : ℂ) * (Real.cos θ + Real.sin θ * I) +
       ((1 - √2) / 2) * (1 / (Real.cos θ + Real.sin θ * I)) =
       Real.cos θ + √2 * Real.sin θ * I := by
-  have h : ((Real.cos θ + Real.sin θ * I) * (Real.cos θ - Real.sin θ * I) : ℂ) = 1 := by
-    have h₁ : ((Real.sin θ : ℂ)) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
-      exact_mod_cast Real.sin_sq_add_cos_sq θ
-    linear_combination h₁ - (Real.sin θ : ℂ) ^ 2 * I_sq
-  rw [one_div, inv_eq_of_mul_eq_one_right h]
+  rw [one_div, NyushiMath.cos_add_sin_mul_I_inv]
   ring
 
 /-- |z| = 1 を満たす z は z = cos θ + i sin θ と表せる。 -/

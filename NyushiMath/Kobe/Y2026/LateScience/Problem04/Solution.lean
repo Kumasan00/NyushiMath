@@ -369,19 +369,9 @@ theorem integral_arccos_sq : ∫ y in (0 : ℝ)..1, arccos y ^ 2 = ∫ x in 0..�
 
 /-- 部分積分：∫_0^{π/2} x² sin x dx = [-x² cos x]_0^{π/2} + 2∫_0^{π/2} x cos x dx = π - 2。 -/
 theorem integral_sq_mul_sin : ∫ x in 0..π / 2, x ^ 2 * sin x = π - 2 := by
-  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := 0) (b := π / 2)
-    (u := fun x ↦ x ^ 2) (u' := fun x ↦ 2 * x) (v := fun x ↦ -cos x) (v' := sin)
-    (fun x _ ↦ by simpa using hasDerivAt_pow 2 x)
-    (fun x _ ↦ by convert (hasDerivAt_cos x).neg using 1; simp)
-    ((show Continuous fun x : ℝ ↦ 2 * x by fun_prop).intervalIntegrable _ _)
-    (continuous_sin.intervalIntegrable _ _)
-  rw [h]
-  have h' : ∫ x in 0..π / 2, 2 * x * -cos x = -2 * ∫ x in 0..π / 2, x * cos x := by
-    rw [← intervalIntegral.integral_const_mul]
-    congr 1
-    funext x
-    ring
-  rw [h', integral_mul_cos, cos_pi_div_two, cos_zero]
+  have h := NyushiMath.integral_pow_succ_mul_sin_mul one_ne_zero 1 0 (π / 2)
+  simp only [one_mul, pow_one] at h
+  rw [h, integral_mul_cos, cos_pi_div_two, cos_zero]
   ring
 
 /-- 円錐の体積：π∫_0^1 ((1 - y)π/2)² dy = π³/12（1/3公式）。 -/

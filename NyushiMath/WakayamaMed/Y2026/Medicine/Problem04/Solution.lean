@@ -259,11 +259,8 @@ theorem norm_eq_one_of_add_one_div_eq {z : ℂ} (hz : z ≠ 0) (h : z + 1 / z = 
 theorem polar_add_one_div (θ : ℝ) :
     (Real.cos θ + Real.sin θ * I : ℂ) + 1 / (Real.cos θ + Real.sin θ * I) =
       ((2 * Real.cos θ : ℝ) : ℂ) := by
-  have h := NyushiMath.cos_add_sin_mul_I_zpow θ (-1)
-  rw [zpow_neg_one, ← one_div] at h
-  rw [h]
+  rw [one_div, NyushiMath.cos_add_sin_mul_I_inv]
   push_cast
-  rw [neg_one_mul, Complex.cos_neg, Complex.sin_neg]
   ring
 
 /-- 0 ≦ θ < 2π のとき，2cos θ = √3 ⇔ θ = π/6，11π/6。 -/

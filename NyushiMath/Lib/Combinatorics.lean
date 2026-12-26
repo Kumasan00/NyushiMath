@@ -33,6 +33,8 @@ public import Mathlib
   独立（その事象が起こり i 回目の結果が条件 P を満たす列の個数の |α| 倍は，その事象が起こる列の個数と
   P を満たす結果の個数の積）。
 - 余事象の確率：P(E でない) = 1 - P(E)。
+- 和事象の確率（加法定理）：P(E または F) + P(E かつ F) = P(E) + P(F)。E と F が排反なら
+  P(E または F) = P(E) + P(F)。
 
 重複組合せについて，Mathlib には有限台関数の形 `Finset.card_finsuppAntidiag_nat_eq_choose`
 だけがある。同じものを含む順列について，Mathlib には多項係数 `Nat.multinomial` と多項定理
@@ -46,7 +48,8 @@ public import Mathlib
 和の積の展開 `Finset.prod_univ_sum` はあるが，結果の列の確率・個数の形はない。
 独立な試行について，Mathlib には直積の個数 `Finset.card_product`・`Finset.filter_product` はあるが，
 確率（個数の比）の形と，列の1回の結果についての形はない。余事象について，Mathlib には個数の形
-`Finset.card_filter_add_card_filter_not` だけがあり，確率（個数の比）の形はない。ファイバーごとに
+`Finset.card_filter_add_card_filter_not` だけがあり，確率（個数の比）の形はない。和事象についても，
+個数の形 `Finset.card_union_add_card_inter` だけがある。ファイバーごとに
 数える `Finset.card_eq_sum_card_fiberwise` はあるが，各ファイバーの個数（類の列ごとの kⁿ，出現回数の
 組ごとの多項係数）を与えた形と，点集合の個数 `Set.ncard` の形はない。
 -/
@@ -637,6 +640,24 @@ theorem prob_compl {Ω K : Type*} [Fintype Ω] [Nonempty Ω] [Field K] [CharZero
   have h : (Fintype.card Ω : K) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq h, ← Nat.cast_add, add_comm,
     card_filter_add_card_filter_not, card_univ]
+
+/-- 和事象の確率（加法定理）：P(E または F) + P(E かつ F) = P(E) + P(F)。確率は（事象が起こる結果の
+個数）/（全体の個数 N）で表す（N は `Fintype.card Ω` のほか，6ⁿ などと計算した形でもよい）。 -/
+theorem prob_or_add_prob_and {Ω K : Type*} [Fintype Ω] [DivisionRing K] (E F : Ω → Prop)
+    [DecidablePred E] [DecidablePred F] (N : K) :
+    (#{ω | E ω ∨ F ω} : K) / N + #{ω | E ω ∧ F ω} / N = #{ω | E ω} / N + #{ω | F ω} / N := by
+  classical
+  rw [← add_div, ← add_div, filter_or, filter_and, ← Nat.cast_add, card_union_add_card_inter,
+    Nat.cast_add]
+
+/-- 排反な事象の和事象の確率：E と F が同時には起こらないとき P(E または F) = P(E) + P(F)。
+`prob_or_add_prob_and` で P(E かつ F) = 0 の場合。 -/
+theorem prob_or_of_disjoint {Ω K : Type*} [Fintype Ω] [DivisionRing K] {E F : Ω → Prop}
+    [DecidablePred E] [DecidablePred F] (h : ∀ ω, E ω → ¬F ω) (N : K) :
+    (#{ω | E ω ∨ F ω} : K) / N = #{ω | E ω} / N + #{ω | F ω} / N := by
+  have h₀ : #{ω | E ω ∧ F ω} = 0 :=
+    card_eq_zero.2 (filter_false_of_mem fun ω _ hω ↦ h ω hω.1 hω.2)
+  rw [← prob_or_add_prob_and, h₀, Nat.cast_zero, zero_div, add_zero]
 
 /-- 試行の列の1回の結果の独立性：結果の列 ω : ι → α（どの列も同様に確からしい）のうち，i 回目の結果を
 変えても成り立つかどうかが変わらない事象 R について，R が起こり i 回目の結果が条件 P を満たす列の個数の

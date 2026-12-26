@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
-import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Tetrahedron
@@ -387,49 +386,16 @@ theorem diagonals_inter {O A B C D G : Space} (h : IsPyramid O A B C D)
   linear_combination (norm := module)
     (3 / 4 : ℝ) • hG - (1 / 2 : ℝ) • hE - (1 / 2 : ℝ) • hF
 
-/-- 四面体 OEGF と OEFA は平面 OEF 上でしか重ならない。 -/
-theorem inter_subset_plane_OEF {O A B C D G : Space} (h : IsPyramid O A B C D)
-    (hG : G - O = (1 / 3 : ℝ) • (C - O)) :
-    convexHull ℝ {O, E O B (1 / 2), G, F O D (1 / 2)} ∩
-        convexHull ℝ {O, E O B (1 / 2), F O D (1 / 2), A} ⊆
-      affineSpan ℝ {O, E O B (1 / 2), F O D (1 / 2)} := by
-  obtain ⟨hE, hF⟩ := OE_eq_and_OF_eq O B D
-  rw [OC_eq h] at hG
-  rintro X ⟨hX₁, hX₂⟩
-  rw [NyushiMath.mem_convexHull_tetrahedron_iff] at hX₁ hX₂
-  obtain ⟨x, y, z, -, hy, -, -, hX₁⟩ := hX₁
-  obtain ⟨x', y', z', -, -, hz', -, hX₂⟩ := hX₂
-  rw [hE, hF, hG] at hX₁
-  rw [hE, hF] at hX₂
-  -- OA→ の係数を比べると -y/3 = z'（y ≥ 0，z' ≥ 0）だから z' = 0。
-  obtain ⟨h₁, -, -⟩ := NyushiMath.coeff_eq_of_not_coplanar (not_coplanar h)
-    (x := -y / 3) (y := x / 2 + y / 3) (z := y / 3 + z / 2)
-    (x' := z') (y' := x' / 2) (z' := y' / 2) (by
-      simp only [vsub_eq_sub]
-      linear_combination (norm := module) hX₂ - hX₁)
-  obtain rfl : z' = 0 := by linarith
-  rw [SetLike.mem_coe, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
-  refine ⟨x', y', ?_⟩
-  simp only [vsub_eq_sub]
-  rw [hX₂, hE, hF]
-  module
-
 /-- (4) 四角錐 O-AEGF の体積は V = √2/36。 -/
 theorem part4 {O A B C D G : Space} {t : ℝ} (h : IsPyramid O A B C D) (ht : IsMaxAt O A B D t)
     (hG : IsG O A B C D t G) : V O A B D t G = √2 / 36 := by
   have hG' := OG_eq h ht hG
   obtain rfl := (isMaxAt_iff h t).1 ht
   obtain ⟨hE, hF⟩ := OE_eq_and_OF_eq O B D
-  have hc₁ := (Set.toFinite
-    ({O, E O B (1 / 2), G, F O D (1 / 2)} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  have hc₂ := (Set.toFinite
-    ({O, E O B (1 / 2), F O D (1 / 2), A} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
   -- V = [OEGF] + [OEFA] = (1/2)(1/3)(1/2)[OBCD] + (1/2)(1/2)[OBDA]。
   rw [V, show ({O, A, E O B (1 / 2), G, F O D (1 / 2)} : Set Space) =
       {O, E O B (1 / 2), G, F O D (1 / 2), A} by ext; simp; tauto,
-    NyushiMath.convexHull_pyramid_eq_union (diagonals_inter h hG'),
-    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
-      hc₁ hc₂ (inter_subset_plane_OEF h hG'),
+    NyushiMath.volume_convexHull_pyramid finrank_euclideanSpace_fin volume (diagonals_inter h hG'),
     volume_tetrahedron_scale (by norm_num) (by norm_num) (by norm_num) hE hG' hF,
     volume_tetrahedron_scale (by norm_num) (by norm_num) zero_le_one hE hF
       (one_smul ℝ (A - O)).symm,
@@ -538,33 +504,6 @@ theorem volume_OAGX {O A B C D G X : Space} (h : IsPyramid O A B C D)
     Real.sqrt_sq (by norm_num)]
   norm_num
 
-/-- 四面体 OAEG と OAGF は平面 OAG 上でしか重ならない。 -/
-theorem inter_subset_plane_OAG {O A B C D G : Space} (h : IsPyramid O A B C D)
-    (hG : G - O = (1 / 3 : ℝ) • (C - O)) :
-    convexHull ℝ {O, A, E O B (1 / 2), G} ∩ convexHull ℝ {O, A, G, F O D (1 / 2)} ⊆
-      affineSpan ℝ {O, A, G} := by
-  obtain ⟨hE, hF⟩ := OE_eq_and_OF_eq O B D
-  have hG' := hG
-  rw [OC_eq h] at hG'
-  rintro X ⟨hX₁, hX₂⟩
-  rw [NyushiMath.mem_convexHull_tetrahedron_iff] at hX₁ hX₂
-  obtain ⟨x, y, z, -, hy, -, -, hX₁⟩ := hX₁
-  obtain ⟨x', y', z', -, -, hz', -, hX₂⟩ := hX₂
-  have hX₁' := hX₁
-  rw [hE, hG'] at hX₁
-  rw [hF, hG'] at hX₂
-  -- OB→，OD→ の係数を比べると y/2 = -z'/2（y ≥ 0，z' ≥ 0）だから y = 0。
-  obtain ⟨-, h₂, h₃⟩ := NyushiMath.coeff_eq_of_not_coplanar (not_coplanar h)
-    (x := x - z / 3) (y := y / 2 + z / 3) (z := z / 3)
-    (x' := x' - y' / 3) (y' := y' / 3) (z' := y' / 3 + z' / 2) (by
-      simp only [vsub_eq_sub]
-      linear_combination (norm := module) hX₂ - hX₁)
-  obtain rfl : y = 0 := by linarith
-  rw [SetLike.mem_coe, NyushiMath.mem_affineSpan_iff_exists_vsub_eq]
-  refine ⟨x, z, ?_⟩
-  simp only [vsub_eq_sub]
-  linear_combination (norm := module) hX₁'
-
 /-- (4) 別解（EF ⊥ 平面 OAG）：四角錐 O-AEGF の体積は V = (1/3) · △OAG · EF = √2/36。 -/
 theorem part4 {O A B C D G : Space} {t : ℝ} (h : IsPyramid O A B C D) (ht : IsMaxAt O A B D t)
     (hG : IsG O A B C D t G) : V O A B D t G = √2 / 36 := by
@@ -577,16 +516,10 @@ theorem part4 {O A B C D G : Space} {t : ℝ} (h : IsPyramid O A B C D) (ht : Is
   have hdF := infDist_plane_OAG h hG' (X := F O D (1 / 2)) (ε := -1) (by norm_num) (by
     rw [hF]
     module)
-  have hc₁ := (Set.toFinite
-    ({O, A, E O B (1 / 2), G} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  have hc₂ := (Set.toFinite
-    ({O, A, G, F O D (1 / 2)} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
   have hdiag : (segment ℝ A G ∩ segment ℝ (E O B (1 / 2)) (F O D (1 / 2))).Nonempty := by
     rw [Set.inter_comm, segment_symm ℝ A G]
     exact diagonals_inter h hG'
-  rw [V, NyushiMath.convexHull_pyramid_eq_union hdiag,
-    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
-      hc₁ hc₂ (inter_subset_plane_OAG h hG'),
+  rw [V, NyushiMath.volume_convexHull_pyramid finrank_euclideanSpace_fin volume hdiag,
     show ({O, A, E O B (1 / 2), G} : Set Space) = {O, A, G, E O B (1 / 2)} by ext; simp; tauto,
     volume_OAGX h hG' hdE, volume_OAGX h hG' hdF]
   ring

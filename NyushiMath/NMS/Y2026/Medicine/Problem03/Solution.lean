@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Distance
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.Quadratic
@@ -55,59 +56,21 @@ theorem mem_L_iff {t : ℝ} (ht : 0 < t) (X : Plane) :
     ring
   rw [L, Set.mem_ofPred_eq, hf, f, h]
 
-/-- 直線 OH は傾き -1/t² の直線 L に垂直だから傾きは t² で，H は直線 y = t²x と L の交点。 -/
-theorem isH_iff_mem_line {t : ℝ} (ht : 0 < t) (H : Plane) :
-    IsH t H ↔ H 1 = t ^ 2 * H 0 ∧ H 1 = -(1 / t ^ 2) * H 0 + 2 / t := by
-  have ht0 := ht.ne'
-  rw [IsH, mem_L_iff ht, and_comm]
-  refine and_congr_left fun hH ↦ ?_
-  -- L 上の点 Y について OH→ · HY→ = (x_H - y_H/t²)(x_Y - x_H)。
-  have key (Y : Plane) (hY : Y ∈ L t) :
-      inner ℝ (H - O) (Y - H) = (H 0 - H 1 / t ^ 2) * (Y 0 - H 0) := by
-    rw [mem_L_iff ht] at hY
-    have hYH : Y 1 - H 1 = -(1 / t ^ 2) * (Y 0 - H 0) := by linear_combination hY - hH
-    have h0 : (H - O) 0 = H 0 := by simp [O]
-    have h1 : (H - O) 1 = H 1 := by simp [O]
-    rw [NyushiMath.inner_eq_fin_two, h0, h1, PiLp.sub_apply, PiLp.sub_apply, hYH]
-    ring
-  have hiff : H 0 - H 1 / t ^ 2 = 0 ↔ H 1 = t ^ 2 * H 0 := by
-    rw [sub_eq_zero, eq_div_iff (by positivity), eq_comm, mul_comm]
-  rw [← hiff]
-  constructor
-  · intro h
-    -- x 座標が H より 1 大きい L 上の点をとる。
-    have hY : (!₂[H 0 + 1, -(1 / t ^ 2) * (H 0 + 1) + 2 / t] : Plane) ∈ L t := by
-      rw [mem_L_iff ht]
-      simp
-    have h' := h _ hY
-    rw [key _ hY] at h'
-    simpa using h'
-  · intro h Y hY
-    rw [key Y hY, h, zero_mul]
-
-/-- y = t²x と y = -(1/t²)x + 2/t を連立すると (t⁴ + 1)x = 2t で，
-H の座標は (2t/(t⁴ + 1), 2t³/(t⁴ + 1))。 -/
+/-- 点 O から直線 y = -(1/t²)x + 2/t に下ろした垂線の足 H の座標は (2t/(t⁴ + 1), 2t³/(t⁴ + 1))。 -/
 theorem isH_iff {t : ℝ} (ht : 0 < t) (H : Plane) :
     IsH t H ↔ H = !₂[2 * t / (t ^ 4 + 1), 2 * t ^ 3 / (t ^ 4 + 1)] := by
-  have ht0 := ht.ne'
-  have ht4 : t ^ 4 + 1 ≠ 0 := by positivity
-  rw [isH_iff_mem_line ht, NyushiMath.eq_vec_iff_fin_two]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    have hx : H 0 = 2 * t / (t ^ 4 + 1) := by
-      rw [h₁] at h₂
-      field_simp at h₂
-      rw [eq_div_iff ht4]
-      linear_combination h₂
-    refine ⟨hx, ?_⟩
-    rw [h₁, hx]
+  have hL : L t = {X | X 1 = -(1 / t ^ 2) * X 0 + 2 / t} := Set.ext (mem_L_iff ht)
+  have hn (Y : Plane) : inner ℝ (H - O) (Y - H) = 0 ↔ inner ℝ (O - H) (Y - H) = 0 := by
+    rw [← neg_sub O H, inner_neg_left, neg_eq_zero]
+  simp only [IsH, hn]
+  rw [hL, NyushiMath.foot_slope_iff]
+  refine Eq.congr_right (NyushiMath.vec_eq_iff_fin_two.2 ⟨?_, ?_⟩)
+  · simp only [O, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    field_simp
     ring
-  · rintro ⟨hx, hy⟩
-    rw [hx, hy]
-    constructor
-    · ring
-    · field_simp
-      ring
+  · simp only [O, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    field_simp
+    ring
 
 /-- t > 0 のとき，O から L に下ろした垂線の足 H はただ1つ存在する。 -/
 theorem existsUnique_isH {t : ℝ} (ht : 0 < t) : ∃! H, IsH t H :=

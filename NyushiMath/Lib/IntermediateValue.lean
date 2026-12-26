@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.IncreaseDecrease
 
 /-!
 # 中間値の定理と単調性
@@ -11,6 +12,8 @@ public import Mathlib
 - 増減表から読む方程式の解の個数：点 b の左で増加，右で減少する連続関数 f（山型）について，
   f(b) > k で，b の左右それぞれに f < k となる点があれば，f(x) = k の解は b の左右に1つずつ，
   ちょうど2個（谷型も）。定義域は区間 D（`OrdConnected`）で，端が開いていても ±∞ でもよい。
+- f(x) = k の解の個数：単調な区間では，k が値域に属せば1個，属さなければ0個。谷型では f(b) < k なら
+  2個，f(b) = k なら1個，f(b) > k なら0個（山型も）。
 - 1次式 f について，線分 PQ が f = 0 の平面（直線）と共有点をもつ ⇔ f(P)f(Q) ≤ 0。
 -/
 
@@ -82,6 +85,63 @@ theorem eq_pair_of_strictAntiOn_of_strictMonoOn {f : ℝ → ℝ} {D : Set ℝ} 
   obtain ⟨x₁, x₂, h₁₂⟩ := eq_pair_of_strictMonoOn_of_strictAntiOn (f := fun x ↦ -f x) (k := -k) hD
     h₁.neg h₂.neg hf.neg hb (neg_lt_neg hkb) hu hub (neg_lt_neg hfu) hv hbv (neg_lt_neg hfv)
   exact ⟨x₁, x₂, by simpa using h₁₂⟩
+
+/-- 単調な区間での方程式の解の個数：f が D で単射（狭義単調など）なら，D における f(x) = k の解は，
+k が D での f の値域に属せば1個，属さなければ0個。 -/
+theorem encard_sep_eq_of_injOn {α β : Type*} {f : α → β} {D : Set α} (hf : InjOn f D) {k : β}
+    {P : Prop} [Decidable P] (hP : k ∈ f '' D ↔ P) :
+    {x ∈ D | f x = k}.encard = if P then 1 else 0 := by
+  split_ifs with h
+  · obtain ⟨x, hx, rfl⟩ := hP.2 h
+    exact encard_eq_one.2 ⟨x, ext fun y ↦
+      ⟨fun hy ↦ hf hy.1 hx hy.2, by rintro rfl; exact ⟨hx, rfl⟩⟩⟩
+  · exact encard_eq_zero.2 (eq_empty_of_forall_notMem fun x hx ↦ h (hP.1 ⟨x, hx.1, hx.2⟩))
+
+/-- 増減表から読む方程式の解の個数（谷型）：区間 D で連続な関数 f が，D の点 b の左で狭義単調減少，
+右で狭義単調増加するとき，D における f(x) = k の解は，f(b) < k なら2個，f(b) = k なら1個，
+f(b) > k なら0個。f(b) < k のときは，b の左右それぞれに f(u) > k，f(v) > k となる D の点 u，v が
+あることを仮定する（`eq_pair_of_strictAntiOn_of_strictMonoOn`）。 -/
+theorem encard_sep_eq_of_strictAntiOn_of_strictMonoOn {f : ℝ → ℝ} {D : Set ℝ}
+    (hD : D.OrdConnected) {b k : ℝ} (h₁ : StrictAntiOn f (D ∩ Iic b))
+    (h₂ : StrictMonoOn f (D ∩ Ici b)) (hf : ContinuousOn f D) (hb : b ∈ D)
+    (hu : f b < k → ∃ u ∈ D, u < b ∧ k < f u) (hv : f b < k → ∃ v ∈ D, b < v ∧ k < f v) :
+    {x ∈ D | f x = k}.encard = if f b < k then 2 else if f b = k then 1 else 0 := by
+  split_ifs with h h'
+  · obtain ⟨u, hu, hub, hfu⟩ := hu h
+    obtain ⟨v, hv, hbv, hfv⟩ := hv h
+    obtain ⟨x₁, x₂, hx₁, hx₂, hs⟩ :=
+      eq_pair_of_strictAntiOn_of_strictMonoOn hD h₁ h₂ hf hb h hu hub hfu hv hbv hfv
+    rw [hs, encard_pair (hx₁.trans hx₂).ne]
+  · subst h'
+    rw [sep_eq_singleton_of_strictAntiOn_of_strictMonoOn h₁ h₂ hb, encard_singleton]
+  · refine encard_eq_zero.2 (eq_empty_of_forall_notMem fun x ⟨hx, hfx⟩ ↦ ?_)
+    rcases eq_or_ne x b with rfl | hne
+    · exact h' hfx
+    · exact h (hfx ▸ lt_of_strictAntiOn_of_strictMonoOn h₁ h₂ hb hx hne)
+
+/-- 増減表から読む方程式の解の個数（山型）：区間 D で連続な関数 f が，D の点 b の左で狭義単調増加，
+右で狭義単調減少するとき，D における f(x) = k の解は，f(b) > k なら2個，f(b) = k なら1個，
+f(b) < k なら0個。f(b) > k のときは，b の左右それぞれに f(u) < k，f(v) < k となる D の点 u，v が
+あることを仮定する。`encard_sep_eq_of_strictAntiOn_of_strictMonoOn` を -f に使う。 -/
+theorem encard_sep_eq_of_strictMonoOn_of_strictAntiOn {f : ℝ → ℝ} {D : Set ℝ}
+    (hD : D.OrdConnected) {b k : ℝ} (h₁ : StrictMonoOn f (D ∩ Iic b))
+    (h₂ : StrictAntiOn f (D ∩ Ici b)) (hf : ContinuousOn f D) (hb : b ∈ D)
+    (hu : k < f b → ∃ u ∈ D, u < b ∧ f u < k) (hv : k < f b → ∃ v ∈ D, b < v ∧ f v < k) :
+    {x ∈ D | f x = k}.encard = if k < f b then 2 else if f b = k then 1 else 0 := by
+  have h := encard_sep_eq_of_strictAntiOn_of_strictMonoOn (f := fun x ↦ -f x) (k := -k) hD h₁.neg
+    h₂.neg hf.neg hb (by simpa using hu) (by simpa using hv)
+  simpa using h
+
+/-- 増減表から読む，方程式の解がただ1つである条件（谷型）：
+`encard_sep_eq_of_strictAntiOn_of_strictMonoOn` と同じ仮定のとき，D における f(x) = k の解がただ1つ
+なのは，最小値 f(b) が k に等しいとき。 -/
+theorem encard_sep_eq_one_iff_of_strictAntiOn_of_strictMonoOn {f : ℝ → ℝ} {D : Set ℝ}
+    (hD : D.OrdConnected) {b k : ℝ} (h₁ : StrictAntiOn f (D ∩ Iic b))
+    (h₂ : StrictMonoOn f (D ∩ Ici b)) (hf : ContinuousOn f D) (hb : b ∈ D)
+    (hu : f b < k → ∃ u ∈ D, u < b ∧ k < f u) (hv : f b < k → ∃ v ∈ D, b < v ∧ k < f v) :
+    {x ∈ D | f x = k}.encard = 1 ↔ f b = k := by
+  rw [encard_sep_eq_of_strictAntiOn_of_strictMonoOn hD h₁ h₂ hf hb hu hv]
+  split_ifs with h h' <;> simp_all [ne_of_lt]
 
 /-- 線分と平面（直線）が共有点をもつ条件：1次式 f（アフィン写像）について，線分 xy が
 f = 0 の平面（直線）と共有点をもつための条件は f(x)f(y) ≤ 0（両端の値が異符号または 0）。 -/

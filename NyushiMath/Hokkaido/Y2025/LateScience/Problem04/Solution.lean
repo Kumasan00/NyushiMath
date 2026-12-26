@@ -657,41 +657,21 @@ theorem volume_V_eq {O O' A B C D : Space} (h : Setting O O' A B C D) :
       ((isClosed_le (by fun_prop) (by fun_prop)).inter (isClosed_le (by fun_prop) (by fun_prop)))
   rw [hpre, hmp.measure_preimage hVqc.measurableSet.nullMeasurableSet]
 
-/-- 高さ z（0 ≤ z ≤ 1）の平面による V の切り口：座標で x² + y² ≤ 1，(1 + √2/2)z ≤ x + √2/2 の部分は
-2曲線 y = ±√(1 - x²) で挟まれた (1 + √2/2)z - √2/2 ≤ x ≤ 1 の部分で，面積は
-∫_{(1 + √2/2)z - √2/2}^1 2√(1 - x²) dx。 -/
-theorem area_slice {z : ℝ} (hz : z ∈ Set.Icc 0 1) :
+/-- 高さ z（0 ≤ z ≤ 1）の平面による V の切り口：座標で x² + y² ≤ 1，(1 + √2/2)z ≤ x + √2/2 の部分は，
+中心からの距離が cos φ = (1 + √2/2)z - √2/2 の弦で円板を切り取った弓形（中心角 2φ）で，面積は
+φ - sin φ cos φ。 -/
+theorem area_slice {z : ℝ} (hz : z ∈ Set.Icc 0 1) {φ : ℝ} (hφ : φ ∈ Set.Icc 0 π)
+    (h : cos φ = (1 + √2 / 2) * z - √2 / 2) :
     (volume {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ 1 ∧ 0 ≤ z ∧
-      (1 + √2 / 2) * z ≤ w.1 + √2 / 2}).toReal =
-      ∫ x in (1 + √2 / 2) * z - √2 / 2..1, 2 * √(1 - x ^ 2) := by
-  have hh1 : √2 / 2 < 1 := by
-    have : √2 < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
-    linarith
-  have hh0 : 0 ≤ √2 / 2 := by positivity
-  have hc1 : (1 + √2 / 2) * z - √2 / 2 ≤ 1 := by nlinarith [hz.2]
-  have hc0 : -(√2 / 2) ≤ (1 + √2 / 2) * z - √2 / 2 := by nlinarith [hz.1]
+      (1 + √2 / 2) * z ≤ w.1 + √2 / 2}).toReal = φ - sin φ * cos φ := by
   have hset : {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ 1 ∧ 0 ≤ z ∧ (1 + √2 / 2) * z ≤ w.1 + √2 / 2} =
-      {w : ℝ × ℝ | w.1 ∈ Set.Icc ((1 + √2 / 2) * z - √2 / 2) 1 ∧
-        w.2 ∈ Set.Icc (-√(1 - w.1 ^ 2)) (√(1 - w.1 ^ 2))} := by
+      {w : ℝ × ℝ | w.1 ^ 2 + w.2 ^ 2 ≤ 1 ^ 2 ∧ 1 * cos φ ≤ w.1} := by
     ext w
-    simp only [Set.mem_ofPred_eq, Set.mem_Icc]
-    constructor
-    · rintro ⟨h1, -, h3⟩
-      have h0 : 0 ≤ 1 - w.1 ^ 2 := by nlinarith [sq_nonneg w.2]
-      have := (Real.sq_le h0).1 (by linarith)
-      exact ⟨⟨by linarith, by nlinarith [sq_nonneg w.2]⟩, this⟩
-    · rintro ⟨⟨h1, h2⟩, h3⟩
-      have h0 : 0 ≤ 1 - w.1 ^ 2 := by nlinarith
-      have := (Real.sq_le h0).2 h3
-      exact ⟨by linarith, hz.1, by linarith⟩
-  have hc : Continuous fun x : ℝ ↦ √(1 - x ^ 2) := by fun_prop
-  have := NyushiMath.area_between (f := fun x ↦ -√(1 - x ^ 2)) (g := fun x ↦ √(1 - x ^ 2)) hc1
-    (hc.neg.integrableOn_Icc) hc.integrableOn_Icc
-    (fun x _ ↦ by linarith [Real.sqrt_nonneg (1 - x ^ 2)])
-  rw [hset, this]
-  congr 1
-  ext x
-  ring
+    simp only [Set.mem_ofPred_eq, one_pow, one_mul, hz.1, true_and, h, sub_le_iff_le_add]
+  have h₀ : sin φ * cos φ ≤ φ :=
+    (mul_le_of_le_one_right (sin_nonneg_of_mem_Icc hφ) (cos_le_one φ)).trans (sin_le hφ.1)
+  rw [hset, NyushiMath.volume_circularSegment_origin zero_le_one hφ, one_pow, one_mul,
+    ENNReal.toReal_ofReal (sub_nonneg.2 h₀)]
 
 /-- ∫_0^{3π/4} (φ - sin φ cos φ) sin φ dφ = (√2/2)(3π/4 + 5/6)：原始関数は
 -φ cos φ + sin φ - sin³φ/3（第1項は部分積分，第2項は u = sin φ の置換）。 -/
@@ -738,19 +718,15 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
     rw [NyushiMath.mem_closedBall_iff_fin_three zero_le_two]
     simp only [PiLp.zero_apply, sub_zero]
     nlinarith [hz.1, hz.2]
-  -- 高さ z の断面積を z の関数 g(z) とする
-  set g : ℝ → ℝ := fun z ↦ ∫ x in (1 + √2 / 2) * z - √2 / 2..1, 2 * √(1 - x ^ 2) with hg
-  have hcF : Continuous fun x : ℝ ↦ 2 * √(1 - x ^ 2) := by fun_prop
-  have hgc : Continuous g := by
-    have : g = fun z ↦ -∫ x in (1 : ℝ)..(1 + √2 / 2) * z - √2 / 2, 2 * √(1 - x ^ 2) := by
-      ext z; simp only [hg]; exact intervalIntegral.integral_symm _ _
-    rw [this]
-    exact ((intervalIntegral.continuous_primitive (fun a b ↦ hcF.intervalIntegrable a b) 1).comp
-      (by fun_prop)).neg
+  -- 高さ z の断面積を，cos φ = (1 + √2/2)z - √2/2 となる φ = φ(z) で表す
+  set ψ : ℝ → ℝ := fun z ↦ arccos ((1 + √2 / 2) * z - √2 / 2) with hψ
+  set g : ℝ → ℝ := fun z ↦ ψ z - sin (ψ z) * cos (ψ z) with hg
+  have hgc : Continuous g := by fun_prop
   rw [NyushiMath.volume_eq_integral_slice_z_fin_three hWc.measurableSet hWb zero_le_one hWz]
   rw [intervalIntegral.integral_congr (g := g) fun z hz ↦ by
     rw [Set.uIcc_of_le zero_le_one] at hz
-    exact area_slice hz]
+    exact area_slice hz ⟨arccos_nonneg _, arccos_le_pi _⟩
+      (cos_arccos (by nlinarith [hz.1]) (by nlinarith [hz.2]))]
   -- z = (cos φ + √2/2)/(1 + √2/2) と置換する（φ は 3π/4 から 0 まで）
   have hsub := intervalIntegral.integral_comp_mul_deriv (a := 3 * π / 4) (b := 0)
     (f := fun φ ↦ (cos φ + √2 / 2) / (1 + √2 / 2)) (f' := fun φ ↦ -sin φ / (1 + √2 / 2)) (g := g)
@@ -764,9 +740,9 @@ theorem part3 {O O' A B C D : Space} (h : Setting O O' A B C D) :
       (-sin φ / (1 + √2 / 2)) = -((φ - sin φ * cos φ) * sin φ / (1 + √2 / 2)) := by
     intro φ hφ
     rw [Set.uIcc_of_ge (by positivity)] at hφ
-    simp only [Function.comp_apply, hg]
+    simp only [Function.comp_apply, hg, hψ]
     rw [show (1 + √2 / 2) * ((cos φ + √2 / 2) / (1 + √2 / 2)) - √2 / 2 = cos φ by field_simp; ring,
-      NyushiMath.integral_sqrt_one_sub_sq_cos ⟨hφ.1, by linarith [hφ.2, Real.pi_pos]⟩]
+      arccos_cos hφ.1 (by linarith [hφ.2, Real.pi_pos])]
     ring
   rw [intervalIntegral.integral_congr hc, intervalIntegral.integral_neg,
     intervalIntegral.integral_symm,

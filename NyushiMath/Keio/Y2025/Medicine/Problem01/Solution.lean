@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.ComplexPlane
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.Irrational
 import NyushiMath.Lib.NormalDistribution
 import NyushiMath.Lib.RiemannSum
@@ -132,36 +133,16 @@ theorem part1 (h : Table) :
 def IsDensity (a b : ℝ) (f : ℝ → ℝ) : Prop :=
   (∀ x ∈ Set.Icc a b, 0 ≤ f x) ∧ ∫ x in a..b, f x = 1
 
-/-- (2) 部分積分により ∫₁ᵉ x log x dx = (e² + 1)/4。 -/
-theorem integral_mul_log : ∫ x in (1 : ℝ)..exp 1, x * log x = (exp 1 ^ 2 + 1) / 4 := by
-  have he : (1 : ℝ) ≤ exp 1 := one_le_exp zero_le_one
-  have hpos : ∀ x ∈ Set.uIcc 1 (exp 1), 0 < x := fun x hx ↦ by
-    rw [Set.uIcc_of_le he] at hx
-    linarith [hx.1]
-  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := 1) (b := exp 1)
-    (u := log) (u' := fun x ↦ x⁻¹) (v := fun x ↦ x ^ 2 / 2) (v' := fun x ↦ x)
-    (fun x hx ↦ hasDerivAt_log (hpos x hx).ne')
-    (fun x _ ↦ by simpa using (hasDerivAt_pow 2 x).div_const 2)
-    (ContinuousOn.intervalIntegrable fun x hx ↦
-      (continuousAt_inv₀ (hpos x hx).ne').continuousWithinAt)
-    (continuous_id'.intervalIntegrable _ _)
-  have hrest : ∫ x in (1 : ℝ)..exp 1, x⁻¹ * (x ^ 2 / 2) = (exp 1 ^ 2 - 1) / 4 := by
-    rw [intervalIntegral.integral_congr (g := fun x ↦ x / 2) fun x hx ↦ by
-      have := (hpos x hx).ne'
-      field_simp]
-    rw [intervalIntegral.integral_div, integral_id]
-    ring
-  simp_rw [mul_comm _ (log _)]
-  rw [hparts, hrest, log_exp, log_one]
-  ring
-
 /-- (2) (う) f(x) = rx log x（1 ≦ x ≦ e）が確率密度関数になるのは r = 4/(e² + 1) のとき。 -/
 theorem part2 (r : ℝ) :
     IsDensity 1 (exp 1) (fun x ↦ r * x * log x) ↔ r = 4 / (exp 1 ^ 2 + 1) := by
   have hE : (0 : ℝ) < exp 1 ^ 2 + 1 := by positivity
   have hint : ∫ x in (1 : ℝ)..exp 1, r * x * log x = r * ((exp 1 ^ 2 + 1) / 4) := by
     simp_rw [mul_assoc]
-    rw [intervalIntegral.integral_const_mul, integral_mul_log]
+    -- 部分積分により ∫₁ᵉ x log x dx = (e² + 1)/4
+    rw [intervalIntegral.integral_const_mul, NyushiMath.integral_mul_log one_pos (exp_pos 1),
+      log_exp, log_one]
+    ring
   rw [IsDensity, hint, eq_div_iff hE.ne']
   constructor
   · rintro ⟨-, h⟩

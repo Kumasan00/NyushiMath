@@ -193,29 +193,12 @@ theorem f_one : f 1 = 5 * log 2 + 3 := by
 そのまわりで凹凸が一定。 -/
 theorem inflection_set :
     {Q | IsInflectionPoint f Q} = {(-1, 5 * log 2 - 3), (1, 5 * log 2 + 3)} := by
-  ext ⟨a, b⟩
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-  constructor
-  · intro hQ
-    have hb : b = f a := hQ.1
-    suffices ha : a = -1 ∨ a = 1 by
-      rcases ha with rfl | rfl
-      · exact Or.inl ⟨rfl, hb.trans f_neg_one⟩
-      · exact Or.inr ⟨rfl, hb.trans f_one⟩
-    by_contra ha
-    push Not at ha
-    rcases lt_or_gt_of_ne ha.1 with h | h
-    · exact NyushiMath.not_concavity_change_of_strictConcaveOn (u := a - 1) (by linarith) h
-        (strictConcaveOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)) hQ.2
-    rcases lt_or_gt_of_ne ha.2 with h' | h'
-    · exact NyushiMath.not_concavity_change_of_strictConvexOn h h' strictConvexOn_Ioo hQ.2
-    · exact NyushiMath.not_concavity_change_of_strictConcaveOn (v := a + 1) h' (by linarith)
-        (strictConcaveOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨f_neg_one.symm, NyushiMath.exists_concavity_change (sub_one_lt _) (by norm_num) (.inr
-        ⟨strictConcaveOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _), strictConvexOn_Ioo⟩)⟩
-    · exact ⟨f_one.symm, NyushiMath.exists_concavity_change (by norm_num) (lt_add_one _) (.inl
-        ⟨strictConvexOn_Ioo, strictConcaveOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
+  have h := NyushiMath.inflectionPoints_eq_pair isOpen_univ (g := f) (p := -1) (q := 1)
+    (Set.mem_univ _) (Set.mem_univ _) (by norm_num)
+    (.inr (by simpa only [Set.univ_inter] using
+      ⟨strictConcaveOn_Iio, strictConvexOn_Ioo, strictConcaveOn_Ioi⟩))
+  simp only [Set.mem_univ, true_and, f_neg_one, f_one] at h
+  exact h
 
 /-- A は変曲点 (-1, 5 log 2 - 3)：変曲点のうち x 座標が負なのはこれだけ。 -/
 theorem isA_iff (A : ℝ × ℝ) : IsA A ↔ A = (-1, 5 * log 2 - 3) := by

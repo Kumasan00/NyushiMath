@@ -303,35 +303,6 @@ theorem dist_eq_of_angle_eq_pi_div_two {X Y Z : ℂ} (hY : Y ≠ X) (hZ : Z ≠ 
   · rw [dist_comm Y Z, ← h] at hpyth
     nlinarith
 
-/-- X を直角の頂点とする直角二等辺三角形 XYZ：Z は，Y を X を中心として ±π/2 だけ回転した点，すなわち
-Z - X = ±i(Y - X)。 -/
-theorem right_isosceles_iff {X Y Z : ℂ} (hY : Y ≠ X) :
-    ∠ Y X Z = π / 2 ∧ dist X Y = dist X Z ↔
-      Z - X = Complex.I * (Y - X) ∨ Z - X = -Complex.I * (Y - X) := by
-  have hd : Y - X ≠ 0 := sub_ne_zero.2 hY
-  have hdiv (w : ℂ) : Z - X = w * (Y - X) ↔ (Z - X) / (Y - X) = w := (div_eq_iff hd).symm
-  have hdist : dist X Y = dist X Z ↔ ‖(Z - X) / (Y - X)‖ = 1 := by
-    rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.2 hd), dist_comm X Y, dist_comm X Z,
-      Complex.dist_eq, Complex.dist_eq, eq_comm]
-  rw [hdist, hdiv, hdiv]
-  by_cases hZ : Z = X
-  · subst hZ
-    simp [Complex.ext_iff]
-  rw [NyushiMath.angle_eq_pi_div_two_iff_re_div_eq_zero hY hZ]
-  -- w = (Z - X)/(Y - X) の実部が 0 で |w| = 1 だから w = ±i
-  generalize (Z - X) / (Y - X) = w
-  constructor
-  · rintro ⟨hre, hnorm⟩
-    have h := Complex.sq_norm w
-    rw [hnorm, Complex.normSq_apply, hre] at h
-    have : (w.im - 1) * (w.im + 1) = 0 := by linarith
-    rcases mul_eq_zero.1 this with h | h
-    · left
-      exact Complex.ext (by simp [hre]) (by simp; linarith)
-    · right
-      exact Complex.ext (by simp [hre]) (by simp; linarith)
-  · rintro (rfl | rfl) <;> simp
-
 /-- A ≠ O。 -/
 theorem A_ne_zero : A ≠ 0 := fun h ↦ by simpa [A] using congrArg Complex.re h
 
@@ -357,20 +328,18 @@ theorem mem_pointsB_iff (B : ℂ) :
 theorem right_at_O_iff (B : ℂ) :
     ∠ A 0 B = π / 2 ∧ dist 0 A = dist 0 B ↔
       B = -4 + 2 * Complex.I ∨ B = 4 - 2 * Complex.I := by
-  rw [right_isosceles_iff A_ne_zero, sub_zero, sub_zero]
+  rw [NyushiMath.right_isosceles_iff A_ne_zero, sub_zero, sub_zero]
   have h₁ : Complex.I * A = -4 + 2 * Complex.I := by
     unfold A
     linear_combination 4 * Complex.I_sq
-  have h₂ : -Complex.I * A = 4 - 2 * Complex.I := by
-    linear_combination -h₁
-  rw [h₁, h₂]
+  rw [h₁, neg_add, neg_neg, ← sub_eq_add_neg]
 
 /-- (b) 頂点 A が直角の場合：B は (a) で求めた2点を OA だけ平行移動した点で，-2 + 6i，6 + 2i。 -/
 theorem right_at_A_iff (B : ℂ) :
     ∠ 0 A B = π / 2 ∧ dist A 0 = dist A B ↔
       B = -2 + 6 * Complex.I ∨ B = 6 + 2 * Complex.I := by
-  rw [right_isosceles_iff A_ne_zero.symm, sub_eq_iff_eq_add, sub_eq_iff_eq_add, or_comm]
-  have h₁ : -Complex.I * (0 - A) + A = -2 + 6 * Complex.I := by
+  rw [NyushiMath.right_isosceles_iff A_ne_zero.symm, sub_eq_iff_eq_add, sub_eq_iff_eq_add, or_comm]
+  have h₁ : -(Complex.I * (0 - A)) + A = -2 + 6 * Complex.I := by
     unfold A
     linear_combination 4 * Complex.I_sq
   have h₂ : Complex.I * (0 - A) + A = 6 + 2 * Complex.I := by
@@ -384,16 +353,16 @@ theorem right_at_A_iff (B : ℂ) :
 theorem right_at_B_iff {B : ℂ} (hB : B ≠ 0) :
     ∠ 0 B A = π / 2 ∧ dist B 0 = dist B A ↔
       B = -1 + 3 * Complex.I ∨ B = 3 + Complex.I := by
-  have h₁ : A - B = Complex.I * (0 - B) ↔ 2 * B - A = -Complex.I * (0 - A) := by
+  have h₁ : A - B = Complex.I * (0 - B) ↔ 2 * B - A = -(Complex.I * (0 - A)) := by
     constructor <;> intro h
     · linear_combination -(1 + Complex.I) * h + B * Complex.I_sq
     · linear_combination (Complex.I - 1) / 2 * h + A / 2 * Complex.I_sq
-  have h₂ : A - B = -Complex.I * (0 - B) ↔ 2 * B - A = Complex.I * (0 - A) := by
+  have h₂ : A - B = -(Complex.I * (0 - B)) ↔ 2 * B - A = Complex.I * (0 - A) := by
     constructor <;> intro h
     · linear_combination (Complex.I - 1) * h + B * Complex.I_sq
     · linear_combination (-Complex.I - 1) / 2 * h + A / 2 * Complex.I_sq
-  rw [right_isosceles_iff hB.symm, h₁, h₂, or_comm, ← right_isosceles_iff A_ne_zero.symm,
-    right_at_A_iff]
+  rw [NyushiMath.right_isosceles_iff hB.symm, h₁, h₂, or_comm,
+    ← NyushiMath.right_isosceles_iff A_ne_zero.symm, right_at_A_iff]
   refine or_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · linear_combination h / 2
   · linear_combination 2 * h

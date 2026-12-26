@@ -611,13 +611,10 @@ theorem convex_fan {α β : ℝ} {γ : ℂ} {z : ℕ → ℂ} (hz : IsSeq √3 �
 /-- (4) z₁，…，z₇ を頂点とする多角形は，6つの三角形 αz_nz_{n+1} を合わせたもの。 -/
 theorem polygon_eq {α β : ℝ} {γ : ℂ} {z : ℕ → ℂ} (hz : IsSeq √3 α β γ z)
     (hαγ : ‖(α : ℂ) - γ‖ = √3) (hαβ : α < β) : polygon z 6 = fan α z := by
-  have hc := convex_fan hz hαγ hαβ
   have hne : (interior (fan α z)).Nonempty :=
     ⟨pt α 0 1, (pt_mem_interior_fan_iff hz hαγ hαβ 0 1).2 (by norm_num)⟩
   rw [polygon, perimeter_eq_frontier hz hαγ hαβ,
-    NyushiMath.enclosed_frontier_eq_interior hc (isCompact_fan _ _).isBounded
-      (hne.mono interior_subset),
-    hc.closure_interior_eq_closure_of_nonempty_interior hne, (isClosed_fan _ _).closure_eq]
+    NyushiMath.closure_enclosed_frontier_eq (convex_fan hz hαγ hαβ) (isCompact_fan _ _) hne]
 
 /-- α を通る直線の両側にある2つの図形を合わせた面積は，面積の和。 -/
 theorem volume_union_fan {α a b : ℝ} (hab : 0 < a ^ 2 + b ^ 2) {U T : Set ℂ} (hU : IsCompact U)

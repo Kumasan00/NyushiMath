@@ -22,17 +22,14 @@ def Admissible (z : ℂ) : Prop :=
 /-- 値の範囲を求める量 |1/(z - 1) - (z - z̄)/2 + 1|（z̄ は z に共役な複素数）。 -/
 noncomputable def f (z : ℂ) : ℝ := ‖1 / (z - 1) - (z - conj z) / 2 + 1‖
 
-/-- z - 1 = r(cos θ + i sin θ)（r > 0）とおくと，ド・モアブルの定理より
+/-- z - 1 = r(cos θ + i sin θ)（r > 0）とおくと，1/(z - 1) = (1/r)(cos θ - i sin θ) より
 z + 1/(z - 1) = {1 + (r + 1/r)cos θ} + i(r - 1/r)sin θ。 -/
 theorem add_one_div_polar {r : ℝ} (hr : 0 < r) (θ : ℝ) :
     1 + r * (Real.cos θ + Real.sin θ * Complex.I) +
         1 / (1 + r * (Real.cos θ + Real.sin θ * Complex.I) - 1) =
       ((1 + (r + 1 / r) * Real.cos θ : ℝ) : ℂ) +
         (((r - 1 / r) * Real.sin θ : ℝ) : ℂ) * Complex.I := by
-  have h := NyushiMath.polar_zpow hr.ne' θ (-1)
-  rw [zpow_neg_one, zpow_neg_one, Int.cast_neg, Int.cast_one, neg_one_mul, Real.cos_neg,
-    Real.sin_neg] at h
-  rw [add_sub_cancel_left, one_div, h]
+  rw [add_sub_cancel_left, one_div, NyushiMath.polar_inv hr.ne']
   push_cast
   ring
 
@@ -90,11 +87,7 @@ theorem f_sq (θ : ℝ) :
       -3 * Real.cos θ ^ 2 + 2 * Real.cos θ + 5 := by
   have hinv : 1 / (1 + (Real.cos θ + Real.sin θ * Complex.I) - 1) =
       Real.cos θ - Real.sin θ * Complex.I := by
-    have h := NyushiMath.cos_add_sin_mul_I_zpow θ (-1)
-    rw [zpow_neg_one, Int.cast_neg, Int.cast_one, neg_one_mul, Real.cos_neg, Real.sin_neg] at h
-    rw [add_sub_cancel_left, one_div, h]
-    push_cast
-    ring
+    rw [add_sub_cancel_left, one_div, NyushiMath.cos_add_sin_mul_I_inv]
   have hval : 1 / (1 + (Real.cos θ + Real.sin θ * Complex.I) - 1) -
       (1 + (Real.cos θ + Real.sin θ * Complex.I) -
         conj (1 + (Real.cos θ + Real.sin θ * Complex.I))) / 2 + 1 =

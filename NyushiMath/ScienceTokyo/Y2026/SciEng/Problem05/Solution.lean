@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 東京科学大学 2026年度入試 理工学系 第5問
@@ -100,22 +101,10 @@ theorem integral_exp_neg : ∫ x in (0 : ℝ)..100, Real.exp (-x) = 1 - Real.exp
 theorem integral_pow_succ_mul_exp (k : ℕ) :
     ∫ x in (0 : ℝ)..100, x ^ (k + 1) * Real.exp (-x) =
       -100 ^ (k + 1) * Real.exp (-100) + (k + 1) * ∫ x in (0 : ℝ)..100, x ^ k * Real.exp (-x) := by
-  have hu : ∀ x ∈ Set.uIcc (0 : ℝ) 100,
-      HasDerivAt (fun x : ℝ ↦ x ^ (k + 1)) ((k + 1) * x ^ k) x :=
-    fun x _ ↦ by simpa using hasDerivAt_pow (k + 1) x
-  have hv : ∀ x ∈ Set.uIcc (0 : ℝ) 100, HasDerivAt (fun x ↦ -Real.exp (-x)) (Real.exp (-x)) x :=
-    fun x _ ↦ by
-      convert ((hasDerivAt_neg x).exp).neg using 1
-      ring
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul hu hv
-    ((by fun_prop : Continuous fun x : ℝ ↦ (k + 1) * x ^ k).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun x : ℝ ↦ Real.exp (-x)).intervalIntegrable _ _)]
-  have : (fun x : ℝ ↦ (k + 1) * x ^ k * -Real.exp (-x)) =
-      fun x ↦ -((k + 1) * (x ^ k * Real.exp (-x))) := by
-    funext x
-    ring
-  rw [this, intervalIntegral.integral_neg, intervalIntegral.integral_const_mul]
-  simp
+  have h := NyushiMath.integral_pow_succ_mul_exp_mul (c := -1) (by norm_num) k 0 100
+  simp only [neg_one_mul] at h
+  rw [h, zero_pow k.succ_ne_zero]
+  ring
 
 /-- b_k = ∫_0^100 x^k e^{-x} dx ≤ k!。 -/
 theorem integral_pow_mul_exp_le (k : ℕ) :

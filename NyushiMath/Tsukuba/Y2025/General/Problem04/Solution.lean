@@ -59,16 +59,8 @@ theorem w_eq {a : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) {z : ℂ} {θ : ℝ} (hz : z
     (hθ : IsArg z θ) :
     w z = ((a - 1 / a) * Real.cos θ : ℝ) + ((a + 1 / a) * Real.sin θ : ℝ) * I := by
   have hz' := eq_of_isArg ha ha1 hz hθ
-  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.2 ha.ne'
-  have hcs : (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by
-    exact_mod_cast Real.cos_sq_add_sin_sq θ
-  -- 1/z = (1/a)(cos θ - i sin θ)
-  have hinv : 1 / z = 1 / a * (Real.cos θ - Real.sin θ * I) := by
-    have hmul : z * (1 / a * (Real.cos θ - Real.sin θ * I)) = 1 := by
-      rw [hz']
-      field_simp
-      linear_combination hcs - (Real.sin θ : ℂ) ^ 2 * I_sq
-    exact (eq_one_div_of_mul_eq_one_right hmul).symm
+  have hinv : 1 / z = (a⁻¹ : ℝ) * (Real.cos θ - Real.sin θ * I) := by
+    rw [hz', one_div, NyushiMath.polar_inv ha.ne']
   rw [w, hinv, hz']
   push_cast
   ring

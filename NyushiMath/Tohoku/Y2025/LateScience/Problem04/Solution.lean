@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -200,44 +201,16 @@ theorem strictConvexOn_Ioi {k : ℝ} (hk : 0 < k) : StrictConvexOn ℝ (Set.Ioi 
   have : 0 < (x - (2 - √2)) * (x - (2 + √2)) := mul_pos (by linarith) (by linarith)
   positivity
 
-/-- k > 0 のとき，曲線 y = f(x) の変曲点は x = 2 ± √2 の2点：x 座標がそれ以外の点では，その点の
-まわりで凹凸が一定（x < 2 - √2，2 - √2 < x < 2 + √2，x > 2 + √2 のいずれかの中）で，x = 2 ± √2 の
-左右では凹凸が入れ替わる。 -/
+/-- k > 0 のとき，曲線 y = f(x) の変曲点は x = 2 ± √2 の2点：凹凸は x < 2 - √2 で下に凸，
+2 - √2 < x < 2 + √2 で上に凸，x > 2 + √2 で下に凸。 -/
 theorem inflectionPoints_eq {k : ℝ} (hk : 0 < k) :
     {Q | IsInflectionPoint (f k) Q} = {(2 - √2, f k (2 - √2)), (2 + √2, f k (2 + √2))} := by
   have hs : 0 < √2 := Real.sqrt_pos.2 (by norm_num)
-  ext ⟨a, b⟩
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-  constructor
-  · intro hQ
-    have hb : b = f k a := hQ.1
-    subst hb
-    suffices ha : a = 2 - √2 ∨ a = 2 + √2 by
-      rcases ha with rfl | rfl
-      · exact Or.inl ⟨rfl, rfl⟩
-      · exact Or.inr ⟨rfl, rfl⟩
-    by_contra hne
-    push Not at hne
-    obtain ⟨h₁, h₂⟩ := hne
-    rcases lt_or_gt_of_ne h₁ with h₁ | h₁
-    · -- a < 2 - √2
-      exact NyushiMath.not_concavity_change_of_strictConvexOn (sub_one_lt a) h₁
-        ((strictConvexOn_Iio hk).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)) hQ.2
-    rcases lt_or_gt_of_ne h₂ with h₂ | h₂
-    · -- 2 - √2 < a < 2 + √2
-      exact NyushiMath.not_concavity_change_of_strictConcaveOn h₁ h₂ (strictConcaveOn_Ioo hk) hQ.2
-    · -- a > 2 + √2
-      exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one a)
-        ((strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) hQ.2
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · -- x = 2 - √2：左で下に凸，右で上に凸
-      exact ⟨rfl, NyushiMath.exists_concavity_change (sub_one_lt _) (by linarith) (.inl
-        ⟨(strictConvexOn_Iio hk).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _),
-          strictConcaveOn_Ioo hk⟩)⟩
-    · -- x = 2 + √2：左で上に凸，右で下に凸
-      exact ⟨rfl, NyushiMath.exists_concavity_change (by linarith) (lt_add_one _) (.inr
-        ⟨strictConcaveOn_Ioo hk,
-          (strictConvexOn_Ioi hk).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
+  have h := NyushiMath.inflectionPoints_eq_pair isOpen_univ (g := f k) (Set.mem_univ (2 - √2))
+    (Set.mem_univ (2 + √2)) (by linarith) (.inl (by simpa only [Set.univ_inter] using
+      ⟨strictConvexOn_Iio hk, strictConcaveOn_Ioo hk, strictConvexOn_Ioi hk⟩))
+  simp only [Set.mem_univ, true_and] at h
+  exact h
 
 /-- 変曲点の y 座標：f(2 - √2) = (6 - 4√2)e^(-1 + √2)（k = e）。 -/
 theorem f_two_sub_sqrt_two : f (exp 1) (2 - √2) = (6 - 4 * √2) * exp (-1 + √2) := by
@@ -378,41 +351,19 @@ theorem enclosed_eq :
   · linarith [f_nonneg he x, show f (exp 1) x = x from h]
   · exact (f_lt_self (by linarith) hx.ne').ne h
 
-/-- 部分積分を2回用いて ∫_0^1 x²e^(1-x) dx = [-x²e^(1-x)]_0^1 + ∫_0^1 2xe^(1-x) dx
-= [-(x² + 2x)e^(1-x)]_0^1 + ∫_0^1 2e^(1-x) dx = [-(x² + 2x + 2)e^(1-x)]_0^1 = 2e - 5（k = e）。 -/
+/-- 部分積分を2回用いて ∫_0^1 x²e^(1-x) dx = e ∫_0^1 x²e^(-x) dx = e([-x²e^(-x)]_0^1 +
+2∫_0^1 xe^(-x) dx) = 2e - 5（k = e）。 -/
 theorem integral_f : ∫ x in (0 : ℝ)..1, f (exp 1) x = 2 * exp 1 - 5 := by
-  have hv : ∀ x ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt (fun x ↦ -exp (1 - x)) (exp (1 - x)) x := by
-    intro x _
-    convert ((hasDerivAt_id x).const_sub 1).exp.neg using 1
-    · funext y
-      simp
-    · simp
-  have hce : Continuous fun x : ℝ ↦ exp (1 - x) := by fun_prop
-  -- 1回目：u = x²，v = -e^(1-x)
-  have h₁ : ∫ x in (0 : ℝ)..1, x ^ 2 * exp (1 - x) =
-      1 ^ 2 * -exp (1 - 1) - 0 ^ 2 * -exp (1 - 0) - ∫ x in (0 : ℝ)..1, 2 * x * -exp (1 - x) := by
-    refine intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x _ ↦ ?_) hv
-      ((by fun_prop : Continuous fun x : ℝ ↦ 2 * x).intervalIntegrable _ _)
-      (hce.intervalIntegrable _ _)
-    convert hasDerivAt_pow 2 x using 1
-    push_cast
+  have hf : (fun x ↦ f (exp 1) x) = fun x ↦ exp 1 * (x ^ 2 * exp (-1 * x)) := by
+    funext x
+    rw [f_exp_one, sub_eq_add_neg, exp_add, neg_one_mul]
     ring
-  -- 2回目：u = 2x，v = -e^(1-x)
-  have h₂ : ∫ x in (0 : ℝ)..1, 2 * x * exp (1 - x) =
-      2 * 1 * -exp (1 - 1) - 2 * 0 * -exp (1 - 0) - ∫ x in (0 : ℝ)..1, 2 * -exp (1 - x) := by
-    refine intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x _ ↦ ?_) hv
-      (continuous_const.intervalIntegrable _ _) (hce.intervalIntegrable _ _)
-    simpa using (hasDerivAt_id x).const_mul (2 : ℝ)
-  -- ∫_0^1 2e^(1-x) dx = [-2e^(1-x)]_0^1
-  have h₃ : ∫ x in (0 : ℝ)..1, 2 * exp (1 - x) = 2 * -exp (1 - 1) - 2 * -exp (1 - 0) := by
-    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_eq_sub_of_hasDerivAt hv
-      (hce.intervalIntegrable _ _)]
-    ring
-  have hf : (fun x ↦ f (exp 1) x) = fun x ↦ x ^ 2 * exp (1 - x) := funext f_exp_one
-  simp only [mul_neg, intervalIntegral.integral_neg, sub_neg_eq_add] at h₁ h₂
-  rw [hf, h₁, h₂, h₃]
-  norm_num
-  ring
+  have he : exp 1 * exp (-1) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  rw [hf, intervalIntegral.integral_const_mul,
+    NyushiMath.integral_pow_succ_mul_exp_mul (by norm_num) 1]
+  simp only [pow_one]
+  rw [NyushiMath.integral_mul_exp_mul (by norm_num), mul_zero, mul_one, exp_zero]
+  linear_combination -5 * he
 
 /-- (3) 曲線 y = f(x) と直線 y = x で囲まれた部分の面積は S = 11/2 - 2e。 -/
 theorem part3 (k : ℝ) (hk : 0 < k) (h : IsTangent k) : area k = 11 / 2 - 2 * exp 1 := by

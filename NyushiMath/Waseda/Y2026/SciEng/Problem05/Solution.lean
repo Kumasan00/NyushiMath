@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.IntermediateValue
 import NyushiMath.Lib.InverseFunction
 import NyushiMath.Lib.LocalExtremum
@@ -215,32 +216,23 @@ a > 1 のとき 2 個。 -/
 theorem part2 (a : ℝ) :
     (a < 1 → (C ∩ ℓ a).encard = 0) ∧ (a = 1 → (C ∩ ℓ a).encard = 1) ∧
       (1 < a → (C ∩ ℓ a).encard = 2) := by
-  rw [encard_inter]
-  refine ⟨fun ha ↦ ?_, ?_, fun ha ↦ ?_⟩
-  · -- 最小値 1 - e^(a-1) が正
-    have hm : exp (a - 1) < 1 := exp_lt_one_iff.2 (by linarith)
-    rw [encard_eq_zero]
-    refine eq_empty_of_forall_notMem fun x ⟨hx, h⟩ ↦ ?_
-    rcases eq_or_ne x (exp (a - 1)) with rfl | hne
-    · linarith [f_sub_g_exp a]
-    · linarith [lt_f_sub_g a hx hne]
-  · -- 最小値が 0 で，最小となるのは x = 1 だけ
-    rintro rfl
-    have h := NyushiMath.sep_eq_singleton_of_strictAntiOn_of_strictMonoOn
-      (strictAntiOn_f_sub_g 1) (strictMonoOn_f_sub_g 1) (exp_pos _)
-    rw [f_sub_g_exp, sub_self, exp_zero, sub_self] at h
-    rw [h, encard_singleton]
-  · -- 最小値が負で，x → +0，x → ∞ での極限は正
-    have hm : 1 < exp (a - 1) := one_lt_exp_iff.2 (by linarith)
-    obtain ⟨u, hfu, hu⟩ := (((tendsto_f_sub_g_zero a).eventually_const_lt one_pos).and
+  -- 最小値は h(e^(a-1)) = 1 - e^(a-1) で，x → +0，x → ∞ での極限は正
+  rw [encard_inter, NyushiMath.encard_sep_eq_of_strictAntiOn_of_strictMonoOn ordConnected_Ioi
+    (strictAntiOn_f_sub_g a) (strictMonoOn_f_sub_g a) (continuousOn_f_sub_g a) (exp_pos _)
+    (fun _ ↦ ?_) (fun _ ↦ ?_), f_sub_g_exp]
+  · refine ⟨fun ha ↦ ?_, ?_, fun ha ↦ ?_⟩
+    · have hm : exp (a - 1) < 1 := exp_lt_one_iff.2 (by linarith)
+      rw [ite_eq_right (by linarith), ite_eq_right (by linarith)]
+    · rintro rfl
+      simp
+    · have hm : 1 < exp (a - 1) := one_lt_exp_iff.2 (by linarith)
+      rw [ite_eq_left (by linarith)]
+  · obtain ⟨u, hfu, hu⟩ := (((tendsto_f_sub_g_zero a).eventually_const_lt one_pos).and
       (Ioo_mem_nhdsGT (exp_pos (a - 1)))).exists
-    obtain ⟨v, hfv, hv⟩ := (((tendsto_f_sub_g_atTop a).eventually_gt_atTop 0).and
+    exact ⟨u, hu.1, hu.2, hfu⟩
+  · obtain ⟨v, hfv, hv⟩ := (((tendsto_f_sub_g_atTop a).eventually_gt_atTop 0).and
       (eventually_gt_atTop (exp (a - 1)))).exists
-    obtain ⟨x₁, x₂, h₁, h₂, h⟩ := NyushiMath.eq_pair_of_strictAntiOn_of_strictMonoOn
-      ordConnected_Ioi (strictAntiOn_f_sub_g a) (strictMonoOn_f_sub_g a)
-      (continuousOn_f_sub_g a) (exp_pos _) (by linarith [f_sub_g_exp a]) hu.1 hu.2 hfu
-      ((exp_pos _).trans hv) hv hfv
-    rw [h, encard_pair (h₁.trans h₂).ne]
+    exact ⟨v, (exp_pos _).trans hv, hv, hfv⟩
 
 /-! ### (3) 囲まれた部分と回転体 -/
 
@@ -513,22 +505,8 @@ theorem intervalIntegrable_sq_mul_log :
 /-- 部分積分：∫_{1/e}^1 x² log x dx = [x³ log x/3]_{1/e}^1 - ∫_{1/e}^1 x²/3 dx = 4/(9e³) - 1/9。 -/
 theorem integral_sq_mul_log :
     ∫ x in (1 / exp 1)..1, x ^ 2 * log x = 4 / 9 * (1 / exp 1) ^ 3 - 1 / 9 := by
-  have hpos {x : ℝ} (hx : x ∈ uIcc (1 / exp 1) 1) : 0 < x := by
-    rw [uIcc_of_le inv_e_mem.2.le] at hx
-    exact inv_e_mem.1.trans_le hx.1
-  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := 1 / exp 1) (b := 1)
-    (u := log) (u' := fun x ↦ x⁻¹) (v := fun x ↦ x ^ 3 / 3) (v' := fun x ↦ x ^ 2)
-    (fun x hx ↦ hasDerivAt_log (hpos hx).ne')
-    (fun x _ ↦ by simpa using (hasDerivAt_pow 3 x).div_const 3)
-    (ContinuousOn.intervalIntegrable fun x hx ↦
-      (continuousAt_inv₀ (hpos hx).ne').continuousWithinAt)
-    ((continuous_pow 2).intervalIntegrable _ _)
-  have h' : ∫ x in (1 / exp 1)..1, x⁻¹ * (x ^ 3 / 3) = ∫ x in (1 / exp 1)..1, x ^ 2 / 3 := by
-    refine intervalIntegral.integral_congr fun x hx ↦ ?_
-    have := (hpos hx).ne'
-    field_simp
-  simp_rw [mul_comm _ (log _)]
-  rw [h, h', intervalIntegral.integral_div, integral_pow, log_one, log_inv_e]
+  rw [NyushiMath.integral_pow_mul_log inv_e_mem.1 one_pos, log_one, log_inv_e]
+  push_cast
   ring
 
 /-- V₃ の計算：y = f(x)（dy = (log x + 1) dx）と置換して
@@ -642,28 +620,19 @@ theorem part2 (a : ℝ) :
     ext x
     exact and_congr_right fun hx ↦ f_sub_g_eq_zero_iff a hx
   have h₁ : log 1 + 1 / 1 = (1 : ℝ) := by rw [log_one]; norm_num
-  rw [encard_inter, hset]
-  refine ⟨fun ha ↦ ?_, ?_, fun ha ↦ ?_⟩
-  · rw [encard_eq_zero]
-    refine eq_empty_of_forall_notMem fun x ⟨hx, h⟩ ↦ ?_
-    rcases eq_or_ne x 1 with rfl | hne
-    · linarith
-    · have := NyushiMath.lt_of_strictAntiOn_of_strictMonoOn strictAntiOn_k strictMonoOn_k
-        one_pos hx hne
-      linarith
-  · rintro rfl
-    have h := NyushiMath.sep_eq_singleton_of_strictAntiOn_of_strictMonoOn strictAntiOn_k
-      strictMonoOn_k one_pos
-    rw [h₁] at h
-    rw [h, encard_singleton]
+  rw [encard_inter, hset, NyushiMath.encard_sep_eq_of_strictAntiOn_of_strictMonoOn
+    ordConnected_Ioi strictAntiOn_k strictMonoOn_k continuousOn_k one_pos (fun _ ↦ ?_)
+    (fun _ ↦ ?_), h₁]
+  · refine ⟨fun ha ↦ ?_, ?_, fun ha ↦ ite_eq_left ha⟩
+    · rw [ite_eq_right (by linarith), ite_eq_right (by linarith)]
+    · rintro rfl
+      simp
   · obtain ⟨u, hku, hu⟩ := ((tendsto_k_zero.eventually_gt_atTop a).and
       (Ioo_mem_nhdsGT one_pos)).exists
-    obtain ⟨v, hkv, hv⟩ := ((tendsto_k_atTop.eventually_gt_atTop a).and
+    exact ⟨u, hu.1, hu.2, hku⟩
+  · obtain ⟨v, hkv, hv⟩ := ((tendsto_k_atTop.eventually_gt_atTop a).and
       (eventually_gt_atTop 1)).exists
-    obtain ⟨x₁, x₂, hx₁, hx₂, h⟩ := NyushiMath.eq_pair_of_strictAntiOn_of_strictMonoOn
-      ordConnected_Ioi strictAntiOn_k strictMonoOn_k continuousOn_k one_pos
-      (by linarith) hu.1 hu.2 hku (one_pos.trans hv) hv hkv
-    rw [h, encard_pair (hx₁.trans hx₂).ne]
+    exact ⟨v, one_pos.trans hv, hv, hkv⟩
 
 end Alt.Separation
 

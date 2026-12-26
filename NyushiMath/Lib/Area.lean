@@ -35,6 +35,8 @@ import NyushiMath.Lib.Trigonometric
 - 扇形環の面積 ½(r₂² - r₁²)(β - α)，扇形の面積 ½r²(β - α)（中心が原点の場合と一般の点 c の場合）。
   中心角が π 以下の扇形は，円板と2つの半平面の共通部分。半円（円板と，中心を通る直線の片側の
   共通部分）の面積 πr²/2。
+- 弓形の面積：半径 r の円板のうち，中心からの距離が r cos φ の弦で切り取られる部分（中心角 2φ）の面積
+  r²(φ - sin φ cos φ)（0 ≤ φ ≤ π）。
 - 空間内の平面図形の面積（2 次元のユークリッド Hausdorff 測度 `μHE[2]`）は，その平面に直交座標を
   とって測った面積。
 - 正射影の面積 S' = S cos φ（平面図形を，角 φ をなす別の平面に正射影すると，面積は cos φ 倍になる）。
@@ -956,6 +958,72 @@ theorem volume_halfDisk (c : ℝ × ℝ) {r a b : ℝ} (hr : 0 ≤ r) (h : a ≠
   rw [hset, volume_disk_inter_halfPlanes c hr (by linarith [pi_pos]) le_rfl]
   congr 1
   ring
+
+/-- 弓形の面積（中心が原点，弦が x 軸に垂直な場合）：0 ≤ r，0 ≤ φ ≤ π のとき，円板 x² + y² ≤ r² の
+x ≥ r cos φ の部分の面積は r²(φ - sin φ cos φ)。2曲線 y = ±√(r² - x²) の間の面積
+∫_{r cos φ}^r 2√(r² - x²) dx（`integral_sqrt_sq_sub_sq_cos`）。一般の中心・向きの場合
+`volume_circularSegment` はこの形に帰着する。 -/
+theorem volume_circularSegment_origin {r φ : ℝ} (hr : 0 ≤ r) (hφ : φ ∈ Icc 0 π) :
+    volume {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ r * cos φ ≤ p.1} =
+      ENNReal.ofReal (r ^ 2 * (φ - sin φ * cos φ)) := by
+  have hset : {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ r * cos φ ≤ p.1} =
+      {p | p.1 ∈ Icc (r * cos φ) r ∧ p.2 ∈ Icc (-√(r ^ 2 - p.1 ^ 2)) √(r ^ 2 - p.1 ^ 2)} := by
+    ext ⟨x, y⟩
+    simp only [mem_ofPred_eq, mem_Icc]
+    constructor
+    · rintro ⟨h, hx⟩
+      exact ⟨⟨hx, by nlinarith [sq_nonneg y]⟩, abs_le.1 (abs_le_sqrt (by linarith))⟩
+    · rintro ⟨⟨hx, hxr⟩, h⟩
+      have h0 : 0 ≤ r ^ 2 - x ^ 2 := by
+        have : -r ≤ x := le_trans (by nlinarith [neg_one_le_cos φ]) hx
+        nlinarith
+      have := (Real.sq_le h0).2 h
+      exact ⟨by linarith, hx⟩
+  have hc : r * cos φ ≤ r := by nlinarith [cos_le_one φ]
+  have hcont : Continuous fun x : ℝ ↦ √(r ^ 2 - x ^ 2) := by fun_prop
+  have h := area_between (f := fun x ↦ -√(r ^ 2 - x ^ 2)) (g := fun x ↦ √(r ^ 2 - x ^ 2))
+    hc hcont.neg.integrableOn_Icc hcont.integrableOn_Icc
+    (fun x _ ↦ by linarith [sqrt_nonneg (r ^ 2 - x ^ 2)])
+  have hfin : volume {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ r * cos φ ≤ p.1} ≠ ⊤ := by
+    refine ne_top_of_le_ne_top ?_ (measure_mono (show _ ⊆
+      {p : ℝ × ℝ | (p.1 - 0) ^ 2 + (p.2 - 0) ^ 2 ≤ r ^ 2} from fun p hp ↦ by
+        simpa using hp.1))
+    have := volume_closedDisk 0 0 hr
+    rw [this]
+    exact ENNReal.ofReal_ne_top
+  rw [← ENNReal.ofReal_toReal hfin, hset, h, ← integral_sqrt_sq_sub_sq_cos hr hφ]
+  congr 2
+  funext x; ring
+
+/-- 弓形の面積：0 ≤ r，0 ≤ φ ≤ π のとき，中心 c，半径 r の円板のうち，c から偏角 t の向きに測った
+（符号つきの）距離が r cos φ 以上の部分（中心角 2φ の弓形）の面積は r²(φ - sin φ cos φ)
+（扇形 r²φ - 三角形 r² sin φ cos φ）。c を原点に，偏角 t の向きを x 軸の正の向きに移すと
+`volume_circularSegment_origin` になる。 -/
+theorem volume_circularSegment (c : ℝ × ℝ) {r φ : ℝ} (t : ℝ) (hr : 0 ≤ r) (hφ : φ ∈ Icc 0 π) :
+    volume {p : ℝ × ℝ | (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 ≤ r ^ 2 ∧
+      r * cos φ ≤ (p.1 - c.1) * cos t + (p.2 - c.2) * sin t} =
+      ENNReal.ofReal (r ^ 2 * (φ - sin φ * cos φ)) := by
+  set L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+    (cos t • LinearMap.fst ℝ ℝ ℝ + sin t • LinearMap.snd ℝ ℝ ℝ).prod
+      (-sin t • LinearMap.fst ℝ ℝ ℝ + cos t • LinearMap.snd ℝ ℝ ℝ) with hL
+  have hdet : LinearMap.det L = 1 := by
+    rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
+    simp [LinearMap.toMatrix_apply, hL]
+    nlinarith [sin_sq_add_cos_sq t]
+  have h := Measure.addHaar_preimage_linearMap (volume : Measure (ℝ × ℝ)) (f := L)
+    (by rw [hdet]; norm_num) {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 ≤ r ^ 2 ∧ r * cos φ ≤ p.1}
+  rw [hdet, inv_one, abs_one, ENNReal.ofReal_one, one_mul, volume_circularSegment_origin hr hφ] at h
+  rw [← h, ← measure_preimage_add_right volume (-c) (L ⁻¹' _)]
+  congr 1
+  ext p
+  simp only [mem_ofPred_eq, mem_preimage, hL, LinearMap.prod_apply, Function.prod_apply,
+    LinearMap.add_apply, LinearMap.smul_apply, LinearMap.fst_apply, LinearMap.snd_apply,
+    smul_eq_mul, ← sub_eq_add_neg, Prod.fst_sub, Prod.snd_sub]
+  refine and_congr ?_ ?_
+  · rw [show (cos t * (p.1 - c.1) + sin t * (p.2 - c.2)) ^ 2 +
+      (-sin t * (p.1 - c.1) + cos t * (p.2 - c.2)) ^ 2 = (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 by
+        linear_combination ((p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2) * sin_sq_add_cos_sq t]
+  · rw [mul_comm (cos t), mul_comm (sin t)]
 
 /-- 座標平面の点 (x, y) を `ℝ × ℝ` の元と同一視しても面積は変わらない。 -/
 theorem volume_preimage_toLp_fin_two (S : Set (EuclideanSpace ℝ (Fin 2))) :

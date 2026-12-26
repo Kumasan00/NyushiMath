@@ -283,9 +283,7 @@ theorem prob_init_and_rest {m k : ℕ} (E₁ : (Fin m → Coin × Coin) → Prop
 theorem prob_or {n : ℕ} (E F : (Fin n → Coin × Coin) → Prop) (h : ∀ ω, E ω → ¬F ω) :
     prob n (fun ω ↦ E ω ∨ F ω) = prob n E + prob n F := by
   classical
-  rw [prob_eq_card_div, prob_eq_card_div, prob_eq_card_div, filter_or,
-    card_union_of_disjoint (disjoint_filter.2 fun ω _ ↦ h ω),
-    Nat.cast_add, add_div]
+  rw [prob_eq_card_div, prob_eq_card_div, prob_eq_card_div, NyushiMath.prob_or_of_disjoint h]
 
 /-- 必ず起こる事象の確率は 1。 -/
 theorem prob_true (n : ℕ) : prob n (fun _ ↦ True) = 1 := by

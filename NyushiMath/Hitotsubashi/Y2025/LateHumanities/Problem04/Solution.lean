@@ -48,10 +48,8 @@ theorem moves_le (s : Fin 7 → Bool) : moves s ≤ 7 :=
 
 /-- 互いに排反な事象の和の確率は，それぞれの確率の和。 -/
 theorem prob_or {E F : (Fin 7 → Bool) → Prop} [DecidablePred E] [DecidablePred F]
-    (h : ∀ s, E s → ¬F s) : prob (fun s ↦ E s ∨ F s) = prob E + prob F := by
-  unfold prob
-  rw [Finset.filter_or, Finset.card_union_of_disjoint
-    (Finset.disjoint_filter.2 fun s _ ↦ h s), Nat.cast_add, add_div]
+    (h : ∀ s, E s → ¬F s) : prob (fun s ↦ E s ∨ F s) = prob E + prob F :=
+  NyushiMath.prob_or_of_disjoint h _
 
 /-- 同値な事象の確率は等しい。 -/
 theorem prob_congr {E F : (Fin 7 → Bool) → Prop} [DecidablePred E] [DecidablePred F]

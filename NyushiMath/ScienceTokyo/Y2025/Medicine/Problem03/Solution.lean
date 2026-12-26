@@ -247,85 +247,43 @@ theorem set_eq_image {a : ℝ} (ha : 1 < a) :
   · rintro ⟨p, hp, rfl, rfl⟩
     refine ⟨by simp, by simp, (isEquilateral_symm_iff ha p).2 hp⟩
 
-/-- e^x ≥ ex（等号は x = 1 のときに限る）。 -/
-theorem exp_one_mul_lt_exp {x : ℝ} (hx : x ≠ 1) : exp 1 * x < exp x := by
-  have h := add_one_lt_exp (sub_ne_zero.2 hx)
-  have : exp x = exp 1 * exp (x - 1) := by rw [← exp_add]; ring_nf
-  rw [this]
-  exact mul_lt_mul_of_pos_left (by linarith) (exp_pos 1)
-
-/-- 0 < c < e のとき，e^x = cx の実数解はない。 -/
-theorem exp_eq_mul_empty {c : ℝ} (hc₀ : 0 < c) (hc : c < exp 1) : {x | exp x = c * x} = ∅ := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-  intro h
-  rcases le_or_gt x 0 with hx | hx
-  · nlinarith [exp_pos x]
-  · rcases eq_or_ne x 1 with rfl | hx₁
-    · linarith
-    · have := exp_one_mul_lt_exp hx₁
-      nlinarith
-
-/-- e^x = ex の実数解は x = 1 のみ。 -/
-theorem exp_eq_mul_exp_one : {x | exp x = exp 1 * x} = {1} := by
-  ext x
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+/-- c > 0 のとき，g(x) = e^x - cx は，g'(x) = e^x - c より x ≤ log c で減少，x ≥ log c で増加する。 -/
+theorem strictAntiOn_strictMonoOn_exp_sub {c : ℝ} (hc : 0 < c) :
+    StrictAntiOn (fun x ↦ exp x - c * x) (Set.Iic (log c)) ∧
+      StrictMonoOn (fun x ↦ exp x - c * x) (Set.Ici (log c)) := by
+  have hd (x : ℝ) : HasDerivAt (fun x ↦ exp x - c * x) (exp x - c) x :=
+    ((hasDerivAt_exp x).sub ((hasDerivAt_id' x).const_mul c)).congr_deriv (by ring)
   constructor
-  · intro h
-    by_contra hx
-    linarith [exp_one_mul_lt_exp hx]
-  · rintro rfl
-    simp
-
-/-- c > e のとき，e^x = cx の実数解はちょうど2つ（g(x) = e^x - cx は x ≤ log c で減少，
-x ≥ log c で増加し，g(log c) < 0）。 -/
-theorem exp_eq_mul_pair {c : ℝ} (hc : exp 1 < c) :
-    ∃ x₁ x₂, x₁ ≠ x₂ ∧ {x | exp x = c * x} = {x₁, x₂} := by
-  have hc₀ : 0 < c := (exp_pos 1).trans hc
-  set m := log c
-  have hm : 1 < m := (lt_log_iff_exp_lt hc₀).2 hc
-  set g : ℝ → ℝ := fun x ↦ exp x - c * x with hg
-  have hd (x : ℝ) : HasDerivAt g (exp x - c) x := by
-    have := (hasDerivAt_exp x).sub ((hasDerivAt_id x).const_mul c)
-    convert this using 1
-    · rfl
-    · ring
-  have hcont : Continuous g := by fun_prop
-  have hgm : g m < 0 := by
-    simp only [hg, m, exp_log hc₀]
-    nlinarith
-  have hanti : StrictAntiOn g (Set.Iic m) := by
-    refine strictAntiOn_of_deriv_neg (convex_Iic m) hcont.continuousOn fun x hx ↦ ?_
+  · refine strictAntiOn_of_deriv_neg (convex_Iic _) (by fun_prop) fun x hx ↦ ?_
     rw [interior_Iic] at hx
-    rw [(hd x).deriv, sub_neg, ← exp_log hc₀]
-    exact exp_lt_exp.2 hx
-  have hmono : StrictMonoOn g (Set.Ici m) := by
-    refine strictMonoOn_of_deriv_pos (convex_Ici m) hcont.continuousOn fun x hx ↦ ?_
+    rw [(hd x).deriv, sub_neg]
+    exact (lt_log_iff_exp_lt hc).1 hx
+  · refine strictMonoOn_of_deriv_pos (convex_Ici _) (by fun_prop) fun x hx ↦ ?_
     rw [interior_Ici] at hx
-    rw [(hd x).deriv, sub_pos, ← exp_log hc₀]
-    exact exp_lt_exp.2 hx
-  -- g(0) = 1 > 0，g(2c) > 0 なので，増減表より g(x) = 0 の解は x = log c の左右に1つずつ
-  have h2c : m < 2 * c := by linarith [log_le_sub_one_of_pos hc₀]
-  have hg2c : 0 < g (2 * c) := by
-    simp only [hg]
-    nlinarith [quadratic_le_exp_of_nonneg (by linarith : 0 ≤ 2 * c)]
-  obtain ⟨x₁, x₂, h₁, h₂, hs⟩ := NyushiMath.eq_pair_of_strictAntiOn_of_strictMonoOn
-    Set.ordConnected_univ (hanti.mono Set.inter_subset_right) (hmono.mono Set.inter_subset_right)
-    hcont.continuousOn trivial hgm trivial (by linarith : (0 : ℝ) < m) (by simp [hg]) trivial h2c
-    hg2c
-  refine ⟨x₁, x₂, (h₁.trans h₂).ne, ?_⟩
-  rw [← hs]
-  ext x
-  simp [hg, sub_eq_zero]
+    rw [(hd x).deriv, sub_pos]
+    exact (log_lt_iff_lt_exp hc).1 hx
 
-/-- e^x = cx（c > 0）の実数解の個数は，c > e のとき 2，c = e のとき 1，c < e のとき 0。 -/
+/-- e^x = cx（c > 0）の実数解の個数は，c > e のとき 2，c = e のとき 1，c < e のとき 0：
+g(x) = e^x - cx の最小値 g(log c) = c(1 - log c) の符号で決まる。 -/
 theorem encard_exp_eq_mul {c : ℝ} (hc : 0 < c) :
     {x | exp x = c * x}.encard = if exp 1 < c then 2 else if c = exp 1 then 1 else 0 := by
-  split_ifs with h₁ h₂
-  · obtain ⟨x₁, x₂, hne, h⟩ := exp_eq_mul_pair h₁
-    rw [h, Set.encard_pair hne]
-  · rw [h₂, exp_eq_mul_exp_one, Set.encard_singleton]
-  · rw [exp_eq_mul_empty hc (lt_of_le_of_ne (not_lt.1 h₁) h₂), Set.encard_empty]
+  obtain ⟨hanti, hmono⟩ := strictAntiOn_strictMonoOn_exp_sub hc
+  have hm : exp (log c) - c * log c = c * (1 - log c) := by rw [exp_log hc]; ring
+  have h₁ : c * (1 - log c) < 0 ↔ exp 1 < c := by
+    rw [← mul_zero c, mul_lt_mul_iff_right₀ hc, sub_neg, lt_log_iff_exp_lt hc]
+  have h₂ : c * (1 - log c) = 0 ↔ c = exp 1 := by
+    rw [mul_eq_zero, or_iff_right hc.ne', sub_eq_zero, eq_comm,
+      ← exp_eq_exp, exp_log hc]
+  -- 最小値が負のとき，0 < log c < 2c で，g(0) = 1 > 0，g(2c) > 0
+  have h := NyushiMath.encard_sep_eq_of_strictAntiOn_of_strictMonoOn (k := 0) Set.ordConnected_univ
+    (hanti.mono Set.inter_subset_right) (hmono.mono Set.inter_subset_right) (by fun_prop) trivial
+    (fun h ↦ ⟨0, trivial, by
+      rw [hm, h₁, ← lt_log_iff_exp_lt hc] at h
+      linarith, by simp⟩)
+    (fun _ ↦ ⟨2 * c, trivial, by linarith [log_le_sub_one_of_pos hc], by
+      nlinarith [quadratic_le_exp_of_nonneg (by linarith : 0 ≤ 2 * c)]⟩)
+  simp only [Set.mem_univ, true_and, hm, h₁, h₂, sub_eq_zero] at h
+  exact h
 
 /-- C₁ と直線 y = kx（k > 0）の共有点の個数は，a < e^(k/e) のとき 2，a = e^(k/e) のとき 1
 （(1) の接する場合），a > e^(k/e) のとき 0。 -/

@@ -20,7 +20,12 @@ import NyushiMath.Lib.InverseFunction
 - 逆関数の定積分の置換 ∫_{f(a)}^{f(b)} f⁻¹(y) dy = ∫_a^b x f'(x) dx。f⁻¹ の連続性は仮定しない
   （Mathlib の置換積分 `intervalIntegral.integral_comp_mul_deriv'` は被積分関数の連続性を要する）。
 - e^{αx} sin βx・e^{αx} cos βx の定積分（原始関数は `NyushiMath.Lib.Antiderivative`）。
-- x cos ωx・x sin ωx の定積分（部分積分）と，その特別な場合（ω = 1）の
+- xⁿ e^{cx}・xⁿ sin ωx・xⁿ cos ωx の部分積分（n についての漸化式）と，その特別な場合の
+  ∫ x e^{cx} dx = [x e^{cx}/c - e^{cx}/c²]。Mathlib には sinⁿ x・cosⁿ x の漸化式
+  （`integral_sin_pow` など）と一般の部分積分だけがある。
+- xⁿ log x の定積分 [xⁿ⁺¹ log x/(n + 1) - xⁿ⁺¹/(n + 1)²] と，その特別な場合の
+  ∫ x log x dx = [x² log x/2 - x²/4]。Mathlib には n = 0 の `integral_log` だけがある。
+- x cos ωx・x sin ωx の定積分（xⁿ の場合で n = 0）と，その特別な場合（ω = 1）の
   ∫ x cos x dx = [x sin x + cos x]，∫ x sin x dx = [sin x - x cos x]。
 - 区間の途中で式が変わる関数の定積分：a < x < b で f = f₁，b < x < c で f = f₂ なら
   ∫_a^c f(x) dx = ∫_a^b f₁(x) dx + ∫_b^c f₂(x) dx。端点・分点での f の値は問わず，f の可積分性も仮定しない。
@@ -351,36 +356,104 @@ theorem integral_exp_mul_cos {α β : ℝ} (h : α ^ 2 + β ^ 2 ≠ 0) (a b : �
     (fun x _ ↦ hasDerivAt_antideriv_exp_mul_cos h x)
     ((by fun_prop : Continuous _).intervalIntegrable _ _)
 
+open Real intervalIntegral in
+/-- xⁿ e^{cx} の部分積分（漸化式）：c ≠ 0 のとき
+∫_a^b xⁿ⁺¹ e^{cx} dx = [xⁿ⁺¹ e^{cx}/c]_a^b - ((n + 1)/c) ∫_a^b xⁿ e^{cx} dx。 -/
+theorem integral_pow_succ_mul_exp_mul {c : ℝ} (hc : c ≠ 0) (n : ℕ) (a b : ℝ) :
+    ∫ x in a..b, x ^ (n + 1) * exp (c * x) =
+      (b ^ (n + 1) * exp (c * b) - a ^ (n + 1) * exp (c * a)) / c -
+        (n + 1) / c * ∫ x in a..b, x ^ n * exp (c * x) := by
+  have hv (x : ℝ) : HasDerivAt (fun x ↦ exp (c * x) / c) (exp (c * x)) x := by
+    refine ((((hasDerivAt_id' x).const_mul c).exp).div_const c).congr_deriv ?_
+    field_simp
+  rw [integral_mul_deriv_eq_deriv_mul (fun x _ ↦ hasDerivAt_pow (n + 1) x) (fun x _ ↦ hv x)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _),
+    ← intervalIntegral.integral_const_mul]
+  congr 1
+  · ring
+  · refine integral_congr fun x _ ↦ ?_
+    simp only [Nat.add_sub_cancel]
+    push_cast
+    ring
+
+open Real in
+/-- x e^{cx} の定積分（部分積分）：c ≠ 0 のとき ∫_a^b x e^{cx} dx = [x e^{cx}/c - e^{cx}/c²]_a^b。
+`integral_pow_succ_mul_exp_mul` で n = 0 の場合。 -/
+theorem integral_mul_exp_mul {c : ℝ} (hc : c ≠ 0) (a b : ℝ) :
+    ∫ x in a..b, x * exp (c * x) =
+      (b * exp (c * b) / c - exp (c * b) / c ^ 2) -
+        (a * exp (c * a) / c - exp (c * a) / c ^ 2) := by
+  have h := integral_pow_succ_mul_exp_mul hc 0 a b
+  simp only [zero_add, pow_one, pow_zero, one_mul, Nat.cast_zero] at h
+  rw [h, intervalIntegral.integral_comp_mul_left (fun x ↦ exp x) hc, integral_exp, smul_eq_mul]
+  ring
+
+open Real intervalIntegral in
+/-- xⁿ sin ωx の部分積分（漸化式）：ω ≠ 0 のとき
+∫_a^b xⁿ⁺¹ sin ωx dx = [-xⁿ⁺¹ cos ωx/ω]_a^b + ((n + 1)/ω) ∫_a^b xⁿ cos ωx dx。 -/
+theorem integral_pow_succ_mul_sin_mul {ω : ℝ} (hω : ω ≠ 0) (n : ℕ) (a b : ℝ) :
+    ∫ x in a..b, x ^ (n + 1) * sin (ω * x) =
+      -(b ^ (n + 1) * cos (ω * b) - a ^ (n + 1) * cos (ω * a)) / ω +
+        (n + 1) / ω * ∫ x in a..b, x ^ n * cos (ω * x) := by
+  have hv (x : ℝ) : HasDerivAt (fun x ↦ -cos (ω * x) / ω) (sin (ω * x)) x := by
+    refine ((((hasDerivAt_id' x).const_mul ω).cos).neg.div_const ω).congr_deriv ?_
+    field_simp
+  rw [integral_mul_deriv_eq_deriv_mul (fun x _ ↦ hasDerivAt_pow (n + 1) x) (fun x _ ↦ hv x)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _),
+    ← intervalIntegral.integral_const_mul, sub_eq_add_neg,
+    ← intervalIntegral.integral_neg]
+  congr 1
+  · ring
+  · refine integral_congr fun x _ ↦ ?_
+    simp only [Nat.add_sub_cancel]
+    push_cast
+    ring
+
+open Real intervalIntegral in
+/-- xⁿ cos ωx の部分積分（漸化式）：ω ≠ 0 のとき
+∫_a^b xⁿ⁺¹ cos ωx dx = [xⁿ⁺¹ sin ωx/ω]_a^b - ((n + 1)/ω) ∫_a^b xⁿ sin ωx dx。 -/
+theorem integral_pow_succ_mul_cos_mul {ω : ℝ} (hω : ω ≠ 0) (n : ℕ) (a b : ℝ) :
+    ∫ x in a..b, x ^ (n + 1) * cos (ω * x) =
+      (b ^ (n + 1) * sin (ω * b) - a ^ (n + 1) * sin (ω * a)) / ω -
+        (n + 1) / ω * ∫ x in a..b, x ^ n * sin (ω * x) := by
+  have hv (x : ℝ) : HasDerivAt (fun x ↦ sin (ω * x) / ω) (cos (ω * x)) x := by
+    refine ((((hasDerivAt_id' x).const_mul ω).sin).div_const ω).congr_deriv ?_
+    field_simp
+  rw [integral_mul_deriv_eq_deriv_mul (fun x _ ↦ hasDerivAt_pow (n + 1) x) (fun x _ ↦ hv x)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _),
+    ← intervalIntegral.integral_const_mul]
+  congr 1
+  · ring
+  · refine integral_congr fun x _ ↦ ?_
+    simp only [Nat.add_sub_cancel]
+    push_cast
+    ring
+
 open Real in
 /-- x cos ωx の定積分（部分積分）：ω ≠ 0 のとき
-∫_a^b x cos ωx dx = [x sin ωx/ω + cos ωx/ω²]_a^b。 -/
+∫_a^b x cos ωx dx = [x sin ωx/ω + cos ωx/ω²]_a^b。`integral_pow_succ_mul_cos_mul` で n = 0 の場合。 -/
 theorem integral_mul_cos_mul {ω : ℝ} (hω : ω ≠ 0) (a b : ℝ) :
     ∫ x in a..b, x * cos (ω * x) =
       (b * sin (ω * b) / ω + cos (ω * b) / ω ^ 2) -
         (a * sin (ω * a) / ω + cos (ω * a) / ω ^ 2) := by
-  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (f := fun x ↦ x * sin (ω * x) / ω + cos (ω * x) / ω ^ 2) (fun x _ ↦ ?_)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)
-  have hl : HasDerivAt (fun x ↦ ω * x) ω x := by simpa using (hasDerivAt_id x).const_mul ω
-  convert (((hasDerivAt_id' x).fun_mul hl.sin).div_const ω).fun_add
-    (hl.cos.div_const (ω ^ 2)) using 1
-  field_simp
+  have h := integral_pow_succ_mul_cos_mul hω 0 a b
+  simp only [zero_add, pow_one, pow_zero, one_mul, Nat.cast_zero] at h
+  rw [h, intervalIntegral.integral_comp_mul_left (fun x ↦ sin x) hω, integral_sin, smul_eq_mul]
   ring
 
 open Real in
 /-- x sin ωx の定積分（部分積分）：ω ≠ 0 のとき
-∫_a^b x sin ωx dx = [sin ωx/ω² - x cos ωx/ω]_a^b。 -/
+∫_a^b x sin ωx dx = [sin ωx/ω² - x cos ωx/ω]_a^b。`integral_pow_succ_mul_sin_mul` で n = 0 の場合。 -/
 theorem integral_mul_sin_mul {ω : ℝ} (hω : ω ≠ 0) (a b : ℝ) :
     ∫ x in a..b, x * sin (ω * x) =
       (sin (ω * b) / ω ^ 2 - b * cos (ω * b) / ω) -
         (sin (ω * a) / ω ^ 2 - a * cos (ω * a) / ω) := by
-  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (f := fun x ↦ sin (ω * x) / ω ^ 2 - x * cos (ω * x) / ω) (fun x _ ↦ ?_)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)
-  have hl : HasDerivAt (fun x ↦ ω * x) ω x := by simpa using (hasDerivAt_id x).const_mul ω
-  convert (hl.sin.div_const (ω ^ 2)).fun_sub
-    (((hasDerivAt_id' x).fun_mul hl.cos).div_const ω) using 1
-  field_simp
+  have h := integral_pow_succ_mul_sin_mul hω 0 a b
+  simp only [zero_add, pow_one, pow_zero, one_mul, Nat.cast_zero] at h
+  rw [h, intervalIntegral.integral_comp_mul_left (fun x ↦ cos x) hω, integral_cos, smul_eq_mul]
   ring
 
 open Real in
@@ -396,6 +469,38 @@ open Real in
 theorem integral_mul_sin (a b : ℝ) :
     ∫ x in a..b, x * sin x = (sin b - b * cos b) - (sin a - a * cos a) := by
   simpa using integral_mul_sin_mul one_ne_zero a b
+
+open Real in
+/-- xⁿ log x の定積分（部分積分）：a，b > 0 のとき
+∫_a^b xⁿ log x dx = [xⁿ⁺¹ log x/(n + 1) - xⁿ⁺¹/(n + 1)²]_a^b。 -/
+theorem integral_pow_mul_log {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
+    ∫ x in a..b, x ^ n * log x =
+      (b ^ (n + 1) * log b / (n + 1) - b ^ (n + 1) / (n + 1) ^ 2) -
+        (a ^ (n + 1) * log a / (n + 1) - a ^ (n + 1) / (n + 1) ^ 2) := by
+  have h₀ : ∀ x ∈ uIcc a b, x ≠ 0 := fun x hx ↦ ((lt_min ha hb).trans_le hx.1).ne'
+  have hi : ContinuousOn (fun x ↦ x ^ n * log x) (uIcc a b) :=
+    (continuousOn_pow n).mul (continuousOn_log.mono fun x hx ↦ h₀ x hx)
+  refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun x ↦ x ^ (n + 1) * log x / (n + 1) - x ^ (n + 1) / (n + 1) ^ 2) (fun x hx ↦ ?_)
+    hi.intervalIntegrable
+  have hx₀ := h₀ x hx
+  have hn : (n + 1 : ℝ) ≠ 0 := by positivity
+  refine ((((hasDerivAt_pow (n + 1) x).mul (hasDerivAt_log hx₀)).div_const _).sub
+    ((hasDerivAt_pow (n + 1) x).div_const _)).congr_deriv ?_
+  simp only [Nat.add_sub_cancel]
+  push_cast
+  field_simp
+  ring
+
+open Real in
+/-- x log x の定積分（部分積分）：a，b > 0 のとき ∫_a^b x log x dx = [x² log x/2 - x²/4]_a^b。
+`integral_pow_mul_log` で n = 1 の場合。 -/
+theorem integral_mul_log {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ∫ x in a..b, x * log x =
+      (b ^ 2 * log b / 2 - b ^ 2 / 4) - (a ^ 2 * log a / 2 - a ^ 2 / 4) := by
+  have h := integral_pow_mul_log ha hb 1
+  norm_num at h
+  exact h
 
 /-- 区間の途中で式が変わる関数の定積分：a ≤ b ≤ c で，a < x < b では f(x) = f₁(x)，b < x < c では
 f(x) = f₂(x) のとき，∫_a^c f(x) dx = ∫_a^b f₁(x) dx + ∫_b^c f₂(x) dx（区間を分けてそれぞれの式で

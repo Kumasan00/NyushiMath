@@ -5,6 +5,7 @@ import NyushiMath.Lib.Antiderivative
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Convexity
 import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RegionBetween
 
@@ -388,35 +389,20 @@ theorem integral_f_eq : ∫ x in (1 : ℝ)..exp 1, f x = ∫ t in (0 : ℝ)..1, 
   simp only [Function.comp_apply, f, log_exp, h2]
   field_simp
 
-/-- (iv) の置換 -2t = u：∫_0^1 t³ e^{-2t} dt = (1/16) ∫_0^{-2} u³ e^u du。 -/
-theorem integral_cube_mul_exp_eq :
-    ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) = 1 / 16 * ∫ u in (0 : ℝ)..(-2), u ^ 3 * exp u := by
-  have h := intervalIntegral.integral_comp_mul_left (a := 0) (b := 1)
-    (fun u ↦ u ^ 3 * exp u) (c := (-2 : ℝ)) (by norm_num)
-  rw [mul_zero, mul_one, smul_eq_mul] at h
-  have h' : ∫ t in (0 : ℝ)..1, (-2 * t) ^ 3 * exp (-2 * t) =
-      -8 * ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) := by
-    rw [← intervalIntegral.integral_const_mul]
-    exact intervalIntegral.integral_congr fun t _ ↦ by ring
-  linarith
-
-/-- ∫_0^{-2} u³ e^u du = [(u³ - 3u² + 6u - 6)e^u]_0^{-2} = 6 - 38e^{-2}。 -/
+/-- (iv) 部分積分をくり返して ∫_0^1 t³ e^{-2t} dt = 3/8 - 19/(8e²)。 -/
 theorem integral_cube_mul_exp :
-    ∫ u in (0 : ℝ)..(-2), u ^ 3 * exp u = 6 - 38 / exp 1 ^ 2 := by
-  have hd u : HasDerivAt (fun u ↦ (u ^ 3 - 3 * u ^ 2 + 6 * u - 6) * exp u) (u ^ 3 * exp u) u := by
-    refine ((((((hasDerivAt_pow 3 u).sub ((hasDerivAt_pow 2 u).const_mul 3)).add
-      ((hasDerivAt_id u).const_mul 6)).sub_const 6)).mul (hasDerivAt_exp u)).congr_deriv ?_
-    simp
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hd u)
-    ((by fun_prop : Continuous fun u : ℝ ↦ u ^ 3 * exp u).intervalIntegrable _ _), exp_zero,
-    exp_neg, show exp 2 = exp 1 ^ 2 by rw [← exp_natCast_mul]; norm_num]
+    ∫ t in (0 : ℝ)..1, t ^ 3 * exp (-2 * t) = 3 / 8 - 19 / (8 * exp 1 ^ 2) := by
+  rw [NyushiMath.integral_pow_succ_mul_exp_mul (by norm_num) 2,
+    NyushiMath.integral_pow_succ_mul_exp_mul (by norm_num) 1]
+  simp only [pow_one]
+  rw [NyushiMath.integral_mul_exp_mul (by norm_num), mul_zero, mul_one, exp_zero, exp_neg,
+    show exp 2 = exp 1 ^ 2 by rw [← exp_natCast_mul]; norm_num]
+  field_simp
   ring
 
 /-- (iv) D の面積は 3/8 - 19/(8e²)。 -/
 theorem part4 : (volume D).toReal = 3 / 8 - 19 / (8 * exp 1 ^ 2) := by
-  rw [volume_D, integral_f_eq, integral_cube_mul_exp_eq, integral_cube_mul_exp]
-  ring
+  rw [volume_D, integral_f_eq, integral_cube_mul_exp]
 
 /-! ### 別解 -/
 

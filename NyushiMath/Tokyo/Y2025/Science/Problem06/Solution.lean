@@ -193,20 +193,8 @@ theorem exists_polar (z : ℂ) (hz : z ∈ C) :
 theorem one_div_polar (θ : ℝ) (hθ : Real.cos θ ≠ 0) :
     1 / ((Real.cos θ : ℂ) * (Real.cos θ + Real.sin θ * I)) = 1 - Real.tan θ * I := by
   have hc : (Real.cos θ : ℂ) ≠ 0 := ofReal_ne_zero.2 hθ
-  have hs : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
-    exact_mod_cast Real.sin_sq_add_cos_sq θ
-  rw [one_div]
-  apply inv_eq_of_mul_eq_one_right
-  -- cos θ (1 - i tan θ) = cos θ - i sin θ。
-  have h1 : (Real.cos θ : ℂ) * (1 - (Real.tan θ : ℂ) * I) = Real.cos θ - Real.sin θ * I := by
-    rw [Real.tan_eq_sin_div_cos, ofReal_div]
-    field_simp
-  calc (Real.cos θ : ℂ) * (Real.cos θ + Real.sin θ * I) * (1 - (Real.tan θ : ℂ) * I)
-      = (Real.cos θ + Real.sin θ * I) * ((Real.cos θ : ℂ) * (1 - (Real.tan θ : ℂ) * I)) := by
-        ring
-    _ = 1 := by
-      rw [h1]
-      linear_combination hs - (Real.sin θ : ℂ) ^ 2 * I_sq
+  rw [one_div, NyushiMath.polar_inv hθ, Real.tan_eq_sin_div_cos, ofReal_inv, ofReal_div]
+  field_simp
 
 /-- (1) 別解（極形式）：C 上の z に対し 1/z の実部は 1。 -/
 theorem part1 (z : ℂ) (hz : z ∈ C) : (1 / z).re = 1 := by

@@ -86,28 +86,9 @@ theorem isP_iff {P : Plane} : IsP P ↔ P ∈ C ∧ P 0 ∈ Set.Icc 1 2 := by
 /-- 点 P から L におろした垂線の足は H((x + 2y)/5, 2(x + 2y)/5)（P(x, y) とする）。 -/
 theorem isFoot_iff (P H : Plane) :
     IsFoot P H ↔ H = !₂[(P 0 + 2 * P 1) / 5, 2 * (P 0 + 2 * P 1) / 5] := by
-  constructor
-  · rintro ⟨hH, h⟩
-    have hH' : H 1 = 2 * H 0 := hH
-    -- L 上の点 H + (1, 2) をとると，(P - H)·(1, 2) = 0
-    have hY : H + !₂[1, 2] ∈ L := by
-      change (H + !₂[1, 2] : Plane) 1 = 2 * (H + !₂[1, 2] : Plane) 0
-      simp only [PiLp.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one, hH']
-      ring
-    have h₁ := h _ hY
-    simp only [NyushiMath.inner_eq_fin_two, add_sub_cancel_left, PiLp.sub_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₁
-    exact NyushiMath.eq_vec_iff_fin_two.2 ⟨by linarith, by linarith⟩
-  · rintro rfl
-    refine ⟨?_, fun Y hY ↦ ?_⟩
-    · simp only [L, Set.mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one]
-      ring
-    · have hY' : Y 1 = 2 * Y 0 := hY
-      simp only [NyushiMath.inner_eq_fin_two, PiLp.sub_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one, hY']
-      ring
+  have hL : L = {p | p 1 = 2 * p 0 + 0} := by simp only [L, add_zero]
+  rw [IsFoot, hL, NyushiMath.foot_slope_iff]
+  exact Eq.congr_right (NyushiMath.vec_eq_iff_fin_two.2 ⟨by ring, by ring⟩)
 
 /-- 点 P から L におろした垂線と L の交点 H がただ1つ存在する。 -/
 theorem existsUnique_isFoot (P : Plane) : ∃! H, IsFoot P H :=

@@ -241,34 +241,12 @@ theorem f_two : f 2 = √6 ∧ f (-2) = √6 := by
 /-- 変曲点は (±2, √6)：x = ±2 の左右で凹凸が入れ替わり，それ以外の点では入れ替わらない。 -/
 theorem isInflectionPoint_iff (Q : ℝ × ℝ) :
     IsInflectionPoint f Q ↔ Q = (-2, √6) ∨ Q = (2, √6) := by
-  constructor
-  · rintro ⟨hQ, h⟩
-    obtain ⟨a, b⟩ := Q
-    simp only at hQ h
-    subst hQ
-    suffices ha : a = -2 ∨ a = 2 by
-      rcases ha with rfl | rfl
-      · exact Or.inl (by rw [f_two.2])
-      · exact Or.inr (by rw [f_two.1])
-    by_contra ha
-    push Not at ha
-    rcases lt_trichotomy a (-2) with h₁ | h₁ | h₁
-    · -- x < -2 で下に凸
-      exact NyushiMath.not_concavity_change_of_strictConvexOn (sub_one_lt a) h₁
-        (strictConvexOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)) h
-    · exact ha.1 h₁
-    rcases lt_trichotomy a 2 with h₂ | h₂ | h₂
-    · -- -2 < x < 2 で上に凸
-      exact NyushiMath.not_concavity_change_of_strictConcaveOn h₁ h₂ strictConcaveOn_Ioo h
-    · exact ha.2 h₂
-    · -- x > 2 で下に凸
-      exact NyushiMath.not_concavity_change_of_strictConvexOn h₂ (lt_add_one a)
-        (strictConvexOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)) h
-  · rintro (rfl | rfl)
-    · exact ⟨f_two.2.symm, NyushiMath.exists_concavity_change (sub_one_lt _) (by norm_num) (.inl
-        ⟨strictConvexOn_Iio.subset Set.Ioo_subset_Iio_self (convex_Ioo _ _), strictConcaveOn_Ioo⟩)⟩
-    · exact ⟨f_two.1.symm, NyushiMath.exists_concavity_change (by norm_num) (lt_add_one _) (.inr
-        ⟨strictConcaveOn_Ioo, strictConvexOn_Ioi.subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)⟩)⟩
+  have h := NyushiMath.inflectionPoints_eq_pair isOpen_univ (g := f) (p := -2) (q := 2)
+    (Set.mem_univ _) (Set.mem_univ _) (by norm_num)
+    (.inl (by simpa only [Set.univ_inter] using
+      ⟨strictConvexOn_Iio, strictConcaveOn_Ioo, strictConvexOn_Ioi⟩))
+  simp only [Set.mem_univ, true_and, f_two.1, f_two.2] at h
+  exact Set.ext_iff.1 h Q
 
 /-- x ≠ 0 のとき，分子・分母を x² で割ると f(x) = (16/x² - 1)/√(1 - 2/x² + 16/x⁴)。 -/
 theorem f_eq_of_ne_zero {x : ℝ} (hx : x ≠ 0) :

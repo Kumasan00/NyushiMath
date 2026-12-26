@@ -327,35 +327,16 @@ theorem encard_eq_one_iff_min {k c : ℝ} (hc : 0 < c) (hk : k = 3 * c ^ 2) :
     {x ∈ Set.Ioi (0 : ℝ) | x ^ 3 - k * x + 1 = 0}.encard = 1 ↔ c ^ 3 = 1 / 2 := by
   obtain ⟨h₁, h₂⟩ := f_antitone_monotone hc hk
   have hfc : c ^ 3 - k * c + 1 = 1 - 2 * c ^ 3 := by rw [hk]; ring
-  constructor
-  · intro h
-    obtain ⟨x, hx⟩ := Set.encard_eq_one.1 h
-    have hxm : x ∈ {x ∈ Set.Ioi (0 : ℝ) | x ^ 3 - k * x + 1 = 0} := hx ▸ rfl
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · -- 最小値が正なら解はない
-      have hle : c ^ 3 - k * c + 1 ≤ x ^ 3 - k * x + 1 := by
-        rcases eq_or_ne x c with rfl | hxc
-        · exact le_rfl
-        · exact (NyushiMath.lt_of_strictAntiOn_of_strictMonoOn h₁ h₂ hc hxm.1 hxc).le
-      linarith [hxm.2]
-    · -- 最小値が負なら解は 2 つ（1/k < √(k/3) < k + 1 で，両端の値は正）
-      have hk0 : 0 < k := by rw [hk]; positivity
-      have hkc : 1 < k * c := by rw [hk]; nlinarith
-      obtain ⟨x₁, x₂, hx₁, hx₂, heq⟩ := NyushiMath.eq_pair_of_strictAntiOn_of_strictMonoOn
-        Set.ordConnected_Ioi h₁ h₂ (by fun_prop) hc (k := 0) (u := 1 / k) (v := k + 1)
-        (by linarith) (one_div_pos.2 hk0) (by rwa [div_lt_iff₀' hk0])
-        (by
-          simp only [mul_one_div_cancel hk0.ne']
-          linarith [pow_pos (one_div_pos.2 hk0) 3])
-        (by rw [Set.mem_Ioi]; linarith) (by nlinarith)
-        (by nlinarith [pow_pos hk0 3, pow_pos hk0 2])
-      rw [heq, Set.encard_pair (hx₁.trans hx₂).ne] at h
-      norm_num at h
-  · intro h
-    have := NyushiMath.sep_eq_singleton_of_strictAntiOn_of_strictMonoOn h₁ h₂ hc
-    simp only [show c ^ 3 - k * c + 1 = 0 by linarith] at this
-    exact Set.encard_eq_one.2 ⟨c, this⟩
+  have hk0 : 0 < k := by rw [hk]; positivity
+  -- 最小値が負なら 1/k < √(k/3) < k + 1 で，両端の値は正
+  have hkc (h : c ^ 3 - k * c + 1 < 0) : 1 < k * c := by linarith [pow_pos hc 3]
+  rw [NyushiMath.encard_sep_eq_one_iff_of_strictAntiOn_of_strictMonoOn Set.ordConnected_Ioi h₁ h₂
+    (by fun_prop) hc (fun h ↦ ⟨1 / k, one_div_pos.2 hk0, (div_lt_iff₀' hk0).2 (hkc h), ?_⟩)
+    (fun h ↦ ⟨k + 1, by rw [Set.mem_Ioi]; linarith, by nlinarith [hkc h], ?_⟩), hfc]
+  · constructor <;> intro h <;> linarith
+  · simp only [mul_one_div_cancel hk0.ne']
+    linarith [pow_pos (one_div_pos.2 hk0) 3]
+  · nlinarith [pow_pos hk0 3, pow_pos hk0 2]
 
 /-- c > 0，k = 3c² のとき，c³ = 1/2 となるのは k = 2^(-2/3)·3 のとき。 -/
 theorem pow_three_eq_half_iff {k c : ℝ} (hc : 0 < c) (hk : k = 3 * c ^ 2) :

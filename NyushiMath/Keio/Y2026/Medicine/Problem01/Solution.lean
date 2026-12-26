@@ -79,22 +79,10 @@ theorem variance_eq {α β : ℝ} {f : ℝ → ℝ} (hf : Continuous f) (h : ∫
 
 /-- (1) 部分積分をくり返して E(Y²) = ∫_0^{π/2} y² sin 2y dy = π²/8 - 1/2。 -/
 theorem integral_sq_mul_g : ∫ y in 0..π / 2, y ^ 2 * g y = π ^ 2 / 8 - 1 / 2 := by
-  have hv (y : ℝ) : HasDerivAt (fun y ↦ -(cos (2 * y) / 2)) (g y) y := by
-    have hl : HasDerivAt (fun y ↦ 2 * y) 2 y := by simpa using (hasDerivAt_id y).const_mul 2
-    convert (hl.cos.div_const 2).fun_neg using 1
-    rw [g]
-    ring
-  have hu (y : ℝ) : HasDerivAt (fun y ↦ y ^ 2) (2 * y) y := by simpa using hasDerivAt_pow 2 y
-  have hg : Continuous g := by unfold g; fun_prop
-  -- [-(1/2) y² cos 2y] + ∫ y cos 2y dy
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun y _ ↦ hu y) (fun y _ ↦ hv y)
-    ((by fun_prop : Continuous fun y : ℝ ↦ 2 * y).intervalIntegrable _ _)
-    (hg.intervalIntegrable _ _)]
-  have h : ∫ y in 0..π / 2, 2 * y * -(cos (2 * y) / 2) = -∫ y in 0..π / 2, y * cos (2 * y) := by
-    rw [← intervalIntegral.integral_neg]
-    congr 1 with y
-    ring
-  rw [h, NyushiMath.integral_mul_cos_mul two_ne_zero, mul_div_cancel₀ π two_ne_zero, mul_zero,
+  simp only [g]
+  rw [NyushiMath.integral_pow_succ_mul_sin_mul two_ne_zero 1]
+  simp only [pow_one]
+  rw [NyushiMath.integral_mul_cos_mul two_ne_zero, mul_div_cancel₀ π two_ne_zero, mul_zero,
     sin_pi, cos_pi, cos_zero]
   ring
 
@@ -309,20 +297,11 @@ theorem expectation_g : expectation 0 (π / 2) g = π / 4 := by
 
 /-- 部分積分により V(Y) = ∫_{-π/4}^{π/4} t² cos 2t dt = π²/16 - 1/2。 -/
 theorem variance_g : variance 0 (π / 2) g = π ^ 2 / 16 - 1 / 2 := by
-  have hv (t : ℝ) : HasDerivAt (fun t ↦ sin (2 * t) / 2) (cos (2 * t)) t := by
-    have hl : HasDerivAt (fun t ↦ 2 * t) 2 t := by simpa using (hasDerivAt_id t).const_mul 2
-    simpa using hl.sin.div_const 2
-  have hu (t : ℝ) : HasDerivAt (fun t ↦ t ^ 2) (2 * t) t := by simpa using hasDerivAt_pow 2 t
   rw [variance, expectation_g, integral_shift]
   simp only [g_add, add_sub_cancel_right]
-  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun t _ ↦ hu t) (fun t _ ↦ hv t)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)
-    ((by fun_prop : Continuous _).intervalIntegrable _ _)]
-  have h : ∫ t in -(π / 4)..π / 4, 2 * t * (sin (2 * t) / 2) =
-      ∫ t in -(π / 4)..π / 4, t * sin (2 * t) := by
-    congr 1 with t
-    ring
-  rw [h, NyushiMath.integral_mul_sin_mul two_ne_zero, mul_neg, sin_neg, cos_neg,
+  rw [NyushiMath.integral_pow_succ_mul_cos_mul two_ne_zero 1]
+  simp only [pow_one]
+  rw [NyushiMath.integral_mul_sin_mul two_ne_zero, mul_neg, sin_neg, cos_neg,
     show 2 * (π / 4) = π / 2 by ring, sin_pi_div_two, cos_pi_div_two]
   ring
 

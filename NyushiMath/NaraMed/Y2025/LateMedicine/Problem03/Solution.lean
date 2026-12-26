@@ -317,14 +317,6 @@ theorem le_one_div_sq_and_le {k a b c : ℝ} (hk : 0 < k) (h : Admissible k a b 
       _ ≤ _ := NyushiMath.mul_mul_le_add_add_div_three_pow (by positivity) (by positivity)
           (by positivity)
 
-/-- 別解（相加平均と相乗平均の関係）：abc = ((a + b + c)/3)³ となるのは a = b = c のときに限る。 -/
-theorem eq_of_mul_mul_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (h : a * b * c = ((a + b + c) / 3) ^ 3) : a = b ∧ b = c := by
-  have h' := (NyushiMath.prod_eq_sum_div_card_pow_iff (s := Finset.univ) (x := ![a, b, c])
-    Finset.univ_nonempty (fun i _ ↦ by fin_cases i <;> simp [ha.le, hb.le, hc.le])).1
-    (by simpa [Fin.prod_univ_three, Fin.sum_univ_three] using h)
-  exact ⟨h' 0 (by simp) 1 (by simp), h' 1 (by simp) 2 (by simp)⟩
-
 /-- (2) 別解（相加平均と相乗平均の関係）：d(a, b, c) が最大となるのは a = b = c = k/3 のときで，
 最大値は k/(3√3)。 -/
 theorem part2 {k : ℝ} (hk : 0 < k) :
@@ -342,7 +334,7 @@ theorem part2 {k : ℝ} (hk : 0 < k) :
       rw [le_antisymm h₂ h₁]
       field_simp
       norm_num
-    refine eq_of_mul_mul_eq ha hb hc ?_
+    refine (NyushiMath.mul_mul_eq_add_add_div_three_pow_iff ha.le hb.le hc.le).1 ?_
     rw [hsum]
     exact (pow_left_inj₀ (by positivity) (by positivity) two_ne_zero).1
       (eq_of_one_div_eq (by positivity) (by positivity) h₃)

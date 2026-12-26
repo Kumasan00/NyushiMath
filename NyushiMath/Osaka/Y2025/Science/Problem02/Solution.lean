@@ -213,23 +213,13 @@ theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f 
   rw [deriv2_f]
   linarith
 
-/-- 変曲点の x 座標は f''(x) = 0 の解 -p。 -/
-theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflectionPoint (f p m) Q) :
-    Q.1 = -p := by
-  rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
-  · -- x < -p で上に凸
-    exact absurd h.2 (NyushiMath.not_concavity_change_of_strictConcaveOn (sub_one_lt Q.1) hQ
-      ((strictConcaveOn_Iio p m).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)))
-  · exact hQ
-  · -- x > -p で下に凸
-    exact absurd h.2 (NyushiMath.not_concavity_change_of_strictConvexOn hQ (lt_add_one Q.1)
-      ((strictConvexOn_Ioi p m).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)))
-
-/-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸）。 -/
-theorem isInflectionPoint_neg (p m : ℝ) : IsInflectionPoint (f p m) (-p, f p m (-p)) := by
-  refine ⟨rfl, 1, one_pos, Or.inr ⟨?_, ?_⟩⟩
-  · exact (strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2) (convex_Ioo _ _)
-  · exact (strictConvexOn_Ioi p m).subset (fun x hx ↦ hx.1) (convex_Ioo _ _)
+/-- 曲線 y = f(x) の変曲点は (-p, f(-p)) だけ（x < -p で上に凸，x > -p で下に凸）。 -/
+theorem isInflectionPoint_iff {p m : ℝ} {Q : ℝ × ℝ} :
+    IsInflectionPoint (f p m) Q ↔ Q = (-p, f p m (-p)) := by
+  have h := NyushiMath.inflectionPoints_eq_singleton isOpen_univ (g := f p m) (Set.mem_univ (-p))
+    (.inr (by simpa only [Set.univ_inter] using ⟨strictConcaveOn_Iio p m, strictConvexOn_Ioi p m⟩))
+  simp only [Set.mem_univ, true_and] at h
+  exact Set.ext_iff.1 h Q
 
 /-- (2) p, m が f(α) - f(β) = 4 を満たしながら動くとき，曲線 y = f(x) の変曲点の軌跡は
 曲線 y = x³ - 3x。 -/
@@ -241,21 +231,15 @@ theorem part2 :
   constructor
   · rintro ⟨p, m, α, β, hc, h₄, hQ⟩
     have hD := sub_eq_one hc h₄
-    have hX : X = -p := fst_eq_of_isInflectionPoint hQ
-    have hY : Y = f p m X := hQ.1
-    rw [hY, hX]
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (isInflectionPoint_iff.1 hQ)
     unfold f
     linear_combination (3 * p) * hD
   · intro hY
     have hD : (-X) ^ 2 - (X ^ 2 - 1) = 1 := by ring
     obtain ⟨hc, h₄⟩ := cond_of_sub_eq_one hD
-    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, ?_⟩
-    have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
-    convert h using 2
-    · ring
-    · rw [hY]
-      unfold f
-      ring
+    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, isInflectionPoint_iff.2 (Prod.ext (neg_neg X).symm ?_)⟩
+    simp only [hY, f]
+    ring
 
 namespace Alt.Factorization
 
@@ -315,25 +299,14 @@ theorem strictConcaveOn_Iio (p m : ℝ) : StrictConcaveOn ℝ (Set.Iio (-p)) (f 
   simp only [smul_eq_mul]
   nlinarith [mul_pos h₁ h₂]
 
-/-- 変曲点の x 座標は -p（x < -p で上に凸，x > -p で下に凸であることを弦の不等式で示した
-ものから）。 -/
-theorem fst_eq_of_isInflectionPoint {p m : ℝ} {Q : ℝ × ℝ} (h : IsInflectionPoint (f p m) Q) :
-    Q.1 = -p := by
-  rcases lt_trichotomy Q.1 (-p) with hQ | hQ | hQ
-  · -- x < -p で上に凸
-    exact absurd h.2 (NyushiMath.not_concavity_change_of_strictConcaveOn (sub_one_lt Q.1) hQ
-      ((strictConcaveOn_Iio p m).subset Set.Ioo_subset_Iio_self (convex_Ioo _ _)))
-  · exact hQ
-  · -- x > -p で下に凸
-    exact absurd h.2 (NyushiMath.not_concavity_change_of_strictConvexOn hQ (lt_add_one Q.1)
-      ((strictConvexOn_Ioi p m).subset Set.Ioo_subset_Ioi_self (convex_Ioo _ _)))
-
-/-- 点 (-p, f(-p)) は曲線 y = f(x) の変曲点（x < -p で上に凸，x > -p で下に凸であることを
+/-- 曲線 y = f(x) の変曲点は (-p, f(-p)) だけ（x < -p で上に凸，x > -p で下に凸であることを
 弦の不等式で示したものから）。 -/
-theorem isInflectionPoint_neg (p m : ℝ) : IsInflectionPoint (f p m) (-p, f p m (-p)) := by
-  refine ⟨rfl, 1, one_pos, Or.inr ⟨?_, ?_⟩⟩
-  · exact (strictConcaveOn_Iio p m).subset (fun x hx ↦ hx.2) (convex_Ioo _ _)
-  · exact (strictConvexOn_Ioi p m).subset (fun x hx ↦ hx.1) (convex_Ioo _ _)
+theorem isInflectionPoint_iff {p m : ℝ} {Q : ℝ × ℝ} :
+    IsInflectionPoint (f p m) Q ↔ Q = (-p, f p m (-p)) := by
+  have h := NyushiMath.inflectionPoints_eq_singleton isOpen_univ (g := f p m) (Set.mem_univ (-p))
+    (.inr (by simpa only [Set.univ_inter] using ⟨strictConcaveOn_Iio p m, strictConvexOn_Ioi p m⟩))
+  simp only [Set.mem_univ, true_and] at h
+  exact Set.ext_iff.1 h Q
 
 /-- (2) 別解（弦の不等式）：p, m が f(α) - f(β) = 4 を満たしながら動くとき，
 曲線 y = f(x) の変曲点の軌跡は曲線 y = x³ - 3x。 -/
@@ -345,21 +318,15 @@ theorem part2 :
   constructor
   · rintro ⟨p, m, α, β, hc, h₄, hQ⟩
     have hD := sub_eq_one hc h₄
-    have hX : X = -p := fst_eq_of_isInflectionPoint hQ
-    have hY : Y = f p m X := hQ.1
-    rw [hY, hX]
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (isInflectionPoint_iff.1 hQ)
     unfold f
     linear_combination (3 * p) * hD
   · intro hY
     have hD : (-X) ^ 2 - (X ^ 2 - 1) = 1 := by ring
     obtain ⟨hc, h₄⟩ := cond_of_sub_eq_one hD
-    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, ?_⟩
-    have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
-    convert h using 2
-    · ring
-    · rw [hY]
-      unfold f
-      ring
+    refine ⟨-X, X ^ 2 - 1, _, _, hc, h₄, isInflectionPoint_iff.2 (Prod.ext (neg_neg X).symm ?_)⟩
+    simp only [hY, f]
+    ring
 
 end Alt.Chord
 
@@ -389,7 +356,7 @@ theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
 theorem f_eq_translate {p m : ℝ} {Q : ℝ × ℝ} (hD : p ^ 2 - m = 1)
     (hQ : IsInflectionPoint (f p m) Q) (x : ℝ) :
     f p m x = (x - Q.1) ^ 3 - 3 * (x - Q.1) + Q.2 := by
-  have hX := fst_eq_of_isInflectionPoint hQ
+  have hX : Q.1 = -p := congrArg Prod.fst (isInflectionPoint_iff.1 hQ)
   rw [f_eq (s := 1) (by rw [hD, one_pow]) x, hQ.1, hX]
   ring
 
@@ -397,7 +364,8 @@ theorem f_eq_translate {p m : ℝ} {Q : ℝ × ℝ} (hD : p ^ 2 - m = 1)
 変曲点が (X, X³ - 3X) に来るように平行移動した曲線で，原点を通る。 -/
 theorem isInflectionPoint_translate (X : ℝ) :
     IsInflectionPoint (f (-X) (X ^ 2 - 1)) (X, X ^ 3 - 3 * X) := by
-  have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
+  have h : IsInflectionPoint (f (-X) (X ^ 2 - 1)) (- -X, f (-X) (X ^ 2 - 1) (- -X)) :=
+    isInflectionPoint_iff.2 rfl
   have h0 := f_eq (p := -X) (m := X ^ 2 - 1) (s := 1) (by ring) 0
   have hf0 : f (-X) (X ^ 2 - 1) 0 = 0 := by
     unfold f

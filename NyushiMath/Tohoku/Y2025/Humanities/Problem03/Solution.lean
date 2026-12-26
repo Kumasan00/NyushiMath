@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Angle
-import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Triangle
 import NyushiMath.Lib.Vector
@@ -93,40 +92,14 @@ theorem exists_isP {O A B C D : Space} (h : Setting O A B C D) : ∃ P, IsP A B 
   rw [hD]
   module
 
-/-- 四角錐 OABDC は，底面を対角線 AD で分けた2つの四面体 OABD と OADC を合わせたもの（底面の
+/-- 四角錐 OABDC の体積は，底面を対角線 AD で分けた2つの四面体 OABD と OADC の体積の和（底面の
 対角線 AD と BC は点 (3B + 2C)/5 で交わる）。 -/
-theorem convexHull_eq_union {O A B C D : Space} (hD : IsD A B C D) :
-    convexHull ℝ ({O, A, B, D, C} : Set Space) =
-      convexHull ℝ {O, A, B, D} ∪ convexHull ℝ {O, A, D, C} :=
-  NyushiMath.convexHull_pyramid_eq_union ⟨(3 / 5 : ℝ) • B + (2 / 5 : ℝ) • C,
-    ⟨4 / 5, 1 / 5, by norm_num, by norm_num, by norm_num, by rw [D_eq hD]; module⟩,
-    ⟨3 / 5, 2 / 5, by norm_num, by norm_num, by norm_num, rfl⟩⟩
-
-/-- 2つの四面体 OABD と OADC の共通部分は平面 OAD 上にある。 -/
-theorem inter_subset_planeOAD {O A B C D : Space} (h : Setting O A B C D) :
-    convexHull ℝ ({O, A, B, D} : Set Space) ∩ convexHull ℝ {O, A, D, C} ⊆
-      affineSpan ℝ {O, A, D} := by
-  rintro x ⟨hx₁, hx₂⟩
-  obtain ⟨w₀, w₁, w₂, w₃, h₀, h₁, h₂, h₃, hw, hx⟩ :=
-    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := O)).1 hx₁
-  obtain ⟨v₀, v₁, v₂, v₃, g₀, g₁, g₂, g₃, hv, hx'⟩ :=
-    (NyushiMath.mem_convexHull_tetrahedron_iff_sub (O := O)).1 hx₂
-  obtain ⟨hT, hD⟩ := h
-  have hD' := D_eq hD
-  -- OX→ を a→, b→, c→ で表して係数比較すると，w_B = -(3/2)v_C より w_B = 0。
-  obtain ⟨-, hb, hc⟩ := NyushiMath.coeff_eq_of_not_coplanar hT
-    (x := w₁ - 4 * w₃) (y := w₂ + 3 * w₃) (z := 2 * w₃)
-    (x' := v₁ - 4 * v₂) (y' := 3 * v₂) (z' := 2 * v₂ + v₃) (by
-      rw [hD'] at hx hx'
-      simp only [vsub_eq_sub]
-      linear_combination (norm := module) hx' - hx)
-  have hw₂ : w₂ = 0 := by linarith
-  subst hw₂
-  refine NyushiMath.mem_affineSpan_of_vsub_eq (O := O) (a := w₀) (b := w₁) (c := w₃)
-    (by linarith) ?_
-  simp only [vsub_eq_sub]
-  rw [hx]
-  module
+theorem pyramidVolume_eq_add {O A B C D : Space} (hD : IsD A B C D) :
+    pyramidVolume O A B D C = tetraVolume O A B D + tetraVolume O A D C :=
+  NyushiMath.volume_convexHull_pyramid finrank_euclideanSpace_fin volume
+    ⟨(3 / 5 : ℝ) • B + (2 / 5 : ℝ) • C,
+      ⟨4 / 5, 1 / 5, by norm_num, by norm_num, by norm_num, by rw [D_eq hD]; module⟩,
+      ⟨3 / 5, 2 / 5, by norm_num, by norm_num, by norm_num, rfl⟩⟩
 
 /-- 平面 ABC 上の3点 X, Y, Z を，AB→, AC→ を基準とする座標 p, q, r で表す
 （AX→ = p₁AB→ + p₂AC→ など）と，四面体 OXYZ の体積は 2V × (座標平面上の三角形 pqr の面積)。
@@ -196,16 +169,9 @@ theorem tetraVolume_OADC {O A B C D : Space} (hD : IsD A B C D) :
 /-- (1) 四面体 OABC の体積を V とすると，四角錐 OABDC の体積は 5V。 -/
 theorem part1 {O A B C D : Space} (h : Setting O A B C D) :
     pyramidVolume O A B D C = 5 * tetraVolume O A B C := by
-  have hc₁ := (Set.toFinite ({O, A, B, D} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  have hc₂ := (Set.toFinite ({O, A, D, C} : Set Space)).isCompact_convexHull (𝕜 := ℝ)
-  -- 底面 ABDC を対角線 AD で分ける。四面体 OABD と OADC は平面 OAD 上でしか重ならないので，
-  -- 体積は和になる。
-  rw [pyramidVolume, convexHull_eq_union h.2,
-    NyushiMath.volume_union_of_inter_subset_affineSpan_triple finrank_euclideanSpace_fin volume
-      hc₁ hc₂ (inter_subset_planeOAD h)]
-  change tetraVolume O A B D + tetraVolume O A D C = _
-  -- 高さが共通なので体積比は底面積比：△ABD = 2△ABC，△ADC = 3△ABC。
-  rw [tetraVolume_OABD h.2, tetraVolume_OADC h.2]
+  -- 底面 ABDC を対角線 AD で分ける。高さが共通なので体積比は底面積比：△ABD = 2△ABC，
+  -- △ADC = 3△ABC。
+  rw [pyramidVolume_eq_add h.2, tetraVolume_OABD h.2, tetraVolume_OADC h.2]
   ring
 
 /-- (2) OD→ = -4a→ + 3b→ + 2c→。 -/

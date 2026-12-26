@@ -95,8 +95,6 @@ theorem part3 {a : ℕ → ℝ} (ha : Seq a) : ∀ n ≥ 2, a n - 3 < 7 * (2 / 3
 
 namespace Alt.AMGM
 
-open Finset
-
 /-- x > 3 ならば，相加平均と相乗平均の関係より (2/3)x + 9/x² = x/3 + x/3 + 9/x² > 3·∛(x/3 · x/3 · 9/x²)
 = 3（等号は x/3 = 9/x²，すなわち x = 3 のときに限る）。 -/
 theorem three_lt_add (x : ℝ) (hx : 3 < x) : 3 < 2 / 3 * x + 9 / x ^ 2 := by
@@ -106,14 +104,8 @@ theorem three_lt_add (x : ℝ) (hx : 3 < x) : 3 < 2 / 3 * x + 9 / x ^ 2 := by
     intro h
     field_simp at h
     nlinarith [mul_pos (by linarith : (0 : ℝ) < x - 3) (by positivity : 0 < x ^ 2 + 3 * x + 9)]
-  have h := (NyushiMath.prod_lt_sum_div_card_pow_iff (s := univ) (x := ![x / 3, x / 3, 9 / x ^ 2])
-    univ_nonempty (fun i _ ↦ by
-      fin_cases i <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val,
-          Matrix.cons_val_zero, Matrix.cons_val_one] <;> positivity)).2
-    ⟨0, mem_univ _, 2, mem_univ _, by simpa using hne⟩
-  simp only [Fin.prod_univ_three, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, card_univ, Fintype.card_fin] at h
+  have h := (NyushiMath.mul_mul_lt_add_add_div_three_pow_iff (x := x / 3) (y := x / 3)
+    (z := 9 / x ^ 2) (by positivity) (by positivity) (by positivity)).2 fun h ↦ hne h.2
   -- x/3 · x/3 · 9/x² = 1 だから，相加平均 (x/3 + x/3 + 9/x²)/3 は 1 より大きい
   rw [show x / 3 * (x / 3) * (9 / x ^ 2) = 1 by field_simp; ring] at h
   have h1 : 1 < (x / 3 + x / 3 + 9 / x ^ 2) / 3 := by

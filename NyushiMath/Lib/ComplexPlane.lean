@@ -26,6 +26,8 @@ import NyushiMath.Lib.Trigonometric
 - 垂直の条件：β ≠ α，γ ≠ α のとき，∠BAC = π/2 ⟺ (γ - α)/(β - α) が純虚数。実部・虚部の式（内積が 0）も
   置く。
 - 正三角形の条件：AB = BC = CA ⟺ γ - α = (cos(π/3) ± i sin(π/3))(β - α)（±π/3 の回転）。
+- 直角二等辺三角形の条件：長さが等しく垂直 ⟺ ±π/2 の回転（v = ±iu）。∠BAC = π/2 かつ AB = AC
+  ⟺ γ - α = ±i(β - α)。座標平面のベクトルの形は `NyushiMath/Lib/Coordinate.lean` に置く。
 
 - 絶対値の成分表示 |z|² = x² + y²（z = x + yi）と，円の方程式 |z - c| = r ⟺ (x - a)² + (y - b)² = r²
   （c = a + bi，r ≥ 0。円の内部・周を含む円板も）。Mathlib にあるのは `Complex.normSq` を経由する形と，
@@ -36,6 +38,7 @@ import NyushiMath.Lib.Trigonometric
 - 極形式：複素数 z は z = |z|(cos θ + i sin θ)（α ≤ θ < α + 2π）と表せ，r > 0 と偏角の範囲
   α ≤ θ < α + 2π を決めると r(cos θ + i sin θ) の r と θ はただ一通り。|r(cos θ + i sin θ)| = r。
 - ド・モアブルの定理：(r(cos θ + i sin θ))ⁿ = rⁿ(cos nθ + i sin nθ)（n は整数。n < 0 では r ≠ 0）。
+- 極形式の逆数：1/(r(cos θ + i sin θ)) = (1/r)(cos θ - i sin θ)（r ≠ 0。ド・モアブルの定理で n = -1）。
 - 1 の虚数立方根：ω = cos(2π/3) + i sin(2π/3) = e^{2πi/3} = (-1 + √3 i)/2。
 - 円周上の点の個数：|z| = 1 で条件 P を満たす z の個数は，α ≤ θ < α + 2π で
   P(cos θ + i sin θ) を満たす θ の個数に等しい。
@@ -241,6 +244,41 @@ theorem equilateral_iff_rotation {α β γ : ℂ} :
     · exact Or.inr ⟨hre, h⟩
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> rw [h1, h2] <;> constructor <;> linear_combination h3 / 4
 
+open Complex in
+/-- 長さが等しく垂直 ⟺ ±90° の回転：|u| = |v| かつ u ⊥ v ⟺ v = iu または v = -iu。 -/
+theorem norm_eq_and_inner_eq_zero_iff {u v : ℂ} :
+    ‖u‖ = ‖v‖ ∧ inner ℝ u v = 0 ↔ v = I * u ∨ v = -(I * u) := by
+  have hi : inner ℝ u v = u.re * v.re + u.im * v.im := by
+    rw [Complex.inner]
+    simp
+    ring
+  rw [hi, ← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm, Complex.sq_norm,
+    normSq_apply, normSq_apply]
+  simp only [Complex.ext_iff, mul_re, mul_im, neg_re, neg_im, I_re, I_im, zero_mul, one_mul,
+    zero_sub, zero_add, neg_neg]
+  constructor
+  · rintro ⟨hn, h⟩
+    -- |v - iu|²|v + iu|² = 0
+    have h' : ((v.re + u.im) ^ 2 + (v.im - u.re) ^ 2) *
+        ((v.re - u.im) ^ 2 + (v.im + u.re) ^ 2) = 0 := by
+      linear_combination (u.re ^ 2 + u.im ^ 2 - v.re ^ 2 - v.im ^ 2) * hn +
+        4 * (u.re * v.re + u.im * v.im) * h
+    rcases mul_eq_zero.1 h' with h' | h'
+    · left; constructor <;> nlinarith [sq_nonneg (v.re + u.im), sq_nonneg (v.im - u.re)]
+    · right; constructor <;> nlinarith [sq_nonneg (v.re - u.im), sq_nonneg (v.im + u.re)]
+  · rintro (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩) <;> rw [h₁, h₂] <;> constructor <;> ring
+
+open EuclideanGeometry in
+/-- 直角二等辺三角形の条件：β ≠ α のとき，3点 A(α)，B(β)，C(γ) について ∠BAC = π/2 かつ AB = AC ⟺
+γ - α = i(β - α) または γ - α = -i(β - α)（C は B を A のまわりに ±π/2 だけ回転した点）。
+`norm_eq_and_inner_eq_zero_iff` で u = β - α，v = γ - α の場合。 -/
+theorem right_isosceles_iff {α β γ : ℂ} (_hβ : β ≠ α) :
+    ∠ β α γ = Real.pi / 2 ∧ dist α β = dist α γ ↔
+      γ - α = Complex.I * (β - α) ∨ γ - α = -(Complex.I * (β - α)) := by
+  rw [← norm_eq_and_inner_eq_zero_iff, EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
+    ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two, dist_comm α, dist_comm α,
+    dist_eq_norm, dist_eq_norm, and_comm]
+
 section Polar
 
 open Complex
@@ -290,6 +328,18 @@ theorem polar_zpow {r : ℝ} (hr : r ≠ 0) (θ : ℝ) (n : ℤ) :
 theorem cos_add_sin_mul_I_zpow (θ : ℝ) (n : ℤ) :
     ((Real.cos θ : ℂ) + Real.sin θ * I) ^ n = Real.cos (n * θ) + Real.sin (n * θ) * I := by
   simpa using polar_zpow one_ne_zero θ n
+
+/-- 極形式の逆数：r ≠ 0 のとき 1/(r(cos θ + i sin θ)) = (1/r)(cos θ - i sin θ)。
+`polar_zpow` で n = -1 の場合。 -/
+theorem polar_inv {r : ℝ} (hr : r ≠ 0) (θ : ℝ) :
+    ((r : ℂ) * (Real.cos θ + Real.sin θ * I))⁻¹ =
+      ((r⁻¹ : ℝ) : ℂ) * (Real.cos θ - Real.sin θ * I) := by
+  simpa [← sub_eq_add_neg] using polar_zpow hr θ (-1)
+
+/-- 極形式の逆数（絶対値 1）：1/(cos θ + i sin θ) = cos θ - i sin θ。`polar_inv` で r = 1 の場合。 -/
+theorem cos_add_sin_mul_I_inv (θ : ℝ) :
+    ((Real.cos θ : ℂ) + Real.sin θ * I)⁻¹ = Real.cos θ - Real.sin θ * I := by
+  simpa using polar_inv one_ne_zero θ
 
 /-- 1 の虚数立方根 ω の極形式：cos(2π/3) + i sin(2π/3) = (-1 + √3 i)/2
 （2π/3 の三角関数の値 `cos_two_pi_div_three`・`sin_two_pi_div_three` を代入する）。 -/

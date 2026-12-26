@@ -46,28 +46,9 @@ def IsFoot (P X : Plane) : Prop := X ∈ L ∧ ∀ Y ∈ L, inner ℝ (P - X) (Y
 theorem isFoot_iff (P X : Plane) :
     IsFoot P X ↔ X = !₂[(P 0 + √3 * P 1) / 4, √3 * (P 0 + √3 * P 1) / 4] := by
   have hs : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  constructor
-  · rintro ⟨hX, h⟩
-    have hX' : X 1 = √3 * X 0 := hX
-    -- L 上の点 X + (1, √3) をとると，(P - X)·(1, √3) = 0
-    have hY : X + !₂[1, √3] ∈ L := by
-      change (X + !₂[1, √3] : Plane) 1 = √3 * (X + !₂[1, √3] : Plane) 0
-      simp [hX']
-      ring
-    have h₁ := h _ hY
-    simp only [NyushiMath.inner_eq_fin_two, add_sub_cancel_left, PiLp.sub_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h₁
-    rw [NyushiMath.eq_vec_iff_fin_two]
-    have h₀ : X 0 = (P 0 + √3 * P 1) / 4 := by
-      rw [hX'] at h₁
-      linear_combination (-1 / 4) * h₁ - X 0 / 4 * hs
-    exact ⟨h₀, by rw [hX', h₀]; ring⟩
-  · rintro rfl
-    refine ⟨by change _ = _; simp; ring, fun Y hY ↦ ?_⟩
-    have hY' : Y 1 = √3 * Y 0 := hY
-    simp only [NyushiMath.inner_eq_fin_two, PiLp.sub_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one, hY']
-    linear_combination (-(P 0 + √3 * P 1) / 4 * (Y 0 - (P 0 + √3 * P 1) / 4)) * hs
+  have hL : L = {p | p 1 = √3 * p 0 + 0} := by simp only [L, add_zero]
+  rw [IsFoot, hL, NyushiMath.foot_slope_iff, hs]
+  exact Eq.congr_right (NyushiMath.vec_eq_iff_fin_two.2 ⟨by ring, by ring⟩)
 
 /-- 点 P から直線 L に下ろした垂線の足 X がただ 1 つ存在する。 -/
 theorem existsUnique_isFoot (P : Plane) : ∃! X, IsFoot P X := by

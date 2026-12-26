@@ -61,23 +61,9 @@ def solid : Set Space :=
 /-- 点 X から直線 l へ引いた垂線と l の交点は H(h, h - 2)（h = (X₀ + X₁ + 2)/2）。 -/
 theorem isFoot_iff (X H : Plane) :
     IsFoot X H ↔ H = !₂[(X 0 + X 1 + 2) / 2, (X 0 + X 1 + 2) / 2 - 2] := by
-  constructor
-  · rintro ⟨hH, h⟩
-    have hH' : H 1 = H 0 - 2 := hH
-    -- l 上の点 H + (1, 1) をとると，(X - H)·(1, 1) = 0
-    have hY : H + !₂[1, 1] ∈ l := by
-      change (H + !₂[1, 1] : Plane) 1 = (H + !₂[1, 1] : Plane) 0 - 2
-      simp [hH']
-      ring
-    have h₁ := h _ hY
-    simp [NyushiMath.inner_eq_fin_two] at h₁
-    ext i
-    fin_cases i <;> simp <;> linarith
-  · rintro rfl
-    refine ⟨by change _ = _; simp, fun Y hY ↦ ?_⟩
-    have hY' : Y 1 = Y 0 - 2 := hY
-    simp [NyushiMath.inner_eq_fin_two, hY']
-    ring
+  have hl : l = {p | p 1 = 1 * p 0 + -2} := by simp only [l, one_mul, sub_eq_add_neg]
+  rw [IsFoot, hl, NyushiMath.foot_slope_iff]
+  exact Eq.congr_right (NyushiMath.vec_eq_iff_fin_two.2 ⟨by ring, by ring⟩)
 
 /-- 平面のどの点 X からも，直線 l へ垂線を引くことができる（交点 H が存在する）。 -/
 theorem exists_isFoot (X : Plane) : ∃ H, IsFoot X H := by

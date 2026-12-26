@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 294" width="414" height="294" role="img" aria-label="点 h(A)，h(B) の位置の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="360" height="240"/></clipPath>
+  </defs>
+  <rect width="414" height="294" fill="white"/>
+  <path clip-path="url(#plot)" d="M122 62 L322 62" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M122 62 L222 235.2 L322 62" fill="none" stroke="#222" stroke-width="1.5"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <circle cx="122" cy="62" r="3.6" fill="#1f5f8b"/>
+  <circle cx="322" cy="62" r="3.6" fill="#1f5f8b"/>
+  <circle cx="222" cy="235.2" r="3.6" fill="#1f5f8b"/>
+  <text x="112" y="54" font-size="15" fill="#222" text-anchor="middle">A = h(B)</text>
+  <text x="334" y="56" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <text x="222" y="257.2" font-size="15" fill="#222" text-anchor="middle">h(A)</text>
+  <text x="151.4" y="84" font-size="13" fill="#222" text-anchor="middle">60°</text>
+  <text x="292.6" y="84" font-size="13" fill="#222" text-anchor="middle">60°</text>
+  <text x="222" y="206.2" font-size="13" fill="#222" text-anchor="middle">60°</text>
+  </g>
+</svg>

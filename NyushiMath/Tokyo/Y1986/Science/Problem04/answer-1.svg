@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 463 589" width="463" height="589" role="img" aria-label="点 P の動く範囲の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="55" y="55" width="353" height="479"/></clipPath>
+  </defs>
+  <rect width="463" height="589" fill="white"/>
+  <path clip-path="url(#plot)" d="M231.8 242.6 L270 242.6 L316.7 179 L316.7 109 L270 109 L231.8 185.4Z" fill="#1f5f8b" fill-opacity="0.2" fill-rule="evenodd"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M50 529H413" marker-end="url(#arrow)"/><path d="M60 539V50" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M60 529 L291 67" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M60 529 L383.4 88" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M231.8 529 L231.8 242.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M231.8 526v6" stroke="#222" stroke-width="1.2"/>
+  <path clip-path="url(#plot)" d="M270 529 L270 242.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M270 526v6" stroke="#222" stroke-width="1.2"/>
+  <path clip-path="url(#plot)" d="M316.7 529 L316.7 179" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M316.7 526v6" stroke="#222" stroke-width="1.2"/>
+  <path clip-path="url(#plot)" d="M60 242.6 L231.8 242.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M57 242.6h6" stroke="#222" stroke-width="1.2"/>
+  <path clip-path="url(#plot)" d="M60 109 L270 109" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M57 109h6" stroke="#222" stroke-width="1.2"/>
+  <path clip-path="url(#plot)" d="M231.8 242.6 L270 242.6 L316.7 179 L316.7 109 L270 109 L231.8 185.4 L231.8 242.6" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="421" y="534" font-size="15" fill="#222" text-anchor="middle" font-style="italic">u</text>
+  <text x="60" y="45" font-size="15" fill="#222" text-anchor="middle" font-style="italic">v</text>
+  <text x="51" y="546" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="231.8" y="548" font-size="15" fill="#222" text-anchor="middle">27/11</text>
+  <text x="270" y="548" font-size="15" fill="#222" text-anchor="middle">3</text>
+  <text x="316.7" y="548" font-size="15" fill="#222" text-anchor="middle">11/3</text>
+  <text x="52" y="247.6" font-size="15" fill="#222" text-anchor="end">45/11</text>
+  <text x="52" y="114" font-size="15" fill="#222" text-anchor="end">6</text>
+  <text x="295" y="63" font-size="15" fill="#222" text-anchor="start" font-style="italic">v = 2u</text>
+  <text x="383.4" y="82" font-size="15" fill="#222" text-anchor="middle" font-style="italic">v = (15/11)u</text>
+  <text x="324.7" y="189" font-size="15" fill="#222" text-anchor="start">(11/3, 5)</text>
+  <text x="223.8" y="179.4" font-size="15" fill="#222" text-anchor="end">(27/11, 54/11)</text>
+  </g>
+</svg>

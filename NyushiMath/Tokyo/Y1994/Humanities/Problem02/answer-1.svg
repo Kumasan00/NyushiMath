@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 307.6" width="470" height="307.6" role="img" aria-label="(1) の点 P の範囲の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="416" height="253.6"/></clipPath>
+  </defs>
+  <rect width="470" height="307.6" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 240.8H448" marker-end="url(#arrow)"/><path d="M206 285.6V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M264 240.8 L264 66.8 L206 66.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M206 182.8 L264 182.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M26.2 124.8 L206 124.8 L264 182.8 L443.8 182.8" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M264 237.8v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M203 182.8h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M203 66.8h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="456" y="245.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">x</text>
+  <text x="206" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">y</text>
+  <text x="197" y="257.8" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="206" cy="124.8" r="3.6" fill="#1f5f8b"/>
+  <circle cx="264" cy="182.8" r="3.6" fill="#1f5f8b"/>
+  <circle cx="264" cy="66.8" r="3.6" fill="#222"/>
+  <text x="276" y="62.8" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="264" y="259.8" font-size="15" fill="#222" text-anchor="middle">1</text>
+  <text x="198" y="187.8" font-size="15" fill="#222" text-anchor="end">1</text>
+  <text x="218" y="120.8" font-size="15" fill="#222" text-anchor="middle">2</text>
+  <text x="198" y="71.8" font-size="15" fill="#222" text-anchor="end">3</text>
+  </g>
+</svg>

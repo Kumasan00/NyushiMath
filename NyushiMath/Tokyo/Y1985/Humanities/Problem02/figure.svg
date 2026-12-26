@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 308" width="308" height="308" role="img" aria-label="正方形 ABCD と道 AMB，BNC の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="17" y="17" width="274" height="274"/></clipPath>
+  </defs>
+  <rect width="308" height="308" fill="white"/>
+  <path clip-path="url(#plot)" d="M44 264 L264 264 L264 44 L44 44 L44 264" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M44 264 L154 44 L264 264" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M264 264 L44 154 L264 44" fill="none" stroke="#222" stroke-width="1.5"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <circle cx="44" cy="264" r="3.6" fill="#222"/>
+  <text x="30" y="276" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <circle cx="264" cy="264" r="3.6" fill="#222"/>
+  <text x="278" y="276" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <circle cx="264" cy="44" r="3.6" fill="#222"/>
+  <text x="278" y="40" font-size="15" fill="#222" text-anchor="middle">C</text>
+  <circle cx="44" cy="44" r="3.6" fill="#222"/>
+  <text x="30" y="40" font-size="15" fill="#222" text-anchor="middle">D</text>
+  <circle cx="154" cy="44" r="3.6" fill="#222"/>
+  <text x="154" y="34" font-size="15" fill="#222" text-anchor="middle">M</text>
+  <circle cx="44" cy="154" r="3.6" fill="#222"/>
+  <text x="29" y="159" font-size="15" fill="#222" text-anchor="middle">N</text>
+  </g>
+</svg>

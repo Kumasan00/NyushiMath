@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 290" width="290" height="290" role="img" aria-label="A を中心とする正の向きの 60° 回転 f の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="20" y="20" width="250" height="250"/></clipPath>
+  </defs>
+  <rect width="290" height="290" fill="white"/>
+  <path d="M55 245 L236.3 160.5" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M55 245 L72.4 45.8" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M109.4 219.6 L108.7 218.2 L108 216.8 L107.2 215.5 L106.4 214.1 L105.6 212.8 L104.7 211.4 L103.8 210.2 L102.9 208.9 L102 207.6 L101 206.4 L99.9 205.2 L98.9 204.1 L97.8 202.9 L96.7 201.8 L95.5 200.8 L94.4 199.7 L93.2 198.7 L91.9 197.7 L90.7 196.8 L89.4 195.9 L88.1 195 L86.8 194.1 L85.5 193.3 L84.1 192.5 L82.7 191.8 L81.3 191.1 L79.9 190.4 L78.4 189.8 L77 189.2 L75.5 188.6 L74 188.1 L72.5 187.6 L71 187.2 L69.5 186.8 L68 186.4 L66.4 186.1 L64.9 185.8 L63.4 185.6 L61.8 185.4 L60.2 185.2" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="45" y="257" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="248.3" y="162.5" font-size="15" fill="#222" text-anchor="middle">P</text>
+  <text x="72.4" y="37.8" font-size="15" fill="#222" text-anchor="middle">f(P)</text>
+  <text x="104" y="180.8" font-size="15" fill="#222" text-anchor="middle">60°</text>
+  </g>
+</svg>

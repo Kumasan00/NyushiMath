@@ -732,12 +732,12 @@ theorem part2 (k : ℝ) (hk : k ∈ kRange) :
   replace hk : √3 / 3 < k := by rwa [part1] at hk
   exact maxEqFourMin_iff_of_cond_iff hk (cond_iff hk)
 
-/-! ### 別解（傾斜角）
+/-! ### 別解（面積公式）
 
 S を三角形の面積公式で S = (2/3)p²q²|(q - p)/(q + p)| と表し，x = √a, y = √b，
 ρ = (y - x)/(y + x) とおくと S は Kρ か K/ρ（K = 2ab/3）の2値をとる。 -/
 
-namespace Alt.Inclination
+namespace Alt.AreaFormula
 
 /-- 傾きが t₁, t₂（順不同）の P, Q に対し，面積 S = (2/3) p² q² |(q - p)/(q + p)|（三角形の面積公式）。 -/
 theorem area_eq {k p q : ℝ} (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ^ 2 ≠ q ^ 2) :
@@ -853,7 +853,7 @@ theorem four_iff {k : ℝ} (hk : √3 / 3 < k) :
     field_simp
     ring
 
-/-- 理科 (2)・文科 (3) 別解（傾斜角）：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
+/-- 理科 (2)・文科 (3) 別解（面積公式）：S の最大値 M と最小値 m が M = 4m を満たすのは k = 5√3/12。
 
 S は Kρ と K/ρ（ρ < 1）の2値をとるので M = K/ρ, m = Kρ。
 M = 4m ⟺ b = 9a ⟺ k = 5√3/12。 -/
@@ -882,7 +882,7 @@ theorem part2 (k : ℝ) (hk : k ∈ kRange) :
       rcases hval S hS with rfl | rfl
     exacts [hlt.le, le_rfl, le_rfl, hlt.le]
 
-end Alt.Inclination
+end Alt.AreaFormula
 
 /-! ### 別解（相似）
 

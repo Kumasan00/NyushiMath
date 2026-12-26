@@ -425,35 +425,52 @@ end Alt.Algebraic
 
 namespace Alt.Discriminant
 
-/-- 点 (s, s/2) を通る傾き m の直線が x = t で C に接するなら，k = 1/2 - m とおくと，C と直線の
-共有点の x 座標の方程式 kx² - ksx + 9/2 = 0 は x = t を解にもち，判別式は 0。 -/
-theorem root_and_discrim {s t : ℝ} (ht : t ≠ 0) (h : (s, 1 / 2 * s) ∈ tangent (t, f t)) :
-    ∃ k : ℝ, k * t ^ 2 - k * s * t + 9 / 2 = 0 ∧ (k * s) ^ 2 - 4 * k * (9 / 2) = 0 := by
-  have hroot : (1 / 2 - deriv f t) * t ^ 2 - (1 / 2 - deriv f t) * s * t + 9 / 2 = 0 := by
-    have hf : t * f t = 1 / 2 * t ^ 2 + 9 / 2 := by
-      unfold f
-      field_simp
-    simp only [tangent, mem_ofPred_eq] at h
-    linear_combination -t * h - hf
-  -- t は重解：(1/2 - m)t² = 9/2。
-  have hk : (1 / 2 - deriv f t) * t ^ 2 = 9 / 2 := by
-    rw [(hasDerivAt_f ht).deriv]
+/-- 直線 y = mx + n が x = t で C に接するなら，C と直線の共有点の x 座標の方程式
+(1/2 - m)x² - nx + 9/2 = 0 は x = t を重解にもつ。 -/
+theorem eq_mul_sq_of_tangent {t m n : ℝ} (ht : t ≠ 0) (hm : deriv f t = m)
+    (hn : f t = m * t + n) (x : ℝ) :
+    (1 / 2 - m) * x ^ 2 - n * x + 9 / 2 = (1 / 2 - m) * (x - t) ^ 2 := by
+  -- 傾きが等しいことから (1/2 - m)t² = 9/2
+  have hk : (1 / 2 - m) * t ^ 2 = 9 / 2 := by
+    rw [← hm, (hasDerivAt_f ht).deriv]
     field_simp
     ring
-  refine ⟨_, hroot, ?_⟩
-  have hst : (1 / 2 - deriv f t) * s * t = 9 := by linarith
-  have : t ^ 2 * (((1 / 2 - deriv f t) * s) ^ 2 - 4 * (1 / 2 - deriv f t) * (9 / 2)) = 0 := by
-    linear_combination ((1 / 2 - deriv f t) * s * t + 9) * hst - 18 * hk
-  exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero 2 ht)
+  -- (t, f(t)) を通ることから nt = 9 = 2(1/2 - m)t²
+  have hf : t * f t = 1 / 2 * t ^ 2 + 9 / 2 := by
+    unfold f
+    field_simp
+  have hnt : n = 2 * (1 / 2 - m) * t :=
+    mul_left_cancel₀ ht (by linear_combination -t * hn + hf - hk)
+  rw [hnt]
+  linear_combination -hk
 
-/-- 判別式が 0 なので，接点の x 座標は重解 t = ks/(2k) = s/2。 -/
+/-- 直線 y = mx + n が C に接するなら，共有点の方程式 (1/2 - m)x² - nx + 9/2 = 0 は重解をもつので，
+x² の係数は 0 でなく，判別式は 0。 -/
+theorem discrim_eq_zero_of_tangent {t m n : ℝ} (ht : t ≠ 0) (hm : deriv f t = m)
+    (hn : f t = m * t + n) :
+    1 / 2 - m ≠ 0 ∧ n ^ 2 - 4 * (1 / 2 - m) * (9 / 2) = 0 := by
+  have h := eq_mul_sq_of_tangent ht hm hn
+  -- 両辺の係数を比べる
+  have h₀ : 9 / 2 = (1 / 2 - m) * t ^ 2 := by linear_combination h 0
+  have h₁ : n = 2 * (1 / 2 - m) * t := by linear_combination h 0 - h 1
+  refine ⟨fun hk ↦ ?_, by rw [h₀, h₁]; ring⟩
+  rw [hk] at h₀
+  norm_num at h₀
+
+/-- 点 (s, s/2) を通る傾き m の直線 y = mx + (1/2 - m)s が C に接するなら，共有点の方程式は
+(1/2 - m)x² - (1/2 - m)sx + 9/2 = 0 で，判別式が 0 なので，接点の x 座標は重解
+t = (1/2 - m)s/(2(1/2 - m)) = s/2。 -/
 theorem eq_half_of_mem_tangent {s t : ℝ} (ht : t ≠ 0)
     (h : (s, 1 / 2 * s) ∈ tangent (t, f t)) : t = s / 2 := by
-  obtain ⟨k, hroot, hD⟩ := root_and_discrim ht h
-  have hk : k ≠ 0 := by
-    rintro rfl
-    norm_num at hroot
-  have hsq : (k * (2 * t - s)) ^ 2 = 0 := by linear_combination 4 * k * hroot + hD
+  obtain ⟨m, hm⟩ : ∃ m, deriv f t = m := ⟨_, rfl⟩
+  simp only [tangent, mem_ofPred_eq, hm] at h
+  have hn : f t = m * t + (1 / 2 - m) * s := by linear_combination -h
+  obtain ⟨hk, hD⟩ := discrim_eq_zero_of_tangent ht hm hn
+  have hroot := eq_mul_sq_of_tangent ht hm hn t
+  rw [sub_self, zero_pow two_ne_zero, mul_zero] at hroot
+  -- 判別式が 0 なので，方程式は {2(1/2 - m)x - (1/2 - m)s}² = 0 と書ける
+  have hsq : ((1 / 2 - m) * (2 * t - s)) ^ 2 = 0 := by
+    linear_combination 4 * (1 / 2 - m) * hroot + hD
   have := (mul_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hsq)).resolve_left hk
   linarith
 

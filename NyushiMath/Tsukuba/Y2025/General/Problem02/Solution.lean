@@ -442,22 +442,6 @@ theorem part2 :
     have hp' : p = 2 * b * (4 * b ^ 2 - 1) := by linear_combination -h₃ + 2 * b * h₂
     exact lt_iff.1 (hp' ▸ hp)
 
-/-- (2) より 3b² = c² + 1。 -/
-theorem three_mul_sq {p a b c : ℝ} (h : Setting p a b c) : 3 * b ^ 2 = c ^ 2 + 1 := by
-  obtain ⟨h₁, h₂, -⟩ := vieta h
-  have ha : a = -2 * b := by linarith
-  subst ha
-  linarith
-
-/-- (3) 別解（解と係数の関係）：(2) の b，c について，少なくともどちらか一方は整数でない。 -/
-theorem part3 {p a b c : ℝ} (h : Setting p a b c) : (¬∃ m : ℤ, b = m) ∨ ¬∃ n : ℤ, c = n := by
-  -- b，c がともに整数なら c² + 1 = 3b² が 3 の倍数になる
-  by_contra hn
-  push Not at hn
-  obtain ⟨⟨m, rfl⟩, ⟨n, rfl⟩⟩ := hn
-  have key : (3 * m ^ 2 : ℤ) = n ^ 2 + 1 := by exact_mod_cast three_mul_sq h
-  exact not_three_dvd_sq_add_one n ⟨m ^ 2, key.symm⟩
-
 end Alt.Vieta
 
 end NyushiMath.Tsukuba.Y2025.General.Problem02

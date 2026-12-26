@@ -16,8 +16,8 @@ public import Mathlib
 
 namespace NyushiMath.Tohoku.Y2026.Common.BinomialDigit
 
-/-- x > 0，n ≥ 2 のとき，(1 + x)ⁿ を二項定理で展開すると第3項以降はすべて正なので，
-(1 + x)ⁿ > 1 + nx。 -/
+/-- ベルヌーイの不等式：x > 0，n ≥ 2 のとき，(1 + x)ⁿ を二項定理で展開すると第3項以降はすべて
+正なので，(1 + x)ⁿ > 1 + nx。 -/
 theorem one_add_mul_lt_one_add_pow {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : 2 ≤ n) :
     1 + n * x < (1 + x) ^ n := by
   obtain ⟨n, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
@@ -90,20 +90,5 @@ theorem part2 : ⌊(1.001 : ℝ) ^ 1002 * 10 ^ 3000⌋ % 10 = 2 := by
   obtain ⟨M, hM⟩ := one_thousand_one_pow_eq
   rw [mul_ten_pow_eq_div, hM, floor_div_eq]
   omega
-
-namespace Alt.Bernoulli
-
-/-- (1) 別解（ベルヌーイの不等式）：(1.001)⁹⁹⁹ ≥ 1 + 999·0.001 = 1.999 より，
-(1.001)¹⁰⁰⁰ ≥ 1.999·1.001 > 2。 -/
-theorem part1 : 2 < (1.001 : ℝ) ^ 1000 := by
-  rw [show 1000 = 999 + 1 from rfl, pow_succ]
-  -- 指数を文字に置き換えておく（999 のままだと Lean が累乗を展開しようとして再帰の上限に達する）。
-  generalize hn : 999 = n
-  have h := one_add_mul_le_pow (a := (0.001 : ℝ)) (by norm_num) n
-  have hn' : (n : ℝ) = 999 := by rw [← hn]; norm_num
-  rw [show (1 : ℝ) + 0.001 = 1.001 by norm_num, hn'] at h
-  linarith
-
-end Alt.Bernoulli
 
 end NyushiMath.Tohoku.Y2026.Common.BinomialDigit

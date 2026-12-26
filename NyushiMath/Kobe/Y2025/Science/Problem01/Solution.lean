@@ -457,54 +457,149 @@ theorem exists_tangent_iff (k : ℝ) :
         using 1
       norm_num
 
-/-- 0 < x < 1 の共有点の x 座標（x² - x + k = 0 の解）がただ1つ（重解）であるのは，判別式が 0，
-すなわち k = 1/4 のとき。 -/
-theorem encard_sq_sub_eq_neg_eq_one_iff (k : ℝ) :
-    {x : ℝ | x ^ 2 - x = -k}.encard = 1 ↔ k = 1 / 4 := by
-  rw [encard_sq_sub_eq]
-  constructor
-  · intro h
-    split_ifs at h with h₁ h₂
-    · norm_num at h
-    · linarith
-    · norm_num at h
-  · rintro rfl
+/-- 接線の傾きが k のとき，0 < x < 1 で f(x) - g(x) = -(x - t)²(x + 2t) となるので，
+ℓ が x = t（0 < t < 1）で C に接するなら，0 < x < 1 の共有点は接点だけ。 -/
+theorem eq_of_tangent {k t x : ℝ} (ht : t ∈ Set.Ioo 0 1) (hft : f t = g k t)
+    (hd : HasDerivAt f k t) (hx : x ∈ Set.Ioo 0 1) (hfx : f x = g k x) : x = t := by
+  have hk : k = -3 * t ^ 2 + 1 := hd.unique (hasDerivAt_f_of_mem ht)
+  rw [f_eq_neg_of_mem (Or.inr (Set.Ioo_subset_Icc_self ht)), g] at hft
+  rw [f_eq_neg_of_mem (Or.inr (Set.Ioo_subset_Icc_self hx)), g] at hfx
+  have h : (x - t) ^ 2 * (x + 2 * t) = 0 := by
+    linear_combination hft - hfx - (x - t) * hk
+  have := (mul_eq_zero.1 h).resolve_right (by linarith [hx.1, ht.1])
+  linarith [pow_eq_zero_iff two_ne_zero |>.1 this]
+
+/-- k > 0 で，0 < x < 1 の共有点が x = t だけなら，ℓ は x = t で C に接する：x = 0，1 では
+f(x) < g(x) なので，0 < u < 1 で f(u) > g(u) となる u があれば，中間値の定理より 0 < x < u と
+u < x < 1 に1つずつ共有点ができる。よって 0 < x < 1 で f(x) - g(x) ≦ 0 であり，f(x) - g(x) は
+x = t で極大値 0 をとるので，f'(t) - k = 0。 -/
+theorem hasDerivAt_of_unique {k t : ℝ} (hk : 0 < k) (ht : t ∈ Set.Ioo 0 1) (hft : f t = g k t)
+    (huniq : ∀ x ∈ Set.Ioo 0 1, f x = g k x → x = t) : HasDerivAt f k t := by
+  have hcont : Continuous fun x ↦ f x - g k x := by
+    unfold f g
+    fun_prop
+  have h0 : f 0 - g k 0 < 0 := by
+    simp only [f, g]
     norm_num
+    exact hk
+  have h1 : f 1 - g k 1 < 0 := by
+    simp only [f, g]
+    norm_num
+    exact hk
+  have hle : ∀ u ∈ Set.Ioo (0 : ℝ) 1, f u - g k u ≤ 0 := by
+    intro u hu
+    by_contra! hpos
+    obtain ⟨x, hx, hx'⟩ := intermediate_value_Ioo hu.1.le hcont.continuousOn ⟨h0, hpos⟩
+    obtain ⟨y, hy, hy'⟩ := intermediate_value_Ioo' hu.2.le hcont.continuousOn ⟨h1, hpos⟩
+    have hxt := huniq x ⟨hx.1, hx.2.trans hu.2⟩ (sub_eq_zero.1 hx')
+    have hyt := huniq y ⟨hu.1.trans hy.1, hy.2⟩ (sub_eq_zero.1 hy')
+    linarith [hx.2, hy.1]
+  have hmax : IsLocalMax (fun x ↦ f x - g k x) t := by
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with x hx
+    rw [sub_eq_zero.2 hft]
+    exact hle x hx
+  have hg : HasDerivAt (g k) k t := by
+    have h := ((hasDerivAt_id' t).add_const 1).const_mul k
+    rw [mul_one] at h
+    exact h
+  have hd := hasDerivAt_f_of_mem ht
+  have := hmax.hasDerivAt_eq_zero (hd.sub hg)
+  rwa [sub_eq_zero.1 this] at hd
 
-/-- 0 < k ≦ 1/4 のとき，共有点は x = -1，x² - x = k の2解，0 < x < 1 の共有点（x² - x = -k の解）
-なので，ちょうど4つであるのは 0 < x < 1 の共有点がただ1つのとき。 -/
-theorem encard_eq_four_iff_of_pos_of_le {k : ℝ} (hk : 0 < k) (hk' : k ≤ 1 / 4) :
-    {x | f x = g k x}.encard = 4 ↔ {x : ℝ | x ^ 2 - x = -k}.encard = 1 := by
-  rw [encard_of_pos_of_le hk hk', encard_sq_sub_eq k, encard_sq_sub_eq (-k)]
-  simp only [show (0 : ℝ) < k + 1 / 4 by linarith, ↓reduceIte]
-  split_ifs <;> norm_num
+/-- k > 0 のとき，0 < x < 1 の共有点がただ1つであるのは，ℓ が 0 < x < 1 の範囲で C に接するとき。 -/
+theorem encard_Ioo_eq_one_iff_tangent {k : ℝ} (hk : 0 < k) :
+    {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard = 1 ↔
+      ∃ t ∈ Set.Ioo 0 1, f t = g k t ∧ HasDerivAt f k t := by
+  rw [Set.encard_eq_one]
+  constructor
+  · rintro ⟨t, h⟩
+    obtain ⟨ht, hft⟩ : t ∈ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x} := h ▸ Set.mem_singleton t
+    exact ⟨t, ht, hft, hasDerivAt_of_unique hk ht hft fun x hx hfx ↦
+      Set.mem_singleton_iff.1 (h ▸ ⟨hx, hfx⟩)⟩
+  · rintro ⟨t, ht, hft, hd⟩
+    exact ⟨t, Set.eq_singleton_iff_unique_mem.2
+      ⟨⟨ht, hft⟩, fun x hx ↦ eq_of_tangent ht hft hd hx.1 hx.2⟩⟩
 
-/-- 点 (-1, 0) はつねに共有点で，C の概形から，C と ℓ がちょうど4つの共有点をもつのは，
-ℓ が 0 < x < 1 の範囲で C に接するとき（-1 < x < 0，0 < x < 1，x > 1 にそれぞれ1つずつ
-共有点をもつとき）である。 -/
+/-- k > 0 のとき，共有点の x 座標は -1，-1 < x の範囲の x² - x = k の解，0 < x < 1 の共有点に
+分かれる。 -/
+theorem encard_eq_add_of_pos {k : ℝ} (hk : 0 < k) :
+    {x | f x = g k x}.encard =
+      1 + ({x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard +
+        {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard) := by
+  have heq : {x | f x = g k x} =
+      {-1} ∪ ({x : ℝ | -1 < x ∧ x ^ 2 - x = k} ∪ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}) := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff]
+    constructor
+    · intro hx
+      rcases (f_eq_g_iff k x).1 hx with h | ⟨h, h'⟩ | ⟨h, h'⟩
+      · exact Or.inl h
+      · rcases (abs_eq hk.le).1 h' with h' | h'
+        · exact Or.inr (Or.inl ⟨h, h'⟩)
+        · -- x² - x = -k < 0 より 0 < x < 1
+          exact Or.inr (Or.inr ⟨⟨by nlinarith, by nlinarith⟩, hx⟩)
+      · nlinarith
+    · rintro (h | ⟨h, h'⟩ | ⟨-, h⟩)
+      · exact (f_eq_g_iff k x).2 (Or.inl h)
+      · exact (f_eq_g_iff k x).2 (Or.inr (Or.inl ⟨h, by rw [h', abs_of_pos hk]⟩))
+      · exact h
+  rw [heq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_singleton]
+  · rw [Set.disjoint_left]
+    rintro x ⟨-, h₁⟩ ⟨⟨h₂, h₃⟩, -⟩
+    nlinarith [mul_pos h₂ (sub_pos.2 h₃)]
+  · rw [Set.disjoint_singleton_left]
+    rintro (⟨h, -⟩ | ⟨⟨h, -⟩, -⟩) <;> norm_num at h
+
+/-- k > 0 で，0 < x < 1 に共有点 x があるなら，k = x(1 - x) < 2 なので，x² - x = k の2解は
+ともに -1 より大きい。 -/
+theorem encard_eq_two_of_mem {k x : ℝ} (hk : 0 < k) (hx : x ∈ Set.Ioo 0 1) (hfx : f x = g k x) :
+    {x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard = 2 := by
+  have hk2 : k < 2 := by
+    rw [f_eq_neg_of_mem (Or.inr (Set.Ioo_subset_Icc_self hx)), g] at hfx
+    have : k = x * (1 - x) :=
+      mul_right_cancel₀ (show x + 1 ≠ 0 by linarith [hx.1]) (by linear_combination -hfx)
+    nlinarith [hx.1, hx.2]
+  have heq : {x : ℝ | -1 < x ∧ x ^ 2 - x = k} = {x : ℝ | x ^ 2 - x = k} := by
+    ext y
+    simp only [Set.mem_ofPred_eq, and_iff_right_iff_imp]
+    intro hy
+    nlinarith
+  rw [heq, encard_sq_sub_eq, ite_eq_left (by linarith)]
+
+/-- k > 0 のとき，C と ℓ の共有点がちょうど4つであるのは，0 < x < 1 の共有点がただ1つのとき。
+0 < x < 1 に共有点がなければ共有点は高々3個で，あれば，ほかの共有点は x = -1 と x² - x = k の
+2解の3個。 -/
+theorem encard_eq_four_iff_of_pos {k : ℝ} (hk : 0 < k) :
+    {x | f x = g k x}.encard = 4 ↔ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard = 1 := by
+  rw [encard_eq_add_of_pos hk]
+  rcases Set.eq_empty_or_nonempty {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x} with h | ⟨x, hx, hfx⟩
+  · have h₂ : {x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard ≤ 2 :=
+      (Set.encard_le_encard (Set.sep_subset_ofPred (Set.Ioi (-1)) _)).trans
+        (encard_sq_sub_eq_le_two k)
+    rw [h, Set.encard_empty, add_zero]
+    refine iff_of_false (fun h₄ ↦ ?_) (by norm_num)
+    have := h₄ ▸ add_le_add_right h₂ 1
+    norm_num at this
+  · rw [encard_eq_two_of_mem hk hx hfx, ← add_assoc, show (1 + 2 : ℕ∞) = 3 by norm_num,
+      show (4 : ℕ∞) = 3 + 1 by norm_num]
+    exact (ENat.add_right_injective_of_ne_top (n := 3) (by norm_num)).eq_iff
+
+/-- 点 (-1, 0) はつねに共有点で，C と ℓ がちょうど4つの共有点をもつのは，ℓ が 0 < x < 1 の範囲で
+C に接するとき（-1 < x < 0，0 < x < 1，x > 1 にそれぞれ1つずつ共有点をもつとき）である。 -/
 theorem encard_eq_four_iff_tangent (k : ℝ) :
     (C ∩ ℓ k).encard = 4 ↔ ∃ t ∈ Set.Ioo 0 1, f t = g k t ∧ HasDerivAt f k t := by
-  rw [exists_tangent_iff, encard_inter_eq]
+  rw [encard_inter_eq]
   rcases le_or_gt k 0 with hk | hk
-  · -- k ≦ 0 のとき共有点は高々3個で，接することもない
-    have h₃ := encard_le_three_of_nonpos hk
-    constructor
-    · intro h
+  · -- k ≦ 0 のとき共有点は高々3個で，0 < x < 1 では f(x) > 0 ≧ g(x) なので接することもない
+    refine iff_of_false (fun h ↦ ?_) ?_
+    · have h₃ := encard_le_three_of_nonpos hk
       rw [h] at h₃
       norm_num at h₃
-    · intro h
-      linarith
-  rcases le_or_gt k (1 / 4) with hk' | hk'
-  · -- 0 < k ≦ 1/4 のとき，0 < x < 1 の共有点がただ1つ（重解）であることと接することは同値
-    rw [encard_eq_four_iff_of_pos_of_le hk hk', encard_sq_sub_eq_neg_eq_one_iff]
-  · -- k > 1/4 のとき共有点は高々3個で，接することもない
-    have h₃ := encard_le_three_of_quarter_lt hk'
-    constructor
-    · intro h
-      rw [h] at h₃
-      norm_num at h₃
-    · intro h
-      linarith
+    · rintro ⟨t, ht, hft, -⟩
+      have := f_pos_of_mem (Or.inl ht)
+      rw [hft, g] at this
+      nlinarith [ht.1]
+  · rw [encard_eq_four_iff_of_pos hk, encard_Ioo_eq_one_iff_tangent hk]
 
 /-- (2) 別解（接線）：C と ℓ がちょうど4つの共有点をもつのは k = 1/4 のときである。 -/
 theorem part2 (k : ℝ) : (C ∩ ℓ k).encard = 4 ↔ k = 1 / 4 :=

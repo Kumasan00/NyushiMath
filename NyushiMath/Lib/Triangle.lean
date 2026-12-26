@@ -4,8 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.Angle
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
-import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Vector
 
 /-!

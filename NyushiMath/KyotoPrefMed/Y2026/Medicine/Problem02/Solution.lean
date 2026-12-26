@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.RegularPolygon
 import NyushiMath.Lib.Triangle
 

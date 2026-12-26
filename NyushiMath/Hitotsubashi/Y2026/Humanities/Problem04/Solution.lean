@@ -3,7 +3,6 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
-import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Distance
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Tetrahedron

@@ -32,7 +32,6 @@ import NyushiMath.Lib.Coordinate
   `InnerProductGeometry.cos_angle_mul_norm_mul_norm`。
 - 直角 ⟺ 内積が 0：∠ABC = π/2 ⟺ BA→·BC→ = 0（座標平面・座標空間では成分の式）。
 - 角と「一直線上にない」：A ≠ B，C ≠ B のとき，A, B, C が一直線上にある ⟺ ∠ABC = 0 または π。
-  0 < ∠ABC < π なら A, B, C は三角形をなす。
 - 二等辺三角形の底角：BA = BC なら ∠BAC = (π - ∠ABC)/2。
 - 2つのベクトルのなす角は偏角の差：大きさ r, s（> 0），偏角 α, β のベクトルのなす角の余弦は
   cos(α - β)，|α - β| ≤ π ならなす角は |α - β|（中心角 ∠XOY の形も）。傾き m₁, m₂ の向きのベクトル
@@ -314,12 +313,6 @@ theorem inner_vsub_vsub_eq_dist_mul_cos (A B C : P) :
 theorem collinear_iff_angle {A B C : P} (hA : A ≠ B) (hC : C ≠ B) :
     Collinear ℝ {A, B, C} ↔ ∠ A B C = 0 ∨ ∠ A B C = π := by
   rw [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, or_iff_right hA, or_iff_right hC]
-
-/-- 0 < ∠ABC < π なら A, B, C は三角形をなす（一直線上にない）。`collinear_iff_angle` から。 -/
-theorem affineIndependent_of_angle_mem_Ioo {A B C : P} (hA : A ≠ B) (hC : C ≠ B)
-    (h : ∠ A B C ∈ Set.Ioo 0 π) : AffineIndependent ℝ ![A, B, C] := by
-  rw [affineIndependent_iff_not_collinear_set, collinear_iff_angle hA hC]
-  exact not_or.2 ⟨h.1.ne', h.2.ne⟩
 
 end LawOfCosines
 

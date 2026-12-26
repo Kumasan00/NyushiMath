@@ -520,69 +520,233 @@ theorem encard_Ioo_eq_one_iff_tangent {k : ℝ} (hk : 0 < k) :
     exact ⟨t, Set.eq_singleton_iff_unique_mem.2
       ⟨⟨ht, hft⟩, fun x hx ↦ eq_of_tangent ht hft hd hx.1 hx.2⟩⟩
 
-/-- k > 0 のとき，共有点の x 座標は -1，-1 < x の範囲の x² - x = k の解，0 < x < 1 の共有点に
-分かれる。 -/
+/-- f₀(x) = x³ - x は f₀''(x) = 6x なので，x ≦ 0 で上に凸。 -/
+theorem strictConcaveOn_cube_sub : StrictConcaveOn ℝ (Set.Iic 0) fun x : ℝ ↦ x ^ 3 - x := by
+  refine strictConcaveOn_of_deriv2_neg (convex_Iic 0) (by fun_prop) fun x hx ↦ ?_
+  rw [interior_Iic, Set.mem_Iio] at hx
+  rw [Function.iterate_succ_apply, Function.iterate_one,
+    funext fun x ↦ (hasDerivAt_cube_sub x).deriv,
+    (((hasDerivAt_pow 2 x).const_mul 3).sub_const 1).deriv]
+  norm_num
+  linarith
+
+/-- f₀(x) = x³ - x は f₀''(x) = 6x なので，x ≧ 0 で下に凸。 -/
+theorem strictConvexOn_cube_sub : StrictConvexOn ℝ (Set.Ici 0) fun x : ℝ ↦ x ^ 3 - x := by
+  refine strictConvexOn_of_deriv2_pos (convex_Ici 0) (by fun_prop) fun x hx ↦ ?_
+  rw [interior_Ici, Set.mem_Ioi] at hx
+  rw [Function.iterate_succ_apply, Function.iterate_one,
+    funext fun x ↦ (hasDerivAt_cube_sub x).deriv,
+    (((hasDerivAt_pow 2 x).const_mul 3).sub_const 1).deriv]
+  norm_num
+  exact hx
+
+/-- f は -1 ≦ x ≦ 0 で上に凸（f = f₀）。 -/
+theorem strictConcaveOn_f_Icc : StrictConcaveOn ℝ (Set.Icc (-1) 0) f :=
+  (strictConcaveOn_cube_sub.subset Set.Icc_subset_Iic_self (convex_Icc _ _)).congr
+    fun _ hx ↦ (f_eq_of_mem (Or.inl hx)).symm
+
+/-- f は x ≧ 1 で下に凸（f = f₀）。 -/
+theorem strictConvexOn_f_Ici : StrictConvexOn ℝ (Set.Ici 1) f :=
+  (strictConvexOn_cube_sub.subset (Set.Ici_subset_Ici.2 zero_le_one) (convex_Ici _)).congr
+    fun _ hx ↦ (f_eq_of_mem (Or.inr hx)).symm
+
+/-- f は x ≦ -1 で下に凸（f = -f₀）。 -/
+theorem strictConvexOn_f_Iic : StrictConvexOn ℝ (Set.Iic (-1)) f :=
+  (strictConcaveOn_cube_sub.subset (Set.Iic_subset_Iic.2 (by norm_num)) (convex_Iic _)).neg.congr
+    fun x hx ↦ by
+      rw [f_eq_neg_of_mem (Or.inl hx), Pi.neg_apply]
+      ring
+
+/-- ℓ 上の2点 (x, g(x))，(y, g(y)) を結ぶ直線の傾きは k。 -/
+theorem slope_g {k x y : ℝ} (h : x < y) : (g k y - g k x) / (y - x) = k := by
+  rw [div_eq_iff (sub_pos.2 h).ne', g, g]
+  ring
+
+/-- f(-1) = g(-1) = 0。 -/
+theorem f_neg_one_eq (k : ℝ) : f (-1) = g k (-1) := by
+  norm_num [f, g]
+
+/-- C は -1 ≦ x ≦ 0 で上に凸で，ℓ とは x = -1 で交わるので，-1 < x < 0 の共有点は高々1つ。 -/
+theorem subsingleton_Ioo_neg_one (k : ℝ) :
+    {x ∈ Set.Ioo (-1 : ℝ) 0 | f x = g k x}.Subsingleton := by
+  have key : ∀ u ∈ Set.Ioo (-1 : ℝ) 0, ∀ v ∈ Set.Ioo (-1 : ℝ) 0,
+      f u = g k u → f v = g k v → ¬u < v := by
+    intro u hu v hv hfu hfv huv
+    have := strictConcaveOn_f_Icc.slope_anti_adjacent ⟨le_rfl, by norm_num⟩
+      (Set.Ioo_subset_Icc_self hv) hu.1 huv
+    rw [f_neg_one_eq k, hfu, hfv, slope_g hu.1, slope_g huv] at this
+    exact lt_irrefl _ this
+  rintro u ⟨hu, hfu⟩ v ⟨hv, hfv⟩
+  exact le_antisymm (not_lt.1 (key v hv u hu hfv hfu)) (not_lt.1 (key u hu v hv hfu hfv))
+
+/-- 0 < k < 2 のとき，-1 < x < 0 の共有点はただ1つ：x = -1 での C の右側の接線の傾きは 2 > k なので，
+x = -1 のすぐ右では C は ℓ より上にあり，x = 0 では下にある。 -/
+theorem encard_Ioo_neg_one_eq_one {k : ℝ} (hk : 0 < k) (hk2 : k < 2) :
+    {x ∈ Set.Ioo (-1 : ℝ) 0 | f x = g k x}.encard = 1 := by
+  refine le_antisymm (Set.encard_le_one_iff_subsingleton.2 (subsingleton_Ioo_neg_one k))
+    (Set.one_le_encard_iff_nonempty.2 ?_)
+  -- x = -1 のすぐ右で f(x) > g(x)
+  obtain ⟨u, hu, hpos⟩ : ∃ u ∈ Set.Ioo (-1 : ℝ) 0, 0 < f u - g k u := by
+    have hd := (hasDerivAt_cube_sub (-1)).tendsto_slope.eventually_const_lt
+      (show k < 3 * (-1) ^ 2 - 1 by linarith)
+    obtain ⟨u, hs, hu⟩ := ((hd.filter_mono (nhdsGT_le_nhdsNE _)).and
+      (Ioo_mem_nhdsGT (show (-1 : ℝ) < 0 by norm_num))).exists
+    refine ⟨u, hu, ?_⟩
+    rw [slope_def_field, lt_div_iff₀ (by linarith [hu.1])] at hs
+    rw [f_eq_of_mem (Or.inl (Set.Ioo_subset_Icc_self hu)), g]
+    linarith
+  have hcont : Continuous fun x ↦ f x - g k x := by
+    unfold f g
+    fun_prop
+  have h0 : f 0 - g k 0 < 0 := by
+    simp only [f, g]
+    norm_num
+    exact hk
+  obtain ⟨x, hx, hx'⟩ := intermediate_value_Ioo' hu.2.le hcont.continuousOn ⟨h0, hpos⟩
+  exact ⟨x, ⟨hu.1.trans hx.1, hx.2⟩, sub_eq_zero.1 hx'⟩
+
+/-- k > 0 のとき，x > 1 の共有点はただ1つ：C は x ≧ 1 で下に凸で，x = 1 では ℓ より下，
+x = k + 1 では ℓ より上にある。 -/
+theorem encard_Ioi_one_eq_one {k : ℝ} (hk : 0 < k) :
+    {x ∈ Set.Ioi (1 : ℝ) | f x = g k x}.encard = 1 := by
+  have hf1 : f 1 = 0 := by norm_num [f]
+  refine le_antisymm (Set.encard_le_one_iff_subsingleton.2 ?_)
+    (Set.one_le_encard_iff_nonempty.2 ?_)
+  · have key : ∀ u ∈ Set.Ioi (1 : ℝ), ∀ v ∈ Set.Ioi (1 : ℝ),
+        f u = g k u → f v = g k v → ¬u < v := by
+      intro u hu v hv hfu hfv huv
+      have hu : 1 < u := hu
+      have := strictConvexOn_f_Ici.slope_strict_mono_adjacent Set.self_mem_Ici
+        (Set.Ioi_subset_Ici_self hv) hu huv
+      -- (1, 0) は ℓ より下なので，(1, 0) と (u, g(u)) を結ぶ直線の傾きは k より大きい
+      rw [hf1, hfu, hfv, slope_g huv, div_lt_iff₀ (by linarith), g] at this
+      linarith
+    rintro u ⟨hu, hfu⟩ v ⟨hv, hfv⟩
+    exact le_antisymm (not_lt.1 (key v hv u hu hfv hfu)) (not_lt.1 (key u hu v hv hfu hfv))
+  · have hcont : Continuous fun x ↦ f x - g k x := by
+      unfold f g
+      fun_prop
+    have h1 : f 1 - g k 1 < 0 := by
+      rw [hf1, g]
+      linarith
+    have hpos : 0 < f (k + 1) - g k (k + 1) := by
+      rw [f_eq_of_mem (Or.inr (show 1 ≤ k + 1 by linarith)), g,
+        show (k + 1) ^ 3 - (k + 1) - k * (k + 1 + 1) = k ^ 2 * (k + 2) by ring]
+      positivity
+    obtain ⟨x, hx, hx'⟩ := intermediate_value_Ioo (show 1 ≤ k + 1 by linarith)
+      hcont.continuousOn ⟨h1, hpos⟩
+    exact ⟨x, hx.1, sub_eq_zero.1 hx'⟩
+
+/-- x ≠ -1，0，1 では f(x) > 0。 -/
+theorem f_pos_of_ne {x : ℝ} (h : x ≠ -1) (h0 : x ≠ 0) (h1 : x ≠ 1) : 0 < f x := by
+  have key : ∀ y : ℝ, 0 < y → y ≠ 1 → 0 < f y := fun y hy hy1 ↦
+    f_pos_of_mem (hy1.lt_or_gt.imp (fun h ↦ ⟨hy, h⟩) id)
+  rcases h0.lt_or_gt with hx | hx
+  · rw [← f_neg]
+    exact key (-x) (by linarith) fun h' ↦ h (by linarith)
+  · exact key x hx h1
+
+/-- k > 0 のとき，x < -1 では f(x) > 0 > g(x) で，x = 0，1 でも f(x) = 0 < g(x) なので，共有点は，
+x = -1 と，-1 < x < 0，0 < x < 1，x > 1 の共有点に分かれる。 -/
 theorem encard_eq_add_of_pos {k : ℝ} (hk : 0 < k) :
     {x | f x = g k x}.encard =
-      1 + ({x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard +
-        {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard) := by
-  have heq : {x | f x = g k x} =
-      {-1} ∪ ({x : ℝ | -1 < x ∧ x ^ 2 - x = k} ∪ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}) := by
+      1 + ({x ∈ Set.Ioo (-1 : ℝ) 0 | f x = g k x}.encard +
+        ({x ∈ Set.Ioi (1 : ℝ) | f x = g k x}.encard +
+          {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard)) := by
+  have heq : {x | f x = g k x} = {-1} ∪ ({x ∈ Set.Ioo (-1 : ℝ) 0 | f x = g k x} ∪
+      ({x ∈ Set.Ioi (1 : ℝ) | f x = g k x} ∪ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x})) := by
     ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff, Set.mem_Ioo, Set.mem_Ioi]
     constructor
     · intro hx
-      rcases (f_eq_g_iff k x).1 hx with h | ⟨h, h'⟩ | ⟨h, h'⟩
+      rcases lt_trichotomy x (-1) with h | h | h
+      · have := f_pos_of_ne h.ne (by linarith) (by linarith)
+        rw [hx, g] at this
+        nlinarith
       · exact Or.inl h
-      · rcases (abs_eq hk.le).1 h' with h' | h'
-        · exact Or.inr (Or.inl ⟨h, h'⟩)
-        · -- x² - x = -k < 0 より 0 < x < 1
-          exact Or.inr (Or.inr ⟨⟨by nlinarith, by nlinarith⟩, hx⟩)
-      · nlinarith
-    · rintro (h | ⟨h, h'⟩ | ⟨-, h⟩)
-      · exact (f_eq_g_iff k x).2 (Or.inl h)
-      · exact (f_eq_g_iff k x).2 (Or.inr (Or.inl ⟨h, by rw [h', abs_of_pos hk]⟩))
-      · exact h
-  rw [heq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_singleton]
+      rcases lt_trichotomy x 0 with h0 | rfl | h0
+      · exact Or.inr (Or.inl ⟨⟨h, h0⟩, hx⟩)
+      · norm_num [f, g] at hx
+        linarith
+      rcases lt_trichotomy x 1 with h1 | rfl | h1
+      · exact Or.inr (Or.inr (Or.inr ⟨⟨h0, h1⟩, hx⟩))
+      · norm_num [f, g] at hx
+        linarith
+      · exact Or.inr (Or.inr (Or.inl ⟨h1, hx⟩))
+    · rintro (rfl | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩)
+      · exact f_neg_one_eq k
+      all_goals exact h
+  rw [heq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_union_eq, Set.encard_singleton]
   · rw [Set.disjoint_left]
-    rintro x ⟨-, h₁⟩ ⟨⟨h₂, h₃⟩, -⟩
-    nlinarith [mul_pos h₂ (sub_pos.2 h₃)]
+    rintro x ⟨h₁, -⟩ ⟨h₂, -⟩
+    exact lt_asymm h₁ h₂.2
+  · rw [Set.disjoint_left]
+    rintro x ⟨h₁, -⟩ (⟨h₂, -⟩ | ⟨h₂, -⟩)
+    · have h₂ : 1 < x := h₂
+      linarith [h₁.2]
+    · exact lt_asymm h₁.2 h₂.1
   · rw [Set.disjoint_singleton_left]
-    rintro (⟨h, -⟩ | ⟨⟨h, -⟩, -⟩) <;> norm_num at h
-
-/-- k > 0 で，0 < x < 1 に共有点 x があるなら，k = x(1 - x) < 2 なので，x² - x = k の2解は
-ともに -1 より大きい。 -/
-theorem encard_eq_two_of_mem {k x : ℝ} (hk : 0 < k) (hx : x ∈ Set.Ioo 0 1) (hfx : f x = g k x) :
-    {x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard = 2 := by
-  have hk2 : k < 2 := by
-    rw [f_eq_neg_of_mem (Or.inr (Set.Ioo_subset_Icc_self hx)), g] at hfx
-    have : k = x * (1 - x) :=
-      mul_right_cancel₀ (show x + 1 ≠ 0 by linarith [hx.1]) (by linear_combination -hfx)
-    nlinarith [hx.1, hx.2]
-  have heq : {x : ℝ | -1 < x ∧ x ^ 2 - x = k} = {x : ℝ | x ^ 2 - x = k} := by
-    ext y
-    simp only [Set.mem_ofPred_eq, and_iff_right_iff_imp]
-    intro hy
-    nlinarith
-  rw [heq, encard_sq_sub_eq, ite_eq_left (by linarith)]
+    rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> norm_num at h
 
 /-- k > 0 のとき，C と ℓ の共有点がちょうど4つであるのは，0 < x < 1 の共有点がただ1つのとき。
-0 < x < 1 に共有点がなければ共有点は高々3個で，あれば，ほかの共有点は x = -1 と x² - x = k の
-2解の3個。 -/
+0 < x < 1 に共有点がなければ共有点は高々3個。あれば，そこで k(x + 1) = f(x) < x より k < 2 なので，
+ほかの共有点は x = -1 と，-1 < x < 0，x > 1 に1つずつの3個。 -/
 theorem encard_eq_four_iff_of_pos {k : ℝ} (hk : 0 < k) :
     {x | f x = g k x}.encard = 4 ↔ {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x}.encard = 1 := by
-  rw [encard_eq_add_of_pos hk]
+  rw [encard_eq_add_of_pos hk, encard_Ioi_one_eq_one hk]
   rcases Set.eq_empty_or_nonempty {x ∈ Set.Ioo (0 : ℝ) 1 | f x = g k x} with h | ⟨x, hx, hfx⟩
-  · have h₂ : {x : ℝ | -1 < x ∧ x ^ 2 - x = k}.encard ≤ 2 :=
-      (Set.encard_le_encard (Set.sep_subset_ofPred (Set.Ioi (-1)) _)).trans
-        (encard_sq_sub_eq_le_two k)
+  · have h₁ := Set.encard_le_one_iff_subsingleton.2 (subsingleton_Ioo_neg_one k)
     rw [h, Set.encard_empty, add_zero]
     refine iff_of_false (fun h₄ ↦ ?_) (by norm_num)
-    have := h₄ ▸ add_le_add_right h₂ 1
+    have := h₄ ▸ add_le_add_right (add_le_add_left h₁ 1) 1
     norm_num at this
-  · rw [encard_eq_two_of_mem hk hx hfx, ← add_assoc, show (1 + 2 : ℕ∞) = 3 by norm_num,
-      show (4 : ℕ∞) = 3 + 1 by norm_num]
+  · have hk2 : k < 2 := by
+      rw [f_eq_neg_of_mem (Or.inr (Set.Ioo_subset_Icc_self hx)), g] at hfx
+      nlinarith [hx.1, pow_pos hx.1 3]
+    rw [encard_Ioo_neg_one_eq_one hk hk2, ← add_assoc, ← add_assoc,
+      show (1 + 1 + 1 : ℕ∞) = 3 by norm_num, show (4 : ℕ∞) = 3 + 1 by norm_num]
     exact (ENat.add_right_injective_of_ne_top (n := 3) (by norm_num)).eq_iff
+
+/-- k ≦ 0 のとき，共有点は高々3個：x > -1 では f(x) ≧ 0 ≧ g(x) なので，k = 0 なら共有点の x 座標は
+-1，0，1 だけで，k < 0 なら x ≦ -1 の範囲にしかなく，C はそこで下に凸なので，x = -1 のほかに
+高々1つ。 -/
+theorem encard_le_three_of_nonpos {k : ℝ} (hk : k ≤ 0) : {x | f x = g k x}.encard ≤ 3 := by
+  rcases hk.eq_or_lt with rfl | hk
+  · have hsub : {x | f x = g 0 x} ⊆ {-1, 0, 1} := by
+      intro x hx
+      by_contra hne
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hne
+      have := f_pos_of_ne hne.1 hne.2.1 hne.2.2
+      rw [show f x = g 0 x from hx, g, zero_mul] at this
+      exact lt_irrefl _ this
+    refine (Set.encard_le_encard hsub).trans ?_
+    rw [Set.encard_insert_of_notMem (by norm_num), Set.encard_pair (by norm_num)]
+    norm_num
+  · have hss : {x ∈ Set.Iio (-1 : ℝ) | f x = g k x}.Subsingleton := by
+      have key : ∀ u ∈ Set.Iio (-1 : ℝ), ∀ v ∈ Set.Iio (-1 : ℝ),
+          f u = g k u → f v = g k v → ¬u < v := by
+        intro u hu v hv hfu hfv huv
+        have := strictConvexOn_f_Iic.slope_strict_mono_adjacent (Set.Iio_subset_Iic_self hu)
+          Set.self_mem_Iic huv hv
+        rw [f_neg_one_eq k, hfu, hfv, slope_g huv, slope_g hv] at this
+        exact lt_irrefl _ this
+      rintro u ⟨hu, hfu⟩ v ⟨hv, hfv⟩
+      exact le_antisymm (not_lt.1 (key v hv u hu hfv hfu)) (not_lt.1 (key u hu v hv hfu hfv))
+    have hsub : {x | f x = g k x} ⊆ {-1} ∪ {x ∈ Set.Iio (-1 : ℝ) | f x = g k x} := by
+      intro x hx
+      rcases lt_trichotomy x (-1) with h | h | h
+      · exact Or.inr ⟨h, hx⟩
+      · exact Or.inl h
+      · have h₀ : 0 ≤ f x := abs_nonneg _
+        rw [show f x = g k x from hx, g] at h₀
+        nlinarith
+    calc {x | f x = g k x}.encard
+        ≤ ({-1} : Set ℝ).encard + {x ∈ Set.Iio (-1 : ℝ) | f x = g k x}.encard :=
+          (Set.encard_le_encard hsub).trans (Set.encard_union_le _ _)
+      _ ≤ 1 + 1 := by
+          rw [Set.encard_singleton]
+          exact add_le_add le_rfl (Set.encard_le_one_iff_subsingleton.2 hss)
+      _ ≤ 3 := by norm_num
 
 /-- 点 (-1, 0) はつねに共有点で，C と ℓ がちょうど4つの共有点をもつのは，ℓ が 0 < x < 1 の範囲で
 C に接するとき（-1 < x < 0，0 < x < 1，x > 1 にそれぞれ1つずつ共有点をもつとき）である。 -/

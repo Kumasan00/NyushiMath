@@ -8,7 +8,11 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 ## 対象
 
-2025年度入試（現行学習指導要領の初年度）以降の、次の大学の一般選抜（前期日程・後期日程）の数学。共通テスト利用方式、数学単独でない試験（総合問題など）は対象外。
+1985年度入試以降の、大学の一般選抜（2020年度入試までは一般入試。国公立大学は前期日程・後期日程で、その区分がない年度は2次試験）の数学。共通テスト・センター試験の利用方式、数学単独でない試験（総合問題など）は対象外。
+
+問題文の保存と形式化は別の段階で、形式化していない問題は問題文（README.md）だけを置く（「構成」節）。
+
+これまでに扱った大学（学部・日程を挙げた大学は、その学部・日程）：
 
 - 国立：東京大学 `Tokyo`、京都大学 `Kyoto`、大阪大学 `Osaka`、名古屋大学 `Nagoya`、東北大学 `Tohoku`、九州大学 `Kyushu`、北海道大学 `Hokkaido`、東京科学大学 `ScienceTokyo`、一橋大学 `Hitotsubashi`、千葉大学 `Chiba`、神戸大学 `Kobe`、筑波大学 `Tsukuba`、横浜国立大学 `YNU`、電気通信大学 `UEC`、浜松医科大学 `HamamatsuMed`、滋賀医科大学 `ShigaMed`
 - 公立：京都府立医科大学 `KyotoPrefMed`、奈良県立医科大学 `NaraMed`（後期）、和歌山県立医科大学 `WakayamaMed`
@@ -18,13 +22,13 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 ## 構成
 
-- `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。
+- `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。形式化していない問題は README.md だけを置き、`Solution.lean` は主張を書くときに足す。
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。ファイル形式は雛形（`scripts/add-year.sh` が作る）に従う。モジュール docstring には、雛形の見出しと問題文へのリンクのほか、記法・表し方の注記（「さいころを n 回投げた結果を `ω : Fin n → Fin 6` で表す」など）と共通問題の注記（「共通問題」節）だけを書き、解法の方針は書かない。
 - コースは問題冊子の単位。
   - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、医科大学なら `Medicine`。電通大は学域が1つなので `InfoEng`（情報理工学域）。冊子が文理共通なら `General`（千葉・筑波）。
   - 東京科学大は `SciEng`（理工学系）/ `Medicine`（医歯学系の医学科。歯学科の冊子は扱わない）。早稲田大の `SciEng` は基幹・創造・先進理工学部（3学部で冊子が共通）。慈恵医大の `Medicine` は医学科（看護学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
   - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
-  - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。
+  - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。前期・後期の区分がない年度も何も付けない。
   - コースの表示名は `metadata.json` で管理する。新しいコース名は `courses` に、その大学だけのコース名・表示名は `universities` の大学の `courses` に追加する（`Late` を前置した名前は書かない）。
 - 選択問題（「次の [I]，[II] のいずれか一方を選択して解答せよ」）は独立した問題として `Problem{NN}I/`・`Problem{NN}II/` に分ける（雛形の `Problem{NN}` を分け、名前空間と見出しを直す）。主定理名はそれぞれの中で `part1`, `part2`, …。
 - 同じ大学・同じ年度の複数コースで共通の問題は `NyushiMath/{大学}/Y{年}/Common/{名前}/` に置く（「共通問題」節）。
@@ -35,12 +39,12 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 
 - `lake exe cache get`：Mathlib のビルド済みキャッシュを取得。
 - `lake build NyushiMath.Tokyo.Y2026.Humanities.Problem01.Solution`：1ファイルを確認。全体は `lake build`。
-- `scripts/add-year.sh 大学 年 [コース:問題数 …]`：雛形（`Problem{NN}/README.md`（空）と `Solution.lean`）を作り、最後に `update-imports.sh` を呼ぶ。東大以外は `コース:問題数` が必須（例：`scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5`）。
+- `scripts/add-year.sh [--readme-only] 大学 年 [コース:問題数 …]`：雛形（`Problem{NN}/README.md`（空）と `Solution.lean`）を作り、最後に `update-imports.sh` を呼ぶ。`--readme-only` を付けると README.md だけを作る。すでにあるファイルは書き換えないので、問題文だけを保存した問題を形式化するときは、`--readme-only` なしでもう一度実行して `Solution.lean` を足す。東大以外は `コース:問題数` が必須（例：`scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5`）。
 - `scripts/update-imports.sh`：`NyushiMath.lean`（全ファイルを import するルート）を生成し直す。Common・Lib のファイルを追加したら実行する。
 
 ## 作業の流れ
 
-大学×年度の Issue で進捗を追い、段階ごとに PR を出す（「Issue と PR」節）。
+大学×年度の Issue で進捗を追い、段階ごとに PR を出す（「Issue と PR」節）。問題文だけを保存するときは、1.（`--readme-only`）と 2. で止める。形式化するときに 1. をもう一度実行して 3. に進む。
 
 1. 雛形を作る（`scripts/add-year.sh`、「コマンド」節）。
 2. 問題文と `## 答え` を README.md に起こす（「README.md」節）。
@@ -54,7 +58,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 main には直接 commit せず、すべての変更（規約・Lib・スクリプトを含む）を PR で入れる。merge は squash で、ユーザーが行う。
 
 - Issue（テンプレートは `.github/ISSUE_TEMPLATE/`）：
-  - 形式化は大学×年度ごとに1つ（「大学×年度の形式化」。題名は `東北大学 2026年度`、大学のラベルを付ける）。PR が merge されたら本文の進捗を更新する。
+  - 形式化は大学×年度ごとに1つ（「大学×年度の形式化」。題名は `東北大学 2026年度`、大学のラベルを付ける）。PR が merge されたら本文の進捗を更新する。問題文だけを保存するときは立てず、形式化を始めるときに立てる。
   - Lib の候補・別解の候補は「Lib 候補」「別解候補」で立てる（ラベル `lib`・`alt`）。作業中に気づいたものは、ユーザーに確かめてから立てる。`lib` は Lib に置く（置いた）定理だけに付ける。
   - 受験で証明なしに使う事実として `sorry` のまま置いた定理（「証明の書き方」）は、定理1つにつき「証明なしに使う事実」で立てる（ラベル `fact`、Lib にあるか Solution.lean にあるかによらない。Solution.lean なら大学のラベルも）。証明が終わっていないだけの `sorry` は立てず、大学×年度の Issue の進捗で追う。
   - 既存の形式化の良くないところ（証明の遠回り・重複、補題の切り方、扱いにくい `def` など）は、大問ごとに「形式化の見直し」で立てる（ラベル `refactor` と大学）。はじめから良くなかったものも、主張の変更や Lib・Mathlib への追加で合わなくなったものも含む。Solution.lean を読んで確かめたものだけを、ユーザーに確かめてから立てる。主証明を別の解法に差し替えて今の証明を別解に残すものは「別解候補」で立てる。
@@ -76,7 +80,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 
   - 見直しで `def`・主定理の主張を変えるなら、ラベルは `statement` にし、証明も合わせて直す。
   - タイトルは squash merge の commit メッセージになるので、英語でこれまでの commit と同じ形にする（`State Tohoku 2026 science problems 3-6`、`Prove Tohoku 2025 problems`）。
-  - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする。Lib・別解・事実・見直しの Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
+  - 本文で大学×年度の Issue を `Refs #N` で参照し、その Issue を終える PR だけ `Closes #N` にする（問題文だけを保存する転記の PR は Issue なしでよい）。Lib・別解・事実・見直しの Issue は、それを片付ける PR で `Closes #N`。新しく証明なしに使う事実の `sorry` を置いた PR は、merge 前にその Issue を立てて本文に書く。
   - 証明・別解のブランチは、主張の PR が main に merge されてから切る（squash で commit が変わるので、merge 前のブランチに積まない）。
 
 ## README.md
@@ -160,7 +164,7 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
 ## 証明の書き方
 
 - 補題は模範解答の1ステップ（解答で1文になる主張）の単位で切る。
-- 主定理の証明（主証明）は本番の試験で実行できる方法で書く。場合分け・数え上げを `decide`・`interval_cases`・`fin_cases` などで機械に任せるのは、受験生が手で書き出せる規模（目安は数十通りまで）に限る。機械が実際に調べる範囲で判定する（答えが小さくても、全体を総当たりするなら該当する）。`native_decide` は使わない。
+- 主定理の証明（主証明）は本番の試験で実行できる方法で書く。何が本番で実行できるか（高校範囲、証明なしに使われる事実）は、その問題の年度の課程で判断する（行列が範囲だった年度の問題は行列で解いてよい）。場合分け・数え上げを `decide`・`interval_cases`・`fin_cases` などで機械に任せるのは、受験生が手で書き出せる規模（目安は数十通りまで）に限る。機械が実際に調べる範囲で判定する（答えが小さくても、全体を総当たりするなら該当する）。`native_decide` は使わない。
 - Lean が便宜上決めている値（`x / 0 = 0`、`0⁻¹ = 0`、負の数の `√` = 0、`log 0 = 0`、`ℕ` の引き算の切り捨て、微分できない点の `deriv` = 0、可積分でない関数の積分 = 0、収束しない級数の `tsum` = 0 など）に頼らない。証明の各ステップは数学の式変形として成り立つようにし、分母 ≠ 0・根号の中 ≥ 0 などは問題文の仮定から導いて使う。`field_simp`・`simp` がこれらの値を使って黙って閉じる場合も書き直す。分母 ≠ 0 に当たる仮定が証明で使われていない（`clear` しても通る）なら疑う。
 - Mathlib の定理でほぼ直接（引数を渡す・数行の書き換えで）示せることは、Mathlib の定理を使う。原始関数・帰納法などで自前に組み直さない（多項式の定積分は `integral_pow`・`integral_id`、ₙCₖ の式は `Nat.cast_choose_eq_descPochhammer_div`、距離の2乗は `EuclideanSpace.dist_sq_eq`（平面・空間の成分では `NyushiMath.dist_sq_eq_fin_two`・`NyushiMath.dist_sq_eq_fin_three`）など）。遠回り（√ を経由して2乗に戻すなど）より、目的の形に近い定理を探して使う。
 - Lib にある事実は Lib の定理を使い、Solution.lean で導き直さない。証明を書く前に Lib を探す（「Lib」節の「使い方」）。

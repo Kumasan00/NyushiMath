@@ -5,7 +5,7 @@ description: 雛形のままの複数の大問について、主張（def と主
 
 # 複数大問の主張の並列起草
 
-対象：雛形のままの `Solution.lean` 群。証明は書かない（`prove-parallel` の担当）。主張の確定（commit）はユーザーの照合後。
+対象：雛形のままの `Solution.lean` 群（README.md だけの大問は、先に `scripts/add-year.sh` で `Solution.lean` を足す）。証明は書かない（`prove-parallel` の担当）。主張の確定（commit）はユーザーの照合後。
 
 ## 0. 準備
 

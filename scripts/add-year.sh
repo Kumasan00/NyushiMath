@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 #
-# Usage: scripts/add-year.sh UNIV YEAR [COURSE:COUNT ...]
+# Usage: scripts/add-year.sh [--readme-only] UNIV YEAR [COURSE:COUNT ...]
 #
 # 例：scripts/add-year.sh Tokyo 2027
 #     scripts/add-year.sh Kyoto 2025 Science:6 Humanities:5
 #     scripts/add-year.sh Waseda 2025 SciEng:5 Commerce:3
 #     scripts/add-year.sh Hokkaido 2025 Science:5 LateScience:4
+#     scripts/add-year.sh --readme-only Kyoto 1985 Science:6 Humanities:5
 #
+# --readme-only を付けると README.md だけを作る（問題文だけを保存するとき）。
+# すでにあるファイルは書き換えないので，あとで形式化するときは
+# --readme-only なしでもう一度実行して Solution.lean を足す。
 # 後期日程はコース名に Late を前置する。
 # COURSE:COUNT を省略できるのは既定値のある大学だけ。
 
@@ -14,8 +18,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-univ="${1:?Usage: $0 UNIV YEAR [COURSE:COUNT ...]}"
-year="${2:?Usage: $0 UNIV YEAR [COURSE:COUNT ...]}"
+usage="Usage: $0 [--readme-only] UNIV YEAR [COURSE:COUNT ...]"
+
+readme_only=false
+if [[ "${1:-}" == --readme-only ]]; then
+    readme_only=true
+    shift
+fi
+
+univ="${1:?$usage}"
+year="${2:?$usage}"
 shift 2
 
 # 大学名とコースの表示名は metadata.json で管理する。
@@ -61,7 +73,7 @@ for spec in "$@"; do
         mkdir -p "$dir"
         touch "$dir/README.md"
 
-        if [[ ! -e "$dir/Solution.lean" ]]; then
+        if ! $readme_only && [[ ! -e "$dir/Solution.lean" ]]; then
             cat > "$dir/Solution.lean" <<EOF
 module
 
@@ -83,4 +95,6 @@ EOF
     done
 done
 
-scripts/update-imports.sh
+if ! $readme_only; then
+    scripts/update-imports.sh
+fi

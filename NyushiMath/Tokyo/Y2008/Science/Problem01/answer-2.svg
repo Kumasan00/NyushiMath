@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 436" width="436" height="436" role="img" aria-label="すべての領域に含まれる点の範囲の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="382" height="382"/></clipPath>
+  </defs>
+  <rect width="436" height="436" fill="white"/>
+  <path clip-path="url(#plot)" d="M48.5 19.6 L156 180.8 L385.4 410.2 L416.4 410.2 L416.4 19.6Z" fill="#1f5f8b" fill-opacity="0.2" fill-rule="evenodd"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 304.8H414" marker-end="url(#arrow)"/><path d="M218 414V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M156 180.8 L311 413.3" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M25.8 50.6 L156 180.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M156 304.8 L156 180.8 L218 180.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M156 180.8 L48.5 19.6" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path clip-path="url(#plot)" d="M156 180.8 L385.4 410.2" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M156 301.8v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M280 301.8v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M215 242.8h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M215 180.8h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="422" y="309.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">x</text>
+  <text x="218" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">y</text>
+  <text x="209" y="321.8" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="156" cy="180.8" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="156" y="323.8" font-size="15" fill="#222" text-anchor="middle">−1</text>
+  <text x="280" y="323.8" font-size="15" fill="#222" text-anchor="middle">1</text>
+  <text x="226" y="247.8" font-size="15" fill="#222" text-anchor="start">1</text>
+  <text x="226" y="185.8" font-size="15" fill="#222" text-anchor="start">2</text>
+  <text x="325.2" y="335.8" font-size="15" fill="#222" text-anchor="start" font-style="italic">y = −x + 1</text>
+  <text x="103.1" y="81.6" font-size="15" fill="#222" text-anchor="start" font-style="italic">3x + 2y = 1</text>
+  </g>
+</svg>

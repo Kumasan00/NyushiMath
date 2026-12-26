@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 303" width="432" height="303" role="img" aria-label="正三角形による平面の分割">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="378" height="249"/></clipPath>
+  </defs>
+  <rect width="432" height="303" fill="white"/>
+  <path clip-path="url(#plot)" d="M-14 271 L446 271" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 231.2 L446 231.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 191.3 L446 191.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 151.5 L446 151.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 111.7 L446 111.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 71.8 L446 71.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-14 32 L446 32" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-267 310.9 L-83 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-221 310.9 L-405 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-221 310.9 L-37 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-175 310.9 L-359 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-175 310.9 L9 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-129 310.9 L-313 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-129 310.9 L55 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-83 310.9 L-267 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-83 310.9 L101 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-37 310.9 L-221 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M-37 310.9 L147 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M9 310.9 L-175 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M9 310.9 L193 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M55 310.9 L-129 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M55 310.9 L239 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M101 310.9 L-83 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M101 310.9 L285 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M147 310.9 L-37 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M147 310.9 L331 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M193 310.9 L9 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M193 310.9 L377 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M239 310.9 L55 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M239 310.9 L423 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M285 310.9 L101 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M285 310.9 L469 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M331 310.9 L147 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M331 310.9 L515 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M377 310.9 L193 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M377 310.9 L561 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M423 310.9 L239 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M423 310.9 L607 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M469 310.9 L285 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M469 310.9 L653 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M515 310.9 L331 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M515 310.9 L699 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M561 310.9 L377 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M561 310.9 L745 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M607 310.9 L423 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M607 310.9 L791 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M653 310.9 L469 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M653 310.9 L837 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M699 310.9 L515 -7.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+
+  </g>
+</svg>

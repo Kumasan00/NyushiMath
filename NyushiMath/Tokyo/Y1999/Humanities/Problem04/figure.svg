@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326.5 414" width="326.5" height="414" role="img" aria-label="頂点 A と E でつないだ 2 つの四面体の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="272.5" height="360"/></clipPath>
+  </defs>
+  <rect width="326.5" height="414" fill="white"/>
+  <path clip-path="url(#plot)" d="M47 44.5 L275.8 47" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M47 44.5 L163.2 103.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 103.3 L275.8 47" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M47 44.5 L163.2 200.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 103.3 L163.2 200.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M275.8 47 L163.2 200.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 200.8 L44.5 285.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 200.8 L163.2 370.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 200.8 L267 330.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M44.5 285.8 L163.2 370.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M163.2 370.8 L267 330.8" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M44.5 285.8 L267 330.8" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="35" y="49.5" font-size="15" fill="#222" text-anchor="middle">C</text>
+  <text x="287.8" y="52" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <text x="174.2" y="119.3" font-size="15" fill="#222" text-anchor="middle">D</text>
+  <text x="178.2" y="206.8" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="148.2" y="202.8" font-size="15" fill="#222" text-anchor="middle">E</text>
+  <text x="32.5" y="290.8" font-size="15" fill="#222" text-anchor="middle">F</text>
+  <text x="163.2" y="389.8" font-size="15" fill="#222" text-anchor="middle">G</text>
+  <text x="280" y="338.8" font-size="15" fill="#222" text-anchor="middle">H</text>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 524.5 554.3" width="524.5" height="554.3" role="img" aria-label="3 つの長方形 L₁，L₂，L₃ の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="15" y="15" width="494.5" height="524.3"/></clipPath>
+  </defs>
+  <rect width="524.5" height="554.3" fill="white"/>
+  <path d="M173.6 374.2L301.1 299.8" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M379.8 253.9L428.6 225.4" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M428.6 225.4L308.4 192.8" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M308.4 192.8L281.9 208.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M180.9 267.2L53.4 341.6" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M53.4 341.6L173.6 374.2" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M428.9 267.3L241.0 216.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M200.2 205.2L53.2 165.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M53.2 165.3L53.2 299.7" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M53.2 299.7L102.2 313.0" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M241.0 350.7L428.9 401.7" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M428.9 401.7L428.9 267.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M200.2 97.3L200.2 307.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M200.2 358.8L200.2 517.2" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M200.2 517.2L281.8 469.7" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M281.8 469.7L281.8 361.9" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M281.8 227.2L281.8 49.8" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M281.8 49.8L200.2 97.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M241.0 283.5L200.2 307.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M180.9 267.2L200.1 272.4" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M241.0 283.5L301.1 299.8" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M241.0 350.7L241.0 334.9" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M241.0 283.5L241.0 216.3" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M200.2 307.3L52.3 393.6" fill="none" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+  <path d="M61.7 388.1L52.3 393.6" stroke="#222" stroke-width="1" marker-end="url(#arrow)"/>
+  <path d="M301.1 299.8L498.4 353.4" fill="none" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+  <path d="M485.5 349.9L498.4 353.4" stroke="#222" stroke-width="1" marker-end="url(#arrow)"/>
+  <path d="M241.0 216.3L241.0 35.8" fill="none" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+  <path d="M241.0 48.1L241.0 35.8" stroke="#222" stroke-width="1" marker-end="url(#arrow)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="52.3" y="412.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">x</text>
+  <text x="496.4" y="372.4" font-size="15" fill="#222" text-anchor="middle" font-style="italic">y</text>
+  <text x="228" y="40.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">z</text>
+  <text x="226" y="279.5" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="173.6" y="394.2" font-size="15" fill="#222" text-anchor="middle">P₁</text>
+  <text x="444.6" y="225.4" font-size="15" fill="#222" text-anchor="middle">Q₁</text>
+  <text x="310.4" y="183.8" font-size="15" fill="#222" text-anchor="middle">R₁</text>
+  <text x="38.4" y="352.6" font-size="15" fill="#222" text-anchor="middle">S₁</text>
+  <text x="444.9" y="273.3" font-size="15" fill="#222" text-anchor="middle">P₂</text>
+  <text x="39.2" y="163.3" font-size="15" fill="#222" text-anchor="middle">Q₂</text>
+  <text x="38.2" y="302.7" font-size="15" fill="#222" text-anchor="middle">R₂</text>
+  <text x="444.9" y="413.7" font-size="15" fill="#222" text-anchor="middle">S₂</text>
+  <text x="185.2" y="96.3" font-size="15" fill="#222" text-anchor="middle">P₃</text>
+  <text x="186.2" y="530.2" font-size="15" fill="#222" text-anchor="middle">Q₃</text>
+  <text x="297.8" y="482.7" font-size="15" fill="#222" text-anchor="middle">R₃</text>
+  <text x="297.8" y="46.8" font-size="15" fill="#222" text-anchor="middle">S₃</text>
+  </g>
+</svg>

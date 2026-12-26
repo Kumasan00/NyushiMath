@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 778 446.2" width="778" height="446.2" role="img" aria-label="図形 Q₁，Q₂，Q₃，Q₄">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="724" height="392.2"/></clipPath>
+  </defs>
+  <rect width="778" height="446.2" fill="white"/>
+  <path clip-path="url(#plot)" d="M53 347 L99.2 347 L76.1 307 L53 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M137 347 L183.2 347 L160.1 307 L137 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M183.2 347 L229.4 347 L206.3 307 L183.2 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M160.1 307 L206.3 307 L183.2 267 L160.1 307" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M267.2 347 L309.2 347 L288.2 310.6 L267.2 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M309.2 347 L351.2 347 L330.2 310.6 L309.2 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M288.2 310.6 L330.2 310.6 L309.2 274.3 L288.2 310.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M351.2 347 L393.2 347 L372.2 310.6 L351.2 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M393.2 347 L435.2 347 L414.2 310.6 L393.2 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M372.2 310.6 L414.2 310.6 L393.2 274.3 L372.2 310.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M309.2 274.3 L351.2 274.3 L330.2 237.9 L309.2 274.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M351.2 274.3 L393.2 274.3 L372.2 237.9 L351.2 274.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M330.2 237.9 L372.2 237.9 L351.2 201.5 L330.2 237.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M473 347 L504.5 347 L488.8 319.7 L473 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M504.5 347 L536 347 L520.2 319.7 L504.5 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M488.8 319.7 L520.2 319.7 L504.5 292.4 L488.8 319.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M536 347 L567.5 347 L551.8 319.7 L536 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M567.5 347 L599 347 L583.2 319.7 L567.5 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M551.8 319.7 L583.2 319.7 L567.5 292.4 L551.8 319.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M504.5 292.4 L536 292.4 L520.2 265.2 L504.5 292.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M536 292.4 L567.5 292.4 L551.8 265.2 L536 292.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M520.2 265.2 L551.8 265.2 L536 237.9 L520.2 265.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M599 347 L630.5 347 L614.8 319.7 L599 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M630.5 347 L662 347 L646.2 319.7 L630.5 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M614.8 319.7 L646.2 319.7 L630.5 292.4 L614.8 319.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M662 347 L693.5 347 L677.8 319.7 L662 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M693.5 347 L725 347 L709.2 319.7 L693.5 347" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M677.8 319.7 L709.2 319.7 L693.5 292.4 L677.8 319.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M630.5 292.4 L662 292.4 L646.2 265.2 L630.5 292.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M662 292.4 L693.5 292.4 L677.8 265.2 L662 292.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M646.2 265.2 L677.8 265.2 L662 237.9 L646.2 265.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M536 237.9 L567.5 237.9 L551.8 210.6 L536 237.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M567.5 237.9 L599 237.9 L583.2 210.6 L567.5 237.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M551.8 210.6 L583.2 210.6 L567.5 183.3 L551.8 210.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M599 237.9 L630.5 237.9 L614.8 210.6 L599 237.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M630.5 237.9 L662 237.9 L646.2 210.6 L630.5 237.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M614.8 210.6 L646.2 210.6 L630.5 183.3 L614.8 210.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M567.5 183.3 L599 183.3 L583.2 156 L567.5 183.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M599 183.3 L630.5 183.3 L614.8 156 L599 183.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M583.2 156 L614.8 156 L599 128.8 L583.2 156" fill="none" stroke="#222" stroke-width="1.5"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="47" y="364" font-size="15" fill="#222" text-anchor="middle">A₁</text>
+  <text x="105.2" y="364" font-size="15" fill="#222" text-anchor="middle">B₁</text>
+  <text x="76.1" y="300" font-size="15" fill="#222" text-anchor="middle">C₁</text>
+  <text x="76.1" y="393.2" font-size="15" fill="#222" text-anchor="middle">図形 Q₁</text>
+  <text x="131" y="364" font-size="15" fill="#222" text-anchor="middle">A₂</text>
+  <text x="235.4" y="364" font-size="15" fill="#222" text-anchor="middle">B₂</text>
+  <text x="183.2" y="260" font-size="15" fill="#222" text-anchor="middle">C₂</text>
+  <text x="183.2" y="393.2" font-size="15" fill="#222" text-anchor="middle">図形 Q₂</text>
+  <text x="261.2" y="364" font-size="15" fill="#222" text-anchor="middle">A₃</text>
+  <text x="441.2" y="364" font-size="15" fill="#222" text-anchor="middle">B₃</text>
+  <text x="351.2" y="194.5" font-size="15" fill="#222" text-anchor="middle">C₃</text>
+  <text x="351.2" y="393.2" font-size="15" fill="#222" text-anchor="middle">図形 Q₃</text>
+  <text x="467" y="364" font-size="15" fill="#222" text-anchor="middle">A₄</text>
+  <text x="731" y="364" font-size="15" fill="#222" text-anchor="middle">B₄</text>
+  <text x="599" y="121.8" font-size="15" fill="#222" text-anchor="middle">C₄</text>
+  <text x="599" y="393.2" font-size="15" fill="#222" text-anchor="middle">図形 Q₄</text>
+  </g>
+</svg>

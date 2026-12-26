@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 499.6 400.6" width="499.6" height="400.6" role="img" aria-label="M(u) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="445.6" height="346.6"/></clipPath>
+  </defs>
+  <rect width="499.6" height="400.6" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 335.6H477.6" marker-end="url(#arrow)"/><path d="M58.4 378.6V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M124.4 335.6 L124.4 269.6 L58.4 269.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M190.4 335.6 L190.4 203.6 L58.4 203.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M344.4 335.6 L344.4 203.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M256.4 335.6 L344.4 203.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M58.4 335.6 L59.5 335.6 L60.6 335.5 L61.7 335.4 L62.8 335.2 L63.9 334.9 L65 334.6 L66.1 334.3 L67.2 333.9 L68.3 333.5 L69.4 333 L70.5 332.5 L71.6 331.9 L72.7 331.3 L73.8 330.6 L74.9 329.9 L76 329.2 L77.1 328.4 L78.2 327.6 L79.3 326.7 L80.4 325.8 L81.5 324.9 L82.6 323.9 L83.7 322.9 L84.8 321.9 L85.9 320.8 L87 319.7 L88.1 318.6 L89.2 317.4 L90.3 316.2 L91.4 315 L92.5 313.7 L93.6 312.4 L94.7 311.1 L95.8 309.8 L96.9 308.5 L98 307.1 L99.1 305.7 L100.2 304.3 L101.3 302.8 L102.4 301.4 L103.5 299.9 L104.6 298.4 L105.7 296.9 L106.8 295.4 L107.9 293.8 L109 292.3 L110.1 290.7 L111.2 289.1 L112.3 287.5 L113.4 285.9 L114.5 284.3 L115.6 282.7 L116.7 281.1 L117.8 279.5 L118.9 277.8 L120 276.2 L121.1 274.5 L122.2 272.9 L123.3 271.2 L124.4 269.6 L125.5 268 L126.6 266.3 L127.7 264.7 L128.8 263 L129.9 261.4 L131 259.7 L132.1 258.1 L133.2 256.5 L134.3 254.9 L135.4 253.3 L136.5 251.7 L137.6 250.1 L138.7 248.5 L139.8 246.9 L140.9 245.4 L142 243.8 L143.1 242.3 L144.2 240.8 L145.3 239.3 L146.4 237.8 L147.5 236.4 L148.6 234.9 L149.7 233.5 L150.8 232.1 L151.9 230.7 L153 229.4 L154.1 228.1 L155.2 226.8 L156.3 225.5 L157.4 224.2 L158.5 223 L159.6 221.8 L160.7 220.6 L161.8 219.5 L162.9 218.4 L164 217.3 L165.1 216.3 L166.2 215.3 L167.3 214.3 L168.4 213.4 L169.5 212.5 L170.6 211.6 L171.7 210.8 L172.8 210 L173.9 209.3 L175 208.6 L176.1 207.9 L177.2 207.3 L178.3 206.7 L179.4 206.2 L180.5 205.7 L181.6 205.3 L182.7 204.9 L183.8 204.6 L184.9 204.3 L186 204 L187.1 203.8 L188.2 203.7 L189.3 203.6 L190.4 203.6" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path clip-path="url(#plot)" d="M190.4 203.6 L344.4 203.6 L467.6 18.8" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M124.4 332.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M190.4 332.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M256.4 332.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M344.4 332.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M55.4 269.6h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M55.4 203.6h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="485.6" y="340.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">u</text>
+  <text x="58.4" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">M</text>
+  <text x="49.4" y="352.6" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="124.4" cy="269.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="190.4" cy="203.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="344.4" cy="203.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="58.4" cy="335.6" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="124.4" y="354.6" font-size="15" fill="#222" text-anchor="middle">1</text>
+  <text x="190.4" y="354.6" font-size="15" fill="#222" text-anchor="middle">2</text>
+  <text x="256.4" y="354.6" font-size="15" fill="#222" text-anchor="middle">3</text>
+  <text x="344.4" y="354.6" font-size="15" fill="#222" text-anchor="middle">13/3</text>
+  <text x="50.4" y="274.6" font-size="15" fill="#222" text-anchor="end">1</text>
+  <text x="50.4" y="208.6" font-size="15" fill="#222" text-anchor="end">2</text>
+  </g>
+</svg>

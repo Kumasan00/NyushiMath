@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 394" width="394" height="394" role="img" aria-label="t = f(s) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="340" height="340"/></clipPath>
+  </defs>
+  <rect width="394" height="394" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 332H372" marker-end="url(#arrow)"/><path d="M212 372V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M162 332 L162 219.5 L212 219.5" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M37 32 L162 219.5 L162 219.5 L163.2 221.4 L164.5 223.2 L165.8 225.1 L167 226.9 L168.2 228.7 L169.5 230.5 L170.8 232.2 L172 234 L173.2 235.7 L174.5 237.5 L175.8 239.2 L177 240.9 L178.2 242.6 L179.5 244.2 L180.8 245.9 L182 247.5 L183.3 249.1 L184.5 250.7 L185.8 252.3 L187 253.9 L188.2 255.4 L189.5 257 L190.8 258.5 L192 260 L193.2 261.5 L194.5 263 L195.8 264.4 L197 265.9 L198.2 267.3 L199.5 268.7 L200.8 270.1 L202 271.5 L203.2 272.9 L204.5 274.2 L205.8 275.6 L207 276.9 L208.3 278.2 L209.5 279.5 L210.8 280.7 L212 282 L213.2 283.2 L214.5 284.5 L215.8 285.7 L217 286.9 L218.2 288.1 L219.5 289.2 L220.8 290.4 L222 291.5 L223.2 292.6 L224.5 293.7 L225.8 294.8 L227 295.9 L228.2 296.9 L229.5 298 L230.8 299 L232 300 L233.3 301 L234.5 302 L235.8 302.9 L237 303.9 L238.2 304.8 L239.5 305.7 L240.8 306.6 L242 307.5 L243.2 308.4 L244.5 309.2 L245.8 310.1 L247 310.9 L248.2 311.7 L249.5 312.5 L250.8 313.2 L252 314 L253.2 314.7 L254.5 315.5 L255.7 316.2 L257 316.9 L258.2 317.6 L259.5 318.2 L260.8 318.9 L262 319.5 L263.2 320.1 L264.5 320.7 L265.8 321.3 L267 321.9 L268.2 322.4 L269.5 323 L270.8 323.5 L272 324 L273.2 324.5 L274.5 325 L275.8 325.4 L277 325.9 L278.2 326.3 L279.5 326.7 L280.8 327.1 L282 327.5 L283.2 327.9 L284.5 328.2 L285.8 328.6 L287 328.9 L288.2 329.2 L289.5 329.5 L290.8 329.7 L292 330 L293.2 330.2 L294.5 330.5 L295.8 330.7 L297 330.9 L298.2 331.1 L299.5 331.2 L300.8 331.4 L302 331.5 L303.3 331.6 L304.5 331.7 L305.8 331.8 L307 331.9 L308.2 331.9 L309.5 332 L310.8 332 L312 332" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M162 329v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M209 219.5h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M209 282h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="380" y="337" font-size="15" fill="#222" text-anchor="middle" font-style="italic">s</text>
+  <text x="212" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">t</text>
+  <text x="203" y="349" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="312" cy="332" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="162" cy="219.5" r="3.6" fill="#1f5f8b"/>
+  <text x="312" y="351" font-size="15" fill="#222" text-anchor="middle">1</text>
+  <text x="162" y="351" font-size="15" fill="#222" text-anchor="middle">−1/2</text>
+  <text x="220" y="224.5" font-size="15" fill="#222" text-anchor="start">9/8</text>
+  <text x="204" y="287" font-size="15" fill="#222" text-anchor="end">1/2</text>
+  </g>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 454" width="454" height="454" role="img" aria-label="条件を満たす複素数 z 全体の集合の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="400" height="400"/></clipPath>
+  </defs>
+  <rect width="454" height="454" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 227H432" marker-end="url(#arrow)"/><path d="M227 432V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M302 227 L301.9 224.1 L301.8 221.1 L301.5 218.2 L301.1 215.3 L300.6 212.4 L299.9 209.5 L299.2 206.6 L298.3 203.8 L297.4 201 L296.3 198.3 L295.1 195.6 L293.8 193 L292.4 190.4 L290.9 187.8 L289.4 185.3 L287.7 182.9 L285.9 180.6 L284 178.3 L282.1 176.1 L280 174 L277.9 171.9 L275.7 170 L273.4 168.1 L271.1 166.3 L268.7 164.6 L266.2 163.1 L263.6 161.6 L261 160.2 L258.4 158.9 L255.7 157.7 L253 156.6 L250.2 155.7 L247.4 154.8 L244.5 154.1 L241.6 153.4 L238.7 152.9 L235.8 152.5 L232.9 152.2 L229.9 152.1 L227 152 L224.1 152.1 L221.1 152.2 L218.2 152.5 L215.3 152.9 L212.4 153.4 L209.5 154.1 L206.6 154.8 L203.8 155.7 L201 156.6 L198.3 157.7 L195.6 158.9 L193 160.2 L190.4 161.6 L187.8 163.1 L185.3 164.6 L182.9 166.3 L180.6 168.1 L178.3 170 L176.1 171.9 L174 174 L171.9 176.1 L170 178.3 L168.1 180.6 L166.3 182.9 L164.6 185.3 L163.1 187.8 L161.6 190.4 L160.2 193 L158.9 195.6 L157.7 198.3 L156.6 201 L155.7 203.8 L154.8 206.6 L154.1 209.5 L153.4 212.4 L152.9 215.3 L152.5 218.2 L152.2 221.1 L152.1 224.1 L152 227 L152.1 229.9 L152.2 232.9 L152.5 235.8 L152.9 238.7 L153.4 241.6 L154.1 244.5 L154.8 247.4 L155.7 250.2 L156.6 253 L157.7 255.7 L158.9 258.4 L160.2 261 L161.6 263.6 L163.1 266.2 L164.6 268.7 L166.3 271.1 L168.1 273.4 L170 275.7 L171.9 277.9 L174 280 L176.1 282.1 L178.3 284 L180.6 285.9 L182.9 287.7 L185.3 289.4 L187.8 290.9 L190.4 292.4 L193 293.8 L195.6 295.1 L198.3 296.3 L201 297.4 L203.8 298.3 L206.6 299.2 L209.5 299.9 L212.4 300.6 L215.3 301.1 L218.2 301.5 L221.1 301.8 L224.1 301.9 L227 302 L229.9 301.9 L232.9 301.8 L235.8 301.5 L238.7 301.1 L241.6 300.6 L244.5 299.9 L247.4 299.2 L250.2 298.3 L253 297.4 L255.7 296.3 L258.4 295.1 L261 293.8 L263.6 292.4 L266.2 290.9 L268.7 289.4 L271.1 287.7 L273.4 285.9 L275.7 284 L277.9 282.1 L280 280 L282.1 277.9 L284 275.7 L285.9 273.4 L287.7 271.1 L289.4 268.7 L290.9 266.2 L292.4 263.6 L293.8 261 L295.1 258.4 L296.3 255.7 L297.4 253 L298.3 250.2 L299.2 247.4 L299.9 244.5 L300.6 241.6 L301.1 238.7 L301.5 235.8 L301.8 232.9 L301.9 229.9 L302 227" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M152 152 L302 152" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M152 302 L302 302" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M114.5 162 L339.5 162" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M227 152 L227 24.5" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path clip-path="url(#plot)" d="M114.5 292 L339.5 292" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M227 302 L227 429.5" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path clip-path="url(#plot)" d="M264.5 227 L264.5 162" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M189.5 227 L189.5 162" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M302 227 L302 152" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M152 227 L152 152" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M339.5 227 L339.5 162" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M114.5 227 L114.5 162" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="440" y="232" font-size="15" fill="#222" text-anchor="middle" font-style="italic"></text>
+  <text x="227" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">虚軸</text>
+  <text x="218" y="244" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="430" y="217" font-size="15" fill="#222" text-anchor="middle">実軸</text>
+  <circle cx="227" cy="152" r="3.6" fill="#1f5f8b"/>
+  <circle cx="227" cy="302" r="3.6" fill="#1f5f8b"/>
+  <circle cx="264.5" cy="162" r="3.6" fill="#1f5f8b"/>
+  <circle cx="264.5" cy="292" r="3.6" fill="#1f5f8b"/>
+  <circle cx="189.5" cy="162" r="3.6" fill="#1f5f8b"/>
+  <circle cx="189.5" cy="292" r="3.6" fill="#1f5f8b"/>
+  <circle cx="302" cy="152" r="3.6" fill="#1f5f8b"/>
+  <circle cx="302" cy="302" r="3.6" fill="#1f5f8b"/>
+  <circle cx="152" cy="152" r="3.6" fill="#1f5f8b"/>
+  <circle cx="152" cy="302" r="3.6" fill="#1f5f8b"/>
+  <circle cx="339.5" cy="162" r="3.6" fill="#1f5f8b"/>
+  <circle cx="339.5" cy="292" r="3.6" fill="#1f5f8b"/>
+  <circle cx="114.5" cy="162" r="3.6" fill="#1f5f8b"/>
+  <circle cx="114.5" cy="292" r="3.6" fill="#1f5f8b"/>
+  <circle cx="302" cy="227" r="3.6" fill="#1f5f8b"/>
+  <circle cx="377" cy="227" r="3.6" fill="#1f5f8b"/>
+  <circle cx="152" cy="227" r="3.6" fill="#1f5f8b"/>
+  <circle cx="77" cy="227" r="3.6" fill="#1f5f8b"/>
+  <text x="313" y="244" font-size="15" fill="#222" text-anchor="middle">1</text>
+  <text x="377" y="246" font-size="15" fill="#222" text-anchor="middle">2</text>
+  <text x="139" y="244" font-size="15" fill="#222" text-anchor="middle">−1</text>
+  <text x="77" y="246" font-size="15" fill="#222" text-anchor="middle">−2</text>
+  <text x="264.5" y="240" font-size="13" fill="#222" text-anchor="middle">1</text>
+  <text x="264.5" y="257" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M257.5 244.0h14" stroke="#222" stroke-width="1"/>
+  <text x="339.5" y="240" font-size="13" fill="#222" text-anchor="middle">3</text>
+  <text x="339.5" y="257" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M332.5 244.0h14" stroke="#222" stroke-width="1"/>
+  <text x="189.5" y="240" font-size="13" fill="#222" text-anchor="middle">1</text>
+  <text x="189.5" y="257" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M182.5 244.0h14" stroke="#222" stroke-width="1"/>
+  <text x="179.5" y="249" font-size="14" fill="#222" text-anchor="end">−</text>
+  <text x="114.5" y="240" font-size="13" fill="#222" text-anchor="middle">3</text>
+  <text x="114.5" y="257" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M107.5 244.0h14" stroke="#222" stroke-width="1"/>
+  <text x="104.5" y="249" font-size="14" fill="#222" text-anchor="end">−</text>
+  <text x="218" y="145" font-size="15" fill="#222" text-anchor="middle" font-style="italic">i</text>
+  <text x="214" y="319" font-size="15" fill="#222" text-anchor="middle" font-style="italic">−i</text>
+  <text x="363.5" y="158" font-size="13" fill="#222" text-anchor="middle">√3</text>
+  <text x="363.5" y="175" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M353.5 162.0h20" stroke="#222" stroke-width="1"/>
+  <text x="375.5" y="288" font-size="13" fill="#222" text-anchor="middle">√3</text>
+  <text x="375.5" y="305" font-size="13" fill="#222" text-anchor="middle">2</text>
+  <path d="M365.5 292.0h20" stroke="#222" stroke-width="1"/>
+  <text x="362.5" y="297" font-size="14" fill="#222" text-anchor="end">−</text>
+  </g>
+</svg>

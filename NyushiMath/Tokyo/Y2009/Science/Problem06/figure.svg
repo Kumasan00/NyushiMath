@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 526 473.9" width="526" height="473.9" role="img" aria-label="正三角形 A₁A₂A₃ と点 P₁(t)，P₂(t)，P₃(t) の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="472" height="419.9"/></clipPath>
+  </defs>
+  <rect width="526" height="473.9" fill="white"/>
+  <path clip-path="url(#plot)" d="M263 53 L53 416.7 L473 416.7 L263 53" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M263 53 L271.2 170.3" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M242 89.4 L242.7 89.8 L243.5 90.2 L244.2 90.6 L244.9 90.9 L245.7 91.3 L246.5 91.6 L247.2 91.9 L248 92.2 L248.8 92.5 L249.6 92.8 L250.3 93 L251.1 93.3 L251.9 93.5 L252.7 93.7 L253.6 93.9 L254.4 94.1 L255.2 94.3 L256 94.4 L256.8 94.5 L257.6 94.7 L258.5 94.8 L259.3 94.8 L260.1 94.9 L260.9 94.9 L261.8 95 L262.6 95 L263.4 95 L264.3 95 L265.1 94.9 L265.9 94.9" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M53 416.7 L162.8 374.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M95 416.7 L95 416.2 L95 415.7 L95 415.2 L94.9 414.7 L94.9 414.2 L94.9 413.7 L94.8 413.1 L94.8 412.6 L94.7 412.1 L94.7 411.6 L94.6 411.1 L94.5 410.6 L94.5 410.1 L94.4 409.6 L94.3 409.1 L94.2 408.6 L94.1 408.1 L94 407.6 L93.9 407.1 L93.8 406.6 L93.6 406.1 L93.5 405.6 L93.4 405.1 L93.2 404.6 L93.1 404.1 L92.9 403.6 L92.7 403.1 L92.6 402.6 L92.4 402.2 L92.2 401.7" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M473 416.7 L379.1 346" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M452 380.4 L451.5 380.6 L451 380.9 L450.6 381.2 L450.1 381.5 L449.6 381.8 L449.2 382.2 L448.7 382.5 L448.2 382.8 L447.8 383.1 L447.3 383.5 L446.9 383.8 L446.5 384.2 L446 384.5 L445.6 384.9 L445.2 385.3 L444.8 385.6 L444.3 386 L443.9 386.4 L443.5 386.8 L443.1 387.2 L442.7 387.6 L442.3 388 L442 388.4 L441.6 388.8 L441.2 389.3 L440.9 389.7 L440.5 390.1 L440.1 390.6 L439.8 391 L439.5 391.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <circle cx="271.2" cy="170.3" r="3.6" fill="#222"/>
+  <text x="249.3" y="117.3" font-size="15" fill="#222" text-anchor="middle" font-style="italic">θ₁</text>
+  <text x="271.2" y="190.3" font-size="15" fill="#222" text-anchor="middle">P₁(<tspan font-style="italic">t</tspan>)</text>
+  <circle cx="162.8" cy="374.6" r="3.6" fill="#222"/>
+  <text x="112.9" y="410.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">θ₂</text>
+  <text x="174.8" y="368.6" font-size="15" fill="#222" text-anchor="start">P₂(<tspan font-style="italic">t</tspan>)</text>
+  <circle cx="379.1" cy="346" r="3.6" fill="#222"/>
+  <text x="432.6" y="376.1" font-size="15" fill="#222" text-anchor="middle" font-style="italic">θ₃</text>
+  <text x="371.1" y="334.0" font-size="15" fill="#222" text-anchor="middle">P₃(<tspan font-style="italic">t</tspan>)</text>
+  <circle cx="263" cy="295.5" r="3.6" fill="#222"/>
+  <text x="277" y="300.5" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="263" y="43" font-size="15" fill="#222" text-anchor="middle">A₁</text>
+  <text x="39" y="430.7" font-size="15" fill="#222" text-anchor="middle">A₂</text>
+  <text x="487" y="430.7" font-size="15" fill="#222" text-anchor="middle">A₃</text>
+  </g>
+</svg>

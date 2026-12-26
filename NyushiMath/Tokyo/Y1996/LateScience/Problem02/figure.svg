@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 418" width="460" height="418" role="img" aria-label="三角形 ABC と各辺の中点 L，M，N">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="406" height="364"/></clipPath>
+  </defs>
+  <rect width="460" height="418" fill="white"/>
+  <path clip-path="url(#plot)" d="M164 50 L74 350 L386 350 L164 50" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M230 350 L275 200 L119 200 L230 350" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M164 50 L161.5 52.5 L159 55 L156.6 57.6 L154.3 60.2 L152.1 62.8 L149.9 65.4 L147.7 68 L145.7 70.7 L143.7 73.3 L141.8 76 L139.9 78.7 L138.1 81.5 L136.4 84.2 L134.7 87 L133.1 89.8 L131.6 92.6 L130.1 95.4 L128.7 98.3 L127.4 101.2 L126.1 104" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M117.1 134 L116.6 137.2 L116.1 140.3 L115.7 143.4 L115.4 146.6 L115.1 149.8 L114.9 153 L114.8 156.2 L114.7 159.5 L114.7 162.7 L114.8 166 L114.9 169.3 L115.1 172.7 L115.3 176 L115.7 179.4 L116.1 182.8 L116.5 186.2 L117 189.6 L117.6 193 L118.3 196.5 L119 200" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M119 200 L116.5 202.5 L114 205 L111.6 207.6 L109.3 210.2 L107.1 212.8 L104.9 215.4 L102.7 218 L100.7 220.7 L98.7 223.3 L96.8 226 L94.9 228.7 L93.1 231.5 L91.4 234.2 L89.7 237 L88.1 239.8 L86.6 242.6 L85.1 245.4 L83.7 248.3 L82.4 251.2 L81.1 254" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M72.1 284 L71.6 287.2 L71.1 290.3 L70.7 293.4 L70.4 296.6 L70.1 299.8 L69.9 303 L69.8 306.2 L69.7 309.5 L69.7 312.7 L69.8 316 L69.9 319.3 L70.1 322.7 L70.3 326 L70.7 329.4 L71.1 332.8 L71.5 336.2 L72 339.6 L72.6 343 L73.3 346.5 L74 350" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M74 350 L77.1 351.7 L80.2 353.3 L83.4 354.9 L86.5 356.4 L89.6 357.8 L92.7 359.1 L95.8 360.4 L99 361.6 L102.1 362.8 L105.2 363.8 L108.3 364.8 L111.4 365.8 L114.6 366.6 L117.7 367.4 L120.8 368.1 L123.9 368.8 L127 369.4 L130.2 369.9 L133.3 370.4 L136.4 370.7" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M167.6 370.7 L170.7 370.4 L173.8 369.9 L177 369.4 L180.1 368.8 L183.2 368.1 L186.3 367.4 L189.4 366.6 L192.6 365.8 L195.7 364.8 L198.8 363.8 L201.9 362.8 L205 361.6 L208.2 360.4 L211.3 359.1 L214.4 357.8 L217.5 356.4 L220.6 354.9 L223.8 353.3 L226.9 351.7 L230 350" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M230 350 L233.1 351.7 L236.2 353.3 L239.4 354.9 L242.5 356.4 L245.6 357.8 L248.7 359.1 L251.8 360.4 L255 361.6 L258.1 362.8 L261.2 363.8 L264.3 364.8 L267.4 365.8 L270.6 366.6 L273.7 367.4 L276.8 368.1 L279.9 368.8 L283 369.4 L286.2 369.9 L289.3 370.4 L292.4 370.7" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M323.6 370.7 L326.7 370.4 L329.8 369.9 L333 369.4 L336.1 368.8 L339.2 368.1 L342.3 367.4 L345.4 366.6 L348.6 365.8 L351.7 364.8 L354.8 363.8 L357.9 362.8 L361 361.6 L364.2 360.4 L367.3 359.1 L370.4 357.8 L373.5 356.4 L376.6 354.9 L379.8 353.3 L382.9 351.7 L386 350" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M386 350 L385.1 346 L384.2 342 L383.3 338.1 L382.2 334.2 L381.2 330.4 L380 326.6 L378.8 322.8 L377.6 319.1 L376.3 315.4 L374.9 311.8 L373.5 308.2 L372 304.6 L370.5 301.1 L368.9 297.6 L367.3 294.2 L365.6 290.8 L363.8 287.5 L362 284.2 L360.2 280.9 L358.3 277.7" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M336.1 247.7 L333.5 244.9 L331 242.2 L328.3 239.5 L325.6 236.8 L322.9 234.2 L320.1 231.6 L317.2 229.1 L314.3 226.6 L311.3 224.2 L308.3 221.8 L305.2 219.4 L302.1 217.1 L298.9 214.8 L295.7 212.6 L292.4 210.4 L289 208.2 L285.6 206.1 L282.1 204 L278.6 202 L275 200" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M275 200 L274.1 196 L273.2 192 L272.3 188.1 L271.2 184.2 L270.2 180.4 L269 176.6 L267.8 172.8 L266.6 169.1 L265.3 165.4 L263.9 161.8 L262.5 158.2 L261 154.6 L259.5 151.1 L257.9 147.6 L256.3 144.2 L254.6 140.8 L252.8 137.5 L251 134.2 L249.2 130.9 L247.3 127.7" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M225.1 97.7 L222.5 94.9 L220 92.2 L217.3 89.5 L214.6 86.8 L211.9 84.2 L209.1 81.6 L206.2 79.1 L203.3 76.6 L200.3 74.2 L197.3 71.8 L194.2 69.4 L191.1 67.1 L187.9 64.8 L184.7 62.6 L181.4 60.4 L178 58.2 L174.6 56.1 L171.1 54 L167.6 52 L164 50" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="120.8" y="123.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">c</text>
+  <text x="75.8" y="273.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">c</text>
+  <text x="152" y="376.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">a</text>
+  <text x="308" y="376.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">a</text>
+  <text x="347.9" y="267.2" font-size="15" fill="#222" text-anchor="middle" font-style="italic">b</text>
+  <text x="236.9" y="117.2" font-size="15" fill="#222" text-anchor="middle" font-style="italic">b</text>
+  <circle cx="230" cy="350" r="3.6" fill="#222"/>
+  <text x="230" y="370" font-size="15" fill="#222" text-anchor="middle">L</text>
+  <circle cx="275" cy="200" r="3.6" fill="#222"/>
+  <text x="288" y="197" font-size="15" fill="#222" text-anchor="middle">M</text>
+  <circle cx="119" cy="200" r="3.6" fill="#222"/>
+  <text x="105" y="198" font-size="15" fill="#222" text-anchor="middle">N</text>
+  <circle cx="197" cy="200" r="3.6" fill="#222"/>
+  <text x="197" y="191" font-size="15" fill="#222" text-anchor="middle">P</text>
+  <circle cx="152" cy="350" r="3.6" fill="#222"/>
+  <text x="152" y="341" font-size="15" fill="#222" text-anchor="middle">Q</text>
+  <text x="164" y="41" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="63" y="360" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <text x="397" y="360" font-size="15" fill="#222" text-anchor="middle">C</text>
+  </g>
+</svg>

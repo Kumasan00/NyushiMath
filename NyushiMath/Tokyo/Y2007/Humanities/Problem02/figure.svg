@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 733.5 198" width="733.5" height="198" role="img" aria-label="操作 (P) をくり返して得られる円の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="9" y="9" width="715.5" height="180"/></clipPath>
+  </defs>
+  <rect width="733.5" height="198" fill="white"/>
+  <circle cx="99.0" cy="99.0" r="85.0" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="315.8" cy="48.0" r="34.0" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="315.8" cy="133.0" r="51.0" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="481.5" cy="27.6" r="13.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="481.5" cy="61.6" r="20.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="481.5" cy="102.4" r="20.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="481.5" cy="153.4" r="30.6" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="19.4" r="5.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="33.0" r="8.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="49.4" r="8.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="69.8" r="12.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="90.2" r="8.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="110.6" r="12.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="135.0" r="12.2" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="609.0" cy="165.6" r="18.4" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M203.6 99.0H243.5" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M387.2 99.0H427.1" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M530.0 99.0H569.9" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M644.7 99.0H677.0" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="223.5" y="90" font-size="15" fill="#222" text-anchor="middle">1 回目</text>
+  <text x="223.5" y="120" font-size="15" fill="#222" text-anchor="middle">の操作</text>
+  <text x="407.1" y="90" font-size="15" fill="#222" text-anchor="middle">2 回目</text>
+  <text x="407.1" y="120" font-size="15" fill="#222" text-anchor="middle">の操作</text>
+  <text x="549.9" y="90" font-size="15" fill="#222" text-anchor="middle">3 回目</text>
+  <text x="549.9" y="120" font-size="15" fill="#222" text-anchor="middle">の操作</text>
+  <text x="698.3" y="101" font-size="15" fill="#222" text-anchor="middle">…</text>
+  </g>
+</svg>

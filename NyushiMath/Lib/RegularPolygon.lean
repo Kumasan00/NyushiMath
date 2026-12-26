@@ -37,7 +37,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fact (fin
 
 /-- 0 ≤ θ ≤ 2π のとき，ベクトル x と，x を角 θ だけ回転したベクトルの差の大きさは 2‖x‖ sin(θ/2)
 （弦の長さ）。 -/
-theorem norm_sub_rotation (o : Orientation ℝ E (Fin 2)) (x : E) {θ : ℝ} (h0 : 0 ≤ θ)
+private theorem norm_sub_rotation (o : Orientation ℝ E (Fin 2)) (x : E) {θ : ℝ} (h0 : 0 ≤ θ)
     (h1 : θ ≤ 2 * π) : ‖x - o.rotation θ x‖ = 2 * ‖x‖ * sin (θ / 2) := by
   have hs : 0 ≤ sin (θ / 2) := sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
   rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), o.rotation_apply, Real.Angle.cos_coe,
@@ -57,7 +57,7 @@ theorem norm_sub_rotation (o : Orientation ℝ E (Fin 2)) (x : E) {θ : ℝ} (h0
 /-- 0 < θ < π，cos(α - θ/2) < cos(θ/2) のとき，O + x と，x を角 θ だけ回転した O + R_θ x を
 通る直線に関して，O + R_α x は O と同じ側にある（円に内接する多角形の辺に関して，ほかの頂点は
 中心と同じ側にある）。 -/
-theorem sSameSide_rotation (o : Orientation ℝ E (Fin 2)) (O : E) {x : E} (hx : x ≠ 0)
+private theorem sSameSide_rotation (o : Orientation ℝ E (Fin 2)) (O : E) {x : E} (hx : x ≠ 0)
     {θ α : ℝ} (hθ : θ ∈ Set.Ioo 0 π) (hα : cos (α - θ / 2) < cos (θ / 2)) :
     line[ℝ, O + x, O + o.rotation θ x].SSameSide (O + o.rotation α x) O := by
   set J := o.rightAngleRotation
@@ -291,7 +291,7 @@ theorem cross_mul_cross_neg_of_sOppSide {A B X Y : EuclideanSpace ℝ (Fin 2)} (
 h(k) = (cos γ - 1) sin kγ - sin γ (cos kγ - 1)（|V₀| = 1，Vₖ = V₀ を角 kγ 回転した点のとき，
 辺 V₀V₁ と頂点 Vₖ の外積）とする。
 2 ≤ k < N のすべての k で h(2)h(k) > 0（頂点 V₂，…，V_{N-1} が辺 V₀V₁ に関して同じ側）なら m = 1。 -/
-theorem regularPolygon_eq_one_of_cross_pos {N m : ℕ} (hN : 3 ≤ N) {γ : ℝ} (hγ0 : 0 ≤ γ)
+private theorem regularPolygon_eq_one_of_cross_pos {N m : ℕ} (hN : 3 ≤ N) {γ : ℝ} (hγ0 : 0 ≤ γ)
     (hγπ : γ ≤ π)
     (hm : N * γ = 2 * π * m)
     (h : ∀ k : ℕ, 2 ≤ k → k < N →
@@ -375,7 +375,7 @@ open ComplexConjugate Fin.CommRing in
 /-- 円に内接する正 N 角形の頂点を複素数 z₀，…，z_{N-1}（|zᵢ| = 1，中心が原点）で表す。
 辺の長さが等しく，各辺を通る直線に関して残りの頂点が同じ側にある（外積の積が正）なら，
 z_{i+1} \overline{zᵢ} の実部（∠zᵢOz_{i+1} の余弦）は cos(2π/N)。 -/
-theorem regularPolygon_re_mul_conj_eq_cos {N : ℕ} [NeZero N] (hN : 3 ≤ N) (z : Fin N → ℂ)
+private theorem regularPolygon_re_mul_conj_eq_cos {N : ℕ} [NeZero N] (hN : 3 ≤ N) (z : Fin N → ℂ)
     (hz : ∀ i, Complex.normSq (z i) = 1)
     (hs : ∀ i j, Complex.normSq (z (i + 1) - z i) = Complex.normSq (z (j + 1) - z j))
     (hc : ∀ i j k, j ≠ i → j ≠ i + 1 → k ≠ i → k ≠ i + 1 →

@@ -27,7 +27,7 @@ open Finset
 variable {ι : Type*} {s : Finset ι} {x : ι → ℝ}
 
 /-- 重みがすべて 1/n の相乗平均の n 乗は積：(∏ xᵢ^(1/n))ⁿ = ∏ xᵢ（n は s の要素の個数）。 -/
-theorem prod_rpow_one_div_card_pow (hs : s.Nonempty) (hx : ∀ i ∈ s, 0 ≤ x i) :
+private theorem prod_rpow_one_div_card_pow (hs : s.Nonempty) (hx : ∀ i ∈ s, 0 ≤ x i) :
     (∏ i ∈ s, x i ^ ((1 : ℝ) / #s)) ^ #s = ∏ i ∈ s, x i := by
   have hn : (#s : ℝ) ≠ 0 := by exact_mod_cast hs.card_pos.ne'
   rw [← prod_pow]
@@ -35,7 +35,7 @@ theorem prod_rpow_one_div_card_pow (hs : s.Nonempty) (hx : ∀ i ∈ s, 0 ≤ x 
   rw [← Real.rpow_natCast, ← Real.rpow_mul (hx i hi), one_div_mul_cancel hn, Real.rpow_one]
 
 /-- 重みがすべて 1/n の相加平均は (∑ xᵢ)/n で，重みの和は 1（n は s の要素の個数）。 -/
-theorem sum_one_div_card_mul (hs : s.Nonempty) :
+private theorem sum_one_div_card_mul (hs : s.Nonempty) :
     ∑ i ∈ s, (1 : ℝ) / #s * x i = (∑ i ∈ s, x i) / #s ∧ ∑ _i ∈ s, (1 : ℝ) / #s = 1 := by
   have hn : (#s : ℝ) ≠ 0 := by exact_mod_cast hs.card_pos.ne'
   refine ⟨by rw [← mul_sum, one_div_mul_eq_div], ?_⟩

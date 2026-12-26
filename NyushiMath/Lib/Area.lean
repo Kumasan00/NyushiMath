@@ -641,7 +641,7 @@ theorem volume_ellipse {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x₀ y₀ : ℝ) :
 
 /-- `volume_polar_between` で使う特別な場合：-π ≤ a ≤ b ≤ π のとき。
 偏角がほぼ極座標 `polarCoord` の範囲 -π < θ < π に収まるので，極座標で積分する。 -/
-theorem volume_polar_between_neg_pi_pi {ρ₁ ρ₂ : ℝ → ℝ} {a b : ℝ} (ha : -π ≤ a) (hab : a ≤ b)
+private theorem volume_polar_between_neg_pi_pi {ρ₁ ρ₂ : ℝ → ℝ} {a b : ℝ} (ha : -π ≤ a) (hab : a ≤ b)
     (hb : b ≤ π) (hρ₁ : ContinuousOn ρ₁ (Icc a b)) (hρ₂ : ContinuousOn ρ₂ (Icc a b))
     (h₀ : ∀ θ ∈ Icc a b, 0 ≤ ρ₁ θ) (h₁ : ∀ θ ∈ Icc a b, ρ₁ θ ≤ ρ₂ θ) :
     volume {p : ℝ × ℝ | ∃ θ ∈ Icc a b, ∃ r ∈ Icc (ρ₁ θ) (ρ₂ θ), p = (r * cos θ, r * sin θ)} =

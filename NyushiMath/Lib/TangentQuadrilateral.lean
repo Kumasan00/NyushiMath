@@ -34,7 +34,7 @@ variable {O P Q₁ Q₂ : EuclideanSpace ℝ (Fin 2)} {r c : ℝ}
 
 /-- 斜交座標：|u| = |v| = r > 0，(u·v)² < r⁴（u，v が平行でない）のとき，(s, t) ↦ su + tv は
 平面の座標を与える（線形同型）。 -/
-theorem exists_coord_of_inner_sq_lt {u v : EuclideanSpace ℝ (Fin 2)} (hr : 0 < r)
+private theorem exists_coord_of_inner_sq_lt {u v : EuclideanSpace ℝ (Fin 2)} (hr : 0 < r)
     (hu : ‖u‖ = r) (hv : ‖v‖ = r) (huv : ⟪u, v⟫ ^ 2 < r ^ 4) :
     ∃ e : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2), ∀ x : ℝ × ℝ, e x = x.1 • u + x.2 • v := by
   let f : (ℝ × ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -60,7 +60,7 @@ theorem exists_coord_of_inner_sq_lt {u v : EuclideanSpace ℝ (Fin 2)} (hr : 0 <
 /-- 斜交座標で見た境界：直線 ℓᵢ が OQᵢ→·OX→ = r² のとき，OX→ = sOQ₁→ + tOQ₂→ である点 X が
 直線 ℓ₁，ℓ₂，線分 OQ₁，OQ₂ の上にあるのは，それぞれ s + ct = 1，cs + t = 1，
 t = 0 かつ 0 ≤ s ≤ 1，s = 0 かつ 0 ≤ t ≤ 1 のとき（OQ₁→·OQ₂→ = cr²）。 -/
-theorem preimage_tangents_radii (e : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2))
+private theorem preimage_tangents_radii (e : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2))
     (he : ∀ x : ℝ × ℝ, e x = x.1 • (Q₁ - O) + x.2 • (Q₂ - O)) (hr : 0 < r)
     (hQ₁ : dist Q₁ O = r) (hQ₂ : dist Q₂ O = r) (hc : ⟪Q₁ - O, Q₂ - O⟫ = c * r ^ 2)
     (hℓ₁ : (ℓ₁ : Set _) = {X | ⟪Q₁ - O, X - O⟫ = r ^ 2})
@@ -124,7 +124,8 @@ theorem preimage_tangents_radii (e : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (
 /-- 斜交座標で見た四角形（境界を含む）：-1 < c < 1，α(1 + c) = 1 のとき，2直線 s + ct = 1，
 cs + t = 1 と線分 t = 0（0 ≤ s ≤ 1），s = 0（0 ≤ t ≤ 1）で囲まれた部分（境界を含む）は
 s ≥ 0，t ≥ 0，s + ct ≤ 1，cs + t ≤ 1 の表す四角形（頂点 (0, 0)，(1, 0)，(α, α)，(0, 1)）。 -/
-theorem closure_enclosed_kite {c α : ℝ} (hc₁ : -1 < c) (hc₂ : c < 1) (hα : α * (1 + c) = 1) :
+private theorem closure_enclosed_kite {c α : ℝ} (hc₁ : -1 < c) (hc₂ : c < 1)
+    (hα : α * (1 + c) = 1) :
     closure {x : ℝ × ℝ | x ∉ {x : ℝ × ℝ | x.1 + c * x.2 = 1} ∪ {x | c * x.1 + x.2 = 1} ∪
         {x | x.2 = 0 ∧ 0 ≤ x.1 ∧ x.1 ≤ 1} ∪ {x | x.1 = 0 ∧ 0 ≤ x.2 ∧ x.2 ≤ 1} ∧
       Bornology.IsBounded (connectedComponentIn ({x : ℝ × ℝ | x.1 + c * x.2 = 1} ∪
@@ -288,7 +289,7 @@ theorem neg_one_lt_of_inner_eq_sq (hr : 0 < r) (hQ₁ : dist Q₁ O = r) (hQ₂ 
   nlinarith [pow_pos hpos 2, pow_pos hr 2]
 
 /-- 相異なる2つの接点について c = cos ∠Q₁OQ₂ < 1（|Q₁Q₂|² = 2r² - 2cr² > 0）。 -/
-theorem lt_one_of_ne (hQ₁ : dist Q₁ O = r) (hQ₂ : dist Q₂ O = r) (hne : Q₁ ≠ Q₂)
+private theorem lt_one_of_ne (hQ₁ : dist Q₁ O = r) (hQ₂ : dist Q₂ O = r) (hne : Q₁ ≠ Q₂)
     (hc : ⟪Q₁ - O, Q₂ - O⟫ = c * r ^ 2) : c < 1 := by
   have h := norm_sub_sq_real (Q₁ - O) (Q₂ - O)
   have hpos : 0 < ‖Q₁ - O - (Q₂ - O)‖ := by

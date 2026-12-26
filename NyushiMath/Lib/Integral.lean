@@ -233,7 +233,7 @@ theorem integral_sqrt_one_sub_sq_cos {φ : ℝ} (hφ : φ ∈ Icc 0 π) :
 F(t) = ∫ₐᵗ f(x) dx + ∫_{f(a)}^{f(t)} g(y) dy - (t f(t) - a f(a)) が
 |F(s) - F(t)| ≤ (s - t)(f(s) - f(t))（t ≤ s）を満たし，右微分係数が 0 なので定数であることから示す
 （f の微分可能性は使わない）。 -/
-theorem integral_inverse_of_strictMonoOn {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+private theorem integral_inverse_of_strictMonoOn {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))
     (hg : ∀ x ∈ Icc a b, g (f x) = x) :
     ∫ y in f a..f b, g y = b * f b - a * f a - ∫ x in a..b, f x := by

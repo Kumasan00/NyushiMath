@@ -26,7 +26,7 @@ NyushiMath/
     README.md      問題文と答え
     Solution.lean  主張と証明
   {大学}/Y{年}/Common/{名前}/   同じ年度の複数コースで共通の問題
-  Lib/                          受験で公式として使われる定理
+  Lib/                          受験で証明なしに使われる事実の定理
 ```
 
 - コースは問題冊子の単位（`Science`：理系，`Humanities`：文系，後期日程は `LateScience` など）。

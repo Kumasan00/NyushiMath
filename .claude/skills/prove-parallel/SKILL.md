@@ -35,12 +35,13 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
 - 別解は CLAUDE.md の規約どおり、主定理の後に `namespace Alt.{手法名}` で置く。定理名と主張は主定理と同じにする（主張は主定理から字面どおり写す）。docstring は `(2) 別解（手法）：…`。
 - 別解の指定が「指定なし」でも、本番で使える手法や数学的に有用な解法は、できるだけ別解として置く（CLAUDE.md の3つの場合のどれでもよい）。例：模範解答として知られる解法が複数あって筋が違うもの、大学数学や Mathlib の一般的な定理で見通しよく示せるもの、受験で証明なしに使われる事実の sorry を全探索で回避できるもの。主証明が本番で実行できる方法では詰まったが、高校範囲外の手法なら示せるときは、主証明を sorry のまま残し、別解を置く。主証明と筋が同じで書き方が違うだけのものは別解にしない。
 - 別解にも主証明と同じく sorry を残してよい。書き切れなかった別解も、方針が補題の形で立っていれば sorry つきで残す。ただし「sorry の回避」の別解には sorry を残さない。
-- 担当ファイル以外は編集しない（NyushiMath.lean・Common も含む）。git commit もしない。
+- 担当ファイル以外は編集しない（NyushiMath.lean・Lib・Common も含む）。git commit もしない。
+- 証明を書く前に、使う事実（公式・答案で暗黙に前提する事実・型や成分の言い換え）が NyushiMath/Lib/ にないか探す（CLAUDE.md「Lib」節の「使い方」。モジュール docstring の一覧と定理の docstring を、公式名・式・Mathlib の用語で grep する）。あれば `import NyushiMath.Lib.…` を足して `NyushiMath.…` と完全修飾で使い、担当ファイルで導き直さない。Lib の定理が合わない（仮定が強い、型が違う）とき・Lib に置くべき事実に気づいたときは、担当ファイルの補題で済ませ、報告に書く。
 - 確認は `lake env lean <担当ファイル>` で行う。`lake build` は使わない（並列実行で衝突するため）。
 - Lean が便宜上決めている値（`x / 0 = 0`、負の数の `√` = 0、`ℕ` の引き算の切り捨てなど）に頼らない（CLAUDE.md「証明の書き方」）。分母 ≠ 0 などは問題文の仮定から導いて使う。field_simp・simp が黙って閉じた場合も確かめる。
 - 証明できなかった箇所は sorry のまま残してよい。
 
-最後に報告：埋めた定理、足した別解（小問・手法・どの場合に当たるか）、残った sorry とどこで詰まったか、`lake env lean` の最終結果。
+最後に報告：埋めた定理、足した別解（小問・手法・どの場合に当たるか）、残った sorry とどこで詰まったか、Lib に置くべき事実・合わなかった Lib の定理、`lake env lean` の最終結果。
 ```
 
 ## 2. 検証（各エージェント完了ごと）
@@ -63,7 +64,7 @@ description: 主張が確定済み（証明は sorry）の複数の大問を、�
    ```
 
    エラーがなければ OK（主張が主定理と一致）。axioms の `sorryAx` は、手順 2 で見た残した `sorry` か、受験で証明なしに使う事実の `sorry` に由来するなら OK。「sorry の回避」の別解は `sorryAx` がないこと。
-4. 規約を目視で確認する：Lean の便宜上の値に頼っていないこと（`grep -nE 'div_zero|inv_zero|sqrt_eq_zero|log_zero|tsub_eq_zero|deriv_zero_of_not|integral_undef' <file>`。分母 ≠ 0 などに当たる仮定に `_` が前置されていたら、その仮定を使わずに閉じた理由を確かめる）、補題の粒度、日本語 docstring、`private` を付けていないこと、担当外のファイルが変わっていないこと（`git status --short`）。別解は、手法名の namespace と docstring の括弧書き、CLAUDE.md の3つの場合のどれに当たるか、主証明と筋が違うか。
+4. 規約を目視で確認する：Lean の便宜上の値に頼っていないこと（`grep -nE 'div_zero|inv_zero|sqrt_eq_zero|log_zero|tsub_eq_zero|deriv_zero_of_not|integral_undef' <file>`。分母 ≠ 0 などに当たる仮定に `_` が前置されていたら、その仮定を使わずに閉じた理由を確かめる）、補題の粒度、日本語 docstring、`private` を付けていないこと、Lib の定理を完全修飾（`NyushiMath.…`）で呼び、Lib にある事実を導き直していないこと、担当外のファイルが変わっていないこと（`git status --short`）。別解は、手法名の namespace と docstring の括弧書き、CLAUDE.md の3つの場合のどれに当たるか、主証明と筋が違うか。
 
 ## 3. 仕上げ
 

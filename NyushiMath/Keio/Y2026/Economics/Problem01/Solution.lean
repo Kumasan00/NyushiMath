@@ -433,7 +433,7 @@ namespace Alt.Component
 /-- y ≧ 0 のとき PA·PB sin∠APB = 2√3 y（ともに △APB の面積の2倍）。 -/
 theorem sin_angle_mul {P : Plane} (hy : 0 ≤ P 1) :
     sin (∠ A P B) * (dist P A * dist P B) = 2 * √3 * P 1 := by
-  rw [NyushiMath.sin_angle_mul_dist_mul_dist]
+  rw [NyushiMath.sin_angle_mul_dist_mul_dist_fin_two]
   simp only [A, B, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   rw [show (-√3 - P 0) * (0 - P 1) - (√3 - P 0) * (0 - P 1) = 2 * √3 * P 1 by ring,
     abs_of_nonneg (by positivity)]

@@ -322,7 +322,7 @@ theorem part3 (p a b c : ℝ) (hp : 0 < p) (h : Cond p a b c)
     generalize √p = s at hs ⊢
     subst hs
     ring
-  rw [θ, NyushiMath.tan_angle _ _ _ (by
+  rw [θ, NyushiMath.tan_angle_fin_two _ _ _ (by
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     rw [hdot]
     exact mul_ne_zero hp.ne' hk)]

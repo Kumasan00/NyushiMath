@@ -279,7 +279,7 @@ namespace Alt.Determinant
 AB→ = (1, 1, -1)，AC→ = (3, 1, 1)，AP→ = (0, -3, -2) より det = 16 なので 8/3。 -/
 theorem part3 {P : Space} (hP : IsP P) :
     (volume (convexHull ℝ ({A, B, C, P} : Set Space))).toReal = 8 / 3 := by
-  rw [(part1 P).1 hP, NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+  rw [(part1 P).1 hP, NyushiMath.volume_tetrahedron_fin_three, Matrix.det_fin_three]
   simp [A, B, C]
   norm_num
 

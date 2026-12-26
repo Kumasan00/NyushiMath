@@ -1578,7 +1578,7 @@ theorem exists_mem_segment_add_iff {O v : E} (hv : v ≠ 0) {D : Set E}
 中心 C(C₀, C₁, C₂)，半径 r の円板の各点 X と，X を z 軸の正の向きに h（> 0）だけ平行移動した点を
 結ぶ線分の和集合（直円柱）に点 P が属することは，(P₀ - C₀)² + (P₁ - C₁)² ≤ r²，
 C₂ ≤ P₂ ≤ C₂ + h と同値。`exists_mem_segment_add_iff` で底面が円板，v = (0, 0, h) の場合。 -/
-theorem mem_cylinder_fin_three_iff {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
+theorem mem_cylinder_iff_fin_three {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
     (hh : 0 < h) (P : EuclideanSpace ℝ (Fin 3)) :
     (∃ X ∈ {X : EuclideanSpace ℝ (Fin 3) | X 2 = C 2 ∧ dist X C ≤ r},
         P ∈ segment ℝ X (X + !₂[0, 0, h])) ↔
@@ -1606,7 +1606,7 @@ theorem mem_cylinder_fin_three_iff {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} 
 中心 C(C₀, C₁, C₂)，半径 r の円の各点 X と，X を z 軸の正の向きに h（> 0）だけ平行移動した点を
 結ぶ線分（母線）の和集合（直円柱の側面）に点 P が属することは，(P₀ - C₀)² + (P₁ - C₁)² = r²，
 C₂ ≤ P₂ ≤ C₂ + h と同値。`exists_mem_segment_add_iff` で底面が円，v = (0, 0, h) の場合。 -/
-theorem mem_cylinderSide_fin_three_iff {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
+theorem mem_cylinderSide_iff_fin_three {C : EuclideanSpace ℝ (Fin 3)} {r h : ℝ} (hr : 0 ≤ r)
     (hh : 0 < h) (P : EuclideanSpace ℝ (Fin 3)) :
     (∃ X ∈ {X : EuclideanSpace ℝ (Fin 3) | X 2 = C 2 ∧ dist X C = r},
         P ∈ segment ℝ X (X + !₂[0, 0, h])) ↔

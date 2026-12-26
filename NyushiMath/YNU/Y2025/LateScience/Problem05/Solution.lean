@@ -96,13 +96,13 @@ theorem eq_vec (X : Space) : X = !₂[X 0, X 1, X 2] := by
 theorem mem_cylinderSide_iff {P : Space} :
     P ∈ cylinderSide ↔ P 0 ^ 2 + P 1 ^ 2 = 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
   rw [show P ∈ cylinderSide ↔ _ from
-    NyushiMath.mem_cylinderSide_fin_three_iff (C := O) zero_le_one two_pos P]
+    NyushiMath.mem_cylinderSide_iff_fin_three (C := O) zero_le_one two_pos P]
   simp [O]
 
 /-- 直円柱 D の点は，x² + y² ≤ 1，0 ≤ z ≤ 2 を満たす点。 -/
 theorem mem_D_iff {P : Space} :
     P ∈ D ↔ P 0 ^ 2 + P 1 ^ 2 ≤ 1 ∧ 0 ≤ P 2 ∧ P 2 ≤ 2 := by
-  rw [show P ∈ D ↔ _ from NyushiMath.mem_cylinder_fin_three_iff (C := O) zero_le_one two_pos P]
+  rw [show P ∈ D ↔ _ from NyushiMath.mem_cylinder_iff_fin_three (C := O) zero_le_one two_pos P]
   simp [O]
 
 /-- 三角形 AB₁B₂ の点は，x = 2 - z，|y| ≤ 2 - z，0 ≤ z を満たす点。 -/

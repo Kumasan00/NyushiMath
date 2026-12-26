@@ -213,6 +213,12 @@ main には直接 commit せず、すべての変更（規約・Lib・スクリ�
   - 例：ベクトルの成分表示（内積・大きさ・距離の2乗・和・差・実数倍など。`NyushiMath/Lib/Coordinate.lean`）は、Mathlib の n 次元の形（`PiLp.inner_apply`・`EuclideanSpace.real_norm_sq_eq`・`EuclideanSpace.dist_sq_eq` など）を平面・空間の成分に展開した特殊形として置く（展開した形は次元ごとにしか書けない）。特殊角の三角関数の値（`NyushiMath/Lib/Trigonometric.lean`）も、0 から 2π までの角の族として置く。
 - 記法は一般形・特殊形とも、問題の主張で使う言葉（点集合の `volume`、`connectedComponentIn`、`μH[1]`、`Metric.infDist` など）と受験での形（`∫ x in a..b`、`Set.Icc` など）で書く。高校範囲を超える言葉は、問題の主張で使うものに限る。docstring には公式名（名前がなければ、受験でどう使われる事実か）を書く。一般化するのは型・次元・パラメータだけ（Lib は証明でしか使わないので、抽象化しても主張の照合は重くならない）。
 - 座標平面・座標空間の型は、その定理を使う問題の主張の型に合わせる（「主張の書き方」）。`EuclideanSpace ℝ (Fin n)` の図形に `ℝ × ℝ`・`ℝ × ℝ × ℝ` の定理を使うときは、`volume_preimage_toLp_fin_two`・`volume_preimage_toLp_fin_three` で言い換える。
+- 定理名は Mathlib の命名に従い、型と値の形を次のように書き分ける。
+  - 同じ事実を複数の型で置くとき（族）は、接尾辞で型を区別する。一般形（内積空間・n 次元など）と `ℝ × ℝ`・`ℝ × ℝ × ℝ` の形は接尾辞なし、`EuclideanSpace ℝ (Fin 2)`・`EuclideanSpace ℝ (Fin 3)` の形は `_fin_two`・`_fin_three`、`ℂ` の形は `_complex`（例：`area_triangle`・`area_triangle_fin_two`・`area_triangle_complex`）。接尾辞は名前の末尾に付ける（`mem_sphere_iff_fin_two`）。
+  - 一般形と `ℝ × ℝ`・`ℝ × ℝ × ℝ` の形の名前がぶつかるときだけ、後者に `_prod` を付ける。
+  - 1つの型でしか置いていない定理には接尾辞を付けなくてよい。あとからほかの型の形を足すときに、族全体をこの規則に合わせて改名する。
+  - 面積の一般形を `volume` でなく `μHE[2]` で述べた形は `_hausdorff`（`area_triangle_sin_hausdorff`。座標平面で `volume` の形が `area_triangle_sin`）。
+  - `area_` は面積を実数（`toReal`）で与える公式に付ける。測度そのもの（`ℝ≥0∞`）の等式と立体の体積は `volume_`（測度が `μHE[2]` なら `euclideanHausdorffMeasure_`、一般の Haar 測度なら `addHaar_`）。
 - namespace は `NyushiMath`。Solution.lean では雛形の `public import Mathlib` の後に `import NyushiMath.Lib.…` を足し（Lib は証明でしか使わないので `public` を付けない。Lib や Common 経由の推移的な Mathlib import に頼らない）、`NyushiMath.…` と完全修飾で呼んで Lib の定理だと分かるようにする。
 
 ## Tau Ceti

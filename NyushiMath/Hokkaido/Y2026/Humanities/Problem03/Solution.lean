@@ -210,7 +210,7 @@ namespace Alt.Determinant
 /-- (3) 別解（行列式）：四面体 OABC の体積は 1/3。四面体の体積は
 (1/6)|det(OA→, OB→, OC→)| = (1/6)|det((0, 1, 0), (0, 1, 2), (-1, 0, -2))| = (1/6)·|-2| = 1/3。 -/
 theorem part3 : (volume (convexHull ℝ ({O, A, B, C} : Set Space))).toReal = 1 / 3 := by
-  rw [NyushiMath.volume_tetrahedron]
+  rw [NyushiMath.volume_tetrahedron_fin_three]
   simp [O, A, B, C, Matrix.det_fin_three]
   norm_num
 

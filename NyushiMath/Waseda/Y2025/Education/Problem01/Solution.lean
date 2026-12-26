@@ -646,7 +646,7 @@ theorem max_mem_volumes : 2 * √3 / 27 ∈ volumes := by
       rw [NyushiMath.dist_sq_eq_fin_three]
       simp only [Matrix.cons_val]
       linear_combination hrq
-  rw [tetraVolume, NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+  rw [tetraVolume, NyushiMath.volume_tetrahedron_fin_three, Matrix.det_fin_three]
   simp only [Matrix.cons_val, Matrix.of_apply]
   rw [show ∀ r q : ℝ, (0 - -r) * (0 - 0) * (q - 0) - (0 - -r) * (0 - 0) * (0 - 0) -
     (q - 0) * (r - -r) * (q - 0) + (q - 0) * (0 - 0) * (0 - -r) + (0 - 0) * (r - -r) * (0 - 0) -

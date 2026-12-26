@@ -97,7 +97,7 @@ theorem cos_mul_eq {θ : ℝ} {P : Plane} (hP : IsP θ P) :
 /-- θ = ∠PFO から FP sin θ = b。 -/
 theorem sin_mul_eq {θ : ℝ} {P : Plane} (hP : IsP θ P) :
     sin θ * (P 1 ^ 2 + 1 / 4) = P 1 := by
-  have h := NyushiMath.sin_angle_mul_dist_mul_dist F P O
+  have h := NyushiMath.sin_angle_mul_dist_mul_dist_fin_two F P O
   rw [← hP.2.2, dist_F_P hP, dist_F_O, ← hP.1] at h
   have e : (P 1 ^ 2 - F 0) * (O 1 - F 1) - (O 0 - F 0) * (P 1 - F 1) = P 1 / 4 := by
     simp only [F, O, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]

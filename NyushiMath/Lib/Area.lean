@@ -1226,7 +1226,7 @@ theorem euclideanHausdorffMeasure_orthogonalProjection_plane
 S' = S cos φ，cos φ = |c|/√(a² + b² + c²)）。
 `euclideanHausdorffMeasure_orthogonalProjection_plane` で m = (0, 0, 1)，n が (a, b, c) の向きの
 単位ベクトルの場合。 -/
-theorem area_plane_section_eq {a b c d : ℝ} (hc : c ≠ 0) (D : Set (ℝ × ℝ)) :
+theorem euclideanHausdorffMeasure_plane_section_eq {a b c d : ℝ} (hc : c ≠ 0) (D : Set (ℝ × ℝ)) :
     μHE[2] {p : EuclideanSpace ℝ (Fin 3) | a * p 0 + b * p 1 + c * p 2 = d ∧ (p 0, p 1) ∈ D} =
       ENNReal.ofReal (√(a ^ 2 + b ^ 2 + c ^ 2) / |c|) * volume D := by
   have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3) := ⟨by simp⟩

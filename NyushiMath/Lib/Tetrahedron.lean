@@ -113,9 +113,9 @@ theorem volume_unit_tetrahedron :
   norm_num
 
 /-- 四面体の体積公式：原点 O と 3点 P(x₁, y₁, z₁), Q(x₂, y₂, z₂), R(x₃, y₃, z₃) を頂点とする
-四面体の体積は (1/6)|det(OP→, OQ→, OR→)|。`volume_tetrahedron` で A = O の場合だが，
-証明ではこちらを先に示し，平行移動で `volume_tetrahedron` を導く。 -/
-theorem volume_tetrahedron_origin (P Q R : EuclideanSpace ℝ (Fin 3)) :
+四面体の体積は (1/6)|det(OP→, OQ→, OR→)|。`volume_tetrahedron_fin_three` で A = O の場合だが，
+証明ではこちらを先に示し，平行移動で `volume_tetrahedron_fin_three` を導く。 -/
+theorem volume_tetrahedron_origin_fin_three (P Q R : EuclideanSpace ℝ (Fin 3)) :
     (volume (convexHull ℝ {0, P, Q, R})).toReal =
       |Matrix.det !![P 0, P 1, P 2; Q 0, Q 1, Q 2; R 0, R 1, R 2]| / 6 := by
   -- 基本ベクトルを OP→, OQ→, OR→ に移す線形写像 L で，基準四面体の像になる。
@@ -138,7 +138,7 @@ theorem volume_tetrahedron_origin (P Q R : EuclideanSpace ℝ (Fin 3)) :
 
 /-- 四面体の体積公式：4点 A, B, C, D を頂点とする四面体の体積は，
 AB→ = (x₁, y₁, z₁), AC→ = (x₂, y₂, z₂), AD→ = (x₃, y₃, z₃) として (1/6)|det(AB→, AC→, AD→)|。 -/
-theorem volume_tetrahedron (A B C D : EuclideanSpace ℝ (Fin 3)) :
+theorem volume_tetrahedron_fin_three (A B C D : EuclideanSpace ℝ (Fin 3)) :
     (volume (convexHull ℝ {A, B, C, D})).toReal =
       |Matrix.det !![B 0 - A 0, B 1 - A 1, B 2 - A 2; C 0 - A 0, C 1 - A 1, C 2 - A 2;
         D 0 - A 0, D 1 - A 1, D 2 - A 2]| / 6 := by
@@ -146,7 +146,7 @@ theorem volume_tetrahedron (A B C D : EuclideanSpace ℝ (Fin 3)) :
   have h : convexHull ℝ {A, B, C, D} = A +ᵥ convexHull ℝ {0, B - A, C - A, D - A} := by
     rw [← convexHull_vadd]
     simp [Set.vadd_set_insert]
-  rw [h, measure_vadd, volume_tetrahedron_origin]
+  rw [h, measure_vadd, volume_tetrahedron_origin_fin_three]
   simp
 
 /-- 四面体（三角錐）の体積 = 底面積 × 高さ ÷ 3：4点 A, B, C, D を
@@ -154,7 +154,7 @@ theorem volume_tetrahedron (A B C D : EuclideanSpace ℝ (Fin 3)) :
 D から平面 ABC までの距離 h を用いて (1/3)Sh。
 法線ベクトル n = AB→ × AC→ について，|n| = √(|AB→|²|AC→|² - (AB→ · AC→)²)（ラグランジュの恒等式），
 平面 ABC は n · (X - A) = 0 で h = |n · AD→|/|n|（点と平面の距離），n · AD→ = det(AB→, AC→, AD→)
-なので，`volume_tetrahedron` の (1/6)|det(AB→, AC→, AD→)| に等しい。
+なので，`volume_tetrahedron_fin_three` の (1/6)|det(AB→, AC→, AD→)| に等しい。
 A, B, C が一直線上にあってもよい（n = 0 なので，体積も底面積も 0）。 -/
 theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3)) :
     (volume (convexHull ℝ {A, B, C, D})).toReal =
@@ -194,7 +194,7 @@ theorem volume_tetrahedron_base_height (A B C D : EuclideanSpace ℝ (Fin 3)) :
       inner_eq_fin_three, hn₀, hn₁, hn₂]
     simp only [vsub_eq_sub, PiLp.sub_apply]
     ring
-  rw [volume_tetrahedron, ← hdet, ← hlag, Real.sqrt_sq (norm_nonneg _)]
+  rw [volume_tetrahedron_fin_three, ← hdet, ← hlag, Real.sqrt_sq (norm_nonneg _)]
   by_cases h : AffineIndependent ℝ ![A, B, C]
   -- A, B, C が一直線上にあるとき，n = 0 で両辺とも 0。
   swap
@@ -246,7 +246,7 @@ theorem volume_tetrahedron_mul_area_eq {O X Y Z X' Y' Z' : EuclideanSpace ℝ (F
 
 /-- 四面体の分割：四面体 ABCD の内部または面上の点 X と4つの面で，四面体は4つの四面体に分けられ，
 V(ABCD) = V(ABCX) + V(ACDX) + V(ADBX) + V(BCDX)。AX→ = sAB→ + tAC→ + uAD→ とおくと，右辺の体積は順に
-V(ABCD) の u 倍，s 倍，t 倍，1 - s - t - u 倍（`volume_tetrahedron` の行列式による）。
+V(ABCD) の u 倍，s 倍，t 倍，1 - s - t - u 倍（`volume_tetrahedron_fin_three` の行列式による）。
 A, B, C, D が同一平面上にあってもよい。 -/
 theorem volume_tetrahedron_eq_add {A B C D X : EuclideanSpace ℝ (Fin 3)}
     (hX : X ∈ convexHull ℝ {A, B, C, D}) :
@@ -255,7 +255,7 @@ theorem volume_tetrahedron_eq_add {A B C D X : EuclideanSpace ℝ (Fin 3)}
         (volume (convexHull ℝ {A, D, B, X})).toReal +
         (volume (convexHull ℝ {B, C, D, X})).toReal := by
   obtain ⟨s, t, u, hs, ht, hu, hstu, rfl⟩ := mem_convexHull_tetrahedron_iff.1 hX
-  simp only [volume_tetrahedron, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val',
+  simp only [volume_tetrahedron_fin_three, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
   have key {d x y z w : ℝ} (hx : x = u * d) (hy : y = s * d) (hz : z = t * d)
       (hw : w = -((1 - s - t - u) * d)) :
@@ -331,19 +331,19 @@ theorem volume_tetrahedron_common_perpendicular {A B C D E F : EuclideanSpace �
       (‖D - A‖ ^ 2 * ‖C - B‖ ^ 2 - ⟪D - A, C - B⟫ ^ 2) * ‖F - E‖ ^ 2 := by
     rw [hgram, hAD, hBC]
     ring
-  rw [volume_tetrahedron, ← Real.sqrt_sq_eq_abs, hdet, Real.sqrt_mul' _ (sq_nonneg _),
+  rw [volume_tetrahedron_fin_three, ← Real.sqrt_sq_eq_abs, hdet, Real.sqrt_mul' _ (sq_nonneg _),
     Real.sqrt_sq (norm_nonneg _)]
 
 /-- 四面体の体積公式（座標空間 `ℝ × ℝ × ℝ` の形）：4点 A, B, C, D を頂点とする四面体の体積は
-(1/6)|det(AB→, AC→, AD→)|。`volume_tetrahedron` を，点を `ℝ × ℝ × ℝ` で表す問題のために
+(1/6)|det(AB→, AC→, AD→)|。`volume_tetrahedron_fin_three` を，点を `ℝ × ℝ × ℝ` で表す問題のために
 書き直したもの（`volume_convexHull_toLp_fin_three` で移す）。 -/
-theorem volume_tetrahedron_prod (A B C D : ℝ × ℝ × ℝ) :
+theorem volume_tetrahedron (A B C D : ℝ × ℝ × ℝ) :
     (volume (convexHull ℝ {A, B, C, D})).toReal =
       |Matrix.det !![B.1 - A.1, B.2.1 - A.2.1, B.2.2 - A.2.2; C.1 - A.1, C.2.1 - A.2.1,
         C.2.2 - A.2.2; D.1 - A.1, D.2.1 - A.2.1, D.2.2 - A.2.2]| / 6 := by
   rw [volume_convexHull_toLp_fin_three]
   simp only [image_insert_eq, image_singleton]
-  rw [volume_tetrahedron]
+  rw [volume_tetrahedron_fin_three]
   simp
 
 /-- 座標平面で切り取る四面体：a, b, c > 0 のとき，原点と3点 (a, 0, 0), (0, b, 0), (0, 0, c) を
@@ -368,12 +368,12 @@ theorem convexHull_tetrahedron_axes {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc 
 
 /-- 座標平面で切り取る四面体の体積：a, b, c > 0 のとき，平面 x/a + y/b + z/c = 1 と3つの座標平面で
 囲まれた四面体（x ≥ 0, y ≥ 0, z ≥ 0, x/a + y/b + z/c ≤ 1 の部分）の体積は abc/6。
-`volume_tetrahedron_prod` で4頂点が原点と (a, 0, 0), (0, b, 0), (0, 0, c) の場合
+`volume_tetrahedron` で4頂点が原点と (a, 0, 0), (0, b, 0), (0, 0, c) の場合
 （`convexHull_tetrahedron_axes`）。 -/
 theorem volume_tetrahedron_axes {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (volume {q : ℝ × ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
       q.1 / a + q.2.1 / b + q.2.2 / c ≤ 1}).toReal = a * b * c / 6 := by
-  rw [← convexHull_tetrahedron_axes ha hb hc, volume_tetrahedron_prod, Matrix.det_fin_three]
+  rw [← convexHull_tetrahedron_axes ha hb hc, volume_tetrahedron, Matrix.det_fin_three]
   simp [abs_of_pos (mul_pos (mul_pos ha hb) hc)]
 
 end NyushiMath

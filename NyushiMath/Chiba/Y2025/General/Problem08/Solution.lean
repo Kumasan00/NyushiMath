@@ -119,7 +119,7 @@ theorem square_eq {p q r s : ℂ} (hsq : IsSquareQuad p q r s) :
   simp only [Complex.dist_eq] at h1
   -- QR→ は PQ→ を ±90° 回転したもの
   have hr : r - q = I * (q - p) ∨ r - q = -(I * (q - p)) := by
-    refine NyushiMath.norm_eq_and_inner_eq_zero_iff.1 ⟨?_, ?_⟩
+    refine NyushiMath.norm_eq_and_inner_eq_zero_iff_complex.1 ⟨?_, ?_⟩
     · rw [norm_sub_rev q p, h1, norm_sub_rev]
     · rw [← neg_sub p q, inner_neg_left, neg_eq_zero]
       exact (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two _ _).2 hQ

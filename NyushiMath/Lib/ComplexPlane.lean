@@ -246,7 +246,7 @@ theorem equilateral_iff_rotation {α β γ : ℂ} :
 
 open Complex in
 /-- 長さが等しく垂直 ⟺ ±90° の回転：|u| = |v| かつ u ⊥ v ⟺ v = iu または v = -iu。 -/
-theorem norm_eq_and_inner_eq_zero_iff {u v : ℂ} :
+theorem norm_eq_and_inner_eq_zero_iff_complex {u v : ℂ} :
     ‖u‖ = ‖v‖ ∧ inner ℝ u v = 0 ↔ v = I * u ∨ v = -(I * u) := by
   have hi : inner ℝ u v = u.re * v.re + u.im * v.im := by
     rw [Complex.inner]
@@ -271,11 +271,11 @@ theorem norm_eq_and_inner_eq_zero_iff {u v : ℂ} :
 open EuclideanGeometry in
 /-- 直角二等辺三角形の条件：β ≠ α のとき，3点 A(α)，B(β)，C(γ) について ∠BAC = π/2 かつ AB = AC ⟺
 γ - α = i(β - α) または γ - α = -i(β - α)（C は B を A のまわりに ±π/2 だけ回転した点）。
-`norm_eq_and_inner_eq_zero_iff` で u = β - α，v = γ - α の場合。 -/
+`norm_eq_and_inner_eq_zero_iff_complex` で u = β - α，v = γ - α の場合。 -/
 theorem right_isosceles_iff {α β γ : ℂ} (_hβ : β ≠ α) :
     ∠ β α γ = Real.pi / 2 ∧ dist α β = dist α γ ↔
       γ - α = Complex.I * (β - α) ∨ γ - α = -(Complex.I * (β - α)) := by
-  rw [← norm_eq_and_inner_eq_zero_iff, EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
+  rw [← norm_eq_and_inner_eq_zero_iff_complex, EuclideanGeometry.angle, vsub_eq_sub, vsub_eq_sub,
     ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two, dist_comm α, dist_comm α,
     dist_eq_norm, dist_eq_norm, and_comm]
 

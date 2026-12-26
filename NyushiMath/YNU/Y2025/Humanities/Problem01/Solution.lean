@@ -369,4 +369,190 @@ theorem part3 : condProb = 4 / 5 := by
   rw [condProb, prob_white4After4_and_white3After3, prob_white4After4]
   norm_num
 
+namespace Alt.Symmetry
+
+/-- 取り出し方のうち c₂, c₃, c₄ が互いに異なるという条件。 -/
+def Distinct (t : Fin 7 × Fin 7 × Fin 7) : Prop :=
+  t.2.1 ≠ t.1 ∧ t.2.2 ≠ t.1 ∧ t.2.2 ≠ t.2.1
+
+/-- 「c₂, c₃, c₄ が互いに異なる」は判定できる。 -/
+instance : DecidablePred Distinct := fun t ↦
+  inferInstanceAs (Decidable (t.2.1 ≠ t.1 ∧ t.2.2 ≠ t.1 ∧ t.2.2 ≠ t.2.1))
+
+/-- c₁ が c₂, c₃ と異なり，c₂, c₃, c₄ が互いに異なる取り出し方の確率は，どれも
+1/7・1/6・1/5・1/5。 -/
+theorem weight_eq {c₁ c₂ c₃ c₄ : Fin 7} (h₂ : c₂ ≠ c₁) (h₃ : c₃ ≠ c₁)
+    (h : Distinct (c₂, c₃, c₄)) :
+    weight (c₁, c₂, c₃, c₄) = 1 / 7 * (1 / 6) * (1 / 5) * (1 / 5) := by
+  obtain ⟨h₃₂, h₄₂, h₄₃⟩ : c₃ ≠ c₂ ∧ c₄ ≠ c₂ ∧ c₄ ≠ c₃ := h
+  have hcard₁ (x : Fin 7) : #(univ.erase x) = 6 := by
+    rw [card_erase_of_mem (mem_univ x)]
+    rfl
+  have hcard₂ {x y : Fin 7} (hxy : y ≠ x) : #((univ.erase x).erase y) = 5 := by
+    rw [card_erase_of_mem (by simp [hxy]), hcard₁]
+  simp only [weight, draw, box₃_eq h₂ h₃, box₂, box₁, box₀, hcard₁, hcard₂ h₂, hcard₂ h₃₂]
+  simp [h₂, h₃, h₃₂, h₄₂, h₄₃]
+
+/-- c₁ について確率の和をとると，互いに異なる c₂, c₃, c₄ を順に取り出す確率は，c₂, c₃ 以外の 5 枚の
+c₁ についての和 5 × 1/7・1/6・1/5・1/5 = 1/210 で，どの (c₂, c₃, c₄) でも等しい。 -/
+theorem sum_weight (t : Fin 7 × Fin 7 × Fin 7) :
+    ∑ c₁, weight (c₁, t) = if Distinct t then 1 / 210 else 0 := by
+  obtain ⟨c₂, c₃, c₄⟩ := t
+  split_ifs with h
+  · have h₁ : ∀ c₁, weight (c₁, c₂, c₃, c₄) =
+        if c₁ ∈ (univ.erase c₂).erase c₃ then 1 / 7 * (1 / 6) * (1 / 5) * (1 / 5) else 0 := by
+      intro c₁
+      split_ifs with hc
+      · simp only [mem_erase, mem_univ, and_true] at hc
+        exact weight_eq hc.2.symm hc.1.symm h
+      · by_contra hw
+        obtain ⟨h₂, h₃, -⟩ := ne_of_weight_ne_zero hw
+        exact hc (by simp [h₂.symm, h₃.symm])
+    have h₃₂ : c₃ ≠ c₂ := h.1
+    rw [sum_congr rfl fun c₁ _ ↦ h₁ c₁, sum_ite_mem, sum_const, univ_inter,
+      card_erase_of_mem (by simp [h₃₂]), card_erase_of_mem (mem_univ c₂), card_univ,
+      Fintype.card_fin]
+    norm_num
+  · refine sum_eq_zero fun c₁ _ ↦ ?_
+    by_contra hw
+    obtain ⟨-, -, h'⟩ := ne_of_weight_ne_zero hw
+    exact h h'
+
+/-- (c₂, c₃, c₄) は，7 枚から異なる 3 枚を順に取る 7・6・5 = 210 通りが同様に確からしい：事象 E が
+c₂, c₃, c₄ の条件 F で決まるとき，E の確率は (F を満たす取り方の個数)/210。 -/
+theorem prob_eq_card_div (E : Fin 7 × Fin 7 × Fin 7 × Fin 7 → Prop) [DecidablePred E]
+    (F : Fin 7 × Fin 7 × Fin 7 → Prop) [DecidablePred F]
+    (h : ∀ ω, weight ω ≠ 0 → (E ω ↔ F ω.2)) :
+    prob E = #{t | Distinct t ∧ F t} / 210 := by
+  have h₁ : ∀ ω, (if E ω then weight ω else 0) = if F ω.2 then weight ω else 0 := fun ω ↦ by
+    by_cases hw : weight ω = 0
+    · simp [hw]
+    · simp only [h ω hw]
+  rw [prob, sum_filter, sum_congr rfl fun ω _ ↦ h₁ ω, Fintype.sum_prod_type, sum_comm]
+  have h₂ : ∀ t : Fin 7 × Fin 7 × Fin 7, ∑ c₁, (if F t then weight (c₁, t) else 0) =
+      if Distinct t ∧ F t then 1 / 210 else 0 := fun t ↦ by
+    by_cases hF : F t <;> simp [hF, sum_weight]
+  rw [sum_congr rfl fun t _ ↦ h₂ t, ← sum_filter, sum_const, nsmul_eq_mul, mul_one_div]
+
+/-- 異なる 3 枚の順列の数え上げ：1 枚目を S から，2 枚目を残りの T から（b 通り），3 枚目を残りの U
+から（c 通り）選ぶ取り方は #S・b・c 通り。 -/
+theorem card_distinct (S T U : Finset (Fin 7)) {b c : ℕ} (hT : ∀ x ∈ S, #(univ.erase x ∩ T) = b)
+    (hU : ∀ x ∈ S, ∀ y ∈ univ.erase x ∩ T, #((univ.erase x).erase y ∩ U) = c) :
+    #{t | Distinct t ∧ t.1 ∈ S ∧ t.2.1 ∈ T ∧ t.2.2 ∈ U} = #S * b * c := by
+  have h : ({t | Distinct t ∧ t.1 ∈ S ∧ t.2.1 ∈ T ∧ t.2.2 ∈ U} : Finset (Fin 7 × Fin 7 × Fin 7)) =
+      (S.sigma fun x ↦ (univ.erase x ∩ T).sigma fun y ↦ (univ.erase x).erase y ∩ U).map
+        ⟨fun p ↦ (p.1, p.2.1, p.2.2), fun ⟨x, y, z⟩ ⟨x', y', z'⟩ h ↦ by
+          simp only [Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl, rfl⟩ := h
+          rfl⟩ := by
+    ext ⟨x, y, z⟩
+    simp only [mem_filter, mem_univ, true_and, mem_map, mem_sigma, mem_inter, mem_erase,
+      Sigma.exists, and_true]
+    constructor
+    · rintro ⟨⟨h₁, h₂, h₃⟩, hx, hy, hz⟩
+      exact ⟨x, y, z, ⟨hx, ⟨h₁, hy⟩, ⟨h₃, h₂⟩, hz⟩, rfl⟩
+    · rintro ⟨x', y', z', ⟨hx, ⟨h₁, hy⟩, ⟨h₃, h₂⟩, hz⟩, h⟩
+      obtain ⟨rfl, rfl, rfl⟩ : x' = x ∧ y' = y ∧ z' = z := by
+        have h : (x', y', z') = (x, y, z) := h
+        simpa using h
+      exact ⟨⟨h₁, h₂, h₃⟩, hx, hy, hz⟩
+  rw [h, card_map, card_sigma, sum_congr rfl fun x hx ↦ (card_sigma _ _).trans
+    ((sum_congr rfl fun y hy ↦ hU x hx y hy).trans (by rw [sum_const, hT x hx, smul_eq_mul])),
+    sum_const, smul_eq_mul, mul_assoc]
+
+/-- 選ぶ順番をかえても取り方の個数は同じ：c₃, c₄, c₂ の順に選んでもよい。 -/
+theorem card_distinct_rotate (S T U : Finset (Fin 7)) :
+    #{t | Distinct t ∧ t.1 ∈ S ∧ t.2.1 ∈ T ∧ t.2.2 ∈ U} =
+      #{t | Distinct t ∧ t.1 ∈ T ∧ t.2.1 ∈ U ∧ t.2.2 ∈ S} := by
+  refine card_nbij' (fun t ↦ (t.2.1, t.2.2, t.1)) (fun t ↦ (t.2.2, t.1, t.2.1)) ?_ ?_
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) <;>
+  · rintro ⟨x, y, z⟩ h
+    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at h ⊢
+    obtain ⟨⟨h₁, h₂, h₃⟩, hx, hy, hz⟩ := h
+    first
+    | exact ⟨⟨h₃, h₁.symm, h₂.symm⟩, hy, hz, hx⟩
+    | exact ⟨⟨h₂.symm, h₃.symm, h₁⟩, hz, hx, hy⟩
+
+/-- 「c₂ と c₄（または c₂ と c₃）の色が異なる」場合の数え上げ：両立しない 2 つの条件 F, G の
+どちらかを満たす取り方の個数は，それぞれの個数の和。 -/
+theorem card_or (F G : Fin 7 × Fin 7 × Fin 7 → Prop) [DecidablePred F] [DecidablePred G]
+    (h : ∀ t, F t → ¬G t) :
+    #{t | Distinct t ∧ (F t ∨ G t)} = #{t | Distinct t ∧ F t} + #{t | Distinct t ∧ G t} := by
+  simp only [and_or_left]
+  rw [filter_or, card_union_of_disjoint]
+  exact disjoint_filter.2 fun t _ h₁ h₂ ↦ h t h₁.2 h₂.2
+
+/-- (1) 別解（対称性）：操作 III を終えたときに箱の中に入っている白いカードの枚数が 3 である確率は
+4/7。 -/
+theorem part1 : prob White3After3 = 4 / 7 := by
+  -- c₂, c₃ の一方が白で他方が黒：4・3・5 + 3・4・5 通り
+  rw [prob_eq_card_div _
+      (fun t ↦ (t.1 ∈ white ∧ t.2.1 ∈ black ∧ t.2.2 ∈ univ) ∨
+        (t.1 ∈ black ∧ t.2.1 ∈ white ∧ t.2.2 ∈ univ))
+      fun ⟨c₁, c₂, c₃, c₄⟩ h ↦ by
+        rw [white3After3_iff _ h]
+        simp only [colors, mem_black]
+        by_cases h₂ : c₂ ∈ white <;> by_cases h₃ : c₃ ∈ white <;> simp [h₂, h₃],
+    card_or _ _ fun t h h' ↦ mem_black.1 h'.1 h.1,
+    card_distinct white black univ (b := 3) (c := 5) (by decide) (by decide),
+    card_distinct black white univ (b := 4) (c := 5) (by decide) (by decide),
+    card_white, show #black = 3 from rfl]
+  norm_num
+
+/-- (2) 別解（対称性）：操作 III を終えたときに箱の中に入っている白いカードの枚数と，操作 IV を
+終えたときに箱の中に入っている黒いカードの枚数が同じである確率は 12/35。 -/
+theorem part2 :
+    prob (fun (c₁, c₂, c₃, c₄) ↦
+      (box₃ c₁ c₂ c₃ ∩ white).card = (box₄ c₁ c₂ c₃ c₄ ∩ black).card) = 12 / 35 := by
+  -- c₃ が白で，c₂, c₄ の一方が白で他方が黒：4・3・3 + 3・4・3 通り
+  rw [prob_eq_card_div _
+      (fun t ↦ (t.1 ∈ white ∧ t.2.1 ∈ white ∧ t.2.2 ∈ black) ∨
+        (t.1 ∈ black ∧ t.2.1 ∈ white ∧ t.2.2 ∈ white))
+      fun ⟨c₁, c₂, c₃, c₄⟩ h ↦ by
+        have hw := card_box₃_white h
+        have hb := card_box₄_inter black h
+        rw [show #black = 3 from rfl] at hb
+        simp only [mem_black] at hb ⊢
+        by_cases h₂ : c₂ ∈ white <;> by_cases h₃ : c₃ ∈ white <;> by_cases h₄ : c₄ ∈ white <;>
+          simp [h₂, h₃, h₄] at hw hb ⊢ <;> omega,
+    card_or _ _ fun t h h' ↦ mem_black.1 h'.1 h.1,
+    card_distinct white white black (b := 3) (c := 3) (by decide) (by decide),
+    card_distinct black white white (b := 4) (c := 3) (by decide) (by decide),
+    card_white, show #black = 3 from rfl]
+  norm_num
+
+/-- 操作 IV を終えたときに白が 4 枚（c₃, c₄ が黒）である確率：c₃, c₄, c₂ の順に選ぶと
+3・2・5 通り。 -/
+theorem prob_white4After4 : prob White4After4 = 3 * 2 * 5 / 210 := by
+  rw [prob_eq_card_div _ (fun t ↦ t.1 ∈ univ ∧ t.2.1 ∈ black ∧ t.2.2 ∈ black) fun ω h ↦ by
+      rw [white4After4_iff _ h]
+      simp [colors, mem_black],
+    card_distinct_rotate,
+    card_distinct black black univ (b := 2) (c := 5) (by decide) (by decide),
+    show #black = 3 from rfl]
+  norm_num
+
+/-- 操作 IV を終えたときに白が 4 枚で，操作 III を終えたときに白が 3 枚（c₃, c₄ が黒で c₂ が白）で
+ある確率：c₃, c₄, c₂ の順に選ぶと 3・2・4 通り。 -/
+theorem prob_white4After4_and_white3After3 :
+    prob (fun ω ↦ White4After4 ω ∧ White3After3 ω) = 3 * 2 * 4 / 210 := by
+  rw [prob_eq_card_div _ (fun t ↦ t.1 ∈ white ∧ t.2.1 ∈ black ∧ t.2.2 ∈ black)
+      fun ⟨c₁, c₂, c₃, c₄⟩ h ↦ by
+        rw [white4After4_iff _ h, white3After3_iff _ h]
+        simp only [colors, mem_black]
+        by_cases h₂ : c₂ ∈ white <;> by_cases h₃ : c₃ ∈ white <;> simp [h₂, h₃],
+    card_distinct_rotate,
+    card_distinct black black white (b := 2) (c := 4) (by decide) (by decide),
+    show #black = 3 from rfl]
+  norm_num
+
+/-- (3) 別解（対称性）：操作 IV を終えたときに箱の中に入っている白いカードの枚数が 4 であったという
+条件のもとで，操作 III を終えたときに箱の中に入っている白いカードの枚数が 3 である条件付き確率は
+4/5（c₃, c₄ が黒のとき，c₂ は残りの白 4 枚・黒 1 枚から等確率で選ばれる）。 -/
+theorem part3 : condProb = 4 / 5 := by
+  rw [condProb, prob_white4After4_and_white3After3, prob_white4After4]
+  norm_num
+
+end Alt.Symmetry
+
 end NyushiMath.YNU.Y2025.Humanities.Problem01

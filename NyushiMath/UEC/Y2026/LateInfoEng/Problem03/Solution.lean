@@ -320,6 +320,45 @@ theorem part5 (n : ℕ) (hn : 0 < n) :
 
 namespace Alt.Slice
 
+/-- 直線 x = a（0 ≤ a ≤ m）上の格子点は，y = 0, 1, …, m - a の m - a + 1 個。 -/
+theorem ncard_line_triangle {m a : ℕ} (ha : a ≤ m) :
+    {p ∈ {p : ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ m} | p.1 = a}.ncard = m - a + 1 := by
+  have hs : {p ∈ {p : ℤ × ℤ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ m} | p.1 = a} =
+      (fun y : ℤ ↦ ((a : ℤ), y)) '' ↑(Finset.Icc (0 : ℤ) (m - a)) := by
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Finset.coe_Icc, Set.mem_Icc, Prod.mk.injEq]
+    constructor
+    · intro h
+      exact ⟨y, by omega, by omega, rfl⟩
+    · rintro ⟨b, h, rfl, rfl⟩
+      omega
+  rw [hs, Set.ncard_image_of_injective _ fun a b h ↦ by simpa using h, Set.ncard_coe_finset,
+    Int.card_Icc]
+  omega
+
+/-- Σ_{a=0}^{m} (m - a + 1) = (m + 1) + m + … + 1 = (m + 1)(m + 2)/2。 -/
+theorem sum_sub_add_one (m : ℕ) :
+    ((∑ a ∈ Finset.range (m + 1), (m - a + 1) : ℕ) : ℚ) = ((m : ℚ) + 1) * ((m : ℚ) + 2) / 2 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ', Finset.sum_congr rfl fun a _ ↦ by rw [Nat.add_sub_add_right],
+      Nat.cast_add, ih]
+    simp only [Nat.sub_zero]
+    push_cast
+    ring
+
+/-- (i) 別解（直線 x = a で切って数える）：L(m) = (m + 1)(m + 2)/2。 -/
+theorem part1 (m : ℕ) : (L m : ℚ) = ((m : ℚ) + 1) * ((m : ℚ) + 2) / 2 := by
+  rw [← sum_sub_add_one, L, NyushiMath.ncard_eq_sum_ncard_slice (finite_triangle m)
+    (fun p ↦ p.1) (Finset.range (m + 1)) fun p hp ↦ ⟨p.1.toNat, by
+      simp only [Set.mem_ofPred_eq] at hp
+      rw [Finset.mem_range]
+      omega⟩]
+  congr 1
+  exact Finset.sum_congr rfl fun a ha ↦
+    ncard_line_triangle (Nat.lt_succ_iff.1 (Finset.mem_range.1 ha))
+
 /-- W と平面 z = l の交わりにおいて，直線 x = b（0 ≤ b ≤ n - l - 1）上の格子点は
 b + l + 1 ≤ y ≤ 2n - l - b の 2(n - l - b) 個。 -/
 theorem ncard_line {n : ℕ} (hn : 0 < n) {l b : ℕ} (h : l + b < n) :

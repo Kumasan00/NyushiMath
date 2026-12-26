@@ -254,4 +254,119 @@ theorem main (r : ℝ) :
 
 end Alt.Conjugate
 
+namespace Alt.RealQuadratic
+
+/-- z が実数でなく，z + 1/(z - 1) が実数 k のとき，a = k + 1 とおいて分母を払うと
+z² - az + a = 0（実数係数の2次方程式）。逆に，この方程式の虚数解 z は z + 1/(z - 1) = a - 1 を
+みたす（z = 1 は解でないので，z - 1 で割ってよい）。 -/
+theorem add_one_div_eq_iff {z : ℂ} (hz : z.im ≠ 0) (a : ℝ) :
+    z + 1 / (z - 1) = ((a - 1 : ℝ) : ℂ) ↔ z ^ 2 - a * z + a = 0 := by
+  have hz1 : z - 1 ≠ 0 := fun h ↦ hz (by rw [sub_eq_zero.1 h, Complex.one_im])
+  rw [← sub_eq_zero, show z + 1 / (z - 1) - ((a - 1 : ℝ) : ℂ) = (z ^ 2 - a * z + a) / (z - 1) by
+    push_cast
+    field_simp
+    ring, div_eq_zero_iff, or_iff_left hz1]
+
+/-- 解と係数の関係：実数係数の2次方程式 z² - az + a = 0 が虚数解 z をもつとき，もう1つの解は z̄ で，
+z + z̄ = a，z z̄ = a。 -/
+theorem add_conj_and_mul_conj {z : ℂ} (hz : z.im ≠ 0) {a : ℝ} (h : z ^ 2 - a * z + a = 0) :
+    z + conj z = a ∧ z * conj z = a := by
+  have hc : conj z ^ 2 - a * conj z + a = 0 := by
+    simpa only [map_add, map_sub, map_mul, map_pow, Complex.conj_ofReal, map_zero] using
+      congrArg conj h
+  have hne : z - conj z ≠ 0 := fun h ↦ hz (Complex.conj_eq_iff_im.1 (sub_eq_zero.1 h).symm)
+  have hs : z + conj z = a := by
+    refine sub_eq_zero.1 ((mul_eq_zero.1 ?_).resolve_left hne)
+    linear_combination h - hc
+  exact ⟨hs, by linear_combination z * hs - h⟩
+
+/-- z = x + yi とおくと x = a/2，y² = a - a²/4。 -/
+theorem re_eq_and_im_sq {z : ℂ} (hz : z.im ≠ 0) {a : ℝ} (h : z ^ 2 - a * z + a = 0) :
+    z.re = a / 2 ∧ z.im ^ 2 = a - a ^ 2 / 4 := by
+  obtain ⟨hs, hp⟩ := add_conj_and_mul_conj hz h
+  rw [Complex.add_conj, Complex.ofReal_inj] at hs
+  rw [Complex.mul_conj, Complex.ofReal_inj, Complex.normSq_apply] at hp
+  have hre : z.re = a / 2 := by linarith
+  rw [hre] at hp
+  exact ⟨hre, by linear_combination hp⟩
+
+/-- 条件は，z が実数でなく，1 < a < 4 をみたすある実数 a について z² - az + a = 0 となることと同値。
+a < 4 は判別式 a² - 4a が負であること，a > 1 は z + 1/(z - 1) = a - 1 > 0 から。 -/
+theorem admissible_iff (z : ℂ) :
+    Admissible z ↔ z.im ≠ 0 ∧ ∃ a ∈ Set.Ioo (1 : ℝ) 4, z ^ 2 - a * z + a = 0 := by
+  refine and_congr_right fun hz ↦ ⟨fun ⟨h0, hpos⟩ ↦ ?_, fun ⟨a, ha, h⟩ ↦ ?_⟩
+  · have h : z ^ 2 - ((z + 1 / (z - 1)).re + 1 : ℝ) * z + ((z + 1 / (z - 1)).re + 1 : ℝ) = 0 := by
+      refine (add_one_div_eq_iff hz _).1 (Complex.ext ?_ ?_)
+      · rw [Complex.ofReal_re, add_sub_cancel_right]
+      · rw [h0, Complex.ofReal_im]
+    refine ⟨_, ⟨by linarith, ?_⟩, h⟩
+    have hD := (re_eq_and_im_sq hz h).2
+    nlinarith [sq_pos_of_ne_zero hz]
+  · rw [(add_one_div_eq_iff hz a).2 h, Complex.ofReal_im, Complex.ofReal_re]
+    exact ⟨rfl, by linarith [ha.1]⟩
+
+/-- 1/(z - 1) = a - 1 - z = z̄ - 1 なので，|1/(z - 1) - (z - z̄)/2 + 1|² = |a/2 - 2i Im z|²
+= a²/4 + 4(a - a²/4) = 4a - (3/4)a²。 -/
+theorem f_sq {z : ℂ} (hz : z.im ≠ 0) {a : ℝ} (h : z ^ 2 - a * z + a = 0) :
+    f z ^ 2 = 4 * a - 3 / 4 * a ^ 2 := by
+  have hinv : 1 / (z - 1) = conj z - 1 := by
+    have h1 := (add_one_div_eq_iff hz a).2 h
+    push_cast at h1
+    linear_combination h1 - (add_conj_and_mul_conj hz h).1
+  obtain ⟨hre, him⟩ := re_eq_and_im_sq hz h
+  have hval : conj z - 1 - (z - conj z) / 2 + 1 =
+      ((a / 2 : ℝ) : ℂ) + ((-2 * z.im : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext
+    · simp [hre]
+    · simp
+      ring
+  rw [f, hinv, hval, Complex.sq_norm, Complex.normSq_add_mul_I]
+  linear_combination 4 * him
+
+/-- 1 < a < 4 における 4a - (3/4)a² = -(3/4)(a - 8/3)² + 16/3 の値域は，13/4 より大きく 16/3 以下
+の実数全体。 -/
+theorem quadratic_range (s : ℝ) :
+    (∃ a ∈ Set.Ioo (1 : ℝ) 4, 4 * a - 3 / 4 * a ^ 2 = s) ↔ s ∈ Set.Ioc (13 / 4 : ℝ) (16 / 3) := by
+  constructor
+  · rintro ⟨a, ⟨ha1, ha4⟩, rfl⟩
+    exact ⟨by nlinarith, by nlinarith [sq_nonneg (a - 8 / 3)]⟩
+  · rintro ⟨hs1, hs2⟩
+    have hnn : 0 ≤ 4 / 3 * (16 / 3 - s) := by linarith
+    have hlt : √(4 / 3 * (16 / 3 - s)) < 5 / 3 := by
+      rw [Real.sqrt_lt' (by norm_num)]
+      linarith
+    refine ⟨8 / 3 - √(4 / 3 * (16 / 3 - s)), ⟨by linarith, ?_⟩, ?_⟩
+    · linarith [Real.sqrt_nonneg (4 / 3 * (16 / 3 - s))]
+    · linear_combination -3 / 4 * Real.sq_sqrt hnn
+
+/-- 1 < a < 4 のとき判別式 a² - 4a は負で，z² - az + a = 0 は虚数解 a/2 + √(a - a²/4) i をもつ。 -/
+theorem exists_root {a : ℝ} (ha : a ∈ Set.Ioo (1 : ℝ) 4) :
+    ∃ z : ℂ, z.im ≠ 0 ∧ z ^ 2 - a * z + a = 0 := by
+  have hpos : 0 < a - a ^ 2 / 4 := by nlinarith [ha.1, ha.2]
+  refine ⟨⟨a / 2, √(a - a ^ 2 / 4)⟩, (Real.sqrt_pos.2 hpos).ne', ?_⟩
+  apply Complex.ext
+  · simp only [pow_two, Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, zero_mul, sub_zero, Complex.zero_re]
+    rw [← pow_two a]
+    linear_combination -Real.mul_self_sqrt hpos.le
+  · simp [pow_two]
+    ring
+
+/-- 別解（実数係数の2次方程式）：|1/(z - 1) - (z - z̄)/2 + 1| がとり得る値の範囲は，√13/2 より大きく
+4√3/3 以下の実数全体。 -/
+theorem main (r : ℝ) :
+    (∃ z, Admissible z ∧ f z = r) ↔ r ∈ Set.Ioc (√13 / 2) (4 * √3 / 3) := by
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    obtain ⟨him, a, ha, h⟩ := (admissible_iff z).1 hz
+    exact (sq_mem_iff (norm_nonneg _)).1 ((quadratic_range _).1 ⟨a, ha, (f_sq him h).symm⟩)
+  · intro hr
+    have hr0 : 0 ≤ r := (by positivity : 0 ≤ √13 / 2).trans hr.1.le
+    obtain ⟨a, ha, har⟩ := (quadratic_range _).2 ((sq_mem_iff hr0).2 hr)
+    obtain ⟨z, him, h⟩ := exists_root ha
+    exact ⟨z, (admissible_iff z).2 ⟨him, a, ha, h⟩,
+      (sq_eq_sq₀ (norm_nonneg _) hr0).1 ((f_sq him h).trans har)⟩
+
+end Alt.RealQuadratic
+
 end NyushiMath.Jikei.Y2025.Medicine.Problem04

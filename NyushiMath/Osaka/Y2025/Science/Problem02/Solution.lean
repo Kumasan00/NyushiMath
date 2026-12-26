@@ -363,4 +363,67 @@ theorem part2 :
 
 end Alt.Chord
 
+namespace Alt.Translation
+
+/-- s² = p² - m のとき，u = x + p とおくと f(x) = u³ - 3s²u + f(-p)：曲線 y = f(x) は，
+原点に関して対称な曲線 y = u³ - 3s²u を，原点が点 (-p, f(-p)) に移るように平行移動したもの。 -/
+theorem f_eq {p m s : ℝ} (hD : s ^ 2 = p ^ 2 - m) (x : ℝ) :
+    f p m x = (x + p) ^ 3 - 3 * s ^ 2 * (x + p) + f p m (-p) := by
+  rw [hD]
+  unfold f
+  ring
+
+/-- (1) 別解（平行移動と点対称）：f(α) - f(β) = 4(p² - m)^{3/2}。 -/
+theorem part1 (p m α β : ℝ) (h : Cond p m α β) :
+    f p m α - f p m β = 4 * (p ^ 2 - m) ^ ((3 : ℝ) / 2) := by
+  obtain ⟨hD, rfl, rfl⟩ := alpha_beta_eq h
+  -- s = √(p² - m) とおくと，極大は u = -s，極小は u = s で，g(u) = u³ - 3s²u の g(-s) - g(s) = 4s³。
+  have hs : f p m (-p - √(p ^ 2 - m)) - f p m (-p + √(p ^ 2 - m)) = 4 * √(p ^ 2 - m) ^ 3 := by
+    rw [f_eq (Real.sq_sqrt hD) (-p - _), f_eq (Real.sq_sqrt hD) (-p + _)]
+    ring
+  rw [hs, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hD]
+  norm_num
+
+/-- p² - m = 1，変曲点が (X, Y) のとき，曲線 y = f(x) は y = u³ - 3u を変曲点が (X, Y) に来るように
+平行移動したもの：f(x) = (x - X)³ - 3(x - X) + Y。 -/
+theorem f_eq_translate {p m : ℝ} {Q : ℝ × ℝ} (hD : p ^ 2 - m = 1)
+    (hQ : IsInflectionPoint (f p m) Q) (x : ℝ) :
+    f p m x = (x - Q.1) ^ 3 - 3 * (x - Q.1) + Q.2 := by
+  have hX := fst_eq_of_isInflectionPoint hQ
+  rw [f_eq (s := 1) (by rw [hD, one_pow]) x, hQ.1, hX]
+  ring
+
+/-- 任意の X に対し，p = -X，m = X² - 1 とすれば，y = f(x) は y = u³ - 3u を
+変曲点が (X, X³ - 3X) に来るように平行移動した曲線で，原点を通る。 -/
+theorem isInflectionPoint_translate (X : ℝ) :
+    IsInflectionPoint (f (-X) (X ^ 2 - 1)) (X, X ^ 3 - 3 * X) := by
+  have h := isInflectionPoint_neg (-X) (X ^ 2 - 1)
+  have h0 := f_eq (p := -X) (m := X ^ 2 - 1) (s := 1) (by ring) 0
+  have hf0 : f (-X) (X ^ 2 - 1) 0 = 0 := by
+    unfold f
+    ring
+  have hY : f (-X) (X ^ 2 - 1) (- -X) = X ^ 3 - 3 * X := by linear_combination hf0 - h0
+  rwa [hY, neg_neg] at h
+
+/-- (2) 別解（平行移動と点対称）：p, m が f(α) - f(β) = 4 を満たしながら動くとき，
+曲線 y = f(x) の変曲点の軌跡は曲線 y = x³ - 3x。 -/
+theorem part2 :
+    {Q : ℝ × ℝ | ∃ p m α β, Cond p m α β ∧ f p m α - f p m β = 4 ∧
+      IsInflectionPoint (f p m) Q} = {Q | Q.2 = Q.1 ^ 3 - 3 * Q.1} := by
+  ext ⟨X, Y⟩
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨p, m, α, β, hc, h₄, hQ⟩
+    -- f(0) = 0（原点を通る）から 0 = -X³ + 3X + Y。
+    have h0 := f_eq_translate (sub_eq_one hc h₄) hQ 0
+    have hf0 : f p m 0 = 0 := by
+      unfold f
+      ring
+    linear_combination hf0 - h0
+  · rintro rfl
+    obtain ⟨hc, h₄⟩ := cond_of_sub_eq_one (show (-X) ^ 2 - (X ^ 2 - 1) = 1 by ring)
+    exact ⟨-X, X ^ 2 - 1, _, _, hc, h₄, isInflectionPoint_translate X⟩
+
+end Alt.Translation
+
 end NyushiMath.Osaka.Y2025.Science.Problem02

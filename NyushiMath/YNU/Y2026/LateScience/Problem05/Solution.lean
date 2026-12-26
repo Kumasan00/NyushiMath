@@ -431,4 +431,55 @@ theorem part4 (α : ℝ) (hα : 0 < α) :
 
 end Alt.DominatedConvergence
 
+namespace Alt.IntegrationByParts
+
+/-- x ≥ 0 のとき，{log(α + xⁿ)}' = nxⁿ⁻¹/(α + xⁿ)。 -/
+theorem hasDerivAt_log_add_pow (α : ℝ) (hα : 0 < α) (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    HasDerivAt (fun x ↦ log (α + x ^ n)) (n * x ^ (n - 1) / (α + x ^ n)) x :=
+  ((hasDerivAt_pow n x).const_add α).log (by positivity)
+
+/-- 部分積分により，
+∫₀¹ x·{nxⁿ⁻¹/(α + xⁿ)} dx = ∫₀¹ x·{log(α + xⁿ)}' dx = log(α + 1) - ∫₀¹ log(α + xⁿ) dx。 -/
+theorem integral_mul_deriv_log (α : ℝ) (hα : 0 < α) (n : ℕ) :
+    ∫ x in (0 : ℝ)..1, x * (n * x ^ (n - 1) / (α + x ^ n)) =
+      log (α + 1) - ∫ x in (0 : ℝ)..1, log (α + x ^ n) := by
+  have hpos : ∀ x ∈ Set.uIcc (0 : ℝ) 1, 0 < α + x ^ n := fun x hx ↦ by
+    rw [Set.uIcc_of_le zero_le_one] at hx
+    have := pow_nonneg hx.1 n
+    positivity
+  have hint : IntervalIntegrable (fun x : ℝ ↦ n * x ^ (n - 1) / (α + x ^ n))
+      MeasureTheory.volume 0 1 :=
+    (ContinuousOn.div (by fun_prop) (by fun_prop) fun x hx ↦ (hpos x hx).ne').intervalIntegrable
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := (0 : ℝ)) (b := 1)
+    (u := fun x ↦ x) (u' := fun _ ↦ 1) (v := fun x ↦ log (α + x ^ n))
+    (fun x _ ↦ hasDerivAt_id' x)
+    (fun x hx ↦ hasDerivAt_log_add_pow α hα n (by
+      rw [Set.uIcc_of_le zero_le_one] at hx
+      exact hx.1))
+    intervalIntegrable_const hint
+  simpa using h
+
+/-- n ≥ 1 のとき，n(1/α - Iₙ) = (1/α)∫₀¹ x·{nxⁿ⁻¹/(α + xⁿ)} dx
+= (1/α){log(α + 1) - ∫₀¹ log(α + xⁿ) dx}。 -/
+theorem mul_sub_I_eq_log_sub (α : ℝ) (hα : 0 < α) {n : ℕ} (hn : n ≠ 0) :
+    n * (1 / α - I α n) =
+      1 / α * (log (α + 1) - ∫ x in (0 : ℝ)..1, log (α + x ^ n)) := by
+  rw [mul_sub_I_eq α hα n, ← integral_mul_deriv_log α hα n,
+    ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun x _ ↦ ?_
+  rw [← mul_pow_sub_one hn x, ← div_div]
+  ring
+
+/-- (4) 別解（部分積分）：α > 0 のとき，β = 1/α（(3) の答えを代入）として，(2) より
+n(β - Iₙ) = (1/α){log(α + 1) - ∫₀¹ log(α + xⁿ) dx} → (1/α){log(α + 1) - log α}，つまり
+lim_{n→∞} n(β - Iₙ) = (1/α) log((α + 1)/α)。 -/
+theorem part4 (α : ℝ) (hα : 0 < α) :
+    Tendsto (fun n : ℕ ↦ n * (1 / α - I α n)) atTop (𝓝 (1 / α * log ((α + 1) / α))) := by
+  rw [log_div (by positivity) hα.ne']
+  refine (((part2 α hα).const_sub (log (α + 1))).const_mul (1 / α)).congr' ?_
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  exact (mul_sub_I_eq_log_sub α hα hn).symm
+
+end Alt.IntegrationByParts
+
 end NyushiMath.YNU.Y2026.LateScience.Problem05

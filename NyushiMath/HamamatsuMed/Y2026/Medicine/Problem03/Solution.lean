@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Apollonius
 import NyushiMath.Lib.Coordinate
 
 /-!
@@ -340,5 +341,141 @@ theorem part2 {a b c : ℝ} {O A B C D : Space} (h : Setting a b c O A B) (hC : 
   rw [ratio_eq h hC habc, div_eq_iff h.2.1.ne', hcb]
 
 end Alt.Inversion
+
+namespace Alt.Apollonius
+
+/-- O が原点，A，B の x 座標が a，b のとき，r > 0，r ≠ 1 なら，AC = r·BC を満たす点 C の全体は，
+中心の x 座標が (a - r²b)/(1 - r²)，半径が r|a - b|/|1 - r²| の球面（アポロニウスの球）。 -/
+theorem setOf_dist_eq {a b r : ℝ} {O A B u : Space} (hu : ‖u‖ = 1) (hA : A = O + a • u)
+    (hB : B = O + b • u) (hr : 0 < r) (hr1 : r ≠ 1) :
+    {C | dist A C = r * dist B C} =
+      Metric.sphere (O + ((a - r ^ 2 * b) / (1 - r ^ 2)) • u) (r * |a - b| / |1 - r ^ 2|) := by
+  have hm : 1 - r ^ 2 ≠ 0 := fun h ↦ hr1 (by nlinarith)
+  have hAB : dist A B = |a - b| := by
+    rw [hA, hB, dist_add_left, dist_eq_norm, ← sub_smul, norm_smul, hu, mul_one, Real.norm_eq_abs]
+  have hcenter : (1 - r ^ 2)⁻¹ • (A - r ^ 2 • B) = O + ((a - r ^ 2 * b) / (1 - r ^ 2)) • u := by
+    rw [inv_smul_eq_iff₀ hm, hA, hB, smul_add (1 - r ^ 2), smul_smul (1 - r ^ 2),
+      mul_div_cancel₀ _ hm]
+    module
+  rw [← hcenter, ← hAB, ← NyushiMath.setOf_dist_eq_mul_dist hr hr1]
+  simp only [dist_comm]
+
+/-- 半径 c > 0 の球面が別の球面に含まれるなら，2つの球面の中心と半径は一致する。 -/
+theorem center_eq_and_radius_eq {O P u : Space} {c ρ : ℝ} (hu : ‖u‖ = 1) (hc : 0 < c)
+    (h : Metric.sphere O c ⊆ Metric.sphere P ρ) : P = O ∧ ρ = c := by
+  -- |v| = c のとき，直径の両端 O + v，O - v が P から等距離にあるので，v ⊥ OP。
+  have horth (v : Space) (hv : ‖v‖ = c) : ⟪v, P - O⟫ = 0 := by
+    have h1 : ‖v - (P - O)‖ = ρ := by
+      have : O + v ∈ Metric.sphere P ρ := h (by simp [hv])
+      rwa [mem_sphere_iff_norm, show O + v - P = v - (P - O) by abel] at this
+    have h2 : ‖v + (P - O)‖ = ρ := by
+      have : O - v ∈ Metric.sphere P ρ := h (by simp [hv])
+      rwa [mem_sphere_iff_norm, ← norm_neg, show -(O - v - P) = v + (P - O) by abel] at this
+    have h3 := norm_sub_sq_real v (P - O)
+    have h4 := norm_add_sq_real v (P - O)
+    rw [h1] at h3
+    rw [h2] at h4
+    linarith
+  -- OP→ ≠ 0 とすると，v を OP→ の向きにとって矛盾。
+  have hP : P = O := by
+    by_contra hne
+    have hd : ‖P - O‖ ≠ 0 := norm_ne_zero_iff.2 (sub_ne_zero.2 hne)
+    have := horth ((c / ‖P - O‖) • (P - O)) (by
+      rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hd])
+    rw [real_inner_smul_left, real_inner_self_eq_norm_sq] at this
+    exact absurd this (by positivity)
+  subst hP
+  refine ⟨rfl, ?_⟩
+  have h1 : P + c • u ∈ Metric.sphere P c := by
+    simp [norm_smul, hu, hc.le]
+  exact (h h1).symm.trans h1
+
+/-- r = 1 のとき，AC = BC を満たす点 C の全体は AB の垂直二等分面で，球面 OC = c を含まない
+（含むなら，球面の直径の中点である O もこの平面上にあり，OA = OB となる）。 -/
+theorem not_isConstRatio_one {a b c : ℝ} {O A B : Space} (h : Setting a b c O A B) :
+    ¬IsConstRatio c O A B 1 := by
+  intro hr
+  obtain ⟨u, hu, _⟩ := exists_unit h
+  have hmem (C : Space) (hC : dist O C = c) : C ∈ AffineSubspace.perpBisector A B := by
+    rw [AffineSubspace.mem_perpBisector_iff_dist_eq', ← div_eq_one_iff_eq
+      (dist_pos_of_setting h hC).ne']
+    exact hr C hC
+  have hc : 0 < c := h.2.2.1
+  have h1 := hmem (O + c • u) (by simp [norm_smul, hu, hc.le])
+  have h2 := hmem (O - c • u) (by simp [norm_smul, hu, hc.le])
+  have hO := AffineMap.lineMap_mem (1 / 2 : ℝ) h1 h2
+  rw [show AffineMap.lineMap (O + c • u) (O - c • u) (1 / 2 : ℝ) = O by
+    rw [AffineMap.lineMap_apply_module]; module,
+    AffineSubspace.mem_perpBisector_iff_dist_eq, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1] at hO
+  exact h.2.2.2.1 hO
+
+/-- 比 AC/BC が一定の値 r なら，A，B が球面 OC = c の上にないので r > 0。 -/
+theorem pos_of_isConstRatio {a b c r : ℝ} {O A B : Space} (h : Setting a b c O A B)
+    (hr : IsConstRatio c O A B r) : 0 < r := by
+  obtain ⟨u, hu, _⟩ := exists_unit h
+  have hC : dist O (O + c • u) = c := by simp [norm_smul, hu, h.2.2.1.le]
+  rw [← hr _ hC]
+  refine div_pos (dist_pos.2 ?_) (dist_pos_of_setting h hC)
+  intro hA
+  rw [← hA, h.2.2.2.2.2.2.1] at hC
+  exact h.2.2.2.2.2.1 hC.symm
+
+/-- r > 0 のとき，比 AC/BC が一定の値 r であることは，球面 OC = c がアポロニウスの球に一致すること，
+つまり中心と半径を比べて r²b = a，rb = c と同値である。 -/
+theorem isConstRatio_iff {a b c r : ℝ} {O A B : Space} (h : Setting a b c O A B) (hr : 0 < r) :
+    IsConstRatio c O A B r ↔ r ^ 2 * b = a ∧ r * b = c := by
+  obtain ⟨u, hu, hA, hB⟩ := exists_unit h
+  have hb : 0 < b := h.2.1
+  have hc : 0 < c := h.2.2.1
+  have hu0 : u ≠ 0 := norm_ne_zero_iff.1 (hu ▸ one_ne_zero)
+  -- 一定であることは，球面 OC = c が AC = r·BC を満たす点の全体に含まれること。
+  have hsub : IsConstRatio c O A B r ↔ Metric.sphere O c ⊆ {C | dist A C = r * dist B C} := by
+    refine forall_congr' fun C ↦ ?_
+    rw [Metric.mem_sphere, dist_comm C O]
+    exact forall_congr' fun hC ↦ div_eq_iff (dist_pos_of_setting h hC).ne'
+  -- r²b = a のとき，アポロニウスの球の半径は r|a - b|/|1 - r²| = rb。
+  have hradius (hm : 1 - r ^ 2 ≠ 0) (hab : r ^ 2 * b = a) : r * |a - b| / |1 - r ^ 2| = r * b := by
+    rw [← hab, show r ^ 2 * b - b = -((1 - r ^ 2) * b) by ring, abs_neg, abs_mul, abs_of_pos hb]
+    field_simp
+  constructor
+  · intro hconst
+    have hr1 : r ≠ 1 := by
+      rintro rfl
+      exact not_isConstRatio_one h hconst
+    have hm : 1 - r ^ 2 ≠ 0 := fun h ↦ hr1 (by nlinarith)
+    rw [hsub, setOf_dist_eq hu hA hB hr hr1] at hconst
+    obtain ⟨h1, h2⟩ := center_eq_and_radius_eq hu hc hconst
+    have hab : r ^ 2 * b = a := by
+      have := (div_eq_zero_iff.1 ((smul_eq_zero.1 (add_eq_left.1 h1)).resolve_right
+        hu0)).resolve_right hm
+      linarith
+    exact ⟨hab, (hradius hm hab).symm.trans h2⟩
+  · rintro ⟨hab, hrc⟩
+    have hr1 : r ≠ 1 := by
+      rintro rfl
+      exact h.2.2.2.1 (by linarith)
+    have hm : 1 - r ^ 2 ≠ 0 := fun h ↦ hr1 (by nlinarith)
+    rw [hsub, setOf_dist_eq hu hA hB hr hr1, hradius hm hab, hrc, hab, sub_self, zero_div,
+      zero_smul, add_zero]
+
+/-- (1) 別解（アポロニウスの球）：球面 OC = c が，AC = r·BC を満たす点の全体（アポロニウスの球）と
+一致する条件は r²b = a，rb = c。よって比が一定となる条件は c² = ab であり，このとき r = √(a/b)。 -/
+theorem part1 {a b c : ℝ} {O A B : Space} (h : Setting a b c O A B) :
+    ((∃ r, IsConstRatio c O A B r) ↔ c ^ 2 = a * b) ∧
+      ∀ r, IsConstRatio c O A B r → r = √(a / b) := by
+  have ha : 0 < a := h.1
+  have hb : 0 < b := h.2.1
+  refine ⟨⟨?_, fun habc ↦ ⟨c / b, ?_⟩⟩, fun r hr ↦ ?_⟩
+  · rintro ⟨r, hr⟩
+    obtain ⟨h1, h2⟩ := (isConstRatio_iff h (pos_of_isConstRatio h hr)).1 hr
+    rw [← h2, ← h1]
+    ring
+  · refine (isConstRatio_iff h (div_pos h.2.2.1 hb)).2 ⟨?_, div_mul_cancel₀ _ hb.ne'⟩
+    rw [div_pow, habc]
+    field_simp
+  · have hr0 := pos_of_isConstRatio h hr
+    rw [← Real.sqrt_sq hr0.le, (eq_div_iff hb.ne').2 ((isConstRatio_iff h hr0).1 hr).1]
+
+end Alt.Apollonius
 
 end NyushiMath.HamamatsuMed.Y2026.Medicine.Problem03

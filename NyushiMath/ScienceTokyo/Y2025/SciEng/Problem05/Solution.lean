@@ -546,4 +546,149 @@ theorem part2 (a : ℝ) :
 
 end Alt.RootLocation
 
+namespace Alt.Reciprocal
+
+/-- t = 1/u（u ≠ 0）とおくと f(t) = u - u³。 -/
+theorem f_inv {u : ℝ} (hu : u ≠ 0) : f u⁻¹ = u - u ^ 3 := by
+  unfold f
+  field_simp
+
+/-- x, y, z の逆数 p, q, r は u³ - u + k = 0（k は共通の値 f(x) = f(y) = f(z)）の相異なる3解なので，
+解と係数の関係より p + q + r = 0，qr = p² - 1。 -/
+theorem vieta_inv {x y z : ℝ} (hxy : x < y) (hyz : y < z) (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0)
+    (h1 : f x = f y) (h2 : f y = f z) :
+    x⁻¹ + y⁻¹ + z⁻¹ = 0 ∧ y⁻¹ * z⁻¹ = x⁻¹ ^ 2 - 1 := by
+  have hx := f_inv (inv_ne_zero hx)
+  have hy := f_inv (inv_ne_zero hy)
+  have hz := f_inv (inv_ne_zero hz)
+  rw [inv_inv] at hx hy hz
+  obtain ⟨h, h', -⟩ := NyushiMath.vieta_cubic (a := 1) (b := 0) (c := -1) (d := f y) one_ne_zero
+    (inv_injective.ne hxy.ne) (inv_injective.ne hyz.ne) (inv_injective.ne (hxy.trans hyz).ne')
+    (by linear_combination hx - h1) (by linear_combination hy) (by linear_combination hz + h2)
+  rw [neg_zero, zero_div] at h
+  exact ⟨h, by linear_combination h' - x⁻¹ * h⟩
+
+/-- 逆に，p = 1/x と q が q² + pq + p² - 1 = 0 を満たせば，f(1/q) = q - q³ = p - p³ = f(x)。 -/
+theorem f_inv_eq {x q : ℝ} (hx : x ≠ 0) (hq0 : q ≠ 0)
+    (hq : q ^ 2 + x⁻¹ * q + x⁻¹ ^ 2 - 1 = 0) : f q⁻¹ = f x := by
+  have h := f_inv (inv_ne_zero hx)
+  rw [inv_inv] at h
+  rw [f_inv hq0, h]
+  linear_combination (x⁻¹ - q) * hq
+
+/-- 和 0，積 qr = p² - 1 の q, r は s² + ps + p² - 1 = 0 の2解で，異なる2実解をもつ条件は
+（判別式）= 4 - 3p² > 0。 -/
+theorem exists_roots_iff (p : ℝ) :
+    (∃ q r, q < r ∧ p + q + r = 0 ∧ q * r = p ^ 2 - 1) ↔ p ^ 2 < 4 / 3 := by
+  constructor
+  · rintro ⟨q, r, hqr, hs, hp⟩
+    obtain rfl : p = -q - r := by linarith
+    nlinarith [mul_pos (sub_pos.2 hqr) (sub_pos.2 hqr)]
+  · intro h
+    obtain ⟨q, r, hne, hq, hr⟩ := (NyushiMath.exists_ne_quadratic_eq_zero_iff (a := 1) (b := p)
+      (c := p ^ 2 - 1) one_ne_zero).2 (by linarith)
+    obtain ⟨hs, hp⟩ := NyushiMath.vieta_quadratic one_ne_zero hne hq hr
+    rw [div_one] at hs hp
+    rcases hne.lt_or_gt with hlt | hlt
+    · exact ⟨q, r, hlt, by linarith, hp⟩
+    · exact ⟨r, q, hlt, by linarith, by linarith⟩
+
+/-- p² < 1 のとき，q < 0 < r（積 p² - 1 < 0）で，1/p < 1/q，すなわち q < p となるのは，
+s² + ps + p² - 1 の s = p での値 (p - q)(p - r) = 3p² - 1 が負のとき。 -/
+theorem lt_iff_of_neg {p q r : ℝ} (hp : p < 0) (hr : 0 < r) (hs : p + q + r = 0)
+    (hqr : q * r = p ^ 2 - 1) : q < p ↔ p ^ 2 < 1 / 3 := by
+  have h : (p - q) * (p - r) = 3 * p ^ 2 - 1 := by linear_combination -p * hs + hqr
+  have hpr : p - r < 0 := sub_neg.2 (hp.trans hr)
+  constructor
+  · intro hq
+    linarith [mul_neg_of_pos_of_neg (sub_pos.2 hq) hpr]
+  · intro hp3
+    exact sub_pos.1 (pos_of_mul_neg_left (by linarith) hpr.le)
+
+/-- x < 0，p = 1/x について，p² < 1/3 は x < -√3，1 < p² < 4/3 は -1 < x < -√3/2 と同値。 -/
+theorem inv_sq_iff {x : ℝ} (hx : x < 0) :
+    (x⁻¹ ^ 2 < 1 / 3 ∨ 1 < x⁻¹ ^ 2 ∧ x⁻¹ ^ 2 < 4 / 3) ↔
+      x ∈ Set.Iio (-Real.sqrt 3) ∪ Set.Ioo (-1) (-(Real.sqrt 3 / 2)) := by
+  have hr := sqrt_three_pos
+  have hr2 := sqrt_three_sq
+  have hx2 : 0 < x ^ 2 := sq_pos_of_neg hx
+  rw [inv_pow, inv_lt_comm₀ hx2 (by norm_num), inv_lt_comm₀ hx2 (by norm_num),
+    one_lt_inv₀ hx2]
+  simp only [Set.mem_union, Set.mem_Iio, Set.mem_Ioo]
+  refine or_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩ ⟨fun h ↦ ⟨?_, ?_⟩, fun h ↦ ⟨?_, ?_⟩⟩
+  · norm_num at h
+    nlinarith
+  · norm_num
+    nlinarith
+  · nlinarith [h.1]
+  · have := h.2
+    norm_num at this
+    nlinarith
+  · nlinarith [h.1, h.2]
+  · norm_num
+    nlinarith [h.2]
+
+/-- (2) 別解（逆数の置き換え）：x の取り得る値の範囲は x < -√3，-1 < x < -√3/2。 -/
+theorem part2 (a : ℝ) :
+    (∃ x y z, Cond x y z ∧ x = a) ↔
+      a ∈ Set.Iio (-Real.sqrt 3) ∪ Set.Ioo (-1) (-(Real.sqrt 3 / 2)) := by
+  constructor
+  · rintro ⟨x, y, z, hc, rfl⟩
+    obtain ⟨hxy, hyz, hx, hy, hz, h1, h2⟩ := cond_iff.1 hc
+    obtain ⟨hs, hp⟩ := vieta_inv hxy hyz hx hy hz h1 h2
+    -- 和が 0 なので3つは同符号でなく，最小の x は負
+    have hx0 : x < 0 := by
+      by_contra! h
+      have hx' := h.lt_of_ne' hx
+      have : 0 < x⁻¹ + y⁻¹ + z⁻¹ := by
+        have := hx'.trans hxy
+        have := this.trans hyz
+        positivity
+      linarith
+    refine (inv_sq_iff hx0).1 ?_
+    rcases lt_or_gt_of_ne (mul_ne_zero (inv_ne_zero hy) (inv_ne_zero hz)) with hneg | hpos
+    · -- qr < 0 のとき，y < z より y < 0 < z で，x < y より 1/y < 1/x
+      have hyz' : y < 0 ∧ 0 < z := by
+        rcases mul_neg_iff.1 hneg with ⟨h, h'⟩ | ⟨h, h'⟩
+        · linarith [inv_pos.1 h, inv_lt_zero.1 h']
+        · exact ⟨inv_lt_zero.1 h, inv_pos.1 h'⟩
+      exact Or.inl ((lt_iff_of_neg (inv_lt_zero.2 hx0) (inv_pos.2 hyz'.2) hs hp).1
+        ((inv_lt_inv_of_neg hyz'.1 hx0).2 hxy))
+    · -- qr > 0 のとき，1 < p² で，q, r は異なる2実解
+      refine Or.inr ⟨by linarith, (exists_roots_iff _).1 ?_⟩
+      rcases (inv_injective.ne hyz.ne).lt_or_gt with h | h
+      · exact ⟨_, _, h, hs, hp⟩
+      · exact ⟨_, _, h, by linarith, by linarith⟩
+  · intro ha
+    have h3 := sqrt_three_pos
+    have ha0 : a < 0 := by
+      rcases ha with ha | ha
+      · exact lt_trans ha (by linarith)
+      · linarith [ha.2]
+    have hp0 : a⁻¹ < 0 := inv_lt_zero.2 ha0
+    have hD : a⁻¹ ^ 2 < 4 / 3 := by
+      rcases (inv_sq_iff ha0).2 ha with h | h
+      · linarith
+      · exact h.2
+    obtain ⟨q, r, hqr, hs, hp⟩ := (exists_roots_iff _).2 hD
+    have hfq (hq0 : q ≠ 0) : f q⁻¹ = f a := f_inv_eq ha0.ne hq0 (by linear_combination q * hs - hp)
+    have hfr (hr0 : r ≠ 0) : f r⁻¹ = f a := f_inv_eq ha0.ne hr0 (by linear_combination r * hs - hp)
+    rcases (inv_sq_iff ha0).2 ha with h | h
+    · -- p² < 1/3 のとき，q < p < 0 < r より a < 1/q < 0 < 1/r
+      have hr : 0 < r := by nlinarith
+      have hqp := (lt_iff_of_neg hp0 hr hs hp).2 h
+      have hq : q < 0 := hqp.trans hp0
+      have haq : a < q⁻¹ := by rwa [lt_inv_of_neg ha0 hq]
+      exact ⟨a, q⁻¹, r⁻¹, cond_iff.2 ⟨haq, (inv_lt_zero.2 hq).trans (inv_pos.2 hr), ha0.ne,
+        inv_ne_zero hq.ne, inv_ne_zero hr.ne', (hfq hq.ne).symm,
+        (hfq hq.ne).trans (hfr hr.ne').symm⟩, rfl⟩
+    · -- 1 < p² < 4/3 のとき，積 p² - 1 > 0，和 -p > 0 より 0 < q < r で，a < 0 < 1/r < 1/q
+      have hr : 0 < r := by linarith
+      have hq : 0 < q := pos_of_mul_pos_left (by linarith) hr.le
+      exact ⟨a, r⁻¹, q⁻¹, cond_iff.2 ⟨ha0.trans (inv_pos.2 hr), (inv_lt_inv₀ hr hq).2 hqr, ha0.ne,
+        inv_ne_zero hr.ne', inv_ne_zero hq.ne', (hfr hr.ne').symm,
+        (hfr hr.ne').trans (hfq hq.ne').symm⟩, rfl⟩
+
+end Alt.Reciprocal
+
 end NyushiMath.ScienceTokyo.Y2025.SciEng.Problem05

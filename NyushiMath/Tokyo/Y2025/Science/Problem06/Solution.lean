@@ -5,6 +5,7 @@ import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Quadratic
 import NyushiMath.Lib.Sphere
+import NyushiMath.Lib.Trigonometric
 
 /-!
 # 東京大学 2025年度入試 理科 第6問
@@ -634,5 +635,95 @@ theorem part3 :
       linarith
 
 end Alt.LevelCircles
+
+namespace Alt.PolarCoordinates
+
+/-- γ = r(cos θ + i sin θ)（r > 0）が領域外にあることは r(1 + cos θ) ≥ 4 と同値
+（y² ≥ 16 - 8x は r² ≥ (4 - r cos θ)² と書け，r(1 - cos θ) ≥ -4 は常に成り立つ）。 -/
+theorem not_mem_region_iff {r : ℝ} (hr : 0 < r) (θ : ℝ) :
+    (r : ℂ) * (Real.cos θ + Real.sin θ * I) ∉ region ↔ 4 ≤ r * (1 + Real.cos θ) := by
+  rw [not_mem_region]
+  simp only [mul_re, mul_im, add_re, add_im, ofReal_re, ofReal_im, I_re, I_im, mul_zero, mul_one,
+    sub_zero, zero_mul, add_zero, zero_add]
+  have hcs := Real.sin_sq_add_cos_sq θ
+  have h1 : 0 < r * (1 - Real.cos θ) + 4 := by
+    nlinarith [mul_nonneg hr.le (sub_nonneg.2 (Real.cos_le_one θ))]
+  -- r² - (4 - r cos θ)² = (r(1 + cos θ) - 4)(r(1 - cos θ) + 4)。
+  have h2 : (r * Real.sin θ) ^ 2 + 8 * (r * Real.cos θ) - 16 =
+      (r * (1 + Real.cos θ) - 4) * (r * (1 - Real.cos θ) + 4) := by
+    linear_combination r ^ 2 * hcs
+  rw [← sub_nonneg (b := (4 : ℝ)), ← mul_nonneg_iff_of_pos_right h1, ← h2]
+  constructor <;> intro h <;> linarith
+
+/-- γ = r(cos θ + i sin θ)（r > 0）のとき，1/γ の実部は cos θ/r。 -/
+theorem one_div_re_polar {r : ℝ} (hr : 0 < r) (θ : ℝ) :
+    (1 / ((r : ℂ) * (Real.cos θ + Real.sin θ * I))).re = Real.cos θ / r := by
+  rw [one_div_re]
+  simp only [mul_re, mul_im, add_re, add_im, ofReal_re, ofReal_im, I_re, I_im, mul_zero, mul_one,
+    sub_zero, zero_mul, add_zero, zero_add]
+  rw [show (r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2 = r ^ 2 by
+    linear_combination r ^ 2 * Real.sin_sq_add_cos_sq θ]
+  field_simp
+
+/-- r > 0，r(1 + c) ≥ 4 のとき 1/r ≤ (1 + c)/4。 -/
+theorem one_div_le {r c : ℝ} (hr : 0 < r) (h : 4 ≤ r * (1 + c)) : 1 / r ≤ (1 + c) / 4 := by
+  rw [div_le_div_iff₀ hr four_pos]
+  linarith
+
+/-- r > 0，c ≤ 1，r(1 + c) ≥ 4 のとき，c/r ≤ 1/2（c ≥ 0 なら c/r ≤ c(1 + c)/4 ≤ 1/2）。 -/
+theorem div_le_half {r c : ℝ} (hr : 0 < r) (hc : c ≤ 1) (h : 4 ≤ r * (1 + c)) :
+    c / r ≤ 1 / 2 := by
+  rcases le_total c 0 with h0 | h0
+  · exact (div_nonpos_of_nonpos_of_nonneg h0 hr.le).trans (by norm_num)
+  calc c / r = c * (1 / r) := by ring
+    _ ≤ c * ((1 + c) / 4) := mul_le_mul_of_nonneg_left (one_div_le hr h) h0
+    _ ≤ 1 / 2 := by nlinarith
+
+/-- r > 0，r(1 + c) ≥ 4 のとき，c/r ≥ -1/16
+（c < 0 なら c/r ≥ c(1 + c)/4 = ((c + 1/2)² - 1/4)/4 ≥ -1/16）。 -/
+theorem neg_le_div {r c : ℝ} (hr : 0 < r) (h : 4 ≤ r * (1 + c)) : -1 / 16 ≤ c / r := by
+  rcases le_total 0 c with h0 | h0
+  · exact (show (-1 / 16 : ℝ) ≤ 0 by norm_num).trans (div_nonneg h0 hr.le)
+  calc -1 / 16 ≤ ((c + 1 / 2) ^ 2 - 1 / 4) / 4 := by linarith [sq_nonneg (c + 1 / 2)]
+    _ = c * ((1 + c) / 4) := by ring
+    _ ≤ c * (1 / r) := mul_le_mul_of_nonpos_left (one_div_le hr h) h0
+    _ = c / r := by ring
+
+/-- 領域外の γ は，r > 0，r(1 + cos θ) ≥ 4 を満たす r, θ で γ = r(cos θ + i sin θ) と書ける。 -/
+theorem exists_polar {γ : ℂ} (hγ : γ ∉ region) :
+    ∃ r θ : ℝ, 0 < r ∧ 4 ≤ r * (1 + Real.cos θ) ∧
+      γ = (r : ℂ) * (Real.cos θ + Real.sin θ * I) := by
+  have h0 : γ ≠ 0 := by
+    rintro rfl
+    rw [not_mem_region] at hγ
+    norm_num at hγ
+  obtain ⟨θ, -, -, h⟩ := NyushiMath.exists_eq_polar_zero γ
+  have hr : 0 < ‖γ‖ := norm_pos_iff.2 h0
+  exact ⟨‖γ‖, θ, hr, (not_mem_region_iff hr θ).1 (h ▸ hγ), h⟩
+
+/-- (3) 別解（極座標）：γ が (2) の範囲に属さないとき，1/γ の実部の最大値は 1/2，最小値は -1/16
+（最大は r = 2，θ = 0，最小は r = 8，θ = ±2π/3 のとき）。 -/
+theorem part3 :
+    IsGreatest {x | ∃ γ ∉ region, (1 / γ).re = x} (1 / 2) ∧
+      IsLeast {x | ∃ γ ∉ region, (1 / γ).re = x} (-1 / 16) := by
+  refine ⟨⟨⟨_, (not_mem_region_iff two_pos 0).2 ?_, ?_⟩, ?_⟩,
+    ⟨⟨_, (not_mem_region_iff (by norm_num : (0 : ℝ) < 8) (2 * Real.pi / 3)).2 ?_, ?_⟩, ?_⟩⟩
+  · rw [Real.cos_zero]
+    norm_num
+  · rw [one_div_re_polar two_pos, Real.cos_zero]
+  · rintro _ ⟨γ, hγ, rfl⟩
+    obtain ⟨r, θ, hr, h, rfl⟩ := exists_polar hγ
+    rw [one_div_re_polar hr]
+    exact div_le_half hr (Real.cos_le_one θ) h
+  · rw [NyushiMath.cos_two_pi_div_three]
+    norm_num
+  · rw [one_div_re_polar (by norm_num), NyushiMath.cos_two_pi_div_three]
+    norm_num
+  · rintro _ ⟨γ, hγ, rfl⟩
+    obtain ⟨r, θ, hr, h, rfl⟩ := exists_polar hγ
+    rw [one_div_re_polar hr]
+    exact neg_le_div hr h
+
+end Alt.PolarCoordinates
 
 end NyushiMath.Tokyo.Y2025.Science.Problem06

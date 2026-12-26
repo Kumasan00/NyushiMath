@@ -127,4 +127,105 @@ theorem part2 (l : Set (ℝ × ℝ)) :
     · exact ⟨⟨-3, tangent_neg_three.symm⟩, by norm_num⟩
     · exact ⟨⟨9 / 2, tangent_nine_half.symm⟩, by norm_num⟩
 
+namespace Alt.DoubleRoot
+
+/-- 点 (-3, -6) は C 上にあるので，C と直線 y = m(x + 3) - 6 の交点の x 座標の方程式は
+(x + 3)(x² - 9x + 12 - m) = 0 と因数分解できる。 -/
+theorem f_sub_line (m x : ℝ) :
+    f x - (m * (x + 3) - 6) = (x + 3) * (x ^ 2 - 9 * x + 12 - m) := by
+  rw [f]
+  ring
+
+/-- 直線 y = m(x + 3) - 6 が C と x = t の点で接する ⟺ 交点の x 座標の方程式
+f(x) - {m(x + 3) - 6} = 0 が t を重解にもつ。 -/
+theorem line_eq_tangent_iff (m t : ℝ) :
+    {X : ℝ × ℝ | X.2 = m * (X.1 + 3) - 6} = tangent t ↔
+      ∃ u, ∀ x, f x - (m * (x + 3) - 6) = (x - t) ^ 2 * (x - u) := by
+  constructor
+  · -- f(x) と接線の式の差は (x - t)²(x + 2t - 6)
+    intro h
+    refine ⟨6 - 2 * t, fun x ↦ ?_⟩
+    have hx : ((x, m * (x + 3) - 6) : ℝ × ℝ) ∈ tangent t := h ▸ rfl
+    simp only [tangent, Set.mem_ofPred_eq, (hasDerivAt_f t).deriv] at hx
+    rw [hx, f, f]
+    ring
+  · -- 両辺の x²，x の係数と定数項を比べると，u = 6 - 2t，m = f'(t) で，直線は接線に一致する
+    rintro ⟨u, h⟩
+    have h0 := h 0
+    have h1 := h 1
+    have h2 := h (-1)
+    simp only [f] at h0 h1 h2
+    have hu : u = 6 - 2 * t := by linear_combination (h1 + h2) / 2 - h0
+    subst hu
+    have hm : m = 3 * t ^ 2 - 12 * t - 15 := by linear_combination (h2 - h1) / 2
+    ext X
+    simp only [tangent, Set.mem_ofPred_eq, (hasDerivAt_f t).deriv, f]
+    subst hm
+    constructor <;> intro hX <;> rw [hX]
+    · linear_combination -h0
+    · linear_combination h0
+
+/-- (x + 3)(x² - 9x + 12 - m) = 0 が重解をもつ ⟺ m = 48（x² - 9x + 12 - m が x = -3 を解にもつ）
+または m = -33/4（x² - 9x + 12 - m = 0 が重解をもつ）。 -/
+theorem exists_double_root_iff (m : ℝ) :
+    (∃ t u, ∀ x : ℝ, (x + 3) * (x ^ 2 - 9 * x + 12 - m) = (x - t) ^ 2 * (x - u)) ↔
+      m = 48 ∨ m = -(33 / 4) := by
+  constructor
+  · rintro ⟨t, u, h⟩
+    -- x = -3 は解なので，重解 t か残りの解 u のどちらかが -3
+    have h3 := h (-3)
+    rw [neg_add_cancel, zero_mul, eq_comm, mul_eq_zero, sq_eq_zero_iff] at h3
+    rcases h3 with h3 | h3
+    · -- t = -3：x² - 9x + 12 - m = (x + 3)(x - u) となり，x = -3 も解
+      left
+      obtain rfl : t = -3 := by linarith
+      have hq (x : ℝ) (hx : x + 3 ≠ 0) : x ^ 2 - 9 * x + 12 - m = (x + 3) * (x - u) :=
+        mul_left_cancel₀ hx (by linear_combination h x)
+      linarith [hq 0 (by norm_num), hq 1 (by norm_num)]
+    · -- u = -3：x² - 9x + 12 - m = (x - t)² となり，判別式 81 - 4(12 - m) が 0
+      right
+      obtain rfl : u = -3 := by linarith
+      have hq (x : ℝ) (hx : x + 3 ≠ 0) : x ^ 2 - 9 * x + 12 - m = (x - t) ^ 2 :=
+        mul_left_cancel₀ hx (by linear_combination h x)
+      have h0 := hq 0 (by norm_num)
+      have ht : t = 9 / 2 := by linarith [hq 1 (by norm_num)]
+      subst ht
+      linarith
+  · rintro (rfl | rfl)
+    · exact ⟨-3, 12, fun x ↦ by ring⟩
+    · exact ⟨9 / 2, -3, fun x ↦ by ring⟩
+
+/-- 点 (-3, -6) を通り C に接する直線は，傾き m が，方程式 (x + 3)(x² - 9x + 12 - m) = 0 が重解をもつ
+値である直線 y = m(x + 3) - 6（C の接線は x 軸に垂直でない）。 -/
+theorem isTangentThrough_iff (l : Set (ℝ × ℝ)) :
+    IsTangentThrough l ↔ ∃ m : ℝ, l = {X | X.2 = m * (X.1 + 3) - 6} ∧
+      ∃ t u, ∀ x : ℝ, (x + 3) * (x ^ 2 - 9 * x + 12 - m) = (x - t) ^ 2 * (x - u) := by
+  simp only [← f_sub_line, ← line_eq_tangent_iff]
+  constructor
+  · rintro ⟨⟨t, rfl⟩, h⟩
+    have hl : tangent t = {X | X.2 = deriv f t * (X.1 + 3) - 6} := by
+      simp only [tangent, Set.mem_ofPred_eq] at h
+      ext X
+      simp only [tangent, Set.mem_ofPred_eq]
+      constructor <;> intro hX <;> linarith
+    exact ⟨deriv f t, hl, t, hl.symm⟩
+  · rintro ⟨m, rfl, t, h⟩
+    exact ⟨⟨t, h⟩, by norm_num⟩
+
+/-- (2) 別解（重解条件）：C 上の点 (-3, -6) を通り C に接する直線は，y = 48x + 138 と
+y = -(33/4)x - 123/4 の2本である。 -/
+theorem part2 (l : Set (ℝ × ℝ)) :
+    IsTangentThrough l ↔
+      l = {X | X.2 = 48 * X.1 + 138} ∨ l = {X | X.2 = -(33 / 4) * X.1 - 123 / 4} := by
+  have h1 : {X : ℝ × ℝ | X.2 = 48 * (X.1 + 3) - 6} = {X | X.2 = 48 * X.1 + 138} := by
+    simp only [show ∀ x : ℝ, 48 * (x + 3) - 6 = 48 * x + 138 from fun x ↦ by ring]
+  have h2 : {X : ℝ × ℝ | X.2 = -(33 / 4) * (X.1 + 3) - 6} =
+      {X | X.2 = -(33 / 4) * X.1 - 123 / 4} := by
+    simp only [show ∀ x : ℝ, -(33 / 4) * (x + 3) - 6 = -(33 / 4) * x - 123 / 4 from
+      fun x ↦ by ring]
+  simp only [isTangentThrough_iff, exists_double_root_iff, and_or_left, exists_or,
+    exists_eq_right, h1, h2]
+
+end Alt.DoubleRoot
+
 end NyushiMath.Hokkaido.Y2025.Humanities.Problem01

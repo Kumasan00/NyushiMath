@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import NyushiMath.Tohoku.Y2026.Common.SphereDotProducts.Solution
+import NyushiMath.Lib.Circle
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.IncreaseDecrease
 
@@ -209,5 +210,111 @@ theorem part1 :
     exact eq_smul_of_inner_eq hn hP (by linarith)
 
 end Alt.Vector
+
+namespace Alt.Centroid
+
+/-! ### (1) 別解（重心を始点にとる）
+
+△ABC の重心を G(1/3, 1/3, 1/3) とすると，空間の任意の点 P で w = 3|GP→|² - 1
+（`Common.SphereDotProducts.Alt.Centroid.w_eq`）。球面 S 上の点 P と定点 G の距離の範囲を調べる。 -/
+
+/-- OG = 1/√3。 -/
+theorem dist_O_center : dist (0 : Space) !₂[1 / 3, 1 / 3, 1 / 3] = 1 / √3 := by
+  rw [dist_eq_norm, zero_sub, norm_neg, ← sq_eq_sq₀ (norm_nonneg _) (by positivity),
+    Common.SphereDotProducts.Alt.Centroid.norm_center_sq, div_pow, Real.sq_sqrt (by norm_num),
+    one_pow]
+
+/-- O ≠ G。 -/
+theorem O_ne_center : (0 : Space) ≠ !₂[1 / 3, 1 / 3, 1 / 3] :=
+  dist_pos.1 (by rw [dist_O_center]; positivity)
+
+/-- 1/√3 ≤ 1。 -/
+theorem one_div_sqrt_three_le : 1 / √3 ≤ 1 :=
+  (div_le_one (by positivity)).2 (Real.one_le_sqrt.2 (by norm_num))
+
+/-- 球面 S 上の点 P と定点 G の距離は 1 - 1/√3 ≤ GP ≤ 1 + 1/√3。 -/
+theorem dist_center_mem_Icc {P : Space} (hP : P ∈ S) :
+    1 - 1 / √3 ≤ dist P !₂[1 / 3, 1 / 3, 1 / 3] ∧
+      dist P !₂[1 / 3, 1 / 3, 1 / 3] ≤ 1 + 1 / √3 := by
+  have h₁ := (NyushiMath.isLeast_dist_sphere zero_le_one O_ne_center).2 ⟨P, hP, rfl⟩
+  have h₂ := (NyushiMath.isGreatest_dist_sphere zero_le_one O_ne_center).2 ⟨P, hP, rfl⟩
+  rw [dist_O_center] at h₁ h₂
+  exact ⟨(le_abs_self _).trans h₁, h₂⟩
+
+/-- 3(1 + 1/√3)² - 1 = 3 + 2√3，3(1 - 1/√3)² - 1 = 3 - 2√3。 -/
+theorem three_mul_sq_sub_one :
+    3 * (1 + 1 / √3) ^ 2 - 1 = 3 + 2 * √3 ∧ 3 * (1 - 1 / √3) ^ 2 - 1 = 3 - 2 * √3 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h : 1 / √3 = √3 / 3 := by
+    rw [div_eq_div_iff (by positivity) (by norm_num)]
+    linarith
+  rw [h]
+  constructor <;> linear_combination h3 / 3
+
+/-- 球面 S 上の点 P で，GP の範囲と w = 3|GP→|² - 1 より 3 - 2√3 ≤ w ≤ 3 + 2√3。 -/
+theorem w_mem_Icc {P : Space} (hP : P ∈ S) : 3 - 2 * √3 ≤ w P ∧ w P ≤ 3 + 2 * √3 := by
+  obtain ⟨h₁, h₂⟩ := dist_center_mem_Icc hP
+  have h₀ := sub_nonneg.2 one_div_sqrt_three_le
+  rw [Common.SphereDotProducts.Alt.Centroid.w_eq, ← dist_eq_norm, ← three_mul_sq_sub_one.1,
+    ← three_mul_sq_sub_one.2]
+  constructor <;> gcongr
+
+/-- √3 · (1/3) = 1/√3。 -/
+theorem sqrt_three_mul_third : √3 * (1 / 3) = 1 / √3 := by
+  rw [eq_div_iff (by positivity)]
+  linear_combination (1 / 3 : ℝ) * Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
+
+/-- 球面 S 上の点 P で w = 3 + 2√3 となるのは GP = 1 + 1/√3 のとき，つまり G，O，P がこの順に
+一直線上にあるときで，OP→ = -√3 OG→，P = (-1/√3, -1/√3, -1/√3) に限る。 -/
+theorem eq_of_w_eq_max {P : Space} (hP : P ∈ S) (h : w P = 3 + 2 * √3) :
+    P = !₂[-1 / √3, -1 / √3, -1 / √3] := by
+  rw [Common.SphereDotProducts.Alt.Centroid.w_eq, ← dist_eq_norm, ← three_mul_sq_sub_one.1] at h
+  have hd : dist P !₂[1 / 3, 1 / 3, 1 / 3] = 1 + dist (0 : Space) !₂[1 / 3, 1 / 3, 1 / 3] := by
+    rw [dist_O_center, ← sq_eq_sq₀ dist_nonneg (by positivity)]
+    linarith
+  rw [NyushiMath.eq_of_dist_eq_add O_ne_center hP hd, dist_O_center, one_div_one_div,
+    NyushiMath.eq_vec_iff_fin_three, neg_div, ← sqrt_three_mul_third]
+  simp
+
+/-- 球面 S 上の点 P で w = 3 - 2√3 となるのは GP = 1 - 1/√3 のとき，つまり O，G，P がこの順に
+一直線上にあるときで，OP→ = √3 OG→，P = (1/√3, 1/√3, 1/√3) に限る。 -/
+theorem eq_of_w_eq_min {P : Space} (hP : P ∈ S) (h : w P = 3 - 2 * √3) :
+    P = !₂[1 / √3, 1 / √3, 1 / √3] := by
+  have h₀ := sub_nonneg.2 one_div_sqrt_three_le
+  rw [Common.SphereDotProducts.Alt.Centroid.w_eq, ← dist_eq_norm, ← three_mul_sq_sub_one.2] at h
+  have hd : dist P !₂[1 / 3, 1 / 3, 1 / 3] = |1 - dist (0 : Space) !₂[1 / 3, 1 / 3, 1 / 3]| := by
+    rw [dist_O_center, abs_of_nonneg h₀, ← sq_eq_sq₀ dist_nonneg h₀]
+    linarith
+  rw [NyushiMath.eq_of_dist_eq_abs_sub O_ne_center hP hd, dist_O_center, one_div_one_div,
+    NyushiMath.eq_vec_iff_fin_three, ← sqrt_three_mul_third]
+  simp
+
+/-- 点 (k, k, k) で w = 9(k - 1/3)² - 1。 -/
+theorem w_const (k : ℝ) : w !₂[k, k, k] = 9 * (k - 1 / 3) ^ 2 - 1 := by
+  rw [Common.SphereDotProducts.Alt.Centroid.w_eq, NyushiMath.norm_sq_eq_fin_three]
+  simp
+  ring
+
+/-- (1) 別解（重心を始点にとる）：w の最大値は 3 + 2√3 で，それを与える点は
+P(-1/√3, -1/√3, -1/√3)。最小値は 3 - 2√3 で，それを与える点は P(1/√3, 1/√3, 1/√3)。 -/
+theorem part1 :
+    IsGreatest (w '' S) (3 + 2 * √3) ∧ wMaximizers = {!₂[-1 / √3, -1 / √3, -1 / √3]} ∧
+      IsLeast (w '' S) (3 - 2 * √3) ∧ wMinimizers = {!₂[1 / √3, 1 / √3, 1 / √3]} := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hk : (1 / √3) ^ 2 = 1 / 3 := by rw [div_pow, h3]; norm_num
+  have hk' : (-1 / √3) ^ 2 = 1 / 3 := by rw [div_pow, h3]; norm_num
+  have hvmax : w !₂[-1 / √3, -1 / √3, -1 / √3] = 3 + 2 * √3 := by
+    rw [w_const, ← three_mul_sq_sub_one.1]
+    linear_combination 6 * hk
+  have hvmin : w !₂[1 / √3, 1 / √3, 1 / √3] = 3 - 2 * √3 := by
+    rw [w_const, ← three_mul_sq_sub_one.2]
+    linear_combination 6 * hk
+  have hG := NyushiMath.isGreatest_and_sep_eq_singleton_of_le (const_mem_S hk') hvmax
+    (fun _ hP ↦ (w_mem_Icc hP).2) fun _ hP hv ↦ eq_of_w_eq_max hP hv
+  have hL := NyushiMath.isLeast_and_sep_eq_singleton_of_le (const_mem_S hk) hvmin
+    (fun _ hP ↦ (w_mem_Icc hP).1) fun _ hP hv ↦ eq_of_w_eq_min hP hv
+  exact ⟨hG.1, hG.2, hL.1, hL.2⟩
+
+end Alt.Centroid
 
 end NyushiMath.Tohoku.Y2026.LateScience.Problem01

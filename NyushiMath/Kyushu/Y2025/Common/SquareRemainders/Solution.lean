@@ -87,6 +87,29 @@ end Alt.ModEight
 
 namespace Alt.Parity
 
+/-- n が奇数のとき，n² を 8 で割った余りは 1（n = 2k + 1 とおくと n² = 4k(k + 1) + 1 で，連続する
+2整数の積 k(k + 1) は偶数）。 -/
+theorem sq_emod_eight_of_odd {n : ℤ} (hn : Odd n) : n ^ 2 % 8 = 1 := by
+  obtain ⟨k, rfl⟩ := hn
+  obtain ⟨j, hj⟩ := Int.even_mul_succ_self k
+  have h : (2 * k + 1) ^ 2 = 8 * j + 1 := by linear_combination 4 * hj
+  omega
+
+/-- n が偶数のとき，n² を 8 で割った余りは 0 または 4（n = 2k とおくと n² = 4k² で，k が偶数なら
+余り 0，k が奇数なら余り 4）。 -/
+theorem sq_emod_eight_of_even {n : ℤ} (hn : Even n) : n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 4 := by
+  obtain ⟨k, rfl⟩ := hn.two_dvd
+  have h : (2 * k) ^ 2 = 4 * k ^ 2 := by ring
+  rcases Int.even_or_odd (k ^ 2) with ⟨j, hj⟩ | ⟨j, hj⟩ <;> omega
+
+/-- (1) 別解（偶奇）：整数 n について，n² を 8 で割った余りは 0，1，4 のいずれかである。 -/
+theorem part1 (n : ℤ) : n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
+  rcases Int.even_or_odd n with hn | hn
+  · rcases sq_emod_eight_of_even hn with h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inr h)
+  · exact Or.inr (Or.inl (sq_emod_eight_of_odd hn))
+
 /-- 2^m = n² + 3 ならば n は奇数で，n = 2k + 1 とおくと 2^m = 4(k² + k + 1)。 -/
 theorem exists_eq_four_mul {m n : ℕ} (h : IsSolution m n) :
     ∃ k, n = 2 * k + 1 ∧ 2 ^ m = 4 * (k ^ 2 + k + 1) := by

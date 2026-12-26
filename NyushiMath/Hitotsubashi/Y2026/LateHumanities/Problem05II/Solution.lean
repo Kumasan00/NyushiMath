@@ -192,4 +192,78 @@ theorem part1 (n : ℕ) (_hn : 1 ≤ n) :
 
 end Alt.Antiderivative
 
+namespace Alt.SelfSimilar
+
+/-- f(x + π) = -e^{-π} f(x)（グラフを π だけ平行移動すると，高さが e^{-π} 倍になり上下が反転する）。 -/
+theorem f_add_pi (x : ℝ) : f (x + π) = -exp (-π) * f x := by
+  rw [f, f, sin_add_pi, exp_add, exp_neg]
+  have h₁ := (exp_pos x).ne'
+  have h₂ := (exp_pos π).ne'
+  field_simp
+
+/-- 回転体の体積の公式より V_n = π∫_{(n-1)π}^{nπ} f(x)² dx。 -/
+theorem V_eq_integral_sq (n : ℕ) : V n = π * ∫ x in ((n : ℝ) - 1) * π..n * π, f x ^ 2 := by
+  simp_rw [V_eq_integral, f_sq]
+
+/-- x を π ずらす置換により V_{n+1} = e^{-2π} V_n。 -/
+theorem V_succ (n : ℕ) : V (n + 1) = exp (-2 * π) * V n := by
+  have he : (-exp (-π)) ^ 2 = exp (-2 * π) := by
+    rw [neg_sq, ← exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  have h : ∫ x in ((n : ℝ) - 1) * π..n * π, f (x + π) ^ 2 =
+      ∫ x in (((n + 1 : ℕ) : ℝ) - 1) * π..(n + 1 : ℕ) * π, f x ^ 2 := by
+    rw [intervalIntegral.integral_comp_add_right (fun x ↦ f x ^ 2)]
+    congr 1 <;> push_cast <;> ring
+  rw [V_eq_integral_sq, V_eq_integral_sq, ← h]
+  simp_rw [f_add_pi, mul_pow, he, intervalIntegral.integral_const_mul]
+  ring
+
+/-- V_1 = π∫_0^π sin²x · e^{-2x} dx = (π/8)(1 - e^{-2π})。 -/
+theorem V_one : V 1 = π / 8 * (1 - exp (-2 * π)) := by
+  rw [V_eq_integral, show ((1 : ℕ) : ℝ) - 1 = 0 by norm_num, Nat.cast_one, zero_mul, one_mul,
+    integral_sin_sq_mul_exp (by simp) cos_two_pi (by simp) sin_two_pi, mul_zero, exp_zero]
+  ring
+
+/-- 数列 V_1，V_2，… は初項 V_1，公比 e^{-2π} の等比数列：V_{n+1} = V_1 (e^{-2π})ⁿ。 -/
+theorem V_succ_eq (n : ℕ) : V (n + 1) = V 1 * exp (-2 * π) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [V_succ, ih]
+    ring
+
+/-- (1) 別解（平行移動と等比級数）：正の整数 n に対し，V_n = (π/8)(e^{-2(n-1)π} - e^{-2nπ})。 -/
+theorem part1 (n : ℕ) (hn : 1 ≤ n) :
+    V n = π / 8 * (exp (-2 * ((n : ℝ) - 1) * π) - exp (-2 * n * π)) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have h₁ : exp (-2 * (((k + 1 : ℕ) : ℝ) - 1) * π) = exp (-2 * π) ^ k := by
+    rw [← exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  have h₂ : exp (-2 * ((k + 1 : ℕ) : ℝ) * π) = exp (-2 * π) ^ (k + 1) := by
+    rw [← exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  rw [V_succ_eq, V_one, h₁, h₂]
+  ring
+
+/-- (2) 別解（平行移動と等比級数）：無限級数 ∑_{n=1}^∞ V_n の和は V_1/(1 - e^{-2π}) = π/8。 -/
+theorem part2 :
+    Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, V n) atTop (𝓝 (π / 8)) := by
+  -- 公比は 0 < e^{-2π} < 1
+  have hr : exp (-2 * π) < 1 := exp_lt_one_iff.2 (by linarith [pi_pos])
+  have hs := ((hasSum_geometric_of_lt_one (exp_pos _).le hr).mul_left (V 1)).tendsto_sum_nat
+  have hne : 1 - exp (-2 * π) ≠ 0 := (sub_pos.2 hr).ne'
+  rw [V_one, mul_assoc, mul_inv_cancel₀ hne, mul_one, ← V_one] at hs
+  refine hs.congr fun N ↦ ?_
+  rw [Finset.range_eq_Ico, ← Finset.Ico_add_one_right_eq_Icc,
+    ← Finset.sum_Ico_add' V 0 N 1]
+  exact Finset.sum_congr rfl fun n _ ↦ (V_succ_eq n).symm
+
+end Alt.SelfSimilar
+
 end NyushiMath.Hitotsubashi.Y2026.LateHumanities.Problem05II

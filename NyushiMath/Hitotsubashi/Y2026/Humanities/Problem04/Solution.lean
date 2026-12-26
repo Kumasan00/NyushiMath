@@ -3,6 +3,9 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
+import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Distance
+import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.Tetrahedron
 import NyushiMath.Lib.Vector
 import NyushiMath.Lib.Volume
@@ -456,5 +459,220 @@ theorem main : (volume cone).toReal = 285 / 4 := by
   norm_num
 
 end Alt.Slice
+
+namespace Alt.BaseHeight
+
+open RealInnerProductSpace
+
+/-- 切り口の頂点 G(6, 2, 0)。 -/
+def G : EuclideanSpace ℝ (Fin 3) := !₂[6, 2, 0]
+
+/-- 平面 α：点 G(6, 2, 0) を通り，法線ベクトルが n = (4, 3, 4) の平面。 -/
+noncomputable def planeα : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3)) :=
+  AffineSubspace.mk' G (ℝ ∙ !₂[4, 3, 4])ᗮ
+
+/-- 切り口（底面）：平面 4x + 3y + 4z = 30 の 0 ≤ x, y, z ≤ 6 の部分。 -/
+def base : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {p | 4 * p 0 + 3 * p 1 + 4 * p 2 = 30 ∧ (0 ≤ p 0 ∧ p 0 ≤ 6) ∧ (0 ≤ p 1 ∧ p 1 ≤ 6) ∧
+    0 ≤ p 2 ∧ p 2 ≤ 6}
+
+/-- planeα の方程式は 4x + 3y + 4z = 30。 -/
+theorem mem_planeα {p : EuclideanSpace ℝ (Fin 3)} :
+    p ∈ planeα ↔ 4 * p 0 + 3 * p 1 + 4 * p 2 + -30 = 0 := by
+  rw [planeα, NyushiMath.mem_mk'_orthogonal_singleton_iff_fin_three]
+  simp only [Fin.isValue, Matrix.cons_val_zero, G, Matrix.cons_val_one, Matrix.cons_val, sub_zero]
+  constructor <;> intro h <;> linarith
+
+/-- 切り口は凸集合。 -/
+theorem convex_base : Convex ℝ base := by
+  rintro p ⟨hp, ⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩ q ⟨hq, ⟨k₀, k₀'⟩, ⟨k₁, k₁'⟩, k₂, k₂'⟩ a b ha hb hab
+  simp only [base, mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  refine ⟨by linear_combination a * hp + b * hq + 30 * hab, ⟨by positivity, ?_⟩,
+    ⟨by positivity, ?_⟩, by positivity, ?_⟩ <;> nlinarith
+
+/-- 切り口は有界閉集合なのでコンパクト。 -/
+theorem isCompact_base : IsCompact base := by
+  refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+  · simp only [base, ofPred_and]
+    apply_rules [IsClosed.inter, isClosed_le, isClosed_eq] <;> fun_prop
+  · refine (Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin 3))) (r := 18)).subset ?_
+    rintro p ⟨-, ⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
+    rw [NyushiMath.mem_closedBall_iff_fin_three (by norm_num)]
+    simp only [PiLp.zero_apply, sub_zero]
+    nlinarith
+
+/-- 錐体は，O と切り口を合わせた集合の凸包（座標を `EuclideanSpace` の点とみる）。 -/
+theorem cone_eq : cone = (fun q : Space ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
+    convexHull ℝ (insert 0 base) := by
+  have hne : base.Nonempty := ⟨!₂[6, 2, 0], by simp [base]; norm_num⟩
+  ext q
+  rw [mem_preimage, convexHull_insert hne, convex_base.convexHull_eq, convexJoin_singleton_left]
+  simp only [cone, crossSection, mem_iUnion, mem_inter_iff, SetLike.mem_coe, mem_α, mem_K,
+    exists_prop]
+  constructor
+  · rintro ⟨P, hP, a, b, ha, hb, hab, rfl⟩
+    refine ⟨!₂[P.1, P.2.1, P.2.2], by simpa [base] using hP, a, b, ha, hb, hab, ?_⟩
+    ext i
+    fin_cases i <;> simp [O]
+  · rintro ⟨p, hp, a, b, ha, hb, hab, h⟩
+    refine ⟨(p 0, p 1, p 2), by simpa [base] using hp, a, b, ha, hb, hab, ?_⟩
+    have h₀ := congrArg (· 0) h
+    have h₁ := congrArg (· 1) h
+    have h₂ := congrArg (· 2) h
+    simp at h₀ h₁ h₂
+    simp [O, Prod.ext_iff, h₀, h₁, h₂]
+
+/-- 錐体の高さ：O と平面 4x + 3y + 4z = 30 の距離は 30/√41。 -/
+theorem infDist_planeα : Metric.infDist 0 (planeα : Set (EuclideanSpace ℝ (Fin 3))) = 30 / √41 := by
+  rw [show (planeα : Set (EuclideanSpace ℝ (Fin 3))) =
+      {p | 4 * p 0 + 3 * p 1 + 4 * p 2 + -30 = 0} from ext fun _ ↦ mem_planeα,
+    NyushiMath.infDist_plane _ (Or.inl four_ne_zero)]
+  norm_num
+
+/-- 切り口の xy 平面への正射影：1辺 6 の正方形 0 ≤ x, y ≤ 6 から，2つの直角三角形
+4x + 3y < 6，4x + 3y > 30 の部分を除いたもの（0 ≤ z ≤ 6 は 6 ≤ 4x + 3y ≤ 30 と同値）。 -/
+def shadow : Set (ℝ × ℝ) :=
+  {p | (0 ≤ p.1 ∧ p.1 ≤ 6) ∧ (0 ≤ p.2 ∧ p.2 ≤ 6) ∧ 6 ≤ 4 * p.1 + 3 * p.2 ∧ 4 * p.1 + 3 * p.2 ≤ 30}
+
+/-- 正射影の面積は 57/2。 -/
+theorem area_shadow : (volume shadow).toReal = 57 / 2 := by
+  have hset : shadow = {p : ℝ × ℝ | p.1 ∈ Icc 0 6 ∧
+      p.2 ∈ Icc ((fun x ↦ max 0 (2 - 4 / 3 * x)) p.1) ((fun x ↦ min 6 (10 - 4 / 3 * x)) p.1)} := by
+    ext p
+    simp only [shadow, mem_ofPred_eq, mem_Icc, max_le_iff, le_min_iff]
+    constructor
+    · rintro ⟨h₀, ⟨h₁, h₁'⟩, h₂, h₃⟩
+      exact ⟨h₀, ⟨h₁, by linarith⟩, h₁', by linarith⟩
+    · rintro ⟨h₀, ⟨h₁, h₂⟩, h₁', h₃⟩
+      exact ⟨h₀, ⟨h₁, h₁'⟩, by linarith, by linarith⟩
+  have hf : Continuous fun x : ℝ ↦ max 0 (2 - 4 / 3 * x) := by fun_prop
+  have hg : Continuous fun x : ℝ ↦ min 6 (10 - 4 / 3 * x) := by fun_prop
+  rw [hset, NyushiMath.area_between (by norm_num) hf.integrableOn_Icc hg.integrableOn_Icc
+    fun x hx ↦ max_le (le_min (by norm_num) (by linarith [hx.2]))
+      (le_min (by linarith [hx.1]) (by linarith)),
+    intervalIntegral.integral_sub (hg.intervalIntegrable _ _) (hf.intervalIntegrable _ _)]
+  -- 上の境界は x = 3，下の境界は x = 3/2 で折れる
+  have e₁ : ∫ x in (0 : ℝ)..6, min 6 (10 - 4 / 3 * x) = 30 := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hg.intervalIntegrable 0 3)
+      (hg.intervalIntegrable 3 6),
+      intervalIntegral.integral_congr (g := fun _ ↦ (6 : ℝ)) fun x hx ↦ ?_,
+      intervalIntegral.integral_congr (a := 3) (g := fun x ↦ 10 - 4 / 3 * x) fun x hx ↦ ?_,
+      intervalIntegral.integral_sub intervalIntegrable_const
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_const_mul, integral_id]
+    · norm_num
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact min_eq_right (by linarith [hx.1])
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact min_eq_left (by linarith [hx.2])
+  have e₂ : ∫ x in (0 : ℝ)..6, max 0 (2 - 4 / 3 * x) = 3 / 2 := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hf.intervalIntegrable 0 (3 / 2))
+      (hf.intervalIntegrable (3 / 2) 6),
+      intervalIntegral.integral_congr (g := fun x ↦ 2 - 4 / 3 * x) fun x hx ↦ ?_,
+      intervalIntegral.integral_congr (a := 3 / 2) (g := fun _ ↦ (0 : ℝ)) fun x hx ↦ ?_,
+      intervalIntegral.integral_sub intervalIntegrable_const
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_const_mul, integral_id]
+    · norm_num
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact max_eq_left (by linarith [hx.1])
+    · rw [uIcc_of_le (by norm_num)] at hx
+      exact max_eq_right (by linarith [hx.2])
+  rw [e₁, e₂]
+  norm_num
+
+/-- 平面 α 上の，xy 平面に平行な単位ベクトル e₁ = (1/5)(3, -4, 0)。 -/
+noncomputable def e₁ : EuclideanSpace ℝ (Fin 3) := !₂[3 / 5, -4 / 5, 0]
+
+/-- 平面 α 上の，e₁ に垂直な単位ベクトル e₂ = (1/(5√41))(16, 12, -25)。 -/
+noncomputable def e₂ : EuclideanSpace ℝ (Fin 3) :=
+  !₂[16 / 5 * (√41)⁻¹, 12 / 5 * (√41)⁻¹, -5 * (√41)⁻¹]
+
+/-- (1/√41)² = 1/41。 -/
+theorem inv_sqrt_sq : (√41)⁻¹ ^ 2 = (1 / 41 : ℝ) := by
+  rw [inv_pow, Real.sq_sqrt (by norm_num), one_div]
+
+/-- e₁，e₂ は互いに垂直な単位ベクトル。 -/
+theorem orthonormal_e : Orthonormal ℝ ![e₁, e₂] := by
+  have h := inv_sqrt_sq
+  have h₁ : ⟪e₁, e₁⟫ = 1 := by
+    rw [NyushiMath.inner_eq_fin_three]
+    simp [e₁]
+    norm_num
+  have h₂ : ⟪e₂, e₂⟫ = 1 := by
+    rw [NyushiMath.inner_eq_fin_three]
+    simp only [e₂, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    linear_combination 41 * h
+  have h₁₂ : ⟪e₁, e₂⟫ = 0 := by
+    rw [NyushiMath.inner_eq_fin_three]
+    simp only [e₁, e₂, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    ring
+  rw [orthonormal_iff_ite]
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [h₁, h₂, h₁₂, real_inner_comm e₁, -inner_self_eq_norm_sq_to_K]
+
+/-- xy 平面への正射影を平面 α 上の座標 (u, v)（点 G + u e₁ + v e₂）で表したときの1次変換
+(u, v) ↦ ((3u + (16/√41)v)/5, (-4u + (12/√41)v)/5)。 -/
+noncomputable def proj : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+  Matrix.toLin (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
+    !![3 / 5, 16 / 5 * (√41)⁻¹; -4 / 5, 12 / 5 * (√41)⁻¹]
+
+/-- 正射影で面積は cos φ = 4/√41 倍になる（φ は平面 α と xy 平面のなす角。e₁ 方向の長さは変わらず，
+e₂ 方向の長さは 20/(5√41) = 4/√41 倍になる）。 -/
+theorem det_proj : LinearMap.det proj = 4 * (√41)⁻¹ := by
+  rw [proj, LinearMap.det_toLin, Matrix.det_fin_two_of]
+  ring
+
+/-- 平面 α 上の点 G + u e₁ + v e₂ が切り口に属することは，その正射影が `shadow` に属することと同値。 -/
+theorem mem_base_iff (w : ℝ × ℝ) :
+    G + w.1 • e₁ + w.2 • e₂ ∈ base ↔ proj w + (6, 2) ∈ shadow := by
+  rw [proj, Matrix.toLin_finTwoProd_apply]
+  simp only [G, base, shadow, e₁, e₂, mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Prod.mk_add_mk]
+  constructor
+  · rintro ⟨h, ⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
+  · rintro ⟨⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
+    refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
+
+open MeasureTheory in
+/-- 切り口の面積は (57/2)/(4/√41) = 57√41/8。 -/
+theorem area_base : (μHE[2] base).toReal = 57 * √41 / 8 := by
+  have hs : √41 ≠ 0 := by positivity
+  have hsub : base ⊆ (AffineSubspace.mk' G (Submodule.span ℝ {e₁, e₂}) :
+      Set (EuclideanSpace ℝ (Fin 3))) := by
+    rintro p ⟨hp, -⟩
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', Submodule.mem_span_pair]
+    refine ⟨3 / 5 * (p 0 - 6) - 4 / 5 * (p 1 - 2), -(√41 / 5) * p 2, ?_⟩
+    ext i
+    fin_cases i <;> simp [G, e₁, e₂] <;> field_simp <;> linarith
+  have hset : {w : ℝ × ℝ | G + w.1 • e₁ + w.2 • e₂ ∈ base} =
+      proj ⁻¹' ((fun q ↦ q + (6, 2)) ⁻¹' shadow) := ext mem_base_iff
+  rw [NyushiMath.euclideanHausdorffMeasure_two_eq_volume_coord orthonormal_e hsub, hset,
+    Measure.addHaar_preimage_linearMap _ (by rw [det_proj]; positivity),
+    measure_preimage_add_right, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
+    area_shadow, det_proj, abs_of_pos (by positivity)]
+  field_simp
+  norm_num
+
+/-- 別解（底面積と高さ）：錐体の体積は (1/3)·(57√41/8)·(30/√41) = 285/4。 -/
+theorem main : (volume cone).toReal = 285 / 4 := by
+  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) := ⟨by simp⟩
+  have hfin : Module.finrank ℝ planeα.direction = 2 := by
+    rw [planeα, AffineSubspace.direction_mk', Submodule.finrank_orthogonal_span_singleton (n := 2)]
+    intro h0
+    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h0
+  have hsub : base ⊆ (planeα : Set (EuclideanSpace ℝ (Fin 3))) := fun p hp ↦
+    mem_planeα.2 (by linarith [hp.1])
+  rw [cone_eq, NyushiMath.volume_preimage_toLp_fin_three,
+    NyushiMath.volume_convexHull_insert_eq_area_mul_infDist
+      (by rw [convex_base.convexHull_eq]; exact isCompact_base) hfin hsub,
+    convex_base.convexHull_eq, area_base, infDist_planeα]
+  have hs : √41 ≠ 0 := by positivity
+  field_simp
+  norm_num
+
+end Alt.BaseHeight
 
 end NyushiMath.Hitotsubashi.Y2026.Humanities.Problem04

@@ -373,4 +373,86 @@ theorem main : maximizers = {!₂[√3 / 2, -1 / 2]} ∧ IsGreatest (l '' S) 3 :
 
 end Alt.Trigonometric
 
+namespace Alt.CosineLaw
+
+/-- ∠APB = π/3 のとき，余弦定理より 3 = AB² = AP² + BP² - AP · BP。 -/
+theorem sq_add_sq_of_angle_eq_pi_div_three {P : Plane} (h : ∠ A P B = π / 3) :
+    dist A P ^ 2 + dist B P ^ 2 - dist A P * dist B P = 3 := by
+  have hc := law_cos A P B
+  rw [h, cos_pi_div_three, dist_A_B, Real.mul_self_sqrt (by norm_num)] at hc
+  linarith
+
+/-- ∠APB = 2π/3 のとき，余弦定理より 3 = AB² = AP² + BP² + AP · BP。 -/
+theorem sq_add_sq_of_angle_eq_two_pi_div_three {P : Plane} (h : ∠ A P B = 2 * π / 3) :
+    dist A P ^ 2 + dist B P ^ 2 + dist A P * dist B P = 3 := by
+  have hc := law_cos A P B
+  rw [h, NyushiMath.cos_two_pi_div_three, dist_A_B, Real.mul_self_sqrt (by norm_num)] at hc
+  linarith
+
+/-- ∠APB = 2π/3 のとき，3 = AP² + BP² + AP · BP ≧ 3 AP · BP より l ≤ 1。 -/
+theorem l_le_one {P : Plane} (h : ∠ A P B = 2 * π / 3) : l P ≤ 1 := by
+  rw [l]
+  linarith [sq_add_sq_of_angle_eq_two_pi_div_three h, two_mul_le_add_sq (dist A P) (dist B P)]
+
+/-- S 上の点 P に対し l ≤ 3。P = A，B のときは l = 0，∠APB = π/3 のときは
+3 = AP² + BP² - AP · BP ≧ AP · BP（相加・相乗平均の関係），∠APB = 2π/3 のときは l ≤ 1。 -/
+theorem l_le_three {P : Plane} (hP : P ∈ S) : l P ≤ 3 := by
+  by_cases hPA : P = A
+  · rw [hPA, l, dist_self, zero_mul]
+    norm_num
+  by_cases hPB : P = B
+  · rw [hPB, l, dist_self, mul_zero]
+    norm_num
+  rcases angle_APB hP hPA hPB with h | h
+  · rw [l]
+    linarith [sq_add_sq_of_angle_eq_pi_div_three h, two_mul_le_add_sq (dist A P) (dist B P)]
+  · linarith [l_le_one h]
+
+/-- S 上の点 P で l = 3 となるのは，∠APB = π/3 かつ AP = BP のときで，AP = BP = √3 = AB
+（△PAB は正三角形）。 -/
+theorem dist_eq_of_l_eq_three {P : Plane} (hP : P ∈ S) (hl : l P = 3) :
+    dist A P = √3 ∧ dist B P = √3 := by
+  have hPA : P ≠ A := by
+    rintro rfl
+    rw [l, dist_self, zero_mul] at hl
+    norm_num at hl
+  have hPB : P ≠ B := by
+    rintro rfl
+    rw [l, dist_self, mul_zero] at hl
+    norm_num at hl
+  have h := (angle_APB hP hPA hPB).resolve_right fun h ↦ by linarith [l_le_one h]
+  have hc := sq_add_sq_of_angle_eq_pi_div_three h
+  rw [l] at hl
+  -- 等号成立：(AP - BP)² = 3 - AP · BP = 0
+  have heq : dist A P = dist B P :=
+    sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination hc - hl))
+  have hB : dist B P = √3 := by
+    rw [heq] at hl
+    rw [← hl, Real.sqrt_mul_self dist_nonneg]
+  exact ⟨heq.trans hB, hB⟩
+
+/-- S 上の点 P で l = 3 となるのは P = (√3/2, -1/2) のときに限る：P(x, y) とおくと
+AP² = 2 - 2y = 3，BP² = 2 + √3 x + y = 3。 -/
+theorem eq_of_l_eq_three {P : Plane} (hP : P ∈ S) (hl : l P = 3) :
+    P = !₂[√3 / 2, -1 / 2] := by
+  have h3 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  obtain ⟨hA, hB⟩ := dist_eq_of_l_eq_three hP hl
+  have hy := Alt.Coordinate.dist_A_sq hP
+  have hx := Alt.Coordinate.dist_B_sq hP
+  rw [hA, h3] at hy
+  rw [hB, h3] at hx
+  rw [NyushiMath.eq_vec_iff_fin_two]
+  constructor
+  · linear_combination (-√3 / 3) * hx - (√3 / 6) * hy - (P 0 / 3) * h3
+  · linarith
+
+/-- 別解（余弦定理と相加・相乗平均の関係）：l の値を最大にする点 C は C(√3/2, -1/2) ただ1つで，
+AC · BC = 3。 -/
+theorem main : maximizers = {!₂[√3 / 2, -1 / 2]} ∧ IsGreatest (l '' S) 3 := by
+  obtain ⟨hS, hl⟩ := C_mem_and_l_eq
+  exact (NyushiMath.isGreatest_and_sep_eq_singleton_of_le hS hl (fun _ hP ↦ l_le_three hP)
+    fun _ hP h ↦ eq_of_l_eq_three hP h).symm
+
+end Alt.CosineLaw
+
 end NyushiMath.Tohoku.Y2025.LateHumanities.Problem03

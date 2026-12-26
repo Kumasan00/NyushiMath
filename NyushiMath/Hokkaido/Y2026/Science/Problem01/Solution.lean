@@ -187,4 +187,46 @@ theorem part3 {a : ℕ → ℝ} (ha : Seq a) :
 
 end Alt.Induction
 
+namespace Alt.FixedPointRatio
+
+/-- a_{n+1} - 1 = -(aₙ - 1)/(aₙ + 1)（漸化式より aₙ + 1 ≠ 0）。 -/
+theorem succ_sub_one {a : ℕ → ℝ} (ha : Rec a) {n : ℕ} (hn : 1 ≤ n) :
+    a (n + 1) - 1 = -(a n - 1) / (a n + 1) := by
+  rw [eq_div_iff (a_add_one_ne_zero ha hn)]
+  linear_combination ha n hn
+
+/-- cₙ = (aₙ - 1)/(aₙ + 2) とおくと c_{n+1} = -cₙ/2（a_{n+1} - 1 と a_{n+1} + 2 の比をとる。
+(1) より分母は 0 でない）。 -/
+theorem c_succ {a : ℕ → ℝ} (ha : Seq a) {n : ℕ} (hn : 1 ≤ n) :
+    (a (n + 1) - 1) / (a (n + 1) + 2) = -1 / 2 * ((a n - 1) / (a n + 2)) := by
+  have h₁ := a_add_one_ne_zero ha.2 hn
+  have h₂ : a n + 2 ≠ 0 := fun h ↦ part1 ha n hn (by linarith)
+  rw [succ_sub_one ha.2 hn, succ_add_two ha.2 hn]
+  field_simp
+
+/-- {cₙ} は初項 c₁ = 3/2，公比 -1/2 の等比数列なので cₙ = -3(-1/2)ⁿ。 -/
+theorem c_eq {a : ℕ → ℝ} (ha : Seq a) :
+    ∀ n ≥ 1, (a n - 1) / (a n + 2) = -3 * (-1 / 2) ^ n := by
+  intro n hn
+  rw [NyushiMath.eq_mul_pow_of_succ_of_one_le (a := fun m ↦ (a m - 1) / (a m + 2))
+    (fun m hm ↦ c_succ ha hm) hn, ha.1, ← pow_sub_one_mul (by omega : n ≠ 0)]
+  norm_num
+  ring
+
+/-- (3) 別解（不動点との差の比）：一般項は aₙ = (2ⁿ - 6(-1)ⁿ)/(2ⁿ + 3(-1)ⁿ)。 -/
+theorem part3 {a : ℕ → ℝ} (ha : Seq a) :
+    ∀ n ≥ 1, a n = (2 ^ n - 6 * (-1) ^ n) / (2 ^ n + 3 * (-1) ^ n) := by
+  intro n hn
+  have h₂ : a n + 2 ≠ 0 := fun h ↦ part1 ha n hn (by linarith)
+  -- aₙ - 1 = cₙ(aₙ + 2) を aₙ について解く
+  have h := c_eq ha n hn
+  rw [div_eq_iff h₂] at h
+  have h₃ : (-1 / 2 : ℝ) ^ n * 2 ^ n = (-1) ^ n := by
+    rw [← mul_pow]
+    norm_num
+  rw [eq_div_iff (two_pow_add_ne_zero n)]
+  linear_combination 2 ^ n * h - 3 * (a n + 2) * h₃
+
+end Alt.FixedPointRatio
+
 end NyushiMath.Hokkaido.Y2026.Science.Problem01

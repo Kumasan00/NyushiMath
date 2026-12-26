@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 import NyushiMath.Lib.Antiderivative
+import NyushiMath.Lib.LocalExtremum
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Volume
 
@@ -561,5 +562,75 @@ theorem part5 : (volume solid).toReal = π * (7 / 4 + 5 * π / 18 - 3 * √3 / 2
   congr 1
   field_simp
   linear_combination (1728 + 2592 * √3) * h3
+
+namespace Alt.TrigComposition
+
+/-- cos φ = 4/5，sin φ = 3/5，0 < φ < π/2 を満たす φ が存在する。 -/
+theorem exists_phi : ∃ φ ∈ Ioo 0 (π / 2), cos φ = 4 / 5 ∧ sin φ = 3 / 5 := by
+  refine ⟨arcsin (3 / 5), ⟨arcsin_pos.2 (by norm_num), arcsin_lt_pi_div_two.2 (by norm_num)⟩, ?_,
+    sin_arcsin (by norm_num) (by norm_num)⟩
+  rw [cos_arcsin, show (1 : ℝ) - (3 / 5) ^ 2 = (4 / 5) ^ 2 by norm_num, sqrt_sq (by norm_num)]
+
+/-- cos φ = 4/5，sin φ = 3/5 のとき，g(x) = (5/(2√3)) sin(x + φ)。 -/
+theorem g_eq {φ : ℝ} (hc : cos φ = 4 / 5) (hs : sin φ = 3 / 5) (x : ℝ) :
+    g x = 5 / (2 * √3) * sin (x + φ) := by
+  have h3 : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  have h3' : √3 ≠ 0 := by positivity
+  rw [g, sin_add, hc, hs]
+  field_simp
+  linear_combination cos x * h3
+
+/-- g(β) = 0 のとき，-π < β + φ < π で sin(β + φ) = 0 だから β = -φ，よって sin β = -sin φ = -3/5。 -/
+theorem sin_beta {β : ℝ} (hβ : β ∈ Ioo (-(π / 2)) (π / 2)) (hgβ : g β = 0) :
+    sin β = -(3 / 5) := by
+  obtain ⟨φ, hφ, hc, hs⟩ := exists_phi
+  rw [g_eq hc hs] at hgβ
+  have h0 := (mul_eq_zero.1 hgβ).resolve_left (by positivity)
+  rw [sin_eq_zero_iff_of_lt_of_lt (by linarith [hβ.1, hφ.1, pi_pos])
+    (by linarith [hβ.2, hφ.2])] at h0
+  rw [eq_neg_of_add_eq_zero_left h0, sin_neg, hs]
+
+/-- (ii) 別解（三角関数の合成）：曲線 y = f(x) と x 軸の共有点の x 座標を α，曲線 y = g(x) と x 軸の
+共有点の x 座標を β とするとき，sin α = -√3/3，sin β = -3/5。 -/
+theorem part2 (α β : ℝ) (hα : α ∈ Ioo (-(π / 2)) (π / 2)) (hfα : f α = 0)
+    (hβ : β ∈ Ioo (-(π / 2)) (π / 2)) (hgβ : g β = 0) :
+    sin α = -(√3 / 3) ∧ sin β = -(3 / 5) :=
+  ⟨sin_alpha hα hfα, sin_beta hβ hgβ⟩
+
+/-- -π/2 < x < π/2 のとき x + φ は -π/2 + φ から π/2 + φ（< π）まで動き，sin は π/2 の前で増加，
+後で減少する。よって g(x) = (5/(2√3)) sin(x + φ) が x = γ で極値をとるなら γ + φ = π/2。 -/
+theorem add_eq_pi_div_two {φ γ : ℝ} (hφ : φ ∈ Ioo 0 (π / 2)) (hc : cos φ = 4 / 5)
+    (hs : sin φ = 3 / 5) (hγ : γ ∈ Ioo (-(π / 2)) (π / 2)) (hext : IsLocalExtr g γ) :
+    γ + φ = π / 2 := by
+  have hk : 0 < 5 / (2 * √3) := by positivity
+  rcases lt_trichotomy (γ + φ) (π / 2) with h | h | h
+  · -- γ + φ < π/2 のとき，γ の近くで g は増加する。
+    have hmono : StrictMonoOn g (Ioo (-(π / 2)) (π / 2 - φ)) := fun x hx y hy hxy ↦ by
+      rw [g_eq hc hs, g_eq hc hs]
+      refine mul_lt_mul_of_pos_left (strictMonoOn_sin ?_ ?_ (by linarith)) hk
+      · exact ⟨by linarith [hx.1, hφ.1], by linarith [hx.2]⟩
+      · exact ⟨by linarith [hy.1, hφ.1], by linarith [hy.2]⟩
+    have := NyushiMath.not_isLocalExtr_of_strictMonoOn
+      (Ioo_mem_nhds hγ.1 (by linarith : γ < π / 2 - φ)) hmono
+    exact absurd hext (not_or.2 this.symm)
+  · exact h
+  · -- γ + φ > π/2 のとき，γ の近くで g は減少する。
+    have hanti : StrictAntiOn g (Ioo (π / 2 - φ) (π / 2)) := fun x hx y hy hxy ↦ by
+      rw [g_eq hc hs, g_eq hc hs, ← sin_pi_sub (x + φ), ← sin_pi_sub (y + φ)]
+      refine mul_lt_mul_of_pos_left (strictMonoOn_sin ?_ ?_ (by linarith)) hk
+      · exact ⟨by linarith [hy.2, hφ.2, pi_pos], by linarith [hy.1]⟩
+      · exact ⟨by linarith [hx.2, hφ.2, pi_pos], by linarith [hx.1]⟩
+    have := NyushiMath.not_isLocalExtr_of_strictAntiOn
+      (Ioo_mem_nhds (by linarith : π / 2 - φ < γ) hγ.2) hanti
+    exact absurd hext (not_or.2 this.symm)
+
+/-- (iii) 別解（三角関数の合成）：g(x) が x = γ で極値をとるとき，γ + φ = π/2 より
+sin γ = sin(π/2 - φ) = cos φ = 4/5。 -/
+theorem part3 (γ : ℝ) (hγ : γ ∈ Ioo (-(π / 2)) (π / 2)) (hext : IsLocalExtr g γ) :
+    sin γ = 4 / 5 := by
+  obtain ⟨φ, hφ, hc, hs⟩ := exists_phi
+  rw [eq_sub_of_add_eq (add_eq_pi_div_two hφ hc hs hγ hext), sin_pi_div_two_sub, hc]
+
+end Alt.TrigComposition
 
 end NyushiMath.UEC.Y2025.InfoEng.Problem01

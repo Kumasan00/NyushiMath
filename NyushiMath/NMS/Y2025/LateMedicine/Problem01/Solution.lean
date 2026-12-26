@@ -314,4 +314,142 @@ theorem part4 : condProb = 25 / 104 := by
 
 end Alt.InclusionExclusion
 
+namespace Alt.LastReset
+
+/-- 箱の中の球が s の状態から，1，2，3 の目だけが k 回出た後の箱の中の球（`τ i` は i + 1 回目に出た
+番号の箱）：番号が出た箱は黒球になり，ほかの箱はそのまま。 -/
+def paint (s : Fin 3 → Ball) {k : ℕ} (τ : Fin k → Fin 3) : Fin 3 → Ball := fun b ↦
+  if ∃ i, τ i = b then .black else s b
+
+/-- 1，2，3 の目が 1 回も出ていなければ，箱の中の球はそのまま。 -/
+theorem paint_zero (s : Fin 3 → Ball) (τ : Fin 0 → Fin 3) : paint s τ = s := by
+  ext b
+  simp [paint]
+
+/-- 1，2，3 の目が出たときの操作は，その番号の箱だけを黒球にする。 -/
+theorem paint_operate (c : Fin 3) (s : Fin 3 → Ball) {k : ℕ} (τ : Fin k → Fin 3) :
+    paint (operate (c.castLE (by decide)) s) τ = paint s (Fin.cons c τ : Fin (k + 1) → Fin 3) := by
+  have hc : (c : ℕ) + 1 ≤ 3 := c.isLt
+  ext b
+  by_cases hτ : ∃ i, τ i = b
+  · simp [paint, Fin.exists_fin_succ, hτ]
+  · by_cases hb : c = b
+    · subst hb
+      cases hs : s c <;> simp [paint, Fin.exists_fin_succ, operate, face, hc, hs]
+    · have hb' : ¬(c : ℕ) = b := fun h ↦ hb (Fin.ext h)
+      simp [paint, Fin.exists_fin_succ, operate, face, hc, hτ, hb, hb']
+
+/-- 4，5，6 の目が出たときの一斉操作の後は，それまでの状態によらず，4，5 ならすべて白球，6 なら
+すべて黒球になる。 -/
+theorem operate_reset (s : Fin 3 → Ball) :
+    operate 3 s = (fun _ ↦ .white) ∧ operate 4 s = (fun _ ↦ .white) ∧
+      operate 5 s = fun _ ↦ .black := by
+  refine ⟨?_, ?_, ?_⟩ <;> ext b <;> cases hs : s b <;> simp [operate, face, hs]
+
+/-- n + 1 回投げた後に 1，2，3 の目だけが k 回続く列を，n + 1 回目の目で分ける：4，5，6 の目なら，
+そこが最後の一斉操作で，その前の n 回は何でもよく，最後の状態はその後の k 回だけで決まる。
+1，2，3 の目なら，n 回投げた後に 1，2，3 の目だけが k + 1 回続く列になる。 -/
+theorem sum_card_succ (n k : ℕ) (E : (Fin 3 → Ball) → Prop) [DecidablePred E] :
+    ∑ τ : Fin k → Fin 3, #{σ : Fin (n + 1) → Fin 6 | E (paint (boxes σ) τ)} =
+      6 ^ n * (2 * #{τ : Fin k → Fin 3 | E (paint (fun _ ↦ .white) τ)} +
+        #{τ : Fin k → Fin 3 | E (paint (fun _ ↦ .black) τ)}) +
+      ∑ τ : Fin (k + 1) → Fin 3, #{σ : Fin n → Fin 6 | E (paint (boxes σ) τ)} := by
+  -- n + 1 回目の目 d で分け，1，2，3 の目と 4，5，6 の目の和に分ける。
+  have h (τ : Fin k → Fin 3) : #{σ : Fin (n + 1) → Fin 6 | E (paint (boxes σ) τ)} =
+      ∑ c : Fin 3, #{σ : Fin n → Fin 6 |
+          E (paint (boxes σ) (Fin.cons c τ : Fin (k + 1) → Fin 3))} +
+        6 ^ n * (2 * (if E (paint (fun _ ↦ .white) τ) then 1 else 0) +
+          if E (paint (fun _ ↦ .black) τ) then 1 else 0) := by
+    rw [card_boxes_succ n fun s ↦ E (paint s τ), Fin.sum_univ_add (a := 3) (b := 3)]
+    congr 1
+    · exact sum_congr rfl fun c _ ↦ by
+        simp only [← paint_operate]
+        rfl
+    · rw [Fin.sum_univ_three]
+      change #{σ | E (paint (operate 3 (boxes σ)) τ)} + #{σ | E (paint (operate 4 (boxes σ)) τ)} +
+        #{σ | E (paint (operate 5 (boxes σ)) τ)} = _
+      simp only [operate_reset, card_filter, sum_const, card_univ, Fintype.card_fun,
+        Fintype.card_fin, smul_eq_mul]
+      ring
+  -- 1，2，3 の目 c のあとに τ が続く列は，1，2，3 の目だけの k + 1 回の列。
+  have h' : ∑ τ : Fin (k + 1) → Fin 3, #{σ : Fin n → Fin 6 | E (paint (boxes σ) τ)} =
+      ∑ τ : Fin k → Fin 3, ∑ c : Fin 3, #{σ : Fin n → Fin 6 |
+        E (paint (boxes σ) (Fin.cons c τ : Fin (k + 1) → Fin 3))} := by
+    rw [← (Fin.consEquiv fun _ : Fin (k + 1) ↦ Fin 3).sum_comp, Fintype.sum_prod_type, sum_comm]
+    rfl
+  rw [h', sum_congr rfl fun τ _ ↦ h τ, sum_add_distrib, add_comm, ← mul_sum, sum_add_distrib,
+    ← mul_sum, card_filter, card_filter]
+
+/-- 3 回の列を，最後に 4，5，6 の目が出た回（なし，1 回目，2 回目，3 回目）で分けて数える。 -/
+theorem card_boxes_three (E : (Fin 3 → Ball) → Prop) [DecidablePred E] :
+    #{ω : Fin 3 → Fin 6 | E (boxes ω)} =
+      #{τ : Fin 3 → Fin 3 | E (paint (fun _ ↦ .white) τ)} +
+      (2 * #{τ : Fin 2 → Fin 3 | E (paint (fun _ ↦ .white) τ)} +
+        #{τ : Fin 2 → Fin 3 | E (paint (fun _ ↦ .black) τ)}) +
+      6 * (2 * #{τ : Fin 1 → Fin 3 | E (paint (fun _ ↦ .white) τ)} +
+        #{τ : Fin 1 → Fin 3 | E (paint (fun _ ↦ .black) τ)}) +
+      6 ^ 2 * (2 * #{τ : Fin 0 → Fin 3 | E (paint (fun _ ↦ .white) τ)} +
+        #{τ : Fin 0 → Fin 3 | E (paint (fun _ ↦ .black) τ)}) := by
+  have h₀ : #{ω : Fin 3 → Fin 6 | E (boxes ω)} =
+      ∑ τ : Fin 0 → Fin 3, #{σ : Fin 3 → Fin 6 | E (paint (boxes σ) τ)} := by
+    simp only [paint_zero, sum_const, card_univ, Fintype.card_unique, one_smul]
+  have h₃ : ∑ τ : Fin 3 → Fin 3, #{σ : Fin 0 → Fin 6 | E (paint (boxes σ) τ)} =
+      #{τ : Fin 3 → Fin 3 | E (paint (fun _ ↦ .white) τ)} := by
+    simp only [boxes, card_filter, univ_unique, sum_singleton]
+  rw [h₀, sum_card_succ 2 0, sum_card_succ 1 1, sum_card_succ 0 2, h₃]
+  ring
+
+/-- 3 回投げた後に箱 1，箱 2 だけが黒球であるのは，一斉操作がなく 1，2 の目がともに出て 3 の目が出ない
+2³ - 2 = 6 通りと，1 回目に 4，5 の目が出て残りの 2 回で 1，2 の目が 1 回ずつ出る 2・2 = 4 通りの，
+計 10 通り。 -/
+theorem card_bbw_three :
+    #{ω : Fin 3 → Fin 6 | boxes ω 0 = .black ∧ boxes ω 1 = .black ∧ boxes ω 2 = .white} = 10 := by
+  rw [card_boxes_three fun s ↦ s 0 = .black ∧ s 1 = .black ∧ s 2 = .white]
+  decide
+
+/-- 3 回投げた後に箱 1 だけが黒球であるのは，最後の一斉操作（4，5 の目か，なし）の後に 1 の目だけが
+1 回以上出たときで，なしが 1 通り，1 回目が 2・1 = 2 通り，2 回目が 6・2・1 = 12 通りの，
+計 15 通り。 -/
+theorem card_bww_three :
+    #{ω : Fin 3 → Fin 6 | boxes ω 0 = .black ∧ boxes ω 1 = .white ∧ boxes ω 2 = .white} = 15 := by
+  rw [card_boxes_three fun s ↦ s 0 = .black ∧ s 1 = .white ∧ s 2 = .white]
+  decide
+
+/-- 3 回投げた後に箱 1 の中の球が黒球で箱 3 の中の球が白球であるのは，最後の一斉操作（4，5 の目か，
+なし）の後に 1，2 の目だけが出て，そのうち 1 の目が 1 回以上出たときで，なしが 2³ - 1 = 7 通り，
+1 回目が 2(2² - 1) = 6 通り，2 回目が 6・2・1 = 12 通りの，計 25 通り。 -/
+theorem card_black_white_three :
+    #{ω : Fin 3 → Fin 6 | boxes ω 0 = .black ∧ boxes ω 2 = .white} = 25 := by
+  rw [card_boxes_three fun s ↦ s 0 = .black ∧ s 2 = .white]
+  decide
+
+/-- 3 回投げた後に箱 1 の中の球が黒球であるのは，最後の一斉操作が 6 の目なら後は何でもよく
+3² + 6・3 + 6² = 63 通り，4，5 の目かなしなら，その後に 1 の目が 1 回以上出たときで，なしが
+3³ - 2³ = 19 通り，1 回目が 2(3² - 2²) = 10 通り，2 回目が 6・2・1 = 12 通りの，計 104 通り。 -/
+theorem card_black_three : #{ω : Fin 3 → Fin 6 | boxes ω 0 = .black} = 104 := by
+  rw [card_boxes_three fun s ↦ s 0 = .black]
+  decide
+
+/-- 問2 (ウ)/(エ) 別解（最後の一斉操作で場合分け）：箱 1，箱 2 の中の球が共に黒球で，箱 3 の中の球が
+白球である確率は 5/108。 -/
+theorem part2 :
+    prob (fun ω ↦ boxes ω 0 = .black ∧ boxes ω 1 = .black ∧ boxes ω 2 = .white) = 5 / 108 := by
+  rw [prob, card_bbw_three]
+  norm_num
+
+/-- 問3 (オ)/(カ) 別解（最後の一斉操作で場合分け）：箱 1 の中の球が黒球で，箱 2，箱 3 の中の球が共に
+白球である確率は 5/72。 -/
+theorem part3 :
+    prob (fun ω ↦ boxes ω 0 = .black ∧ boxes ω 1 = .white ∧ boxes ω 2 = .white) = 5 / 72 := by
+  rw [prob, card_bww_three]
+  norm_num
+
+/-- 問4 (キ)/(ク) 別解（最後の一斉操作で場合分け）：箱 1 の中の球が黒球であるという条件のもとで，
+箱 3 の中の球が白球である確率は 25/104。 -/
+theorem part4 : condProb = 25 / 104 := by
+  rw [condProb, prob, prob, card_black_white_three, card_black_three]
+  norm_num
+
+end Alt.LastReset
+
 end NyushiMath.NMS.Y2025.LateMedicine.Problem01

@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Coordinate
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.IncreaseDecrease
+import NyushiMath.Lib.MeanInequality
 import NyushiMath.Lib.Trigonometric
 
 /-!
@@ -429,5 +430,138 @@ theorem part2 (x : ℝ) :
       (mem_segment_inter_line_iff ha.1).2 ⟨by simp, by simp⟩, by simp⟩
 
 end Alt.DirectDeriv
+
+namespace Alt.AMGM
+
+/-- c, p ≥ 0 のとき，c²，p，p の相加平均と相乗平均の関係より (cp)^(2/3) ≤ (c² + 2p)/3。 -/
+theorem mul_rpow_le {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) :
+    (c * p) ^ (2 / 3 : ℝ) ≤ (c ^ 2 + 2 * p) / 3 := by
+  have h := NyushiMath.mul_mul_le_add_add_div_three_pow (sq_nonneg c) hp hp
+  have h0 : 0 ≤ (c ^ 2 + p + p) / 3 := by positivity
+  calc (c * p) ^ (2 / 3 : ℝ) = (c ^ 2 * p * p) ^ (1 / 3 : ℝ) := by
+        rw [show c ^ 2 * p * p = (c * p) ^ 2 by ring, ← rpow_natCast, ← rpow_mul (by positivity)]
+        norm_num
+    _ ≤ (((c ^ 2 + p + p) / 3) ^ 3) ^ (1 / 3 : ℝ) :=
+        rpow_le_rpow (by positivity) h (by norm_num)
+    _ = (c ^ 2 + 2 * p) / 3 := by
+        rw [← rpow_natCast, ← rpow_mul h0]
+        norm_num
+        ring
+
+/-- θ ∈ D で cos θ ≥ 0，1 - 1/(2 sin θ) ≥ 0（sin θ ≥ 1/2）。 -/
+theorem nonneg_of_mem_D {θ : ℝ} (hθ : θ ∈ D) : 0 ≤ cos θ ∧ 0 ≤ 1 - 1 / (2 * sin θ) := by
+  have hs := sin_pos_of_mem_D hθ
+  refine ⟨cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩, ?_⟩
+  have h : 1 / 2 ≤ sin θ := by
+    rw [← sin_pi_div_six]
+    exact sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos]) hθ.2 hθ.1
+  rw [sub_nonneg, div_le_one (by positivity)]
+  linarith
+
+/-- c = cos θ，s = sin θ，q = 1/(2s)，p = 1 - q とおくと f(θ) = cp，1/2 = sq。
+(cp)^(2/3) ≤ (c² + 2p)/3 と (sq)^(2/3) ≤ (s² + 2q)/3 の和をとり，c² + s² = 1，p + q = 1 より
+f(θ)^(2/3) + 2^(-2/3) ≤ 1。 -/
+theorem f_rpow_add_le {θ : ℝ} (hθ : θ ∈ D) :
+    f θ ^ (2 / 3 : ℝ) + 2 ^ (-(2 / 3) : ℝ) ≤ 1 := by
+  have hs := sin_pos_of_mem_D hθ
+  obtain ⟨hc, hp⟩ := nonneg_of_mem_D hθ
+  have h₁ := mul_rpow_le hc hp
+  have h₂ := mul_rpow_le hs.le (by positivity : 0 ≤ 1 / (2 * sin θ))
+  rw [x_eq_f] at h₁
+  rw [show sin θ * (1 / (2 * sin θ)) = 2⁻¹ by field_simp, inv_rpow (by norm_num),
+    ← rpow_neg (by norm_num)] at h₂
+  linarith [sin_sq_add_cos_sq θ]
+
+/-- θ ∈ D で f(θ) = cos θ (1 - 1/(2 sin θ)) ≥ 0。 -/
+theorem f_nonneg {θ : ℝ} (hθ : θ ∈ D) : 0 ≤ f θ := by
+  rw [← x_eq_f]
+  exact mul_nonneg (nonneg_of_mem_D hθ).1 (nonneg_of_mem_D hθ).2
+
+/-- f(θ) ≤ (1 - 2^(-2/3))^(3/2)（`f_rpow_add_le` の両辺を 3/2 乗する）。 -/
+theorem f_le {θ : ℝ} (hθ : θ ∈ D) : f θ ≤ (1 - 2 ^ (-(2 / 3) : ℝ)) ^ (3 / 2 : ℝ) := by
+  have h0 := f_nonneg hθ
+  calc f θ = (f θ ^ (2 / 3 : ℝ)) ^ (3 / 2 : ℝ) := by
+        rw [← rpow_mul h0]
+        norm_num
+    _ ≤ (1 - 2 ^ (-(2 / 3) : ℝ)) ^ (3 / 2 : ℝ) :=
+        rpow_le_rpow (by positivity) (by linarith [f_rpow_add_le hθ]) (by norm_num)
+
+/-- θ ∈ D で f(θ) = 0 となるのは，cos θ = 0（θ = π/2）または sin θ = 1/2（θ = π/6）のとき。 -/
+theorem f_eq_zero_iff {θ : ℝ} (hθ : θ ∈ D) : f θ = 0 ↔ θ = π / 6 ∨ θ = π / 2 := by
+  constructor
+  · intro h
+    have hs := sin_pos_of_mem_D hθ
+    rw [← x_eq_f, mul_eq_zero] at h
+    rcases h with h | h
+    · right
+      by_contra hne
+      exact (cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2.lt_of_ne hne⟩).ne' h
+    · left
+      rw [sub_eq_zero, eq_div_iff (by positivity)] at h
+      refine injOn_sin ⟨by linarith [hθ.1, pi_pos], hθ.2⟩ ⟨by linarith [pi_pos], ?_⟩ ?_
+      · linarith [pi_pos]
+      · rw [sin_pi_div_six]
+        linarith
+  · rintro (rfl | rfl)
+    · exact f_pi_div_six
+    · exact f_pi_div_two
+
+/-- (1) 別解（相加平均と相乗平均の関係）：π/6 ≤ θ ≤ π/2 における f の最大値は
+(1 - 2^(-2/3))^(3/2)，最小値は 0 で，最小値をとる θ は π/6，π/2。 -/
+theorem part1 :
+    IsGreatest (f '' D) ((1 - 2 ^ (-(2 / 3) : ℝ)) ^ (3 / 2 : ℝ)) ∧ IsLeast (f '' D) 0 ∧
+      {θ | θ ∈ D ∧ IsMinOn f D θ} = {π / 6, π / 2} := by
+  have hD6 : π / 6 ∈ D := ⟨le_rfl, by linarith [pi_pos]⟩
+  refine ⟨⟨?_, ?_⟩, ⟨⟨π / 6, hD6, f_pi_div_six⟩, ?_⟩, ?_⟩
+  · -- 等号は p = c²，q = s²，すなわち sin³θ = 1/2 のとき
+    obtain ⟨θ₀, h₀, hs₀⟩ := exists_sin_eq
+    exact ⟨θ₀, ⟨h₀.1.le, h₀.2.le⟩, f_theta0 h₀ hs₀⟩
+  · rintro _ ⟨θ, hθ, rfl⟩
+    exact f_le hθ
+  · rintro _ ⟨θ, hθ, rfl⟩
+    exact f_nonneg hθ
+  · ext θ
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hθ, hmin⟩
+      have h := hmin hD6
+      simp only [Set.mem_ofPred_eq, f_pi_div_six] at h
+      exact (f_eq_zero_iff hθ).1 (le_antisymm h (f_nonneg hθ))
+    · intro h
+      have hθ : θ ∈ D := by
+        rcases h with rfl | rfl
+        · exact hD6
+        · exact ⟨by linarith [pi_pos], le_rfl⟩
+      refine ⟨hθ, fun φ hφ ↦ ?_⟩
+      simp only [Set.mem_ofPred_eq, (f_eq_zero_iff hθ).2 h]
+      exact f_nonneg hφ
+
+/-- D 上で sin θ ≠ 0 なので f は連続。 -/
+theorem continuousOn_f : ContinuousOn f D := by
+  unfold f
+  exact (continuous_cos.neg.continuousOn.div (by fun_prop)
+    fun θ hθ ↦ mul_ne_zero two_ne_zero (sin_pos_of_mem_D hθ).ne').add continuous_cos.continuousOn
+
+/-- (2) 別解（相加平均と相乗平均の関係）：線分 PQ と直線 y = 1/2 との共有点の x 座標が動く範囲は
+0 ≤ x ≤ (1 - 2^(-2/3))^(3/2)。 -/
+theorem part2 (x : ℝ) :
+    (∃ a b X, Cond a b ∧ X ∈ segment ℝ (P a) (Q b) ∩ line ∧ X 0 = x) ↔
+      x ∈ Set.Icc 0 ((1 - 2 ^ (-(2 / 3) : ℝ)) ^ (3 / 2 : ℝ)) := by
+  constructor
+  · rintro ⟨a, b, X, hab, hX, rfl⟩
+    obtain ⟨θ, hθ, rfl, rfl⟩ := (cond_iff a b).1 hab
+    rw [((mem_segment_inter_line_iff hab.1).1 hX).1, x_eq_f]
+    exact ⟨f_nonneg hθ, f_le hθ⟩
+  · intro hx
+    -- f は D で連続で，最小値 0 と最大値をとるので，その間の値をすべてとる
+    obtain ⟨θ₀, hθ₀, hfθ₀⟩ := Alt.AMGM.part1.1.1
+    obtain ⟨θ₁, hθ₁, hfθ₁⟩ := Alt.AMGM.part1.2.1.1
+    rw [← hfθ₀, ← hfθ₁] at hx
+    obtain ⟨θ, hθ, rfl⟩ := isPreconnected_Icc.intermediate_value hθ₁ hθ₀ continuousOn_f hx
+    have hab := (cond_iff (sin θ) (cos θ)).2 ⟨θ, hθ, rfl, rfl⟩
+    exact ⟨sin θ, cos θ, !₂[f θ, 1 / 2], hab,
+      (mem_segment_inter_line_iff hab.1).2 ⟨by simp [← x_eq_f], by simp⟩, by simp⟩
+
+end Alt.AMGM
 
 end NyushiMath.Hokkaido.Y2025.LateScience.Problem02

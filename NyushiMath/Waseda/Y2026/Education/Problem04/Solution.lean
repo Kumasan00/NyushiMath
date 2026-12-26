@@ -644,4 +644,215 @@ theorem part2 {P : ℝ → Plane} (hP : ∀ θ ∈ Ioo 0 π, IsP θ (P θ)) :
 
 end Alt.Squeeze
 
+namespace Alt.PolarArea
+
+/-- F を極，半直線 FO を始線とする放物線 y² = x の極方程式 r(φ) = 1/(2(1 + cos φ))。 -/
+noncomputable def r (φ : ℝ) : ℝ := 1 / (2 * (1 + cos φ))
+
+/-- 0 ≦ φ < π のとき 1 + cos φ > 0。 -/
+theorem one_add_cos_pos {φ : ℝ} (hφ : φ ∈ Ico 0 π) : 0 < 1 + cos φ := by
+  have h := strictAntiOn_cos ⟨hφ.1, hφ.2.le⟩ ⟨pi_pos.le, le_rfl⟩ hφ.2
+  rw [cos_pi] at h
+  linarith
+
+/-- 極座標 (ρ, φ)（始線は FO）の点 (1/4 - ρ cos φ, ρ sin φ)（ρ ≧ 0，0 ≦ φ < π）が放物線上か
+その右側にあることは，ρ ≦ r(φ) と同値：準線 x = -1/4 までの距離 1/2 - ρ cos φ が ρ 以上であること。 -/
+theorem sq_le_iff {ρ φ : ℝ} (hρ : 0 ≤ ρ) (hφ : φ ∈ Ico 0 π) :
+    (ρ * sin φ) ^ 2 ≤ 1 / 4 - ρ * cos φ ↔ ρ ≤ r φ := by
+  have hc := one_add_cos_pos hφ
+  have hfac : 1 / 4 - ρ * cos φ - (ρ * sin φ) ^ 2 =
+      (1 / 2 - ρ * (1 + cos φ)) * (1 / 2 + ρ * (1 - cos φ)) := by
+    linear_combination -ρ ^ 2 * sin_sq_add_cos_sq φ
+  have hpos : 0 < 1 / 2 + ρ * (1 - cos φ) := by
+    linarith [mul_nonneg hρ (sub_nonneg.2 (cos_le_one φ))]
+  rw [← sub_nonneg, hfac, mul_nonneg_iff_of_pos_right hpos, r, le_div_iff₀ (by positivity)]
+  constructor <;> intro h <;> linarith
+
+/-- 極座標 (ρ, φ)（ρ > 0，0 ≦ φ ≦ π）の点が直線 ℓ：x = 1/4 - (cos θ/sin θ)y 上かその左側にあることは，
+φ ≦ θ と同値。 -/
+theorem le_line_iff {ρ φ θ : ℝ} (hρ : 0 < ρ) (hφ : φ ∈ Icc 0 π) (hθ : θ ∈ Ioo 0 π) :
+    1 / 4 - ρ * cos φ ≤ 1 / 4 + -(cos θ / sin θ) * (ρ * sin φ) ↔ φ ≤ θ := by
+  have hs : 0 < sin θ := sin_pos_of_mem_Ioo hθ
+  have h : 1 / 4 + -(cos θ / sin θ) * (ρ * sin φ) - (1 / 4 - ρ * cos φ) =
+      ρ / sin θ * sin (θ - φ) := by
+    rw [sin_sub]
+    field_simp
+    ring
+  rw [← sub_nonneg, h, mul_nonneg_iff_of_pos_left (by positivity)]
+  constructor
+  · intro h'
+    by_contra! hlt
+    exact absurd h' (not_le.2 (sin_neg_of_neg_of_neg_pi_lt (by linarith)
+      (by linarith [hφ.2, hθ.1])))
+  · intro h'
+    exact sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [hφ.1, hθ.2])
+
+/-- 囲まれる部分は，線分 FX（X は放物線上の点）が始線 FO から FP まで動くときに通過する部分，
+つまり 0 ≦ φ ≦ θ，0 ≦ ρ ≦ r(φ) の部分。x 軸の正の向きから測った偏角 α = π - φ で表す。 -/
+theorem mem_region_iff_polar {θ : ℝ} (hθ : θ ∈ Ioo 0 π) {P : Plane} (hP : IsP θ P) (x y : ℝ) :
+    (!₂[x + 1 / 4, y] : Plane) ∈ region P ↔
+      ∃ α ∈ Icc (π - θ) π, ∃ ρ ∈ Icc 0 (r (π - α)), (x, y) = (ρ * cos α, ρ * sin α) := by
+  rw [mem_region_iff hP.1 hP.2.1, Alt.Squeeze.slope_eq hθ hP]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mem_Icc, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨hy, -⟩, h₁, h₂⟩
+    rcases eq_or_ne (⟨x, y⟩ : ℂ) 0 with hz | hz
+    · -- 極 F
+      have hx0 : x = 0 := congrArg Complex.re hz
+      have hy0 : y = 0 := congrArg Complex.im hz
+      exact ⟨π, ⟨by linarith [hθ.1], le_rfl⟩, 0, ⟨le_rfl, by simp [r]⟩, by simp [hx0],
+        by simp [hy0]⟩
+    · have hρ := norm_pos_iff.2 hz
+      have hx' := Complex.norm_mul_cos_arg (⟨x, y⟩ : ℂ)
+      have hy' := Complex.norm_mul_sin_arg (⟨x, y⟩ : ℂ)
+      have hα₀ := Complex.arg_nonneg_iff.2 (show 0 ≤ (⟨x, y⟩ : ℂ).im from hy)
+      have hα₁ := Complex.arg_le_pi (⟨x, y⟩ : ℂ)
+      set ρ := ‖(⟨x, y⟩ : ℂ)‖
+      set α := Complex.arg ⟨x, y⟩
+      dsimp only at hx' hy'
+      have hφ : π - α ≤ θ := by
+        rw [← le_line_iff hρ ⟨by linarith, by linarith⟩ hθ, cos_pi_sub, sin_pi_sub, hy']
+        linarith
+      refine ⟨α, ⟨by linarith, hα₁⟩, ρ, ⟨hρ.le, ?_⟩, hx'.symm, hy'.symm⟩
+      rw [← sq_le_iff hρ.le ⟨by linarith, by linarith [hθ.2]⟩, cos_pi_sub, sin_pi_sub, hy']
+      linarith
+  · rintro ⟨α, ⟨hα₀, hα₁⟩, ρ, ⟨hρ₀, hρ⟩, rfl, rfl⟩
+    have hy : 0 ≤ ρ * sin α :=
+      mul_nonneg hρ₀ (sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.2]) hα₁)
+    have h₁ : (ρ * sin α) ^ 2 ≤ ρ * cos α + 1 / 4 := by
+      have h := (sq_le_iff hρ₀ ⟨by linarith, by linarith [hθ.2]⟩).2 hρ
+      rw [cos_pi_sub, sin_pi_sub] at h
+      linarith
+    have h₂ : ρ * cos α + 1 / 4 ≤ 1 / 4 + -(cos θ / sin θ) * (ρ * sin α) := by
+      rcases hρ₀.eq_or_lt with rfl | hρ'
+      · simp
+      · have h := (le_line_iff hρ' ⟨by linarith, by linarith [hθ.2]⟩ hθ).2
+          (show π - α ≤ θ by linarith)
+        rw [cos_pi_sub, sin_pi_sub] at h
+        linarith
+    refine ⟨⟨hy, ?_⟩, h₁, h₂⟩
+    -- 放物線の右側で ℓ の左側の点は y ≦ b
+    have hb := hP.2.1
+    have h := line_sub_parabola hb (ρ * sin α)
+    rw [Alt.Squeeze.slope_eq hθ hP] at h
+    have hb' : 0 < 1 / (4 * P 1) := by positivity
+    linarith [nonneg_of_mul_nonneg_right (h ▸ by linarith :
+      0 ≤ (ρ * sin α + 1 / (4 * P 1)) * (P 1 - ρ * sin α)) (by linarith)]
+
+/-- 極座標の面積公式：S = (1/2)∫_0^θ r(φ)² dφ。 -/
+theorem S_eq {θ : ℝ} (hθ : θ ∈ Ioo 0 π) {P : Plane} (hP : IsP θ P) :
+    S P = ∫ φ in 0..θ, 1 / 2 * r φ ^ 2 := by
+  have hset : (fun p : ℝ × ℝ ↦ (!₂[p.1, p.2] : Plane)) ⁻¹' region P =
+      (fun p ↦ p + (-(1 / 4), 0)) ⁻¹' {p : ℝ × ℝ | ∃ α ∈ Icc (π - θ) π,
+        ∃ ρ ∈ Icc 0 (r (π - α)), p = (ρ * cos α, ρ * sin α)} := by
+    ext ⟨x, y⟩
+    have h := mem_region_iff_polar hθ hP (x + -(1 / 4)) y
+    rw [show x + -(1 / 4) + 1 / 4 = x by ring] at h
+    simpa only [mem_preimage, Prod.mk_add_mk, add_zero, mem_ofPred_eq] using h
+  have hmem : ∀ α ∈ Icc (π - θ) π, π - α ∈ Ico 0 π := fun α hα ↦
+    ⟨by linarith [hα.2], by linarith [hα.1, hθ.2]⟩
+  rw [S, ← NyushiMath.volume_preimage_toLp_fin_two, hset, measure_preimage_add_right,
+    NyushiMath.area_polar (ρ := fun α ↦ r (π - α)) (by linarith [hθ.1])
+      (by linarith [hθ.2, pi_pos]) ?_ ?_,
+    intervalIntegral.integral_comp_sub_left (fun φ ↦ 1 / 2 * r φ ^ 2), sub_self, sub_sub_cancel]
+  · unfold r
+    exact continuousOn_const.div (by fun_prop) fun α hα ↦
+      (mul_pos two_pos (one_add_cos_pos (hmem α hα))).ne'
+  · intro α hα
+    have := one_add_cos_pos (hmem α hα)
+    simp only [r]
+    positivity
+
+/-- (1) 別解（極座標の面積公式）：0 < θ < π の範囲で θ → 0 のとき，S/θ の極限は 1/32。
+S = (1/2)∫_0^θ r(φ)² dφ なので，微分積分学の基本定理より極限は (1/2)r(0)² = (1/2)(1/4)²。 -/
+theorem part1 {P : ℝ → Plane} (hP : ∀ θ ∈ Ioo 0 π, IsP θ (P θ)) :
+    Tendsto (fun θ ↦ S (P θ) / θ) (𝓝[>] 0) (𝓝 (1 / 32)) := by
+  have hne : ∀ φ ∈ Ioo (-π) π, 2 * (1 + cos φ) ≠ 0 := fun φ hφ ↦ by
+    have := one_add_cos_pos (φ := |φ|) ⟨abs_nonneg _, abs_lt.2 hφ⟩
+    rw [cos_abs] at this
+    positivity
+  have hcont : ContinuousOn (fun φ ↦ 1 / 2 * r φ ^ 2) (Ioo (-π) π) := by
+    unfold r
+    exact continuousOn_const.mul ((continuousOn_const.div (by fun_prop) hne).pow 2)
+  have h0 : (0 : ℝ) ∈ Ioo (-π) π := ⟨by linarith [pi_pos], pi_pos⟩
+  have hd := intervalIntegral.integral_hasDerivAt_right (a := 0) (b := 0)
+    (f := fun φ ↦ 1 / 2 * r φ ^ 2) (by simp)
+    (hcont.stronglyMeasurableAtFilter isOpen_Ioo 0 h0) (hcont.continuousAt (isOpen_Ioo.mem_nhds h0))
+  have hval : 1 / 2 * r 0 ^ 2 = 1 / 32 := by
+    rw [r, cos_zero]
+    norm_num
+  rw [hval] at hd
+  refine ((hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsGT_le_nhdsNE 0)).congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT pi_pos] with θ hθ
+  rw [slope_def_field, intervalIntegral.integral_same, sub_zero, sub_zero, S_eq hθ (hP θ hθ)]
+
+/-- 1 + cos φ = 2cos²(φ/2) なので，u = tan(φ/2) と置換して
+S = (1/2)∫_0^θ r(φ)² dφ = (1/16)(T + T³/3)（T = tan(θ/2)）。 -/
+theorem integral_r_sq {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
+    ∫ φ in 0..θ, 1 / 2 * r φ ^ 2 = 1 / 16 * (tan (θ / 2) + tan (θ / 2) ^ 3 / 3) := by
+  have hmem : ∀ φ ∈ uIcc 0 θ, φ ∈ Ico 0 π := fun φ hφ ↦ by
+    rw [uIcc_of_le hθ.1.le] at hφ
+    exact ⟨hφ.1, hφ.2.trans_lt hθ.2⟩
+  have hd : ∀ φ ∈ uIcc 0 θ, HasDerivAt (fun φ ↦ 1 / 16 * (tan (φ / 2) + tan (φ / 2) ^ 3 / 3))
+      (1 / 2 * r φ ^ 2) φ := fun φ hφ ↦ by
+    have hc : cos (φ / 2) ≠ 0 := (cos_pos_of_mem_Ioo
+      ⟨by linarith [(hmem φ hφ).1, pi_pos], by linarith [(hmem φ hφ).2]⟩).ne'
+    have ht : HasDerivAt (fun φ ↦ tan (φ / 2)) (1 / cos (φ / 2) ^ 2 * (1 / 2)) φ :=
+      HasDerivAt.comp (h₂ := tan) φ (hasDerivAt_tan hc) ((hasDerivAt_id' φ).div_const 2)
+    refine ((ht.fun_add ((ht.fun_pow 3).div_const 3)).const_mul (1 / 16)).congr_deriv ?_
+    have h2 : 1 + cos φ = 2 * cos (φ / 2) ^ 2 := by
+      have := cos_two_mul (φ / 2)
+      rw [mul_div_cancel₀ φ two_ne_zero] at this
+      linarith
+    rw [r, h2, tan_eq_sin_div_cos]
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one]
+    field_simp
+    linear_combination 16 * sin_sq_add_cos_sq (φ / 2)
+  have hcont : ContinuousOn (fun φ ↦ 1 / 2 * r φ ^ 2) (uIcc 0 θ) := by
+    unfold r
+    exact continuousOn_const.mul ((continuousOn_const.div (by fun_prop) fun φ hφ ↦
+      (mul_pos two_pos (one_add_cos_pos (hmem φ hφ))).ne').pow 2)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable]
+  simp
+
+/-- t = π - θ とおくと，θ → π - 0 のとき t tan(θ/2) = t/tan(t/2) = 2cos(t/2)・(t/2)/sin(t/2) → 2。 -/
+theorem tendsto_mul_tan : Tendsto (fun θ ↦ (π - θ) * tan (θ / 2)) (𝓝[<] π) (𝓝 2) := by
+  have hhalf : Tendsto (fun t : ℝ ↦ t / 2) (𝓝[>] 0) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · simpa using ((continuous_id.div_const (2 : ℝ)).tendsto 0).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      exact (half_pos ht).ne'
+  have hcos : Tendsto (fun t ↦ 2 * cos (t / 2)) (𝓝[>] 0) (𝓝 2) := by
+    have : Continuous fun t ↦ 2 * cos (t / 2) := by fun_prop
+    simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h := (hcos.mul ((tendsto_sin_div_nhdsNE_zero.comp hhalf).inv₀ one_ne_zero)).comp
+    tendsto_pi_sub
+  rw [inv_one, mul_one] at h
+  refine h.congr' ?_
+  filter_upwards [Ioo_mem_nhdsLT pi_pos] with θ hθ
+  have hs : 0 < sin ((π - θ) / 2) :=
+    sin_pos_of_pos_of_lt_pi (by linarith [hθ.2]) (by linarith [hθ.1, pi_pos])
+  have ht : tan (θ / 2) = cos ((π - θ) / 2) / sin ((π - θ) / 2) := by
+    rw [show (π - θ) / 2 = π / 2 - θ / 2 by ring, cos_pi_div_two_sub, sin_pi_div_two_sub,
+      tan_eq_sin_div_cos]
+  have ht₀ : π - θ ≠ 0 := (sub_pos.2 hθ.2).ne'
+  simp only [Function.comp_apply]
+  rw [ht]
+  field_simp
+
+/-- (2) 別解（極座標の面積公式）：0 < θ < π の範囲で θ → π のとき，(π - θ)³S の極限は 1/6。
+t = π - θ，T = tan(θ/2) とおくと t³S = (1/16)(t²・tT + (tT)³/3) → 8/48。 -/
+theorem part2 {P : ℝ → Plane} (hP : ∀ θ ∈ Ioo 0 π, IsP θ (P θ)) :
+    Tendsto (fun θ ↦ (π - θ) ^ 3 * S (P θ)) (𝓝[<] π) (𝓝 (1 / 6)) := by
+  have hT := tendsto_mul_tan
+  have ht := tendsto_nhds_of_tendsto_nhdsWithin tendsto_pi_sub
+  have h := (((ht.pow 2).mul hT).add ((hT.pow 3).div_const 3)).const_mul (1 / 16)
+  norm_num at h
+  refine h.congr' ?_
+  filter_upwards [Ioo_mem_nhdsLT pi_pos] with θ hθ
+  rw [S_eq hθ (hP θ hθ), integral_r_sq hθ]
+  ring
+
+end Alt.PolarArea
+
 end NyushiMath.Waseda.Y2026.Education.Problem04

@@ -331,4 +331,66 @@ theorem main {k : ℝ} (hk : 0 < k) : EqualAreas k ↔ k = 3 * Real.sqrt 2 - 4 :
 
 end Alt.Elimination
 
+namespace Alt.Symmetry
+
+/-- α = β/2 のとき，h(x) = x(x - β/2)(x - β) は h(β - x) = -h(x) を満たす（グラフが点 (β/2, 0) に
+ついて対称）ので，∫_0^β h(x) dx = 0。 -/
+theorem integral_eq_zero_of_symm (β : ℝ) :
+    ∫ x in (0 : ℝ)..β, x * (x - β / 2) * (x - β) = 0 := by
+  -- x を β - x に置き換えて ∫_0^β h(x) dx = ∫_0^β h(β - x) dx = -∫_0^β h(x) dx
+  have h := intervalIntegral.integral_comp_sub_left (a := 0) (b := β)
+    (fun x : ℝ ↦ x * (x - β / 2) * (x - β)) β
+  have hodd : (fun x : ℝ ↦ (β - x) * (β - x - β / 2) * (β - x - β)) =
+      fun x ↦ -(x * (x - β / 2) * (x - β)) := by
+    funext x
+    ring
+  rw [hodd, intervalIntegral.integral_neg, sub_self, sub_zero] at h
+  linarith
+
+/-- I(α) = ∫_0^β x(x - α)(x - β) dx は α の1次関数で，I(β/2) = 0 より
+I(α) = (α - β/2) ∫_0^β x(β - x) dx。 -/
+theorem integral_eq_mul (α β : ℝ) :
+    ∫ x in (0 : ℝ)..β, x * (x - α) * (x - β) =
+      (α - β / 2) * ∫ x in (0 : ℝ)..β, x * (β - x) := by
+  have : (fun x : ℝ ↦ x * (x - α) * (x - β)) =
+      fun x ↦ x * (x - β / 2) * (x - β) + (α - β / 2) * (x * (β - x)) := by
+    funext x
+    ring
+  rw [this, intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _), integral_eq_zero_of_symm,
+    intervalIntegral.integral_const_mul, zero_add]
+
+/-- 0 < x < β で x(β - x) > 0 なので，∫_0^β x(β - x) dx > 0。 -/
+theorem integral_pos {β : ℝ} (hβ : 0 < β) : 0 < ∫ x in (0 : ℝ)..β, x * (β - x) :=
+  intervalIntegral.intervalIntegral_pos_of_pos_on
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (fun _ hx ↦ mul_pos hx.1 (sub_pos.2 hx.2)) hβ
+
+/-- 2つの部分の面積が等しいのは，真ん中の交点が中点のとき，すなわち β = 2α のときに限る。 -/
+theorem equalAreas_iff_eq_two_mul {k α β : ℝ} (hα : 0 < α) (hαβ : α < β)
+    (hsum : α + β = 4 + k) (hprod : α * β = 4) : EqualAreas k ↔ β = 2 * α := by
+  rw [equalAreas_iff hα hαβ hsum hprod, integral_eq_mul,
+    mul_eq_zero_iff_right (integral_pos (hα.trans hαβ)).ne']
+  constructor <;> intro h <;> linarith
+
+/-- 別解（3次関数の対称性）：2つの部分の面積が等しくなるのは k = 3√2 - 4 のときに限る。 -/
+theorem main {k : ℝ} (hk : 0 < k) : EqualAreas k ↔ k = 3 * Real.sqrt 2 - 4 := by
+  obtain ⟨α, β, hα, hαβ, hsum, hprod⟩ := exists_roots hk
+  rw [equalAreas_iff_eq_two_mul hα hαβ hsum hprod]
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have hspos : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+  constructor
+  · intro hβ
+    -- αβ = 4 より 2α² = 4，α = √2，β = 2√2
+    have hα2 : Real.sqrt 2 = α := (Real.sqrt_eq_iff_mul_self_eq_of_pos hα).2 (by nlinarith)
+    linarith
+  · intro hk'
+    -- α，β は x² - 3√2x + 4 = (x - √2)(x - 2√2) = 0 の2解
+    have hsum' : α + β = 3 * Real.sqrt 2 := by linarith
+    have : (α - Real.sqrt 2) * (α - 2 * Real.sqrt 2) = 0 := by
+      linear_combination α * hsum' - hprod + 2 * hs
+    rcases mul_eq_zero.1 this with h | h <;> linarith
+
+end Alt.Symmetry
+
 end NyushiMath.Tohoku.Y2025.Humanities.Problem04

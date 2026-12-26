@@ -430,4 +430,77 @@ theorem part3 (n : ℕ) (hn : 3 ≤ n) :
 
 end Alt.DirectCount
 
+namespace Alt.Substitution
+
+/-- n = 2m + 1 のとき，n - 2x，n - 2y，n - 2z は和が n の正の奇数なので，n - 2x = 2p - 1，
+n - 2y = 2q - 1，n - 2z = 2r - 1 とおくと，三角形を作れる組 (x, y, z) は，p + q + r = m + 2 を
+みたす正の整数の組 (p, q, r) から (q + r - 1, r + p - 1, p + q - 1) として得られる。 -/
+theorem triangleTriples_odd (m : ℕ) :
+    triangleTriples (2 * m + 1) =
+      (fun p : ℤ × ℤ × ℤ ↦ (p.2.1 + p.2.2 - 1, p.2.2 + p.1 - 1, p.1 + p.2.1 - 1)) ''
+        triples (m + 2) := by
+  ext ⟨x, y, z⟩
+  simp only [mem_triangleTriples_iff, triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq,
+    Prod.exists]
+  push_cast
+  constructor
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    exact ⟨m + 1 - x, m + 1 - y, m + 1 - z, ⟨by omega, by omega, by omega, by omega⟩,
+      by omega, by omega, by omega⟩
+  · rintro ⟨p, q, r, ⟨hp, hq, hr, hs⟩, rfl, rfl, rfl⟩
+    omega
+
+/-- n = 2k のとき，n - 2x，n - 2y，n - 2z は和が n の正の偶数なので，n - 2x = 2p，n - 2y = 2q，
+n - 2z = 2r とおくと，三角形を作れる組 (x, y, z) は，p + q + r = k をみたす正の整数の組
+(p, q, r) から (q + r, r + p, p + q) として得られる。 -/
+theorem triangleTriples_even (k : ℕ) :
+    triangleTriples (k + k) =
+      (fun p : ℤ × ℤ × ℤ ↦ (p.2.1 + p.2.2, p.2.2 + p.1, p.1 + p.2.1)) '' triples k := by
+  ext ⟨x, y, z⟩
+  simp only [mem_triangleTriples_iff, triples, Set.mem_ofPred_eq, Set.mem_image, Prod.mk.injEq,
+    Prod.exists]
+  push_cast
+  constructor
+  · rintro ⟨⟨hx, hy, hz, hs⟩, h₁, h₂, h₃⟩
+    exact ⟨k - x, k - y, k - z, ⟨by omega, by omega, by omega, by omega⟩,
+      by omega, by omega, by omega⟩
+  · rintro ⟨p, q, r, ⟨hp, hq, hr, hs⟩, rfl, rfl, rfl⟩
+    omega
+
+/-- n = 2m + 1 のとき，(p, q, r) と (x, y, z) は 1 対 1 に対応するので，b_n = ₘ₊₁C₂。 -/
+theorem b_odd (m : ℕ) : b (2 * m + 1) = (m + 1).choose 2 := by
+  rw [b, triangleTriples_odd, Set.ncard_image_of_injective, ncard_triples (by omega)]
+  · rfl
+  · rintro ⟨p, q, r⟩ ⟨p', q', r'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    omega
+
+/-- n = 2k（k ≧ 1）のとき，(p, q, r) と (x, y, z) は 1 対 1 に対応するので，b_n = ₖ₋₁C₂。 -/
+theorem b_even {k : ℕ} (hk : 1 ≤ k) : b (k + k) = (k - 1).choose 2 := by
+  rw [b, triangleTriples_even, Set.ncard_image_of_injective, ncard_triples hk]
+  rintro ⟨p, q, r⟩ ⟨p', q', r'⟩ h
+  simp only [Prod.mk.injEq] at h ⊢
+  omega
+
+/-- (3) 別解（p = y + z - x などの置き換え）：a_n = (n - 1)(n - 2)/2 で，b_n は，n が奇数のとき
+(n + 1)(n - 1)/8，n が偶数のとき (n - 2)(n - 4)/8。 -/
+theorem part3 (n : ℕ) (hn : 3 ≤ n) :
+    (a n : ℚ) = ((n : ℚ) - 1) * ((n : ℚ) - 2) / 2 ∧
+      (Odd n → (b n : ℚ) = ((n : ℚ) + 1) * ((n : ℚ) - 1) / 8) ∧
+      (Even n → (b n : ℚ) = ((n : ℚ) - 2) * ((n : ℚ) - 4) / 8) := by
+  refine ⟨?_, fun hodd ↦ ?_, fun heven ↦ ?_⟩
+  · rw [a_eq (by omega), Nat.cast_choose_two, Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  · obtain ⟨m, rfl⟩ := hodd
+    rw [b_odd, Nat.cast_choose_two]
+    push_cast
+    ring
+  · obtain ⟨k, rfl⟩ := heven
+    rw [b_even (by omega), Nat.cast_choose_two, Nat.cast_sub (by omega)]
+    push_cast
+    ring
+
+end Alt.Substitution
+
 end NyushiMath.YNU.Y2026.LateScience.Problem02

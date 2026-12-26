@@ -137,4 +137,55 @@ theorem part1 (a : ℝ) (n : ℕ) (hn : 1 ≤ n) :
 
 end Alt.Antiderivative
 
+namespace Alt.Complex
+
+/-- e^{ax} sin(nx) は e^{(a+ni)x} の虚部（オイラーの公式）。 -/
+theorem exp_mul_sin_eq_im (a : ℝ) (n : ℕ) (x : ℝ) :
+    Real.exp (a * x) * Real.sin (n * x) = (Complex.exp ((a + n * Complex.I) * x)).im := by
+  rw [Complex.exp_im]
+  simp
+
+/-- I(a, n) は ∫₀^{2π} e^{(a+ni)x} dx の虚部。 -/
+theorem I_eq_im (a : ℝ) (n : ℕ) :
+    I a n = (∫ x : ℝ in (0)..(2 * π), Complex.exp ((a + n * Complex.I) * x)).im := by
+  have h := Complex.imCLM.intervalIntegral_comp_comm (μ := MeasureTheory.volume)
+    ((by fun_prop : Continuous fun x : ℝ ↦
+      Complex.exp ((a + n * Complex.I) * x)).intervalIntegrable 0 (2 * π))
+  simp only [Complex.imCLM_apply] at h
+  rw [I, ← h]
+  simp only [exp_mul_sin_eq_im]
+
+/-- e^{2πni} = 1 より e^{2π(a+ni)} = e^{2πa}。 -/
+theorem exp_two_pi_mul (a : ℝ) (n : ℕ) :
+    Complex.exp ((a + n * Complex.I) * ((2 * π : ℝ) : ℂ)) = (Real.exp (2 * π * a) : ℝ) := by
+  rw [show ((a : ℂ) + n * Complex.I) * ((2 * π : ℝ) : ℂ) =
+      ((2 * π * a : ℝ) : ℂ) + n * (2 * π * Complex.I) by push_cast; ring,
+    Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one, Complex.ofReal_exp]
+
+/-- n ≥ 1 のとき a + ni ≠ 0 なので，∫₀^{2π} e^{(a+ni)x} dx = (e^{2πa} - 1)/(a + ni)。 -/
+theorem integral_exp_eq (a : ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    ∫ x : ℝ in (0)..(2 * π), Complex.exp ((a + n * Complex.I) * x) =
+      ((Real.exp (2 * π * a) - 1 : ℝ) : ℂ) / (a + n * Complex.I) := by
+  have hc : (a : ℂ) + n * Complex.I ≠ 0 := by
+    intro h
+    have := congrArg Complex.im h
+    simp at this
+    omega
+  rw [integral_exp_mul_complex hc, exp_two_pi_mul]
+  simp
+
+/-- (1) 別解（複素指数関数）：I(a, n) = n(1 - e^{2πa})/(a² + n²)。 -/
+theorem part1 (a : ℝ) (n : ℕ) (hn : 1 ≤ n) :
+    I a n = n * (1 - Real.exp (2 * π * a)) / (a ^ 2 + n ^ 2) := by
+  rw [I_eq_im, integral_exp_eq a hn, Complex.div_im]
+  -- 1/(a + ni) = (a - ni)/(a² + n²) の虚部を読み取る
+  have hnorm : Complex.normSq (a + n * Complex.I) = a ^ 2 + n ^ 2 := by
+    simp [Complex.normSq_apply, pow_two]
+  rw [hnorm]
+  generalize Real.exp (2 * π * a) = E
+  simp
+  ring
+
+end Alt.Complex
+
 end NyushiMath.Hokkaido.Y2025.Science.Problem03

@@ -101,4 +101,70 @@ theorem part5 {a b c : ℕ → ℝ} (h : Seq a b c) :
     _ ≤ ∑ n ∈ Finset.Icc 1 N, a n / c n :=
       Finset.sum_le_sum fun n hn ↦ one_third_le_div h (Finset.mem_Icc.1 hn).1
 
+namespace Alt.TermLimit
+
+open Topology
+
+/-- n ≥ 1 のとき，aₙ > 0，cₙ > 0（2ⁿ ≥ 2 > 1）。 -/
+theorem pos_and_pos {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
+    0 < a n ∧ 0 < c n := by
+  obtain ⟨ha, hc⟩ := part4 h hn
+  have h2 : (2 : ℝ) ≤ 2 ^ n := by simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hn
+  have hp : |((-1 : ℝ) ^ n)| = 1 := by simp
+  have hq : |((-1 : ℝ) ^ (n - 1))| = 1 := by simp
+  constructor <;>
+    linarith [neg_abs_le ((-1 : ℝ) ^ n), neg_abs_le ((-1 : ℝ) ^ (n - 1))]
+
+/-- n ≥ 1 のとき，分母・分子を 2ⁿ で割って，aₙ/cₙ = {1 + (-1/2)ⁿ}/{1 - (-1/2)ⁿ}。 -/
+theorem div_eq {a b c : ℕ → ℝ} (h : Seq a b c) {n : ℕ} (hn : 1 ≤ n) :
+    a n / c n = (1 + (-1 / 2) ^ n) / (1 - (-1 / 2) ^ n) := by
+  obtain ⟨ha, hc⟩ := part4 h hn
+  have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+  have hs : (-1 : ℝ) ^ (n - 1) = -(-1) ^ n := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+    rw [Nat.add_sub_cancel]
+    ring
+  have ha' : a n = 2 ^ n * (1 + (-1 / 2) ^ n) := by
+    rw [ha, div_pow]
+    field_simp
+  have hc' : c n = 2 ^ n * (1 - (-1 / 2) ^ n) := by
+    rw [hc, hs, div_pow]
+    field_simp
+    ring
+  rw [ha', hc', mul_div_mul_left _ _ h2]
+
+/-- aₙ/cₙ → 1（(-1/2)ⁿ → 0）。 -/
+theorem tendsto_div {a b c : ℕ → ℝ} (h : Seq a b c) :
+    Tendsto (fun n ↦ a n / c n) atTop (𝓝 1) := by
+  have h0 : Tendsto (fun n : ℕ ↦ (-1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by norm_num [abs_div])
+  have h1 := (h0.const_add 1).div (h0.const_sub 1) (by norm_num)
+  rw [add_zero, sub_zero, div_one] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  exact (div_eq h hn).symm
+
+/-- aₙ/cₙ > 0 なので，部分和 ∑_{n=1}^N aₙ/cₙ は N について増加する。 -/
+theorem monotone_sum {a b c : ℕ → ℝ} (h : Seq a b c) :
+    Monotone fun N ↦ ∑ n ∈ Finset.Icc 1 N, a n / c n := by
+  refine monotone_nat_of_le_succ fun N ↦ ?_
+  rw [Finset.sum_Icc_succ_top (by omega)]
+  obtain ⟨ha, hc⟩ := pos_and_pos h (Nat.le_add_left 1 N)
+  exact le_add_of_nonneg_right (div_pos ha hc).le
+
+/-- (v) 別解（項の極限）：aₙ/cₙ → 1 ≠ 0 なので級数は収束せず，部分和は増加するので，
+無限級数 ∑_{n=1}^∞ aₙ/cₙ は +∞ に発散する。 -/
+theorem part5 {a b c : ℕ → ℝ} (h : Seq a b c) :
+    Tendsto (fun N ↦ ∑ n ∈ Finset.Icc 1 N, a n / c n) atTop atTop := by
+  refine (tendsto_atTop_of_monotone (monotone_sum h)).resolve_right ?_
+  rintro ⟨S, hS⟩
+  -- 部分和が S に収束するなら，a_{N+1}/c_{N+1} は部分和の差なので S - S = 0 に収束する。
+  have h0 := ((tendsto_add_atTop_iff_nat 1).2 hS).sub hS
+  rw [sub_self] at h0
+  have h1 := (tendsto_add_atTop_iff_nat 1).2 (tendsto_div h)
+  refine one_ne_zero (tendsto_nhds_unique h1 (h0.congr fun N ↦ ?_))
+  rw [Finset.sum_Icc_succ_top (by omega), add_sub_cancel_left]
+
+end Alt.TermLimit
+
 end NyushiMath.UEC.Y2025.InfoEng.Problem04

@@ -373,4 +373,60 @@ theorem part2 {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
 
 end Alt.Menelaus
 
+namespace Alt.Projection
+
+/-! ### (2) 別解（垂線の足） -/
+
+/-- AE ⊥ BD で F は線分 AE 上にあるので，AF→ · BD→ = 0（F は A から直線 BD に下ろした垂線の足）。 -/
+theorem inner_AF_BD {A B D E F : Plane} (hF : IsF A B D E F) : ⟪F - A, D - B⟫ = 0 := by
+  obtain ⟨⟨x, y, -, -, hxy, rfl⟩, -, hperp⟩ := hF
+  obtain rfl : x = 1 - y := by linarith
+  rw [show (1 - y) • A + y • E - A = y • (E - A) by module, real_inner_smul_left, hperp, mul_zero]
+
+/-- F が線分 BD 上（B ≠ D）にあり AF→ · BD→ = 0 ならば，BF→ は BA→ の直線 BD 上への正射影で，
+BF→ = (BA→ · BD→/|BD→|²) BD→。 -/
+theorem foot_eq {A B D F : Plane} (hBD : D - B ≠ 0) (hF : F ∈ segment ℝ B D)
+    (hperp : ⟪F - A, D - B⟫ = 0) :
+    F - B = (⟪A - B, D - B⟫ / ⟪D - B, D - B⟫) • (D - B) := by
+  obtain ⟨x, y, -, -, hxy, rfl⟩ := hF
+  obtain rfl : x = 1 - y := by linarith
+  have hF : (1 - y) • B + y • D - B = y • (D - B) := by module
+  rw [← sub_sub_sub_cancel_right _ A B, hF, inner_sub_left, real_inner_smul_left] at hperp
+  rw [hF, ← sub_eq_zero.1 hperp, mul_div_cancel_right₀ _ (inner_self_ne_zero.2 hBD)]
+
+/-- BA→ = a→ - b→，BD→ = s a→ - b→ より，BA→ · BD→ = s + 4，|BD→|² = 2s² - 2s + 5。 -/
+theorem inner_BA_BD {O A B D : Plane} (h : Triangle O A B) {s : ℝ} (hD : D - O = s • (A - O)) :
+    ⟪A - B, D - B⟫ = s + 4 ∧ ⟪D - B, D - B⟫ = 2 * s ^ 2 - 2 * s + 5 := by
+  obtain ⟨haa, hbb, hab⟩ := inner_values h
+  rw [← sub_sub_sub_cancel_right D B O, ← sub_sub_sub_cancel_right A B O, hD]
+  generalize A - O = a at haa hab ⊢
+  generalize B - O = b at hbb hab ⊢
+  constructor <;>
+    simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right,
+      real_inner_comm a b, haa, hbb, hab] <;> ring
+
+/-- (2) 別解（垂線の足）：OF→ = b→ + (s + 4)/(2s² - 2s + 5) (s a→ - b→)
+= {s(s + 4)a→ + (1 - s)(1 - 2s)b→}/(2s² - 2s + 5)。 -/
+theorem part2 {O A B : Plane} (h : Triangle O A B) {s t : ℝ} {D E F : Plane}
+    (hs : Setting s t O A B D E F) :
+    F - O = (s * (s + 4) / (2 * s ^ 2 - 2 * s + 5)) • (A - O) +
+      ((1 - s) * (1 - 2 * s) / (2 * s ^ 2 - 2 * s + 5)) • (B - O) := by
+  obtain ⟨hde, hF⟩ := hs
+  have hD := (sub_eq_smul hde).1
+  obtain ⟨h₁, h₂⟩ := inner_BA_BD h hD
+  have hden : 2 * s ^ 2 - 2 * s + 5 ≠ 0 := by nlinarith [sq_nonneg (s - 1)]
+  have hBD : D - B ≠ 0 := inner_self_ne_zero (𝕜 := ℝ).1 (by rw [h₂]; exact hden)
+  have hBF := foot_eq hBD hF.2.1 (inner_AF_BD hF)
+  rw [h₁, h₂, ← sub_sub_sub_cancel_right D B O, hD] at hBF
+  -- b→ の係数：1 - (s + 4)/(2s² - 2s + 5) = (1 - s)(1 - 2s)/(2s² - 2s + 5)
+  have hb : (1 - s) * (1 - 2 * s) / (2 * s ^ 2 - 2 * s + 5) =
+      1 - (s + 4) / (2 * s ^ 2 - 2 * s + 5) := by
+    rw [one_sub_div hden]
+    congr 1
+    ring
+  rw [hb, mul_div_assoc, ← sub_add_sub_cancel F B O, hBF]
+  module
+
+end Alt.Projection
+
 end NyushiMath.Tohoku.Y2026.Humanities.Problem03

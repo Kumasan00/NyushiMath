@@ -822,4 +822,149 @@ theorem part3 (a : ℝ) : IsMinimizer3 a ↔ a = √(√2 - 1) := by
 
 end Alt.Derivative
 
+namespace Alt.SlopeAngle
+
+/-- S = log b - log a = (1/2) log(tan α/tan β)（tan α = 1/a²，tan β = 1/b²）。 -/
+theorem S_eq_half_log {a b : ℝ} (h : Admissible a b) :
+    S a b = 1 / 2 * log (tan (arctan (1 / a ^ 2)) / tan (arctan (1 / b ^ 2))) := by
+  have ha : 0 < a := h.1
+  have hb : 0 < b := ha.trans h.2.2
+  rw [part1 h, tan_arctan, tan_arctan, show 1 / a ^ 2 / (1 / b ^ 2) = b ^ 2 / a ^ 2 by field_simp,
+    log_div (by positivity) (by positivity), log_pow, log_pow]
+  push_cast
+  ring
+
+/-- α - β = π/4 のとき，積和の公式 2 sin α cos β = sin(α + β) + sin(α - β)，
+2 cos α sin β = sin(α + β) - sin(α - β) より
+tan α/tan β = (s + √2/2)/(s - √2/2)（s = sin(α + β)）。 -/
+theorem tan_div_tan {α β : ℝ} (hα : cos α ≠ 0) (hβ : cos β ≠ 0) (hβ' : sin β ≠ 0)
+    (h : α - β = π / 4) :
+    tan α / tan β = (sin (α + β) + √2 / 2) / (sin (α + β) - √2 / 2) := by
+  have h1 : sin (α + β) + √2 / 2 = 2 * (sin α * cos β) := by
+    rw [← sin_pi_div_four, ← h, sin_add, sin_sub]
+    ring
+  have h2 : sin (α + β) - √2 / 2 = 2 * (cos α * sin β) := by
+    rw [← sin_pi_div_four, ← h, sin_add, sin_sub]
+    ring
+  rw [h1, h2, tan_eq_sin_div_cos, tan_eq_sin_div_cos]
+  field_simp
+
+/-- 0 < β < α < π/2，α - β = π/4 のとき，π/4 < α + β < 3π/4 なので sin(α + β) > √2/2。 -/
+theorem lt_sin_add {α β : ℝ} (hβ : 0 < β) (hα : α < π / 2) (h : α - β = π / 4) :
+    √2 / 2 < sin (α + β) := by
+  -- |α + β - π/2| < π/4 より cos(α + β - π/2) > cos(π/4)。
+  rw [← cos_pi_div_four, ← cos_sub_pi_div_two, ← cos_abs (α + β - π / 2)]
+  exact cos_lt_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [pi_pos])
+    (abs_lt.2 ⟨by linarith, by linarith⟩)
+
+/-- √2/2 < s ≤ 1 のとき (s + √2/2)/(s - √2/2) = 1 + √2/(s - √2/2) は s の減少関数なので
+(1 + √2)² 以上で，等号は s = 1 のときに限る。 -/
+theorem ratio_ge {s : ℝ} (hs : √2 / 2 < s) (hs1 : s ≤ 1) :
+    (1 + √2) ^ 2 ≤ (s + √2 / 2) / (s - √2 / 2) ∧
+      ((s + √2 / 2) / (s - √2 / 2) = (1 + √2) ^ 2 ↔ s = 1) := by
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have h0 : 0 < √2 := sqrt_pos.2 two_pos
+  have hd : 0 < s - √2 / 2 := sub_pos.2 hs
+  -- 差は (2 + 2√2)(1 - s)/(s - √2/2)。
+  have hkey : (s + √2 / 2) / (s - √2 / 2) - (1 + √2) ^ 2 =
+      (2 + 2 * √2) * (1 - s) / (s - √2 / 2) := by
+    rw [sub_eq_iff_eq_add, div_eq_iff hd.ne', add_mul, div_mul_cancel₀ _ hd.ne']
+    linear_combination (√2 / 2 + 1 - s) * h2
+  refine ⟨?_, ?_⟩
+  · rw [← sub_nonneg, hkey]
+    exact div_nonneg (mul_nonneg (by positivity) (sub_nonneg.2 hs1)) hd.le
+  · rw [← sub_eq_zero, hkey, div_eq_zero_iff, or_iff_left hd.ne', mul_eq_zero,
+      or_iff_right (by positivity), sub_eq_zero, eq_comm]
+
+/-- tan(π/8) = √2 - 1：2倍角の公式より tan(2 arctan(√2 - 1)) = 1。 -/
+theorem arctan_sqrt_two_sub_one : arctan (√2 - 1) = π / 8 := by
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have h1 : 1 < √2 := (lt_sqrt zero_le_one).2 (by norm_num)
+  have h3 : √2 < 2 := (sqrt_lt' two_pos).2 (by norm_num)
+  have h := two_mul_arctan (x := √2 - 1) (by linarith) (by linarith)
+  rw [show 2 * (√2 - 1) / (1 - (√2 - 1) ^ 2) = 1 by
+    rw [div_eq_one_iff_eq (by nlinarith)]
+    linear_combination h2, arctan_one] at h
+  linarith
+
+/-- tan(3π/8) = 1/tan(π/8) = 1 + √2。 -/
+theorem arctan_one_add_sqrt_two : arctan (1 + √2) = 3 * π / 8 := by
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have h1 : 0 < √2 - 1 := sub_pos.2 ((lt_sqrt zero_le_one).2 (by norm_num))
+  rw [show 1 + √2 = (√2 - 1)⁻¹ from eq_inv_of_mul_eq_one_left (by linear_combination h2),
+    arctan_inv_of_pos h1, arctan_sqrt_two_sub_one]
+  ring
+
+/-- a > 0 のとき，α = arctan(1/a²) = 3π/8 ⇔ 1/a² = 1 + √2 ⇔ a = √(√2 - 1)。 -/
+theorem arctan_eq_iff {a : ℝ} (ha : 0 < a) : arctan (1 / a ^ 2) = 3 * π / 8 ↔ a = √(√2 - 1) := by
+  have h2 : √2 ^ 2 = 2 := sq_sqrt (by norm_num)
+  have h1 : 0 < √2 - 1 := sub_pos.2 ((lt_sqrt zero_le_one).2 (by norm_num))
+  rw [← arctan_one_add_sqrt_two, arctan_injective.eq_iff, div_eq_iff (by positivity),
+    eq_comm (a := a), sqrt_eq_iff_eq_sq h1.le ha.le]
+  constructor <;> intro h
+  · linear_combination (√2 - 1) * h + a ^ 2 * h2
+  · linear_combination (1 + √2) * h - h2
+
+/-- θ = π/4 のとき S ≥ log(1 + √2) で，等号は α + β = π/2，すなわち α = 3π/8 のとき，
+つまり a = √(√2 - 1) のときに限る。 -/
+theorem S_ge {a b : ℝ} (h : Admissible a b) (hθ : θ a b = π / 4) :
+    log (1 + √2) ≤ S a b ∧ (S a b = log (1 + √2) ↔ a = √(√2 - 1)) := by
+  obtain ⟨hβ, hβα, hα⟩ := arctan_bounds h.1 h.2.2
+  rw [θ_eq_sub h.1 h.2.2] at hθ
+  rw [S_eq_half_log h, ← arctan_eq_iff h.1]
+  set α := arctan (1 / a ^ 2)
+  set β := arctan (1 / b ^ 2)
+  have hs := lt_sin_add hβ hα hθ
+  obtain ⟨hle, heq⟩ := ratio_ge hs (sin_le_one _)
+  have hpos : 0 < (1 + √2) ^ 2 := by positivity
+  have hlog : log (1 + √2) = 1 / 2 * log ((1 + √2) ^ 2) := by
+    rw [log_pow]
+    push_cast
+    ring
+  -- sin(α + β) = 1 ⇔ α + β = π/2 ⇔ α = 3π/8。
+  have hsin : sin (α + β) = 1 ↔ α = 3 * π / 8 := by
+    constructor
+    · intro h1
+      rw [← cos_sub_pi_div_two, cos_eq_one_iff_of_lt_of_lt (by linarith) (by linarith)] at h1
+      linarith
+    · intro h1
+      rw [show α + β = π / 2 by linarith, sin_pi_div_two]
+  rw [tan_div_tan (cos_arctan_pos _).ne' (cos_arctan_pos _).ne'
+    (sin_pos_of_pos_of_lt_pi hβ (by linarith)).ne' hθ, hlog]
+  refine ⟨by linarith [log_le_log hpos hle], ?_⟩
+  rw [← hsin, ← heq, mul_right_inj' (by norm_num : (1 / 2 : ℝ) ≠ 0)]
+  exact log_injOn_pos.eq_iff (hpos.trans_le hle) hpos
+
+/-- 等号が成り立つ例：a = √(√2 - 1)，b = 1/a のとき α = 3π/8，β = π/8 で θ = π/4
+（A，B は直線 y = x に関して対称）。 -/
+theorem exists_eq :
+    Admissible √(√2 - 1) (1 / √(√2 - 1)) ∧ θ √(√2 - 1) (1 / √(√2 - 1)) = π / 4 := by
+  have h1 : 0 < √2 - 1 := sub_pos.2 ((lt_sqrt zero_le_one).2 (by norm_num))
+  have ha : 0 < √(√2 - 1) := sqrt_pos.2 h1
+  have ha1 : √(√2 - 1) < 1 := by
+    rw [sqrt_lt' one_pos]
+    linarith [show √2 < 2 from (sqrt_lt' two_pos).2 (by norm_num)]
+  have hab : √(√2 - 1) < 1 / √(√2 - 1) := ha1.trans ((one_lt_div ha).2 ha1)
+  refine ⟨⟨ha, ha1, hab⟩, ?_⟩
+  rw [θ_eq_sub ha hab, (arctan_eq_iff ha).2 rfl, div_pow, one_pow, one_div_one_div, sq_sqrt h1.le,
+    arctan_sqrt_two_sub_one]
+  ring
+
+/-- (3) 別解（傾斜角と積和の公式）：S の最小値を与える a の値は √(√2 - 1)。 -/
+theorem part3 (a : ℝ) : IsMinimizer3 a ↔ a = √(√2 - 1) := by
+  obtain ⟨h₀, hθ₀⟩ := exists_eq
+  have hS₀ := (S_ge h₀ hθ₀).2.2 rfl
+  constructor
+  · rintro ⟨b, h, hθ, hmin⟩
+    refine (S_ge h hθ).2.1 (le_antisymm ?_ (S_ge h hθ).1)
+    rw [← hS₀]
+    exact hmin.2 ⟨_, _, h₀, hθ₀, rfl⟩
+  · rintro rfl
+    refine ⟨_, h₀, hθ₀, ⟨_, _, h₀, hθ₀, rfl⟩, ?_⟩
+    rintro v ⟨a', b', h, hθ, rfl⟩
+    rw [hS₀]
+    exact (S_ge h hθ).1
+
+end Alt.SlopeAngle
+
 end NyushiMath.Nagoya.Y2026.Science.Problem01

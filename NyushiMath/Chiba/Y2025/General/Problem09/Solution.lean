@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Integral
 
 /-!
 # 千葉大学 2025年度入試 文理共通 第9問
@@ -295,5 +296,74 @@ theorem part2 {f : ℝ → ℝ} (hf : IsF f) {a b : ℝ} (_ha : 0 < a) (hab : a 
   linarith
 
 end Alt.Convexity
+
+namespace Alt.IntegrationByParts
+
+/-- 部分積分（1回目）：F = ∫_a^b (x - (a + b)/2) f'(x) dx。 -/
+theorem F_eq_integral_deriv {f : ℝ → ℝ} (hf : IsF f) (a b : ℝ) :
+    F f a b = ∫ x in a..b, (x - (a + b) / 2) * deriv f x := by
+  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (fun x _ ↦ (hasDerivAt_id' x).sub_const ((a + b) / 2)) (fun x _ ↦ (hf.1 x).hasDerivAt)
+    intervalIntegrable_const (hf.2.1.continuous.intervalIntegrable _ _)]
+  simp only [one_mul, F]
+  ring
+
+/-- 部分積分（2回目）：{(x - a)(b - x)}' = -2(x - (a + b)/2) で，(x - a)(b - x) は x = a，b で 0
+だから，F = (1/2)∫_a^b (x - a)(b - x) f''(x) dx。 -/
+theorem F_eq_integral_deriv2 {f : ℝ → ℝ} (hf : IsF f) (a b : ℝ) :
+    F f a b = 1 / 2 * ∫ x in a..b, (x - a) * (b - x) * deriv (deriv f) x := by
+  have hu : ∀ x, HasDerivAt (fun x ↦ (x - a) * (b - x)) (-2 * (x - (a + b) / 2)) x := fun x ↦
+    (((hasDerivAt_id' x).sub_const a).mul ((hasDerivAt_id' x).const_sub b)).congr_deriv (by ring)
+  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x _ ↦ hu x)
+    (fun x _ ↦ (hf.2.1 x).hasDerivAt)
+    ((by fun_prop : Continuous fun x ↦ -2 * (x - (a + b) / 2)).intervalIntegrable _ _)
+    (hf.2.2.1.continuous.intervalIntegrable _ _), F_eq_integral_deriv hf]
+  simp_rw [mul_assoc (-2 : ℝ)]
+  rw [intervalIntegral.integral_const_mul]
+  ring
+
+/-- (1) 別解（部分積分）：a < x < b で (x - a)(b - x) > 0，f''(x) > 0 だから F > 0。 -/
+theorem part1 {f : ℝ → ℝ} (hf : IsF f) {a b : ℝ} (_ha : 0 < a) (hab : a < b) : 0 < F f a b := by
+  have hc := hf.2.2.1.continuous
+  rw [F_eq_integral_deriv2 hf]
+  refine mul_pos (by norm_num) (intervalIntegral.intervalIntegral_pos_of_pos_on
+    ((by fun_prop : Continuous fun x ↦ (x - a) * (b - x) * deriv (deriv f) x).intervalIntegrable
+      _ _) (fun x hx ↦ ?_) hab)
+  exact mul_pos (mul_pos (sub_pos.2 hx.1) (sub_pos.2 hx.2)) (hf.2.2.2.2.1 x)
+
+/-- f''' < 0 より x > a で f''(x) < f''(a) だから，
+∫_a^b (x - a)(b - x) f''(x) dx < f''(a) ∫_a^b (x - a)(b - x) dx。 -/
+theorem integral_lt {f : ℝ → ℝ} (hf : IsF f) {a b : ℝ} (hab : a < b) :
+    ∫ x in a..b, (x - a) * (b - x) * deriv (deriv f) x <
+      ∫ x in a..b, (x - a) * (b - x) * deriv (deriv f) a := by
+  have hc := hf.2.2.1.continuous
+  have h : ∀ x, a < x → deriv (deriv f) x < deriv (deriv f) a := fun x hx ↦ deriv2_strictAnti hf hx
+  refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hab
+    (by fun_prop) (by fun_prop) (fun x hx ↦ ?_)
+    ⟨(a + b) / 2, ⟨by linarith, by linarith⟩, ?_⟩
+  · exact mul_le_mul_of_nonneg_left (h x hx.1).le
+      (mul_nonneg (sub_nonneg.2 hx.1.le) (sub_nonneg.2 hx.2))
+  · exact mul_lt_mul_of_pos_left (h _ (by linarith)) (mul_pos (by linarith) (by linarith))
+
+/-- ∫_a^b (x - a)(b - x) dx = (b - a)³/6 より F < (b - a)³/12 · f''(a)（(4) より強い評価）。 -/
+theorem F_lt {f : ℝ → ℝ} (hf : IsF f) {a b : ℝ} (hab : a < b) :
+    F f a b < (b - a) ^ 3 / 12 * deriv (deriv f) a := by
+  have h := integral_lt hf hab
+  have h6 : ∫ x in a..b, (x - a) * (b - x) = (b - a) ^ 3 / 6 := by
+    rw [show (fun x ↦ (x - a) * (b - x)) = fun x ↦ -((x - a) * (x - b)) by ext; ring,
+      intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
+    ring
+  rw [intervalIntegral.integral_mul_const, h6] at h
+  rw [F_eq_integral_deriv2 hf]
+  linarith
+
+/-- (4) 別解（部分積分）：F < (b - a)³/12 · f''(a) < (b - a)³/4 · f''(a)。 -/
+theorem part4 {f : ℝ → ℝ} (hf : IsF f) {a b : ℝ} (_ha : 0 < a) (hab : a < b) :
+    F f a b < (b - a) ^ 3 / 4 * deriv (deriv f) a := by
+  have hpos : 0 < (b - a) ^ 3 * deriv (deriv f) a :=
+    mul_pos (pow_pos (sub_pos.2 hab) 3) (hf.2.2.2.2.1 a)
+  linarith [F_lt hf hab]
+
+end Alt.IntegrationByParts
 
 end NyushiMath.Chiba.Y2025.General.Problem09

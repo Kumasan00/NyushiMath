@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
 import NyushiMath.Lib.Integral
+import NyushiMath.Lib.Trigonometric
 import NyushiMath.Lib.Volume
 
 /-!
@@ -738,5 +739,190 @@ theorem part2 : (volume D).toReal = 3 * π / 8 := by
   ring
 
 end Alt.Symmetry
+
+namespace Alt.SlidingSegment
+
+/-- C_a（0 ≤ a ≤ 1）の媒介変数表示：C_a は点 (a cos θ, (1 - a) sin θ) 全体（a = 0，1 のときの
+線分も含む）。 -/
+theorem mem_C_iff {a x y : ℝ} (ha : a ∈ Icc 0 1) :
+    (x, y) ∈ C a ↔ ∃ θ : ℝ, x = a * cos θ ∧ y = (1 - a) * sin θ := by
+  obtain ⟨ha₀, ha₁⟩ := ha
+  rcases ha₀.eq_or_lt with rfl | ha₀
+  · rw [mem_C_zero]
+    constructor
+    · rintro ⟨rfl, hy⟩
+      exact ⟨arcsin y, by ring, by rw [sin_arcsin hy.1 hy.2]; ring⟩
+    · rintro ⟨θ, rfl, rfl⟩
+      rw [zero_mul, sub_zero, one_mul]
+      exact ⟨rfl, neg_one_le_sin θ, sin_le_one θ⟩
+  rcases ha₁.eq_or_lt with rfl | ha₁
+  · rw [mem_C_one]
+    constructor
+    · rintro ⟨rfl, hx⟩
+      exact ⟨arccos x, by rw [cos_arccos hx.1 hx.2]; ring, by ring⟩
+    · rintro ⟨θ, rfl, rfl⟩
+      rw [sub_self, zero_mul, one_mul]
+      exact ⟨rfl, neg_one_le_cos θ, cos_le_one θ⟩
+  have h1a : 0 < 1 - a := by linarith
+  rw [mem_C_of_mem_Ioo ⟨ha₀, ha₁⟩, ← div_pow, ← div_pow]
+  constructor
+  · intro h
+    obtain ⟨θ, -, hx, hy⟩ := NyushiMath.exists_cos_sin_Ico h 0
+    exact ⟨θ, by rw [← hx, mul_div_cancel₀ _ ha₀.ne'], by rw [← hy, mul_div_cancel₀ _ h1a.ne']⟩
+  · rintro ⟨θ, rfl, rfl⟩
+    rw [mul_div_cancel_left₀ _ ha₀.ne', mul_div_cancel_left₀ _ h1a.ne', cos_sq_add_sin_sq]
+
+/-- D は，両端が座標軸上の点 (0, sin θ)，(cos θ, 0) にある長さ 1 の線分（θ を固定して a を 0 から 1
+まで動かしたときに点 (a cos θ, (1 - a) sin θ) が描く線分）の通過領域である。座標軸に関する対称性から，
+0 ≤ θ ≤ π/2 として (|x|, |y|) を調べればよい。 -/
+theorem mem_D_iff_segment {x y : ℝ} :
+    (x, y) ∈ D ↔ ∃ θ ∈ Icc 0 (π / 2), ∃ a ∈ Icc (0 : ℝ) 1,
+      |x| = a * cos θ ∧ |y| = (1 - a) * sin θ := by
+  simp only [D, mem_iUnion, exists_prop]
+  constructor
+  · rintro ⟨a, ha, h⟩
+    obtain ⟨θ, rfl, rfl⟩ := (mem_C_iff ha).1 h
+    -- |cos θ|，|sin θ| を第1象限の角 arccos |cos θ| の余弦，正弦とみる
+    refine ⟨arccos |cos θ|, ⟨arccos_nonneg _, arccos_le_pi_div_two.2 (abs_nonneg _)⟩, a, ha, ?_, ?_⟩
+    · rw [cos_arccos (by linarith [abs_nonneg (cos θ)]) (abs_cos_le_one θ), abs_mul,
+        abs_of_nonneg ha.1]
+    · rw [sin_arccos, sq_abs, ← sin_sq, sqrt_sq_eq_abs, abs_mul,
+        abs_of_nonneg (by linarith [ha.2] : 0 ≤ 1 - a)]
+  · rintro ⟨θ, -, a, ha, hx, hy⟩
+    refine ⟨a, ha, (mem_C_iff ha).2 ?_⟩
+    -- x，y の符号に応じて θ を θ，-θ，π - θ，π + θ に取り替える
+    rcases abs_choice x with h | h <;> rcases abs_choice y with h' | h' <;> rw [h] at hx <;>
+      rw [h'] at hy
+    · exact ⟨θ, hx, hy⟩
+    · exact ⟨-θ, by rw [cos_neg, hx], by rw [sin_neg]; linarith⟩
+    · exact ⟨π - θ, by rw [cos_pi_sub]; linarith, by rw [sin_pi_sub, hy]⟩
+    · exact ⟨θ + π, by rw [cos_add_pi]; linarith, by rw [sin_add_pi]; linarith⟩
+
+/-- cos θ ≠ 0 のとき，直線 x = X と線分の交点の y 座標 h(θ) = sin θ - X tan θ の導関数は
+h'(θ) = cos θ - X/cos²θ = (cos³θ - X)/cos²θ。 -/
+theorem hasDerivAt_height (X : ℝ) {θ : ℝ} (hθ : cos θ ≠ 0) :
+    HasDerivAt (fun θ ↦ sin θ - X * tan θ) ((cos θ ^ 3 - X) / cos θ ^ 2) θ :=
+  ((hasDerivAt_sin θ).fun_sub ((hasDerivAt_tan hθ).const_mul X)).congr_deriv (by field_simp)
+
+/-- X = cos³α（cos α ≠ 0）のとき，h(α) = sin α - X tan α = sin α (1 - cos²α) = sin³α。 -/
+theorem height_eq {α : ℝ} (hα : cos α ≠ 0) : sin α - cos α ^ 3 * tan α = sin α ^ 3 := by
+  -- tan α cos α = sin α を用いる
+  linear_combination -cos α ^ 2 * tan_mul_cos hα - sin α * sin_sq_add_cos_sq α
+
+/-- 0 ≤ α < π/2 とし，X = cos³α とする。0 ≤ θ < π/2 のとき h(θ) = sin θ - X tan θ は 0 ≤ θ ≤ α で増加，
+α ≤ θ < π/2 で減少するので，h(θ) ≤ h(α) = sin³α。 -/
+theorem height_le {α θ : ℝ} (hα : α ∈ Ico 0 (π / 2)) (hθ : θ ∈ Ico 0 (π / 2)) :
+    sin θ - cos α ^ 3 * tan θ ≤ sin α ^ 3 := by
+  have hπ := pi_pos
+  have hcos (t : ℝ) (ht : t ∈ Ico 0 (π / 2)) : 0 < cos t :=
+    cos_pos_of_mem_Ioo ⟨by linarith [ht.1], ht.2⟩
+  have hd (t : ℝ) (ht : t ∈ Ico 0 (π / 2)) := hasDerivAt_height (cos α ^ 3) (hcos t ht).ne'
+  have hc : ContinuousOn (fun θ ↦ sin θ - cos α ^ 3 * tan θ) (Ico 0 (π / 2)) :=
+    fun t ht ↦ (hd t ht).continuousAt.continuousWithinAt
+  rw [← height_eq (hcos α hα).ne']
+  rcases le_total θ α with h | h
+  · refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 α)
+      (f' := fun t ↦ (cos t ^ 3 - cos α ^ 3) / cos t ^ 2)
+      (hc.mono fun t ht ↦ ⟨ht.1, ht.2.trans_lt hα.2⟩) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+      ⟨hθ.1, h⟩ ⟨hα.1, le_rfl⟩ h
+    all_goals rw [interior_Icc] at ht
+    · exact (hd t ⟨ht.1.le, ht.2.trans hα.2⟩).hasDerivWithinAt
+    · have : cos α ≤ cos t := cos_le_cos_of_nonneg_of_le_pi ht.1.le (by linarith [hα.2]) ht.2.le
+      exact div_nonneg (sub_nonneg.2 (pow_le_pow_left₀ (hcos α hα).le this 3)) (sq_nonneg _)
+  · refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ico α (π / 2))
+      (f' := fun t ↦ (cos t ^ 3 - cos α ^ 3) / cos t ^ 2)
+      (hc.mono fun t ht ↦ ⟨hα.1.trans ht.1, ht.2⟩) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+      ⟨le_rfl, hα.2⟩ ⟨h, hθ.2⟩ h
+    all_goals rw [interior_Ico] at ht
+    · exact (hd t ⟨hα.1.trans ht.1.le, ht.2⟩).hasDerivWithinAt
+    · have h' : cos t ≤ cos α := cos_le_cos_of_nonneg_of_le_pi hα.1 (by linarith [ht.2]) ht.1.le
+      exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2
+        (pow_le_pow_left₀ (hcos t ⟨hα.1.trans ht.1.le, ht.2⟩).le h' 3)) (sq_nonneg _)
+
+/-- 0 ≤ α < π/2，X = cos³α，0 ≤ Y ≤ sin³α のとき，h(θ) = sin θ - X tan θ = Y，cos θ ≥ X となる
+0 ≤ θ < π/2 がある（θ = α で sin³α，cos θ = X で 0 をとるので，中間値の定理による）。 -/
+theorem exists_height_eq {α Y : ℝ} (hα : α ∈ Ico 0 (π / 2)) (hY : Y ∈ Icc 0 (sin α ^ 3)) :
+    ∃ θ ∈ Ico 0 (π / 2), cos α ^ 3 ≤ cos θ ∧ sin θ - cos α ^ 3 * tan θ = Y := by
+  have hπ := pi_pos
+  have hcα : 0 < cos α := cos_pos_of_mem_Ioo ⟨by linarith [hα.1], hα.2⟩
+  have hX₀ : 0 < cos α ^ 3 := pow_pos hcα 3
+  have hX : cos α ^ 3 ≤ cos α := pow_le_of_le_one hcα.le (cos_le_one α) three_ne_zero
+  -- cos β = X となる β をとると α ≤ β < π/2
+  set β := arccos (cos α ^ 3)
+  have hcβ : cos β = cos α ^ 3 := cos_arccos (by linarith) (hX.trans (cos_le_one α))
+  have hβ : β < π / 2 := arccos_lt_pi_div_two.2 hX₀
+  have hαβ : α ≤ β := by
+    rw [← arccos_cos hα.1 (by linarith [hα.2])]
+    exact arccos_le_arccos hX
+  have hcos (t : ℝ) (ht : t ∈ Icc α β) : cos t ≠ 0 :=
+    (cos_pos_of_mem_Ioo ⟨by linarith [ht.1, hα.1], ht.2.trans_lt hβ⟩).ne'
+  have hc : ContinuousOn (fun θ ↦ sin θ - cos α ^ 3 * tan θ) (Icc α β) :=
+    fun t ht ↦ (hasDerivAt_height _ (hcos t ht)).continuousAt.continuousWithinAt
+  have h₂ : sin β - cos α ^ 3 * tan β = 0 := by
+    rw [← hcβ, mul_comm, tan_mul_cos (hcos β ⟨hαβ, le_rfl⟩), sub_self]
+  obtain ⟨θ, hθ, h⟩ := intermediate_value_Icc' hαβ hc
+    (show Y ∈ Icc _ _ by rw [height_eq hcα.ne', h₂]; exact hY)
+  refine ⟨θ, ⟨hα.1.trans hθ.1, hθ.2.trans_lt hβ⟩, ?_, h⟩
+  rw [← hcβ]
+  exact cos_le_cos_of_nonneg_of_le_pi (hα.1.trans hθ.1) (by linarith) hθ.2
+
+/-- |x| = cos³α（0 ≤ α ≤ π/2）のとき，(x, y) ∈ D ⟺ |y| ≤ sin³α（D の境界はアステロイド
+(cos³α, sin³α)）。 -/
+theorem mem_D_iff {x y α : ℝ} (hα : α ∈ Icc 0 (π / 2)) (hx : |x| = cos α ^ 3) :
+    (x, y) ∈ D ↔ |y| ≤ sin α ^ 3 := by
+  have hπ := pi_pos
+  rw [mem_D_iff_segment, hx]
+  rcases hα.2.eq_or_lt with rfl | hα'
+  · -- x = 0：a = 0 とすれば |y| = sin θ は 0 から 1 までのすべての値をとる
+    rw [cos_pi_div_two, sin_pi_div_two, one_pow]
+    constructor
+    · rintro ⟨θ, hθ, a, ha, -, hy⟩
+      rw [hy]
+      have h₀ : 0 ≤ sin θ := sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2])
+      nlinarith [mul_nonneg ha.1 h₀, sin_le_one θ]
+    · intro hy
+      refine ⟨arcsin |y|, ⟨arcsin_nonneg.2 (abs_nonneg y), arcsin_le_pi_div_two _⟩, 0,
+        ⟨le_rfl, zero_le_one⟩, by ring, ?_⟩
+      rw [sin_arcsin (by linarith [abs_nonneg y]) hy]
+      ring
+  -- x ≠ 0：a cos θ = |x| より cos θ ≠ 0，a = |x|/cos θ で，|y| = (1 - a) sin θ = sin θ - |x| tan θ
+  have hX : 0 < cos α ^ 3 := pow_pos (cos_pos_of_mem_Ioo ⟨by linarith [hα.1], hα'⟩) 3
+  constructor
+  · rintro ⟨θ, hθ, a, -, hx, hy⟩
+    have hcθ : cos θ ≠ 0 := by
+      intro h
+      rw [h, mul_zero] at hx
+      exact hX.ne' hx
+    have hθ' : θ < π / 2 := lt_of_le_of_ne hθ.2 fun h ↦ hcθ (h ▸ cos_pi_div_two)
+    have hy' : |y| = sin θ - cos α ^ 3 * tan θ := by
+      rw [hy, hx, tan_eq_sin_div_cos]
+      field_simp
+    exact hy' ▸ height_le ⟨hα.1, hα'⟩ ⟨hθ.1, hθ'⟩
+  · intro hy
+    obtain ⟨θ, hθ, hcos, h⟩ := exists_height_eq ⟨hα.1, hα'⟩ ⟨abs_nonneg y, hy⟩
+    have hcθ : 0 < cos θ := hX.trans_le hcos
+    refine ⟨θ, ⟨hθ.1, hθ.2.le⟩, cos α ^ 3 / cos θ, ⟨by positivity, (div_le_one hcθ).2 hcos⟩, ?_, ?_⟩
+    · field_simp
+    · rw [← h, tan_eq_sin_div_cos]
+      field_simp
+
+/-- (1) 別解（長さ 1 の線分の通過領域）：-1 ≤ x ≤ 1 のとき，点 (x, y) が D に含まれるような y の範囲は
+-(1 - |x|^{2/3})^{3/2} ≤ y ≤ (1 - |x|^{2/3})^{3/2}。 -/
+theorem part1 (x y : ℝ) (hx : x ∈ Icc (-1) 1) :
+    (x, y) ∈ D ↔
+      y ∈ Icc (-(1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2))
+        ((1 - |x| ^ ((2 : ℝ) / 3)) ^ ((3 : ℝ) / 2)) := by
+  -- |x|^{1/3} = cos α となる α をとると，(1 - |x|^{2/3})^{3/2} = (sin²α)^{3/2} = sin³α
+  obtain ⟨s, hs₀, hs₁, hs3, h23⟩ := exists_abs_eq_pow_three hx
+  have hα : arccos s ∈ Icc 0 (π / 2) := ⟨arccos_nonneg s, arccos_le_pi_div_two.2 hs₀⟩
+  have hcos : cos (arccos s) = s := cos_arccos (by linarith) hs₁
+  have hsin : 0 ≤ sin (arccos s) :=
+    sin_nonneg_of_nonneg_of_le_pi hα.1 (arccos_le_pi s)
+  have h32 : (1 - s ^ 2) ^ ((3 : ℝ) / 2) = sin (arccos s) ^ 3 := by
+    rw [← hcos, ← sin_sq, hcos, ← rpow_natCast_mul hsin, ← rpow_natCast]
+    norm_num
+  rw [mem_D_iff hα (by rw [hcos, hs3]), h23, h32, mem_Icc, ← abs_le]
+
+end Alt.SlidingSegment
 
 end NyushiMath.Tohoku.Y2026.LateScience.Problem06

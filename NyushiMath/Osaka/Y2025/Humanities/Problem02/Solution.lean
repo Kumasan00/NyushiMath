@@ -201,4 +201,77 @@ theorem part2 {a : ℕ → ℝ} (ha : Seq a) {m : ℕ} (hm : 0 < m) :
 
 end Alt.GeneratingFunction
 
+namespace Alt.Symmetry
+
+/-- 逆順に足して平均する：∑_{k=1}^{m} k a_k a_{m-k+1} = (m + 1)/2 · ∑_{k=1}^{m} a_k a_{m-k+1}
+（k と m + 1 - k を入れかえても a_k a_{m-k+1} は変わらない）。 -/
+theorem sum_mul_eq (a : ℕ → ℝ) (m : ℕ) :
+    ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * (a k * a (m - k + 1)) =
+      ((m : ℝ) + 1) / 2 * ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) := by
+  have hrev : ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * (a k * a (m - k + 1)) =
+      ∑ k ∈ Finset.Icc 1 m, ((m : ℝ) + 1 - k) * (a k * a (m - k + 1)) := by
+    refine Finset.sum_nbij' (fun k ↦ m + 1 - k) (fun k ↦ m + 1 - k) ?_ ?_ ?_ ?_ ?_ <;>
+      intro k hk <;> rw [Finset.mem_Icc] at hk
+    · rw [Finset.mem_Icc]
+      omega
+    · rw [Finset.mem_Icc]
+      omega
+    · omega
+    · omega
+    · rw [Nat.cast_sub (by omega), show m - (m + 1 - k) + 1 = k by omega,
+        show m - k + 1 = m + 1 - k by omega]
+      push_cast
+      ring
+  have hadd : ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * (a k * a (m - k + 1)) +
+      ∑ k ∈ Finset.Icc 1 m, ((m : ℝ) + 1 - k) * (a k * a (m - k + 1)) =
+      ((m : ℝ) + 1) * ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) := by
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by ring
+  linarith
+
+/-- j = k + 1 とおくと ∑_{k=1}^{m} k a_{k+1} a_{m-k+1} = ∑_{j=1}^{m+1} (j - 1) a_j a_{m+2-j}
+= (m/2) S_{m+1}（S_m = ∑_{k=1}^{m} a_k a_{m-k+1}）。 -/
+theorem sum_eq_succ (a : ℕ → ℝ) (m : ℕ) :
+    ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * a (k + 1) * a (m - k + 1) =
+      (m : ℝ) / 2 * ∑ k ∈ Finset.Icc 1 (m + 1), a k * a (m + 1 - k + 1) := by
+  have h := sum_mul_eq a (m + 1)
+  have hs := sum_Icc_shift (fun j ↦ ((j : ℝ) - 1) * (a j * a (m + 1 - j + 1))) m
+  rw [← Finset.sum_Icc_succ_top (by omega)] at hs
+  simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, sub_self, zero_mul, sub_zero,
+    Nat.add_sub_add_right, sub_mul, one_mul, Finset.sum_sub_distrib] at hs
+  push_cast at h
+  simp only [mul_assoc]
+  rw [hs, h]
+  ring
+
+/-- 漸化式 k a_{k+1} = (k - 1/2) a_k より ∑_{k=1}^{m} k a_{k+1} a_{m-k+1}
+= ∑_{k=1}^{m} (k - 1/2) a_k a_{m-k+1} = (m/2) S_m。 -/
+theorem sum_eq_self {a : ℕ → ℝ} (ha : Seq a) (m : ℕ) :
+    ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * a (k + 1) * a (m - k + 1) =
+      (m : ℝ) / 2 * ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) := by
+  calc ∑ k ∈ Finset.Icc 1 m, (k : ℝ) * a (k + 1) * a (m - k + 1)
+      = ∑ k ∈ Finset.Icc 1 m,
+          ((k : ℝ) * (a k * a (m - k + 1)) - 1 / 2 * (a k * a (m - k + 1))) := by
+        refine Finset.sum_congr rfl fun k hk ↦ ?_
+        rw [mul_succ_eq ha (Finset.mem_Icc.1 hk).1]
+        ring
+    _ = (m : ℝ) / 2 * ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) := by
+        rw [Finset.sum_sub_distrib, sum_mul_eq, ← Finset.mul_sum]
+        ring
+
+/-- (2) 別解（和の対称性）：正の整数 m に対して ∑_{k=1}^{m} a_k a_{m-k+1} = 1。 -/
+theorem part2 {a : ℕ → ℝ} (ha : Seq a) {m : ℕ} (hm : 0 < m) :
+    ∑ k ∈ Finset.Icc 1 m, a k * a (m - k + 1) = 1 := by
+  induction m, hm using Nat.le_induction with
+  | base => exact sum_one ha
+  | succ n hn ih =>
+    -- (n/2) S_{n+1} = (n/2) S_n。
+    have hn' : (n : ℝ) / 2 ≠ 0 := by
+      have : (0 : ℝ) < n := by exact_mod_cast hn
+      positivity
+    rw [← ih]
+    exact mul_left_cancel₀ hn' ((sum_eq_succ a n).symm.trans (sum_eq_self ha n))
+
+end Alt.Symmetry
+
 end NyushiMath.Osaka.Y2025.Humanities.Problem02

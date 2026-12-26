@@ -723,4 +723,70 @@ theorem part3 (θ₁ : ℝ) (H : Plane) (hθ₁ : IsTheta1 θ₁) (hH : IsFoot (
     nlinarith [pi_gt_three]
   rw [hH', area_eq_integral ⟨by linarith, by linarith⟩ hx₁, integral_eq]
 
+namespace Alt.SectorArea
+
+/-- xy' - x'y = -θ²（線分 OP が微小な角の間に掃く部分の面積の2倍が θ² dθ であることに当たる）。 -/
+theorem xC_mul_sub_mul_yC (θ : ℝ) : xC θ * (θ * sin θ) - -θ * cos θ * yC θ = -θ ^ 2 := by
+  rw [xC, yC]
+  linear_combination -θ ^ 2 * sin_sq_add_cos_sq θ
+
+/-- 部分積分：∫_0^{θ₁} xy' dθ = x₁y₁ - ∫_0^{θ₁} x'y dθ（y(0) = 0）。 -/
+theorem integral_xC_mul_deriv_yC (θ₁ : ℝ) :
+    ∫ θ in 0..θ₁, xC θ * (θ * sin θ) =
+      xC θ₁ * yC θ₁ - ∫ θ in 0..θ₁, -θ * cos θ * yC θ := by
+  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun θ _ ↦ hasDerivAt_xC θ)
+    (fun θ _ ↦ hasDerivAt_yC θ)
+    ((by fun_prop : Continuous fun θ ↦ -θ * cos θ).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun θ ↦ θ * sin θ).intervalIntegrable _ _), yC_zero, mul_zero,
+    sub_zero]
+
+/-- 図形の面積は S = θ₁³/6 + |x₁|y₁/2：線分 OP が 0 ≤ θ ≤ θ₁ で掃く部分の面積
+(1/2)∫_0^{θ₁} θ² dθ = θ₁³/6 と，直角三角形 OP₁H の面積 |x₁|y₁/2 の和。 -/
+theorem area_eq {θ₁ : ℝ} (hθ₁ : θ₁ ∈ Icc (π / 2) π) (hx₁ : xC θ₁ < 0) :
+    area θ₁ !₂[0, yC θ₁] = θ₁ ^ 3 / 6 + |xC θ₁| * yC θ₁ / 2 := by
+  have hxC := continuous_xC
+  have hyC := continuous_yC
+  -- S = ∫(-x)dy = -∫_0^{θ₁} xy' dθ
+  have hS : area θ₁ !₂[0, yC θ₁] = -∫ θ in 0..θ₁, xC θ * (θ * sin θ) := by
+    rw [area_eq_integral hθ₁ hx₁, ← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_congr fun θ _ ↦ ?_
+    simp only [xC]
+    ring
+  -- ∫xy' dθ - ∫x'y dθ = -∫θ² dθ = -θ₁³/3
+  have hsub : (∫ θ in 0..θ₁, xC θ * (θ * sin θ)) - ∫ θ in 0..θ₁, -θ * cos θ * yC θ =
+      -(θ₁ ^ 3 / 3) := by
+    rw [← intervalIntegral.integral_sub
+      ((by fun_prop : Continuous fun θ ↦ xC θ * (θ * sin θ)).intervalIntegrable _ _)
+      ((by fun_prop : Continuous fun θ ↦ -θ * cos θ * yC θ).intervalIntegrable _ _)]
+    simp only [xC_mul_sub_mul_yC]
+    rw [intervalIntegral.integral_neg, integral_pow]
+    norm_num
+  rw [hS, abs_of_neg hx₁]
+  linarith [integral_xC_mul_deriv_yC θ₁]
+
+/-- (3) 別解（原点から見た扇形への分割）：面積は 4π³/81 + √3π²/18 + π/6 - √3/8。 -/
+theorem part3 (θ₁ : ℝ) (H : Plane) (hθ₁ : IsTheta1 θ₁) (hH : IsFoot (P θ₁) H) :
+    area θ₁ H = 4 * π ^ 3 / 81 + √3 * π ^ 2 / 18 + π / 6 - √3 / 8 := by
+  have hπ := pi_pos
+  have hs : √3 ^ 2 = 3 := sq_sqrt (by norm_num)
+  rw [(part2 θ₁).1 hθ₁] at hH ⊢
+  have hH' : H = !₂[0, yC (2 * π / 3)] := by
+    rw [foot_eq hH]
+    simp [P]
+  -- P₁(1/2 - √3π/3, √3/2 + π/3)
+  have hx : xC (2 * π / 3) = 1 / 2 - √3 * π / 3 := by
+    rw [xC, NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
+    ring
+  have hy : yC (2 * π / 3) = √3 / 2 + π / 3 := by
+    rw [yC, NyushiMath.cos_two_pi_div_three, NyushiMath.sin_two_pi_div_three]
+    ring
+  have hx₁ : xC (2 * π / 3) < 0 := by
+    have h3 : 1 < √3 := lt_sqrt_of_sq_lt (by norm_num)
+    rw [hx]
+    nlinarith [pi_gt_three]
+  rw [hH', area_eq ⟨by linarith, by linarith⟩ hx₁, abs_of_neg hx₁, hx, hy]
+  linear_combination (π / 12) * hs
+
+end Alt.SectorArea
+
 end NyushiMath.Kyushu.Y2025.LateScience.Problem04

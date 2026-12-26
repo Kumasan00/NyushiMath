@@ -511,4 +511,181 @@ theorem part2 :
 
 end Alt.Circumcircle
 
+namespace Alt.Elimination
+
+/-! ### (3) 別解（文字の消去）
+
+円周上の点 P(x, y, z) について，d = z - x，s = x + z とおき，y = 1 - s を消去する。 -/
+
+/-- 円周上の点 P(x, y, z) で，|PD→|² = 15 - 2(x + 2y + 3z) = 11 - 2(z - x)
+（x + y + z = 1 より x + 2y + 3z = 2 + (z - x)）。 -/
+theorem pdSq_eq {P : Space} (hP : P ∈ wCircle) : pdSq P = 11 - 2 * (P 2 - P 0) := by
+  obtain ⟨hS, hX⟩ := (mem_wCircle_iff_coord P).1 hP
+  rw [pdSq, NyushiMath.norm_sq_eq_fin_three]
+  simp [D]
+  linear_combination hS - 4 * hX
+
+/-- 円周上の点 P(x, y, z) で，y = 1 - s を x² + y² + z² = (s² + d²)/2 + y² = 1 に代入して
+d² = 4s - 3s² = 4/3 - 3(s - 2/3)²。 -/
+theorem sub_sq_eq {P : Space} (hP : P ∈ wCircle) :
+    (P 2 - P 0) ^ 2 = 4 / 3 - 3 * (P 0 + P 2 - 2 / 3) ^ 2 := by
+  obtain ⟨hS, hX⟩ := (mem_wCircle_iff_coord P).1 hP
+  linear_combination 2 * hS - 2 * (P 1 + 1 - (P 0 + P 2)) * hX
+
+/-- 円周上の点 P で，d² ≤ 4/3 より -2/√3 ≤ d ≤ 2/√3 なので，11 - 4/√3 ≤ |PD→|² ≤ 11 + 4/√3。 -/
+theorem pdSq_mem_Icc {P : Space} (hP : P ∈ wCircle) :
+    11 - 4 / √3 ≤ pdSq P ∧ pdSq P ≤ 11 + 4 / √3 := by
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hd : |P 2 - P 0| ≤ 2 / √3 := by
+    refine abs_le_of_sq_le_sq ?_ (by positivity)
+    rw [sub_sq_eq hP, div_pow, h3]
+    linarith [sq_nonneg (P 0 + P 2 - 2 / 3)]
+  rw [abs_le] at hd
+  have h4 : 4 / √3 = 2 * (2 / √3) := by ring
+  rw [pdSq_eq hP]
+  constructor <;> linarith
+
+/-- 円周上の点 P で，k² = 1/3 かつ d = 2k ならば，d² = 4/3 より s = 2/3 なので
+P = (1/3 - k, 1/3, 1/3 + k)。 -/
+theorem eq_of_sub_eq {P : Space} (hP : P ∈ wCircle) {k : ℝ} (hk : k ^ 2 = 1 / 3)
+    (h : P 2 - P 0 = 2 * k) : P = !₂[1 / 3 - k, 1 / 3, 1 / 3 + k] := by
+  have hd := sub_sq_eq hP
+  rw [h] at hd
+  have hs : P 0 + P 2 - 2 / 3 = 0 :=
+    pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination (-4 / 3 : ℝ) * hk + hd / 3)
+  have hX := ((mem_wCircle_iff_coord P).1 hP).2
+  rw [NyushiMath.eq_vec_iff_fin_three]
+  refine ⟨?_, ?_, ?_⟩ <;> linarith
+
+/-- k² = 1/3 のとき，点 (1/3 - k, 1/3, 1/3 + k) は円周上にあり，そこで |PD→|² = 11 - 4k。 -/
+theorem mem_and_pdSq_eq {k : ℝ} (hk : k ^ 2 = 1 / 3) :
+    (!₂[1 / 3 - k, 1 / 3, 1 / 3 + k] : Space) ∈ wCircle ∧
+      pdSq !₂[1 / 3 - k, 1 / 3, 1 / 3 + k] = 11 - 4 * k := by
+  have hmem : (!₂[1 / 3 - k, 1 / 3, 1 / 3 + k] : Space) ∈ wCircle := by
+    rw [mem_wCircle_iff_coord]
+    simp
+    constructor
+    · linear_combination 2 * hk
+    · ring
+  refine ⟨hmem, ?_⟩
+  rw [pdSq_eq hmem]
+  simp
+  ring
+
+/-- (3) 別解（文字の消去）：|PD→|² の最大値は 11 + 4/√3 で，それを与える点は
+P(1/3 + 1/√3, 1/3, 1/3 - 1/√3)。最小値は 11 - 4/√3 で，それを与える点は
+P(1/3 - 1/√3, 1/3, 1/3 + 1/√3)。 -/
+theorem part3 :
+    IsGreatest (pdSq '' wCircle) (11 + 4 / √3) ∧
+      pdSqMaximizers = {!₂[1 / 3 + 1 / √3, 1 / 3, 1 / 3 - 1 / √3]} ∧
+      IsLeast (pdSq '' wCircle) (11 - 4 / √3) ∧
+      pdSqMinimizers = {!₂[1 / 3 - 1 / √3, 1 / 3, 1 / 3 + 1 / √3]} := by
+  have hk : (1 / √3) ^ 2 = 1 / 3 := by rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have hk' : (-(1 / √3)) ^ 2 = 1 / 3 := by rw [neg_sq, hk]
+  obtain ⟨hmin, hvmin⟩ := mem_and_pdSq_eq hk
+  obtain ⟨hmax, hvmax⟩ := mem_and_pdSq_eq hk'
+  have heq := fun P hP ↦ eq_of_sub_eq (P := P) hP hk'
+  simp only [sub_neg_eq_add, ← sub_eq_add_neg] at hmax hvmax heq
+  have hG := NyushiMath.isGreatest_and_sep_eq_singleton_of_le hmax
+    (hvmax.trans (by ring : _ = 11 + 4 / √3)) (fun _ hP ↦ (pdSq_mem_Icc hP).2) fun P hP hv ↦ by
+      rw [pdSq_eq hP] at hv
+      exact heq P hP (by linear_combination (-1 / 2 : ℝ) * hv)
+  have hL := NyushiMath.isLeast_and_sep_eq_singleton_of_le hmin
+    (hvmin.trans (by ring : _ = 11 - 4 / √3)) (fun _ hP ↦ (pdSq_mem_Icc hP).1) fun P hP hv ↦ by
+      rw [pdSq_eq hP] at hv
+      exact eq_of_sub_eq hP hk (by linear_combination (-1 / 2 : ℝ) * hv)
+  exact ⟨hG.1, hG.2, hL.1, hL.2⟩
+
+end Alt.Elimination
+
+namespace Alt.Centroid
+
+/-! ### (2) 別解（重心を始点にとる）
+
+△ABC の重心を G(1/3, 1/3, 1/3) とし，ベクトルの始点を G に移す。 -/
+
+/-- 重心の性質：GA→ + GB→ + GC→ = 0→。 -/
+theorem sum_sub_center :
+    (A - !₂[1 / 3, 1 / 3, 1 / 3]) + (B - !₂[1 / 3, 1 / 3, 1 / 3]) +
+      (C - !₂[1 / 3, 1 / 3, 1 / 3]) = 0 := by
+  ext i
+  fin_cases i <;> simp [A, B, C] <;> norm_num
+
+/-- GA→·GB→ + GB→·GC→ + GC→·GA→ = -1（|GA→|² = |GB→|² = |GC→|² = 2/3 と
+|GA→ + GB→ + GC→|² = 0 による）。 -/
+theorem sum_inner_sub_center :
+    inner ℝ (A - !₂[1 / 3, 1 / 3, 1 / 3]) (B - !₂[1 / 3, 1 / 3, 1 / 3]) +
+      inner ℝ (B - !₂[1 / 3, 1 / 3, 1 / 3]) (C - !₂[1 / 3, 1 / 3, 1 / 3]) +
+      inner ℝ (C - !₂[1 / 3, 1 / 3, 1 / 3]) (A - !₂[1 / 3, 1 / 3, 1 / 3]) = (-1 : ℝ) := by
+  have hA : ‖A - !₂[1 / 3, 1 / 3, 1 / 3]‖ ^ 2 = 2 / 3 := by
+    rw [NyushiMath.norm_sq_eq_fin_three]; simp [A]; norm_num
+  have hB : ‖B - !₂[1 / 3, 1 / 3, 1 / 3]‖ ^ 2 = 2 / 3 := by
+    rw [NyushiMath.norm_sq_eq_fin_three]; simp [B]; norm_num
+  have hC : ‖C - !₂[1 / 3, 1 / 3, 1 / 3]‖ ^ 2 = 2 / 3 := by
+    rw [NyushiMath.norm_sq_eq_fin_three]; simp [C]; norm_num
+  have h := congrArg (‖·‖ ^ 2) sum_sub_center
+  simp only [norm_zero] at h
+  rw [norm_add_sq_real, norm_add_sq_real, inner_add_left, hA, hB, hC,
+    real_inner_comm (C - _) (A - _)] at h
+  linarith
+
+/-- 始点を G に移すと，空間の任意の点 P で w = 3|GP→|² - 1。 -/
+theorem w_eq (P : Space) : w P = 3 * ‖P - !₂[1 / 3, 1 / 3, 1 / 3]‖ ^ 2 - 1 := by
+  have h₀ := congrArg (inner ℝ (P - !₂[1 / 3, 1 / 3, 1 / 3])) sum_sub_center
+  have h₁ := sum_inner_sub_center
+  rw [inner_add_right, inner_add_right, inner_zero_right] at h₀
+  rw [w, ← sub_sub_sub_cancel_right P A !₂[1 / 3, 1 / 3, 1 / 3],
+    ← sub_sub_sub_cancel_right P B !₂[1 / 3, 1 / 3, 1 / 3],
+    ← sub_sub_sub_cancel_right P C !₂[1 / 3, 1 / 3, 1 / 3], ← real_inner_self_eq_norm_sq]
+  generalize P - !₂[1 / 3, 1 / 3, 1 / 3] = u at h₀ ⊢
+  generalize A - !₂[1 / 3, 1 / 3, 1 / 3] = a at h₀ h₁ ⊢
+  generalize B - !₂[1 / 3, 1 / 3, 1 / 3] = b at h₀ h₁ ⊢
+  generalize C - !₂[1 / 3, 1 / 3, 1 / 3] = c at h₀ h₁ ⊢
+  simp only [inner_sub_left, inner_sub_right, real_inner_comm u]
+  linear_combination h₁ - 2 * h₀
+
+/-- |OG→|² = 1/3。 -/
+theorem norm_center_sq : ‖(!₂[1 / 3, 1 / 3, 1 / 3] : Space)‖ ^ 2 = 1 / 3 := by
+  rw [NyushiMath.norm_sq_eq_fin_three]
+  norm_num
+
+/-- OP→ = OG→ + GP→ より |OP→|² = 1/3 + 2 OG→·GP→ + |GP→|²。 -/
+theorem norm_sq_eq (P : Space) :
+    ‖P‖ ^ 2 = 1 / 3 + 2 * inner ℝ (!₂[1 / 3, 1 / 3, 1 / 3] : Space) (P - !₂[1 / 3, 1 / 3, 1 / 3]) +
+      ‖P - !₂[1 / 3, 1 / 3, 1 / 3]‖ ^ 2 := by
+  have h := norm_add_sq_real (!₂[1 / 3, 1 / 3, 1 / 3] : Space) (P - !₂[1 / 3, 1 / 3, 1 / 3])
+  rwa [add_sub_cancel, norm_center_sq] at h
+
+/-- P が (2) の円の上にあることは，OG→·GP→ = 0 かつ |GP→| = √(2/3) と同値
+（w = 1 ⟺ |GP→|² = 2/3 で，このとき |OP→| = 1 ⟺ OG→·GP→ = 0）。 -/
+theorem mem_wCircle_iff (P : Space) :
+    P ∈ wCircle ↔
+      inner ℝ (!₂[1 / 3, 1 / 3, 1 / 3] : Space) (P - !₂[1 / 3, 1 / 3, 1 / 3]) = 0 ∧
+        dist P !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3) := by
+  have hS : P ∈ S ↔ ‖P‖ ^ 2 = 1 := by
+    rw [S, mem_sphere_zero_iff_norm, pow_eq_one_iff_of_nonneg (norm_nonneg P) two_ne_zero]
+  rw [wCircle, Set.mem_ofPred_eq, hS, w_eq, norm_sq_eq, dist_eq_norm, eq_comm (b := √(2 / 3)),
+    Real.sqrt_eq_iff_eq_sq (by norm_num) (norm_nonneg _)]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+
+/-- (2) 別解（重心を始点にとる）：球面 S 上の点 P で w = 1 を満たすもの全体は，ある平面上の，
+中心 (1/3, 1/3, 1/3)，半径 √(2/3) の円である。平面は G を通り OG→ に垂直な平面。 -/
+theorem part2 :
+    ∃ H : AffineSubspace ℝ Space, Module.finrank ℝ H.direction = 2 ∧
+      !₂[1 / 3, 1 / 3, 1 / 3] ∈ H ∧
+      wCircle = {X | X ∈ H ∧ dist X !₂[1 / 3, 1 / 3, 1 / 3] = √(2 / 3)} := by
+  refine ⟨AffineSubspace.mk' !₂[1 / 3, 1 / 3, 1 / 3]
+    (ℝ ∙ (!₂[1 / 3, 1 / 3, 1 / 3] : Space))ᗮ, ?_, AffineSubspace.self_mem_mk' _ _, ?_⟩
+  · have : Fact (Module.finrank ℝ Space = 2 + 1) := ⟨by simp⟩
+    rw [AffineSubspace.direction_mk']
+    refine Submodule.finrank_orthogonal_span_singleton fun h ↦ ?_
+    have := norm_center_sq
+    rw [h, norm_zero] at this
+    norm_num at this
+  ext X
+  rw [mem_wCircle_iff, Set.mem_ofPred_eq, AffineSubspace.mem_mk', vsub_eq_sub,
+    Submodule.mem_orthogonal_singleton_iff_inner_right]
+
+end Alt.Centroid
+
 end NyushiMath.Tohoku.Y2026.Common.SphereDotProducts

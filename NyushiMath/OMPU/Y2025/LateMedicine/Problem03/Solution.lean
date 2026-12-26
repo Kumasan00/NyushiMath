@@ -493,4 +493,180 @@ theorem part3 {ℓ : Set (ℝ × ℝ)} {A : ℝ × ℝ} (h : IsEll ℓ A) :
 
 end Alt.HorizontalSlice
 
+namespace Alt.Sector
+
+/-- 原点 O，点 T(4, 2√3) を結ぶ線分 OT と x 軸，曲線 C で囲まれる扇形：0 ≦ y ≦ 2√3 で，
+OT：x = (2/√3)y の右，C：x = √(y² + 4) の左の部分。 -/
+def sector : Set (ℝ × ℝ) :=
+  {p | p.2 ∈ Icc 0 (2 * √3) ∧ p.1 ∈ Icc (2 / √3 * p.2) √(p.2 ^ 2 + 4)}
+
+/-- 0 ≦ y ≦ 2√3 で，線分 OT：x = (2/√3)y は ℓ：x = 1 + (√3/2)y の左，ℓ は C：x = √(y² + 4) の左に
+ある。 -/
+theorem le_line_le {y : ℝ} (hy : y ∈ Icc 0 (2 * √3)) :
+    2 / √3 * y ≤ 1 + √3 / 2 * y ∧ 1 + √3 / 2 * y ≤ √(y ^ 2 + 4) := by
+  have h3 := sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hs : 0 < √3 := by positivity
+  constructor
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hs]
+    nlinarith [hy.2]
+  · -- (y² + 4) - (1 + (√3/2)y)² = (y/2 - √3)² ≧ 0
+    refine le_sqrt_of_sq_le ?_
+    nlinarith [sq_nonneg (y / 2 - √3)]
+
+/-- E(1, 0) とする。囲まれる部分に △OET（面積 (1/2)・1・2√3 = √3）を合わせると扇形になる：
+(囲まれる部分の面積) + √3 = (扇形の面積)。 -/
+theorem area_add_triangle :
+    (volume (region {p | 2 * p.1 - √3 * p.2 = 2})).toReal + √3 = (volume sector).toReal := by
+  have h3 := sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hs : 0 < √3 := by positivity
+  have hO : Continuous fun y : ℝ ↦ 2 / √3 * y := by fun_prop
+  have hℓ : Continuous fun y : ℝ ↦ 1 + √3 / 2 * y := by fun_prop
+  have hC : Continuous fun y : ℝ ↦ √(y ^ 2 + 4) := by fun_prop
+  -- △OET の面積
+  have htri : ∫ y in 0..2 * √3, (1 + √3 / 2 * y - 2 / √3 * y) = √3 := by
+    rw [intervalIntegral.integral_congr (g := fun y ↦ 1 - 1 / (2 * √3) * y) fun y _ ↦ by
+        field_simp
+        linear_combination y * h3,
+      intervalIntegral.integral_sub (by simp)
+        ((by fun_prop : Continuous fun y : ℝ ↦ 1 / (2 * √3) * y).intervalIntegrable _ _),
+      intervalIntegral.integral_const_mul, integral_id, intervalIntegral.integral_const,
+      smul_eq_mul]
+    field_simp
+    ring
+  rw [Alt.HorizontalSlice.region_eq, sector,
+    NyushiMath.area_between_y (f := fun y ↦ 1 + √3 / 2 * y) (g := fun y ↦ √(y ^ 2 + 4))
+      (by positivity) hℓ.integrableOn_Icc hC.integrableOn_Icc fun y hy ↦ (le_line_le hy).2,
+    NyushiMath.area_between_y (f := fun y ↦ 2 / √3 * y) (g := fun y ↦ √(y ^ 2 + 4))
+      (by positivity) hO.integrableOn_Icc hC.integrableOn_Icc
+      fun y hy ↦ (le_line_le hy).1.trans (le_line_le hy).2]
+  nth_rw 3 [← htri]
+  rw [← intervalIntegral.integral_add ((hC.fun_sub hℓ).intervalIntegrable _ _)
+    ((hℓ.fun_sub hO).intervalIntegrable _ _)]
+  exact intervalIntegral.integral_congr fun y _ ↦ by ring
+
+/-- (u, v) = (x + y, x - y) で表される1次変換。 -/
+noncomputable def uv : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+  Matrix.toLin (.finTwoProd ℝ) (.finTwoProd ℝ) !![1, 1; 1, -1]
+
+/-- u = x + y，v = x - y。 -/
+theorem uv_apply (p : ℝ × ℝ) : uv p = (p.1 + p.2, p.1 - p.2) := by
+  simp [uv, Matrix.toLin_finTwoProd_apply, sub_eq_add_neg]
+
+/-- (u, v) 平面での扇形：双曲線 uv = 4 の 2 ≦ u ≦ 4 + 2√3 の部分と，その両端 (2, 2)，
+(4 + 2√3, 4 - 2√3) を原点と結ぶ2つの線分で囲まれた部分。0 ≦ u ≦ 4 + 2√3 で，直線
+v = (2 - √3)²u の上，直線 v = u（u ≦ 2）と曲線 v = 4/u（u ≧ 2）の下にある
+（上側の境界は v = min(u, 4/max(u, 2)) と書ける）。 -/
+def uvSector : Set (ℝ × ℝ) :=
+  {q | q.1 ∈ Icc 0 (4 + 2 * √3) ∧ q.2 ∈ Icc ((2 - √3) ^ 2 * q.1) (min q.1 (4 / max q.1 2))}
+
+/-- C：x² - y² = 4 は uv = 4 にうつり，扇形は (u, v) 平面の扇形にうつる。 -/
+theorem sector_eq : sector = uv ⁻¹' uvSector := by
+  have h3 := sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hs : 0 < √3 := by positivity
+  have hs2 : 0 < 2 - √3 := by nlinarith
+  ext ⟨x, y⟩
+  -- 直線 v = (2 - √3)²u は OT：√3 x = 2y
+  have hOT : x - y - (2 - √3) ^ 2 * (x + y) = 2 * (2 - √3) * (√3 * x - 2 * y) := by
+    linear_combination (x - y) * h3
+  have hmax : 0 < max (x + y) 2 := two_pos.trans_le (le_max_right _ _)
+  simp only [sector, uvSector, mem_preimage, uv_apply, Set.mem_ofPred_eq, mem_Icc, le_min_iff,
+    le_div_iff₀ hmax, div_mul_eq_mul_div, div_le_iff₀ hs]
+  constructor
+  · rintro ⟨⟨hy0, hy⟩, h1, h2⟩
+    have hx : 0 ≤ x := by nlinarith
+    have hxy : x ^ 2 ≤ y ^ 2 + 4 := (le_sqrt hx (by positivity)).1 h2
+    have hx4 : x ≤ 4 := by nlinarith [pow_le_pow_left₀ hy0 hy 2]
+    have h : 0 ≤ 2 * (2 - √3) * (√3 * x - 2 * y) := mul_nonneg (by linarith) (by linarith)
+    refine ⟨⟨by linarith, by linarith⟩, by linarith, by linarith, ?_⟩
+    rcases le_total (x + y) 2 with hu | hu
+    · rw [max_eq_right hu]
+      linarith
+    · rw [max_eq_left hu]
+      linarith
+  · rintro ⟨⟨hu0, hu⟩, h1, h2, h4⟩
+    have hy0 : 0 ≤ y := by linarith
+    have h : 0 ≤ 2 * (2 - √3) * (√3 * x - 2 * y) := by linarith
+    have hT : 2 * y ≤ √3 * x := by linarith [nonneg_of_mul_nonneg_right h (by linarith)]
+    have hx : 0 ≤ x := by
+      by_contra! hx
+      nlinarith
+    have hv : 0 ≤ x - y := (mul_nonneg (sq_nonneg _) hu0).trans h1
+    have hxy : x ^ 2 ≤ y ^ 2 + 4 := by
+      linarith [mul_le_mul_of_nonneg_left (le_max_left (x + y) 2) hv]
+    have hx4 : x ≤ 4 := by nlinarith [pow_le_pow_left₀ (by linarith) hT 2]
+    exact ⟨⟨hy0, by nlinarith⟩, by linarith, le_sqrt_of_sq_le hxy⟩
+
+/-- (u, v) 平面の面積はもとの平面の 2 倍（1次変換の行列式は -2）。 -/
+theorem area_sector : (volume sector).toReal = 1 / 2 * (volume uvSector).toReal := by
+  have hdet : LinearMap.det uv = -2 := by
+    rw [uv, LinearMap.det_toLin, Matrix.det_fin_two_of]
+    norm_num
+  rw [sector_eq, Measure.addHaar_preimage_linearMap _ (by rw [hdet]; norm_num), hdet,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _)]
+  norm_num
+
+/-- (u, v) 平面の扇形の面積は，曲線 v = 4/u の下の面積に等しい：曲線上の点 (u, 4/u) と原点，点 (u, 0)
+を頂点とする三角形の面積はどこでも 2 なので，左端の三角形を加えて右端の三角形を引けばよい。 -/
+theorem area_uvSector : (volume uvSector).toReal = ∫ u in 2..4 + 2 * √3, 4 / u := by
+  have h3 := sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hs : 0 < √3 := by positivity
+  have hs2 : 0 < 2 - √3 := by nlinarith
+  have hmax : ∀ u : ℝ, 0 < max u 2 := fun u ↦ two_pos.trans_le (le_max_right _ _)
+  have hf : Continuous fun u : ℝ ↦ (2 - √3) ^ 2 * u := by fun_prop
+  have hg : Continuous fun u : ℝ ↦ min u (4 / max u 2) :=
+    continuous_id.min (continuous_const.div (by fun_prop) fun u ↦ (hmax u).ne')
+  -- 左端の三角形：u ≦ 2 では上側の境界は v = u
+  have h₁ : ∫ u in (0 : ℝ)..2, min u (4 / max u 2) = 2 := by
+    rw [intervalIntegral.integral_congr (g := fun u ↦ u) fun u hu ↦ by
+      rw [uIcc_of_le zero_le_two] at hu
+      simp only [max_eq_right hu.2]
+      exact min_eq_left (by linarith [hu.2]), integral_id]
+    norm_num
+  -- u ≧ 2 では上側の境界は v = 4/u
+  have h₂ : ∫ u in 2..4 + 2 * √3, min u (4 / max u 2) = ∫ u in 2..4 + 2 * √3, 4 / u :=
+    intervalIntegral.integral_congr fun u hu ↦ by
+      rw [uIcc_of_le (by linarith)] at hu
+      have hu2 : 2 ≤ u := hu.1
+      simp only [max_eq_left hu2]
+      refine min_eq_right ?_
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith
+  -- 右端の三角形
+  have h₄ : ((2 - √3) * (4 + 2 * √3)) ^ 2 = 4 := by
+    rw [show (2 - √3) * (4 + 2 * √3) = 2 by linear_combination -2 * h3]
+    norm_num
+  have h₃ : ∫ u in 0..4 + 2 * √3, (2 - √3) ^ 2 * u = 2 := by
+    rw [intervalIntegral.integral_const_mul, integral_id]
+    linear_combination h₄ / 2
+  rw [uvSector, NyushiMath.area_between (f := fun u ↦ (2 - √3) ^ 2 * u)
+    (g := fun u ↦ min u (4 / max u 2)) (by positivity) hf.integrableOn_Icc hg.integrableOn_Icc ?_,
+    intervalIntegral.integral_sub (hg.intervalIntegrable _ _) (hf.intervalIntegrable _ _),
+    ← intervalIntegral.integral_add_adjacent_intervals (hg.intervalIntegrable 0 2)
+      (hg.intervalIntegrable 2 _), h₁, h₂, h₃, add_sub_cancel_left]
+  · -- 0 ≦ u ≦ 4 + 2√3 で直線 v = (2 - √3)²u は上側の境界の下にある
+    rintro u ⟨hu0, hu⟩
+    have hk : (2 - √3) ^ 2 ≤ 1 := by nlinarith
+    refine le_min (mul_le_of_le_one_left hu0 hk) ((le_div_iff₀ (hmax u)).2 ?_)
+    rcases le_total u 2 with h | h
+    · rw [max_eq_right h]
+      nlinarith [mul_le_of_le_one_left hu0 hk]
+    · rw [max_eq_left h, mul_assoc, ← sq, ← mul_pow, ← h₄]
+      exact pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hu hs2.le) 2
+
+/-- (3) 別解（双曲線の扇形）：直線 ℓ，曲線 C および x 軸によって囲まれる部分の面積は
+2 log(2 + √3) - √3。 -/
+theorem part3 {ℓ : Set (ℝ × ℝ)} {A : ℝ × ℝ} (h : IsEll ℓ A) :
+    (volume (region ℓ)).toReal = 2 * log (2 + √3) - √3 := by
+  have hint : ∫ u in 2..4 + 2 * √3, 4 / u = 4 * log (2 + √3) := by
+    rw [intervalIntegral.integral_congr (g := fun u ↦ 4 * (1 / u)) fun u _ ↦ by ring,
+      intervalIntegral.integral_const_mul, integral_one_div_of_pos two_pos (by positivity)]
+    congr 2
+    ring
+  have hS := area_add_triangle
+  rw [area_sector, area_uvSector, hint] at hS
+  rw [(part1.1 h).1]
+  linarith
+
+end Alt.Sector
+
 end NyushiMath.OMPU.Y2025.LateMedicine.Problem03

@@ -3,6 +3,7 @@ module
 public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.Graph
+import NyushiMath.Lib.Integral
 import NyushiMath.Lib.RegionBetween
 
 /-!
@@ -433,5 +434,97 @@ theorem part3 (s : ℝ) :
   · exact exists_of_mem_Icc
 
 end Alt.Factorization
+
+namespace Alt.OneSixth
+
+/-- q(x) = x² + ax とおくと，-a - 2 ≤ x ≤ 0 で直線 ℓ と放物線 y = q(x) の囲む面積は
+(a + 2)³/6：g(x) - q(x) = -(x + a + 2)x で，1/6公式による。 -/
+theorem integral_g_sub_q (a : ℝ) :
+    ∫ x in (-a - 2)..0, (g x - (x ^ 2 + a * x)) = (a + 2) ^ 3 / 6 := by
+  have h : ∀ x : ℝ, g x - (x ^ 2 + a * x) = -((x - (-a - 2)) * (x - 0)) := fun x ↦ by
+    rw [g]
+    ring
+  simp only [h]
+  rw [intervalIntegral.integral_neg, NyushiMath.integral_sub_mul_sub]
+  ring
+
+/-- |q| - q は -a ≤ x ≤ 0 で -2q(x) = -2(x + a)x，-a - 2 ≤ x ≤ -a で 0 なので，
+-a - 2 ≤ x ≤ 0 での積分は，1/6公式より 2・a³/6。 -/
+theorem integral_f_sub_q {a : ℝ} (ha : 0 < a) :
+    ∫ x in (-a - 2)..0, (f a x - (x ^ 2 + a * x)) = 2 * (a ^ 3 / 6) := by
+  have hi : ∀ u v : ℝ, IntervalIntegrable (fun x ↦ f a x - (x ^ 2 + a * x)) volume u v :=
+    fun u v ↦ ((continuous_f a).sub (by fun_prop)).intervalIntegrable u v
+  have h₁ : ∫ x in (-a - 2)..(-a), (f a x - (x ^ 2 + a * x)) = 0 := by
+    refine intervalIntegral.integral_zero_ae (Filter.Eventually.of_forall fun x hx ↦ ?_)
+    rw [Set.uIoc_of_le (by linarith)] at hx
+    rw [f_of_le_or_ge ha (Or.inl hx.2), sub_self]
+  have h₂ : Set.EqOn (fun x ↦ f a x - (x ^ 2 + a * x)) (fun x ↦ -2 * ((x - -a) * (x - 0)))
+      (Set.uIcc (-a) 0) := by
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith)] at hx
+    simp only [f_of_mem_Icc hx]
+    ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi _ (-a)) (hi (-a) _), h₁,
+    intervalIntegral.integral_congr h₂, intervalIntegral.integral_const_mul,
+    NyushiMath.integral_sub_mul_sub]
+  ring
+
+/-- S₂ - S₁ = ∫_{-a-2}^{0} (g - |q|) dx = ∫_{-a-2}^{0} (g - q) dx - ∫_{-a-2}^{0} (|q| - q) dx
+= (a + 2)³/6 - 2・a³/6。 -/
+theorem integral_g_sub_f {a : ℝ} (ha : 0 < a) :
+    ∫ x in (-a - 2)..0, (g x - f a x) = (a + 2) ^ 3 / 6 - 2 * (a ^ 3 / 6) := by
+  have h₁ : IntervalIntegrable (fun x ↦ g x - (x ^ 2 + a * x)) volume (-a - 2) 0 :=
+    (continuous_g.sub (by fun_prop)).intervalIntegrable _ _
+  have h₂ : IntervalIntegrable (fun x ↦ f a x - (x ^ 2 + a * x)) volume (-a - 2) 0 :=
+    ((continuous_f a).sub (by fun_prop)).intervalIntegrable _ _
+  rw [← integral_g_sub_q, ← integral_f_sub_q ha, ← intervalIntegral.integral_sub h₁ h₂]
+  exact intervalIntegral.integral_congr fun x _ ↦ by ring
+
+/-- -a + 2 ≤ x ≤ 0 で f(x) - g(x) = -(x + a - 2)x なので，1/6公式より S₁ = (a - 2)³/6。 -/
+theorem integral_S₁ {a : ℝ} (ha : 2 < a) :
+    ∫ x in (2 - a)..0, (f a x - g x) = (a - 2) ^ 3 / 6 := by
+  have h : Set.EqOn (fun x ↦ f a x - g x) (fun x ↦ -((x - (2 - a)) * (x - 0)))
+      (Set.uIcc (2 - a) 0) := by
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith)] at hx
+    have hx' : x ∈ Set.Icc (-a) 0 := ⟨by linarith [hx.1], hx.2⟩
+    simp only [f_of_mem_Icc hx', g]
+    ring
+  rw [intervalIntegral.integral_congr h, intervalIntegral.integral_neg,
+    NyushiMath.integral_sub_mul_sub]
+  ring
+
+/-- S₂ = (S₂ - S₁) + S₁ = (a + 2)³/6 - a³/3 + (a - 2)³/6 = 4a。 -/
+theorem integral_S₂ {a : ℝ} (ha : 2 < a) :
+    ∫ x in (-a - 2)..(2 - a), (g x - f a x) = 4 * a := by
+  have hi : ∀ u v : ℝ, IntervalIntegrable (fun x ↦ g x - f a x) volume u v :=
+    fun u v ↦ (continuous_g.sub (continuous_f a)).intervalIntegrable u v
+  have h₁ : ∫ x in (2 - a)..0, (g x - f a x) = -((a - 2) ^ 3 / 6) := by
+    rw [← integral_S₁ ha, ← intervalIntegral.integral_neg]
+    simp only [neg_sub]
+  have h := intervalIntegral.integral_add_adjacent_intervals (hi (-a - 2) (2 - a)) (hi (2 - a) 0)
+  rw [integral_g_sub_f (by linarith), h₁] at h
+  linear_combination h
+
+/-- (2) 別解（1/6公式の組合せ）：S₁ = (a - 2)³/6，S₂ = 4a。 -/
+theorem part2 {a : ℝ} (ha : 2 < a) {P Q R : ℝ × ℝ} (h : IsPQR a P Q R) :
+    area a P Q = (a - 2) ^ 3 / 6 ∧ area a Q R = 4 * a := by
+  obtain ⟨rfl, rfl, rfl⟩ := eq_of_isPQR ha h
+  have hf := continuous_f a
+  constructor
+  · rw [area, enclosed_PQ ha, NyushiMath.area_between (by linarith) continuous_g.integrableOn_Icc
+      hf.integrableOn_Icc, integral_S₁ ha]
+    -- 端点では共有点，間では C が直線 PQ より上
+    refine fun x hx ↦ le_on_closure (s := Set.Ioo (2 - a) 0) (fun x hx ↦ (g_lt_f_of_mem hx).le)
+      continuous_g.continuousOn hf.continuousOn ?_
+    rwa [closure_Ioo (by linarith)]
+  · rw [area, enclosed_QR ha, NyushiMath.area_between (by linarith) hf.integrableOn_Icc
+      continuous_g.integrableOn_Icc, integral_S₂ ha]
+    -- 端点では共有点，間では C が直線 QR より下
+    refine fun x hx ↦ le_on_closure (s := Set.Ioo (-a - 2) (2 - a))
+      (fun x hx ↦ (f_lt_g_of_mem ha hx).le) hf.continuousOn continuous_g.continuousOn ?_
+    rwa [closure_Ioo (by linarith)]
+
+end Alt.OneSixth
 
 end NyushiMath.Tsukuba.Y2026.General.Problem03

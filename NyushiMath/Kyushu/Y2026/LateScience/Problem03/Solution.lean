@@ -574,4 +574,355 @@ theorem part3 : condProb = 5 / 252 := by
 
 end Alt.Direct
 
+namespace Alt.Gaps
+
+/-! ### 別解：青玉をすき間に入れる
+
+赤玉 5 個と白玉 3 個の 8 個を先に並べ（赤玉の位置の集合 S ⊆ {0, …, 7}），その間と両端の 9 か所の
+すき間（左から 0, 1, …, 8 番目。g 番目は左に g 個の玉があるすき間）から異なる 2 か所 g₁ < g₂ を選んで
+青玉を 1 個ずつ入れる。 -/
+
+/-- すき間 g₁ < g₂ に青玉を入れたとき，8 個の並びで左から j 番目の玉が 10 個の並びで来る位置：
+左にある青玉の個数だけ右にずれる。 -/
+def place (g : Fin 9 × Fin 9) (j : Fin 8) : Fin 10 :=
+  ⟨j.val + (if g.1.val ≤ j.val then 1 else 0) + (if g.2.val ≤ j.val then 1 else 0), by
+    split_ifs <;> omega⟩
+
+/-- 8 個の玉の順序は，青玉を入れても変わらない。 -/
+theorem place_strictMono (g : Fin 9 × Fin 9) : StrictMono (place g) := by
+  intro i j h
+  rw [Fin.lt_def] at h ⊢
+  simp only [place]
+  split_ifs <;> omega
+
+/-- 入れた青玉の位置：g₁ 番目と g₂ + 1 番目（右の青玉は左の青玉の分だけ右にずれる）。 -/
+def blue (g : Fin 9 × Fin 9) : Finset (Fin 10) := {g.1.castSucc, g.2.succ}
+
+/-- g₁ < g₂ のとき，青玉のない位置は，8 個の玉が来る位置である。 -/
+theorem notMem_blue_iff {g : Fin 9 × Fin 9} (hg : g.1 < g.2) (x : Fin 10) :
+    x ∉ blue g ↔ ∃ j, place g j = x := by
+  rw [Fin.lt_def] at hg
+  simp only [blue, mem_insert, mem_singleton, not_or, Fin.ext_iff, place, Fin.val_castSucc,
+    Fin.val_succ]
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    rcases lt_or_gt_of_ne h₁ with h | h
+    · exact ⟨⟨x.val, by omega⟩, by simp only; split_ifs <;> omega⟩
+    rcases lt_or_gt_of_ne h₂ with h' | h'
+    · exact ⟨⟨x.val - 1, by omega⟩, by simp only; split_ifs <;> omega⟩
+    · exact ⟨⟨x.val - 2, by omega⟩, by simp only; split_ifs <;> omega⟩
+  · rintro ⟨j, hj⟩
+    split_ifs at hj <;> omega
+
+/-- 隣り合わない青玉の位置 2 か所は，すき間 g₁ < g₂ をただ 1 通りに選んで青玉を入れた位置である。 -/
+theorem exists_gaps {B : Finset (Fin 10)} (hB : #B = 2)
+    (h : ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ B ∧ j ∈ B)) :
+    ∃ g : Fin 9 × Fin 9, g.1 < g.2 ∧ blue g = B := by
+  obtain ⟨a, b, hab, rfl⟩ : ∃ a b, a < b ∧ B = {a, b} := by
+    obtain ⟨a, b, hne, rfl⟩ := card_eq_two.1 hB
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact ⟨a, b, h, rfl⟩
+    · exact ⟨b, a, h, pair_comm a b⟩
+  have hne : b.val ≠ a.val + 1 := fun e ↦ h a b e (by simp)
+  rw [Fin.lt_def] at hab
+  refine ⟨(⟨a.val, by omega⟩, ⟨b.val - 1, by omega⟩), by rw [Fin.lt_def]; simp only; omega, ?_⟩
+  have h₂ : (⟨b.val - 1, by omega⟩ : Fin 9).succ = b := by
+    ext
+    simp only [Fin.val_succ]
+    omega
+  rw [blue, h₂]
+  rfl
+
+-- 具体的な有限集合への所属を仮定にとると，このリンターがその集合を計算しようとして止まる。
+set_option linter.constructorNameAsVariable false in
+/-- 青玉が隣り合わない並べ方と，赤玉・白玉 8 個の並べ方 S とすき間 g₁ < g₂ の選び方の組とが 1 対 1 に
+対応する。赤玉の位置の条件 Q が付くときも，対応する組の数を数えればよい。 -/
+theorem card_pairs_eq_gaps (Q : Finset (Fin 10) → Prop) [DecidablePred Q] :
+    #{p ∈ powersetCard 5 univ ×ˢ powersetCard 2 univ | Disjoint p.1 p.2 ∧
+      (Q p.1 ∧ ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ p.2 ∧ j ∈ p.2))} =
+      #{q ∈ powersetCard 5 (univ : Finset (Fin 8)) ×ˢ (univ : Finset (Fin 9 × Fin 9)) |
+        q.2.1 < q.2.2 ∧ Q (q.1.image (place q.2))} := by
+  symm
+  refine card_bij (fun q _ ↦ (q.1.image (place q.2), blue q.2)) ?_ ?_ ?_
+  · rintro ⟨S, g⟩ hq
+    simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and, mem_univ,
+      and_true] at hq ⊢
+    obtain ⟨hS, hg, hQ⟩ := hq
+    refine ⟨⟨?_, ?_⟩, ?_, hQ, ?_⟩
+    · rw [card_image_of_injective _ (place_strictMono g).injective, hS]
+    · rw [blue, card_pair]
+      rw [Fin.lt_def] at hg
+      simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+      omega
+    · rw [disjoint_left]
+      intro x hx
+      obtain ⟨j, -, hj⟩ := mem_image.1 hx
+      exact (notMem_blue_iff hg x).2 ⟨j, hj⟩
+    · rw [Fin.lt_def] at hg
+      rintro i j hij
+      simp only [blue, mem_insert, mem_singleton, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+      omega
+  · rintro ⟨S, g⟩ hq ⟨S', g'⟩ hq' h
+    simp only [mem_filter] at hq hq'
+    have hg := hq.2.1
+    have hg' := hq'.2.1
+    simp only [Prod.mk.injEq] at h
+    obtain ⟨h₁, h₂⟩ := h
+    have he : g = g' := by
+      have m₁ : g.1.castSucc ∈ blue g' := h₂ ▸ by simp [blue]
+      have m₂ : g.2.succ ∈ blue g' := h₂ ▸ by simp [blue]
+      rw [Fin.lt_def] at hg hg'
+      simp only [blue, mem_insert, mem_singleton, Fin.ext_iff, Fin.val_castSucc,
+        Fin.val_succ] at m₁ m₂
+      ext <;> omega
+    subst he
+    rw [image_injective (place_strictMono g).injective h₁]
+  · rintro ⟨R, B⟩ hp
+    simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and] at hp
+    obtain ⟨⟨hR, hB⟩, hRB, hQ, hadj⟩ := hp
+    obtain ⟨g, hg, rfl⟩ := exists_gaps hB hadj
+    have himage : ({j | place g j ∈ R} : Finset (Fin 8)).image (place g) = R := by
+      ext x
+      simp only [mem_image, mem_filter, mem_univ, true_and]
+      constructor
+      · rintro ⟨j, hj, rfl⟩
+        exact hj
+      · intro hx
+        obtain ⟨j, rfl⟩ := (notMem_blue_iff hg x).1 (disjoint_left.1 hRB hx)
+        exact ⟨j, hx, rfl⟩
+    refine ⟨(({j | place g j ∈ R} : Finset (Fin 8)), g), ?_, by rw [himage]⟩
+    simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and, mem_univ, and_true]
+    refine ⟨?_, hg, himage.symm ▸ hQ⟩
+    rw [← hR, ← himage, card_image_of_injective _ (place_strictMono g).injective, himage]
+
+/-- 使えるすき間が T のとき，異なる 2 か所 g₁ < g₂ の選び方は |T|C₂ 通り。 -/
+theorem card_gaps (T : Finset (Fin 9)) :
+    #{g : Fin 9 × Fin 9 | g.1 < g.2 ∧ (g.1 ∈ T ∧ g.2 ∈ T)} = (#T).choose 2 := by
+  rw [← card_powersetCard]
+  refine card_bij (fun g _ ↦ {g.1, g.2}) ?_ ?_ ?_
+  · rintro ⟨a, b⟩ hg
+    simp only [mem_filter, mem_univ, true_and] at hg
+    rw [mem_powersetCard, insert_subset_iff, singleton_subset_iff]
+    exact ⟨hg.2, card_pair hg.1.ne⟩
+  · rintro ⟨a, b⟩ hg ⟨a', b'⟩ hg' h
+    simp only [mem_filter, mem_univ, true_and] at hg hg'
+    have ha : a ∈ ({a', b'} : Finset (Fin 9)) := h ▸ by simp
+    have hb : b ∈ ({a', b'} : Finset (Fin 9)) := h ▸ by simp
+    simp only [mem_insert, mem_singleton] at ha hb
+    have h₁ := hg.1
+    have h₂ := hg'.1
+    rw [Prod.mk.injEq]
+    omega
+  · intro B hB
+    rw [mem_powersetCard] at hB
+    obtain ⟨a, b, hne, rfl⟩ := card_eq_two.1 hB.2
+    rw [insert_subset_iff, singleton_subset_iff] at hB
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact ⟨(a, b), by simp [h, hB.1], rfl⟩
+    · exact ⟨(b, a), by simp [h, hB.1], pair_comm b a⟩
+
+/-- 両端が赤玉となる赤玉・白玉 8 個の並べ方は，白玉 3 個の位置を両端を除く 6 か所から選ぶ
+₆C₃ = 20 通り。 -/
+theorem card_red_ends :
+    #{S ∈ powersetCard 5 (univ : Finset (Fin 8)) | 0 ∈ S ∧ 7 ∈ S} = 20 := by
+  have h : #(powersetCard 3 ({0, 7}ᶜ : Finset (Fin 8))) = 20 := by
+    rw [card_powersetCard, card_compl]
+    rfl
+  rw [← h]
+  refine card_nbij' compl compl ?_ ?_ (fun _ _ ↦ compl_compl _) (fun _ _ ↦ compl_compl _)
+  · intro S hS
+    simp only [coe_filter, mem_powersetCard, subset_univ, true_and, Set.mem_ofPred_eq,
+      mem_coe] at hS ⊢
+    rw [compl_subset_compl, insert_subset_iff, singleton_subset_iff, card_compl, hS.1]
+    exact ⟨hS.2, rfl⟩
+  · intro W hW
+    simp only [coe_filter, mem_powersetCard, subset_univ, true_and, Set.mem_ofPred_eq,
+      mem_coe] at hW ⊢
+    rw [subset_compl_comm, insert_subset_iff, singleton_subset_iff] at hW
+    rw [card_compl, hW.2]
+    exact ⟨rfl, hW.1⟩
+
+/-- g₁ < g₂ のとき，青玉を入れた後の両端が赤玉 ⟺ 8 個の並びの両端が赤玉で，青玉を両端のすき間に
+入れない。 -/
+theorem ends_iff {S : Finset (Fin 8)} {g : Fin 9 × Fin 9} (hg : g.1 < g.2) :
+    (0 ∈ S.image (place g) ∧ 9 ∈ S.image (place g)) ↔
+      (0 ∈ S ∧ 7 ∈ S) ∧ (g.1 ∈ ({0, 8}ᶜ : Finset (Fin 9)) ∧ g.2 ∈ ({0, 8}ᶜ : Finset (Fin 9))) := by
+  rw [Fin.lt_def] at hg
+  simp only [mem_image, mem_compl, mem_insert, mem_singleton, not_or, Fin.ext_iff, place]
+  constructor
+  · rintro ⟨⟨i, hi, hi'⟩, j, hj, hj'⟩
+    have h₀ : i = 0 := by ext; simp at hi' ⊢; omega
+    have h₇ : j = 7 := by ext; simp at hj' ⊢; split_ifs at hj' <;> omega
+    subst h₀ h₇
+    refine ⟨⟨hi, hj⟩, ?_⟩
+    simp at hi' hj' ⊢
+    split_ifs at hj' <;> omega
+  · rintro ⟨⟨h₀, h₇⟩, h⟩
+    simp at h
+    refine ⟨⟨0, h₀, ?_⟩, 7, h₇, ?_⟩
+    · simp
+      omega
+    · simp
+      split_ifs <;> omega
+
+/-- 赤玉が両端にあり，青玉が隣り合わない並べ方は ₆C₃ ・ ₇C₂ = 20 ・ 21 = 420 通り。 -/
+theorem card_pairs_ends_apart :
+    #{p ∈ powersetCard 5 univ ×ˢ powersetCard 2 univ | Disjoint p.1 p.2 ∧
+      ((0 ∈ p.1 ∧ 9 ∈ p.1) ∧ ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ p.2 ∧ j ∈ p.2))} =
+      420 := by
+  rw [card_pairs_eq_gaps fun R ↦ 0 ∈ R ∧ 9 ∈ R]
+  have h : ({q ∈ powersetCard 5 (univ : Finset (Fin 8)) ×ˢ (univ : Finset (Fin 9 × Fin 9)) |
+      q.2.1 < q.2.2 ∧ (0 ∈ q.1.image (place q.2) ∧ 9 ∈ q.1.image (place q.2))} : Finset _) =
+      {S ∈ powersetCard 5 (univ : Finset (Fin 8)) | 0 ∈ S ∧ 7 ∈ S} ×ˢ
+        ({g | g.1 < g.2 ∧ (g.1 ∈ ({0, 8}ᶜ : Finset (Fin 9)) ∧ g.2 ∈ ({0, 8}ᶜ : Finset (Fin 9)))} :
+          Finset (Fin 9 × Fin 9)) := by
+    ext ⟨S, g⟩
+    simp only [mem_filter, mem_product, mem_univ, and_true, true_and]
+    constructor
+    · rintro ⟨hS, hg, h⟩
+      have := (ends_iff hg).1 h
+      exact ⟨⟨hS, this.1⟩, hg, this.2⟩
+    · rintro ⟨⟨hS, h⟩, hg, h'⟩
+      exact ⟨hS, hg, (ends_iff hg).2 ⟨h, h'⟩⟩
+  rw [h, card_product, card_red_ends, card_gaps]
+  rfl
+
+/-- 青玉が隣り合わない並べ方は ₈C₅ ・ ₉C₂ = 56 ・ 36 = 2016 通り。 -/
+theorem card_pairs_blue_apart :
+    #{p ∈ powersetCard 5 univ ×ˢ powersetCard 2 univ | Disjoint p.1 p.2 ∧
+      (True ∧ ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ p.2 ∧ j ∈ p.2))} = 2016 := by
+  rw [card_pairs_eq_gaps fun _ ↦ True]
+  have h : ({q ∈ powersetCard 5 (univ : Finset (Fin 8)) ×ˢ (univ : Finset (Fin 9 × Fin 9)) |
+      q.2.1 < q.2.2 ∧ True} : Finset _) =
+      powersetCard 5 (univ : Finset (Fin 8)) ×ˢ
+        ({g | g.1 < g.2 ∧ (g.1 ∈ (univ : Finset (Fin 9)) ∧ g.2 ∈ (univ : Finset (Fin 9)))} :
+          Finset (Fin 9 × Fin 9)) := by
+    ext ⟨S, g⟩
+    simp only [mem_filter, mem_product, mem_univ, and_true, true_and]
+  rw [h, card_product, card_powersetCard, card_gaps]
+  rfl
+
+/-- 赤玉 5 個のかたまりの左に白玉が k 個（k = 0, 1, 2, 3）あるときの，赤玉・白玉 8 個の並びでの赤玉の
+位置 k, …, k + 4。 -/
+def block (k : Fin 4) : Finset (Fin 8) := {j | k.val ≤ j.val ∧ j.val < k.val + 5}
+
+/-- 赤玉のかたまりを切らないすき間：かたまりの中の 4 か所 k + 1, …, k + 4 番目を除いたもの。 -/
+def outer (k : Fin 4) : Finset (Fin 9) := {g | ¬(k.val < g.val ∧ g.val < k.val + 5)}
+
+/-- 青玉を入れた後に赤玉が連続して 5 個並ぶ ⟺ 8 個の並びで赤玉が 1 かたまりになっていて，その中の
+すき間に青玉を入れない。 -/
+theorem red_run_iff {S : Finset (Fin 8)} (hS : #S = 5) (g : Fin 9 × Fin 9) :
+    (∃ i : Fin 10, i.val + 5 ≤ 10 ∧ ∀ j : Fin 10, i.val ≤ j.val → j.val < i.val + 5 →
+      j ∈ S.image (place g)) ↔
+      ∃ k : Fin 4, S = block k ∧ (g.1 ∈ outer k ∧ g.2 ∈ outer k) := by
+  constructor
+  · rintro ⟨i, hi, h⟩
+    -- 10 個の並びの i + n 番目（n = 0, …, 4）に来る赤玉は，8 個の並びでも連続している
+    have h' (n : ℕ) (hn : n < 5) : ∃ j ∈ S, (place g j).val = i.val + n := by
+      obtain ⟨j, hj, he⟩ := mem_image.1 (h ⟨i.val + n, by omega⟩ (by simp) (by simpa using hn))
+      exact ⟨j, hj, by rw [he]⟩
+    obtain ⟨j₀, m₀, h₀⟩ := h' 0 (by norm_num)
+    obtain ⟨j₁, m₁, h₁⟩ := h' 1 (by norm_num)
+    obtain ⟨j₂, m₂, h₂⟩ := h' 2 (by norm_num)
+    obtain ⟨j₃, m₃, h₃⟩ := h' 3 (by norm_num)
+    obtain ⟨j₄, m₄, h₄⟩ := h' 4 (by norm_num)
+    have l₁ : j₀ < j₁ := (place_strictMono g).lt_iff_lt.1 (by rw [Fin.lt_def]; omega)
+    have l₂ : j₁ < j₂ := (place_strictMono g).lt_iff_lt.1 (by rw [Fin.lt_def]; omega)
+    have l₃ : j₂ < j₃ := (place_strictMono g).lt_iff_lt.1 (by rw [Fin.lt_def]; omega)
+    have l₄ : j₃ < j₄ := (place_strictMono g).lt_iff_lt.1 (by rw [Fin.lt_def]; omega)
+    rw [Fin.lt_def] at l₁ l₂ l₃ l₄
+    simp only [place] at h₀ h₄
+    have hj₄ : j₄.val = j₀.val + 4 ∧ (g.1.val ≤ j₀.val ∨ j₄.val < g.1.val) ∧
+        (g.2.val ≤ j₀.val ∨ j₄.val < g.2.val) := by
+      split_ifs at h₀ h₄ <;> omega
+    refine ⟨⟨j₀.val, by omega⟩, (eq_of_subset_of_card_le ?_ ?_).symm, ?_⟩
+    · intro j hj
+      simp only [block, mem_filter, mem_univ, true_and] at hj
+      obtain rfl | rfl | rfl | rfl | rfl : j = j₀ ∨ j = j₁ ∨ j = j₂ ∨ j = j₃ ∨ j = j₄ := by
+        simp only [Fin.ext_iff]
+        omega
+      all_goals assumption
+    · rw [hS]
+      have hcard : ∀ k, #(block k) = 5 := by decide
+      rw [hcard]
+    · simp only [outer, mem_filter, mem_univ, true_and]
+      omega
+  · rintro ⟨k, rfl, h₁, h₂⟩
+    simp only [outer, mem_filter, mem_univ, true_and] at h₁ h₂
+    refine ⟨place g ⟨k.val, by omega⟩, ?_, fun j hj hj' ↦ ?_⟩
+    · simp only [place]
+      split_ifs <;> omega
+    · refine mem_image.2 ⟨⟨k.val + (j.val - (place g ⟨k.val, by omega⟩).val), by omega⟩, ?_, ?_⟩
+      · simp only [block, mem_filter, mem_univ, true_and]
+        omega
+      · ext
+        simp only [place] at hj hj' ⊢
+        split_ifs at hj hj' ⊢ <;> omega
+
+-- 具体的な有限集合への所属を仮定にとると，このリンターがその集合を計算しようとして止まる。
+set_option linter.constructorNameAsVariable false in
+/-- 赤玉が連続して 5 個並び，青玉が隣り合わない並べ方は 4 ・ ₅C₂ = 40 通り：赤玉 5 個のかたまりと白玉
+3 個の並べ方が 4 通りで，そのそれぞれにすき間 5 か所から 2 か所を選ぶ。 -/
+theorem card_pairs_red_run_blue_apart :
+    #{p ∈ powersetCard 5 univ ×ˢ powersetCard 2 univ | Disjoint p.1 p.2 ∧
+      ((∃ i : Fin 10, i.val + 5 ≤ 10 ∧
+        ∀ j : Fin 10, i.val ≤ j.val → j.val < i.val + 5 → j ∈ p.1) ∧
+      ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ p.2 ∧ j ∈ p.2))} = 40 := by
+  rw [card_pairs_eq_gaps fun R ↦ ∃ i : Fin 10, i.val + 5 ≤ 10 ∧
+    ∀ j : Fin 10, i.val ≤ j.val → j.val < i.val + 5 → j ∈ R]
+  have hblock : ∀ k, #(block k) = 5 := by decide
+  have hinj : Function.Injective block := by decide
+  have houter : ∀ k, #(outer k) = 5 := by decide
+  have h : #{q ∈ powersetCard 5 (univ : Finset (Fin 8)) ×ˢ (univ : Finset (Fin 9 × Fin 9)) |
+      q.2.1 < q.2.2 ∧ ∃ i : Fin 10, i.val + 5 ≤ 10 ∧
+        ∀ j : Fin 10, i.val ≤ j.val → j.val < i.val + 5 → j ∈ q.1.image (place q.2)} =
+      #((univ : Finset (Fin 4)).sigma fun k ↦ ({g | g.1 < g.2 ∧ (g.1 ∈ outer k ∧ g.2 ∈ outer k)} :
+        Finset (Fin 9 × Fin 9))) := by
+    symm
+    refine card_bij (fun q _ ↦ (block q.1, q.2)) ?_ ?_ ?_
+    · rintro ⟨k, g⟩ hq
+      simp only [mem_sigma, mem_filter, mem_univ, true_and] at hq
+      simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and, mem_univ,
+        and_true]
+      exact ⟨hblock k, hq.1, (red_run_iff (hblock k) g).2 ⟨k, rfl, hq.2⟩⟩
+    · rintro ⟨k, g⟩ - ⟨k', g'⟩ - h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h₁, rfl⟩ := h
+      obtain rfl := hinj h₁
+      rfl
+    · rintro ⟨S, g⟩ hq
+      simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and, mem_univ,
+        and_true] at hq
+      obtain ⟨hS, hg, hrun⟩ := hq
+      obtain ⟨k, rfl, hk⟩ := (red_run_iff hS g).1 hrun
+      exact ⟨⟨k, g⟩, by simp only [mem_sigma, mem_filter, mem_univ, true_and]; exact ⟨hg, hk⟩, rfl⟩
+  rw [h, card_sigma,
+    sum_congr rfl fun k _ ↦ (card_gaps (outer k)).trans (by rw [houter k]), sum_const]
+  rfl
+
+/-- (2) 別解（青玉をすき間に入れる）：赤玉が両端にあり，かつ青玉が隣り合わない確率は 1/6。 -/
+theorem part2 : prob (fun σ ↦ RedEnds σ ∧ BlueApart σ) = 1 / 6 := by
+  rw [prob_eq _ (fun R B ↦ (0 ∈ R ∧ 9 ∈ R) ∧
+      ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ B ∧ j ∈ B))
+    fun σ ↦ by simp [RedEnds, BlueApart]]
+  beta_reduce
+  rw [card_pairs_ends_apart]
+  norm_num
+
+/-- (3) 別解（青玉をすき間に入れる）：青玉が隣り合わないという条件のもとで，赤玉が連続して 5 個並ぶ
+条件付き確率は 5/252。 -/
+theorem part3 : condProb = 5 / 252 := by
+  unfold condProb
+  rw [prob_eq _ (fun R B ↦ (∃ i : Fin 10, i.val + 5 ≤ 10 ∧
+      ∀ j : Fin 10, i.val ≤ j.val → j.val < i.val + 5 → j ∈ R) ∧
+      ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ B ∧ j ∈ B))
+    fun σ ↦ by simp [RedRun, BlueApart, and_comm],
+    prob_eq BlueApart (fun _ B ↦ True ∧ ∀ i j : Fin 10, j.val = i.val + 1 → ¬(i ∈ B ∧ j ∈ B))
+    fun σ ↦ by simp [BlueApart]]
+  beta_reduce
+  rw [card_pairs_red_run_blue_apart, card_pairs_blue_apart]
+  norm_num
+
+end Alt.Gaps
+
 end NyushiMath.Kyushu.Y2026.LateScience.Problem03

@@ -1064,4 +1064,100 @@ theorem part3 {V : (n : ℕ) → Fin n → Plane}
   have hVn := hV n hn
   rw [expectation_eq hn hVn, part1 hn hVn, p_two hn hVn, part2 hn hVn]
 
+namespace Alt.LinearityOfExpectation
+
+/-- 断片の個数 = 1 +（選んだ対角線の本数）+（内部で交われば 1，交わらなければ 0）。
+（4 つの場合のそれぞれで 1 = 1 + 0 + 0，2 = 1 + 1 + 0，3 = 1 + 2 + 0，4 = 1 + 2 + 1。） -/
+theorem pieces_eq {n : ℕ} [NeZero n] (hn : 3 ≤ n) {V : Fin n → Plane} (hV : IsRegularPolygon V)
+    {t : Finset (Fin n × Fin n)} (ht : t ∈ (chords n).powersetCard 2) :
+    pieces V (t.image (seg V)) =
+      1 + ((chords n \ edges n) ∩ t).card + if pieces V (t.image (seg V)) = 4 then 1 else 0 := by
+  classical
+  obtain ⟨ht, hcard⟩ := Finset.mem_powersetCard.1 ht
+  obtain ⟨e, f, hef, rfl⟩ := Finset.card_eq_two.1 hcard
+  have he : e ∈ chords n := ht (by simp)
+  have hf : f ∈ chords n := ht (by simp)
+  rw [Finset.image_insert, Finset.image_singleton]
+  have hcount : ((chords n \ edges n) ∩ {e, f}).card =
+      (if e ∈ edges n then 0 else 1) + if f ∈ edges n then 0 else 1 := by
+    rw [Finset.inter_comm, ← Finset.filter_mem_eq_inter, Finset.card_filter,
+      Finset.sum_pair hef]
+    simp only [Finset.mem_sdiff, he, hf, true_and, ite_not]
+  rw [hcount]
+  by_cases he' : e ∈ edges n <;> by_cases hf' : f ∈ edges n
+  · simp [he', hf', pieces_of_edge_edge hn hV he' hf']
+  · simp [he', hf', pieces_of_edge_diagonal hn hV he' hf hf']
+  · rw [Finset.pair_comm]
+    simp [he', hf', pieces_of_edge_diagonal hn hV hf' he he']
+  · by_cases hc : Crosses e f
+    · simp [he', hf', pieces_of_crosses hn hV he hf hc]
+    · simp [he', hf', pieces_of_not_crosses hn hV he he' hf hf' hef hc]
+
+/-- 対角線は n(n - 1)/2 - n = n(n - 3)/2 本。 -/
+theorem card_diagonals {n : ℕ} (hn : 3 ≤ n) :
+    ((chords n \ edges n).card : ℝ) = n * (n - 3) / 2 := by
+  have hsub : edges n ⊆ chords n := Finset.filter_subset _ _
+  rw [Finset.cast_card_sdiff hsub, card_chords, card_edges hn,
+    Nat.cast_choose_two]
+  ring
+
+/-- 選んだ対角線の本数の総和：どの対角線も，もう 1 本の選び方が n(n - 1)/2 - 1 通りあるので，それだけの
+選び方に現れる。 -/
+theorem sum_card_diagonals (n : ℕ) :
+    ∑ t ∈ (chords n).powersetCard 2, ((chords n \ edges n) ∩ t).card =
+      (chords n \ edges n).card * (n.choose 2 - 1) := by
+  refine Finset.sum_card_inter fun e he ↦ ?_
+  have he' : {e} ⊆ chords n := Finset.singleton_subset_iff.2 (Finset.mem_sdiff.1 he).1
+  have h := Finset.card_filter_powersetCard_subset {e} (chords n) 2 he' (by simp)
+  simpa [card_chords] using h
+
+/-- 期待値の線形性より，E_n = 1 +（対角線の本数の期待値）+ p₄ = 1 + 2(n - 3)/(n - 1) + p₄。 -/
+theorem expectation_eq {n : ℕ} [NeZero n] (hn : 3 ≤ n) {V : Fin n → Plane}
+    (hV : IsRegularPolygon V) : expectation V = 1 + 2 * (n - 3) / (n - 1) + p V 4 := by
+  have h : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  have h0 : (n : ℝ) ≠ 0 := by linarith
+  have h1 : (n : ℝ) - 1 ≠ 0 := by linarith
+  have h2 : (n : ℝ) - 2 ≠ 0 := by linarith
+  have h3 : (n : ℝ) + 1 ≠ 0 := by linarith
+  have hpos := (card_choices_pos hn hV).ne'
+  have hchoices : (choices V).card = ((chords n).powersetCard 2).card := by
+    rw [choices_eq hn hV, Finset.card_image_of_injOn (image_seg_injOn hn hV)]
+  -- 断片の個数の総和 =（選び方の総数）+（選んだ対角線の本数の総和）+（内部で交わる選び方の数）
+  have hsum : ∑ s ∈ choices V, pieces V s = (choices V).card +
+      (chords n \ edges n).card * (n.choose 2 - 1) + (chosen V 4).card := by
+    rw [hchoices, choices_eq hn hV, Finset.sum_image (image_seg_injOn hn hV),
+      Finset.sum_congr rfl fun t ht ↦ pieces_eq hn hV ht, Finset.sum_add_distrib,
+      Finset.sum_add_distrib, sum_card_diagonals, ← Finset.card_eq_sum_ones, chosen,
+      Finset.card_filter]
+  have hN : 1 ≤ n.choose 2 := Nat.choose_pos (by omega)
+  rw [expectation, ← Nat.cast_sum, hsum, p, card_filter_pieces hn hV]
+  push_cast [hN]
+  rw [add_div, add_div, div_self hpos, card_diagonals hn, card_choices hn hV,
+    Nat.cast_choose_two]
+  congr 2
+  field_simp
+  ring
+
+/-- (3) 別解（期待値の線形性）：n → ∞ のとき E_n = 1 + 2(n - 3)/(n - 1) + (n - 3)/(3(n + 1))
+→ 1 + 2 + 1/3 = 10/3：3 以上の各整数 n に対して正 n 角形 V n をとるとき，その期待値
+E_n は 10/3 に収束する。 -/
+theorem part3 {V : (n : ℕ) → Fin n → Plane}
+    (hV : ∀ (n : ℕ) [NeZero n], 3 ≤ n → IsRegularPolygon (V n)) :
+    Tendsto (fun n ↦ expectation (V n)) atTop (𝓝 (10 / 3)) := by
+  have h2 : Tendsto (fun n : ℕ ↦ 2 * ((n : ℝ) - 3) / (n - 1)) atTop (𝓝 2) := by
+    convert tendsto_add_mul_div_add_mul_atTop_nhds (-6 : ℝ) (-1) 2 (d := 1) one_ne_zero using 2
+    · ring
+    · norm_num
+  have h4 : Tendsto (fun n : ℕ ↦ ((n : ℝ) - 3) / (3 * (n + 1))) atTop (𝓝 (1 / 3)) := by
+    convert tendsto_add_mul_div_add_mul_atTop_nhds (-3 : ℝ) 3 1 (d := 3) (by norm_num) using 2
+    ring
+  have h := (h2.const_add 1).add h4
+  rw [show (1 + 2 + 1 / 3 : ℝ) = 10 / 3 by norm_num] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have : NeZero n := ⟨by omega⟩
+  rw [expectation_eq hn (hV n hn), part2 hn (hV n hn)]
+
+end Alt.LinearityOfExpectation
+
 end NyushiMath.KyotoPrefMed.Y2026.Medicine.Problem02

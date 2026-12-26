@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 337.6" width="568" height="337.6" role="img" aria-label="y のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="39" y="39" width="490" height="259.6"/></clipPath>
+  </defs>
+  <rect width="568" height="337.6" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M34 293.6H534" marker-end="url(#arrow)"/><path d="M44 303.6V34" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M44 59.6 L381.5 59.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M156.5 293.6 L156.5 59.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M381.5 293.6 L381.5 59.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M44 293.6 L156.5 59.6 L269 293.6 L381.5 59.6 L494 293.6" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M156.5 290.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M269 290.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M381.5 290.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M494 290.6v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M41 59.6h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="542" y="298.6" font-size="15" fill="#222" text-anchor="middle" font-style="italic">x</text>
+  <text x="44" y="29" font-size="15" fill="#222" text-anchor="middle" font-style="italic">y</text>
+  <text x="35" y="310.6" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="44" cy="293.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="156.5" cy="59.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="269" cy="293.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="381.5" cy="59.6" r="3.6" fill="#1f5f8b"/>
+  <circle cx="494" cy="293.6" r="3.6" fill="#1f5f8b"/>
+  <text x="156.5" y="312.6" font-size="15" fill="#222" text-anchor="middle">22.5°</text>
+  <text x="269" y="312.6" font-size="15" fill="#222" text-anchor="middle">45°</text>
+  <text x="381.5" y="312.6" font-size="15" fill="#222" text-anchor="middle">67.5°</text>
+  <text x="494" y="312.6" font-size="15" fill="#222" text-anchor="middle">90°</text>
+  <text x="36" y="64.6" font-size="15" fill="#222" text-anchor="end">90°</text>
+  </g>
+</svg>

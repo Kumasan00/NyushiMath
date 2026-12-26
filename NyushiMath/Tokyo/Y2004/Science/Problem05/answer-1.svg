@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 400.6" width="416" height="400.6" role="img" aria-label="グラフの概形">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="27" y="27" width="362" height="346.6"/></clipPath>
+  </defs>
+  <rect width="416" height="400.6" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M22 348.2H394" marker-end="url(#arrow)"/><path d="M64 378.6V22" marker-end="url(#arrow)"/></g>
+  <path clip-path="url(#plot)" d="M64 63.4 L224 63.4" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M224 348.2 L224 63.4" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path clip-path="url(#plot)" d="M64 205.8 L65.3 204 L66.7 202.2 L68 200.4 L69.3 198.7 L70.7 196.9 L72 195.1 L73.3 193.3 L74.7 191.6 L76 189.8 L77.3 188 L78.7 186.3 L80 184.5 L81.3 182.7 L82.7 181 L84 179.2 L85.3 177.5 L86.7 175.7 L88 174 L89.3 172.2 L90.7 170.5 L92 168.8 L93.3 167.1 L94.7 165.3 L96 163.6 L97.3 161.9 L98.7 160.2 L100 158.5 L101.3 156.8 L102.7 155.2 L104 153.5 L105.3 151.8 L106.7 150.2 L108 148.5 L109.3 146.9 L110.7 145.2 L112 143.6 L113.3 142 L114.7 140.4 L116 138.8 L117.3 137.2 L118.7 135.6 L120 134.1 L121.3 132.5 L122.7 131 L124 129.4 L125.3 127.9 L126.7 126.4 L128 124.9 L129.3 123.4 L130.7 121.9 L132 120.5 L133.3 119 L134.7 117.6 L136 116.1 L137.3 114.7 L138.7 113.3 L140 111.9 L141.3 110.6 L142.7 109.2 L144 107.9 L145.3 106.5 L146.7 105.2 L148 103.9 L149.3 102.6 L150.7 101.4 L152 100.1 L153.3 98.9 L154.7 97.7 L156 96.5 L157.3 95.3 L158.7 94.1 L160 93 L161.3 91.9 L162.7 90.7 L164 89.6 L165.3 88.6 L166.7 87.5 L168 86.5 L169.3 85.5 L170.7 84.5 L172 83.5 L173.3 82.5 L174.7 81.6 L176 80.7 L177.3 79.8 L178.7 78.9 L180 78 L181.3 77.2 L182.7 76.4 L184 75.6 L185.3 74.8 L186.7 74.1 L188 73.4 L189.3 72.7 L190.7 72 L192 71.3 L193.3 70.7 L194.7 70.1 L196 69.5 L197.3 69 L198.7 68.4 L200 67.9 L201.3 67.4 L202.7 67 L204 66.6 L205.3 66.2 L206.7 65.8 L208 65.4 L209.3 65.1 L210.7 64.8 L212 64.5 L213.3 64.3 L214.7 64.1 L216 63.9 L217.3 63.7 L218.7 63.6 L220 63.5 L221.3 63.4 L222.7 63.4 L224 63.4 L384 63.4" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M224 345.2v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M61 205.8h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M61 63.4h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="402" y="353.2" font-size="15" fill="#222" text-anchor="middle" font-style="italic">r</text>
+  <text x="64" y="17" font-size="15" fill="#222" text-anchor="middle" font-style="italic">V</text>
+  <text x="55" y="365.2" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <circle cx="64" cy="205.8" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="224" y="367.2" font-size="15" fill="#222" text-anchor="middle">2</text>
+  <text x="56" y="210.8" font-size="15" fill="#222" text-anchor="end">4π/3</text>
+  <text x="56" y="68.4" font-size="15" fill="#222" text-anchor="end">8π/3</text>
+  </g>
+</svg>

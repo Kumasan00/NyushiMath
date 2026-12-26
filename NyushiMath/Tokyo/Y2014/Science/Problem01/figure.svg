@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 269.5 419.5" width="269.5" height="419.5" role="img" aria-label="四角柱 OABC-DEFG と四角形 OPQR の図">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="21" y="21" width="227.5" height="377.5"/></clipPath>
+  </defs>
+  <rect width="269.5" height="419.5" fill="white"/>
+  <path d="M33.5 386 L183.5 326 L236 170 L86 230Z" fill="#888" fill-opacity="0.35"/>
+  <path clip-path="url(#plot)" d="M33.5 386 L183.5 386" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M183.5 386 L236 333.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M33.5 386 L33.5 86" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M183.5 386 L183.5 86" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M236 333.5 L236 33.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M33.5 86 L183.5 86" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M183.5 86 L236 33.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M236 33.5 L86 33.5" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M86 33.5 L33.5 86" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M33.5 386 L183.5 326" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M183.5 326 L236 170" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path clip-path="url(#plot)" d="M33.5 386 L86 333.5" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M86 333.5 L236 333.5" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M86 333.5 L86 33.5" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M33.5 386 L86 230" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path clip-path="url(#plot)" d="M86 230 L236 170" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M87.5 386 L87.5 385.1 L87.5 384.3 L87.4 383.4 L87.4 382.6 L87.3 381.7 L87.3 380.9 L87.2 380 L87.1 379.2 L87 378.3 L86.8 377.5 L86.7 376.6 L86.5 375.8 L86.4 374.9 L86.2 374.1 L86 373.3 L85.8 372.4 L85.6 371.6 L85.3 370.8 L85.1 370 L84.8 369.2 L84.5 368.4 L84.2 367.5 L83.9 366.7 L83.6 365.9" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M62.1 357.4 L61.6 356.8 L61 356.3 L60.4 355.8 L59.9 355.2 L59.3 354.7 L58.7 354.3 L58 353.8 L57.4 353.3 L56.8 352.9 L56.1 352.4 L55.5 352 L54.8 351.6 L54.2 351.2 L53.5 350.8 L52.8 350.4 L52.1 350 L51.4 349.7 L50.7 349.4 L50 349 L49.3 348.7 L48.6 348.4 L47.9 348.1 L47.2 347.9 L46.4 347.6" fill="none" stroke="#222" stroke-width="1"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+  <text x="96.8" y="378.8" font-size="15" fill="#222" text-anchor="middle" font-style="italic">α</text>
+  <text x="65.1" y="347.2" font-size="15" fill="#222" text-anchor="middle" font-style="italic">β</text>
+  <text x="24.5" y="400" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="185.5" y="404" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="249" y="338.5" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <text x="97" y="328.5" font-size="15" fill="#222" text-anchor="middle">C</text>
+  <text x="22.5" y="88" font-size="15" fill="#222" text-anchor="middle">D</text>
+  <text x="173.5" y="80" font-size="15" fill="#222" text-anchor="middle">E</text>
+  <text x="245" y="28.5" font-size="15" fill="#222" text-anchor="middle">F</text>
+  <text x="83" y="26.5" font-size="15" fill="#222" text-anchor="middle">G</text>
+  <text x="194.5" y="330" font-size="15" fill="#222" text-anchor="middle">P</text>
+  <text x="249" y="173" font-size="15" fill="#222" text-anchor="middle">Q</text>
+  <text x="97" y="221" font-size="15" fill="#222" text-anchor="middle">R</text>
+  </g>
+</svg>

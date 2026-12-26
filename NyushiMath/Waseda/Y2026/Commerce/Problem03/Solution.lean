@@ -679,4 +679,157 @@ theorem part2 {O P A B C D : Space} {α : AffineSubspace ℝ Space}
 
 end Alt.AMGM
 
+namespace Alt.Projection
+
+/-- 底面に平行な平面 ⟪m, X⟫ = 0（m = OP→/√35 は底面の単位法線ベクトル）への正射影 X - ⟪m, X⟫ m で，
+点 (x, y, z) は，O の正射影から x OA→ + y OC→ だけ進んだ点に移る。 -/
+theorem proj_pt {O P A B C D : Space} (h : Setting O P A B C D) (x y z : ℝ) :
+    pt O P A C x y z - ⟪(√35)⁻¹ • (P - O), pt O P A C x y z⟫ • (√35)⁻¹ • (P - O) =
+      O - ⟪(√35)⁻¹ • (P - O), O⟫ • (√35)⁻¹ • (P - O) + y • (C - O) + x • (A - O) := by
+  have hs : (√35)⁻¹ * (√35)⁻¹ = (1 / 35 : ℝ) := by
+    rw [← mul_inv, Real.mul_self_sqrt (by norm_num), one_div]
+  have h₁ : ⟪P - O, pt O P A C x y z⟫ = ⟪P - O, O⟫ + 35 * z := by
+    have h₂ := inner_comb h 0 0 1 x y z
+    rw [show (0 : ℝ) • (A - O) + (0 : ℝ) • (C - O) + (1 : ℝ) • (P - O) = P - O by module] at h₂
+    rw [show pt O P A C x y z = O + (x • (A - O) + y • (C - O) + z • (P - O)) by unfold pt; module,
+      inner_add_right, h₂]
+    ring
+  simp only [real_inner_smul_left, h₁, smul_smul, mul_right_comm _ _ (√35)⁻¹, hs]
+  unfold pt
+  module
+
+/-- α_t と V の共通部分の底面への正射影は，放物線 y² = 4t(x + t) と直線 x = 1 - 2t で囲まれた図形：
+点 (x, y, z) は，z = 1 - 2t - x で，x² + y² ≦ (1 - z)² = (x + 2t)² をみたす。 -/
+theorem exists_mem_section_iff {O P A B C D : Space} {α : AffineSubspace ℝ Space}
+    (h : Setting O P A B C D) (hα : IsAlpha P A C D α) {t : ℝ} (ht : t ∈ Set.Ioo 0 1) (x y : ℝ) :
+    (∃ z, pt O P A C x y z ∈ (alphaT A B α t : Set Space) ∩ V O P) ↔
+      y ∈ Set.Icc (-(2 * √(t * (1 - t)))) (2 * √(t * (1 - t))) ∧
+        x ∈ Set.Icc (1 / (4 * t) * y ^ 2 - t) (1 - 2 * t) := by
+  obtain ⟨ht₀, ht₁⟩ := ht
+  have hpos : 0 ≤ t * (1 - t) := mul_nonneg ht₀.le (by linarith)
+  have hy : y ∈ Set.Icc (-(2 * √(t * (1 - t)))) (2 * √(t * (1 - t))) ↔ y ^ 2 ≤ 4 * t * (1 - t) := by
+    rw [Set.mem_Icc, ← abs_le, ← sq_le_sq₀ (abs_nonneg y) (by positivity), sq_abs, mul_pow,
+      Real.sq_sqrt hpos]
+    ring_nf
+  have hx : 1 / (4 * t) * y ^ 2 - t ≤ x ↔ y ^ 2 ≤ 4 * t * (x + t) := by
+    rw [sub_le_iff_le_add, one_div_mul_eq_div, div_le_iff₀ (by positivity), mul_comm (x + t)]
+  simp only [Set.mem_inter_iff, SetLike.mem_coe, pt_mem_alphaT_iff h hα, pt_mem_V_iff h, hy,
+    Set.mem_Icc, hx]
+  constructor
+  · rintro ⟨z, hz, ⟨hz₀, -⟩, h₁⟩
+    obtain rfl : z = 1 - 2 * t - x := by linarith
+    have h₂ : y ^ 2 ≤ 4 * t * (x + t) := by linarith
+    exact ⟨h₂.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity)), h₂, by linarith⟩
+  · rintro ⟨-, h₁, h₂⟩
+    have h₃ : 0 ≤ x + t := nonneg_of_mul_nonneg_right ((sq_nonneg y).trans h₁) (by positivity)
+    exact ⟨1 - 2 * t - x, by ring, ⟨by linarith, by linarith⟩, by linarith⟩
+
+/-- α_t と V の共通部分の底面への正射影の面積は，1/6公式より (1/6)(1/(4t))(4√(t(1 - t)))³ =
+(8/3)√(t(1 - t)³)。 -/
+theorem area_shadow {O P A B C D : Space} {α : AffineSubspace ℝ Space}
+    (h : Setting O P A B C D) (hα : IsAlpha P A C D α) {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+    (μHE[2] ((fun X ↦ X - ⟪(√35)⁻¹ • (P - O), X⟫ • (√35)⁻¹ • (P - O)) ''
+      ((alphaT A B α t : Set Space) ∩ V O P))).toReal = 8 / 3 * √(t * (1 - t) ^ 3) := by
+  have ht' := ht
+  obtain ⟨ht₀, ht₁⟩ := ht'
+  have hpos : 0 ≤ t * (1 - t) := mul_nonneg ht₀.le (by linarith)
+  have horth : Orthonormal ℝ ![C - O, A - O] := by
+    simp [orthonormal_vecCons_iff, (inner_radius h.2.1.1).1, (inner_radius h.2.1.2.2.1).1,
+      real_inner_comm (A - O), inner_OA_OC h]
+  have hsub : (fun X ↦ X - ⟪(√35)⁻¹ • (P - O), X⟫ • (√35)⁻¹ • (P - O)) ''
+      ((alphaT A B α t : Set Space) ∩ V O P) ⊆
+      (AffineSubspace.mk' (O - ⟪(√35)⁻¹ • (P - O), O⟫ • (√35)⁻¹ • (P - O))
+        (Submodule.span ℝ {C - O, A - O}) : Set Space) := by
+    rintro _ ⟨X, -, rfl⟩
+    obtain ⟨x, y, z, rfl⟩ := exists_eq_pt h X
+    rw [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub, Submodule.mem_span_pair]
+    refine ⟨y, x, ?_⟩
+    beta_reduce
+    rw [proj_pt h]
+    abel
+  have hset (w : ℝ × ℝ) : O - ⟪(√35)⁻¹ • (P - O), O⟫ • (√35)⁻¹ • (P - O) + w.1 • (C - O) +
+      w.2 • (A - O) ∈ (fun X ↦ X - ⟪(√35)⁻¹ • (P - O), X⟫ • (√35)⁻¹ • (P - O)) ''
+        ((alphaT A B α t : Set Space) ∩ V O P) ↔
+      ∃ z, pt O P A C w.2 w.1 z ∈ (alphaT A B α t : Set Space) ∩ V O P := by
+    constructor
+    · rintro ⟨X, hX, he⟩
+      obtain ⟨x, y, z, rfl⟩ := exists_eq_pt h X
+      beta_reduce at he
+      rw [proj_pt h, add_assoc, add_assoc, add_right_inj] at he
+      obtain ⟨h₁, h₂⟩ := horth.linearIndependent.eq_of_pair he
+      exact ⟨z, by rwa [← h₁, ← h₂]⟩
+    · rintro ⟨z, hz⟩
+      exact ⟨_, hz, proj_pt h _ _ _⟩
+  rw [NyushiMath.euclideanHausdorffMeasure_two_eq_volume_coord horth hsub]
+  simp only [hset, exists_mem_section_iff h hα ht]
+  have hsq : √(t * (1 - t)) ^ 2 = t * (1 - t) := Real.sq_sqrt hpos
+  rw [NyushiMath.area_between_sub_mul_sub (u := fun y ↦ 1 / (4 * t) * y ^ 2 - t)
+    (v := fun _ ↦ 1 - 2 * t) (k := 1 / (4 * t)) (by positivity)
+    (by linarith [Real.sqrt_nonneg (t * (1 - t))]) (by fun_prop) (by fun_prop) fun y _ ↦ by
+      have h₁ : 1 / (4 * t) * (4 * (t * (1 - t))) = 1 - t := by
+        field_simp
+      linear_combination -h₁ - 1 / (4 * t) * 4 * hsq]
+  rw [show t * (1 - t) ^ 3 = t * (1 - t) * (1 - t) ^ 2 by ring, Real.sqrt_mul hpos,
+    Real.sqrt_sq (by linarith)]
+  field_simp
+  linear_combination 192 * hsq
+
+/-- α_t と底面のなす角を φ とすると，φ は母線 PA と底面のなす角に等しく cos φ = OA/PA = 1/6 だから，
+α_t と V の共通部分の面積は，底面への正射影の面積の 6 倍で S(t) = 16√(t(1 - t)³)。 -/
+theorem area_section {O P A B C D : Space} {α : AffineSubspace ℝ Space}
+    (h : Setting O P A B C D) (hα : IsAlpha P A C D α) {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
+    (μHE[2] ((alphaT A B α t : Set Space) ∩ V O P)).toReal = 16 * √(t * (1 - t) ^ 3) := by
+  have : Fact (Module.finrank ℝ Space = 3) := ⟨by simp⟩
+  have hs : √35 ^ 2 = (35 : ℝ) := Real.sq_sqrt (by norm_num)
+  have hs₀ : 0 < √35 := by positivity
+  -- 底面の単位法線ベクトル m = OP→/√35，α_t の単位法線ベクトル n = (35 OA→ + OP→)/(6√35)
+  have hm : ‖(√35)⁻¹ • (P - O)‖ = 1 := by
+    rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_eq_one₀ hs₀.ne',
+      ← sq_eq_sq₀ hs₀.le (norm_nonneg _), hs, norm_sq_height h]
+  set n := (35 / (6 * √35)) • (A - O) + (0 : ℝ) • (C - O) + (1 / (6 * √35)) • (P - O) with hn_def
+  have hn : ‖n‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← real_inner_self_eq_norm_sq, hn_def,
+      inner_comb h]
+    field_simp
+    rw [hs]
+    norm_num
+  have hmn : ⟪(√35)⁻¹ • (P - O), n⟫ = 1 / 6 := by
+    have h₁ := inner_comb h 0 0 (√35)⁻¹ (35 / (6 * √35)) 0 (1 / (6 * √35))
+    rw [show (0 : ℝ) • (A - O) + (0 : ℝ) • (C - O) + (√35)⁻¹ • (P - O) = (√35)⁻¹ • (P - O) by
+      module] at h₁
+    rw [hn_def, h₁]
+    field_simp
+    rw [hs]
+    norm_num
+  have hK : (alphaT A B α t : Set Space) ∩ V O P ⊆
+      {X | ⟪n, X⟫ = ⟪n, O⟫ + 35 / (6 * √35) * (1 - 2 * t)} := by
+    rintro X ⟨hX, -⟩
+    obtain ⟨x, y, z, rfl⟩ := exists_eq_pt h X
+    rw [SetLike.mem_coe, pt_mem_alphaT_iff h hα] at hX
+    rw [Set.mem_ofPred_eq, show pt O P A C x y z =
+      O + (x • (A - O) + y • (C - O) + z • (P - O)) by unfold pt; module, inner_add_right, hn_def,
+      inner_comb h, ← hX]
+    ring
+  have h₁ := congrArg ENNReal.toReal
+    (NyushiMath.euclideanHausdorffMeasure_orthogonalProjection_plane hm hn hK)
+  rw [area_shadow h hα ht, hmn, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
+    abs_of_pos (by norm_num)] at h₁
+  linarith
+
+/-- (2) 別解（正射影）：0 < t < 1 のとき，α_t と V の共通部分の面積（2 次元のユークリッド Hausdorff 測度
+`μHE[2]`）の最大値は 3√3。面積を，底面への正射影の面積から求める。 -/
+theorem part2 {O P A B C D : Space} {α : AffineSubspace ℝ Space}
+    (h : Setting O P A B C D) (hα : IsAlpha P A C D α) :
+    IsGreatest ((fun t ↦ (μHE[2] ((alphaT A B α t : Set Space) ∩ V O P)).toReal) '' Set.Ioo 0 1)
+      (3 * √3) := by
+  refine ⟨⟨1 / 4, by norm_num, ?_⟩, ?_⟩
+  · exact (area_section h hα (by norm_num)).trans area_quarter
+  · rintro _ ⟨t, ht, rfl⟩
+    refine (area_section h hα ht).trans_le ?_
+    rw [← area_quarter]
+    gcongr 16 * √?_
+    exact f_le ht
+
+end Alt.Projection
+
 end NyushiMath.Waseda.Y2026.Commerce.Problem03

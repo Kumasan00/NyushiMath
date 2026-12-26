@@ -336,143 +336,27 @@ end Alt.Foot
 
 namespace Alt.Umbrella
 
-/-- 立体を，回転する前の点 (x, y) の x 座標で表す：q の L 上の座標を k，L からの距離を d とすると，回転する
-前の点は x = (k + 2d)/√5 で，y 軸に平行な直線上で L から √5 d だけ下にある。立体は，1 ≦ x ≦ 2，
-√5 d ≦ 2x - (x² - x + 2) を満たす点の全体。 -/
-theorem solid_eq :
-    solid = {q | (inner ℝ 𝐮 (q - embed O) + 2 * dist q (embed O + inner ℝ 𝐮 (q - embed O) • 𝐮),
-        dist q (embed O + inner ℝ 𝐮 (q - embed O) • 𝐮)) ∈
-      {p : ℝ × ℝ | p.1 / √5 ∈ Set.Icc 1 2 ∧
-        p.2 * √5 ≤ 2 * (p.1 / √5) - ((p.1 / √5) ^ 2 - p.1 / √5 + 2)}} := by
-  have hs : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hs₀ : 0 < √5 := by positivity
-  ext q
-  rw [mem_solid_iff, Set.mem_ofPred_eq, Set.mem_ofPred_eq]
-  set k := inner ℝ 𝐮 (q - embed O)
-  set d := dist q (embed O + k • 𝐮) with hd
-  have hd₀ : 0 ≤ d := dist_nonneg
-  -- 2x - y = -√5 w
-  have e (w : ℝ) : 2 * k / √5 + w / √5 = 2 * (k / √5 - 2 * w / √5) + w * √5 := by
-    field_simp
-    linear_combination -w * hs
-  have e' : k / √5 - 2 * -d / √5 = (k + 2 * d) / √5 := by ring
-  simp only [mem_S_iff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, e,
-    Set.mem_Icc]
-  constructor
-  · rintro ⟨w, ⟨hx, h₁, h₂⟩, hw⟩
-    have hw₀ : w ≤ 0 := nonpos_of_mul_nonpos_left (by linarith) hs₀
-    obtain rfl : w = -d := by rw [hw, abs_of_nonpos hw₀, neg_neg]
-    rw [e'] at hx h₁
-    exact ⟨hx, by linarith⟩
-  · rintro ⟨hx, h⟩
-    refine ⟨-d, ⟨?_, ?_, ?_⟩, by rw [abs_neg, abs_of_nonneg hd₀]⟩
-    · rwa [e']
-    · rw [e']
-      linarith
-    · have := mul_nonneg hd₀ hs₀.le
-      linarith
-
-/-- 軸のまわりに対称な立体の体積は，軸を x 軸に移して計算してよい：点 c を通り単位ベクトル u の向きの
-直線を軸とし，点 q の軸上の座標と軸からの距離の組が D に入る点全体の体積は，x 軸を軸として同じ条件で
-定まる立体の体積に等しい。 -/
-theorem volume_axis_eq {c u : Space} (hu : ‖u‖ = 1) (D : Set (ℝ × ℝ)) :
-    volume {q : Space | (inner ℝ u (q - c), dist q (c + inner ℝ u (q - c) • u)) ∈ D} =
-      volume {q : ℝ × ℝ × ℝ | (q.1, √(q.2.1 ^ 2 + q.2.2 ^ 2)) ∈ D} := by
-  -- x 軸の向きの単位ベクトル e₀ を u に移す鏡映 R
-  set e₀ : Space := EuclideanSpace.single 0 1
-  have he₀ : ‖e₀‖ = ‖u‖ := by simp [e₀, hu]
-  set R := Submodule.reflection (Submodule.span ℝ {e₀ - u})ᗮ
-  have hRe : R e₀ = u := Submodule.reflection_sub he₀
-  have ht (p : Space) : inner ℝ u (c + R p - c) = p 0 := by
-    rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
-      EuclideanSpace.inner_single_left]
-    simp
-  have hd (p : Space) : dist (c + R p) (c + p 0 • u) = ‖p - p 0 • e₀‖ := by
-    rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
-      ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
-  set T := {q : Space | (inner ℝ u (q - c), dist q (c + inner ℝ u (q - c) • u)) ∈ D}
-  have hpre : (fun p ↦ R p) ⁻¹' ((fun p ↦ c + p) ⁻¹' T) =
-      {p | (p 0, ‖p - p 0 • e₀‖) ∈ D} := by
-    ext p
-    simp only [T, Set.mem_preimage, Set.mem_ofPred_eq, ht, hd]
-  rw [← measure_preimage_add volume c T,
-    ← (R.measurePreserving).measure_preimage_emb R.toHomeomorph.measurableEmbedding, hpre,
-    ← NyushiMath.volume_preimage_toLp_fin_three]
-  congr 1
-  ext q
-  have hn : ‖(!₂[q.1, q.2.1, q.2.2] : Space) - q.1 • e₀‖ = √(q.2.1 ^ 2 + q.2.2 ^ 2) := by
-    rw [NyushiMath.norm_eq_fin_three]
-    simp [e₀]
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq, Matrix.cons_val_zero, hn]
-
-/-- 円錐の側面（傘）を軸に垂直な円板に直しても体積は変わらない：各点を軸の向きに，軸からの距離の m 倍だけ
-ずらす変換 (t, y, z) ↦ (t + m√(y² + z²), y, z) は体積を保つ。 -/
-theorem measurePreserving_flatten (m : ℝ) :
-    MeasurePreserving
-      (fun q : ℝ × ℝ × ℝ ↦ (q.1 + m * √(q.2.1 ^ 2 + q.2.2 ^ 2), q.2)) volume volume := by
-  have h : MeasurePreserving
-      (fun p : (ℝ × ℝ) × ℝ ↦ (p.1, p.2 + m * √(p.1.1 ^ 2 + p.1.2 ^ 2)))
-      ((volume : Measure (ℝ × ℝ)).prod volume) ((volume : Measure (ℝ × ℝ)).prod volume) :=
-    (MeasurePreserving.id _).skew_product (g := fun (w : ℝ × ℝ) t ↦ t + m * √(w.1 ^ 2 + w.2 ^ 2))
-      (Continuous.measurable (by fun_prop))
-      (Filter.Eventually.of_forall fun w ↦ map_add_right_eq_self volume _)
-  exact (Measure.measurePreserving_swap.comp h).comp Measure.measurePreserving_swap
-
 /-- (2) 別解（傘型分割）：S を y 軸に平行な線分 PQ（P は C 上，Q は L 上の点で，x 座標が x）に分けると，PQ を
 L の周りに回転してできる傘（円錐の側面）の面積は π PQ² cos θ（θ は L と x 軸のなす角で，
 cos θ = 1/√5）だから，V = ∫_1^2 π{2x - (x² - x + 2)}² cos θ dx = √5π/150。 -/
 theorem part2 : V = √5 * π / 150 := by
   have hs : √5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hs₀ : 0 < √5 := by positivity
-  -- PQ cos θ（x = T/√5）
-  set f : ℝ → ℝ := fun T ↦ (T / √5 - 1) * (2 - T / √5) / √5 with hf
-  have hfc : Continuous f := by fun_prop
-  have hf₀ : ∀ T ∈ Set.Icc (√5) (2 * √5), 0 ≤ f T := fun T hT ↦ by
-    have h₁ : 1 ≤ T / √5 := (one_le_div hs₀).2 hT.1
-    have h₂ : T / √5 ≤ 2 := (div_le_iff₀ hs₀).2 hT.2
-    exact div_nonneg (mul_nonneg (by linarith) (by linarith)) hs₀.le
-  -- 傘を軸に垂直な円板に直すと，半径 PQ cos θ の円板を重ねた回転体になる
-  have hset : {q : ℝ × ℝ × ℝ | (q.1, √(q.2.1 ^ 2 + q.2.2 ^ 2)) ∈
-        {p : ℝ × ℝ | (p.1 + 2 * p.2, p.2) ∈ {p : ℝ × ℝ | p.1 / √5 ∈ Set.Icc 1 2 ∧
-          p.2 * √5 ≤ 2 * (p.1 / √5) - ((p.1 / √5) ^ 2 - p.1 / √5 + 2)}}} =
-      (fun q : ℝ × ℝ × ℝ ↦ (q.1 + 2 * √(q.2.1 ^ 2 + q.2.2 ^ 2), q.2)) ⁻¹'
-        {q | q.1 ∈ Set.Icc (√5) (2 * √5) ∧ (fun _ ↦ (0 : ℝ)) q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
-          q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
-    ext ⟨t, y, z⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-    set d := √(y ^ 2 + z ^ 2) with hd
-    set T := t + 2 * d
-    have hT : T / √5 ∈ Set.Icc 1 2 ↔ T ∈ Set.Icc (√5) (2 * √5) := by
-      rw [Set.mem_Icc, Set.mem_Icc, one_le_div hs₀, div_le_iff₀ hs₀]
-    rw [hT]
-    refine and_congr_right fun h ↦ ?_
-    rw [← Real.sqrt_le_left (hf₀ T h), ← hd, hf, le_div_iff₀ hs₀,
-      show (T / √5 - 1) * (2 - T / √5) = 2 * (T / √5) - ((T / √5) ^ 2 - T / √5 + 2) by ring]
-    exact ⟨fun h ↦ ⟨(zero_pow two_ne_zero).trans_le (by positivity), h⟩, fun h ↦ h.2⟩
-  have hm := NyushiMath.measurableSet_solid_of_revolution (a := √5) (b := 2 * √5) hfc.continuousOn
-    (continuousOn_const (c := (0 : ℝ)))
-  have hvol := volume_axis_eq (c := embed O) norm_dir
-    {p : ℝ × ℝ | (p.1 + 2 * p.2, p.2) ∈ {p : ℝ × ℝ | p.1 / √5 ∈ Set.Icc 1 2 ∧
-      p.2 * √5 ≤ 2 * (p.1 / √5) - ((p.1 / √5) ^ 2 - p.1 / √5 + 2)}}
-  rw [hset, (measurePreserving_flatten 2).measure_preimage hm.nullMeasurableSet] at hvol
-  rw [V, solid_eq]
-  refine (congrArg ENNReal.toReal hvol).trans ?_
-  rw [NyushiMath.volume_solid_of_revolution hfc.continuousOn continuousOn_const (by linarith)
-    (fun _ _ ↦ le_rfl) hf₀]
-  -- T = √5 x と置換する
-  have hint : ∫ T in √5..2 * √5, (f T ^ 2 - (0 : ℝ) ^ 2) = 1 / (30 * √5) := by
-    have h (T : ℝ) : f T ^ 2 - (0 : ℝ) ^ 2 =
-        (fun x ↦ 1 / 5 * ((x - 1) ^ 2 * (2 - x) ^ 2)) (T / √5) := by
-      simp only [hf, div_pow _ (√5), hs]
-      ring
-    simp only [h]
-    rw [intervalIntegral.integral_comp_div (fun x ↦ 1 / 5 * ((x - 1) ^ 2 * (2 - x) ^ 2)) hs₀.ne',
-      div_self hs₀.ne', mul_div_cancel_right₀ _ hs₀.ne', intervalIntegral.integral_const_mul,
-      NyushiMath.integral_sub_pow_mul_sub_pow, smul_eq_mul]
-    norm_num [Nat.factorial]
-    field_simp
-    linear_combination 30 * hs
-  rw [hint]
+  have h := NyushiMath.volume_umbrella (f := fun x ↦ x ^ 2 - x + 2) (m := 2) (k := 0) (L := L)
+    one_le_two (by fun_prop) (Or.inr fun x hx ↦ by nlinarith [hx.1, hx.2])
+    (by simp only [L, add_zero])
+  have hS : S = {p : Plane | p 0 ∈ Set.Icc 1 2 ∧
+      p 1 ∈ Set.uIcc (2 * p 0 + 0) (p 0 ^ 2 - p 0 + 2)} := by
+    ext p
+    rw [mem_S_iff]
+    refine and_congr_right fun hp ↦ ?_
+    rw [Set.uIcc_of_ge (by nlinarith [hp.1, hp.2]), add_zero]
+  rw [← hS, show (1 : ℝ) + 2 ^ 2 = 5 by norm_num] at h
+  refine Eq.trans h ?_
+  -- ∫_1^2 {2x - (x² - x + 2)}² dx = ∫_1^2 (x - 1)²(2 - x)² dx = 1/30（ベータ積分の公式）
+  have he (x : ℝ) : (x ^ 2 - x + 2 - (2 * x + 0)) ^ 2 = (x - 1) ^ 2 * (2 - x) ^ 2 := by ring
+  simp only [he]
+  rw [NyushiMath.integral_sub_pow_mul_sub_pow]
+  norm_num [Nat.factorial]
   field_simp
   linear_combination -30 * hs
 

@@ -312,63 +312,25 @@ end Alt.FootCoordinates
 
 namespace Alt.Umbrella
 
-/-- 傘型分割の公式（傾き 45° の軸）：0 ≤ x ≤ 1 での縦の差 L(x) が L(0) = L(1) = 0 をみたすとき，
-PH = L/√2，QH = √2x - L/√2 とおくと，π∫PH² d(QH) = π cos 45° ∫_0^1 L² dx。
-d(QH) = (√2 - L'/√2)dx のうち L' の項は，∫L²L' dx = [L³/3] = 0 となって消える。 -/
-theorem integral_umbrella {L L' : ℝ → ℝ} (hL : ∀ x, HasDerivAt L (L' x) x) (hL' : Continuous L')
-    (h₀ : L 0 = 0) (h₁ : L 1 = 0) :
-    π * ∫ x in 0..1, (L x / √2) ^ 2 * (√2 - L' x / √2) =
-      π * (1 / √2) * ∫ x in 0..1, L x ^ 2 := by
-  have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
-  have hc : Continuous L := continuous_iff_continuousAt.2 fun x ↦ (hL x).continuousAt
-  have hzero : ∫ x in 0..1, L x ^ 2 * L' x = 0 := by
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1)
-      (f := fun x ↦ L x ^ 3 / 3) (f' := fun x ↦ L x ^ 2 * L' x)
-      (fun x _ ↦ (((hL x).fun_pow 3).div_const 3).congr_deriv (by norm_num; ring))
-      ((by fun_prop : Continuous fun x ↦ L x ^ 2 * L' x).intervalIntegrable _ _)
-    rw [h, h₀, h₁]
-    ring
-  have he (x : ℝ) : (L x / √2) ^ 2 * (√2 - L' x / √2) =
-      1 / √2 * L x ^ 2 - 1 / (2 * √2) * (L x ^ 2 * L' x) := by
-    rw [div_pow, hs]
-    field_simp
-    linear_combination L x ^ 2 * hs
-  simp only [he]
-  rw [intervalIntegral.integral_sub
-      ((by fun_prop : Continuous fun x ↦ 1 / √2 * L x ^ 2).intervalIntegrable _ _)
-      ((by fun_prop : Continuous fun x ↦
-        1 / (2 * √2) * (L x ^ 2 * L' x)).intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hzero]
-  ring
-
-/-- 回転体の体積は，縦の差 L(x) = (x - 2) - (2x² - x - 2) = 2x(1 - x) を用いて
-π cos 45° ∫_0^1 L(x)² dx と表せる。 -/
+/-- 傘型分割：回転体の体積は，縦の差 (x - 2) - (2x² - x - 2) = 2x(1 - x) を用いて
+π cos 45° ∫_0^1 {2x(1 - x)}² dx と表せる。 -/
 theorem volume_eq_integral :
     (volume solid).toReal = π * (1 / √2) * ∫ x in 0..1, (2 * x * (1 - x)) ^ 2 := by
-  have hs : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
-  have hs₀ : 0 < √2 := by positivity
-  -- PH = L/√2，QH = √2x - L/√2
-  have hφ (x : ℝ) : √2 * x ^ 2 = √2 * x - 2 * x * (1 - x) / √2 := by
-    field_simp
-    linear_combination (x ^ 2 - x) * hs
-  have hr (x : ℝ) : √2 * x * (1 - x) = 2 * x * (1 - x) / √2 := by
-    field_simp
-    linear_combination (x * (1 - x)) * hs
-  have hL (x : ℝ) : HasDerivAt (fun x : ℝ ↦ 2 * x * (1 - x)) (2 - 4 * x) x :=
-    (((hasDerivAt_id' x).const_mul 2).fun_mul ((hasDerivAt_id' x).const_sub 1)).congr_deriv
-      (by ring)
-  have h := NyushiMath.volume_solid_of_revolution_axis_param (O := embed Q) norm_dir
-    (φ := fun x ↦ √2 * x ^ 2) (φ' := fun x ↦ √2 - (2 - 4 * x) / √2)
-    (r := fun x ↦ √2 * x * (1 - x)) zero_le_one (by fun_prop)
-    (fun x _ ↦ by
-      simp only [hφ]
-      exact (((hasDerivAt_id' x).const_mul √2).fun_sub ((hL x).div_const √2)).congr_deriv
-        (by ring))
-    (by fun_prop) strictMonoOn_QH
-    (by fun_prop) (fun x hx ↦ mul_nonneg (mul_nonneg hs₀.le hx.1) (by linarith [hx.2]))
-  beta_reduce at h
-  rw [solid_eq, h, ← integral_umbrella hL (by fun_prop) (by norm_num) (by norm_num)]
-  simp only [hr]
+  have h := NyushiMath.volume_umbrella (f := fun x ↦ 2 * x ^ 2 - x - 2) (m := 1) (k := -2) (L := l)
+    zero_le_one (by fun_prop) (Or.inr fun x hx ↦ by nlinarith [hx.1, hx.2])
+    (by simp only [l, one_mul, sub_eq_add_neg])
+  have hregion : region = {p : Plane | p 0 ∈ Set.Icc 0 1 ∧
+      p 1 ∈ Set.uIcc (1 * p 0 + -2) (2 * p 0 ^ 2 - p 0 - 2)} := by
+    ext p
+    rw [mem_region_iff]
+    refine and_congr_right fun hp ↦ ?_
+    rw [Set.uIcc_of_ge (by nlinarith [hp.1, hp.2]), one_mul, ← sub_eq_add_neg]
+    rfl
+  rw [← hregion, show (1 : ℝ) + 1 ^ 2 = 2 by norm_num] at h
+  refine Eq.trans h ?_
+  congr 2
+  funext x
+  ring
 
 /-- (3) 別解（傘型分割）：放物線 C と直線 l で囲まれた領域を l のまわりに一回転させてできる立体の
 体積は √2 π / 15。 -/

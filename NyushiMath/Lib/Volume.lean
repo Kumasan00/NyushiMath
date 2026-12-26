@@ -24,6 +24,8 @@ import NyushiMath.Lib.Trigonometric
 - 斜めの軸のまわりの回転体の体積：軸 l 上の座標 t ごとに l からの距離が g(t) 以上 f(t) 以下の
   立体の体積 V = π∫_a^b (f(t)² - g(t)²) dt。曲線上の点 P から l へ下ろした垂線の足を H として
   V = π∫ PH² d(OH)（斜回転体の公式）。
+- 傘型分割：曲線 y = f(x) と直線 l: y = mx + k の間の a ≤ x ≤ b の部分を l のまわりに1回転してできる
+  立体の体積 V = π cos θ ∫_a^b (f(x) - (mx + k))² dx（θ は l と x 軸のなす角）。
 - 平面図形を，その平面上の斜めの軸のまわりに回転した立体を，軸上の座標と軸からの距離で表す：点 X を
   軸のまわりに1回転すると，X から軸に下ろした垂線の足を中心とし，軸に垂直な平面上にある円周になる。
   xy 平面上の図形の点を，垂線の足のまわりに角 θ だけ回した点の全体で書いた立体を，上の体積の公式が
@@ -641,6 +643,41 @@ theorem volume_shell_x_eq {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (
       2 * π * ∫ x in a..b, x * (f x - g x) :=
   (congrArg ENNReal.toReal (volume_preimage_sub_fst c _)).trans (volume_shell hf hg ha hab hgf)
 
+/-- 軸のまわりに対称な立体の体積は，軸を x 軸に移して計算してよい：点 O を通り単位ベクトル u の向きの
+直線を軸とし，点 q の軸上の座標と軸からの距離の組が D に入る点全体の体積は，x 軸を軸として同じ条件で
+定まる立体の体積に等しい。 -/
+theorem volume_axis_eq {O u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1) (D : Set (ℝ × ℝ)) :
+    volume {q : EuclideanSpace ℝ (Fin 3) |
+        (⟪u, q - O⟫, dist q (O + ⟪u, q - O⟫ • u)) ∈ D} =
+      volume {q : ℝ × ℝ × ℝ | (q.1, √(q.2.1 ^ 2 + q.2.2 ^ 2)) ∈ D} := by
+  -- x 軸の向きの単位ベクトル e₀ を u に移す鏡映 R。
+  set e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+  have he₀ : ‖e₀‖ = ‖u‖ := by simp [e₀, hu]
+  set R := Submodule.reflection (ℝ ∙ (e₀ - u))ᗮ
+  have hRe : R e₀ = u := Submodule.reflection_sub he₀
+  have ht (p : EuclideanSpace ℝ (Fin 3)) : ⟪u, O + R p - O⟫ = p 0 := by
+    rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
+      EuclideanSpace.inner_single_left]
+    simp
+  have hd (p : EuclideanSpace ℝ (Fin 3)) : dist (O + R p) (O + p 0 • u) = ‖p - p 0 • e₀‖ := by
+    rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
+      ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
+  -- 平行移動と鏡映で軸を x 軸に移す。
+  set T := {q : EuclideanSpace ℝ (Fin 3) | (⟪u, q - O⟫, dist q (O + ⟪u, q - O⟫ • u)) ∈ D}
+  have hpre : (fun p ↦ R p) ⁻¹' ((fun p ↦ O + p) ⁻¹' T) = {p | (p 0, ‖p - p 0 • e₀‖) ∈ D} := by
+    ext p
+    simp only [T, mem_preimage, mem_ofPred_eq, ht, hd]
+  rw [← measure_preimage_add volume O T,
+    ← (R.measurePreserving).measure_preimage_emb R.toHomeomorph.measurableEmbedding, hpre,
+    ← volume_preimage_toLp_fin_three]
+  congr 1
+  ext q
+  have hn : ‖(!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) - q.1 • e₀‖ =
+      √(q.2.1 ^ 2 + q.2.2 ^ 2) := by
+    rw [norm_eq_fin_three]
+    simp [e₀]
+  simp only [mem_preimage, mem_ofPred_eq, Matrix.cons_val_zero, hn]
+
 /-- 斜めの軸のまわりの回転体の体積：点 O を通り単位ベクトル u の向きの直線を軸 l とし，
 点 q から l へ下ろした垂線の足を H = O + t u（t = ⟪u, q - O⟫ は l 上の座標 OH）とする。
 a ≤ b で，f，g が a ≤ t ≤ b で連続で 0 ≤ g(t) ≤ f(t) のとき，a ≤ t ≤ b で l からの距離 qH が g(t) 以上
@@ -653,56 +690,15 @@ theorem volume_solid_of_revolution_axis {O u : EuclideanSpace ℝ (Fin 3)} (hu :
         g ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧
         dist q (O + ⟪u, q - O⟫ • u) ≤ f ⟪u, q - O⟫}).toReal =
       π * ∫ t in a..b, (f t ^ 2 - g t ^ 2) := by
-  set S := {q : EuclideanSpace ℝ (Fin 3) | ⟪u, q - O⟫ ∈ Icc a b ∧
-    g ⟪u, q - O⟫ ≤ dist q (O + ⟪u, q - O⟫ • u) ∧ dist q (O + ⟪u, q - O⟫ • u) ≤ f ⟪u, q - O⟫}
-  -- x 軸の向きの単位ベクトル e₀ を u に移す鏡映 R。
-  set e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
-  have he₀ : ‖e₀‖ = ‖u‖ := by simp [e₀, hu]
-  set R := Submodule.reflection (ℝ ∙ (e₀ - u))ᗮ
-  have hRe : R e₀ = u := Submodule.reflection_sub he₀
-  -- 平行移動と鏡映で軸を x 軸に移すと，立体は x 軸のまわりの回転体になる。
-  have hpre : (fun p ↦ R p) ⁻¹' ((fun p ↦ O + p) ⁻¹' S) =
-      {p | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧ ‖p - p 0 • e₀‖ ≤ f (p 0)} := by
-    have ht (p : EuclideanSpace ℝ (Fin 3)) : ⟪u, O + R p - O⟫ = p 0 := by
-      rw [add_sub_cancel_left, ← hRe, LinearIsometryEquiv.inner_map_map,
-        EuclideanSpace.inner_single_left]
-      simp
-    have hd (p : EuclideanSpace ℝ (Fin 3)) :
-        dist (O + R p) (O + p 0 • u) = ‖p - p 0 • e₀‖ := by
-      rw [dist_add_left, dist_eq_norm, ← hRe, ← LinearIsometryEquiv.map_smul,
-        ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
-    ext p
-    simp only [S, mem_preimage, mem_ofPred_eq, ht, hd]
-  have hvol : volume S =
-      volume {p : EuclideanSpace ℝ (Fin 3) | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧
-        ‖p - p 0 • e₀‖ ≤ f (p 0)} := by
-    rw [← hpre, (R.measurePreserving).measure_preimage_emb R.toHomeomorph.measurableEmbedding,
-      measure_preimage_add]
-  -- ℝ × ℝ × ℝ に移すと `volume_solid_of_revolution` の形になる。
-  have hset : (fun q : ℝ × ℝ × ℝ ↦ (!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3))) ⁻¹'
-      {p : EuclideanSpace ℝ (Fin 3) | p 0 ∈ Icc a b ∧ g (p 0) ≤ ‖p - p 0 • e₀‖ ∧
-        ‖p - p 0 • e₀‖ ≤ f (p 0)} =
-      {q : ℝ × ℝ × ℝ | q.1 ∈ Icc a b ∧
-        g q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧ q.2.1 ^ 2 + q.2.2 ^ 2 ≤ f q.1 ^ 2} := by
-    ext q
-    have hn : ‖(!₂[q.1, q.2.1, q.2.2] : EuclideanSpace ℝ (Fin 3)) - q.1 • e₀‖ ^ 2 =
-        q.2.1 ^ 2 + q.2.2 ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-      simp [e₀]
-    simp only [mem_preimage, mem_ofPred_eq, Matrix.cons_val_zero]
-    constructor
-    · rintro ⟨hq, h1, h2⟩
-      refine ⟨hq, ?_, ?_⟩
-      · rw [← hn]
-        exact pow_le_pow_left₀ (hg₀ _ hq) h1 2
-      · rw [← hn]
-        exact pow_le_pow_left₀ (norm_nonneg _) h2 2
-    · rintro ⟨hq, h1, h2⟩
-      rw [← hn] at h1 h2
-      exact ⟨hq, (pow_le_pow_iff_left₀ (hg₀ _ hq) (norm_nonneg _) two_ne_zero).mp h1,
-        (pow_le_pow_iff_left₀ (norm_nonneg _) ((hg₀ _ hq).trans (hgf _ hq)) two_ne_zero).mp h2⟩
-  rw [hvol, ← volume_preimage_toLp_fin_three, hset,
-    volume_solid_of_revolution hf hg hab hg₀ hgf]
+  -- 軸を x 軸に移すと `volume_solid_of_revolution` の形になる。
+  rw [← volume_solid_of_revolution hf hg hab hg₀ hgf]
+  refine congrArg ENNReal.toReal
+    ((volume_axis_eq hu {p | p.1 ∈ Icc a b ∧ g p.1 ≤ p.2 ∧ p.2 ≤ f p.1}).trans ?_)
+  congr 1
+  ext q
+  refine and_congr_right fun hq ↦ ?_
+  have hs : 0 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 := by positivity
+  exact and_congr (le_sqrt (hg₀ _ hq) hs) (sqrt_le_left ((hg₀ _ hq).trans (hgf _ hq)))
 
 /-- 斜回転体の公式：点 O を通り単位ベクトル u の向きの直線を軸 l とする。曲線上の点 P(x)
 （a ≤ x ≤ b）から l へ下ろした垂線の足を H(x) とし，OH = φ(x)（l 上の座標），PH = r(x) とする。
@@ -912,6 +908,149 @@ theorem rotate_plane_eq {O : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hab : a ^ 
         linear_combination -w ^ 2 * hab
 
 /-! ### 三角形の回転体 -/
+
+/-- 円錐の側面（傘）を軸に垂直な円板に直しても体積は変わらない：各点を軸（x 軸）の向きに，軸からの
+距離の c 倍だけずらす変換 (t, y, z) ↦ (t + c√(y² + z²), y, z) は体積を保つ（傘型分割
+`volume_umbrella` で使う）。 -/
+theorem volume_preserving_flatten (c : ℝ) :
+    MeasurePreserving
+      (fun q : ℝ × ℝ × ℝ ↦ (q.1 + c * √(q.2.1 ^ 2 + q.2.2 ^ 2), q.2)) volume volume := by
+  have h : MeasurePreserving
+      (fun p : (ℝ × ℝ) × ℝ ↦ (p.1, p.2 + c * √(p.1.1 ^ 2 + p.1.2 ^ 2)))
+      ((volume : Measure (ℝ × ℝ)).prod volume) ((volume : Measure (ℝ × ℝ)).prod volume) :=
+    (MeasurePreserving.id _).skew_product (g := fun (w : ℝ × ℝ) t ↦ t + c * √(w.1 ^ 2 + w.2 ^ 2))
+      (Continuous.measurable (by fun_prop))
+      (Filter.Eventually.of_forall fun w ↦ map_add_right_eq_self volume _)
+  exact (Measure.measurePreserving_swap.comp h).comp Measure.measurePreserving_swap
+
+/-- 傘型分割：直線 l: y = mx + k と x 軸のなす角を θ（cos θ = 1/√(1 + m²)）とする。a ≤ x ≤ b で曲線
+y = f(x) が l の片側にある（共有点をもってもよい）とき，a ≤ x ≤ b で曲線と l の間にある図形を l の
+まわりに1回転してできる立体の体積は π cos θ ∫_a^b (f(x) - (mx + k))² dx。
+図形を y 軸に平行な線分に分けると，長さ h の線分を l のまわりに回転した図形は，母線の長さが h，底面の
+半径が h cos θ の円錐の側面（傘）で，面積は πh² cos θ であることによる。
+立体は，図形の点 p から l へ下ろした垂線の足を H とし，p を l のまわりに回転した点の全体で表す
+（`rotate_plane_eq` の形）。 -/
+theorem volume_umbrella {f : ℝ → ℝ} {a b m k : ℝ} (hab : a ≤ b) (hf : ContinuousOn f (Icc a b))
+    (h : (∀ x ∈ Icc a b, m * x + k ≤ f x) ∨ ∀ x ∈ Icc a b, f x ≤ m * x + k)
+    {L : Set (EuclideanSpace ℝ (Fin 2))} (hL : L = {X | X 1 = m * X 0 + k}) :
+    (volume {q : EuclideanSpace ℝ (Fin 3) |
+      ∃ p ∈ {p : EuclideanSpace ℝ (Fin 2) | p 0 ∈ Icc a b ∧ p 1 ∈ uIcc (m * p 0 + k) (f (p 0))},
+      ∃ H, (H ∈ L ∧ ∀ Y ∈ L, ⟪p - H, Y - H⟫ = 0) ∧ ∃ θ : ℝ,
+        q = !₂[H 0, H 1, 0] + cos θ • (!₂[p 0, p 1, 0] - !₂[H 0, H 1, 0]) +
+          (sin θ * dist p H) • !₂[0, 0, 1]}).toReal =
+      π * (1 / √(1 + m ^ 2)) * ∫ x in a..b, (f x - (m * x + k)) ^ 2 := by
+  set s := √(1 + m ^ 2) with hs_def
+  have hs₀ : 0 < s := by positivity
+  have hs : s ^ 2 = 1 + m ^ 2 := sq_sqrt (by positivity)
+  -- 曲線が l の上側なら ε = 1，下側なら ε = -1 とすると，縦の差は ε(f(x) - (mx + k)) ≥ 0
+  obtain ⟨ε, hε, hg₀⟩ : ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      ∀ x ∈ Icc a b, 0 ≤ ε * (f x - (m * x + k)) := by
+    rcases h with h | h
+    · exact ⟨1, Or.inl rfl, fun x hx ↦ by linarith [h x hx]⟩
+    · exact ⟨-1, Or.inr rfl, fun x hx ↦ by linarith [h x hx]⟩
+  have hε₂ : ε ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
+  set g : ℝ → ℝ := fun x ↦ ε * (f x - (m * x + k)) with hg
+  -- l 上の座標が t，l からの符号つきの距離が w の点は x = (t - mw)/s で，縦の差は sw
+  have hmem (t w : ℝ) : (!₂[0 + t * (1 / s) - w * (m / s), k + t * (m / s) + w * (1 / s)] :
+      EuclideanSpace ℝ (Fin 2)) ∈ {p : EuclideanSpace ℝ (Fin 2) |
+        p 0 ∈ Icc a b ∧ p 1 ∈ uIcc (m * p 0 + k) (f (p 0))} ↔
+      (t - m * w) / s ∈ Icc a b ∧ 0 ≤ ε * w ∧ ε * w * s ≤ g ((t - m * w) / s) := by
+    have hx : 0 + t * (1 / s) - w * (m / s) = (t - m * w) / s := by ring
+    have hy : k + t * (m / s) + w * (1 / s) = m * ((t - m * w) / s) + k + w * s := by
+      field_simp
+      linear_combination -w * hs
+    simp only [mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      hx, hy]
+    refine and_congr_right fun hxab ↦ ?_
+    have h₀ := hg₀ _ hxab
+    set x := (t - m * w) / s
+    rcases hε with rfl | rfl
+    · rw [uIcc_of_le (by linarith), mem_Icc, one_mul, hg]
+      exact and_congr (by rw [le_add_iff_nonneg_right, mul_nonneg_iff_of_pos_right hs₀])
+        (by constructor <;> intro <;> linarith)
+    · rw [uIcc_of_ge (by linarith), mem_Icc, and_comm, hg]
+      have hw : w * s ≤ 0 ↔ w ≤ 0 := ⟨fun h ↦ nonpos_of_mul_nonpos_left h hs₀,
+        fun h ↦ mul_nonpos_of_nonpos_of_nonneg h hs₀.le⟩
+      exact and_congr (by rw [add_le_iff_nonpos_right, neg_one_mul, neg_nonneg, hw])
+        (by constructor <;> intro <;> linarith)
+  -- 立体は，x = (t - εmd)/s が a ≤ x ≤ b にあって sd ≤ g(x) となる点（d は l からの距離）の全体
+  have hsolid := rotate_plane_eq (O := !₂[0, k]) (a := 1 / s) (b := m / s) (L := L)
+    (by rw [div_pow, div_pow, hs]; field_simp) (fun X ↦ by
+      simp only [hL, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, sub_zero, div_mul_eq_mul_div, div_left_inj₀ hs₀.ne', one_mul]
+      constructor <;> intro <;> linarith)
+    {p : EuclideanSpace ℝ (Fin 2) | p 0 ∈ Icc a b ∧ p 1 ∈ uIcc (m * p 0 + k) (f (p 0))}
+  have hset (t d : ℝ) (hd : 0 ≤ d) : (∃ w : ℝ,
+      ((t - m * w) / s ∈ Icc a b ∧ 0 ≤ ε * w ∧ ε * w * s ≤ g ((t - m * w) / s)) ∧ d = |w|) ↔
+      (t + -(ε * m) * d) / s ∈ Icc a b ∧ d * s ≤ g ((t + -(ε * m) * d) / s) := by
+    have e : t - m * (ε * d) = t + -(ε * m) * d := by ring
+    have e' : ε * (ε * d) = d := by rw [← mul_assoc, ← sq, hε₂, one_mul]
+    constructor
+    · rintro ⟨w, ⟨hx, hw, hle⟩, hdw⟩
+      obtain rfl : w = ε * d := by
+        rw [hdw]
+        rcases hε with rfl | rfl
+        · rw [abs_of_nonneg (by linarith), one_mul]
+        · rw [abs_of_nonpos (by linarith)]
+          ring
+      rw [e] at hx hle
+      rw [e'] at hle
+      exact ⟨hx, hle⟩
+    · rintro ⟨hx, hle⟩
+      refine ⟨ε * d, ?_, ?_⟩
+      · rw [e, e']
+        exact ⟨hx, hd, hle⟩
+      · rw [abs_mul, abs_of_nonneg hd]
+        rcases hε with rfl | rfl <;> simp
+  have hu : ‖(!₂[1 / s, m / s, 0] : EuclideanSpace ℝ (Fin 3))‖ = 1 := by
+    rw [norm_eq_fin_three, sqrt_eq_one]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, div_pow, hs]
+    field_simp
+    ring
+  set F : ℝ → ℝ := fun T ↦ g (T / s) / s with hF
+  have hmaps {T : ℝ} : T / s ∈ Icc a b ↔ T ∈ Icc (a * s) (b * s) := by
+    rw [mem_Icc, mem_Icc, le_div_iff₀ hs₀, div_le_iff₀ hs₀]
+  have hgc : ContinuousOn g (Icc a b) := by fun_prop
+  have hFc : ContinuousOn F (Icc (a * s) (b * s)) :=
+    (hgc.comp (by fun_prop) fun T hT ↦ hmaps.2 hT).div_const s
+  have hF₀ : ∀ T ∈ Icc (a * s) (b * s), 0 ≤ F T := fun T hT ↦
+    div_nonneg (hg₀ _ (hmaps.2 hT)) hs₀.le
+  -- 傘を軸に垂直な円板に直すと，半径 g(T/s)/s の円板を重ねた回転体になる
+  have hvol : volume {q : EuclideanSpace ℝ (Fin 3) |
+      ∃ p ∈ {p : EuclideanSpace ℝ (Fin 2) | p 0 ∈ Icc a b ∧ p 1 ∈ uIcc (m * p 0 + k) (f (p 0))},
+      ∃ H, (H ∈ L ∧ ∀ Y ∈ L, ⟪p - H, Y - H⟫ = 0) ∧ ∃ θ : ℝ,
+        q = !₂[H 0, H 1, 0] + cos θ • (!₂[p 0, p 1, 0] - !₂[H 0, H 1, 0]) +
+          (sin θ * dist p H) • !₂[0, 0, 1]} =
+      volume {q : ℝ × ℝ × ℝ | q.1 ∈ Icc (a * s) (b * s) ∧
+        (fun _ ↦ (0 : ℝ)) q.1 ^ 2 ≤ q.2.1 ^ 2 + q.2.2 ^ 2 ∧
+          q.2.1 ^ 2 + q.2.2 ^ 2 ≤ F q.1 ^ 2} := by
+    rw [hsolid, ← (volume_preserving_flatten (-(ε * m))).measure_preimage
+      (measurableSet_solid_of_revolution hFc continuousOn_const).nullMeasurableSet]
+    refine Eq.trans ?_ ((volume_axis_eq (O := !₂[0, k, 0]) hu
+      {p | (p.1 + -(ε * m) * p.2) / s ∈ Icc a b ∧
+        p.2 * s ≤ g ((p.1 + -(ε * m) * p.2) / s)}).trans ?_)
+    · congr 1
+      ext q
+      exact (exists_congr fun w ↦ and_congr_left fun _ ↦ hmem _ w).trans (hset _ _ dist_nonneg)
+    · congr 1
+      ext q
+      simp only [mem_preimage, mem_ofPred_eq, hmaps]
+      refine and_congr_right fun hT ↦ ?_
+      rw [← sqrt_le_left (hF₀ _ hT), hF, le_div_iff₀ hs₀]
+      exact ⟨fun h ↦ ⟨(zero_pow two_ne_zero).trans_le (by positivity), h⟩, fun h ↦ h.2⟩
+  rw [hvol, volume_solid_of_revolution hFc continuousOn_const
+    (mul_le_mul_of_nonneg_right hab hs₀.le) (fun _ _ ↦ le_rfl) hF₀]
+  -- T = sx と置換する
+  have hint (T : ℝ) : F T ^ 2 - (0 : ℝ) ^ 2 =
+      (fun x ↦ 1 / s ^ 2 * (f x - (m * x + k)) ^ 2) (T / s) := by
+    simp only [hF, hg]
+    rw [div_pow, mul_pow, hε₂]
+    ring
+  simp only [hint]
+  rw [intervalIntegral.integral_comp_div (fun x ↦ 1 / s ^ 2 * (f x - (m * x + k)) ^ 2) hs₀.ne',
+    mul_div_cancel_right₀ _ hs₀.ne', mul_div_cancel_right₀ _ hs₀.ne',
+    intervalIntegral.integral_const_mul, smul_eq_mul]
+  field_simp
 
 /-- 三角形 ABP を1辺 BP を含む直線のまわりに1回転してできる立体を，軸上の座標と軸からの距離で表す：
 直線 BP 上に B を原点とし P の座標が p となる座標 x をとり（u は P の向きの単位ベクトル），A から直線

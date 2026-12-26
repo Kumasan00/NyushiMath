@@ -581,80 +581,21 @@ theorem area_shadow : (volume shadow).toReal = 57 / 2 := by
   rw [e₁, e₂]
   norm_num
 
-/-- 平面 α 上の，xy 平面に平行な単位ベクトル e₁ = (1/5)(3, -4, 0)。 -/
-noncomputable def e₁ : EuclideanSpace ℝ (Fin 3) := !₂[3 / 5, -4 / 5, 0]
-
-/-- 平面 α 上の，e₁ に垂直な単位ベクトル e₂ = (1/(5√41))(16, 12, -25)。 -/
-noncomputable def e₂ : EuclideanSpace ℝ (Fin 3) :=
-  !₂[16 / 5 * (√41)⁻¹, 12 / 5 * (√41)⁻¹, -5 * (√41)⁻¹]
-
-/-- (1/√41)² = 1/41。 -/
-theorem inv_sqrt_sq : (√41)⁻¹ ^ 2 = (1 / 41 : ℝ) := by
-  rw [inv_pow, Real.sq_sqrt (by norm_num), one_div]
-
-/-- e₁，e₂ は互いに垂直な単位ベクトル。 -/
-theorem orthonormal_e : Orthonormal ℝ ![e₁, e₂] := by
-  have h := inv_sqrt_sq
-  have h₁ : ⟪e₁, e₁⟫ = 1 := by
-    rw [NyushiMath.inner_eq_fin_three]
-    simp [e₁]
-    norm_num
-  have h₂ : ⟪e₂, e₂⟫ = 1 := by
-    rw [NyushiMath.inner_eq_fin_three]
-    simp only [e₂, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-    linear_combination 41 * h
-  have h₁₂ : ⟪e₁, e₂⟫ = 0 := by
-    rw [NyushiMath.inner_eq_fin_three]
-    simp only [e₁, e₂, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-    ring
-  rw [orthonormal_iff_ite]
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    simp [h₁, h₂, h₁₂, real_inner_comm e₁, -inner_self_eq_norm_sq_to_K]
-
-/-- xy 平面への正射影を平面 α 上の座標 (u, v)（点 G + u e₁ + v e₂）で表したときの1次変換
-(u, v) ↦ ((3u + (16/√41)v)/5, (-4u + (12/√41)v)/5)。 -/
-noncomputable def proj : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-  Matrix.toLin (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
-    !![3 / 5, 16 / 5 * (√41)⁻¹; -4 / 5, 12 / 5 * (√41)⁻¹]
-
-/-- 正射影で面積は cos φ = 4/√41 倍になる（φ は平面 α と xy 平面のなす角。e₁ 方向の長さは変わらず，
-e₂ 方向の長さは 20/(5√41) = 4/√41 倍になる）。 -/
-theorem det_proj : LinearMap.det proj = 4 * (√41)⁻¹ := by
-  rw [proj, LinearMap.det_toLin, Matrix.det_fin_two_of]
-  ring
-
-/-- 平面 α 上の点 G + u e₁ + v e₂ が切り口に属することは，その正射影が `shadow` に属することと同値。 -/
-theorem mem_base_iff (w : ℝ × ℝ) :
-    G + w.1 • e₁ + w.2 • e₂ ∈ base ↔ proj w + (6, 2) ∈ shadow := by
-  rw [proj, Matrix.toLin_finTwoProd_apply]
-  simp only [G, base, shadow, e₁, e₂, mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Prod.mk_add_mk]
-  constructor
-  · rintro ⟨h, ⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-  · rintro ⟨⟨h₀, h₀'⟩, ⟨h₁, h₁'⟩, h₂, h₂'⟩
-    refine ⟨?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
+/-- 切り口は，平面 4x + 3y + 4z = 30 上の，xy 平面への正射影が `shadow` に入る部分。 -/
+theorem base_eq : base = {p | 4 * p 0 + 3 * p 1 + 4 * p 2 = 30 ∧ (p 0, p 1) ∈ shadow} := by
+  ext p
+  simp only [base, shadow, mem_ofPred_eq]
+  refine and_congr_right fun h ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 open MeasureTheory in
-/-- 切り口の面積は (57/2)/(4/√41) = 57√41/8。 -/
+/-- 平面 α と xy 平面のなす角を φ とすると cos φ = 4/√(4² + 3² + 4²) = 4/√41 だから，切り口の面積は
+(57/2)/(4/√41) = 57√41/8。 -/
 theorem area_base : (μHE[2] base).toReal = 57 * √41 / 8 := by
-  have hs : √41 ≠ 0 := by positivity
-  have hsub : base ⊆ (AffineSubspace.mk' G (Submodule.span ℝ {e₁, e₂}) :
-      Set (EuclideanSpace ℝ (Fin 3))) := by
-    rintro p ⟨hp, -⟩
-    rw [SetLike.mem_coe, AffineSubspace.mem_mk', Submodule.mem_span_pair]
-    refine ⟨3 / 5 * (p 0 - 6) - 4 / 5 * (p 1 - 2), -(√41 / 5) * p 2, ?_⟩
-    ext i
-    fin_cases i <;> simp [G, e₁, e₂] <;> field_simp <;> linarith
-  have hset : {w : ℝ × ℝ | G + w.1 • e₁ + w.2 • e₂ ∈ base} =
-      proj ⁻¹' ((fun q ↦ q + (6, 2)) ⁻¹' shadow) := ext mem_base_iff
-  rw [NyushiMath.euclideanHausdorffMeasure_two_eq_volume_coord orthonormal_e hsub, hset,
-    Measure.addHaar_preimage_linearMap _ (by rw [det_proj]; positivity),
-    measure_preimage_add_right, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
-    area_shadow, det_proj, abs_of_pos (by positivity)]
-  field_simp
-  norm_num
+  rw [base_eq, NyushiMath.area_plane_section_eq four_ne_zero, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by positivity), area_shadow, abs_of_pos four_pos,
+    show (4 : ℝ) ^ 2 + 3 ^ 2 + 4 ^ 2 = 41 by norm_num]
+  ring
 
 /-- 別解（底面積と高さ）：錐体の体積は (1/3)·(57√41/8)·(30/√41) = 285/4。 -/
 theorem main : (volume cone).toReal = 285 / 4 := by

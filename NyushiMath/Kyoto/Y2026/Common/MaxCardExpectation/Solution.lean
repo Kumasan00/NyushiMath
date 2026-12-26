@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import NyushiMath.Lib.Order
 
 /-!
 # 3枚の札の最大番号の期待値（京都大学 2026年度入試 理系 第6問・文系 第5問）
@@ -184,17 +185,8 @@ theorem exists_gaps {n : ℕ} {s : Finset ℕ} (hs : s ∈ draws n) :
 
 /-- a < b < c，a' < b' < c' で {a, b, c} = {a', b', c'} なら，小さい順に a = a'，b = b'，c = c'。 -/
 theorem eq_of_triple_eq {a b c a' b' c' : ℕ} (hab : a < b) (hbc : b < c) (hab' : a' < b')
-    (hbc' : b' < c') (h : ({a, b, c} : Finset ℕ) = {a', b', c'}) : a = a' ∧ b = b' ∧ c = c' := by
-  have hcard : ({a, b, c} : Finset ℕ).card = 3 :=
-    Finset.card_eq_three.2 ⟨_, _, _, by omega, by omega, by omega, rfl⟩
-  have e₁ := Finset.orderEmbOfFin_unique hcard (f := ![a, b, c])
-    (fun i ↦ by fin_cases i <;> simp)
-    (Fin.strictMono_iff_lt_succ.2 fun i ↦ by fin_cases i <;> simp <;> omega)
-  have e₂ := Finset.orderEmbOfFin_unique hcard (f := ![a', b', c'])
-    (fun i ↦ by rw [h]; fin_cases i <;> simp)
-    (Fin.strictMono_iff_lt_succ.2 fun i ↦ by fin_cases i <;> simp <;> omega)
-  have e := e₁.trans e₂.symm
-  exact ⟨by simpa using congrFun e 0, by simpa using congrFun e 1, by simpa using congrFun e 2⟩
+    (hbc' : b' < c') (h : ({a, b, c} : Finset ℕ) = {a', b', c'}) : a = a' ∧ b = b' ∧ c = c' :=
+  NyushiMath.eq_of_lt_lt_of_set_eq hab hbc hab' hbc' (by simpa using congrArg SetLike.coe h)
 
 /-- 取り出し方と間隔の組の一対一対応により，X の関数の取り出し方にわたる和は，
 g₀ + g₁ + g₂ の関数の間隔の組にわたる和に等しい。 -/

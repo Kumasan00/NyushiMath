@@ -4,6 +4,7 @@ public import Mathlib
 import NyushiMath.Lib.Area
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
+import NyushiMath.Lib.Graph
 import NyushiMath.Lib.IncreaseDecrease
 import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Triangle
@@ -63,36 +64,19 @@ def minimizers : Set ℝ :=
 theorem mem_L_iff {X : Plane} :
     X ∈ L ↔ (2 * X 1 - X 0 = 3 ∧ -3 ≤ X 0 ∧ X 0 ≤ -1) ∨
       (X 0 + X 1 = -3 ∧ -3 ≤ X 0 ∧ X 0 ≤ -1) ∨ (X 1 = -2 ∧ -1 ≤ X 0 ∧ X 0 ≤ 1) := by
-  unfold L
-  simp only [Set.mem_union, segment_eq_image', Set.mem_image, Set.mem_Icc, or_assoc]
+  -- 3本の線分は，直線 y = x/2 + 3/2，y = -x - 3 の -3 ≤ x ≤ -1 の部分と，直線 y = -2 の
+  -- -1 ≤ x ≤ 1 の部分。
+  rw [L, NyushiMath.segment_eq_of_snd_eq_fin_two (m := 1 / 2) (k := 3 / 2) (by norm_num)
+      (by norm_num),
+    NyushiMath.segment_eq_of_snd_eq_fin_two (m := -1) (k := -3) (by norm_num) (by norm_num),
+    NyushiMath.segment_horizontal_fin_two]
+  simp only [Set.mem_union, Set.mem_ofPred_eq, Matrix.cons_val_zero,
+    Set.uIcc_of_ge (by norm_num : (-3 : ℝ) ≤ -1), Set.uIcc_of_le (by norm_num : (-3 : ℝ) ≤ -1),
+    Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1), Set.mem_Icc, or_assoc]
   refine or_congr ?_ (or_congr ?_ ?_)
-  · constructor
-    · rintro ⟨t, ⟨h₀, h₁⟩, rfl⟩
-      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by ring, by linarith, by linarith⟩
-    · rintro ⟨h, h₀, h₁⟩
-      refine ⟨(-1 - X 0) / 2, ⟨by linarith, by linarith⟩, ?_⟩
-      ext i
-      fin_cases i <;> simp <;> linarith
-  · constructor
-    · rintro ⟨t, ⟨h₀, h₁⟩, rfl⟩
-      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by ring, by linarith, by linarith⟩
-    · rintro ⟨h, h₀, h₁⟩
-      refine ⟨(X 0 + 3) / 2, ⟨by linarith, by linarith⟩, ?_⟩
-      ext i
-      fin_cases i <;> simp <;> linarith
-  · constructor
-    · rintro ⟨t, ⟨h₀, h₁⟩, rfl⟩
-      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Matrix.cons_val_zero,
-        Matrix.cons_val_one]
-      exact ⟨by ring, by linarith, by linarith⟩
-    · rintro ⟨h, h₀, h₁⟩
-      refine ⟨(X 0 + 1) / 2, ⟨by linarith, by linarith⟩, ?_⟩
-      ext i
-      fin_cases i <;> simp <;> linarith
+  · exact ⟨fun ⟨h, e⟩ ↦ ⟨by linarith, h⟩, fun ⟨e, h⟩ ↦ ⟨h, by linarith⟩⟩
+  · exact ⟨fun ⟨h, e⟩ ↦ ⟨by linarith, h⟩, fun ⟨e, h⟩ ↦ ⟨h, by linarith⟩⟩
+  · exact and_comm
 
 /-- 直線 m の方程式は x + ay = 0。 -/
 theorem mem_m_iff {a : ℝ} {X : Plane} : X ∈ m a ↔ X 0 + a * X 1 = 0 := by

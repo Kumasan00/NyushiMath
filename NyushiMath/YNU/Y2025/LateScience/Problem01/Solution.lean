@@ -388,26 +388,10 @@ theorem part1 (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < √2) :
     {x ∈ Set.Ioo 0 √2 | IsLocalMax (f a) x} = {√(2 - a ^ 2)} ∧ f a √(2 - a ^ 2) = 2 ∧
       {x ∈ Set.Ioo 0 √2 | IsLocalMin (f a) x} = ∅ := by
   obtain ⟨hc, hc2, -⟩ := c_facts ha₀ ha₁
-  have hm := strictMonoOn_f ha₀ ha₁
-  have ha := strictAntiOn_f ha₀ ha₁
-  refine ⟨?_, f_c ha₀ ha₁, ?_⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hx, hmax⟩
-      rcases lt_trichotomy x √(2 - a ^ 2) with hxc | hxc | hxc
-      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨hx.1.le, hxc⟩ hm)
-      · exact hxc
-      · exact absurd hmax (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨hxc, hx.2.le⟩ ha)
-    · rintro rfl
-      exact ⟨⟨hc, hc2⟩, isLocalMax_of_mono_anti hc hc2
-        (hm.monotoneOn.mono Set.Ioc_subset_Icc_self) (ha.antitoneOn.mono Set.Ico_subset_Icc_self)⟩
-  · ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hx hmin
-    rcases le_or_gt x √(2 - a ^ 2) with hxc | hxc
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn ⟨hx.1, hxc⟩ hm hmin
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn ⟨hxc.le, hx.2⟩ ha hmin
+  obtain ⟨hmax, hmin⟩ := NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Ioo ⟨hc, hc2⟩
+    ((strictMonoOn_f ha₀ ha₁).mono fun x hx ↦ ⟨hx.1.1.le, hx.2⟩)
+    ((strictAntiOn_f ha₀ ha₁).mono fun x hx ↦ ⟨hx.2, hx.1.2.le⟩)
+  exact ⟨hmax, f_c ha₀ ha₁, hmin⟩
 
 end Alt.Trigonometric
 

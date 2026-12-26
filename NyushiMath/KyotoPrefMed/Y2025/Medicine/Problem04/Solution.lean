@@ -436,30 +436,11 @@ theorem part1 :
     {x ∈ Set.Ioi 0 | IsLocalMax f x} = {2} ∧ f 2 = 1 / 4 ∧
       {x ∈ Set.Ioi 0 | IsLocalMin f x} = ∅ ∧
       {Q | 0 < Q.1 ∧ IsInflectionPoint f Q} = {(3, 2 / 9)} := by
-  have h2 : f 2 = 1 / 4 := by norm_num [f]
-  refine ⟨?_, h2, ?_, inflection_set⟩
-  · ext x
-    constructor
-    · rintro ⟨hx, hm⟩
-      have hx : 0 < x := hx
-      rcases lt_trichotomy x 2 with h | h | h
-      · exact absurd hm (NyushiMath.not_isLocalMax_of_strictMonoOn ⟨le_rfl, h⟩
-          (strictMonoOn_f.mono fun y hy ↦ ⟨hx.trans_le hy.1, hy.2⟩))
-      · exact h
-      · exact absurd hm (NyushiMath.not_isLocalMax_of_strictAntiOn ⟨h, le_rfl⟩
-          (strictAntiOn_f.mono Set.Icc_subset_Ici_self))
-    · rintro rfl
-      refine ⟨two_pos, ?_⟩
-      filter_upwards [Ioi_mem_nhds two_pos] with x hx
-      rw [h2, f_eq (ne_of_gt hx)]
-      linarith [sq_nonneg (1 / x - 1 / 2)]
-  · refine Set.eq_empty_of_forall_notMem fun x ⟨hx, hm⟩ ↦ ?_
-    have hx : 0 < x := hx
-    rcases le_total x 2 with h | h
-    · exact NyushiMath.not_isLocalMin_of_strictMonoOn (a := x / 2) ⟨by linarith, le_rfl⟩
-        (strictMonoOn_f.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2.trans h⟩) hm
-    · exact NyushiMath.not_isLocalMin_of_strictAntiOn (b := x + 1) ⟨le_rfl, by linarith⟩
-        (strictAntiOn_f.mono fun y hy ↦ h.trans hy.1) hm
+  -- 増減表：s = 1/x が 1/2 になる x = 2 の左で増加，右で減少
+  obtain ⟨hmax, hmin⟩ := NyushiMath.sep_isLocalExtr_eq_of_mono_anti isOpen_Ioi two_pos
+    strictMonoOn_f (strictAntiOn_f.mono Set.inter_subset_right)
+  -- 極大値は s = 1/2 のときの値 1/4
+  exact ⟨hmax, by rw [f_eq two_ne_zero]; norm_num, hmin, inflection_set⟩
 
 end Alt.Quadratic
 

@@ -164,7 +164,7 @@ theorem volume_OPGH : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       have h₂ := congrArg (· 2) hq
       simp at h₀ h₁ h₂
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
-  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron,
+  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron_fin_three,
     Matrix.det_fin_three]
   norm_num
 
@@ -192,7 +192,7 @@ theorem volume_OQFE : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       have h₂ := congrArg (· 2) hq
       simp at h₀ h₁ h₂
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
-  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron,
+  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron_fin_three,
     Matrix.det_fin_three]
   norm_num
 
@@ -219,7 +219,7 @@ theorem volume_ORID : (volume {q : Space | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q
       have h₂ := congrArg (· 2) hq
       simp at h₀ h₁ h₂
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
-  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron,
+  rw [h, NyushiMath.volume_preimage_toLp_fin_three, NyushiMath.volume_tetrahedron_fin_three,
     Matrix.det_fin_three]
   norm_num
 
@@ -591,8 +591,8 @@ open MeasureTheory in
 /-- 平面 α と xy 平面のなす角を φ とすると cos φ = 4/√(4² + 3² + 4²) = 4/√41 だから，切り口の面積は
 (57/2)/(4/√41) = 57√41/8。 -/
 theorem area_base : (μHE[2] base).toReal = 57 * √41 / 8 := by
-  rw [base_eq, NyushiMath.area_plane_section_eq four_ne_zero, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (by positivity), area_shadow, abs_of_pos four_pos,
+  rw [base_eq, NyushiMath.euclideanHausdorffMeasure_plane_section_eq four_ne_zero,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), area_shadow, abs_of_pos four_pos,
     show (4 : ℝ) ^ 2 + 3 ^ 2 + 4 ^ 2 = 41 by norm_num]
   ring
 

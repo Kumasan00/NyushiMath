@@ -533,7 +533,7 @@ theorem volume_pyramid {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
     (diagonals_inter a 0)
   rw [show convexHull ℝ {D d, O, A a, B a, C a} =
       convexHull ℝ {D d, O' 0, A' a 0, B' a 0, C' a 0} from rfl, h,
-    NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron]
+    NyushiMath.volume_tetrahedron_fin_three, NyushiMath.volume_tetrahedron_fin_three]
   simp [Matrix.det_fin_three, D, O', A', B', C', abs_of_pos, ha, hd]
   ring
 

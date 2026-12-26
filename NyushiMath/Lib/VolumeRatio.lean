@@ -150,7 +150,7 @@ theorem volume_tetrahedron_of_sub_eq_smul_fin_three {A B C O P Q : EuclideanSpac
 /-- 底辺を共有する三角形の面積比は高さの比：座標平面で，直線 BC 上の点 Q が QP→ = k QO→ を
 満たすならば，△PBC の面積は △OBC の面積の |k| 倍。
 `addHaar_convexHull_insert_of_sub_eq_smul` で `ℝ × ℝ` の n = 2 の場合。 -/
-theorem volume_triangle_of_sub_eq_smul {B C O P Q : ℝ × ℝ} (hQ : Q ∈ line[ℝ, B, C]) {k : ℝ}
+theorem area_triangle_of_sub_eq_smul {B C O P Q : ℝ × ℝ} (hQ : Q ∈ line[ℝ, B, C]) {k : ℝ}
     (hk : P - Q = k • (O - Q)) :
     (volume (convexHull ℝ {P, B, C})).toReal = |k| * (volume (convexHull ℝ {O, B, C})).toReal := by
   have hr : range ![B, C] = {B, C} := Matrix.range_cons_cons_empty B C _
@@ -162,7 +162,7 @@ theorem volume_triangle_of_sub_eq_smul {B C O P Q : ℝ × ℝ} (hQ : Q ∈ line
 /-- 底辺を共有する三角形の面積比は高さの比：座標平面で，直線 BC 上の点 Q が QP→ = k QO→ を
 満たすならば，△PBC の面積は △OBC の面積の |k| 倍。
 `addHaar_convexHull_insert_of_sub_eq_smul` で `EuclideanSpace ℝ (Fin 2)` の n = 2 の場合。 -/
-theorem volume_triangle_of_sub_eq_smul_fin_two {B C O P Q : EuclideanSpace ℝ (Fin 2)}
+theorem area_triangle_of_sub_eq_smul_fin_two {B C O P Q : EuclideanSpace ℝ (Fin 2)}
     (hQ : Q ∈ line[ℝ, B, C]) {k : ℝ} (hk : P - Q = k • (O - Q)) :
     (volume (convexHull ℝ {P, B, C})).toReal = |k| * (volume (convexHull ℝ {O, B, C})).toReal := by
   have hr : range ![B, C] = {B, C} := Matrix.range_cons_cons_empty B C _

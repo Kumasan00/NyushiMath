@@ -547,7 +547,7 @@ theorem volume_octant {a : ℝ} (ha : 0 < a) (σ : Fin 3 → ℤˣ) :
       !₂[0, 0, (σ 2 : ℤ) * a]} : Set Space)) = ENNReal.ofReal (a ^ 3 / 6) := by
   have hfin := ((Set.toFinite ({0, !₂[(σ 0 : ℤ) * a, 0, 0], !₂[0, (σ 1 : ℤ) * a, 0],
       !₂[0, 0, (σ 2 : ℤ) * a]} : Set Space)).isCompact_convexHull ℝ).measure_lt_top (μ := volume)
-  rw [← ENNReal.ofReal_toReal hfin.ne, NyushiMath.volume_tetrahedron_origin]
+  rw [← ENNReal.ofReal_toReal hfin.ne, NyushiMath.volume_tetrahedron_origin_fin_three]
   congr 2
   have h : |((σ 0 : ℤ) : ℝ) * a * ((σ 1 : ℤ) * a) * ((σ 2 : ℤ) * a)| = a ^ 3 := by
     rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos ha]

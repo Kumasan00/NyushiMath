@@ -649,7 +649,7 @@ theorem inner_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 theorem tan_θ {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     tan (θ a b) = (b ^ 2 - a ^ 2) / (a ^ 2 * b ^ 2 + 1) := by
   have hb : 0 < b := ha.trans hab
-  rw [θ, NyushiMath.tan_angle _ _ _ (inner_pos ha hb).ne']
+  rw [θ, NyushiMath.tan_angle_fin_two _ _ _ (inner_pos ha hb).ne']
   simp only [pt, O, Fin.isValue, PiLp.zero_apply, sub_zero]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   have : b * (1 / a) - a * (1 / b) = (b ^ 2 - a ^ 2) / (a * b) := by

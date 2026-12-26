@@ -114,8 +114,8 @@ theorem tetraVolume_eq_mul_area {O A B C X Y Z : Space} {p q r : ℝ × ℝ}
     have := congrArg (· i) hW
     simp only [vsub_eq_sub, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at this
     linarith
-  rw [tetraVolume, tetraVolume, NyushiMath.volume_tetrahedron, NyushiMath.volume_tetrahedron,
-    NyushiMath.area_triangle]
+  rw [tetraVolume, tetraVolume, NyushiMath.volume_tetrahedron_fin_three,
+    NyushiMath.volume_tetrahedron_fin_three, NyushiMath.area_triangle]
   have hdet : Matrix.det !![X 0 - O 0, X 1 - O 1, X 2 - O 2; Y 0 - O 0, Y 1 - O 1, Y 2 - O 2;
       Z 0 - O 0, Z 1 - O 1, Z 2 - O 2] = Matrix.det !![A 0 - O 0, A 1 - O 1, A 2 - O 2;
       B 0 - O 0, B 1 - O 1, B 2 - O 2; C 0 - O 0, C 1 - O 1, C 2 - O 2] *

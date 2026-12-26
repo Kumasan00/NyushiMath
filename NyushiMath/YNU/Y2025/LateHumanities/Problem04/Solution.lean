@@ -93,7 +93,7 @@ theorem sin_mul_dist_mul_dist {A B C D : Plane} (h : Setting A B C D) {P : Plane
     (hP : P ∈ segment ℝ C D) : sin (∠ A P B) * (dist P A * dist P B) = 12 := by
   obtain ⟨huv, hu, hv, -, -⟩ := coords_of_setting h
   obtain ⟨s, -, h0, h1⟩ := coords_of_mem_segment h hP
-  rw [NyushiMath.sin_angle_mul_dist_mul_dist, h0, h1]
+  rw [NyushiMath.sin_angle_mul_dist_mul_dist_fin_two, h0, h1]
   -- AB→ と AD→ の外積の2乗は |AB→|²|AD→|² - (AB→ ⋅ AD→)² = 144
   have hc : ((B 0 - A 0) * (D 1 - A 1) - (D 0 - A 0) * (B 1 - A 1)) ^ 2 = 144 := by
     linear_combination ((D 0 - A 0) ^ 2 + (D 1 - A 1) ^ 2) * hu + 16 * hv -

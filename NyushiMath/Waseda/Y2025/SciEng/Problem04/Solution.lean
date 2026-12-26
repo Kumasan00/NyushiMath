@@ -322,7 +322,7 @@ theorem part2 {r : ℝ} {P₁ P₂ P₃ T₁ T₂ T₃ Q : Space} (h : Setting r
   have hz : f 0 2 ^ 2 = 2 ^ 2 * 11 := by rw [hx, hy] at e₁; linarith
   have hz' : |f 0 2| = 2 * √11 := by
     rw [← Real.sqrt_sq_eq_abs, hz, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
-  rw [hvol, NyushiMath.volume_tetrahedron, f₁, f₂, f₃, Matrix.det_fin_three]
+  rw [hvol, NyushiMath.volume_tetrahedron_fin_three, f₁, f₂, f₃, Matrix.det_fin_three]
   simp [abs_mul, hz']
   ring
 
@@ -349,8 +349,8 @@ theorem part2 {r : ℝ} {P₁ P₂ P₃ T₁ T₂ T₃ Q : Space} (h : Setting r
     rw [sq, this]
     simp
     norm_num
-  rw [tetraVolume, NyushiMath.volume_tetrahedron_origin, ← hM, ← Real.sqrt_sq_eq_abs, hdet,
-    Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  rw [tetraVolume, NyushiMath.volume_tetrahedron_origin_fin_three, ← hM, ← Real.sqrt_sq_eq_abs,
+    hdet, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
   ring
 
 end Alt.Gram

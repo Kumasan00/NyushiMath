@@ -134,7 +134,7 @@ theorem part1 :
 
 /-- 四面体の体積公式より V(t) = (2/3)(2 + sin t)(2 + cos t)。 -/
 theorem V_eq (t : ℝ) : V t = 2 / 3 * ((2 + Real.sin t) * (2 + Real.cos t)) := by
-  rw [V, NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+  rw [V, NyushiMath.volume_tetrahedron_fin_three, Matrix.det_fin_three]
   simp only [Fin.isValue, B, Matrix.cons_val_zero, A, Matrix.cons_val_one, sub_neg_eq_add,
     Matrix.cons_val, sub_self, C, D, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one,
     zero_mul, add_zero, sub_zero]

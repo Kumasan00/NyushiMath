@@ -300,7 +300,7 @@ theorem part2 (r : ℝ) : (∃ I, IsInscribed I r) ↔ r = 2 * √5 - 4 := by
     obtain ⟨h₁, h₂, h₃, h₄⟩ := isInscribed_iff.1 h
     -- 四面体 OABC の体積は 8/3
     have hV : (volume (convexHull ℝ {O, A, B, C})).toReal = 8 / 3 := by
-      rw [NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+      rw [NyushiMath.volume_tetrahedron_fin_three, Matrix.det_fin_three]
       norm_num [O, A, B, C]
     -- △OAB = 2，△OBC = △OCA = 2√5，△ABC = 6
     have s₁ := area_eq (K := O) (L := A) (M := B) (S := 2) (by norm_num) (by

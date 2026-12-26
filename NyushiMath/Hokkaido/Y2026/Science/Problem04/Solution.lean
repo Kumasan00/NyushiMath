@@ -341,7 +341,7 @@ theorem part1 {h : ℝ} (hh : 3 < h) {A : Space} (hA : IsA h A) : A.1 = h / (h -
 /-- 四面体 CHPQ は，底面が直角三角形 HPQ（HP = 1，HQ = 2），高さが h - 3 で，体積は (h - 3)/3。 -/
 theorem volume_CHPQ {h : ℝ} (hh : 3 < h) :
     (volume (convexHull ℝ ({C h, H, P, Q} : Set Space))).toReal = (h - 3) / 3 := by
-  rw [NyushiMath.volume_tetrahedron_prod, Matrix.det_fin_three]
+  rw [NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
   simp only [C, H, P, Q, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val, Matrix.cons_val_fin_one]
   rw [abs_of_nonpos (by linarith)]

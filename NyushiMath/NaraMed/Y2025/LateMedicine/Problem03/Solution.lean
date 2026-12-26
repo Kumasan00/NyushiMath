@@ -226,7 +226,7 @@ theorem volume_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (volume (convexHull ℝ
       {!₂[a, 0, 0], !₂[0, b, 0], !₂[0, 0, c], (!₂[0, 0, 0] : Space)})).toReal =
       a * b * c / 6 := by
-  rw [NyushiMath.volume_tetrahedron, Matrix.det_fin_three]
+  rw [NyushiMath.volume_tetrahedron_fin_three, Matrix.det_fin_three]
   simp [abs_of_pos ha, abs_of_pos hb, abs_of_pos hc]
   ring
 

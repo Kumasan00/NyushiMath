@@ -263,40 +263,35 @@ theorem coe_affineSpan_pair_eq_fin_two {A B : EuclideanSpace ℝ (Fin 2)} (hAB :
         ring
 
 /-- 2点を通る直線の方程式：相異なる2点 B, C が直線 ax + by + c = 0（(a, b) ≠ (0, 0)）上にあれば，
-直線 BC はこの直線。 -/
+直線 BC はこの直線。`coe_affineSpan_pair_eq_fin_two` の方程式
+(y₂ - y₁)(x - x₁) - (x₂ - x₁)(y - y₁) = 0 と ax + by + c = 0 が同じ直線を表すことによる。 -/
 theorem line_eq_setOf_fin_two {a b c : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) {B C : EuclideanSpace ℝ (Fin 2)}
     (hBC : B ≠ C) (hB : a * B 0 + b * B 1 + c = 0) (hC : a * C 0 + b * C 1 + c = 0) :
     (line[ℝ, B, C] : Set (EuclideanSpace ℝ (Fin 2))) = {X | a * X 0 + b * X 1 + c = 0} := by
+  have hBC' : C 0 - B 0 ≠ 0 ∨ C 1 - B 1 ≠ 0 := by
+    by_contra! h
+    refine hBC ?_
+    ext i
+    fin_cases i
+    · exact (sub_eq_zero.mp h.1).symm
+    · exact (sub_eq_zero.mp h.2).symm
+  rw [coe_affineSpan_pair_eq_fin_two hBC]
   ext X
-  simp only [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq, Set.mem_ofPred_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
-  · -- X = B + t BC→ なら，aX₀ + bX₁ + c = (1 - t)(aB₀ + bB₁ + c) + t(aC₀ + bC₁ + c) = 0。
-    rintro ⟨t, rfl⟩
-    simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    linear_combination (1 - t) * hB + t * hC
-  · -- BX→，BC→ はともに (a, b) に垂直なので平行で，BX→ = t BC→（t = BX→·BC→/|BC→|²）。
+  · -- BX→ ∥ BC→ で，BC→ は (a, b) に垂直（B, C が直線上にある）なので，BX→ も (a, b) に垂直。
+    intro h
+    rcases hBC' with h0 | h1
+    · refine (mul_eq_zero.1 ?_).resolve_left h0
+      linear_combination (X 0 - B 0) * (hC - hB) - b * h + (C 0 - B 0) * hB
+    · refine (mul_eq_zero.1 ?_).resolve_left h1
+      linear_combination a * h + (X 1 - B 1) * (hC - hB) + (C 1 - B 1) * hB
+  · -- BX→，BC→ はともに (a, b) に垂直なので平行。
     intro hX
-    have hu : (C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2 ≠ 0 := by
-      intro h
-      refine hBC (PiLp.ext fun i ↦ ?_)
-      fin_cases i <;> simp <;> nlinarith [sq_nonneg (C 0 - B 0), sq_nonneg (C 1 - B 1)]
-    have hcross : (X 0 - B 0) * (C 1 - B 1) - (X 1 - B 1) * (C 0 - B 0) = 0 := by
-      rcases hab with ha | hb
-      · refine (mul_eq_zero.1 ?_).resolve_left ha
-        linear_combination (C 1 - B 1) * hX - (X 1 - B 1) * hC + (X 1 - C 1) * hB
-      · refine (mul_eq_zero.1 ?_).resolve_left hb
-        linear_combination -(C 0 - B 0) * hX + (X 0 - B 0) * hC - (X 0 - C 0) * hB
-    set t := ((X 0 - B 0) * (C 0 - B 0) + (X 1 - B 1) * (C 1 - B 1)) /
-      ((C 0 - B 0) ^ 2 + (C 1 - B 1) ^ 2)
-    have h0 : t * (C 0 - B 0) = X 0 - B 0 := by
-      rw [div_mul_eq_mul_div, div_eq_iff hu]
-      linear_combination (-(C 1 - B 1)) * hcross
-    have h1 : t * (C 1 - B 1) = X 1 - B 1 := by
-      rw [div_mul_eq_mul_div, div_eq_iff hu]
-      linear_combination (C 0 - B 0) * hcross
-    refine ⟨t, PiLp.ext fun i ↦ ?_⟩
-    fin_cases i <;> simp [AffineMap.lineMap_apply_module]
-    · linear_combination h0
-    · linear_combination h1
+    rcases hab with ha | hb
+    · refine (mul_eq_zero.1 ?_).resolve_left ha
+      linear_combination (C 1 - B 1) * hX - (X 1 - B 1) * hC + (X 1 - C 1) * hB
+    · refine (mul_eq_zero.1 ?_).resolve_left hb
+      linear_combination -(C 0 - B 0) * hX + (X 0 - B 0) * hC - (X 0 - C 0) * hB
 
 end NyushiMath

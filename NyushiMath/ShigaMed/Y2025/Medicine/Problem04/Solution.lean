@@ -1,7 +1,6 @@
 module
 
 public import Mathlib
-import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Polynomial
 import NyushiMath.Lib.RootsOfUnity
 import NyushiMath.Lib.Vieta

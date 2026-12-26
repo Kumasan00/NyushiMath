@@ -422,7 +422,7 @@ theorem region_eq {t γ : ℝ} (hγt : γ < t) (hγ : 0 < γ) (h : gap t γ = 0)
   have hc0 : c < 0 := by
     rw [hc, ← gap_zero]
     exact hneg 0 le_rfl hγ
-  refine closure_enclosed_eq_between_of_graphs
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs
     (hcont.mono fun x hx ↦ ?_) hcD.continuousOn hγt (fun x hx ↦ ?_) ?_ ?_ ?_
     (fun x hx ↦ Or.inl ⟨by linarith [hx.1], rfl⟩) (fun x _ ↦ Or.inr rfl) ?_
   · rw [Set.mem_Ioi]
@@ -442,8 +442,10 @@ theorem region_eq {t γ : ℝ} (hγt : γ < t) (hγ : 0 < γ) (h : gap t γ = 0)
       · exact hq
     have hy : y ≠ parabolaD (f₁ t) c x := fun hy ↦ hp (Or.inr hy)
     rcases hy.lt_or_gt with hy | hy
-    · exact not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ by rwa [hS q hq hqx]
-    · exact not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ by rwa [hS q hq hqx]
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ by
+        rwa [hS q hq hqx]
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ by
+        rwa [hS q hq hqx]
   -- C を x ≤ 0 の範囲に，D より上にあるように連続につなげた曲線 y = w(x)
   obtain ⟨w, hw, hwC, hwD⟩ : ∃ w : ℝ → ℝ, Continuous w ∧ (∀ x, 0 ≤ x → w x = curveC x) ∧
       ∀ x, x ≤ 0 → parabolaD (f₁ t) c x < w x := by
@@ -464,7 +466,7 @@ theorem region_eq {t γ : ℝ} (hγt : γ < t) (hγ : 0 < γ) (h : gap t γ = 0)
   have hyD : y ≠ parabolaD (f₁ t) c x := fun hy ↦ hp (Or.inr hy)
   rcases not_and_or.1 hx with hx | hx <;> push Not at hx
   · -- x < γ では C が D の上側にあるので，2曲線の間を通って左へ行ける
-    refine not_isBounded_connectedComponentIn_of_graphs hw hcD hS (d := -1) (by norm_num)
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_graphs hw hcD hS (d := -1) (by norm_num)
       (fun s hs ↦ ?_) hyw hyD
     dsimp only at hx
     rcases le_or_gt (x + s * -1) 0 with h' | h'
@@ -472,7 +474,7 @@ theorem region_eq {t γ : ℝ} (hγt : γ < t) (hγ : 0 < γ) (h : gap t γ = 0)
     · rw [hwC _ h'.le]
       linarith [hsub (x + s * -1), hneg _ h'.le (by linarith)]
   · -- x > t では D が C の上側にあるので，2曲線の間を通って右へ行ける
-    refine not_isBounded_connectedComponentIn_of_graphs hw hcD hS (d := 1) (by norm_num)
+    refine NyushiMath.not_isBounded_connectedComponentIn_of_graphs hw hcD hS (d := 1) (by norm_num)
       (fun s hs ↦ ?_) hyw hyD
     dsimp only at hx
     rw [hwC _ (by linarith)]
@@ -490,7 +492,7 @@ theorem area_eq_integral {t γ : ℝ} (hγt : γ < t) (hγ : 0 < γ) (h : gap t 
     (hneg : ∀ x, 0 ≤ x → x < γ → gap t x < 0) (hpos : ∀ x, γ < x → x ≠ t → 0 < gap t x) :
     area (f₁ t) (f t - t * f₁ t) = ∫ x in γ..t, gap t x := by
   have hsub := parabolaD_sub_curveC t
-  rw [area, region_eq hγt hγ h hneg hpos, area_between hγt.le]
+  rw [area, region_eq hγt hγ h hneg hpos, NyushiMath.area_between hγt.le]
   · simp only [hsub]
   · exact ContinuousOn.integrableOn_Icc fun x hx ↦
       (hasDerivAt_curveC (by linarith [hx.1])).continuousAt.continuousWithinAt

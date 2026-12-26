@@ -426,7 +426,7 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
   have hS : ∀ q : ℝ × ℝ, q ∈ (curveF ∪ curveG)ᶜ → q.1 ∈ Ico 0 (π / 2) →
       q.2 ≠ f q.1 ∧ q.2 ≠ g q.1 := fun q hq hx ↦
     ⟨fun h ↦ hq (hmemS.2 ⟨hx, Or.inl h⟩), fun h ↦ hq (hmemS.2 ⟨hx, Or.inr h⟩)⟩
-  refine closure_enclosed_eq_between (S := curveF ∪ curveG) hfc hg.continuousOn
+  refine NyushiMath.closure_enclosed_eq_between (S := curveF ∪ curveG) hfc hg.continuousOn
     (by positivity) (fun x hx ↦ f_lt_g hx) ?hRS ?hKS ?hout
   case hRS =>
     rintro q ⟨hx, h₁, h₂⟩ hq
@@ -455,7 +455,7 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
       · have hxI : p.1 ∈ Icc 0 (π / 6) := ⟨hx.1, hle⟩
         have hfg := f_le_g hxI
         by_cases hlt : p.2 < f p.1
-        · exact not_isBounded_connectedComponentIn_of_below fun q hq hqp ↦ by
+        · exact NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqp ↦ by
             rcases hvert q hq hqp with h | h <;> rw [h] <;> linarith
         · have hgt : g p.1 < p.2 := by
             by_contra hgt
@@ -470,21 +470,21 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
               have hxo : p.1 ∈ Ioo 0 (π / 6) :=
                 ⟨lt_of_le_of_ne hxI.1 (Ne.symm h0), lt_of_le_of_ne hxI.2 h6⟩
               exact ⟨hxo, h₁, h₂⟩)
-          exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ by
+          exact NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ by
             rcases hvert q hq hqp with h | h <;> rw [h] <;> linarith
       · push Not at hle
         have hxI : p.1 ∈ Ioo (π / 6) (π / 2) := ⟨hle, hx.2⟩
         have hgf := g_lt_f hxI
         by_cases hlt : p.2 < g p.1
-        · exact not_isBounded_connectedComponentIn_of_below fun q hq hqp ↦ by
+        · exact NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqp ↦ by
             rcases hvert q hq hqp with h | h <;> rw [h] <;> linarith
         by_cases hgt : f p.1 < p.2
-        · exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ by
+        · exact NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦ by
             rcases hvert q hq hqp with h | h <;> rw [h] <;> linarith
         -- g(x) < y < f(x) のとき：2曲線の間を通って点 (π/3, 3/2) へ行け，そこから右へ遠くへ行ける
         push Not at hlt hgt
         set R := regionBetween g f (Ioo (π / 6) (π / 2))
-        have hR : IsPreconnected R := isPreconnected_regionBetween_of_continuousOn
+        have hR : IsPreconnected R := NyushiMath.isPreconnected_regionBetween_of_continuousOn
           hg.continuousOn (continuousOn_f.mono fun y hy ↦ ⟨by linarith [hy.1], hy.2⟩)
           fun x hx ↦ g_lt_f hx
         have hRS : R ⊆ (curveF ∪ curveG)ᶜ := by
@@ -496,7 +496,7 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
           ⟨⟨by linarith, by linarith⟩, g_lt_three_halves _,
             three_halves_lt_f ⟨le_rfl, by linarith⟩⟩
         rw [connectedComponentIn_eq (hR.subset_connectedComponentIn hpR' hRS hq₀)]
-        refine not_isBounded_connectedComponentIn_of_right fun q hq hq2 ↦ ?_
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_right fun q hq hq2 ↦ ?_
         obtain ⟨hqx, h | h⟩ := hmemS.1 hq
         · by_contra hlt'
           push Not at hlt'
@@ -506,7 +506,7 @@ theorem D_eq : D = {p | p.1 ∈ Icc 0 (π / 6) ∧ p.2 ∈ Icc (f p.1) (g p.1)} 
         · simp only at hq2
           linarith [g_lt_three_halves q.1]
     · -- 0 ≤ x < π/2 の外では，縦の直線は S と交わらない
-      exact not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦
+      exact NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqp ↦
         absurd (hqp ▸ (hmemS.1 hq).1) hx
 
 /-- g(x)² - f(x)² = sin 2x + 2/3 - (2/3)cos 2x - tan² x - √3 sin x（cos x ≠ 0）。 -/

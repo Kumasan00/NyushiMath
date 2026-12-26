@@ -5,7 +5,6 @@ import NyushiMath.Lib.Area
 import NyushiMath.Lib.Circle
 import NyushiMath.Lib.ConvexHull
 import NyushiMath.Lib.Coordinate
-import NyushiMath.Lib.RegionBetween
 import NyushiMath.Lib.Sphere
 import NyushiMath.Lib.TangentQuadrilateral
 import NyushiMath.Lib.Triangle

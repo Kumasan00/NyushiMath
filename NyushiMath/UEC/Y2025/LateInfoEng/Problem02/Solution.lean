@@ -299,7 +299,7 @@ theorem enclosed_graph_union_axes {Y : ℝ → ℝ} (hY : Continuous Y) {b : ℝ
       (q.1 ∈ Icc 0 b ∧ q.2 = Y q.1) ∨ q.2 = 0 ∨ q.1 = 0 := by
     rw [Set.mem_union, Set.mem_union, hΓ, or_assoc]
     rfl
-  refine closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0) continuousOn_const
+  refine NyushiMath.closure_enclosed_eq_between_of_graphs_lines (u := fun _ ↦ 0) continuousOn_const
     hY.continuousOn hb hpos (fun q hq hx ↦ ?_) (fun x _ ↦ (hS _).2 (.inr (.inl rfl)))
     (fun x hx ↦ (hS _).2 (.inl ⟨Ioo_subset_Icc_self hx, rfl⟩)) ?_ ?_
   · -- 0 < x < b にある境界は C₁ と x 軸だけ
@@ -316,14 +316,14 @@ theorem enclosed_graph_union_axes {Y : ℝ → ℝ} (hY : Continuous Y) {b : ℝ
     push Not at hq
     dsimp only at hq hxI
     rcases lt_or_gt_of_ne hq.2.1 with hy | hy
-    · refine not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
+    · refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq' hqx ↦ ?_
       dsimp only at hqx ⊢
       rcases (hS q).1 hq' with ⟨hx, h⟩ | h | h
       · rw [h]
         exact hy.trans_le (hnn _ hx)
       · rwa [h]
       · exact absurd (h ▸ hqx).symm hq.2.2
-    · refine not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
+    · refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq' hqx ↦ ?_
       dsimp only at hqx ⊢
       rcases (hS q).1 hq' with ⟨hx, h⟩ | h | h
       · rw [hqx] at hx
@@ -449,14 +449,14 @@ theorem integral_g_exp :
 /-- (iv) D₁ の面積は S₁ = (4√2/3) log(1 + √2) - 10/9。 -/
 theorem part4 :
     (volume D₁).toReal = 4 * √2 / 3 * Real.log (1 + √2) - 10 / 9 := by
-  rw [D₁_eq, area_between (Real.log_pos one_lt_two).le continuous_const.integrableOn_Icc
+  rw [D₁_eq, NyushiMath.area_between (Real.log_pos one_lt_two).le continuous_const.integrableOn_Icc
     (continuous_g_sqrt.integrableOn_Icc) (fun x hx ↦ g_sqrt_nonneg hx.1)]
   simp only [sub_zero]
   rw [integral_g_sqrt, integral_g_mul_div]
 
 /-- (v) D₂ の面積は S₂ = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by
-  rw [D₂_eq, area_between
+  rw [D₂_eq, NyushiMath.area_between
     (mul_pos two_pos (Real.log_pos one_lt_two)).le continuous_const.integrableOn_Icc
     (continuous_g_exp.integrableOn_Icc) fun _ hx ↦ g_exp_nonneg hx]
   simp only [sub_zero]
@@ -628,17 +628,18 @@ theorem enclosed_C_eq :
       (IsPreconnected.union (x₀, g (Real.exp (x₀ / 2)) / 2)
         ⟨hx₀, by simp only; linarith, by simp only; linarith⟩
         ⟨hx₀', by simp only; linarith, by simp only; linarith⟩ ?_ ?_) ?_
-    · exact isPreconnected_regionBetween continuous_g_sqrt continuous_g_exp
+    · exact NyushiMath.isPreconnected_regionBetween continuous_g_sqrt continuous_g_exp
         fun x hx ↦ g_sqrt_lt_g_exp hx
-    · exact isPreconnected_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
+    · exact NyushiMath.isPreconnected_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
         continuous_g_exp.neg continuous_g_exp
         fun x hx ↦ by linarith [g_exp_pos ⟨hl2.trans hx.1, hx.2⟩]
-    · exact isPreconnected_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
+    · exact NyushiMath.isPreconnected_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
         (v := fun x ↦ -g √(max (2 - Real.exp x) 0)) continuous_g_exp.neg continuous_g_sqrt.neg
         fun x hx ↦ neg_lt_neg (g_sqrt_lt_g_exp hx)
   -- R は有界
   have hRb : Bornology.IsBounded R := by
-    refine (isBounded_between continuous_g_exp.neg continuous_g_exp 0 (2 * Real.log 2)).subset ?_
+    refine (NyushiMath.isBounded_between continuous_g_exp.neg continuous_g_exp 0
+      (2 * Real.log 2)).subset ?_
     rintro ⟨x, y⟩ ⟨hx, hy₂, -⟩
     exact ⟨Ioo_subset_Icc_self hx, (abs_le.1 hy₂.le)⟩
   ext p
@@ -655,26 +656,27 @@ theorem enclosed_C_eq :
         exact ⟨hx.1, hx'.2, h ▸ g_sqrt_le_g_exp hx'⟩
       · exact ⟨hx.1, hx.2, h.le⟩
     rcases lt_or_ge x 0 with hx | hx₀
-    · exact not_isBounded_connectedComponentIn_of_left fun q hq _ ↦ hx.trans_le (hle q hq).1
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq _ ↦
+        hx.trans_le (hle q hq).1
     rcases lt_or_ge (2 * Real.log 2) x with hx | hx₁
-    · exact not_isBounded_connectedComponentIn_of_right fun q hq _ ↦
+    · exact NyushiMath.not_isBounded_connectedComponentIn_of_right fun q hq _ ↦
         (hle q hq).2.1.trans_lt hx
     rcases lt_or_ge (g (Real.exp (x / 2))) |y| with hy | hy₂
     · -- |y| > g(e^{x/2}) なら上または下へ
       rcases le_or_gt 0 y with hy0 | hy0
       · rw [abs_of_nonneg hy0] at hy
-        refine not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_above fun q hq hqx ↦ ?_
         have := (hle q hq).2.2
         rw [hqx] at this
         exact (le_abs_self _).trans_lt (this.trans_lt hy)
       · rw [abs_of_neg hy0] at hy
-        refine not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
+        refine NyushiMath.not_isBounded_connectedComponentIn_of_below fun q hq hqx ↦ ?_
         have := (hle q hq).2.2
         rw [hqx] at this
         linarith [neg_abs_le q.2]
     rcases lt_or_ge |y| (g √(max (2 - Real.exp x) 0)) with hy | hy₁
     · -- |y| < g(√(2 - eˣ)) なら左へ（C₁ の左側は y 軸の左へ抜けている）
-      refine not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦ ?_
+      refine NyushiMath.not_isBounded_connectedComponentIn_of_left fun q hq hqy ↦ ?_
       dsimp only at hqy ⊢
       by_contra hqx
       push Not at hqx
@@ -688,7 +690,7 @@ theorem enclosed_C_eq :
     · exact absurd (hCK ⟨hpC, ⟨hx₀, hx₁⟩, hy₁, hy₂⟩) hpR
   · intro hp
     refine ⟨hRC hp, ?_⟩
-    rw [connectedComponentIn_eq_of_isOpen hRo hKc hRK hRC hCK hRc hp]
+    rw [NyushiMath.connectedComponentIn_eq_of_isOpen hRo hKc hRK hRC hCK hRc hp]
     exact hRb
 
 /-- E は 0 ≤ x ≤ 2 log 2，g(√(2 - eˣ)) ≤ |y| ≤ g(e^{x/2}) の表す図形。 -/
@@ -708,9 +710,9 @@ theorem E_eq : E = {p : ℝ × ℝ | p.1 ∈ Icc 0 (2 * Real.log 2) ∧
     · rw [g_sqrt_eq_zero h.le]
       exact abs_nonneg y
   · -- y ≥ 0 の部分は C₁ と C₂ の間の部分の閉包，y ≤ 0 の部分はその対称移動の閉包
-    have hU := closure_regionBetween continuous_g_sqrt.continuousOn continuous_g_exp.continuousOn
-      (mul_pos two_pos hl2) fun x hx ↦ g_sqrt_lt_g_exp hx
-    have hL := closure_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
+    have hU := NyushiMath.closure_regionBetween continuous_g_sqrt.continuousOn
+      continuous_g_exp.continuousOn (mul_pos two_pos hl2) fun x hx ↦ g_sqrt_lt_g_exp hx
+    have hL := NyushiMath.closure_regionBetween (u := fun x ↦ -g (Real.exp (x / 2)))
       (v := fun x ↦ -g √(max (2 - Real.exp x) 0)) continuous_g_exp.neg.continuousOn
       continuous_g_sqrt.neg.continuousOn
       (mul_pos two_pos hl2) fun x hx ↦ neg_lt_neg (g_sqrt_lt_g_exp hx)
@@ -766,8 +768,8 @@ theorem part6 :
       have hy : 0 ≤ y := (g_sqrt_nonneg hx.1).trans hy₁
       rw [abs_of_nonneg hy]
       exact ⟨⟨hx, hy₁, hy₂⟩, hy⟩
-  rw [volume_eq_two_mul_of_symm_xAxis' hsymm hm, hupper, ENNReal.toReal_mul,
-    area_between (mul_pos two_pos hl2).le continuous_g_sqrt.integrableOn_Icc
+  rw [NyushiMath.volume_eq_two_mul_of_symm_xAxis' hsymm hm, hupper, ENNReal.toReal_mul,
+    NyushiMath.area_between (mul_pos two_pos hl2).le continuous_g_sqrt.integrableOn_Icc
       continuous_g_exp.integrableOn_Icc fun x hx ↦ g_sqrt_le_g_exp hx,
     intervalIntegral.integral_sub (continuous_g_exp.intervalIntegrable _ _)
       (continuous_g_sqrt.intervalIntegrable _ _), integral_g_exp,
@@ -790,7 +792,7 @@ namespace Alt.DirectIntegral
 S₂ = ∫₀^{2 log 2} {(4/3)e^{x/2} - (1/3)e^{3x/2}} dx
 = [(8/3)e^{x/2} - (2/9)e^{3x/2}]₀^{2 log 2} = 10/9。 -/
 theorem part5 : (volume D₂).toReal = 10 / 9 := by
-  rw [D₂_eq, area_between
+  rw [D₂_eq, NyushiMath.area_between
     (mul_pos two_pos (Real.log_pos one_lt_two)).le continuous_const.integrableOn_Icc
     (continuous_g_exp.integrableOn_Icc) fun _ hx ↦ g_exp_nonneg hx]
   simp only [sub_zero]

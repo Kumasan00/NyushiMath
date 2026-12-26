@@ -4,7 +4,6 @@ public import Mathlib
 import NyushiMath.Lib.Combinatorics
 import NyushiMath.Lib.ComplexPlane
 import NyushiMath.Lib.Quadratic
-import NyushiMath.Lib.Trigonometric
 
 /-!
 # 千葉大学 2026年度入試 後期 理系 第5問

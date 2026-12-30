@@ -1,6 +1,6 @@
 # 京都大学 1994年度入試 理系 第3問
 
-正 $4$ 面体の $4$ つの頂点を $\mathrm{A}$，$\mathrm{B}$，$\mathrm{C}$，$\mathrm{D}$ とする。$s$，$t$ を $0 < s < 1$，$0 < t < 1$ を満たす実数とし，
+正四面体の $4$ つの頂点を $\mathrm{A}$，$\mathrm{B}$，$\mathrm{C}$，$\mathrm{D}$ とする。$s$，$t$ を $0 < s < 1$，$0 < t < 1$ を満たす実数とし，
 
 - 線分 $\mathrm{AB}$ を $s : 1 - s$ に内分する点を $\mathrm{E}$，
 - 線分 $\mathrm{AC}$ を $t : 1 - t$ に内分する点を $\mathrm{F}$，

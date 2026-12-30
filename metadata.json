@@ -1,7 +1,7 @@
 {
   "universities": [
     { "id": "Tokyo", "name": "東京大学", "courses": { "Science": "理科", "Humanities": "文科" } },
-    { "id": "Kyoto", "name": "京都大学", "courses": { "ScienceA": "理系・甲", "ScienceB": "理系・乙" } },
+    { "id": "Kyoto", "name": "京都大学", "courses": { "ScienceKo": "理系・甲", "ScienceOtsu": "理系・乙", "FacultyOfScience": "理学部", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBHumanities": "B日程 文系" } },
     { "id": "Osaka", "name": "大阪大学" },
     { "id": "Nagoya", "name": "名古屋大学" },
     { "id": "Tohoku", "name": "東北大学" },

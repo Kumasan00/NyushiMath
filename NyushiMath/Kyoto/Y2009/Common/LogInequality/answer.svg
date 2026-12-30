@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 388" width="400" height="388" role="img" aria-label="直線 y = 2x，y = x/2，x = 1，y = 1 と座標軸を境界とする 6 つの部分からなる範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="400" height="388" fill="white"/>
+  <g fill="#1f5f8b" fill-opacity="0.2">
+    <path d="M117 201 L189 57 L117 57Z"/>
+    <path d="M189 273 L333 201 L333 273Z"/>
+    <path d="M45 345 L81 273 L45 273Z"/>
+    <path d="M45 345 L117 309 L117 345Z"/>
+    <path d="M117 309 L189 273 L117 273Z"/>
+    <path d="M81 273 L117 201 L117 273Z"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 345H350" marker-end="url(#arrow)"/><path d="M45 365V38" marker-end="url(#arrow)"/></g>
+  <g fill="none" stroke="white" stroke-width="3"><path d="M45 345 L117 345"/><path d="M45 345 L45 273"/></g>
+  <g fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5">
+    <path d="M45 345 L189 57"/>
+    <path d="M45 345 L333 201"/>
+    <path d="M117 345 L117 57"/>
+    <path d="M45 273 L333 273"/>
+    <path d="M45 345 L117 345"/>
+    <path d="M45 345 L45 273"/>
+  </g>
+  <g stroke="#222" stroke-width="1.2">
+    <path d="M81 342V348"/><path d="M42 309H48"/>
+    <path d="M189 342V348"/><path d="M42 201H48"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15" fill="#222">
+    <text x="117" y="364" text-anchor="middle">1</text>
+    <text x="37" y="278" text-anchor="end">1</text>
+    <text x="189" y="364" text-anchor="middle">2</text>
+    <text x="37" y="206" text-anchor="end">2</text>
+    <text x="81" y="363" text-anchor="middle">1</text>
+    <text x="81" y="379" text-anchor="middle">2</text>
+    <path d="M76 366H86" stroke="#222" stroke-width="1"/>
+    <text x="30" y="306" text-anchor="middle">1</text>
+    <text x="30" y="322" text-anchor="middle">2</text>
+    <path d="M25 309H35" stroke="#222" stroke-width="1"/>
+    <text x="37" y="363" text-anchor="end">O</text>
+    <text x="358" y="350" text-anchor="middle"><tspan font-style="italic">x</tspan></text>
+    <text x="45" y="28" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <text x="195" y="61" text-anchor="start"><tspan font-style="italic">y</tspan> = 2<tspan font-style="italic">x</tspan></text>
+    <text x="337" y="206" text-anchor="start"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan>/2</text>
+    <text x="337" y="278" text-anchor="start"><tspan font-style="italic">y</tspan> = 1</text>
+    <text x="117" y="50" text-anchor="middle"><tspan font-style="italic">x</tspan> = 1</text>
+  </g>
+</svg>

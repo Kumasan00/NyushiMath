@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 280" width="315" height="280" role="img" aria-label="ac 平面から a ≧ 0 かつ c ≧ 0 の部分を除いた範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="315" height="280" fill="white"/>
+  <path d="M25 40 L150 40 L150 150 L275 150 L275 265 L25 265 Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 150H290" marker-end="url(#arrow)"/><path d="M150 265V30" marker-end="url(#arrow)"/></g>
+  <path d="M150 42 L150 150 L278 150" fill="none" stroke="white" stroke-width="3"/>
+  <path d="M150 150 L150 40" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M150 150 L280 150" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="150" cy="150" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="141" y="169" font-size="15" fill="#222" text-anchor="end" xml:space="preserve">O</text>
+    <text x="296" y="155" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="150" y="22" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">c</tspan></text>
+  </g>
+</svg>

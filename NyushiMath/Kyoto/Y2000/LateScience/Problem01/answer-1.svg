@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img" aria-label="α から β に向かって直線 αβ の左側にある半平面">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="360" height="270" fill="white"/>
+  <path d="M30 235.0 L330 85.0 V30 H30 Z" fill="#cfe3f1"/>
+  <path d="M30 235.0 L330 85.0" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="120" cy="190" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="240" cy="130" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15" fill="#222">
+    <text x="126.0" y="212.0" text-anchor="middle" font-style="italic">α</text>
+    <text x="246.0" y="152.0" text-anchor="middle" font-style="italic">β</text>
+  </g>
+</svg>

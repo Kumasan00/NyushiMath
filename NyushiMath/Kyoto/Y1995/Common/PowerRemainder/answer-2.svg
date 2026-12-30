@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" width="400" height="310" role="img" aria-label="放物線 b = a²/4，直線 b = −a − 1，a 軸で囲まれた，左にのびる範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="30" width="350" height="270"/></clipPath>
+  </defs>
+  <rect width="400" height="310" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 260H382" marker-end="url(#arrow)"/><path d="M335 300V28" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M16.5 -40.1 L19.6 -34.2 L22.8 -28.4 L25.9 -22.6 L29.1 -16.9 L32.2 -11.3 L35.3 -5.7 L38.5 -0.1 L41.6 5.4 L44.8 10.8 L47.9 16.2 L51.1 21.5 L54.2 26.7 L57.3 31.9 L60.5 37 L63.6 42.1 L66.8 47.1 L69.9 52.1 L73.1 57 L76.2 61.8 L79.3 66.6 L82.5 71.3 L85.6 76 L88.8 80.6 L91.9 85.2 L95 89.6 L98.2 94.1 L101.3 98.4 L104.5 102.8 L107.6 107 L110.8 111.2 L113.9 115.4 L117 119.4 L120.2 123.5 L123.3 127.4 L126.5 131.3 L129.6 135.2 L132.7 139 L135.9 142.7 L139 146.4 L142.2 150 L145.3 153.5 L148.4 157 L151.6 160.5 L154.7 163.9 L157.9 167.2 L161 170.4 L164.2 173.6 L167.3 176.8 L170.4 179.9 L173.6 182.9 L176.7 185.9 L179.9 188.8 L183 191.7 L186.2 194.4 L189.3 197.2 L192.4 199.9 L195.6 202.5 L198.7 205 L201.9 207.6 L205 210 L270 260 L16.5 260Z" fill="#1f5f8b" fill-opacity="0.2"/>
+    <path d="M205 210 L209.1 213.1 L213.1 216.1 L217.2 218.9 L221.2 221.7 L225.3 224.4 L229.4 227 L233.4 229.5 L237.5 231.9 L241.6 234.2 L245.6 236.4 L249.7 238.5 L253.8 240.5 L257.8 242.4 L261.9 244.2 L265.9 245.9 L270 247.5 L274.1 249 L278.1 250.4 L282.2 251.7 L286.2 253 L290.3 254.1 L294.4 255.1 L298.4 256 L302.5 256.9 L306.6 257.6 L310.6 258.2 L314.7 258.8 L318.8 259.2 L322.8 259.6 L326.9 259.8 L330.9 260 L335 260 L339.1 260 L343.1 259.8 L347.2 259.6 L351.2 259.2 L355.3 258.8 L359.4 258.2 L363.4 257.6 L367.5 256.9" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M16.5 65 L205 210" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M270 260 L309 290" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M205 260 L205 210" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M205 210 L335 210" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M16.5 -40.1 L19.6 -34.2 L22.8 -28.4 L25.9 -22.6 L29.1 -16.9 L32.2 -11.3 L35.3 -5.7 L38.5 -0.1 L41.6 5.4 L44.8 10.8 L47.9 16.2 L51.1 21.5 L54.2 26.7 L57.3 31.9 L60.5 37 L63.6 42.1 L66.8 47.1 L69.9 52.1 L73.1 57 L76.2 61.8 L79.3 66.6 L82.5 71.3 L85.6 76 L88.8 80.6 L91.9 85.2 L95 89.6 L98.2 94.1 L101.3 98.4 L104.5 102.8 L107.6 107 L110.8 111.2 L113.9 115.4 L117 119.4 L120.2 123.5 L123.3 127.4 L126.5 131.3 L129.6 135.2 L132.7 139 L135.9 142.7 L139 146.4 L142.2 150 L145.3 153.5 L148.4 157 L151.6 160.5 L154.7 163.9 L157.9 167.2 L161 170.4 L164.2 173.6 L167.3 176.8 L170.4 179.9 L173.6 182.9 L176.7 185.9 L179.9 188.8 L183 191.7 L186.2 194.4 L189.3 197.2 L192.4 199.9 L195.6 202.5 L198.7 205 L201.9 207.6 L205 210" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M26.2 260 L270 260" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M16.5 260 L270 260" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M205 210 L270 260" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="205" cy="210" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="270" cy="260" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="205" y="278" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">−2</text>
+    <text x="262" y="278" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">−1</text>
+    <text x="341" y="214" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">1</text>
+    <text x="341" y="278" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">O</text>
+    <text x="386" y="265" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="331" y="22" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+    <text x="140" y="122" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan>²/4</text>
+    <text x="262" y="230" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">b</tspan> = −<tspan font-style="italic">a</tspan> − 1</text>
+  </g>
+</svg>

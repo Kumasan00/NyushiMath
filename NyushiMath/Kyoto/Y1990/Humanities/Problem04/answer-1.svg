@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 360" width="330" height="360" role="img" aria-label="y = (x − 1)³ + x のグラフ。変曲点 (1, 1) で直線 y = x に接する">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="25" y="35" width="265" height="305"/></clipPath>
+  </defs>
+  <rect width="330" height="360" fill="white"/>
+  <g clip-path="url(#plot)">
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 230H295" marker-end="url(#arrow)"/><path d="M115 340V30" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M5 310 L335 70" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M170 230 L170 190 L115 190" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M225 230 L225 110 L115 110" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M82 417.8 L83.5 408.4 L85 399.3 L86.5 390.5 L88 381.9 L89.6 373.6 L91.1 365.6 L92.6 357.8 L94.1 350.3 L95.6 343.1 L97.1 336 L98.6 329.3 L100.2 322.7 L101.7 316.4 L103.2 310.3 L104.7 304.5 L106.2 298.8 L107.7 293.4 L109.2 288.2 L110.7 283.1 L112.2 278.3 L113.8 273.7 L115.3 269.2 L116.8 264.9 L118.3 260.8 L119.8 256.9 L121.3 253.1 L122.8 249.5 L124.3 246.1 L125.9 242.8 L127.4 239.6 L128.9 236.6 L130.4 233.7 L131.9 231 L133.4 228.4 L134.9 225.9 L136.5 223.5 L138 221.2 L139.5 219 L141 217 L142.5 215 L144 213.1 L145.5 211.3 L147 209.6 L148.6 208 L150.1 206.4 L151.6 204.9 L153.1 203.5 L154.6 202.1 L156.1 200.7 L157.6 199.5 L159.1 198.2 L160.7 197 L162.2 195.8 L163.7 194.7 L165.2 193.5 L166.7 192.4 L168.2 191.3 L169.7 190.2 L171.2 189.1 L172.8 188 L174.3 186.9 L175.8 185.8 L177.3 184.6 L178.8 183.4 L180.3 182.2 L181.8 181 L183.3 179.7 L184.8 178.4 L186.4 177 L187.9 175.6 L189.4 174.1 L190.9 172.6 L192.4 171 L193.9 169.3 L195.4 167.5 L197 165.7 L198.5 163.8 L200 161.7 L201.5 159.6 L203 157.4 L204.5 155 L206 152.6 L207.5 150 L209.1 147.3 L210.6 144.5 L212.1 141.5 L213.6 138.4 L215.1 135.1 L216.6 131.8 L218.1 128.2 L219.6 124.5 L221.2 120.6 L222.7 116.6 L224.2 112.4 L225.7 108 L227.2 103.4 L228.7 98.6 L230.2 93.7 L231.7 88.5 L233.2 83.2 L234.8 77.6 L236.3 71.8 L237.8 65.8 L239.3 59.6 L240.8 53.1 L242.3 46.4 L243.8 39.5 L245.3 32.3 L246.9 24.9 L248.4 17.3 L249.9 9.3 L251.4 1.1 L252.9 -7.3 L254.4 -16.1 L255.9 -25.1 L257.4 -34.4 L259 -44 L260.5 -53.9 L262 -64 L263.5 -74.5" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="170" cy="190" r="3.6" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="115" cy="270" r="3.6" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="225" cy="110" r="3.6" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="170" y="248" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan>1</tspan></text>
+    <text x="225" y="248" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan>2</tspan></text>
+    <text x="107" y="195" font-size="15" fill="#222" text-anchor="end" xml:space="preserve"><tspan>1</tspan></text>
+    <text x="107" y="115" font-size="15" fill="#222" text-anchor="end" xml:space="preserve"><tspan>3</tspan></text>
+    <text x="123" y="284" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan>−1</tspan></text>
+    <text x="100" y="247" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan>O</tspan></text>
+    <text x="266" y="140" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">y</tspan><tspan> = </tspan><tspan font-style="italic">x</tspan></text>
+    <text x="223" y="58" font-size="15" fill="#222" text-anchor="end" xml:space="preserve"><tspan font-style="italic">y</tspan><tspan> = </tspan><tspan font-style="italic">f</tspan><tspan>(</tspan><tspan font-style="italic">x</tspan><tspan>)</tspan></text>
+    <text x="300" y="235" font-size="15" fill="#222" font-style="italic">x</text>
+    <text x="111" y="23" font-size="15" fill="#222" font-style="italic">y</text>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 275" width="375" height="275" role="img" aria-label="−b ≦ a ≦ b で 0，その外側で放物線 m = −(a + b)²，m = −(a − b)² となる m のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="375" height="275" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M12 60H346" marker-end="url(#arrow)"/><path d="M180 260V28" marker-end="url(#arrow)"/></g>
+  <path d="M15 238.2 L17.2 230.4 L19.4 222.7 L21.6 215.2 L23.8 207.9 L26 200.8 L28.2 193.8 L30.4 187.1 L32.6 180.5 L34.8 174 L37 167.8 L39.2 161.7 L41.4 155.8 L43.6 150.1 L45.8 144.6 L48 139.2 L50.2 134 L52.4 129 L54.6 124.2 L56.8 119.5 L59 115 L61.2 110.7 L63.4 106.6 L65.6 102.6 L67.8 98.8 L70 95.2 L72.2 91.8 L74.4 88.5 L76.6 85.4 L78.8 82.5 L81 79.8 L83.2 77.2 L85.4 74.9 L87.6 72.7 L89.8 70.6 L92 68.8 L94.2 67.1 L96.4 65.6 L98.6 64.3 L100.8 63.2 L103 62.2 L105.2 61.4 L107.4 60.8 L109.6 60.4 L111.8 60.1 L114 60 L246 60 L248.2 60.1 L250.4 60.4 L252.6 60.8 L254.8 61.4 L257 62.2 L259.2 63.2 L261.4 64.3 L263.6 65.6 L265.8 67.1 L268 68.8 L270.2 70.6 L272.4 72.7 L274.6 74.9 L276.8 77.2 L279 79.8 L281.2 82.5 L283.4 85.4 L285.6 88.5 L287.8 91.8 L290 95.2 L292.2 98.8 L294.4 102.6 L296.6 106.6 L298.8 110.7 L301 115 L303.2 119.5 L305.4 124.2 L307.6 129 L309.8 134 L312 139.2 L314.2 144.6 L316.4 150.1 L318.6 155.8 L320.8 161.7 L323 167.8 L325.2 174 L327.4 180.5 L329.6 187.1 L331.8 193.8 L334 200.8 L336.2 207.9 L338.4 215.2 L340.6 222.7 L342.8 230.4 L345 238.2" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="173" y="78" font-size="15" fill="#222" text-anchor="end" xml:space="preserve">O</text>
+    <text x="114" y="50" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">−<tspan font-style="italic">b</tspan></text>
+    <text x="246" y="50" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+    <text x="352" y="65" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="180" y="20" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">m</tspan></text>
+    <text x="75" y="139" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">m</tspan> = −(<tspan font-style="italic">a</tspan> + <tspan font-style="italic">b</tspan>)²</text>
+    <text x="285" y="179" font-size="15" fill="#222" text-anchor="end" xml:space="preserve"><tspan font-style="italic">m</tspan> = −(<tspan font-style="italic">a</tspan> − <tspan font-style="italic">b</tspan>)²</text>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 380" width="430" height="380" role="img" aria-label="直線 a + b = 1，放物線 b = (a − 2)²/4，直線 b = 0 で囲まれた，境界を含む領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="20" y="30" width="380" height="335"/></clipPath>
+  </defs>
+  <rect width="430" height="380" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M-52.2 -49.2 L135 138 L136.7 139.7 L138.5 141.4 L140.2 143.1 L141.9 144.7 L143.7 146.3 L145.4 147.9 L147.1 149.4 L148.9 150.9 L150.6 152.4 L152.3 153.9 L154.1 155.3 L155.8 156.7 L157.5 158.1 L159.3 159.4 L161 160.8 L162.7 162 L164.5 163.3 L166.2 164.5 L167.9 165.7 L169.7 166.9 L171.4 168 L173.1 169.1 L174.9 170.2 L176.6 171.3 L178.3 172.3 L180.1 173.3 L181.8 174.3 L183.5 175.2 L185.3 176.1 L187 177 L188.7 177.9 L190.5 178.7 L192.2 179.5 L193.9 180.2 L195.7 181 L197.4 181.7 L199.1 182.4 L200.9 183 L202.6 183.6 L204.3 184.2 L206.1 184.8 L207.8 185.3 L209.5 185.8 L211.3 186.3 L213 186.8 L214.7 187.2 L216.5 187.6 L218.2 187.9 L219.9 188.3 L221.7 188.6 L223.4 188.8 L225.1 189.1 L226.9 189.3 L228.6 189.5 L230.3 189.6 L232.1 189.8 L233.8 189.9 L235.5 189.9 L237.3 190 L239 190 L447 190 L447 450 L187 190 L-52.2 190Z" fill="#1f5f8b" fill-opacity="0.2"/>
+    <path d="M31 -18 L33.6 -12.8 L36.2 -7.7 L38.8 -2.7 L41.4 2.3 L44 7.2 L46.6 12 L49.2 16.8 L51.8 21.5 L54.4 26.2 L57 30.8 L59.6 35.3 L62.2 39.7 L64.8 44.1 L67.4 48.4 L70 52.7 L72.6 56.9 L75.2 61 L77.8 65.1 L80.4 69.1 L83 73 L85.6 76.9 L88.2 80.7 L90.8 84.4 L93.4 88.1 L96 91.7 L98.6 95.2 L101.2 98.7 L103.8 102.1 L106.4 105.5 L109 108.8 L111.6 112 L114.2 115.1 L116.8 118.2 L119.4 121.2 L122 124.2 L124.6 127.1 L127.2 129.9 L129.8 132.7 L132.4 135.4 L135 138" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+    <path d="M239 190 L243.7 189.9 L248.4 189.6 L253 189.1 L257.7 188.3 L262.4 187.4 L267.1 186.2 L271.8 184.8 L276.4 183.3 L281.1 181.5 L285.8 179.5 L290.5 177.3 L295.2 174.8 L299.8 172.2 L304.5 169.4 L309.2 166.3 L313.9 163 L318.6 159.6 L323.2 155.9 L327.9 152 L332.6 147.9 L337.3 143.6 L342 139 L346.6 134.3 L351.3 129.3 L356 124.2 L360.7 118.8 L365.4 113.2 L370 107.4 L374.7 101.4 L379.4 95.2 L384.1 88.8 L388.8 82.2 L393.4 75.3 L398.1 68.3 L402.8 61 L407.5 53.5 L412.2 45.8 L416.8 37.9 L421.5 29.8 L426.2 21.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+    <path d="M135 138 L187 190" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+  <path d="M12 190H415" stroke="#222" marker-end="url(#arrow)"/>
+  <path d="M135 370V18" stroke="#222" marker-end="url(#arrow)"/>
+  <g clip-path="url(#plot)">
+    <path d="M-52.2 -49.2 L135 138 L136.7 139.7 L138.5 141.4 L140.2 143.1 L141.9 144.7 L143.7 146.3 L145.4 147.9 L147.1 149.4 L148.9 150.9 L150.6 152.4 L152.3 153.9 L154.1 155.3 L155.8 156.7 L157.5 158.1 L159.3 159.4 L161 160.8 L162.7 162 L164.5 163.3 L166.2 164.5 L167.9 165.7 L169.7 166.9 L171.4 168 L173.1 169.1 L174.9 170.2 L176.6 171.3 L178.3 172.3 L180.1 173.3 L181.8 174.3 L183.5 175.2 L185.3 176.1 L187 177 L188.7 177.9 L190.5 178.7 L192.2 179.5 L193.9 180.2 L195.7 181 L197.4 181.7 L199.1 182.4 L200.9 183 L202.6 183.6 L204.3 184.2 L206.1 184.8 L207.8 185.3 L209.5 185.8 L211.3 186.3 L213 186.8 L214.7 187.2 L216.5 187.6 L218.2 187.9 L219.9 188.3 L221.7 188.6 L223.4 188.8 L225.1 189.1 L226.9 189.3 L228.6 189.5 L230.3 189.6 L232.1 189.8 L233.8 189.9 L235.5 189.9 L237.3 190 L239 190 L447 190" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M-52.2 190 L187 190 L447 450" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="135" cy="138" r="3.2" fill="#1f5f8b"/>
+    <circle cx="187" cy="190" r="3.2" fill="#1f5f8b"/>
+    <circle cx="239" cy="190" r="3.2" fill="#1f5f8b"/>
+    <text x="144" y="131" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="178" y="209" font-size="15" fill="#222" xml:space="preserve">1</text>
+    <text x="235" y="209" font-size="15" fill="#222" xml:space="preserve">2</text>
+    <text x="119" y="208" font-size="15" fill="#222" xml:space="preserve">O</text>
+    <text x="418" y="195" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="131" y="13" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+    <text x="189.6" y="273.2" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">a</tspan> + <tspan font-style="italic">b</tspan> = 1</text>
+    <text x="233.6" y="114.6" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">b</tspan> = (<tspan font-style="italic">a</tspan> − 2)²/4</text>
+  </g>
+</svg>

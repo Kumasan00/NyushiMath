@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 280" width="310" height="280" role="img" aria-label="正方形 0 &lt; x ≦ 1，0 &lt; y ≦ 1 から対角線 y = x を除いた範囲">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="310" height="280" fill="white"/>
+  <path d="M60 235H230V65H60Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M30 235H60M230 235H280" marker-end="url(#arrow)"/><path d="M60 262V235M60 65V25" marker-end="url(#arrow)"/></g>
+  <path d="M60 235L230 235" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M60 235L60 65" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M60 235L230 65" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M230 235L230 65" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M60 65L230 65" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="60" cy="235" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/><circle cx="230" cy="235" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/><circle cx="60" cy="65" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/><circle cx="230" cy="65" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="42" y="253" font-size="15" fill="#222">O</text>
+    <text x="226" y="254" font-size="15" fill="#222">1</text>
+    <text x="43" y="70" font-size="15" fill="#222">1</text>
+    <text x="286" y="240" font-size="15" fill="#222" font-style="italic">x</text>
+    <text x="56" y="18" font-size="15" fill="#222" font-style="italic">y</text>
+    <text x="238" y="58" font-size="15" fill="#222"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan></text>
+  </g>
+</svg>

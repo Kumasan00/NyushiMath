@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 446" width="412" height="446" role="img" aria-label="直線 b = 5 − 4|a| の下側で，放物線 b = 2a² − 5 とその接線 b = ±4a − 7 の上側の領域（境界を含む）">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="412" height="446" fill="white"/>
+  <path d="M82 258 L122 322 L124 325.2 L126 328.2 L128 331.2 L130 334.2 L132 337 L134 339.8 L136 342.4 L138 345 L140 347.6 L142 350 L144 352.4 L146 354.6 L148 356.8 L150 359 L152 361 L154 363 L156 364.8 L158 366.6 L160 368.4 L162 370 L164 371.6 L166 373 L168 374.4 L170 375.8 L172 377 L174 378.2 L176 379.2 L178 380.2 L180 381.2 L182 382 L184 382.8 L186 383.4 L188 384 L190 384.6 L192 385 L194 385.4 L196 385.6 L198 385.8 L200 386 L202 386 L204 386 L206 385.8 L208 385.6 L210 385.4 L212 385 L214 384.6 L216 384 L218 383.4 L220 382.8 L222 382 L224 381.2 L226 380.2 L228 379.2 L230 378.2 L232 377 L234 375.8 L236 374.4 L238 373 L240 371.6 L242 370 L244 368.4 L246 366.6 L248 364.8 L250 363 L252 361 L254 359 L256 356.8 L258 354.6 L260 352.4 L262 350 L264 347.6 L266 345 L268 342.4 L270 339.8 L272 337 L274 334.2 L276 331.2 L278 328.2 L280 325.2 L282 322 L322 258 L202 66 Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M26 226H378" marker-end="url(#arrow)"/><path d="M202 424.4V34" marker-end="url(#arrow)"/></g>
+  <path d="M82 226 L82 258 L322 258 L322 226" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M122 226 L122 322 L282 322 L282 226" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M82 258 L122 322 L124 325.2 L126 328.2 L128 331.2 L130 334.2 L132 337 L134 339.8 L136 342.4 L138 345 L140 347.6 L142 350 L144 352.4 L146 354.6 L148 356.8 L150 359 L152 361 L154 363 L156 364.8 L158 366.6 L160 368.4 L162 370 L164 371.6 L166 373 L168 374.4 L170 375.8 L172 377 L174 378.2 L176 379.2 L178 380.2 L180 381.2 L182 382 L184 382.8 L186 383.4 L188 384 L190 384.6 L192 385 L194 385.4 L196 385.6 L198 385.8 L200 386 L202 386 L204 386 L206 385.8 L208 385.6 L210 385.4 L212 385 L214 384.6 L216 384 L218 383.4 L220 382.8 L222 382 L224 381.2 L226 380.2 L228 379.2 L230 378.2 L232 377 L234 375.8 L236 374.4 L238 373 L240 371.6 L242 370 L244 368.4 L246 366.6 L248 364.8 L250 363 L252 361 L254 359 L256 356.8 L258 354.6 L260 352.4 L262 350 L264 347.6 L266 345 L268 342.4 L270 339.8 L272 337 L274 334.2 L276 331.2 L278 328.2 L280 325.2 L282 322 L322 258 L202 66 Z" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-linejoin="round"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="385" y="231" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="202" y="25" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+    <text x="197" y="242" font-size="15" fill="#222" text-anchor="end" xml:space="preserve">O</text>
+    <text x="210" y="64" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">5</text>
+    <text x="208" y="403" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">−5</text>
+    <text x="207" y="254" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">−1</text>
+    <text x="207" y="318" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">−3</text>
+    <text x="282" y="220" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">1</text>
+    <text x="324" y="220" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">3/2</text>
+    <text x="122" y="220" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">−1</text>
+    <text x="78" y="220" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">−3/2</text>
+  </g>
+</svg>

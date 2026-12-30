@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" role="img" aria-label="放物線 m = r²/4 − 1 の r が 2 より大きく 6 より小さい部分">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="20" y="30" width="320" height="280"/></clipPath>
+  </defs>
+  <rect width="360" height="320" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25 265H332" marker-end="url(#arrow)"/><path d="M70 308V28" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M70 290 L72.5 290 L75.1 289.9 L77.6 289.8 L80.1 289.6 L82.7 289.3 L85.2 289 L87.7 288.6 L90.3 288.2 L92.8 287.8 L95.3 287.2 L97.9 286.6 L100.4 286 L102.9 285.3 L105.5 284.6 L108 283.8 L110.5 282.9 L113.1 282 L115.6 281 L118.1 280 L120.7 278.9 L123.2 277.8 L125.7 276.6 L128.3 275.3 L130.8 274 L133.3 272.6 L135.9 271.2 L138.4 269.8 L140.9 268.2 L143.5 266.6 L146 265" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M298 65 L299.9 61.2 L301.8 57.4 L303.7 53.6 L305.6 49.7 L307.5 45.9 L309.4 41.9 L311.3 38 L313.2 34" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M298 265 L298 65 L70 65" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M146 265 L147.9 263.7 L149.8 262.4 L151.7 261.1 L153.6 259.8 L155.5 258.4 L157.4 256.9 L159.3 255.5 L161.2 254 L163.1 252.5 L165 250.9 L166.9 249.4 L168.8 247.8 L170.7 246.1 L172.6 244.4 L174.5 242.7 L176.4 241 L178.3 239.2 L180.2 237.4 L182.1 235.6 L184 233.8 L185.9 231.9 L187.8 229.9 L189.7 228 L191.6 226 L193.5 224 L195.4 221.9 L197.3 219.9 L199.2 217.8 L201.1 215.6 L203 213.4 L204.9 211.2 L206.8 209 L208.7 206.7 L210.6 204.4 L212.5 202.1 L214.4 199.8 L216.3 197.4 L218.2 194.9 L220.1 192.5 L222 190 L223.9 187.5 L225.8 184.9 L227.7 182.4 L229.6 179.8 L231.5 177.1 L233.4 174.4 L235.3 171.7 L237.2 169 L239.1 166.2 L241 163.4 L242.9 160.6 L244.8 157.8 L246.7 154.9 L248.6 151.9 L250.5 149 L252.4 146 L254.3 143 L256.2 139.9 L258.1 136.9 L260 133.8 L261.9 130.6 L263.8 127.4 L265.7 124.2 L267.6 121 L269.5 117.7 L271.4 114.4 L273.3 111.1 L275.2 107.7 L277.1 104.4 L279 100.9 L280.9 97.5 L282.8 94 L284.7 90.5 L286.6 86.9 L288.5 83.4 L290.4 79.8 L292.3 76.1 L294.2 72.4 L296.1 68.7 L298 65" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <circle cx="146" cy="265" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="298" cy="65" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="150" y="283" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">2</text>
+    <text x="298" y="283" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve">6</text>
+    <text x="62" y="70" font-size="15" fill="#222" text-anchor="end" xml:space="preserve">8</text>
+    <text x="62" y="295" font-size="15" fill="#222" text-anchor="end" xml:space="preserve">−1</text>
+    <text x="55" y="282" font-size="15" fill="#222" text-anchor="start" xml:space="preserve">O</text>
+    <text x="336" y="270" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text>
+    <text x="64" y="22" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">m</tspan></text>
+    <text x="118" y="150" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">m</tspan> = <tspan font-style="italic">r</tspan>²/4 − 1</text>
+  </g>
+</svg>

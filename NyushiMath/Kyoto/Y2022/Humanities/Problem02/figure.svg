@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 306" width="280" height="306" role="img" aria-label="三角柱 ABC-DEF" font-family="Times New Roman, serif" font-size="20">
+  <rect width="280" height="306" fill="#fff"/>
+  <g stroke="#000" stroke-width="1.5" stroke-linecap="round">
+    <line x1="50" y1="92" x2="234" y2="92"/>
+    <line x1="234" y1="92" x2="172" y2="30"/>
+    <line x1="172" y1="30" x2="50" y2="92"/>
+    <line x1="50" y1="92" x2="50" y2="276"/>
+    <line x1="234" y1="92" x2="234" y2="276"/>
+    <line x1="50" y1="276" x2="234" y2="276"/>
+  </g>
+  <g stroke="#000" stroke-width="1.5" stroke-dasharray="7 5">
+    <line x1="172" y1="30" x2="172" y2="214"/>
+    <line x1="50" y1="276" x2="172" y2="214"/>
+    <line x1="234" y1="276" x2="172" y2="214"/>
+  </g>
+  <g fill="#000">
+    <circle cx="50" cy="92" r="2.5"/>
+    <circle cx="234" cy="92" r="2.5"/>
+    <circle cx="172" cy="30" r="2.5"/>
+    <circle cx="50" cy="276" r="2.5"/>
+    <circle cx="234" cy="276" r="2.5"/>
+    <circle cx="172" cy="214" r="2.5"/>
+    <text x="28" y="98">A</text>
+    <text x="242" y="98">B</text>
+    <text x="152" y="28">C</text>
+    <text x="28" y="282">D</text>
+    <text x="242" y="282">E</text>
+    <text x="152" y="208">F</text>
+  </g>
+</svg>

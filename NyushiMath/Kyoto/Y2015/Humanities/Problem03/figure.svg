@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 205" width="350" height="205" role="img" aria-label="6点 A，B，C，D，E，F を結ぶ線分の図" font-family="Times New Roman, serif" font-size="18">
+  <rect width="350" height="205" fill="#fff"/>
+  <g stroke="#000" stroke-width="2.5">
+    <line x1="70" y1="150" x2="70" y2="50"/>
+    <line x1="70" y1="150" x2="170" y2="150"/>
+    <line x1="70" y1="50" x2="170" y2="50"/>
+    <line x1="170" y1="150" x2="170" y2="50"/>
+    <line x1="170" y1="150" x2="270" y2="150"/>
+    <line x1="170" y1="50" x2="270" y2="50"/>
+    <line x1="270" y1="150" x2="270" y2="50"/>
+  </g>
+  <g fill="#000">
+    <circle cx="70" cy="150" r="5"/>
+    <circle cx="70" cy="50" r="5"/>
+    <circle cx="170" cy="150" r="5"/>
+    <circle cx="170" cy="50" r="5"/>
+    <circle cx="270" cy="150" r="5"/>
+    <circle cx="270" cy="50" r="5"/>
+    <text x="70" y="178" text-anchor="middle">A</text>
+    <text x="70" y="36" text-anchor="middle">F</text>
+    <text x="170" y="178" text-anchor="middle">B</text>
+    <text x="170" y="36" text-anchor="middle">E</text>
+    <text x="270" y="178" text-anchor="middle">C</text>
+    <text x="270" y="36" text-anchor="middle">D</text>
+  </g>
+</svg>

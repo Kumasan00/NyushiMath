@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 205" width="350" height="205" role="img" aria-label="xy 平面上の6点を結ぶ線分の図" font-family="Times New Roman, serif" font-size="18">
+  <rect width="350" height="205" fill="#fff"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#000"/></marker></defs>
+  <g stroke="#000" stroke-width="1"><path d="M30 150H325" marker-end="url(#arrow)"/><path d="M70 180V12" marker-end="url(#arrow)"/></g>
+  <g stroke="#000" stroke-width="2.5">
+    <line x1="70" y1="150" x2="70" y2="50"/>
+    <line x1="70" y1="150" x2="170" y2="150"/>
+    <line x1="70" y1="50" x2="170" y2="50"/>
+    <line x1="170" y1="150" x2="170" y2="50"/>
+    <line x1="170" y1="150" x2="270" y2="150"/>
+    <line x1="170" y1="50" x2="270" y2="50"/>
+    <line x1="270" y1="150" x2="270" y2="50"/>
+  </g>
+  <g fill="#000">
+    <circle cx="70" cy="150" r="5"/>
+    <circle cx="70" cy="50" r="5"/>
+    <circle cx="170" cy="150" r="5"/>
+    <circle cx="170" cy="50" r="5"/>
+    <circle cx="270" cy="150" r="5"/>
+    <circle cx="270" cy="50" r="5"/>
+    <text x="52" y="170" text-anchor="middle">O</text>
+    <text x="170" y="172" text-anchor="middle">1</text>
+    <text x="270" y="172" text-anchor="middle">2</text>
+    <text x="56" y="46" text-anchor="middle">1</text>
+    <text x="331" y="155" font-style="italic">x</text>
+    <text x="52" y="20" font-style="italic">y</text>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 463 514" width="463" height="514" role="img" aria-label="3次関数 g(x) のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="14">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="463" height="514" fill="white"/>
+  <path d="M159.5 298 L159.5 268.37" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M124.5 268.37 L159.5 268.37" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M282 298 L282 370" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M124.5 370 L282 370" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M229.5 298 L229.5 330" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M124.5 330 L229.5 330" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M30 298 L429 298" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M124.5 490 L124.5 26" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="439" y="303" text-anchor="start" fill="#222" font-style="italic">x</text>
+  <text x="124.5" y="17" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <text x="129.5" y="314" text-anchor="start" fill="#222">O</text>
+  <path d="M74.1 485.42 L76.32 472.58 L78.54 460.22 L80.76 448.32 L82.98 436.88 L85.2 425.89 L87.42 415.34 L89.64 405.23 L91.86 395.54 L94.08 386.28 L96.3 377.44 L98.52 368.99 L100.74 360.95 L102.96 353.31 L105.18 346.04 L107.4 339.16 L109.62 332.64 L111.84 326.49 L114.06 320.7 L116.28 315.25 L118.5 310.14 L120.72 305.37 L122.94 300.93 L125.16 296.81 L127.38 293 L129.6 289.49 L131.82 286.28 L134.04 283.37 L136.26 280.73 L138.48 278.37 L140.7 276.29 L142.92 274.46 L145.14 272.89 L147.36 271.56 L149.58 270.48 L151.8 269.63 L154.02 269 L156.24 268.59 L158.46 268.39 L160.68 268.4 L162.9 268.6 L165.12 268.99 L167.34 269.57 L169.56 270.31 L171.78 271.23 L174 272.31 L176.22 273.53 L178.44 274.91 L180.66 276.42 L182.88 278.06 L185.1 279.83 L187.32 281.71 L189.54 283.71 L191.76 285.8 L193.98 287.99 L196.2 290.27 L198.42 292.63 L200.64 295.06 L202.86 297.56 L205.08 300.11 L207.3 302.72 L209.52 305.37 L211.74 308.05 L213.96 310.77 L216.18 313.51 L218.4 316.26 L220.62 319.02 L222.84 321.79 L225.06 324.54 L227.28 327.28 L229.5 330 L231.72 332.69 L233.94 335.35 L236.16 337.96 L238.38 340.52 L240.6 343.02 L242.82 345.46 L245.04 347.83 L247.26 350.12 L249.48 352.32 L251.7 354.42 L253.92 356.43 L256.14 358.33 L258.36 360.11 L260.58 361.76 L262.8 363.29 L265.02 364.68 L267.24 365.93 L269.46 367.02 L271.68 367.96 L273.9 368.73 L276.12 369.32 L278.34 369.73 L280.56 369.96 L282.78 369.99 L285 369.81 L287.22 369.43 L289.44 368.83 L291.66 368 L293.88 366.95 L296.1 365.65 L298.32 364.11 L300.54 362.31 L302.76 360.25 L304.98 357.93 L307.2 355.33 L309.42 352.44 L311.64 349.27 L313.86 345.8 L316.08 342.03 L318.3 337.94 L320.52 333.53 L322.74 328.8 L324.96 323.74 L327.18 318.33 L329.4 312.58 L331.62 306.47 L333.84 300 L336.06 293.15 L338.28 285.93 L340.5 278.33 L342.72 270.34 L344.94 261.94 L347.16 253.15 L349.38 243.93 L351.6 234.3 L353.82 224.24 L356.04 213.74 L358.26 202.8 L360.48 191.42 L362.7 179.57 L364.92 167.26 L367.14 154.48 L369.36 141.22 L371.58 127.48 L373.8 113.24 L376.02 98.501 L378.24 83.255 L380.46 67.494 L382.68 51.211 L384.9 34.398" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="159.5" cy="268.37" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="282" cy="370" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="124.5" cy="298" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="203.25" cy="298" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="334.5" cy="298" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="229.5" cy="330" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <text x="159.5" y="311" text-anchor="middle" fill="#222" font-size="12">1</text>
+  <path d="M154 314h11" stroke="#222" stroke-width="1"/>
+  <text x="159.5" y="325" text-anchor="middle" fill="#222" font-size="12">3</text>
+  <text x="209.25" y="276" text-anchor="middle" fill="#222" font-size="12">3</text>
+  <path d="M203.75 279h11" stroke="#222" stroke-width="1"/>
+  <text x="209.25" y="290" text-anchor="middle" fill="#222" font-size="12">4</text>
+  <text x="229.5" y="292" text-anchor="middle" fill="#222">1</text>
+  <text x="282" y="276" text-anchor="middle" fill="#222" font-size="12">3</text>
+  <path d="M276.5 279h11" stroke="#222" stroke-width="1"/>
+  <text x="282" y="290" text-anchor="middle" fill="#222" font-size="12">2</text>
+  <text x="341.5" y="314" text-anchor="middle" fill="#222">2</text>
+  <text x="110.5" y="262.37" text-anchor="middle" fill="#222" font-size="12">25</text>
+  <path d="M102.5 265.37h16" stroke="#222" stroke-width="1"/>
+  <text x="110.5" y="276.37" text-anchor="middle" fill="#222" font-size="12">27</text>
+  <text x="146.5" y="384" text-anchor="middle" fill="#222" font-size="12">9</text>
+  <path d="M141 387h11" stroke="#222" stroke-width="1"/>
+  <text x="146.5" y="398" text-anchor="middle" fill="#222" font-size="12">4</text>
+  <text x="138" y="391" text-anchor="end" fill="#222" font-size="12">−</text>
+  <text x="129.5" y="345" text-anchor="start" fill="#222">−1</text>
+  <text x="376.9" y="38.398" text-anchor="end" fill="#222" font-style="italic">y = g(x)</text>
+</svg>

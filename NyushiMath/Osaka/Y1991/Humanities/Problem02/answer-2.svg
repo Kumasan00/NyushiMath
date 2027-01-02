@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 300" width="390" height="300" role="img" aria-label="中心 (4/3, 0) の楕円" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="390" height="300" fill="white"/>
+  <path d="M20 150 L360 150" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M60 285 L60 15" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="370" y="155" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="60" y="8" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="51" y="165" text-anchor="middle" font-size="16" fill="#222"><tspan>O</tspan></text>
+  <path d="M60 34.53 L193.3 34.53" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M60 265.5 L193.3 265.5" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M193.3 265.5 L193.3 34.53" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M326.7 150 L326.5 144 L325.9 137.9 L325 131.9 L323.8 126 L322.1 120.1 L320.1 114.3 L317.8 108.6 L315.1 103 L312.1 97.58 L308.8 92.26 L305.2 87.11 L301.2 82.13 L297 77.33 L292.4 72.74 L287.6 68.35 L282.6 64.19 L277.2 60.26 L271.7 56.58 L266 53.16 L260 50 L253.9 47.12 L247.6 44.51 L241.1 42.2 L234.5 40.18 L227.8 38.46 L221.1 37.05 L214.2 35.95 L207.3 35.16 L200.3 34.69 L193.3 34.53 L186.4 34.69 L179.4 35.16 L172.5 35.95 L165.6 37.05 L158.8 38.46 L152.1 40.18 L145.6 42.2 L139.1 44.51 L132.8 47.12 L126.7 50 L120.7 53.16 L115 56.58 L109.4 60.26 L104.1 64.19 L99.05 68.35 L94.25 72.74 L89.71 77.33 L85.46 82.13 L81.51 87.11 L77.86 92.26 L74.53 97.58 L71.53 103 L68.86 108.6 L66.53 114.3 L64.54 120.1 L62.91 126 L61.64 131.9 L60.73 137.9 L60.18 144 L60 150 L60.18 156 L60.73 162.1 L61.64 168.1 L62.91 174 L64.54 179.9 L66.53 185.7 L68.86 191.4 L71.53 197 L74.53 202.4 L77.86 207.7 L81.51 212.9 L85.46 217.9 L89.71 222.7 L94.25 227.3 L99.05 231.6 L104.1 235.8 L109.4 239.7 L115 243.4 L120.7 246.8 L126.7 250 L132.8 252.9 L139.1 255.5 L145.6 257.8 L152.1 259.8 L158.8 261.5 L165.6 262.9 L172.5 264 L179.4 264.8 L186.4 265.3 L193.3 265.5 L200.3 265.3 L207.3 264.8 L214.2 264 L221.1 262.9 L227.8 261.5 L234.5 259.8 L241.1 257.8 L247.6 255.5 L253.9 252.9 L260 250 L266 246.8 L271.7 243.4 L277.2 239.7 L282.6 235.8 L287.6 231.6 L292.4 227.3 L297 222.7 L301.2 217.9 L305.2 212.9 L308.8 207.7 L312.1 202.4 L315.1 197 L317.8 191.4 L320.1 185.7 L322.1 179.9 L323.8 174 L325 168.1 L325.9 162.1 L326.5 156 Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="193.3" cy="150" r="2.2" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <text x="183.3" y="167" text-anchor="middle" font-size="14" fill="#222">4</text><path d="M178.3 171H188.3" stroke="#222" stroke-width="1"/><text x="183.3" y="184" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <text x="339.7" y="167" text-anchor="middle" font-size="14" fill="#222">8</text><path d="M334.7 171H344.7" stroke="#222" stroke-width="1"/><text x="339.7" y="184" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <text x="40" y="34.53" text-anchor="middle" font-size="14" fill="#222">2√3</text><path d="M31 38.53H49" stroke="#222" stroke-width="1"/><text x="40" y="51.53" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <text x="40" y="260.5" text-anchor="middle" font-size="14" fill="#222">2√3</text><path d="M31 264.5H49" stroke="#222" stroke-width="1"/><text x="40" y="277.5" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <text x="22" y="269.5" text-anchor="middle" font-size="16" fill="#222"><tspan>−</tspan></text>
+</svg>

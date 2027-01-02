@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 290" width="300" height="290" role="img" aria-label="原点を中心とし A(1) を頂点とする正五角形 ABCDE" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="300" height="290" fill="white"/>
+  <path d="M8.75 145 L281.75 145" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M140 276.25 L140 13.75" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M245 145 L172.45 45.139 L55.053 83.283 L55.053 206.72 L172.45 244.86Z" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="257" y="137" text-anchor="middle" font-size="15" xml:space="preserve">A</text>
+  <text x="182.45" y="38.139" text-anchor="middle" font-size="15" xml:space="preserve">B</text>
+  <text x="43.053" y="81.283" text-anchor="middle" font-size="15" xml:space="preserve">C</text>
+  <text x="43.053" y="216.72" text-anchor="middle" font-size="15" xml:space="preserve">D</text>
+  <text x="182.45" y="260.86" text-anchor="middle" font-size="15" xml:space="preserve">E</text>
+  <text x="257" y="163" text-anchor="middle" font-size="15" xml:space="preserve">1</text>
+</svg>

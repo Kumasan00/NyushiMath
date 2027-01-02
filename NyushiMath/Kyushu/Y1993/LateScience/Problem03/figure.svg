@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320" role="img" aria-label="x 軸上に左から並ぶ正三角形と，その頂点を通る曲線 y = 1/x" font-family="'Times New Roman', Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="560" height="320" fill="white"/>
+  <path d="M20 285 L526.2 285" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M45 310 L45 35" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="534.2" y="290" text-anchor="start" font-size="16"><tspan font-style="italic">x</tspan></text>
+  <text x="45" y="29" text-anchor="middle" font-size="16"><tspan font-style="italic">y</tspan></text>
+  <text x="39" y="302" text-anchor="end" font-size="16">O</text>
+  <path d="M110 44.6 L111.6 50.5 L113.3 56.2 L115 61.8 L116.7 67.2 L118.5 72.5 L120.4 77.7 L122.3 82.8 L124.2 87.7 L126.2 92.5 L128.2 97.2 L130.3 101.8 L132.4 106.3 L134.6 110.6 L136.8 114.9 L139.1 119 L141.5 123.1 L143.9 127 L146.4 130.9 L148.9 134.6 L151.5 138.3 L154.2 141.9 L156.9 145.4 L159.7 148.8 L162.6 152.1 L165.5 155.3 L168.5 158.5 L171.6 161.6 L174.8 164.6 L178 167.5 L181.4 170.4 L184.8 173.2 L188.3 175.9 L191.8 178.6 L195.5 181.2 L199.3 183.7 L203.1 186.2 L207.1 188.6 L211.1 191 L215.3 193.2 L219.6 195.5 L223.9 197.7 L228.4 199.8 L233 201.9 L237.7 203.9 L242.5 205.9 L247.4 207.8 L252.5 209.7 L257.7 211.5 L263 213.3 L268.5 215.1 L274 216.8 L279.8 218.4 L285.6 220.1 L291.7 221.7 L297.8 223.2 L304.1 224.7 L310.6 226.2 L317.3 227.6 L324.1 229 L331 230.4 L338.2 231.7 L345.5 233 L353 234.3 L360.7 235.5 L368.6 236.7 L376.7 237.9 L385 239 L393.5 240.2 L402.2 241.3 L411.2 242.3 L420.3 243.4 L429.7 244.4 L439.3 245.4 L449.2 246.3 L459.3 247.3 L469.7 248.2 L480.3 249.1 L491.2 250 L502.3 250.8 L513.8 251.7" fill="none" stroke="#1f5f8b" stroke-width="1.8"/>
+  <path d="M45 285 L140 120.5 L235 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="140" y="303" text-anchor="middle" font-size="16">2<tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="11">1</tspan></text>
+  <path d="M235 285 L274.3 216.9 L313.6 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="274.3" y="303" text-anchor="middle" font-size="16">2<tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="11">2</tspan></text>
+  <path d="M313.6 285 L343.8 232.7 L374 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="343.8" y="303" text-anchor="middle" font-size="16">2<tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="11">3</tspan></text>
+  <path d="M374 285 L399.5 240.9 L424.9 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M424.9 285 L447.3 246.2 L469.8 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M469.8 285 L490 249.9 L510.3 285" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="514" y="275" text-anchor="middle" font-size="16">⋯</text>
+  <text x="136.5" y="85.4" text-anchor="start" font-size="16"><tspan font-style="italic">y</tspan> =</text>
+  <text x="174.5" y="75.4" text-anchor="middle" font-size="13">1</text>
+  <path d="M167.5 79.4 L181.5 79.4" fill="none" stroke="#222" stroke-width="0.9"/>
+  <text x="174.5" y="91.4" text-anchor="middle" font-size="13"><tspan font-style="italic">x</tspan></text>
+</svg>

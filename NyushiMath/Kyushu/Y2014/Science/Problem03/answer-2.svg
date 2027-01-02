@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 262" width="276" height="262" role="img" aria-label="4点 (1, 0)，(0, 1)，(−1, 0)，(0, −1) を頂点とする正方形の周" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="276" height="262" fill="white"/>
+  <path d="M26.0 131.0 L250.0 131.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M138.0 236.0 L138.0 26.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="257.0" y="136.0" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="138.0" y="18.0" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <path d="M208.0 131.0 L138.0 61.0 L68.0 131.0 L138.0 201.0Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <text x="215.0" y="148.0" text-anchor="middle" fill="#222" xml:space="preserve">1</text>
+  <text x="59.0" y="148.0" text-anchor="middle" fill="#222" xml:space="preserve">−1</text>
+  <text x="145.0" y="59.0" text-anchor="start" fill="#222" xml:space="preserve">1</text>
+  <text x="145.0" y="215.0" text-anchor="start" fill="#222" xml:space="preserve">−1</text>
+  <text x="133.0" y="146.0" text-anchor="end" fill="#222" xml:space="preserve">O</text>
+</svg>

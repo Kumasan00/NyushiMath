@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250" role="img" aria-label="t と h_b の関係のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="360" height="250" fill="white"/>
+  <path d="M40.5 200 L326.5 200" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M60 226 L60 31" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="332.5" y="205" font-size="16" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">t</tspan></text>
+  <text x="60" y="23" font-size="16" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">h</tspan><tspan dy="4" font-size="11.2"><tspan font-style="italic">b</tspan></tspan></text>
+  <text x="55" y="216" font-size="16" text-anchor="end" fill="#222" xml:space="preserve"><tspan>O</tspan></text>
+  <text x="52" y="75" font-size="16" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">H</tspan></text>
+  <path d="M60 70 L190 70 L190 200" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M60 200 L60.03 197.45 L60.1 194.9 L60.23 192.35 L60.4 189.8 L60.63 187.26 L60.9 184.72 L61.23 182.19 L61.6 179.66 L62.02 177.15 L62.5 174.64 L63.02 172.14 L63.59 169.65 L64.21 167.18 L64.88 164.71 L65.6 162.26 L66.36 159.83 L67.18 157.41 L68.04 155 L68.94 152.62 L69.9 150.25 L70.9 147.9 L71.94 145.57 L73.03 143.27 L74.17 140.98 L75.35 138.72 L76.58 136.48 L77.84 134.26 L79.16 132.08 L80.51 129.91 L81.91 127.78 L83.35 125.67 L84.83 123.59 L86.35 121.54 L87.91 119.52 L89.51 117.53 L91.15 115.57 L92.82 113.65 L94.54 111.76 L96.29 109.9 L98.08 108.08 L99.9 106.29 L101.76 104.54 L103.65 102.82 L105.57 101.15 L107.53 99.51 L109.52 97.91 L111.54 96.35 L113.59 94.83 L115.67 93.35 L117.78 91.91 L119.91 90.51 L122.08 89.16 L124.26 87.84 L126.48 86.58 L128.72 85.35 L130.98 84.17 L133.27 83.03 L135.57 81.94 L137.9 80.9 L140.25 79.9 L142.62 78.94 L145 78.04 L147.41 77.18 L149.83 76.36 L152.26 75.6 L154.71 74.88 L157.18 74.21 L159.65 73.59 L162.14 73.02 L164.64 72.5 L167.15 72.02 L169.66 71.6 L172.19 71.23 L174.72 70.9 L177.26 70.63 L179.8 70.4 L182.35 70.23 L184.9 70.1 L187.45 70.03 L190 70 L307 70" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <path d="M190 203.25 L190 196.75" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M178 217H202" stroke="#222" stroke-width="0.9"/>
+  <text x="190" y="213" font-size="14" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>π</tspan><tspan font-style="italic">H</tspan></text>
+  <text x="190" y="229" font-size="14" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">k</tspan></text>
+</svg>

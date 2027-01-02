@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 300" width="330" height="300" role="img" aria-label="正六角形 A1…A6 と B1…B6 を上下の面とし，12 個の正三角形を側面とする立体" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="300" fill="white"/>
+  <path d="M285.74 211.32 L253.39 170.02" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M253.39 170.02 L132.65 158.95" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M132.65 158.95 L44.259 189.18" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M285.74 88.685 L253.39 170.02" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M197.35 58.454 L253.39 170.02" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M197.35 58.454 L132.65 158.95" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M76.612 69.519 L132.65 158.95" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M76.612 69.519 L44.259 189.18" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M132.65 141.05 L253.39 129.98" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M253.39 129.98 L285.74 88.685" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M285.74 88.685 L197.35 58.454" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M197.35 58.454 L76.612 69.519" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M76.612 69.519 L44.259 110.82" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M132.65 141.05 L44.259 110.82" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M197.35 241.55 L285.74 211.32" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M44.259 189.18 L76.612 230.48" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M197.35 241.55 L76.612 230.48" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M132.65 141.05 L197.35 241.55" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M253.39 129.98 L197.35 241.55" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M253.39 129.98 L285.74 211.32" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M285.74 88.685 L285.74 211.32" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M44.259 110.82 L44.259 189.18" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M44.259 110.82 L76.612 230.48" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M132.65 141.05 L76.612 230.48" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="128.65" y="132.05" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">1</tspan></text>
+  <text x="243.39" y="120.98" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">2</tspan></text>
+  <text x="301.74" y="88.685" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">3</tspan></text>
+  <text x="203.35" y="49.454" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">4</tspan></text>
+  <text x="70.612" y="60.519" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">5</tspan></text>
+  <text x="28.259" y="110.82" text-anchor="middle" fill="#222">A<tspan font-size="11" dy="4">6</tspan></text>
+  <text x="201.35" y="261.55" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">1</tspan></text>
+  <text x="301.74" y="225.32" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">2</tspan></text>
+  <text x="243.39" y="187.02" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">3</tspan></text>
+  <text x="138.65" y="177.95" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">4</tspan></text>
+  <text x="28.259" y="197.18" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">5</tspan></text>
+  <text x="70.612" y="250.48" text-anchor="middle" fill="#222">B<tspan font-size="11" dy="4">6</tspan></text>
+</svg>

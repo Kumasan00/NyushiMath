@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 275" width="290" height="275" role="img" aria-label="立方体 ABCD-EFGH と点 P，X" font-family="'Times New Roman', Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="290" height="275" fill="white"/>
+  <path d="M130 35 L33 96 L159 127 L256 66 L130 35" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M33 96 L33 217 L159 248 L256 187 L256 66" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M159 127 L159 248" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M130 35 L130 156" fill="none" stroke="#222" stroke-width="1.1" stroke-dasharray="2 3"/>
+  <path d="M130 156 L33 217" fill="none" stroke="#222" stroke-width="1.1" stroke-dasharray="2 3"/>
+  <path d="M130 156 L256 187" fill="none" stroke="#222" stroke-width="1.1" stroke-dasharray="2 3"/>
+  <path d="M130 35 L159 248" fill="none" stroke="#222" stroke-width="1.3"/>
+  <path d="M33 217 L189.22 49.57" fill="none" stroke="#222" stroke-width="1.3"/>
+  <text x="130" y="26" text-anchor="middle" font-size="17">A</text>
+  <text x="25" y="100" text-anchor="end" font-size="17">B</text>
+  <text x="166" y="144" text-anchor="start" font-size="17">C</text>
+  <text x="264" y="66" text-anchor="start" font-size="17">D</text>
+  <text x="131" y="176" text-anchor="middle" font-size="17">E</text>
+  <text x="26" y="233" text-anchor="end" font-size="17">F</text>
+  <text x="159" y="268" text-anchor="middle" font-size="17">G</text>
+  <text x="264" y="199" text-anchor="start" font-size="17">H</text>
+  <text x="194.22" y="40.57" text-anchor="start" font-size="17">P</text>
+  <text x="152" y="109" text-anchor="start" font-size="17">X</text>
+</svg>

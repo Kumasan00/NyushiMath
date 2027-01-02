@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="正方形 ABCD" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="200" height="200" fill="white"/>
+  <path d="M40 160 L160 160 L160 40 L40 40 Z" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="29" y="174" text-anchor="middle" font-size="16" fill="#222"><tspan>A</tspan></text>
+  <text x="171" y="174" text-anchor="middle" font-size="16" fill="#222"><tspan>B</tspan></text>
+  <text x="171" y="36" text-anchor="middle" font-size="16" fill="#222"><tspan>C</tspan></text>
+  <text x="29" y="36" text-anchor="middle" font-size="16" fill="#222"><tspan>D</tspan></text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 439.5 420.5" width="439.5" height="420.5" role="img" aria-label="曲線 y = cos x と直線 y = π/2 − x の間の 2 つの部分">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="439.5" height="420.5" fill="white"/>
+  <path d="M67.5 72.77 L67.5 127 L70.48 127.05 L73.47 127.19 L76.45 127.42 L79.44 127.75 L82.42 128.17 L85.41 128.68 L88.39 129.29 L91.38 129.98 L94.36 130.77 L97.35 131.65 L100.33 132.62 L103.31 133.67 L106.3 134.81 L109.28 136.04 L112.27 137.35 L115.25 138.75 L118.24 140.23 L121.22 141.79 L124.21 143.43 L127.19 145.14 L130.17 146.94 L133.16 148.8 L136.14 150.74 L139.13 152.75 L142.11 154.82 L145.1 156.97 L148.08 159.18 L151.07 161.44 L154.05 163.77 L157.04 166.16 L160.02 168.6 L163 171.1 L165.99 173.64 L168.97 176.23 L171.96 178.87 L174.94 181.55 L177.93 184.27 L180.91 187.03 L183.9 189.82 L186.88 192.64 L189.87 195.5 L192.85 198.37 L195.83 201.28 L198.82 204.2 L201.8 207.14 L204.79 210.09 L207.77 213.06 L210.76 216.03 L213.74 219.02 L216.73 222 L216.73 222 L219.71 224.98 L222.69 227.97 L225.68 230.94 L228.66 233.91 L231.65 236.86 L234.63 239.8 L237.62 242.72 L240.6 245.63 L243.59 248.5 L246.57 251.36 L249.56 254.18 L252.54 256.97 L255.52 259.73 L258.51 262.45 L261.49 265.13 L264.48 267.77 L267.46 270.36 L270.45 272.9 L273.43 275.4 L276.42 277.84 L279.4 280.23 L282.38 282.56 L285.37 284.82 L288.35 287.03 L291.34 289.18 L294.32 291.25 L297.31 293.26 L300.29 295.2 L303.28 297.06 L306.26 298.86 L309.25 300.57 L312.23 302.21 L315.21 303.77 L318.2 305.25 L321.18 306.65 L324.17 307.96 L327.15 309.19 L330.14 310.33 L333.12 311.38 L336.11 312.35 L339.09 313.23 L342.08 314.02 L345.06 314.71 L348.04 315.32 L351.03 315.83 L354.01 316.25 L357 316.58 L359.98 316.81 L362.97 316.95 L365.95 317 L311.73 317 Z" fill="#8fbbd9" fill-opacity="0.45"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 222H409.5" marker-end="url(#arrow)"/><path d="M67.5 402.5V127"/><path d="M67.5 72.77V32" marker-end="url(#arrow)"/></g>
+  <path d="M67.5 317 L311.73 317" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M311.73 317 L311.73 222" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M365.95 317 L365.95 222" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M311.73 317 L365.95 371.23" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M67.5 127 L67.5 72.77" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M67.5 72.77 L311.73 317" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M67.5 127 L70.48 127.05 L73.47 127.19 L76.45 127.42 L79.44 127.75 L82.42 128.17 L85.41 128.68 L88.39 129.29 L91.38 129.98 L94.36 130.77 L97.35 131.65 L100.33 132.62 L103.31 133.67 L106.3 134.81 L109.28 136.04 L112.27 137.35 L115.25 138.75 L118.24 140.23 L121.22 141.79 L124.21 143.43 L127.19 145.14 L130.17 146.94 L133.16 148.8 L136.14 150.74 L139.13 152.75 L142.11 154.82 L145.1 156.97 L148.08 159.18 L151.07 161.44 L154.05 163.77 L157.04 166.16 L160.02 168.6 L163 171.1 L165.99 173.64 L168.97 176.23 L171.96 178.87 L174.94 181.55 L177.93 184.27 L180.91 187.03 L183.9 189.82 L186.88 192.64 L189.87 195.5 L192.85 198.37 L195.83 201.28 L198.82 204.2 L201.8 207.14 L204.79 210.09 L207.77 213.06 L210.76 216.03 L213.74 219.02 L216.73 222 L219.71 224.98 L222.69 227.97 L225.68 230.94 L228.66 233.91 L231.65 236.86 L234.63 239.8 L237.62 242.72 L240.6 245.63 L243.59 248.5 L246.57 251.36 L249.56 254.18 L252.54 256.97 L255.52 259.73 L258.51 262.45 L261.49 265.13 L264.48 267.77 L267.46 270.36 L270.45 272.9 L273.43 275.4 L276.42 277.84 L279.4 280.23 L282.38 282.56 L285.37 284.82 L288.35 287.03 L291.34 289.18 L294.32 291.25 L297.31 293.26 L300.29 295.2 L303.28 297.06 L306.26 298.86 L309.25 300.57 L312.23 302.21 L315.21 303.77 L318.2 305.25 L321.18 306.65 L324.17 307.96 L327.15 309.19 L330.14 310.33 L333.12 311.38 L336.11 312.35 L339.09 313.23 L342.08 314.02 L345.06 314.71 L348.04 315.32 L351.03 315.83 L354.01 316.25 L357 316.58 L359.98 316.81 L362.97 316.95 L365.95 317" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M311.73 317 L365.95 317" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M216.73 219v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M311.73 219v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M365.95 219v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M64.5 317h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+  <circle cx="67.5" cy="127" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="67.5" cy="72.77" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="216.73" cy="222" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="311.73" cy="317" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="365.95" cy="317" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="206.73" y="240" text-anchor="middle">π/2</text>
+  <text x="307.73" y="213" text-anchor="middle">1 + π/2</text>
+  <text x="365.95" y="213" text-anchor="middle">π</text>
+  <text x="60.5" y="132" text-anchor="end">1</text>
+  <text x="60.5" y="77.77" text-anchor="end">π/2</text>
+  <text x="60.5" y="322" text-anchor="end">−1</text>
+  <text x="61.5" y="239" text-anchor="end">O</text>
+  <text x="139.25" y="130.52" text-anchor="start"><tspan font-style="italic">y</tspan> = π/2 − <tspan font-style="italic">x</tspan></text>
+  <text x="111" y="176.63" text-anchor="middle"><tspan font-style="italic">y</tspan> = cos <tspan font-style="italic">x</tspan></text>
+  <text x="414.5" y="227" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+  <text x="67.5" y="24" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+  </g>
+</svg>

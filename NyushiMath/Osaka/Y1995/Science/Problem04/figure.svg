@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 240" width="620" height="240" role="img" aria-label="曲線 C に接しながら傾いてゆく正三角形 PQR">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="620" height="240" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <path d="M16.7 207.7 L23.5 203.3 L30.2 199.2 L37 195.4 L43.8 191.8 L50.6 188.4 L57.3 185.3 L64.1 182.4 L70.9 179.7 L77.7 177.3 L84.4 175.1 L91.2 173.1 L98 171.3 L104.7 169.8 L111.5 168.5 L118.3 167.3 L125.1 166.4 L131.8 165.8 L138.6 165.3 L145.4 165 L152.2 165 L158.9 165.2 L165.7 165.6 L172.5 166.2 L179.2 167 L186 168 L192.8 169.3 L199.6 170.7 L206.3 172.4 L213.1 174.3 L219.9 176.5 L226.6 178.8 L233.4 181.4 L240.2 184.2 L247 187.2 L253.7 190.5 L260.5 194 L267.3 197.8 L274.1 201.8 L280.8 206 L287.6 210.6" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M150 34.7 L74.8 165 L225.2 165Z" fill="none" stroke="#222" stroke-width="1.4"/>
+    <circle cx="150" cy="165" r="3" fill="#222"/>
+    <text x="150" y="26.7" font-size="16" text-anchor="middle">P</text>
+    <text x="63.8" y="168" font-size="16" text-anchor="middle">Q</text>
+    <text x="237.2" y="168" font-size="16" text-anchor="middle">R</text>
+    <text x="150" y="156" font-size="16" text-anchor="middle">M</text>
+    <text x="150" y="185" font-size="14" text-anchor="middle">(0, <tspan font-style="italic">f</tspan>(0))</text>
+    <path d="M162 21.7Q180 21.7 196 30.7" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="290.6" y="227.6" font-size="16" text-anchor="middle"><tspan font-style="italic">C</tspan></text>
+    <path d="M326.7 207.7 L333.5 203.3 L340.2 199.2 L347 195.4 L353.8 191.8 L360.6 188.4 L367.3 185.3 L374.1 182.4 L380.9 179.7 L387.7 177.3 L394.4 175.1 L401.2 173.1 L408 171.3 L414.7 169.8 L421.5 168.5 L428.3 167.3 L435.1 166.4 L441.8 165.8 L448.6 165.3 L455.4 165 L462.1 165 L468.9 165.2 L475.7 165.6 L482.5 166.2 L489.2 167 L496 168 L502.8 169.3 L509.6 170.7 L516.3 172.4 L523.1 174.3 L529.9 176.5 L536.6 178.8 L543.4 181.4 L550.2 184.2 L557 187.2 L563.7 190.5 L570.5 194 L577.3 197.8 L584.1 201.8 L590.8 206 L597.6 210.6" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M505.8 29.9 L391.7 128.1 L533.8 177.8Z" fill="none" stroke="#222" stroke-width="1.4"/>
+    <circle cx="462.8" cy="152.9" r="3" fill="#222"/>
+    <text x="505.8" y="21.9" font-size="16" text-anchor="middle">P</text>
+    <text x="380.7" y="131.1" font-size="16" text-anchor="middle">Q</text>
+    <text x="545.8" y="174.8" font-size="16" text-anchor="middle">R</text>
+    <text x="465.8" y="143.9" font-size="16" text-anchor="middle">M</text>
+    <text x="600.6" y="227.6" font-size="16" text-anchor="middle"><tspan font-style="italic">C</tspan></text>
+  </g>
+</svg>

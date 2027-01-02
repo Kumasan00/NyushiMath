@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 449 266" width="449" height="266" role="img" aria-label="単調に増加し直線 S = 2 に近づく S(a) のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="14">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="449" height="266" fill="white"/>
+  <path d="M65 58 L415 58" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M115 218 L115 175.72" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M65 175.72 L115 175.72" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M40 218 L415 218" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M65 242 L65 26" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="425" y="223" text-anchor="start" fill="#222" font-style="italic">a</text>
+  <text x="65" y="17" text-anchor="middle" fill="#222" font-style="italic">S</text>
+  <text x="60" y="233" text-anchor="end" fill="#222">O</text>
+  <path d="M65 218 L68.45 217.64 L71.9 216.61 L75.35 215.01 L78.8 212.92 L82.25 210.41 L85.7 207.54 L89.15 204.39 L92.6 200.98 L96.05 197.38 L99.5 193.63 L102.95 189.75 L106.4 185.79 L109.85 181.77 L113.3 177.72 L116.75 173.66 L120.2 169.61 L123.65 165.59 L127.1 161.6 L130.55 157.67 L134 153.8 L137.45 150.01 L140.9 146.29 L144.35 142.66 L147.8 139.13 L151.25 135.68 L154.7 132.34 L158.15 129.1 L161.6 125.96 L165.05 122.92 L168.5 119.98 L171.95 117.15 L175.4 114.42 L178.85 111.79 L182.3 109.26 L185.75 106.83 L189.2 104.5 L192.65 102.25 L196.1 100.11 L199.55 98.048 L203 96.076 L206.45 94.19 L209.9 92.386 L213.35 90.661 L216.8 89.014 L220.25 87.441 L223.7 85.94 L227.15 84.508 L230.6 83.143 L234.05 81.842 L237.5 80.603 L240.95 79.423 L244.4 78.3 L247.85 77.231 L251.3 76.215 L254.75 75.249 L258.2 74.331 L261.65 73.458 L265.1 72.629 L268.55 71.842 L272 71.095 L275.45 70.386 L278.9 69.713 L282.35 69.075 L285.8 68.47 L289.25 67.897 L292.7 67.353 L296.15 66.838 L299.6 66.35 L303.05 65.888 L306.5 65.45 L309.95 65.035 L313.4 64.643 L316.85 64.272 L320.3 63.921 L323.75 63.588 L327.2 63.274 L330.65 62.977 L334.1 62.696 L337.55 62.43 L341 62.179 L344.45 61.942 L347.9 61.717 L351.35 61.505 L354.8 61.305 L358.25 61.116 L361.7 60.938 L365.15 60.769 L368.6 60.61 L372.05 60.46 L375.5 60.318 L378.95 60.184 L382.4 60.058 L385.85 59.939 L389.3 59.826 L392.75 59.72 L396.2 59.62 L399.65 59.526 L403.1 59.437 L406.55 59.353 L410 59.274" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="65" cy="218" r="3.5" fill="white" stroke="#222" stroke-width="1.4"/>
+  <circle cx="115" cy="175.72" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <text x="115" y="234" text-anchor="middle" fill="#222">1</text>
+  <text x="59" y="63" text-anchor="end" fill="#222">2</text>
+  <text x="61" y="180.72" text-anchor="end" fill="#222">2 − 4/<tspan font-style="italic">e</tspan></text>
+  <text x="229" y="105.39" text-anchor="start" fill="#222" font-style="italic">S = S(a)</text>
+</svg>

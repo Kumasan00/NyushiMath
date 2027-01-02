@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 401 236" width="401" height="236" role="img" aria-label="三角形 AEF と，辺 AE 上の B，G，辺 AF 上の D，BF と ED の交点 C，EF の延長上の R" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <rect width="401" height="236" fill="white"/>
+  <path d="M150 30 L30 206 L371.33 206" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M150 30 L286 206" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M30 206 L240.67 147.33" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M110 88.67 L286 206" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M110 88.67 L371.33 206" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M90 118 L371.33 206" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M150 30 L110 88.67 L210.57 155.71 L240.67 147.33 Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="150" cy="30" r="3" fill="#222"/>
+  <circle cx="110" cy="88.67" r="3" fill="#222"/>
+  <circle cx="90" cy="118" r="3" fill="#222"/>
+  <circle cx="30" cy="206" r="3" fill="#222"/>
+  <circle cx="286" cy="206" r="3" fill="#222"/>
+  <circle cx="371.33" cy="206" r="3" fill="#222"/>
+  <circle cx="240.67" cy="147.33" r="3" fill="#222"/>
+  <circle cx="210.57" cy="155.71" r="3" fill="#222"/>
+  <text x="150" y="20" text-anchor="middle" fill="#222">A</text>
+  <text x="95" y="87.67" text-anchor="middle" fill="#222">B</text>
+  <text x="75" y="117" text-anchor="middle" fill="#222">G</text>
+  <text x="26" y="228" text-anchor="middle" fill="#222">E</text>
+  <text x="286" y="228" text-anchor="middle" fill="#222">F</text>
+  <text x="371.33" y="228" text-anchor="middle" fill="#222">R</text>
+  <text x="255.67" y="142.33" text-anchor="middle" fill="#222">D</text>
+  <text x="206.57" y="178.71" text-anchor="middle" fill="#222">C</text>
+</svg>

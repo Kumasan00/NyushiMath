@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 290" width="300" height="290" role="img" aria-label="6 区画 × 6 区画の碁盤の目。対角線 AB より左上の部分に斜線がある" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="300" height="290" fill="white"/>
+  <path d="M45.4 232 L57.8 219.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M81.4 196 L93.8 183.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M117.4 160 L129.8 147.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M153.4 124 L165.8 111.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M189.6 87.8 L201.8 75.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M225.6 51.8 L238 39.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M34.6 232 L57.8 208.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M70.6 196 L93.8 172.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M106.6 160 L129.8 136.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M142.8 123.8 L165.8 100.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M178.6 88 L201.8 64.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M214.6 52 L238 28.6" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M23.8 232 L57.8 198" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M59.8 196 L93.8 162" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M95.8 160 L129.8 126" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M131.8 124 L165.8 90" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M167.8 88 L201.8 54" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M203.8 52 L238 17.8" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 230.2 L232.6 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 219.4 L221.8 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 208.6 L211 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 197.8 L200.2 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 187 L189.4 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 176.2 L178.6 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 165.4 L167.8 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 154.6 L157 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 143.8 L146.2 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 133 L135.4 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 122.2 L124.6 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 111.4 L113.8 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 100.6 L103 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 89.8 L92.2 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 79 L81.4 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 68.2 L70.6 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 57.4 L59.8 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 46.6 L49 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 35.8 L38.2 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 25 L27.4 12.4" fill="none" stroke="#666" stroke-width="1"/>
+  <path d="M14.8 232 L58 232 L58 196 L94 196 L94 160 L130 160 L130 124 L166 124 L166 88 L202 88 L202 52 L238 52 L238 12.4" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M40 250 L40 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 250 L256 250" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M76 250 L76 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 214 L256 214" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M112 250 L112 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 178 L256 178" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M148 250 L148 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 142 L256 142" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M184 250 L184 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 106 L256 106" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M220 250 L220 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 70 L256 70" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M256 250 L256 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <path d="M40 34 L256 34" fill="none" stroke="#222" stroke-width="2.4"/>
+  <circle cx="40" cy="250" r="6" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <text x="24" y="266" text-anchor="middle" fill="#222">A</text>
+  <circle cx="256" cy="34" r="6" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <text x="272" y="28" text-anchor="middle" fill="#222">B</text>
+</svg>

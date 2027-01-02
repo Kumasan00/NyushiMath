@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 220" width="440" height="220" role="img" aria-label="y = e^x/(e^x+1) のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="440" height="220" fill="white"/>
+  <path d="M16 50 L424 50" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+  <path d="M12.6 180 L430.8 180" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M220 199.5 L220 11" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="428.8" y="198" text-anchor="middle" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="208" y="19" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="210" y="197" text-anchor="middle" fill="#222">O</text>
+  <path d="M16 179.7 L19.4 179.6 L22.8 179.6 L26.2 179.6 L29.6 179.5 L33 179.5 L36.4 179.4 L39.8 179.4 L43.2 179.3 L46.6 179.2 L50 179.1 L53.4 179 L56.8 178.9 L60.2 178.8 L63.6 178.7 L67 178.6 L70.4 178.4 L73.8 178.3 L77.2 178.1 L80.6 177.9 L84 177.7 L87.4 177.4 L90.8 177.2 L94.2 176.9 L97.6 176.5 L101 176.2 L104.4 175.8 L107.8 175.4 L111.2 174.9 L114.6 174.4 L118 173.8 L121.4 173.2 L124.8 172.5 L128.2 171.8 L131.6 171 L135 170.1 L138.4 169.2 L141.8 168.2 L145.2 167 L148.6 165.8 L152 164.5 L155.4 163.1 L158.8 161.6 L162.2 159.9 L165.6 158.2 L169 156.3 L172.4 154.3 L175.8 152.2 L179.2 149.9 L182.6 147.5 L186 145 L189.4 142.4 L192.8 139.7 L196.2 136.9 L199.6 133.9 L203 130.9 L206.4 127.8 L209.8 124.7 L213.2 121.5 L216.6 118.2 L220 115 L223.4 111.8 L226.8 108.5 L230.2 105.3 L233.6 102.2 L237 99.1 L240.4 96.1 L243.8 93.1 L247.2 90.3 L250.6 87.6 L254 85 L257.4 82.5 L260.8 80.1 L264.2 77.8 L267.6 75.7 L271 73.7 L274.4 71.8 L277.8 70.1 L281.2 68.4 L284.6 66.9 L288 65.5 L291.4 64.2 L294.8 63 L298.2 61.8 L301.6 60.8 L305 59.9 L308.4 59 L311.8 58.2 L315.2 57.5 L318.6 56.8 L322 56.2 L325.4 55.6 L328.8 55.1 L332.2 54.6 L335.6 54.2 L339 53.8 L342.4 53.5 L345.8 53.1 L349.2 52.8 L352.6 52.6 L356 52.3 L359.4 52.1 L362.8 51.9 L366.2 51.7 L369.6 51.6 L373 51.4 L376.4 51.3 L379.8 51.2 L383.2 51.1 L386.6 51 L390 50.9 L393.4 50.8 L396.8 50.7 L400.2 50.6 L403.6 50.6 L407 50.5 L410.4 50.5 L413.8 50.4 L417.2 50.4 L420.6 50.4 L424 50.3" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="220" cy="115" r="3.5" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <text x="211" y="45" text-anchor="middle" fill="#222">1</text>
+  <text x="210" y="112" text-anchor="end" fill="#222">1/2</text>
+</svg>

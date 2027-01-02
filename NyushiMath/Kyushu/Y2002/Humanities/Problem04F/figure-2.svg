@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 165" width="270" height="165" role="img" aria-label="折れ線グラフの一部を直線 y = k に関して折り返した図" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="270" height="165" fill="white"/>
+  <path d="M35 135 L253 135" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M35 145 L35 17" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M35 69 L233 69" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M233 69 L233 135" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M35 135 L79 91 L101 113 L189 25 L233 69" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M145 69 L189 113 L233 69" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="2 3"/>
+  <text x="28" y="140" text-anchor="end" font-size="15" fill="#222" xml:space="preserve">O</text>
+  <text x="28" y="74" text-anchor="end" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">k</tspan></text>
+  <text x="233" y="151" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">n</tspan></text>
+  <text x="258" y="140" text-anchor="start" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="25" y="23" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+</svg>

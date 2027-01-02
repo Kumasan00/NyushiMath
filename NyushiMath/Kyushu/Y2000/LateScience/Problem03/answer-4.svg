@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 247" width="374" height="247" role="img" aria-label="中心 (2/3, 0)，半径 2/3 の円の上半分と原点" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="374" height="247" fill="white"/>
+  <path d="M26 176 L348.5 176" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="358.5" y="181" text-anchor="start" font-size="15" fill="#222" font-style="italic">x</text>
+  <path d="M78.5 221 L78.5 26" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="78.5" y="18" text-anchor="middle" font-size="15" fill="#222" font-style="italic">y</text>
+  <text x="72.5" y="192" text-anchor="end" font-size="15" fill="#222">O</text>
+  <path d="M178.5 176 L178.5 76" fill="none" stroke="#888" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M78.5 76 L178.5 76" fill="none" stroke="#888" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M278.5 176 L278.4 170.8 L278 165.5 L277.3 160.4 L276.3 155.2 L275.1 150.1 L273.6 145.1 L271.9 140.2 L269.9 135.3 L267.6 130.6 L265.1 126 L262.4 121.5 L259.4 117.2 L256.2 113.1 L252.8 109.1 L249.2 105.3 L245.4 101.7 L241.4 98.3 L237.3 95.1 L233 92.1 L228.5 89.4 L223.9 86.9 L219.2 84.6 L214.3 82.6 L209.4 80.9 L204.4 79.4 L199.3 78.2 L194.1 77.2 L189 76.5 L183.7 76.1 L178.5 76 L173.3 76.1 L168 76.5 L162.9 77.2 L157.7 78.2 L152.6 79.4 L147.6 80.9 L142.7 82.6 L137.8 84.6 L133.1 86.9 L128.5 89.4 L124 92.1 L119.7 95.1 L115.6 98.3 L111.6 101.7 L107.8 105.3 L104.2 109.1 L100.8 113.1 L97.6 117.2 L94.6 121.5 L91.9 126 L89.4 130.6 L87.1 135.3 L85.1 140.2 L83.4 145.1 L81.9 150.1 L80.7 155.2 L79.7 160.4 L79 165.5 L78.6 170.8 L78.5 176" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="78.5" cy="176" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="278.5" cy="176" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="178.5" cy="176" r="2.8" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <text x="178.5" y="194" text-anchor="middle" font-size="15" fill="#222">2/3</text>
+  <text x="278.5" y="194" text-anchor="middle" font-size="15" fill="#222">4/3</text>
+  <text x="71.5" y="81" text-anchor="end" font-size="15" fill="#222">2/3</text>
+</svg>

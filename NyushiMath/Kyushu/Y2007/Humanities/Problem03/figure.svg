@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="左上から反時計まわりに A，B，C，D と並ぶ正方形" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="220" height="220" fill="white"/>
+  <path d="M35 185 L185 185 L185 35 L35 35Z" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="23" y="31" text-anchor="middle" fill="#222">A</text>
+  <text x="23" y="201" text-anchor="middle" fill="#222">B</text>
+  <text x="197" y="201" text-anchor="middle" fill="#222">C</text>
+  <text x="197" y="31" text-anchor="middle" fill="#222">D</text>
+</svg>

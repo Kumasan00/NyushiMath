@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 318" width="440" height="318" role="img" aria-label="立方体 ABCD-EFGH と，辺 AE，CG の中点 L，M，辺 AB 上の点 X" font-family="'Times New Roman', Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="440" height="318" fill="white"/>
+  <path d="M40 82 L250 82 L406 28 L196 28 L40 82" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M40 82 L40 292 L250 292 L250 82" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M250 292 L406 238 L406 28" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M196 28 L196 238 L40 292" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M196 238 L406 238" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="29" y="84" text-anchor="middle" font-size="16">A</text>
+  <text x="263" y="99" text-anchor="middle" font-size="16">B</text>
+  <text x="418" y="30" text-anchor="middle" font-size="16">C</text>
+  <text x="194" y="20" text-anchor="middle" font-size="16">D</text>
+  <text x="29" y="302" text-anchor="middle" font-size="16">E</text>
+  <text x="260" y="309" text-anchor="middle" font-size="16">F</text>
+  <text x="419" y="246" text-anchor="middle" font-size="16">G</text>
+  <text x="184" y="233" text-anchor="middle" font-size="16">H</text>
+  <circle cx="40" cy="187" r="3" fill="#222"/>
+  <text x="27" y="192" text-anchor="middle" font-size="16">L</text>
+  <circle cx="406" cy="133" r="3" fill="#222"/>
+  <text x="420" y="139" text-anchor="middle" font-size="16">M</text>
+  <circle cx="111.4" cy="82" r="3" fill="#222"/>
+  <text x="111.4" y="102" text-anchor="middle" font-size="16">X</text>
+</svg>

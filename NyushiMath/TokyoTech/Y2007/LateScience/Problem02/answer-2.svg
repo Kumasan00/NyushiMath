@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" width="320" height="360" role="img" aria-label="(0, 2) から増加し，直線 x = π/2 に漸近する下に凸の曲線" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="320" height="360" fill="white"/>
+  <path d="M269.91 321 L269.91 39.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M22 300 L302 300" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M50 321 L50 39.6" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="307" y="305" text-anchor="start" font-size="16" font-style="italic" fill="#222">x</text>
+  <text x="50" y="32.6" text-anchor="middle" font-size="16" font-style="italic" fill="#222">y</text>
+  <path d="M50 216 L52.8 216 L55.6 216 L58.4 216 L61.2 216 L64 216 L66.8 216 L69.6 216 L72.4 216 L75.2 216 L78 215.99 L80.8 215.99 L83.6 215.98 L86.4 215.98 L89.2 215.97 L92 215.96 L94.8 215.95 L97.6 215.93 L100.4 215.92 L103.2 215.9 L106 215.87 L108.8 215.84 L111.6 215.81 L114.4 215.77 L117.2 215.72 L120 215.67 L122.8 215.61 L125.6 215.54 L128.4 215.46 L131.2 215.38 L134 215.28 L136.8 215.16 L139.6 215.04 L142.4 214.89 L145.2 214.74 L148 214.56 L150.8 214.36 L153.6 214.14 L156.4 213.89 L159.2 213.62 L162 213.31 L164.8 212.97 L167.6 212.6 L170.4 212.18 L173.2 211.71 L176 211.2 L178.8 210.62 L181.6 209.99 L184.4 209.28 L187.2 208.5 L190 207.62 L192.8 206.65 L195.6 205.56 L198.4 204.35 L201.2 202.99 L204 201.47 L206.8 199.76 L209.6 197.83 L212.4 195.65 L215.2 193.19 L218 190.38 L220.8 187.17 L223.6 183.49 L226.4 179.23 L229.2 174.27 L232 168.47 L234.8 161.6 L237.6 153.39 L240.4 143.45 L243.2 131.23 L246 115.92 L248.8 96.285 L251.6 70.324 L253.42 48.527" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="50" cy="216" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="45" y="317" text-anchor="end" font-size="16" fill="#222">O</text>
+  <text x="41" y="221" text-anchor="end" font-size="16" fill="#222">2</text>
+  <path d="M276.91 318H290.91" stroke="#222" stroke-width="1"/>
+  <text x="283.91" y="314" text-anchor="middle" font-size="14" fill="#222">π</text>
+  <text x="283.91" y="331" text-anchor="middle" font-size="14" fill="#222">2</text>
+  <text x="202" y="187.47" text-anchor="end" font-size="16" font-style="italic" fill="#222">y = g(x)</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 428 382" width="428" height="382" role="img" aria-label="放物線 y = (x - 4)^2/4 + 1 と 2 直線 y = -2x + 5，y = x - 4 で囲まれた領域と三角形 OAB" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="428" height="382" fill="white"/>
+  <path d="M79 72 L81.52 77 L84.04 81.93 L86.56 86.78 L89.08 91.56 L91.6 96.25 L94.12 100.9 L96.64 105.4 L99.16 109.9 L101.7 114.3 L104.2 118.6 L106.7 122.9 L109.2 127 L111.8 131.1 L114.3 135.2 L116.8 139.1 L119.3 143 L121.8 146.8 L124.4 150.5 L126.9 154.1 L129.4 157.7 L131.9 161.2 L134.4 164.6 L137 167.9 L139.5 171.2 L142 174.4 L144.5 177.5 L147 180.5 L149.6 183.5 L152.1 186.4 L154.6 189.2 L157.1 191.9 L159.6 194.6 L162.2 197.2 L164.7 199.7 L167.2 202.1 L169.7 204.5 L172.2 206.7 L174.8 208.9 L177.3 211.1 L179.8 213.1 L182.3 215.1 L184.8 217 L187.4 218.8 L189.9 220.6 L192.4 222.3 L194.9 223.9 L197.4 225.4 L200 226.8 L202.5 228.2 L205 229.5 L207.5 230.7 L210 231.9 L212.6 232.9 L215.1 233.9 L217.6 234.9 L220.1 235.7 L222.6 236.5 L225.2 237.2 L227.7 237.8 L230.2 238.3 L232.7 238.8 L235.2 239.2 L237.8 239.5 L240.3 239.7 L242.8 239.9 L245.3 240 L247.8 240 L250.4 239.9 L252.9 239.8 L255.4 239.6 L257.9 239.3 L260.4 238.9 L263 238.5 L265.5 238 L268 237.4 L270.5 236.7 L273 236 L275.6 235.1 L278.1 234.3 L280.6 233.3 L283.1 232.2 L285.6 231.1 L288.2 229.9 L290.7 228.6 L293.2 227.3 L295.7 225.9 L298.2 224.4 L300.8 222.8 L303.3 221.1 L305.8 219.4 L308.3 217.6 L310.8 215.7 L313.4 213.8 L315.9 211.8 L318.4 209.7 L320.9 207.5 L323.4 205.2 L326 202.9 L328.5 200.5 L331 198 L205 324 Z" fill="#cfe0ec" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+  <path d="M16 282L394 282" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M79 366L79 30" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="402" y="287" text-anchor="start" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="79" y="21" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="73" y="298" text-anchor="end" fill="#222">O</text>
+  <path d="M79 282 L247 198 L331 282 Z" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M331 282 L331 198" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+  <path d="M79 198 L331 198" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+  <path d="M205 282 L205 324" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+  <path d="M79 324 L205 324" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+  <path d="M79 72 L81.52 77 L84.04 81.93 L86.56 86.78 L89.08 91.56 L91.6 96.25 L94.12 100.9 L96.64 105.4 L99.16 109.9 L101.7 114.3 L104.2 118.6 L106.7 122.9 L109.2 127 L111.8 131.1 L114.3 135.2 L116.8 139.1 L119.3 143 L121.8 146.8 L124.4 150.5 L126.9 154.1 L129.4 157.7 L131.9 161.2 L134.4 164.6 L137 167.9 L139.5 171.2 L142 174.4 L144.5 177.5 L147 180.5 L149.6 183.5 L152.1 186.4 L154.6 189.2 L157.1 191.9 L159.6 194.6 L162.2 197.2 L164.7 199.7 L167.2 202.1 L169.7 204.5 L172.2 206.7 L174.8 208.9 L177.3 211.1 L179.8 213.1 L182.3 215.1 L184.8 217 L187.4 218.8 L189.9 220.6 L192.4 222.3 L194.9 223.9 L197.4 225.4 L200 226.8 L202.5 228.2 L205 229.5 L207.5 230.7 L210 231.9 L212.6 232.9 L215.1 233.9 L217.6 234.9 L220.1 235.7 L222.6 236.5 L225.2 237.2 L227.7 237.8 L230.2 238.3 L232.7 238.8 L235.2 239.2 L237.8 239.5 L240.3 239.7 L242.8 239.9 L245.3 240 L247.8 240 L250.4 239.9 L252.9 239.8 L255.4 239.6 L257.9 239.3 L260.4 238.9 L263 238.5 L265.5 238 L268 237.4 L270.5 236.7 L273 236 L275.6 235.1 L278.1 234.3 L280.6 233.3 L283.1 232.2 L285.6 231.1 L288.2 229.9 L290.7 228.6 L293.2 227.3 L295.7 225.9 L298.2 224.4 L300.8 222.8 L303.3 221.1 L305.8 219.4 L308.3 217.6 L310.8 215.7 L313.4 213.8 L315.9 211.8 L318.4 209.7 L320.9 207.5 L323.4 205.2 L326 202.9 L328.5 200.5 L331 198" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+  <path d="M79 72 L205 324 L331 198" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="79" cy="72" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="331" cy="198" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="205" cy="324" r="2.8" fill="#1f5f8b"/>
+  <circle cx="247" cy="198" r="2.8" fill="#222"/>
+  <text x="247" y="190" text-anchor="middle" fill="#222">A</text>
+  <text x="339" y="298" text-anchor="middle" fill="#222">B</text>
+  <text x="210" y="277" text-anchor="start" fill="#222">3</text>
+  <text x="70" y="77" text-anchor="end" fill="#222">5</text>
+  <text x="71" y="203" text-anchor="end" fill="#222">2</text>
+  <text x="71" y="329" text-anchor="end" fill="#222">−1</text>
+  <text x="209" y="342" text-anchor="middle" fill="#222">(3, −1)</text>
+  <text x="139.4" y="149.7" text-anchor="start" fill="#222"><tspan font-style="italic">y</tspan> = (<tspan font-style="italic">x</tspan> − 4)²/4 + 1</text>
+  <text x="235" y="311" text-anchor="start" fill="#222"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan> − 4</text>
+  <text x="172.1" y="306.2" text-anchor="end" fill="#222"><tspan font-style="italic">y</tspan> = −2<tspan font-style="italic">x</tspan> + 5</text>
+</svg>

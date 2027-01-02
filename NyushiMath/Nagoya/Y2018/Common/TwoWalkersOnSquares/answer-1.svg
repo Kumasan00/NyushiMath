@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 240" width="500" height="240" role="img" aria-label="時刻 1 での点 P，Q の 6 通りの配置" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="500" height="240" fill="white"/>
+  <path d="M25 35 L145 35 L145 95 L25 95 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M85 35 L85 95" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="85" cy="35" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="25" cy="95" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="85" y="26" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P</text>
+  <text x="25" y="116" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">Q</text>
+  <path d="M190 35 L310 35 L310 95 L190 95 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M250 35 L250 95" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="250" cy="35" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="250" cy="35" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="250" y="26" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P, Q</text>
+  <path d="M355 35 L475 35 L475 95 L355 95 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M415 35 L415 95" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="415" cy="35" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="475" cy="95" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="415" y="26" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P</text>
+  <text x="475" y="116" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">Q</text>
+  <path d="M25 150 L145 150 L145 210 L25 210 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M85 150 L85 210" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="25" cy="210" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="25" cy="210" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="25" y="231" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P, Q</text>
+  <path d="M190 150 L310 150 L310 210 L190 210 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M250 150 L250 210" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="190" cy="210" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="250" cy="150" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="190" y="231" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P</text>
+  <text x="250" y="141" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">Q</text>
+  <path d="M355 150 L475 150 L475 210 L355 210 Z" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M415 150 L415 210" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="355" cy="210" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <circle cx="475" cy="210" r="3.4" fill="#222" stroke="#222" stroke-width="1.6"/>
+  <text x="355" y="231" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">P</text>
+  <text x="475" y="231" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve">Q</text>
+</svg>

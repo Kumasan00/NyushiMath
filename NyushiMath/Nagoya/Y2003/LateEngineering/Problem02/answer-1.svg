@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 485 290" width="485" height="290" role="img" aria-label="中心 (a/b, 0)，半径 1/b の円の上半分" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="485" height="290" fill="white"/>
+  <path d="M66.8 83 L241.8 83 L241.8 223" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M30 223H444.8" marker-end="url(#arrow)"/><path d="M66.8 259.8V34" marker-end="url(#arrow)"/></g>
+  <text x="449.8" y="228" text-anchor="start" font-size="16" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="66.8" y="26" text-anchor="middle" font-size="16" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="61.8" y="240" text-anchor="end" font-size="16" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">O</text>
+  <path d="M381.8 223 L381.7 218.1 L381.4 213.2 L381 208.4 L380.4 203.5 L379.6 198.7 L378.7 193.9 L377.6 189.1 L376.3 184.4 L374.9 179.7 L373.3 175.1 L371.6 170.6 L369.6 166.1 L367.6 161.6 L365.4 157.3 L363 153 L360.5 148.8 L357.8 144.7 L355 140.7 L352.1 136.8 L349 133 L345.8 129.3 L342.5 125.7 L339 122.3 L335.4 119 L331.7 115.8 L327.9 112.7 L324 109.7 L320 106.9 L315.9 104.3 L311.8 101.8 L307.5 99.4 L303.1 97.2 L298.7 95.1 L294.2 93.2 L289.6 91.4 L285 89.9 L280.3 88.4 L275.6 87.2 L270.9 86.1 L266.1 85.1 L261.2 84.4 L256.4 83.8 L251.5 83.3 L246.6 83.1 L241.8 83 L236.9 83.1 L232 83.3 L227.1 83.8 L222.3 84.4 L217.4 85.1 L212.6 86.1 L207.9 87.2 L203.2 88.4 L198.5 89.9 L193.9 91.4 L189.3 93.2 L184.8 95.1 L180.4 97.2 L176 99.4 L171.8 101.8 L167.6 104.3 L163.5 106.9 L159.5 109.7 L155.6 112.7 L151.8 115.8 L148.1 119 L144.5 122.3 L141 125.7 L137.7 129.3 L134.5 133 L131.4 136.8 L128.5 140.7 L125.7 144.7 L123 148.8 L120.5 153 L118.1 157.3 L115.9 161.6 L113.9 166.1 L111.9 170.6 L110.2 175.1 L108.6 179.7 L107.2 184.4 L105.9 189.1 L104.8 193.9 L103.9 198.7 L103.1 203.5 L102.5 208.4 L102.1 213.2 L101.8 218.1 L101.8 223" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M101.8 220v6" stroke="#222" stroke-width="1.2"/>
+  <text x="101.8" y="239" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">a</tspan> − 1</text>
+  <text x="101.8" y="255" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <path d="M83.2 242.5H120.2" stroke="#222" stroke-width="0.9"/>
+  <path d="M241.8 220v6" stroke="#222" stroke-width="1.2"/>
+  <text x="241.8" y="239" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <text x="241.8" y="255" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <path d="M236.4 242.5H247.1" stroke="#222" stroke-width="0.9"/>
+  <path d="M381.8 220v6" stroke="#222" stroke-width="1.2"/>
+  <text x="381.8" y="239" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">a</tspan> + 1</text>
+  <text x="381.8" y="255" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <path d="M363.2 242.5H400.2" stroke="#222" stroke-width="0.9"/>
+  <circle cx="101.8" cy="223" r="3.4" fill="#1f5f8b"/>
+  <circle cx="381.8" cy="223" r="3.4" fill="#1f5f8b"/>
+  <path d="M63.8 83h6" stroke="#222" stroke-width="1.2"/>
+  <text x="53.5" y="80" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">1</text>
+  <text x="53.5" y="96" text-anchor="middle" font-size="13" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <path d="M48.2 83.5H58.8" stroke="#222" stroke-width="0.9"/>
+  <text x="361.5" y="114" text-anchor="middle" font-size="16" fill="#222" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke" xml:space="preserve"><tspan font-style="italic">C</tspan></text>
+</svg>

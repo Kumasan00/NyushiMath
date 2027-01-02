@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 517 290" width="517" height="290" role="img" aria-label="y = g(θ) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="62" y="34" width="415" height="232"/></clipPath>
+  </defs>
+  <rect width="517" height="290" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M48 150H491" marker-end="url(#arrow)"/><path d="M62 280V24" marker-end="url(#arrow)"/></g>
+  <path d="M165.7 150 L165.7 212.8" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M269.3 150 L269.3 212.8" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M373 150 L373 87.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M476.7 150 L476.7 87.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M62 212.8 L269.3 212.8" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M62 87.2 L476.7 87.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M62 47.2 L424.9 47.2 L424.9 150" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M62 252.8 L217.5 252.8 L217.5 150" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M62 87.2 L165.7 212.8 L167.4 215 L169.2 217.1 L170.9 219.2 L172.7 221.3 L174.5 223.4 L176.2 225.4 L178 227.4 L179.7 229.4 L181.5 231.3 L183.2 233.1 L185 234.9 L186.8 236.7 L188.5 238.4 L190.3 240 L192 241.5 L193.8 242.9 L195.5 244.3 L197.3 245.6 L199.1 246.7 L200.8 247.8 L202.6 248.8 L204.3 249.7 L206.1 250.5 L207.8 251.1 L209.6 251.7 L211.4 252.1 L213.1 252.5 L214.9 252.7 L216.6 252.8 L218.4 252.8 L220.1 252.7 L221.9 252.5 L223.7 252.1 L225.4 251.7 L227.2 251.1 L228.9 250.5 L230.7 249.7 L232.4 248.8 L234.2 247.8 L236 246.7 L237.7 245.6 L239.5 244.3 L241.2 242.9 L243 241.5 L244.7 240 L246.5 238.4 L248.3 236.7 L250 234.9 L251.8 233.1 L253.5 231.3 L255.3 229.4 L257 227.4 L258.8 225.4 L260.6 223.4 L262.3 221.3 L264.1 219.2 L265.8 217.1 L267.6 215 L269.3 212.8 L373 87.2 L374.8 85 L376.5 82.9 L378.3 80.8 L380 78.7 L381.8 76.6 L383.6 74.6 L385.3 72.6 L387.1 70.6 L388.8 68.7 L390.6 66.9 L392.3 65.1 L394.1 63.3 L395.9 61.6 L397.6 60 L399.4 58.5 L401.1 57.1 L402.9 55.7 L404.6 54.4 L406.4 53.3 L408.2 52.2 L409.9 51.2 L411.7 50.3 L413.4 49.5 L415.2 48.9 L416.9 48.3 L418.7 47.9 L420.5 47.5 L422.2 47.3 L424 47.2 L425.7 47.2 L427.5 47.3 L429.2 47.5 L431 47.9 L432.8 48.3 L434.5 48.9 L436.3 49.5 L438 50.3 L439.8 51.2 L441.5 52.2 L443.3 53.3 L445.1 54.4 L446.8 55.7 L448.6 57.1 L450.3 58.5 L452.1 60 L453.8 61.6 L455.6 63.3 L457.4 65.1 L459.1 66.9 L460.9 68.7 L462.6 70.6 L464.4 72.6 L466.1 74.6 L467.9 76.6 L469.7 78.7 L471.4 80.8 L473.2 82.9 L474.9 85 L476.7 87.2" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot)"/>
+  <path d="M113.8 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M165.7 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M217.5 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M269.3 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M321.2 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M373 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M424.9 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M476.7 147v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M59 87.2h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M59 212.8h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M59 47.2h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M59 252.8h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <text x="495" y="155" font-size="16" font-style="italic">θ</text>
+    <text x="62" y="19" font-size="16" text-anchor="middle" font-style="italic">y</text>
+    <text x="52" y="164" font-size="15" text-anchor="middle">O</text>
+    <text x="127.8" y="127.5" font-size="12" text-anchor="middle">π</text><path d="M123.7 130.5h8.2" stroke="#222" stroke-width="1"/><text x="127.8" y="142" font-size="12" text-anchor="middle">4</text>
+    <text x="165.7" y="127.5" font-size="12" text-anchor="middle">π</text><path d="M161.6 130.5h8.2" stroke="#222" stroke-width="1"/><text x="165.7" y="142" font-size="12" text-anchor="middle">2</text>
+    <text x="217.5" y="127.5" font-size="12" text-anchor="middle">3π</text><path d="M210.3 130.5h14.4" stroke="#222" stroke-width="1"/><text x="217.5" y="142" font-size="12" text-anchor="middle">4</text>
+    <text x="269.3" y="143" font-size="15" text-anchor="middle">π</text>
+    <text x="306.2" y="127.5" font-size="12" text-anchor="middle">5π</text><path d="M299 130.5h14.4" stroke="#222" stroke-width="1"/><text x="306.2" y="142" font-size="12" text-anchor="middle">4</text>
+    <text x="373" y="163.5" font-size="12" text-anchor="middle">3π</text><path d="M365.8 166.5h14.4" stroke="#222" stroke-width="1"/><text x="373" y="178" font-size="12" text-anchor="middle">2</text>
+    <text x="424.9" y="163.5" font-size="12" text-anchor="middle">7π</text><path d="M417.7 166.5h14.4" stroke="#222" stroke-width="1"/><text x="424.9" y="178" font-size="12" text-anchor="middle">4</text>
+    <text x="476.7" y="168" font-size="15" text-anchor="middle">2π</text>
+    <text x="50.9" y="84.7" font-size="12" text-anchor="middle">π</text><path d="M46.8 87.7h8.2" stroke="#222" stroke-width="1"/><text x="50.9" y="99.2" font-size="12" text-anchor="middle">4</text>
+    <text x="37.8" y="217.8" font-size="15">−</text>
+    <text x="50.9" y="210.3" font-size="12" text-anchor="middle">π</text><path d="M46.8 213.3h8.2" stroke="#222" stroke-width="1"/><text x="50.9" y="224.8" font-size="12" text-anchor="middle">4</text>
+    <text x="43.8" y="44.7" font-size="12" text-anchor="middle">π+2</text><path d="M32.6 47.7h22.4" stroke="#222" stroke-width="1"/><text x="43.8" y="59.2" font-size="12" text-anchor="middle">4</text>
+    <text x="23.6" y="257.8" font-size="15">−</text>
+    <text x="43.8" y="250.3" font-size="12" text-anchor="middle">π+2</text><path d="M32.6 253.3h22.4" stroke="#222" stroke-width="1"/><text x="43.8" y="264.8" font-size="12" text-anchor="middle">4</text>
+    <circle cx="62" cy="87.2" r="3.4" fill="#1f5f8b"/>
+    <circle cx="476.7" cy="87.2" r="3.4" fill="#1f5f8b"/>
+  </g>
+</svg>

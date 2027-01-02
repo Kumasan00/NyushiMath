@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 273" width="460" height="273" role="img" aria-label="ab 平面上の四角形の領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="56" y="34" width="364" height="195"/></clipPath>
+  </defs>
+  <rect width="460" height="273" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M42 229H434" marker-end="url(#arrow)"/><path d="M56 243V24" marker-end="url(#arrow)"/></g>
+  <path d="M239.8 229 L369.8 99 L186 99 L186 175.2 Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <path d="M56 45.2 L186 175.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M56 99 L186 99" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M186 229 L186 175.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M369.8 99 L369.8 229" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M56 175.2 L186 175.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M186 99 L186 175.2" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4" clip-path="url(#plot)"/>
+  <path d="M186 99 L369.8 99" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4" clip-path="url(#plot)"/>
+  <path d="M186 175.2 L239.8 229" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot)"/>
+  <path d="M239.8 229 L369.8 99" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot)"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <text x="438" y="234" font-size="16" font-style="italic">a</text>
+    <text x="56" y="19" font-size="16" text-anchor="middle" font-style="italic">b</text>
+    <text x="48" y="244" font-size="15" text-anchor="middle">O</text>
+    <circle cx="239.8" cy="229" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="186" cy="175.2" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="186" cy="99" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="369.8" cy="99" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="186" y="247" font-size="15" text-anchor="middle">1</text>
+    <text x="239.8" y="249" font-size="15" text-anchor="middle">√2</text>
+    <text x="369.8" y="249" font-size="15" text-anchor="middle">1 + √2</text>
+    <text x="47" y="104" font-size="15" text-anchor="end">1</text>
+    <text x="49" y="180.2" font-size="15" text-anchor="end">√2 − 1</text>
+    <text x="47" y="50.2" font-size="15" text-anchor="end">√2</text>
+  </g>
+</svg>

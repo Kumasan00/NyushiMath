@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 330" width="430" height="330" role="img" aria-label="円弧 BC と点 A，P，Q，S の位置" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="430" height="330" fill="white"/>
+  <path d="M20 265 L399.25 265" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M205 287.2 L205 33.75" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="406.25" y="270" text-anchor="start" font-size="15" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="205" y="26.75" text-anchor="middle" font-size="15" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="200" y="280" text-anchor="end" font-size="15" xml:space="preserve">O</text>
+  <path d="M20 80 L390 80" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="392" y="98" text-anchor="middle" font-size="15" xml:space="preserve"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">a</tspan></text>
+  <path d="M44.785 172.5 L48.841 179.19 L52.897 185.31 L56.954 190.94 L61.01 196.15 L65.066 201.01 L69.122 205.55 L73.178 209.8 L77.234 213.79 L81.29 217.55 L85.346 221.1 L89.402 224.44 L93.458 227.59 L97.514 230.57 L101.57 233.39 L105.63 236.04 L109.68 238.55 L113.74 240.92 L117.79 243.16 L121.85 245.26 L125.91 247.24 L129.96 249.1 L134.02 250.84 L138.07 252.47 L142.13 253.99 L146.19 255.4 L150.24 256.71 L154.3 257.92 L158.36 259.02 L162.41 260.03 L166.47 260.94 L170.52 261.76 L174.58 262.48 L178.64 263.11 L182.69 263.65 L186.75 264.1 L190.8 264.45 L194.86 264.72 L198.92 264.9 L202.97 264.99 L207.03 264.99 L211.08 264.9 L215.14 264.72 L219.2 264.45 L223.25 264.1 L227.31 263.65 L231.36 263.11 L235.42 262.48 L239.48 261.76 L243.53 260.94 L247.59 260.03 L251.64 259.02 L255.7 257.92 L259.76 256.71 L263.81 255.4 L267.87 253.99 L271.93 252.47 L275.98 250.84 L280.04 249.1 L284.09 247.24 L288.15 245.26 L292.21 243.16 L296.26 240.92 L300.32 238.55 L304.37 236.04 L308.43 233.39 L312.49 230.57 L316.54 227.59 L320.6 224.44 L324.65 221.1 L328.71 217.55 L332.77 213.79 L336.82 209.8 L340.88 205.55 L344.93 201.01 L348.99 196.15 L353.05 190.94 L357.1 185.31 L361.16 179.19 L365.21 172.5" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M44.785 265 L44.785 43" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M365.21 265 L365.21 43" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="34.785" y="177.5" text-anchor="middle" font-size="15" xml:space="preserve">B</text>
+  <text x="376.21" y="180.5" text-anchor="middle" font-size="15" xml:space="preserve">C</text>
+  <path d="M34.785 282H54.785" stroke="#222" stroke-width="1"/>
+  <text x="44.785" y="278" text-anchor="middle" font-size="13" xml:space="preserve">√3</text>
+  <text x="44.785" y="295" text-anchor="middle" font-size="13" xml:space="preserve">2</text>
+  <text x="31.785" y="287" text-anchor="end" font-size="15" xml:space="preserve">−</text>
+  <text x="56.785" y="287" text-anchor="start" font-size="15" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <path d="M355.21 282H375.21" stroke="#222" stroke-width="1"/>
+  <text x="365.21" y="278" text-anchor="middle" font-size="13" xml:space="preserve">√3</text>
+  <text x="365.21" y="295" text-anchor="middle" font-size="13" xml:space="preserve">2</text>
+  <text x="377.21" y="287" text-anchor="start" font-size="15" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <path d="M293.8 80 L293.8 242.29" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M205 80 L293.8 242.29" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M205 185.44 L293.8 242.29" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M245.11 268.93 L342.49 215.65" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M284.87 247.18 L279.99 238.25 L288.92 233.37" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M293.8 205.29 L292.83 205.31 L291.85 205.35 L290.88 205.41 L289.91 205.5 L288.94 205.62 L287.97 205.76 L287.01 205.92 L286.06 206.11 L285.11 206.33 L284.16 206.57 L283.22 206.84 L282.29 207.13 L281.37 207.44 L280.46 207.78 L279.55 208.15 L278.66 208.53 L277.77 208.95 L276.9 209.38 L276.04 209.84" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M285.64 210.39 L283.63 202.5" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M276.04 209.84 L275.19 210.31 L274.35 210.82 L273.53 211.34 L272.72 211.88 L271.93 212.45 L271.15 213.04 L270.39 213.64 L269.64 214.27 L268.91 214.92 L268.2 215.58 L267.5 216.27 L266.83 216.97 L266.17 217.69 L265.53 218.42 L264.91 219.18 L264.31 219.95 L263.73 220.73 L263.18 221.53 L262.64 222.34" fill="none" stroke="#222" stroke-width="1"/>
+  <path d="M271.33 218.22 L265.78 212.27" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="199" y="72" text-anchor="end" font-size="15" xml:space="preserve">A(0, <tspan font-style="italic">a</tspan>)</text>
+  <text x="293.8" y="72" text-anchor="middle" font-size="15" xml:space="preserve">P(<tspan font-style="italic">t</tspan>, <tspan font-style="italic">a</tspan>)</text>
+  <text x="199" y="189.44" text-anchor="end" font-size="15" xml:space="preserve">S(0, <tspan font-style="italic">s</tspan>)</text>
+  <text x="302.8" y="258.29" text-anchor="middle" font-size="15" xml:space="preserve">Q</text>
+</svg>

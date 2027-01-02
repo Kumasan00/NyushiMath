@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 175" width="415" height="175" role="img" aria-label="f(θ) のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="415" height="175" fill="white"/>
+  <path d="M15 140 L398 140" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M45 165 L45 12" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M123.54 140 L123.54 50 L359.16 50 L359.16 140" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M45 50 L123.54 50 L123.54 50 L125.5 50.069 L127.47 50.277 L129.43 50.624 L131.39 51.108 L133.36 51.729 L135.32 52.487 L137.28 53.379 L139.25 54.405 L141.21 55.563 L143.17 56.851 L145.14 58.267 L147.1 59.809 L149.07 61.475 L151.03 63.262 L152.99 65.168 L154.96 67.188 L156.92 69.321 L158.88 71.563 L160.85 73.911 L162.81 76.36 L164.77 78.908 L166.74 81.55 L168.7 84.282 L170.66 87.099 L172.63 89.999 L174.59 92.975 L176.55 96.024 L178.52 99.141 L180.48 102.32 L182.44 105.56 L184.41 108.85 L186.37 112.19 L188.34 115.57 L190.3 118.99 L192.26 122.44 L194.23 125.92 L196.19 129.42 L198.15 132.94 L200.12 136.47 L202.08 140 L280.62 140 L280.62 140 L282.58 136.47 L284.55 132.94 L286.51 129.42 L288.47 125.92 L290.44 122.44 L292.4 118.99 L294.36 115.57 L296.33 112.19 L298.29 108.85 L300.25 105.56 L302.22 102.32 L304.18 99.141 L306.14 96.024 L308.11 92.975 L310.07 89.999 L312.04 87.099 L314 84.282 L315.96 81.55 L317.93 78.908 L319.89 76.36 L321.85 73.911 L323.82 71.563 L325.78 69.321 L327.74 67.188 L329.71 65.168 L331.67 63.262 L333.63 61.475 L335.6 59.809 L337.56 58.267 L339.52 56.851 L341.49 55.563 L343.45 54.405 L345.41 53.379 L347.38 52.487 L349.34 51.729 L351.31 51.108 L353.27 50.624 L355.23 50.277 L357.2 50.069 L359.16 50" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="45" cy="50" r="3.5" fill="#222"/>
+  <circle cx="359.16" cy="50" r="3.5" fill="white" stroke="#222" stroke-width="1.5"/>
+  <text x="402" y="158" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">θ</tspan></text>
+  <text x="55" y="22" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">θ</tspan>)</text>
+  <text x="40" y="157" text-anchor="end" fill="#222" xml:space="preserve">O</text>
+  <text x="37" y="55" text-anchor="end" fill="#222" xml:space="preserve">1</text>
+  <text x="202.08" y="158" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">π</tspan></text>
+  <text x="359.16" y="158" text-anchor="middle" fill="#222" xml:space="preserve">2<tspan font-style="italic">π</tspan></text>
+  <text x="123.54" y="153" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">π</tspan></text>
+  <path d="M117.79 158 L129.29 158" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="123.54" y="172" text-anchor="middle" fill="#222" xml:space="preserve">2</text>
+  <text x="275.62" y="153" text-anchor="middle" fill="#222" xml:space="preserve">3</text>
+  <path d="M269.87 158 L281.37 158" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="275.62" y="172" text-anchor="middle" fill="#222" xml:space="preserve">2</text>
+  <text x="284.62" y="163" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">π</tspan></text>
+</svg>

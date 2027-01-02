@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 290" width="350" height="290" role="img" aria-label="4 点 (0, 0)，(1, −1)，(2, 0)，(1, 1) を頂点とする正方形の周と内部 E">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="20" y="34" width="290" height="236"/></clipPath>
+  </defs>
+  <rect width="350" height="290" fill="white"/>
+  <path d="M70 145 L160 235 L250 145 L160 55 Z" fill="#cfe2f0" stroke="none"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 145H318" marker-end="url(#arrow)"/><path d="M70 272V28" marker-end="url(#arrow)"/></g>
+  <text x="328" y="150" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="70" y="20" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <path d="M160 55 L70 55" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M160 235 L70 235" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M160 55 L160 235" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M70 145 L160 235 L250 145 L160 55 Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="70" cy="145" r="2.6" fill="#222"/>
+  <circle cx="160" cy="235" r="2.6" fill="#222"/>
+  <circle cx="250" cy="145" r="2.6" fill="#222"/>
+  <circle cx="160" cy="55" r="2.6" fill="#222"/>
+  <text x="60" y="162" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">O</text>
+  <text x="169" y="162" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">1</text>
+  <text x="258" y="163" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">2</text>
+  <text x="62" y="60" font-size="15" fill="#222" text-anchor="end" font-family="'Times New Roman', Times, serif" xml:space="preserve">1</text>
+  <text x="62" y="240" font-size="15" fill="#222" text-anchor="end" font-family="'Times New Roman', Times, serif" xml:space="preserve">−1</text>
+  <text x="132" y="131" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">E</tspan></text>
+</svg>

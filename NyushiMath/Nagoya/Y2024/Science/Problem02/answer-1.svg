@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 270" width="320" height="270" role="img" aria-label="P(z) = 0 の 3 つの解" font-family="'Times New Roman', Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="320" height="270" fill="white"/>
+  <path d="M20 135L300 135" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M70 260L70 22" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="306" y="140" text-anchor="start" font-size="15" font-style="italic">x</text>
+  <text x="70" y="15" text-anchor="middle" font-size="15" font-style="italic">y</text>
+  <text x="64" y="152" text-anchor="end" font-size="15">O</text>
+  <path d="M180 25 L180 250" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M70 50 L180 50" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M70 220 L180 220" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="180" cy="135" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="180" cy="50" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="180" cy="220" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="188" y="152" text-anchor="start" font-size="15">1</text>
+  <text x="189" y="55" text-anchor="start" font-size="14">1 +</text>  <path d="M211 51l2 -1l3 6l4 -14H253" fill="none" stroke="#222" stroke-width="1"/><text x="221" y="55" font-size="14" textLength="31"><tspan font-style="italic">c</tspan> − 1</text>  <text x="256" y="55" text-anchor="start" font-size="14" font-style="italic">i</text>
+  <text x="189" y="225" text-anchor="start" font-size="14">1 −</text>  <path d="M211 221l2 -1l3 6l4 -14H253" fill="none" stroke="#222" stroke-width="1"/><text x="221" y="225" font-size="14" textLength="31"><tspan font-style="italic">c</tspan> − 1</text>  <text x="256" y="225" text-anchor="start" font-size="14" font-style="italic">i</text>
+  <path d="M22 51l2 -1l3 6l4 -14H64" fill="none" stroke="#222" stroke-width="1"/><text x="32" y="55" font-size="14" textLength="31"><tspan font-style="italic">c</tspan> − 1</text>  <text x="20" y="55" text-anchor="end" font-size="14"></text>
+  <path d="M22 221l2 -1l3 6l4 -14H64" fill="none" stroke="#222" stroke-width="1"/><text x="32" y="225" font-size="14" textLength="31"><tspan font-style="italic">c</tspan> − 1</text>  <text x="20" y="225" text-anchor="end" font-size="14">−</text>
+</svg>

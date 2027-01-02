@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" width="440" height="260" role="img" aria-label="放物線 y = 2x − 3x² と x 軸で囲まれた領域" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="440" height="260" fill="white"/>
+  <path d="M60 210 L63.5 203.09 L67 196.35 L70.5 189.79 L74 183.4 L77.5 177.19 L81 171.15 L84.5 165.29 L88 159.6 L91.5 154.09 L95 148.75 L98.5 143.59 L102 138.6 L105.5 133.79 L109 129.15 L112.5 124.69 L116 120.4 L119.5 116.29 L123 112.35 L126.5 108.59 L130 105 L133.5 101.59 L137 98.35 L140.5 95.29 L144 92.4 L147.5 89.69 L151 87.15 L154.5 84.79 L158 82.6 L161.5 80.59 L165 78.75 L168.5 77.09 L172 75.6 L175.5 74.29 L179 73.15 L182.5 72.19 L186 71.4 L189.5 70.79 L193 70.35 L196.5 70.09 L200 70 L203.5 70.09 L207 70.35 L210.5 70.79 L214 71.4 L217.5 72.19 L221 73.15 L224.5 74.29 L228 75.6 L231.5 77.09 L235 78.75 L238.5 80.59 L242 82.6 L245.5 84.79 L249 87.15 L252.5 89.69 L256 92.4 L259.5 95.29 L263 98.35 L266.5 101.59 L270 105 L273.5 108.59 L277 112.35 L280.5 116.29 L284 120.4 L287.5 124.69 L291 129.15 L294.5 133.79 L298 138.6 L301.5 143.59 L305 148.75 L308.5 154.09 L312 159.6 L315.5 165.29 L319 171.15 L322.5 177.19 L326 183.4 L329.5 189.79 L333 196.35 L336.5 203.09 L340 210Z" fill="#cfe0f3" stroke="none"/>
+  <path d="M200 210 L200 70" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M60 70 L200 70" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M18 210 L60 210" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M340 210 L412.8 210" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M60 252 L60 21" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M60 210 L340 210" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M60 210 L63.5 203.09 L67 196.35 L70.5 189.79 L74 183.4 L77.5 177.19 L81 171.15 L84.5 165.29 L88 159.6 L91.5 154.09 L95 148.75 L98.5 143.59 L102 138.6 L105.5 133.79 L109 129.15 L112.5 124.69 L116 120.4 L119.5 116.29 L123 112.35 L126.5 108.59 L130 105 L133.5 101.59 L137 98.35 L140.5 95.29 L144 92.4 L147.5 89.69 L151 87.15 L154.5 84.79 L158 82.6 L161.5 80.59 L165 78.75 L168.5 77.09 L172 75.6 L175.5 74.29 L179 73.15 L182.5 72.19 L186 71.4 L189.5 70.79 L193 70.35 L196.5 70.09 L200 70 L203.5 70.09 L207 70.35 L210.5 70.79 L214 71.4 L217.5 72.19 L221 73.15 L224.5 74.29 L228 75.6 L231.5 77.09 L235 78.75 L238.5 80.59 L242 82.6 L245.5 84.79 L249 87.15 L252.5 89.69 L256 92.4 L259.5 95.29 L263 98.35 L266.5 101.59 L270 105 L273.5 108.59 L277 112.35 L280.5 116.29 L284 120.4 L287.5 124.69 L291 129.15 L294.5 133.79 L298 138.6 L301.5 143.59 L305 148.75 L308.5 154.09 L312 159.6 L315.5 165.29 L319 171.15 L322.5 177.19 L326 183.4 L329.5 189.79 L333 196.35 L336.5 203.09 L340 210" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="60" cy="210" r="3" fill="white" stroke="#222" stroke-width="1.3"/>
+  <circle cx="340" cy="210" r="3" fill="white" stroke="#222" stroke-width="1.3"/>
+  <text x="200" y="226" text-anchor="middle" fill="#222" font-size="13">1</text>
+  <path d="M195 230 L205 230" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="200" y="242" text-anchor="middle" fill="#222" font-size="13">3</text>
+  <text x="340" y="226" text-anchor="middle" fill="#222" font-size="13">2</text>
+  <path d="M335 230 L345 230" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="340" y="242" text-anchor="middle" fill="#222" font-size="13">3</text>
+  <text x="46" y="66" text-anchor="middle" fill="#222" font-size="13">1</text>
+  <path d="M41 70 L51 70" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="46" y="82" text-anchor="middle" fill="#222" font-size="13">3</text>
+  <text x="48" y="226" text-anchor="middle" fill="#222">O</text>
+  <text x="424" y="215" text-anchor="middle" fill="#222" font-style="italic">x</text>
+  <text x="46" y="26" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <text x="300" y="100" text-anchor="start" fill="#222"><tspan font-style="italic">y</tspan> = 2<tspan font-style="italic">x</tspan> − 3<tspan font-style="italic">x</tspan>²</text>
+</svg>

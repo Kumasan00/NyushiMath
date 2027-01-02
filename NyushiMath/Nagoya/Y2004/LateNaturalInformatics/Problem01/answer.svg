@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 270" width="310" height="270" role="img" aria-label="中心 (0, 1/(4a))，半径 1/(4a) の円の周および内部から原点を除いたもの">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="310" height="270" fill="white"/>
+  <circle cx="150" cy="150" r="80" fill="#3781aa" fill-opacity="0.22" stroke="none"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M30 230H280" marker-end="url(#arrow)"/><path d="M150 258V30" marker-end="url(#arrow)"/></g>
+  <circle cx="150" cy="150" r="80" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <path d="M70 150H230M70 150V230M230 150V230" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="150" cy="230" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="150" cy="150" r="2.4" fill="#222"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <text x="286" y="235" font-size="16" text-anchor="start" font-style="italic">x</text>
+    <text x="150" y="22" font-size="16" text-anchor="middle" font-style="italic">y</text>
+    <text x="143" y="247" font-size="16" text-anchor="end">O</text>
+    <text x="170" y="128" font-size="14" text-anchor="middle">1</text>
+    <path d="M159 132h22" stroke="#222" stroke-width="0.9"/>
+    <text x="170" y="146" font-size="14" text-anchor="middle">4<tspan font-style="italic">a</tspan></text>
+    <text x="170" y="50" font-size="14" text-anchor="middle">1</text>
+    <path d="M159 54h22" stroke="#222" stroke-width="0.9"/>
+    <text x="170" y="68" font-size="14" text-anchor="middle">2<tspan font-style="italic">a</tspan></text>
+    <text x="230" y="244" font-size="14" text-anchor="middle">1</text>
+    <path d="M219 248h22" stroke="#222" stroke-width="0.9"/>
+    <text x="230" y="262" font-size="14" text-anchor="middle">4<tspan font-style="italic">a</tspan></text>
+    <text x="50" y="253" font-size="14" text-anchor="middle">−</text>
+    <text x="70" y="244" font-size="14" text-anchor="middle">1</text>
+    <path d="M59 248h22" stroke="#222" stroke-width="0.9"/>
+    <text x="70" y="262" font-size="14" text-anchor="middle">4<tspan font-style="italic">a</tspan></text>
+  </g>
+</svg>

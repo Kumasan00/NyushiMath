@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 385" width="470" height="385" role="img" aria-label="点 P の存在範囲 S。原点に関して対称な 2 つの部分からなる">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="470" height="385" fill="white"/>
+  <path d="M343.3 303.3 L230 190 L234.2 194.2 L238.5 198.5 L242.8 202.7 L247 206.8 L251.2 210.9 L255.5 214.9 L259.8 218.8 L264 222.6 L268.2 226.3 L272.5 229.8 L276.8 233.2 L281 236.4 L285.2 239.4 L289.5 242.2 L293.8 244.8 L298 247.1 L302.2 249.2 L306.5 251 L310.8 252.5 L315 253.8 L319.2 254.7 L323.5 255.2 L327.8 255.4 L332 255.3 L336.2 254.7 L340.5 253.8 L344.8 252.5 L349 250.7 L353.2 248.5 L357.5 245.8 L361.8 242.6 L366 239 L370.2 234.8 L374.5 230.1 L378.8 224.9 L383 219.1 L387.2 212.7 L391.5 205.7 L395.8 198.2 L400 190" fill="#1f5f8b" fill-opacity="0.18" stroke="none"/>
+  <path d="M116.7 76.7 L230 190 L225.8 185.8 L221.5 181.5 L217.2 177.3 L213 173.2 L208.8 169.1 L204.5 165.1 L200.2 161.2 L196 157.4 L191.8 153.7 L187.5 150.2 L183.2 146.8 L179 143.6 L174.8 140.6 L170.5 137.8 L166.2 135.2 L162 132.9 L157.8 130.8 L153.5 129 L149.2 127.5 L145 126.2 L140.8 125.3 L136.5 124.8 L132.2 124.6 L128 124.7 L123.8 125.3 L119.5 126.2 L115.2 127.5 L111 129.3 L106.8 131.5 L102.5 134.2 L98.2 137.4 L94 141 L89.8 145.2 L85.5 149.9 L81.2 155.1 L77 160.9 L72.8 167.3 L68.5 174.3 L64.2 181.8 L60 190" fill="#1f5f8b" fill-opacity="0.18" stroke="none"/>
+  <path d="M17.5 190 L442.5 190" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M230 360 L230 20" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="446.5" y="195" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="start" fill="#222"><tspan font-style="italic">a</tspan></text>
+  <text x="230" y="13" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="middle" fill="#222"><tspan font-style="italic">b</tspan></text>
+  <path d="M230 303.3 L343.3 303.3 L343.3 190" fill="none" stroke="#999" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <path d="M230 76.7 L116.7 76.7 L116.7 190" fill="none" stroke="#999" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <path d="M230 190 L234.2 194.2 L238.5 198.5 L242.8 202.7 L247 206.8 L251.2 210.9 L255.5 214.9 L259.8 218.8 L264 222.6 L268.2 226.3 L272.5 229.8 L276.8 233.2 L281 236.4 L285.2 239.4 L289.5 242.2 L293.8 244.8 L298 247.1 L302.2 249.2 L306.5 251 L310.8 252.5 L315 253.8 L319.2 254.7 L323.5 255.2 L327.8 255.4 L332 255.3 L336.2 254.7 L340.5 253.8 L344.8 252.5 L349 250.7 L353.2 248.5 L357.5 245.8 L361.8 242.6 L366 239 L370.2 234.8 L374.5 230.1 L378.8 224.9 L383 219.1 L387.2 212.7 L391.5 205.7 L395.8 198.2 L400 190" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M230 190 L343.3 303.3" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M343.3 303.3 L400 190" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M230 190 L225.8 185.8 L221.5 181.5 L217.2 177.3 L213 173.2 L208.8 169.1 L204.5 165.1 L200.2 161.2 L196 157.4 L191.8 153.7 L187.5 150.2 L183.2 146.8 L179 143.6 L174.8 140.6 L170.5 137.8 L166.2 135.2 L162 132.9 L157.8 130.8 L153.5 129 L149.2 127.5 L145 126.2 L140.8 125.3 L136.5 124.8 L132.2 124.6 L128 124.7 L123.8 125.3 L119.5 126.2 L115.2 127.5 L111 129.3 L106.8 131.5 L102.5 134.2 L98.2 137.4 L94 141 L89.8 145.2 L85.5 149.9 L81.2 155.1 L77 160.9 L72.8 167.3 L68.5 174.3 L64.2 181.8 L60 190" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M230 190 L116.7 76.7" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M116.7 76.7 L60 190" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="230" cy="190" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="343.3" cy="303.3" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="400" cy="190" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="116.7" cy="76.7" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="60" cy="190" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="236" y="183" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="start" fill="#222">O</text>
+  <text x="402" y="181" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="middle" fill="#222">1</text>
+  <text x="58" y="210" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="middle" fill="#222">−1</text>
+  <text x="343.3" y="169" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <text x="343.3" y="185" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M338.3 173H348.3" stroke="#222" stroke-width="0.9"/>
+  <text x="116.7" y="203" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <text x="116.7" y="219" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M111.7 207H121.7" stroke="#222" stroke-width="0.9"/>
+  <text x="109.7" y="211" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="end" fill="#222">−</text>
+  <text x="218" y="299.3" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <text x="218" y="315.3" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M213 303.3H223" stroke="#222" stroke-width="0.9"/>
+  <text x="211" y="307.3" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="end" fill="#222">−</text>
+  <text x="243" y="72.7" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <text x="243" y="88.7" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M238 76.7H248" stroke="#222" stroke-width="0.9"/>
+  <text x="382.2" y="249" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">b</tspan> = 2<tspan font-style="italic">a</tspan> − 2</text>
+  <text x="77.8" y="137" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222"><tspan font-style="italic">b</tspan> = 2<tspan font-style="italic">a</tspan> + 2</text>
+  <text x="282.1" y="265.2" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222"><tspan font-style="italic">b</tspan> = −<tspan font-style="italic">a</tspan></text>
+  <text x="179.9" y="124.8" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">b</tspan> = −<tspan font-style="italic">a</tspan></text>
+  <text x="315" y="139" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan><tspan font-size="11" dy="-5">3</tspan><tspan dy="5"> − <tspan font-style="italic">a</tspan></tspan></text>
+  <path d="M329 145L298 247.1" stroke="#222" stroke-width="0.9" fill="none"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 367" width="380" height="367" role="img" aria-label="半直線 x=−1，y≦−1，線分，半直線 y=x，x≧1 をつないだ折れ線の左上の側（境界を含まない）">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="380" height="367" fill="white"/>
+  <path d="M125 333 L125 255 L190 190 L255 190 L255 125 L339.5 40.5 L34 40.5 L34 333 Z" fill="#cfe3f1"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M34 190H346" marker-end="url(#arrow)"/><path d="M190 333V34" marker-end="url(#arrow)"/></g>
+  <path d="M125 333 L125 255 L190 190 L255 190 L255 125 L339.5 40.5" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M125 190 L125 255 L190 255" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M190 125 L255 125" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M125 187v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M187 125h6" stroke="#222" stroke-width="1.2"/>
+  <path d="M187 255h6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="Times New Roman, Times, serif" font-size="16" fill="#222">
+    <text x="354" y="195" font-style="italic">x</text>
+    <text x="190" y="26" text-anchor="middle" font-style="italic">y</text>
+    <text x="261" y="208" text-anchor="middle">1</text>
+    <text x="125" y="182" text-anchor="middle">−1</text>
+    <text x="182" y="130" text-anchor="end">1</text>
+    <text x="197" y="260" text-anchor="start">−1</text>
+    <text x="196" y="207" text-anchor="start">O</text>
+    <text x="310.5" y="91.5" text-anchor="start"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan></text>
+  </g>
+</svg>

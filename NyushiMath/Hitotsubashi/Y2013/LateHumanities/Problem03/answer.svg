@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 400" width="430" height="400" role="img" aria-label="線分 PQ が通る領域。直線 2x + y = 1，x + 2y = 1，曲線 xy = 1/8 と座標軸で囲まれる">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="430" height="400" fill="white"/>
+  <path d="M70 215 L70 70 L142.5 215 L145.4 220.6 L148.3 225.7 L151.2 230.5 L154.1 235 L157 239.2 L159.9 243.1 L162.8 246.7 L165.7 250.2 L168.6 253.4 L171.5 256.4 L174.4 259.3 L177.3 262 L180.2 264.6 L183.1 267.1 L186 269.4 L188.9 271.6 L191.8 273.7 L194.7 275.7 L197.6 277.6 L200.5 279.4 L203.4 281.2 L206.3 282.9 L209.2 284.5 L212.1 286 L215 287.5 L360 360 L215 360 L166.7 263.3" fill="#1f5f8b" fill-opacity="0.18" stroke="none"/>
+  <path d="M46.8 360 L394.8 360" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M70 383.2 L70 35.2" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="398.8" y="365" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="start" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="70" y="28.2" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <path d="M70 215 L70 70 L142.5 215 L145.4 220.6 L148.3 225.7 L151.2 230.5 L154.1 235 L157 239.2 L159.9 243.1 L162.8 246.7 L165.7 250.2 L168.6 253.4 L171.5 256.4 L174.4 259.3 L177.3 262 L180.2 264.6 L183.1 267.1 L186 269.4 L188.9 271.6 L191.8 273.7 L194.7 275.7 L197.6 277.6 L200.5 279.4 L203.4 281.2 L206.3 282.9 L209.2 284.5 L212.1 286 L215 287.5 L360 360 L215 360 L166.7 263.3Z" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M70 215 L142.5 215 L142.5 360" fill="none" stroke="#999" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <path d="M70 287.5 L215 287.5 L215 360" fill="none" stroke="#999" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <path d="M70 263.3 L166.7 263.3 L166.7 360" fill="none" stroke="#999" stroke-width="0.9" stroke-dasharray="3 3"/>
+  <circle cx="142.5" cy="215" r="3.4" fill="#1f5f8b"/>
+  <circle cx="215" cy="287.5" r="3.4" fill="#1f5f8b"/>
+  <circle cx="166.7" cy="263.3" r="3.4" fill="#1f5f8b"/>
+  <text x="64" y="377" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="end" fill="#222">O</text>
+  <text x="142.5" y="373" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="142.5" y="389" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">4</text>
+  <path d="M137.5 377H147.5" stroke="#222" stroke-width="0.9"/>
+  <text x="57" y="283.5" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="57" y="299.5" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">4</text>
+  <path d="M52 287.5H62" stroke="#222" stroke-width="0.9"/>
+  <text x="166.7" y="373" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="166.7" y="389" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M161.7 377H171.7" stroke="#222" stroke-width="0.9"/>
+  <text x="38" y="259.3" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="38" y="275.3" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">3</text>
+  <path d="M33 263.3H43" stroke="#222" stroke-width="0.9"/>
+  <text x="215" y="373" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="215" y="389" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <path d="M210 377H220" stroke="#222" stroke-width="0.9"/>
+  <text x="57" y="211" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">1</text>
+  <text x="57" y="227" font-family="'Times New Roman', Times, serif" font-size="13" text-anchor="middle" fill="#222">2</text>
+  <path d="M52 215H62" stroke="#222" stroke-width="0.9"/>
+  <text x="360" y="380" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="middle" fill="#222">1</text>
+  <text x="60" y="75" font-family="'Times New Roman', Times, serif" font-size="16" text-anchor="end" fill="#222">1</text>
+  <text x="106.9" y="128" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222">2<tspan font-style="italic">x</tspan> + <tspan font-style="italic">y</tspan> = 1</text>
+  <text x="179.4" y="252.6" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">xy</tspan> = 1/8</text>
+  <text x="287.6" y="316.4" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">x</tspan> + 2<tspan font-style="italic">y</tspan> = 1</text>
+</svg>

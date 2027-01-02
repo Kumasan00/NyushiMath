@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 311 392" width="311" height="392" role="img" aria-label="u 軸と曲線 v = −(4/9)u³ の間の部分">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot0"><rect x="20" y="34" width="255.2" height="336.4"/></clipPath>
+  </defs>
+  <rect width="311" height="392" fill="white"/>
+  <path d="M14.2 202.2 L14.2 -111.4 L17.1 -91.4 L20 -72.3 L22.9 -54 L25.8 -36.5 L28.7 -19.9 L31.6 -4 L34.5 11.1 L37.4 25.4 L40.3 39 L43.2 51.9 L46.1 64 L49 75.6 L51.9 86.4 L54.8 96.6 L57.7 106.2 L60.6 115.2 L63.5 123.6 L66.4 131.5 L69.3 138.8 L72.2 145.6 L75.1 151.9 L78 157.7 L80.9 163 L83.8 167.9 L86.7 172.4 L89.6 176.4 L92.5 180.1 L95.4 183.4 L98.3 186.4 L101.2 189 L104.1 191.3 L107 193.4 L109.9 195.1 L112.8 196.6 L115.7 197.9 L118.6 199 L121.5 199.9 L124.4 200.6 L127.3 201.1 L130.2 201.5 L133.1 201.8 L136 202 L138.9 202.1 L141.8 202.2 L144.7 202.2 L147.6 202.2Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot0)"/>
+  <path d="M281 202.2 L281 515.8 L278.1 495.8 L275.2 476.7 L272.3 458.4 L269.4 440.9 L266.5 424.3 L263.6 408.4 L260.7 393.3 L257.8 379 L254.9 365.4 L252 352.5 L249.1 340.4 L246.2 328.8 L243.3 318 L240.4 307.8 L237.5 298.2 L234.6 289.2 L231.7 280.8 L228.8 272.9 L225.9 265.6 L223 258.8 L220.1 252.5 L217.2 246.7 L214.3 241.4 L211.4 236.5 L208.5 232 L205.6 228 L202.7 224.3 L199.8 221 L196.9 218 L194 215.4 L191.1 213.1 L188.2 211 L185.3 209.3 L182.4 207.8 L179.5 206.5 L176.6 205.4 L173.7 204.5 L170.8 203.8 L167.9 203.3 L165 202.9 L162.1 202.6 L159.2 202.4 L156.3 202.3 L153.4 202.2 L150.5 202.2 L147.6 202.2Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot0)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 202.2H275.2" marker-end="url(#arrow)"/><path d="M147.6 370.4V34" marker-end="url(#arrow)"/></g>
+  <path d="M14.2 -111.4 L17.1 -91.4 L20 -72.3 L22.9 -54 L25.8 -36.5 L28.7 -19.9 L31.6 -4 L34.5 11.1 L37.4 25.4 L40.3 39 L43.2 51.9 L46.1 64 L49 75.6 L51.9 86.4 L54.8 96.6 L57.7 106.2 L60.6 115.2 L63.5 123.6 L66.4 131.5 L69.3 138.8 L72.2 145.6 L75.1 151.9 L78 157.7 L80.9 163 L83.8 167.9 L86.7 172.4 L89.6 176.4 L92.5 180.1 L95.4 183.4 L98.3 186.4 L101.2 189 L104.1 191.3 L107 193.4 L109.9 195.1 L112.8 196.6 L115.7 197.9 L118.6 199 L121.5 199.9 L124.4 200.6 L127.3 201.1 L130.2 201.5 L133.1 201.8 L136 202 L138.9 202.1 L141.8 202.2 L144.7 202.2 L147.6 202.2 L150.5 202.2 L153.4 202.2 L156.3 202.3 L159.2 202.4 L162.1 202.6 L165 202.9 L167.9 203.3 L170.8 203.8 L173.7 204.5 L176.6 205.4 L179.5 206.5 L182.4 207.8 L185.3 209.3 L188.2 211 L191.1 213.1 L194 215.4 L196.9 218 L199.8 221 L202.7 224.3 L205.6 228 L208.5 232 L211.4 236.5 L214.3 241.4 L217.2 246.7 L220.1 252.5 L223 258.8 L225.9 265.6 L228.8 272.9 L231.7 280.8 L234.6 289.2 L237.5 298.2 L240.4 307.8 L243.3 318 L246.2 328.8 L249.1 340.4 L252 352.5 L254.9 365.4 L257.8 379 L260.7 393.3 L263.6 408.4 L266.5 424.3 L269.4 440.9 L272.3 458.4 L275.2 476.7 L278.1 495.8 L281 515.8" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4" clip-path="url(#plot0)"/>
+  <path d="M20 202.2 L268.2 202.2" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4" clip-path="url(#plot0)"/>
+  <path d="M234.6 202.2 L234.6 289.2 L147.6 289.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot0)"/>
+  <path d="M60.6 202.2 L60.6 115.2 L147.6 115.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot0)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="279.2" y="207.2" font-size="15" text-anchor="start"><tspan font-style="italic">u</tspan></text>
+    <text x="147.6" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">v</tspan></text>
+    <circle cx="147.6" cy="202.2" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="137.6" y="219.2" font-size="15" text-anchor="middle">O</text>
+    <text x="234.6" y="178.2" font-size="12" text-anchor="middle">3</text>
+    <text x="234.6" y="194.2" font-size="12" text-anchor="middle">2</text>
+    <path d="M228.4 182.2H240.8" stroke="#222" stroke-width="0.9"/>
+    <text x="64.6" y="214.2" font-size="12" text-anchor="middle">3</text>
+    <text x="64.6" y="230.2" font-size="12" text-anchor="middle">2</text>
+    <path d="M58.4 218.2H70.8" stroke="#222" stroke-width="0.9"/>
+    <text x="56.4" y="223.2" font-size="14" text-anchor="end">−</text>
+    <text x="159.6" y="111.2" font-size="12" text-anchor="middle">3</text>
+    <text x="159.6" y="127.2" font-size="12" text-anchor="middle">2</text>
+    <path d="M153.4 115.2H165.8" stroke="#222" stroke-width="0.9"/>
+    <text x="137.6" y="285.2" font-size="12" text-anchor="middle">3</text>
+    <text x="137.6" y="301.2" font-size="12" text-anchor="middle">2</text>
+    <path d="M131.4 289.2H143.8" stroke="#222" stroke-width="0.9"/>
+    <text x="129.4" y="294.2" font-size="14" text-anchor="end">−</text>
+    <text x="56.1" y="56" font-size="15" text-anchor="start"><tspan font-style="italic">v</tspan> = −</text>
+    <text x="94.1" y="47" font-size="12" text-anchor="middle">4</text>
+    <text x="94.1" y="63" font-size="12" text-anchor="middle">9</text>
+    <path d="M87.9 51H100.3" stroke="#222" stroke-width="0.9"/>
+    <text x="101.1" y="56" font-size="15" text-anchor="start"><tspan font-style="italic">u</tspan>³</text>
+  </g>
+</svg>

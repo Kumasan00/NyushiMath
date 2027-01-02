@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511 308" width="511" height="308" role="img" aria-label="原点から点 (1/2, 1/4) までの線分と，それに続く上に凸の放物線">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot0"><rect x="20" y="34" width="441" height="252"/></clipPath>
+  </defs>
+  <rect width="511" height="308" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 149.5H461" marker-end="url(#arrow)"/><path d="M72.5 286V34" marker-end="url(#arrow)"/></g>
+  <path d="M72.5 149.5 L177.5 97 L181.7 95 L185.9 93.1 L190.1 91.5 L194.3 89.9 L198.5 88.6 L202.7 87.4 L206.9 86.4 L211.1 85.6 L215.3 84.9 L219.5 84.4 L223.7 84.1 L227.9 83.9 L232.1 83.9 L236.3 84.1 L240.5 84.4 L244.7 84.9 L248.9 85.6 L253.1 86.4 L257.3 87.4 L261.5 88.6 L265.7 89.9 L269.9 91.5 L274.1 93.1 L278.3 95 L282.5 97 L286.7 99.2 L290.9 101.5 L295.1 104.1 L299.3 106.7 L303.5 109.6 L307.7 112.6 L311.9 115.8 L316.1 119.2 L320.3 122.7 L324.5 126.4 L328.7 130.3 L332.9 134.3 L337.1 138.5 L341.3 142.9 L345.5 147.4 L349.7 152.1 L353.9 157 L358.1 162 L362.3 167.2 L366.5 172.6 L370.7 178.1 L374.9 183.9 L379.1 189.7 L383.3 195.8 L387.5 202 L391.7 208.4 L395.9 214.9 L400.1 221.7 L404.3 228.5 L408.5 235.6 L412.7 242.8 L416.9 250.2 L421.1 257.8 L425.3 265.5 L429.5 273.4 L433.7 281.5 L437.9 289.7 L442.1 298.1 L446.3 306.7 L450.5 315.4 L454.7 324.3 L458.9 333.4 L463.1 342.6 L467.3 352" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot0)"/>
+  <path d="M177.5 149.5 L177.5 97 L72.5 97" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot0)"/>
+  <path d="M230 149.5 L230 83.9 L72.5 83.9" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot0)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="465" y="154.5" font-size="15" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="72.5" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <circle cx="72.5" cy="149.5" r="3.4" fill="#1f5f8b"/>
+    <circle cx="177.5" cy="97" r="2.2" fill="#222"/>
+    <circle cx="230" cy="83.9" r="2.2" fill="#222"/>
+    <circle cx="347.4" cy="149.5" r="2.2" fill="#222"/>
+    <text x="62.5" y="166.5" font-size="15" text-anchor="middle">O</text>
+    <text x="177.5" y="161.5" font-size="12" text-anchor="middle">1</text>
+    <text x="177.5" y="177.5" font-size="12" text-anchor="middle">2</text>
+    <path d="M171.3 165.5H183.7" stroke="#222" stroke-width="0.9"/>
+    <text x="230" y="161.5" font-size="12" text-anchor="middle">3</text>
+    <text x="230" y="177.5" font-size="12" text-anchor="middle">4</text>
+    <path d="M223.8 165.5H236.2" stroke="#222" stroke-width="0.9"/>
+    <text x="60.5" y="99" font-size="12" text-anchor="middle">1</text>
+    <text x="60.5" y="115" font-size="12" text-anchor="middle">4</text>
+    <path d="M54.3 103H66.7" stroke="#222" stroke-width="0.9"/>
+    <text x="58.5" y="67.9" font-size="12" text-anchor="middle">5</text>
+    <text x="58.5" y="83.9" font-size="12" text-anchor="middle">16</text>
+    <path d="M48.1 71.9H68.9" stroke="#222" stroke-width="0.9"/>
+    <text x="369.4" y="127.5" font-size="12" text-anchor="middle">3 + √5</text>
+    <text x="369.4" y="143.5" font-size="12" text-anchor="middle">4</text>
+    <path d="M342.2 131.5H396.6" stroke="#222" stroke-width="0.9"/>
+    <text x="408.2" y="212.5" font-size="15" text-anchor="start"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">h</tspan>(<tspan font-style="italic">x</tspan>)</text>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 316 210" width="316" height="210" role="img" aria-label="時刻 n の点から時刻 n+1 の点に移る確率の表">
+  <rect width="316" height="210" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" font-size="16" fill="#222">
+    <path d="M10 10V200 M146 10V200 M186 10V200 M226 10V200 M266 10V200 M306 10V200 M10 10H306 M10 48H306 M10 86H306 M10 124H306 M10 162H306 M10 200H306 M10 10L146 48" fill="none" stroke="#222" stroke-width="1.2"/>
+    <text x="58" y="40" text-anchor="middle" font-style="italic">n</text>
+    <text x="116" y="27" text-anchor="middle"><tspan font-style="italic">n</tspan> + 1</text>
+    <text x="166" y="35" text-anchor="middle">A</text>
+    <text x="206" y="35" text-anchor="middle">B</text>
+    <text x="246" y="35" text-anchor="middle">C</text>
+    <text x="286" y="35" text-anchor="middle">D</text>
+    <text x="78" y="73" text-anchor="middle">A</text>
+    <text x="166" y="73" text-anchor="middle">0</text>
+    <text x="206" y="64" text-anchor="middle" font-size="13">1</text><path d="M200 67h12" stroke="#222"/><text x="206" y="80" text-anchor="middle" font-size="13">3</text>
+    <text x="246" y="64" text-anchor="middle" font-size="13">1</text><path d="M240 67h12" stroke="#222"/><text x="246" y="80" text-anchor="middle" font-size="13">3</text>
+    <text x="286" y="64" text-anchor="middle" font-size="13">1</text><path d="M280 67h12" stroke="#222"/><text x="286" y="80" text-anchor="middle" font-size="13">3</text>
+    <text x="78" y="111" text-anchor="middle">B</text>
+    <text x="166" y="102" text-anchor="middle" font-size="13">1</text><path d="M160 105h12" stroke="#222"/><text x="166" y="118" text-anchor="middle" font-size="13">4</text>
+    <text x="206" y="111" text-anchor="middle">0</text>
+    <text x="246" y="102" text-anchor="middle" font-size="13">1</text><path d="M240 105h12" stroke="#222"/><text x="246" y="118" text-anchor="middle" font-size="13">4</text>
+    <text x="286" y="102" text-anchor="middle" font-size="13">1</text><path d="M280 105h12" stroke="#222"/><text x="286" y="118" text-anchor="middle" font-size="13">2</text>
+    <text x="78" y="149" text-anchor="middle">C</text>
+    <text x="166" y="140" text-anchor="middle" font-size="13">1</text><path d="M160 143h12" stroke="#222"/><text x="166" y="156" text-anchor="middle" font-size="13">4</text>
+    <text x="206" y="149" text-anchor="middle">0</text>
+    <text x="246" y="140" text-anchor="middle" font-size="13">1</text><path d="M240 143h12" stroke="#222"/><text x="246" y="156" text-anchor="middle" font-size="13">4</text>
+    <text x="286" y="140" text-anchor="middle" font-size="13">1</text><path d="M280 143h12" stroke="#222"/><text x="286" y="156" text-anchor="middle" font-size="13">2</text>
+    <text x="78" y="187" text-anchor="middle">D</text>
+    <text x="166" y="178" text-anchor="middle" font-size="13">1</text><path d="M160 181h12" stroke="#222"/><text x="166" y="194" text-anchor="middle" font-size="13">3</text>
+    <text x="206" y="178" text-anchor="middle" font-size="13">1</text><path d="M200 181h12" stroke="#222"/><text x="206" y="194" text-anchor="middle" font-size="13">3</text>
+    <text x="246" y="178" text-anchor="middle" font-size="13">1</text><path d="M240 181h12" stroke="#222"/><text x="246" y="194" text-anchor="middle" font-size="13">3</text>
+    <text x="286" y="187" text-anchor="middle">0</text>
+  </g>
+</svg>

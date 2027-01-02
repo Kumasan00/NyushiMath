@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 342" width="342" height="342" role="img" aria-label="2直線 b = 2a/3，b = −2a で分けられた4つの部分のうち a 軸の正の部分・負の部分を含む2つ" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="342" height="342" fill="white"/>
+  <path d="M171.2 171.2 L303.2 83.2 L303.2 303.2 L237.2 303.2 Z" fill="#d6e6f2" stroke="none" stroke-width="2"/>
+  <path d="M171.2 171.2 L39.2 259.2 L39.2 39.2 L105.2 39.2 Z" fill="#d6e6f2" stroke="none" stroke-width="2"/>
+  <path d="M26 171.2 L316.4 171.2" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M171.2 316.4 L171.2 26" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="321.4" y="176.2" text-anchor="start" font-size="16" fill="#222" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <text x="171.2" y="19" text-anchor="middle" font-size="16" fill="#222" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <text x="161.2" y="166.2" text-anchor="end" font-size="16" fill="#222" xml:space="preserve">O</text>
+  <path d="M39.2 259.2 L303.2 83.2" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M105.2 39.2 L237.2 303.2" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="171.2" cy="171.2" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="246" y="87.6" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">2<tspan font-style="italic">a</tspan> − 3<tspan font-style="italic">b</tspan> = 0</text>
+  <text x="228.4" y="263.6" text-anchor="start" font-size="15" fill="#222" xml:space="preserve">2<tspan font-style="italic">a</tspan> + <tspan font-style="italic">b</tspan> = 0</text>
+</svg>

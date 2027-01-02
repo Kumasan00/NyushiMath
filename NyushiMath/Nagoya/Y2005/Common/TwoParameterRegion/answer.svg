@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 290" width="330" height="290" role="img" aria-label="x &gt; 0 の範囲で曲線 y = 1/x より上側の領域">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="290" fill="white"/>
+  <path d="M51.9 40.0 L52.4 47.8 L52.8 55.4 L53.3 62.7 L53.9 69.7 L54.4 76.4 L55.0 82.9 L55.5 89.1 L56.1 95.1 L56.8 100.9 L57.4 106.5 L58.1 111.8 L58.8 117.0 L59.5 122.0 L60.3 126.7 L61.1 131.3 L61.9 135.8 L62.7 140.0 L63.6 144.1 L64.5 148.1 L65.5 151.9 L66.5 155.6 L67.5 159.1 L68.6 162.5 L69.7 165.8 L70.8 168.9 L72.0 171.9 L73.3 174.8 L74.6 177.6 L75.9 180.4 L77.3 183.0 L78.7 185.5 L80.2 187.9 L81.8 190.2 L83.4 192.4 L85.1 194.6 L86.9 196.6 L88.7 198.6 L90.6 200.6 L92.5 202.4 L94.6 204.2 L96.7 205.9 L98.9 207.5 L101.2 209.1 L103.5 210.6 L106.0 212.1 L108.5 213.5 L111.2 214.9 L114.0 216.2 L116.8 217.5 L119.8 218.7 L122.9 219.8 L126.1 221.0 L129.5 222.1 L132.9 223.1 L136.5 224.1 L140.3 225.1 L144.2 226.0 L148.2 226.9 L152.4 227.8 L156.8 228.6 L161.3 229.4 L166.0 230.2 L170.9 230.9 L176.0 231.6 L181.3 232.3 L186.7 233.0 L192.4 233.6 L198.3 234.2 L204.5 234.8 L210.9 235.4 L217.5 235.9 L224.4 236.4 L231.5 236.9 L239.0 237.4 L246.7 237.9 L254.7 238.4 L263.0 238.8 L271.7 239.2 L280.7 239.6 L290.0 240.0 L290.0 40Z" fill="#3781aa" fill-opacity="0.22" stroke="none"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M14 250H300" marker-end="url(#arrow)"/><path d="M40 276V30" marker-end="url(#arrow)"/></g>
+  <path d="M51.9 40.0 L52.4 47.8 L52.8 55.4 L53.3 62.7 L53.9 69.7 L54.4 76.4 L55.0 82.9 L55.5 89.1 L56.1 95.1 L56.8 100.9 L57.4 106.5 L58.1 111.8 L58.8 117.0 L59.5 122.0 L60.3 126.7 L61.1 131.3 L61.9 135.8 L62.7 140.0 L63.6 144.1 L64.5 148.1 L65.5 151.9 L66.5 155.6 L67.5 159.1 L68.6 162.5 L69.7 165.8 L70.8 168.9 L72.0 171.9 L73.3 174.8 L74.6 177.6 L75.9 180.4 L77.3 183.0 L78.7 185.5 L80.2 187.9 L81.8 190.2 L83.4 192.4 L85.1 194.6 L86.9 196.6 L88.7 198.6 L90.6 200.6 L92.5 202.4 L94.6 204.2 L96.7 205.9 L98.9 207.5 L101.2 209.1 L103.5 210.6 L106.0 212.1 L108.5 213.5 L111.2 214.9 L114.0 216.2 L116.8 217.5 L119.8 218.7 L122.9 219.8 L126.1 221.0 L129.5 222.1 L132.9 223.1 L136.5 224.1 L140.3 225.1 L144.2 226.0 L148.2 226.9 L152.4 227.8 L156.8 228.6 L161.3 229.4 L166.0 230.2 L170.9 230.9 L176.0 231.6 L181.3 232.3 L186.7 233.0 L192.4 233.6 L198.3 234.2 L204.5 234.8 L210.9 235.4 L217.5 235.9 L224.4 236.4 L231.5 236.9 L239.0 237.4 L246.7 237.9 L254.7 238.4 L263.0 238.8 L271.7 239.2 L280.7 239.6 L290.0 240.0" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-dasharray="7 4"/>
+  <path d="M40 200H90V250" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <text x="306" y="255" font-size="16" text-anchor="start" font-style="italic">x</text>
+    <text x="40" y="22" font-size="16" text-anchor="middle" font-style="italic">y</text>
+    <text x="33" y="267" font-size="16" text-anchor="end">O</text>
+    <text x="90" y="267" font-size="16" text-anchor="middle">1</text>
+    <text x="33" y="205" font-size="16" text-anchor="end">1</text>
+    <text x="216" y="196" font-size="16" text-anchor="end"><tspan font-style="italic">y</tspan> = </text>
+    <text x="230" y="186" font-size="14" text-anchor="middle">1</text>
+    <path d="M219 190h22" stroke="#222" stroke-width="0.9"/>
+    <text x="230" y="204" font-size="14" text-anchor="middle"><tspan font-style="italic">x</tspan></text>
+  </g>
+</svg>

@@ -25,7 +25,7 @@ Lean が保証するのは証明の正しさだけで、主張が問題文どお
 - `NyushiMath/{大学}/Y{年}/{コース}/Problem{NN}/`：`README.md`（問題文。Markdown + LaTeX）と `Solution.lean`。問題文は README.md が正本。形式化していない問題は README.md だけを置き、`Solution.lean` は主張を書くときに足す。
 - 見本：`NyushiMath/Tokyo/Y2026/Humanities/Problem01/Solution.lean`。ファイル形式は雛形（`scripts/add-year.sh` が作る）に従う。モジュール docstring には、雛形の見出しと問題文へのリンクのほか、記法・表し方の注記（「さいころを n 回投げた結果を `ω : Fin n → Fin 6` で表す」など）と共通問題の注記（「共通問題」節）だけを書き、解法の方針は書かない。
 - コースは問題冊子の単位。
-  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、医科大学なら `Medicine`。電通大は学域が1つなので `InfoEng`（情報理工学域）。冊子が文理共通なら `General`（千葉・筑波）。京大の2007〜2010年度は理系の冊子が2つなので `ScienceKo`（理系・甲）/ `ScienceOtsu`（理系・乙）。京大の1989〜1991年度の後期は理学部とそれ以外の理系で問題が違うので、理学部を `FacultyOfScience`（理学部）、それ以外を `Science` とする（`LateFacultyOfScience`・`LateScience`）。
+  - 国公立は `Science`（理系）/ `Humanities`（文系）。冊子が1つの大学は、文系の大学（一橋）なら `Humanities`、医科大学なら `Medicine`。電通大は学域が1つなので `InfoEng`（情報理工学域）。冊子が文理共通なら `General`（千葉・筑波）。京大の2007〜2010年度は理系の冊子が2つなので `ScienceKo`（理系・甲）/ `ScienceOtsu`（理系・乙）。京大の1989〜1991年度の後期は理学部とそれ以外の理系で問題が違うので、理学部を `FacultyOfScience`（理学部）、それ以外を `Science` とする（`LateFacultyOfScience`・`LateScience`）。北大の1985〜1994年度（1990年度からは前期）は理系の冊子が2つなので `ScienceI`（理I系・医・歯）/ `ScienceIIAndIII`（理II系・理III系・水産）。後期は `LateScience`。
   - 東京科学大は `SciEng`（理工学系）/ `Medicine`（医歯学系の医学科。歯学科の冊子は扱わない）。早稲田大の `SciEng` は基幹・創造・先進理工学部（3学部で冊子が共通）。慈恵医大の `Medicine` は医学科（看護学科の冊子は扱わない）。東京理科大は `SciCommon`（理学部第一部 学部共通）/ `Math`（理学部第一部 数学科・応用数学科指定）。
   - 私立は学部（`SciEng`、`Medicine`、`Economics`、`Commerce`、`SocialSciences`、`Education`、`Pharmacy` など）。
   - 後期日程はコース名に `Late` を前置する（`LateScience`、`LateHumanities` など）。前期日程は何も付けない。前期・後期の区分がない年度も何も付けない。ただし A日程・B日程の両方で試験をした京大の1987・1988年度は、`ScheduleA`・`ScheduleB` を前置する（`ScheduleAScience`・`ScheduleAHumanities`・`ScheduleBHumanities`）。

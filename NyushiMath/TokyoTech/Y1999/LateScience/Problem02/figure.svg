@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" width="540" height="300" role="img" aria-label="円に内接する 6 個の円の図 1 と，その内側にさらに 6 個の円を描いた図 2" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="540" height="300" fill="white"/>
+  <circle cx="135" cy="165" r="110" fill="none" stroke="#222" stroke-width="1.6"/>
+  <circle cx="208.33" cy="165" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="171.67" cy="101.49" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="98.333" cy="101.49" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="61.667" cy="165" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="98.333" cy="228.51" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="171.67" cy="228.51" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="405" cy="165" r="110" fill="none" stroke="#222" stroke-width="1.6"/>
+  <circle cx="478.33" cy="165" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="429.44" cy="165" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M478.33 165 L331.67 165" fill="none" stroke="#222" stroke-width="1"/>
+  <circle cx="441.67" cy="101.49" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="417.22" cy="143.83" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M441.67 101.49 L368.33 228.51" fill="none" stroke="#222" stroke-width="1"/>
+  <circle cx="368.33" cy="101.49" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="392.78" cy="143.83" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M368.33 101.49 L441.67 228.51" fill="none" stroke="#222" stroke-width="1"/>
+  <circle cx="331.67" cy="165" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="380.56" cy="165" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="368.33" cy="228.51" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="392.78" cy="186.17" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="441.67" cy="228.51" r="36.667" fill="none" stroke="#222" stroke-width="1.5"/>
+  <circle cx="417.22" cy="186.17" r="12.222" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="135" y="33" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">図 1</text>
+  <text x="405" y="33" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">図 2</text>
+</svg>

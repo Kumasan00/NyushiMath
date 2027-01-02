@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 220" width="374" height="220" role="img" aria-label="長方形の折り紙 ABCD と辺 AB 上の点 P" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <rect width="374" height="220" fill="white"/>
+  <rect x="40" y="40" width="294" height="140" fill="none" stroke="#222" stroke-width="1.6"/>
+  <circle cx="138" cy="40" r="3" fill="#222"/>
+  <text x="30" y="36" text-anchor="middle" fill="#222">A</text>
+  <text x="138" y="30" text-anchor="middle" fill="#222">P</text>
+  <text x="344" y="36" text-anchor="middle" fill="#222">B</text>
+  <text x="344" y="196" text-anchor="middle" fill="#222">C</text>
+  <text x="30" y="196" text-anchor="middle" fill="#222">D</text>
+</svg>

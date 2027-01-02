@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 290" width="430" height="290" role="img" aria-label="円板 |z| ≦ 1 のうち実部が −1/2 以上 1/2 以下の部分と，実軸上の線分を合わせた図形" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="430" height="290" fill="white"/>
+  <path d="M257.50 62.73 L254.60 61.12 L251.65 59.61 L248.64 58.21 L245.59 56.92 L242.49 55.73 L239.36 54.65 L236.19 53.68 L232.98 52.82 L229.75 52.08 L226.50 51.44 L223.22 50.92 L219.93 50.52 L216.63 50.23 L213.32 50.06 L210.00 50.00 L206.68 50.06 L203.37 50.23 L200.07 50.52 L196.78 50.92 L193.50 51.44 L190.25 52.08 L187.02 52.82 L183.81 53.68 L180.64 54.65 L177.51 55.73 L174.41 56.92 L171.36 58.21 L168.35 59.61 L165.40 61.12 L162.50 62.73 L162.50 227.27 L165.40 228.88 L168.35 230.39 L171.36 231.79 L174.41 233.08 L177.51 234.27 L180.64 235.35 L183.81 236.32 L187.02 237.18 L190.25 237.92 L193.50 238.56 L196.78 239.08 L200.07 239.48 L203.37 239.77 L206.68 239.94 L210.00 240.00 L213.32 239.94 L216.63 239.77 L219.93 239.48 L223.22 239.08 L226.50 238.56 L229.75 237.92 L232.98 237.18 L236.19 236.32 L239.36 235.35 L242.49 234.27 L245.59 233.08 L248.64 231.79 L251.65 230.39 L254.60 228.88 L257.50 227.27Z" fill="#1f5f8b" fill-opacity="0.18"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 145H400" marker-end="url(#arrow)"/><path d="M210 280V18" marker-end="url(#arrow)"/></g>
+  <circle cx="210" cy="145" r="95" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M257.50 62.73 L254.60 61.12 L251.65 59.61 L248.64 58.21 L245.59 56.92 L242.49 55.73 L239.36 54.65 L236.19 53.68 L232.98 52.82 L229.75 52.08 L226.50 51.44 L223.22 50.92 L219.93 50.52 L216.63 50.23 L213.32 50.06 L210.00 50.00 L206.68 50.06 L203.37 50.23 L200.07 50.52 L196.78 50.92 L193.50 51.44 L190.25 52.08 L187.02 52.82 L183.81 53.68 L180.64 54.65 L177.51 55.73 L174.41 56.92 L171.36 58.21 L168.35 59.61 L165.40 61.12 L162.50 62.73 L162.50 227.27 L165.40 228.88 L168.35 230.39 L171.36 231.79 L174.41 233.08 L177.51 234.27 L180.64 235.35 L183.81 236.32 L187.02 237.18 L190.25 237.92 L193.50 238.56 L196.78 239.08 L200.07 239.48 L203.37 239.77 L206.68 239.94 L210.00 240.00 L213.32 239.94 L216.63 239.77 L219.93 239.48 L223.22 239.08 L226.50 238.56 L229.75 237.92 L232.98 237.18 L236.19 236.32 L239.36 235.35 L242.49 234.27 L245.59 233.08 L248.64 231.79 L251.65 230.39 L254.60 228.88 L257.50 227.27Z" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M56.29 145H363.71" stroke="#1f5f8b" stroke-width="3.2"/>
+  <circle cx="56.29" cy="145" r="3.6" fill="#1f5f8b"/>
+  <circle cx="363.71" cy="145" r="3.6" fill="#1f5f8b"/>
+  <text font-size="12" x="412.0" y="150.0" text-anchor="middle" fill="#222">実軸</text>
+  <text font-size="12" x="210.0" y="13.0" text-anchor="middle" fill="#222">虚軸</text>
+  <text x="205.0" y="162.0" text-anchor="end" fill="#222">O</text>
+  <text x="215.0" y="45.0" text-anchor="start" fill="#222"><tspan font-style="italic">i</tspan></text>
+  <text x="215.0" y="256.0" text-anchor="start" fill="#222">−<tspan font-style="italic">i</tspan></text>
+  <text x="309.0" y="162.0" text-anchor="start" fill="#222">1</text>
+  <text x="111.0" y="162.0" text-anchor="end" fill="#222">−1</text>
+  <text x="269.5" y="159.0" text-anchor="middle" fill="#222">1</text>
+  <text x="269.5" y="177.0" text-anchor="middle" fill="#222">2</text>
+  <path d="M264.5 163H274.5" stroke="#222"/>
+  <text x="150.5" y="159.0" text-anchor="middle" fill="#222">1</text>
+  <text x="150.5" y="177.0" text-anchor="middle" fill="#222">2</text>
+  <path d="M145.5 163H155.5" stroke="#222"/>
+  <text x="142.5" y="168.0" text-anchor="end" fill="#222">−</text>
+  <text x="363.7" y="163.0" text-anchor="middle" fill="#222">1 + √<tspan text-decoration="overline">5</tspan></text>
+  <text x="363.7" y="181.0" text-anchor="middle" fill="#222">2</text>
+  <path d="M341.7 167H385.7" stroke="#222"/>
+  <text x="60.3" y="163.0" text-anchor="middle" fill="#222">1 + √<tspan text-decoration="overline">5</tspan></text>
+  <text x="60.3" y="181.0" text-anchor="middle" fill="#222">2</text>
+  <path d="M38.3 167H82.3" stroke="#222"/>
+  <text x="35.3" y="172.0" text-anchor="end" fill="#222">−</text>
+</svg>

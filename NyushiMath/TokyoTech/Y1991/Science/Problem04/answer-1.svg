@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 310" width="450" height="310" role="img" aria-label="放物線 b = a²/3 + a + 1 の a ≦ 0 の部分と半直線 b = a + 1 (a ≧ 0) の上側の領域 G" font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="450" height="310" fill="white"/>
+  <path d="M31 61.5 L35.35 70.09 L39.7 78.47 L44.05 86.62 L48.4 94.56 L52.75 102.3 L57.1 109.8 L61.45 117.1 L65.8 124.1 L70.15 131 L74.5 137.6 L78.85 144 L83.2 150.2 L87.55 156.2 L91.9 162 L96.25 167.5 L100.6 172.9 L104.9 178 L109.3 182.9 L113.6 187.5 L118 192 L122.4 196.2 L126.7 200.3 L131.1 204.1 L135.4 207.7 L139.8 211 L144.1 214.2 L148.4 217.1 L152.8 219.8 L157.1 222.3 L161.5 224.6 L165.9 226.7 L170.2 228.5 L174.6 230.2 L178.9 231.6 L183.2 232.8 L187.6 233.8 L191.9 234.5 L196.3 235.1 L200.6 235.4 L205 235.5 L209.4 235.4 L213.7 235.1 L218.1 234.5 L222.4 233.8 L226.8 232.8 L231.1 231.6 L235.4 230.2 L239.8 228.5 L244.1 226.7 L248.5 224.6 L252.9 222.3 L257.2 219.8 L261.6 217.1 L265.9 214.2 L270.2 211 L274.6 207.7 L279 204.1 L283.3 200.3 L287.6 196.2 L292 192 L408 76 L408 35.4 L31 35.4Z" fill="#1f5f8b" fill-opacity="0.18" stroke="none"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M14 250H426" marker-end="url(#arrow)"/><path d="M292 290V26" marker-end="url(#arrow)"/></g>
+  <text x="431" y="255" font-size="16" text-anchor="start"><tspan font-style="italic">a</tspan></text>
+  <text x="292" y="19" font-size="16" text-anchor="middle"><tspan font-style="italic">b</tspan></text>
+  <path d="M219.5 264.5 L292 192" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M292 192 L295.1 188.8 L298.3 185.5 L301.4 182.1 L304.5 178.6 L307.7 174.9 L310.8 171.2 L313.9 167.3 L317.1 163.3 L320.2 159.2 L323.3 155 L326.5 150.7 L329.6 146.3 L332.7 141.8 L335.8 137.1 L339 132.3 L342.1 127.5 L345.2 122.5 L348.4 117.4 L351.5 112.1 L354.6 106.8 L357.8 101.4 L360.9 95.81 L364 90.14 L367.2 84.36 L370.3 78.47 L373.4 72.46 L376.6 66.34 L379.7 60.11" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M205 250 L205 235.5 L292 235.5" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M31 61.5 L35.35 70.09 L39.7 78.47 L44.05 86.62 L48.4 94.56 L52.75 102.3 L57.1 109.8 L61.45 117.1 L65.8 124.1 L70.15 131 L74.5 137.6 L78.85 144 L83.2 150.2 L87.55 156.2 L91.9 162 L96.25 167.5 L100.6 172.9 L104.9 178 L109.3 182.9 L113.6 187.5 L118 192 L122.4 196.2 L126.7 200.3 L131.1 204.1 L135.4 207.7 L139.8 211 L144.1 214.2 L148.4 217.1 L152.8 219.8 L157.1 222.3 L161.5 224.6 L165.9 226.7 L170.2 228.5 L174.6 230.2 L178.9 231.6 L183.2 232.8 L187.6 233.8 L191.9 234.5 L196.3 235.1 L200.6 235.4 L205 235.5 L209.4 235.4 L213.7 235.1 L218.1 234.5 L222.4 233.8 L226.8 232.8 L231.1 231.6 L235.4 230.2 L239.8 228.5 L244.1 226.7 L248.5 224.6 L252.9 222.3 L257.2 219.8 L261.6 217.1 L265.9 214.2 L270.2 211 L274.6 207.7 L279 204.1 L283.3 200.3 L287.6 196.2 L292 192 L408 76" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="292" cy="192" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="205" cy="235.5" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="287" y="267" font-size="16" text-anchor="end">O</text>
+  <text x="300" y="204" font-size="16" text-anchor="start">1</text>
+  <text x="205" y="263" font-size="13" text-anchor="middle">3</text>
+  <path d="M200 267h10" stroke="#222" stroke-width="1"/>
+  <text x="205" y="280" font-size="13" text-anchor="middle">2</text>
+  <text x="197" y="272" font-size="13" text-anchor="end">−</text>
+  <text x="306" y="231.5" font-size="13" text-anchor="middle">1</text>
+  <path d="M301 235.5h10" stroke="#222" stroke-width="1"/>
+  <text x="306" y="248.5" font-size="13" text-anchor="middle">4</text>
+  <text x="181.8" y="110.8" font-size="18" text-anchor="middle"><tspan font-style="italic">G</tspan></text>
+  <text x="370.3" y="142.7" font-size="16" text-anchor="start"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan> + 1</text>
+  <text x="16.5" y="192" font-size="14" text-anchor="start"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan><tspan dy="-5" font-size="10">2</tspan><tspan dy="5">/3 + </tspan><tspan font-style="italic">a</tspan> + 1</text>
+</svg>

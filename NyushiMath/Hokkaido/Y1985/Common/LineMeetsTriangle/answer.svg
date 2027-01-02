@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 330" width="330" height="330" role="img" aria-label="3 点 (1, 2)，(1, 4)，(2, 3) を頂点とする三角形の周と内部">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="330" height="330" fill="white"/>
+  <path d="M104 182 L104 74 L158 128 L104 182Z" fill="#cfe3f1"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 290H300" marker-end="url(#arrow)"/><path d="M50 312V24" marker-end="url(#arrow)"/></g>
+  <text x="306.0" y="295.0" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <text x="46.0" y="18.0" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <text x="35.0" y="307.0" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">O</text>
+  <path d="M104 290 L104 47" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M50 236 L212 74" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M77 47 L266 236" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M50 182 L104 182" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="41.0" y="187.0" font-size="14" fill="#222" text-anchor="end" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">2</text>
+  <path d="M50 128 L158 128" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="41.0" y="133.0" font-size="14" fill="#222" text-anchor="end" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">3</text>
+  <path d="M50 74 L104 74" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="41.0" y="79.0" font-size="14" fill="#222" text-anchor="end" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">4</text>
+  <path d="M158 290 L158 128" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="41.0" y="241.0" font-size="14" fill="#222" text-anchor="end" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">1</text>
+  <text x="104.0" y="307.0" font-size="14" fill="#222" text-anchor="middle" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">1</text>
+  <text x="158.0" y="307.0" font-size="14" fill="#222" text-anchor="middle" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve">2</text>
+  <path d="M104 182 L104 74 L158 128 L104 182" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="104.0" cy="182.0" r="3.2" fill="#1f5f8b"/>
+  <circle cx="104.0" cy="74.0" r="3.2" fill="#1f5f8b"/>
+  <circle cx="158.0" cy="128.0" r="3.2" fill="#1f5f8b"/>
+  <text x="198.0" y="66.0" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan> + 1</text>
+  <text x="229.5" y="191.5" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve"><tspan font-style="italic">b</tspan> = 5 − <tspan font-style="italic">a</tspan></text>
+  <text x="108.0" y="43.0" font-size="14" fill="#222" text-anchor="start" font-family="&apos;Times New Roman&apos;, Times, serif" xml:space="preserve"><tspan font-style="italic">a</tspan> = 1</text>
+</svg>

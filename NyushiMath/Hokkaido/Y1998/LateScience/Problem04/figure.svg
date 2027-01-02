@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" width="700" height="285" role="img" aria-label="インクの入った立方体の容器と，容器を 90° 回転させる様子" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="700" height="285" fill="white"/>
+  <text x="36" y="26" font-size="15" fill="#222" text-anchor="start">図 1</text>
+  <path d="M150 255 L235 210 L235 181.2 L150 226.2Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M150 255 L50 205 L50 176.2 L150 226.2Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M150 226.2 L235 181.2 L135 131.2 L50 176.2Z" fill="#1f5f8b" fill-opacity="0.1"/>
+  <path d="M135 160 L50 205" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M135 160 L235 210" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M135 160 L135 45" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M235 181.2 L135 131.2 L50 176.2" fill="none" stroke="#1f5f8b" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M235 181.2 L150 226.2 L50 176.2" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <path d="M150 255 L235 210" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M150 255 L50 205" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M150 255 L150 140" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M235 210 L235 95" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M50 205 L50 90" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M150 140 L235 95" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M150 140 L50 90" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M235 95 L135 45" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M50 90 L135 45" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M50 205 L20 190" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <path d="M150 140 L150 111.2" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <path d="M181.3 202.4 L181.3 87.4" fill="none" stroke="#b5452c" stroke-width="2.4"/>
+  <path d="M181.3 87.4 L181.3 47.4" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M216.3 104.9 L216.3 64.9" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M181.3 53.4 L216.3 70.9" stroke="#222" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="203.8" y="54.2" font-size="15" fill="#222" text-anchor="middle" font-style="italic">a</text>
+  <text x="150" y="273" font-size="15" fill="#222" text-anchor="middle">O</text>
+  <text x="246" y="218" font-size="15" fill="#222" text-anchor="middle">A</text>
+  <text x="246" y="98" font-size="15" fill="#222" text-anchor="middle">B</text>
+  <text x="163" y="155" font-size="15" fill="#222" text-anchor="middle">C</text>
+  <text x="195.3" y="133.4" font-size="15" fill="#222" text-anchor="middle">糸</text>
+  <text x="300" y="26" font-size="15" fill="#222" text-anchor="start">図 2</text>
+  <rect x="312" y="130" width="84" height="8" fill="#bbb"/>
+  <path d="M390 130 L318 130 L318 112 L390 112Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M390 130 L318 130 L318 58 L390 58Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M364.8 130 L364.8 58" fill="none" stroke="#b5452c" stroke-width="2"/>
+  <path d="M318 112 L390 112" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <rect x="432.2" y="130" width="105.7" height="8" fill="#bbb"/>
+  <path d="M505 130 L438.2 103 L439.5 99.8 L517.2 99.8Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M505 130 L438.2 103 L465.2 36.3 L532 63.2Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M481.6 120.6 L508.6 53.8" fill="none" stroke="#b5452c" stroke-width="2"/>
+  <path d="M439.5 99.8 L517.2 99.8" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <rect x="563.1" y="130" width="113.8" height="8" fill="#bbb"/>
+  <path d="M620 130 L584 94 L656 94Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M620 130 L569.1 79.1 L620 28.2 L670.9 79.1Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M602.2 112.2 L653.1 61.3" fill="none" stroke="#b5452c" stroke-width="2"/>
+  <path d="M584 94 L656 94" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <rect x="367" y="260" width="105.7" height="8" fill="#bbb"/>
+  <path d="M400 260 L387.8 229.8 L465.5 229.8 L466.8 233Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M400 260 L373 193.2 L439.8 166.3 L466.8 233Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M390.6 236.6 L457.3 209.7" fill="none" stroke="#b5452c" stroke-width="2"/>
+  <path d="M387.8 229.8 L465.5 229.8" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <rect x="554" y="260" width="84" height="8" fill="#bbb"/>
+  <path d="M560 260 L560 242 L632 242 L632 260Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M560 260 L560 188 L632 188 L632 260Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M560 234.8 L632 234.8" fill="none" stroke="#b5452c" stroke-width="2"/>
+  <path d="M560 242 L632 242" fill="none" stroke="#1f5f8b" stroke-width="1.4"/>
+  <text x="339" y="90" font-size="15" fill="#222" text-anchor="middle">糸</text>
+  <path d="M407 95 L425 95" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M545 95 L563 95" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M318 225 L336 225" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M502 225 L520 225" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>

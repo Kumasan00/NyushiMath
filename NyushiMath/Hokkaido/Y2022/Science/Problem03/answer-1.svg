@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 310" width="510" height="310" role="img" aria-label="曲線 y = x log 2 / log x（2 ≦ x ≦ 4）と直線 y = 2 で囲まれた領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="510" height="310" fill="white"/>
+  <path d="M225 45 L226.5 45.8 L228 46.5 L229.5 47.3 L231 47.9 L232.5 48.6 L234 49.2 L235.5 49.8 L237 50.3 L238.5 50.8 L240 51.3 L241.5 51.8 L243 52.3 L244.5 52.7 L246 53.1 L247.5 53.4 L249 53.8 L250.5 54.1 L252 54.5 L253.5 54.8 L255 55 L256.5 55.3 L258 55.5 L259.5 55.8 L261 56 L262.5 56.2 L264 56.4 L265.5 56.5 L267 56.7 L268.5 56.8 L270 57 L271.5 57.1 L273 57.2 L274.5 57.3 L276 57.4 L277.5 57.5 L279 57.5 L280.5 57.6 L282 57.6 L283.5 57.7 L285 57.7 L286.5 57.7 L288 57.7 L289.5 57.7 L291 57.7 L292.5 57.7 L294 57.7 L295.5 57.7 L297 57.7 L298.5 57.6 L300 57.6 L301.5 57.5 L303 57.5 L304.5 57.4 L306 57.3 L307.5 57.2 L309 57.2 L310.5 57.1 L312 57 L313.5 56.9 L315 56.8 L316.5 56.7 L318 56.6 L319.5 56.5 L321 56.3 L322.5 56.2 L324 56.1 L325.5 56 L327 55.8 L328.5 55.7 L330 55.5 L331.5 55.4 L333 55.2 L334.5 55.1 L336 54.9 L337.5 54.8 L339 54.6 L340.5 54.4 L342 54.3 L343.5 54.1 L345 53.9 L346.5 53.7 L348 53.5 L349.5 53.4 L351 53.2 L352.5 53 L354 52.8 L355.5 52.6 L357 52.4 L358.5 52.2 L360 52 L361.5 51.8 L363 51.6 L364.5 51.4 L366 51.1 L367.5 50.9 L369 50.7 L370.5 50.5 L372 50.3 L373.5 50.1 L375 49.8 L376.5 49.6 L378 49.4 L379.5 49.1 L381 48.9 L382.5 48.7 L384 48.4 L385.5 48.2 L387 48 L388.5 47.7 L390 47.5 L391.5 47.2 L393 47 L394.5 46.8 L396 46.5 L397.5 46.3 L399 46 L400.5 45.8 L402 45.5 L403.5 45.3 L405 45Z" fill="#1f5f8b" fill-opacity="0.2" stroke="none"/>
+  <path d="M225 265 L225 45" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <text x="225" y="283" font-family="serif" font-size="15" text-anchor="middle" fill="#222">2</text>
+  <path d="M289.6 265 L289.6 57.7" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <text x="289.6" y="283" font-family="serif" font-size="15" text-anchor="middle" fill="#222"><tspan font-style="italic">e</tspan></text>
+  <path d="M405 265 L405 45" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <text x="405" y="283" font-family="serif" font-size="15" text-anchor="middle" fill="#222">4</text>
+  <path d="M45 45 L225 45" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M45 57.7 L289.6 57.7" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M18 265 L486 265" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M45 298 L45 6.5" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <text x="486" y="282" font-family="serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">x</text>
+  <text x="33" y="12.5" font-family="serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <text x="37" y="45" font-family="serif" font-size="15" text-anchor="end" fill="#222">2</text>
+  <text x="51" y="76.7" font-family="serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">e</tspan> log 2</text>
+  <text x="35" y="282" font-family="serif" font-size="15" text-anchor="middle" fill="#222">O</text>
+  <path d="M225 45 L226.5 45.8 L228 46.5 L229.5 47.3 L231 47.9 L232.5 48.6 L234 49.2 L235.5 49.8 L237 50.3 L238.5 50.8 L240 51.3 L241.5 51.8 L243 52.3 L244.5 52.7 L246 53.1 L247.5 53.4 L249 53.8 L250.5 54.1 L252 54.5 L253.5 54.8 L255 55 L256.5 55.3 L258 55.5 L259.5 55.8 L261 56 L262.5 56.2 L264 56.4 L265.5 56.5 L267 56.7 L268.5 56.8 L270 57 L271.5 57.1 L273 57.2 L274.5 57.3 L276 57.4 L277.5 57.5 L279 57.5 L280.5 57.6 L282 57.6 L283.5 57.7 L285 57.7 L286.5 57.7 L288 57.7 L289.5 57.7 L291 57.7 L292.5 57.7 L294 57.7 L295.5 57.7 L297 57.7 L298.5 57.6 L300 57.6 L301.5 57.5 L303 57.5 L304.5 57.4 L306 57.3 L307.5 57.2 L309 57.2 L310.5 57.1 L312 57 L313.5 56.9 L315 56.8 L316.5 56.7 L318 56.6 L319.5 56.5 L321 56.3 L322.5 56.2 L324 56.1 L325.5 56 L327 55.8 L328.5 55.7 L330 55.5 L331.5 55.4 L333 55.2 L334.5 55.1 L336 54.9 L337.5 54.8 L339 54.6 L340.5 54.4 L342 54.3 L343.5 54.1 L345 53.9 L346.5 53.7 L348 53.5 L349.5 53.4 L351 53.2 L352.5 53 L354 52.8 L355.5 52.6 L357 52.4 L358.5 52.2 L360 52 L361.5 51.8 L363 51.6 L364.5 51.4 L366 51.1 L367.5 50.9 L369 50.7 L370.5 50.5 L372 50.3 L373.5 50.1 L375 49.8 L376.5 49.6 L378 49.4 L379.5 49.1 L381 48.9 L382.5 48.7 L384 48.4 L385.5 48.2 L387 48 L388.5 47.7 L390 47.5 L391.5 47.2 L393 47 L394.5 46.8 L396 46.5 L397.5 46.3 L399 46 L400.5 45.8 L402 45.5 L403.5 45.3 L405 45" stroke="#1f5f8b" stroke-width="2" fill="none"/>
+  <path d="M225 45 L405 45" stroke="#1f5f8b" stroke-width="2" fill="none"/>
+  <circle cx="225" cy="45" r="3.5" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="405" cy="45" r="3.5" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+</svg>

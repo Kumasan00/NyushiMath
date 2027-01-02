@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 200" width="440" height="200" role="img" aria-label="水深が x = 0 の h₀ から一定勾配で浅くなり岸で 0 となる海と，右向きに進む津波" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="440" height="200" fill="white"/>
+  <path d="M70 62 L70 70" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M70 70 L390 70" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M70 160 L345 70" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M70 71 L70 159" fill="none" stroke="#222" stroke-width="1.6" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <path d="M119 69.984 L120.53 69.974 L122.07 69.959 L123.6 69.936 L125.13 69.902 L126.67 69.851 L128.2 69.779 L129.73 69.676 L131.27 69.532 L132.8 69.336 L134.33 69.073 L135.87 68.727 L137.4 68.28 L138.93 67.714 L140.47 67.01 L142 66.152 L143.53 65.128 L145.07 63.931 L146.6 62.562 L148.13 61.032 L149.67 59.361 L151.2 57.583 L152.73 55.741 L154.27 53.89 L155.8 52.093 L157.33 50.417 L158.87 48.929 L160.4 47.694 L161.93 46.768 L163.47 46.194 L165 46 L166.53 46.194 L168.07 46.768 L169.6 47.694 L171.13 48.929 L172.67 50.417 L174.2 52.093 L175.73 53.89 L177.27 55.741 L178.8 57.583 L180.33 59.361 L181.87 61.032 L183.4 62.562 L184.93 63.931 L186.47 65.128 L188 66.152 L189.53 67.01 L191.07 67.714 L192.6 68.28 L194.13 68.727 L195.67 69.073 L197.2 69.336 L198.73 69.532 L200.27 69.676 L201.8 69.779 L203.33 69.851 L204.87 69.902 L206.4 69.936 L207.93 69.959 L209.47 69.974 L211 69.984" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M165 46 L165 76" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M143 28 L195 28" fill="none" stroke="#222" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="70" y="54" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan><tspan> = 0</tspan></text>
+  <text x="62" y="120" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">h</tspan><tspan> = </tspan><tspan font-style="italic">h</tspan><tspan font-size="10" baseline-shift="sub">0</tspan></text>
+  <text x="165" y="92" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan><tspan>(</tspan><tspan font-style="italic">t</tspan><tspan>)</tspan></text>
+  <text x="100" y="94" text-anchor="middle" fill="#222" xml:space="preserve" font-family="sans-serif" font-size="14"><tspan>海</tspan></text>
+  <text x="345" y="61" text-anchor="middle" fill="#222" xml:space="preserve" font-family="sans-serif" font-size="14"><tspan>岸</tspan></text>
+  <text x="353" y="89" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">h</tspan><tspan> = 0</tspan></text>
+  <text x="396" y="75" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="407" y="75" text-anchor="start" fill="#222" xml:space="preserve" font-family="sans-serif" font-size="14"><tspan>軸</tspan></text>
+  <text x="215" y="135" text-anchor="start" fill="#222" xml:space="preserve" font-family="sans-serif" font-size="14"><tspan>海底</tspan></text>
+</svg>

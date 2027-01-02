@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" role="img" aria-label="辺の長さが 3，4，5 の直角三角形">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="260" height="200" fill="white"/>
+  <path d="M50 165L210 165L210 45Z" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M198 165V153H210" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="130" y="185" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">4</text>
+  <text x="223" y="110" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">3</text>
+  <text x="120" y="97" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">5</text>
+</svg>

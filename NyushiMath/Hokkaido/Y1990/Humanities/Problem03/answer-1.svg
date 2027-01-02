@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420" role="img" aria-label="点 (3, 2) を共有する 2 つの三角形">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="360" height="420" fill="white"/>
+  <clipPath id="c1"><rect x="25.5" y="35.7" width="253.5" height="362.7"/></clipPath>
+  <path d="M45 180 L45 63 L162 297 Z" fill="#cfe2f0" clip-path="url(#c1)"/>
+  <path d="M162 297 L201 375 L240 375 Z" fill="#cfe2f0" clip-path="url(#c1)"/>
+  <path d="M45 297 L162 297 L162 375" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4" clip-path="url(#c1)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M25.5 375H285" marker-end="url(#arrow)"/><path d="M45 398.4V29.7" marker-end="url(#arrow)"/></g>
+  <text x="294" y="380" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="45" y="22.7" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="32" y="392" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">O</text>
+  <path d="M45 180 L45 63 L162 297 L45 180 L45 63" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#c1)"/>
+  <path d="M162 297 L201 375 L240 375 L162 297 L201 375" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#c1)"/>
+  <circle cx="45" cy="180" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="45" cy="63" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="162" cy="297" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="201" cy="375" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="240" cy="375" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="34" y="68" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">8</text>
+  <text x="34" y="185" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">5</text>
+  <text x="34" y="302" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">2</text>
+  <text x="162" y="393" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">3</text>
+  <text x="201" y="393" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">4</text>
+  <text x="240" y="393" font-size="14" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">5</text>
+  <text x="111.5" y="180" font-size="14" fill="#222" text-anchor="start" font-family="'Times New Roman', Times, serif" xml:space="preserve">2<tspan font-style="italic">x</tspan> + <tspan font-style="italic">y</tspan> = 8</text>
+  <text x="216.8" y="343.8" font-size="14" fill="#222" text-anchor="start" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">x</tspan> + <tspan font-style="italic">y</tspan> = 5</text>
+</svg>

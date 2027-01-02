@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 415" width="450" height="415" role="img" aria-label="3 点 (0, −2 − 2/t)，(0, −4 − 3/t)，(2t + 1, 2) を頂点とする三角形の領域">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="450" height="415" fill="white"/>
+  <path d="M165 254L165 362L345 38Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M130 110L425 110" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M165 400L165 22" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M138 286.4L165 254" stroke="#888" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M345 38L360 20" stroke="#888" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M153 383.6L165 362" stroke="#888" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M345 38L355.2 19.6" stroke="#888" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M345 110V38H165" stroke="#888" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M165 254L165 362L345 38Z" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="165" cy="254" r="3.4" fill="#1f5f8b"/>
+  <circle cx="165" cy="362" r="3.4" fill="#1f5f8b"/>
+  <circle cx="345" cy="38" r="3.4" fill="#1f5f8b"/>
+  <text x="155" y="250" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222">−2 − 2/<tspan font-style="italic">t</tspan></text>
+  <text x="153" y="364" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222">−4 − 3/<tspan font-style="italic">t</tspan></text>
+  <text x="157" y="43" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222">2</text>
+  <text x="349" y="128" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222">2<tspan font-style="italic">t</tspan> + 1</text>
+  <text x="156" y="127" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222">O</text>
+  <text x="434" y="115" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">p</text>
+  <text x="165" y="16" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">q</text>
+  <text x="279" y="93.8" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="end" fill="#222"><tspan font-style="italic">a</tspan> = 0</text>
+  <text x="270" y="210.8" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">b</tspan> = 0</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" width="400" height="290" role="img" aria-label="大きい三角形の内部から，その 3 辺上に頂点をもつ逆向きの三角形の内部を除いた領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="400" height="290" fill="white"/>
+  <path d="M200 64 L130 148 L270 148Z" fill="#1f5f8b" fill-opacity="0.2" stroke="none"/>
+  <path d="M60 232 L130 148 L200 232Z" fill="#1f5f8b" fill-opacity="0.2" stroke="none"/>
+  <path d="M340 232 L270 148 L200 232Z" fill="#1f5f8b" fill-opacity="0.2" stroke="none"/>
+  <path d="M60 190 L60 232" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M340 190 L340 232" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M130 190 L130 148" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M270 190 L270 148" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <path d="M18 190 L382 190" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M200 269.8 L200 30.4" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <text x="382" y="207" font-family="serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">x</text>
+  <text x="188" y="36.4" font-family="serif" font-size="15" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <path d="M200 64 L60 232 L340 232Z" stroke="#1f5f8b" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+  <path d="M130 148 L270 148 L200 232Z" stroke="#1f5f8b" stroke-width="2" fill="none"/>
+  <circle cx="130" cy="148" r="3.5" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="270" cy="148" r="3.5" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="200" cy="232" r="3.5" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="210" y="62" font-family="serif" font-size="15" text-anchor="start" fill="#222">3<tspan font-style="italic">b</tspan></text>
+  <text x="206" y="141" font-family="serif" font-size="15" text-anchor="start" fill="#222"><tspan font-style="italic">b</tspan></text>
+  <text x="208" y="251" font-family="serif" font-size="15" text-anchor="start" fill="#222">−<tspan font-style="italic">b</tspan></text>
+  <text x="191" y="206" font-family="serif" font-size="15" text-anchor="middle" fill="#222">O</text>
+  <text x="60" y="183" font-family="serif" font-size="15" text-anchor="middle" fill="#222">−4<tspan font-style="italic">a</tspan></text>
+  <text x="340" y="183" font-family="serif" font-size="15" text-anchor="middle" fill="#222">4<tspan font-style="italic">a</tspan></text>
+  <text x="130" y="208" font-family="serif" font-size="15" text-anchor="middle" fill="#222">−2<tspan font-style="italic">a</tspan></text>
+  <text x="270" y="208" font-family="serif" font-size="15" text-anchor="middle" fill="#222">2<tspan font-style="italic">a</tspan></text>
+</svg>

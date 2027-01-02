@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 445" width="520" height="445" role="img" aria-label="東西 6 区画，南北 4 区画の碁盤の目状の道路の図 3 つ">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="520" height="445" fill="white"/>
+  <path d="M45 165L45 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M75 165L75 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M105 165L105 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M135 165L135 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M165 165L165 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M195 165L195 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M225 165L225 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 165L225 165" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 135L225 135" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 105L225 105" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 75L225 75" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 45L225 45" stroke="#222" stroke-width="1" fill="none"/>
+  <circle cx="45" cy="165" r="3.4" fill="#222"/>
+  <circle cx="225" cy="45" r="3.4" fill="#222"/>
+  <text x="35" y="180" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">S</text>
+  <text x="237" y="40" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">G</text>
+  <text x="135" y="31" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">北</text>
+  <text x="135" y="187" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">南</text>
+  <text x="25" y="110" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">西</text>
+  <text x="245" y="110" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">東</text>
+  <text x="135" y="213" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">（図 1）</text>
+  <path d="M45 165L75 165L105 165L105 135L135 135L165 135L165 105L165 75L195 75L225 75L225 45" fill="none" stroke="#222" stroke-width="3"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(60 165) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(90 165) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(105 150) rotate(-90)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(120 135) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(150 135) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(165 120) rotate(-90)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(165 90) rotate(-90)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(180 75) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(210 75) rotate(0)" fill="#222"/>
+  <path d="M-5 -5L6 0L-5 5Z" transform="translate(225 60) rotate(-90)" fill="#222"/>
+  <path d="M305 165L305 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M335 165L335 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M365 165L365 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M395 165L395 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M425 165L425 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M455 165L455 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M485 165L485 45" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M305 165L485 165" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M305 135L485 135" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M305 105L485 105" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M305 75L485 75" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M305 45L485 45" stroke="#222" stroke-width="1" fill="none"/>
+  <circle cx="305" cy="165" r="3.4" fill="#222"/>
+  <circle cx="485" cy="45" r="3.4" fill="#222"/>
+  <text x="295" y="180" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">S</text>
+  <text x="497" y="40" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">G</text>
+  <text x="395" y="31" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">北</text>
+  <text x="395" y="187" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">南</text>
+  <text x="285" y="110" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">西</text>
+  <text x="505" y="110" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">東</text>
+  <text x="395" y="213" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">（図 2）</text>
+  <circle cx="425" cy="75" r="3.4" fill="#222"/>
+  <text x="416" y="69" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">A</text>
+  <circle cx="455" cy="75" r="3.4" fill="#222"/>
+  <text x="464" y="69" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">B</text>
+  <path d="M45 385L45 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M75 385L75 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M105 385L105 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M135 385L135 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M165 385L165 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M195 385L195 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M225 385L225 265" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 385L225 385" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 355L225 355" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 325L225 325" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 295L225 295" stroke="#222" stroke-width="1" fill="none"/>
+  <path d="M45 265L225 265" stroke="#222" stroke-width="1" fill="none"/>
+  <circle cx="45" cy="385" r="3.4" fill="#222"/>
+  <circle cx="225" cy="265" r="3.4" fill="#222"/>
+  <text x="35" y="400" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">S</text>
+  <text x="237" y="260" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">G</text>
+  <text x="135" y="251" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">北</text>
+  <text x="135" y="407" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">南</text>
+  <text x="25" y="330" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">西</text>
+  <text x="245" y="330" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">東</text>
+  <text x="135" y="433" font-family="'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif" font-size="15" text-anchor="middle" fill="#222">（図 3）</text>
+  <path d="M85 350L95 360M85 360L95 350" stroke="#222" stroke-width="2.6"/>
+  <text x="90" y="346" font-family="'Times New Roman', Times, serif" font-size="15" text-anchor="middle" fill="#222">a</text>
+</svg>

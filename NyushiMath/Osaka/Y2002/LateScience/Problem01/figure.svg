@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 265" width="330" height="265" role="img" aria-label="平行六面体 ABCD-EFGH" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="265" fill="white"/>
+  <path d="M50 215 L200 235" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M200 235 L270 185" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M270 185 L120 165" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M50 215 L120 165" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M75 95 L225 115" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M225 115 L295 65" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M295 65 L145 45" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M75 95 L145 45" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M50 215 L75 95" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M200 235 L225 115" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M270 185 L295 65" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M120 165 L145 45" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="38" y="223" text-anchor="middle" fill="#222">A</text>
+  <text x="202" y="255" text-anchor="middle" fill="#222">B</text>
+  <text x="283" y="193" text-anchor="middle" fill="#222">C</text>
+  <text x="134" y="159" text-anchor="middle" fill="#222">D</text>
+  <text x="63" y="97" text-anchor="middle" fill="#222">E</text>
+  <text x="214" y="133" text-anchor="middle" fill="#222">F</text>
+  <text x="308" y="67" text-anchor="middle" fill="#222">G</text>
+  <text x="145" y="36" text-anchor="middle" fill="#222">H</text>
+</svg>

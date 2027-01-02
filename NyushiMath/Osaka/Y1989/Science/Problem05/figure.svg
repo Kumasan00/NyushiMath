@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 262" width="390" height="262" role="img" aria-label="n = 5，m = 14 で点 (0, 0) と点 (5, 3) がつながっている例" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="390" height="262" fill="white"/>
+  <path d="M45 225 L45 45" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M45 105 L105 105" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M105 105 L105 165" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M105 165 L165 165" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M165 165 L165 105" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M165 105 L345 105" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M345 105 L345 45" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M285 45 L345 45" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M285 225 L285 165" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M285 165 L345 165" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="45" cy="225" r="4.5" fill="#222"/>
+  <circle cx="45" cy="165" r="4.5" fill="#222"/>
+  <circle cx="45" cy="105" r="4.5" fill="#222"/>
+  <circle cx="45" cy="45" r="4.5" fill="#222"/>
+  <circle cx="105" cy="225" r="4.5" fill="#222"/>
+  <circle cx="105" cy="165" r="4.5" fill="#222"/>
+  <circle cx="105" cy="105" r="4.5" fill="#222"/>
+  <circle cx="105" cy="45" r="4.5" fill="#222"/>
+  <circle cx="165" cy="225" r="4.5" fill="#222"/>
+  <circle cx="165" cy="165" r="4.5" fill="#222"/>
+  <circle cx="165" cy="105" r="4.5" fill="#222"/>
+  <circle cx="165" cy="45" r="4.5" fill="#222"/>
+  <circle cx="225" cy="225" r="4.5" fill="#222"/>
+  <circle cx="225" cy="165" r="4.5" fill="#222"/>
+  <circle cx="225" cy="105" r="4.5" fill="#222"/>
+  <circle cx="225" cy="45" r="4.5" fill="#222"/>
+  <circle cx="285" cy="225" r="4.5" fill="#222"/>
+  <circle cx="285" cy="165" r="4.5" fill="#222"/>
+  <circle cx="285" cy="105" r="4.5" fill="#222"/>
+  <circle cx="285" cy="45" r="4.5" fill="#222"/>
+  <circle cx="345" cy="225" r="4.5" fill="#222"/>
+  <circle cx="345" cy="165" r="4.5" fill="#222"/>
+  <circle cx="345" cy="105" r="4.5" fill="#222"/>
+  <circle cx="345" cy="45" r="4.5" fill="#222"/>
+  <text x="45" y="249" text-anchor="middle" fill="#222" xml:space="preserve">(0, 0)</text>
+  <text x="345" y="31" text-anchor="middle" fill="#222" xml:space="preserve">(5, 3)</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 190" width="200" height="190" role="img" aria-label="T_{n+1}">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="200" height="190" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <path d="M55 74 L100 22 L145 74" fill="none" stroke="#222" stroke-width="1.4"/>
+    <circle cx="100" cy="22" r="3" fill="#222"/>
+    <circle cx="55" cy="74" r="3" fill="#222"/>
+    <circle cx="145" cy="74" r="3" fill="#222"/>
+    <ellipse cx="55" cy="120" rx="34" ry="46" fill="none" stroke="#222" stroke-width="1.4"/>
+    <ellipse cx="145" cy="120" rx="34" ry="46" fill="none" stroke="#222" stroke-width="1.4"/>
+    <text x="55" y="125" font-size="16" text-anchor="middle"><tspan font-style="italic">T</tspan><tspan font-size="11" dy="4"><tspan font-style="italic">n</tspan></tspan></text>
+    <text x="145" y="125" font-size="16" text-anchor="middle"><tspan font-style="italic">T</tspan><tspan font-size="11" dy="4"><tspan font-style="italic">n</tspan></tspan></text>
+  </g>
+</svg>

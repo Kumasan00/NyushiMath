@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 300" width="330" height="300" role="img" aria-label="0 以上 π 以下の正方形のうち 5π/12 ≦ x+y ≦ 13π/12 の部分" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="300" fill="white"/>
+  <path d="M145.33 250 L262 250 L262 233.33 L78.667 50 L62 50 L62 166.67 Z" fill="#cfe3f2" stroke="none" stroke-width="1.6"/>
+  <path d="M78.667 50 L262 50 L262 233.33" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M78.667 50 L78.667 250" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M262 233.33 L62 233.33" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M20 250 L312 250" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M62 290 L62 16" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M145.33 250 L262 250 L262 233.33 L78.667 50 L62 50 L62 166.67 Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <text x="318" y="255" text-anchor="middle" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="62" y="11" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="55" y="267" text-anchor="end" fill="#222">O</text>
+  <text x="262" y="268" text-anchor="middle" fill="#222">π</text>
+  <text x="54" y="55" text-anchor="end" fill="#222">π</text>
+  <text x="145.33" y="266" text-anchor="middle" fill="#222" font-size="14">5π</text>
+  <path d="M135.33 270 L155.33 270" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="145.33" y="283" text-anchor="middle" fill="#222" font-size="14">12</text>
+  <text x="82.667" y="266" text-anchor="middle" fill="#222" font-size="14">π</text>
+  <path d="M73.667 270 L91.667 270" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="82.667" y="283" text-anchor="middle" fill="#222" font-size="14">12</text>
+  <text x="45" y="162.67" text-anchor="middle" fill="#222" font-size="14">5π</text>
+  <path d="M35 166.67 L55 166.67" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="45" y="179.67" text-anchor="middle" fill="#222" font-size="14">12</text>
+  <text x="45" y="225.33" text-anchor="middle" fill="#222" font-size="14">π</text>
+  <path d="M36 229.33 L54 229.33" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="45" y="242.33" text-anchor="middle" fill="#222" font-size="14">12</text>
+  <text x="141.58" y="157.69" text-anchor="middle" fill="#222"><tspan font-style="italic">D</tspan></text>
+</svg>

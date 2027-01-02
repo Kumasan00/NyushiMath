@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866 269" width="866" height="269" role="img" aria-label="a が 1 より小さいとき円板，a = 1 のとき半平面，a が 1 より大きいとき円の外側">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot0"><rect x="20" y="34" width="228.8" height="197.6"/></clipPath><clipPath id="plot290"><rect x="310.8" y="34" width="228.8" height="197.6"/></clipPath><clipPath id="plot581"><rect x="601.6" y="34" width="228.8" height="197.6"/></clipPath>
+  </defs>
+  <rect width="866" height="269" fill="white"/>
+  <path d="M174.7 132.8 L174.6 130.2 L174.4 127.7 L174.1 125.2 L173.6 122.7 L173 120.2 L172.3 117.7 L171.5 115.3 L170.5 113 L169.4 110.7 L168.2 108.4 L166.8 106.2 L165.4 104.1 L163.8 102.1 L162.2 100.2 L160.4 98.3 L158.6 96.6 L156.6 94.9 L154.6 93.4 L152.5 91.9 L150.3 90.6 L148.1 89.4 L145.8 88.3 L143.4 87.3 L141 86.4 L138.6 85.7 L136.1 85.1 L133.6 84.7 L131 84.3 L128.5 84.1 L126 84 L123.4 84.1 L120.9 84.3 L118.3 84.7 L115.8 85.1 L113.3 85.7 L110.9 86.4 L108.5 87.3 L106.1 88.3 L103.8 89.4 L101.6 90.6 L99.4 91.9 L97.3 93.4 L95.3 94.9 L93.3 96.6 L91.5 98.3 L89.7 100.2 L88.1 102.1 L86.5 104.1 L85.1 106.2 L83.7 108.4 L82.5 110.7 L81.4 113 L80.4 115.3 L79.6 117.7 L78.9 120.2 L78.3 122.7 L77.8 125.2 L77.5 127.7 L77.3 130.2 L77.2 132.8 L77.3 135.4 L77.5 137.9 L77.8 140.4 L78.3 142.9 L78.9 145.4 L79.6 147.9 L80.4 150.3 L81.4 152.6 L82.5 154.9 L83.7 157.2 L85.1 159.4 L86.5 161.5 L88.1 163.5 L89.7 165.4 L91.5 167.3 L93.3 169 L95.3 170.7 L97.3 172.2 L99.4 173.7 L101.6 175 L103.8 176.2 L106.1 177.3 L108.5 178.3 L110.9 179.2 L113.3 179.9 L115.8 180.5 L118.3 180.9 L120.9 181.3 L123.4 181.5 L125.9 181.5 L128.5 181.5 L131 181.3 L133.6 180.9 L136.1 180.5 L138.6 179.9 L141 179.2 L143.4 178.3 L145.8 177.3 L148.1 176.2 L150.3 175 L152.5 173.7 L154.6 172.2 L156.6 170.7 L158.6 169 L160.4 167.3 L162.2 165.4 L163.8 163.5 L165.4 161.5 L166.8 159.4 L168.2 157.2 L169.4 154.9 L170.5 152.6 L171.5 150.3 L172.3 147.9 L173 145.4 L173.6 142.9 L174.1 140.4 L174.4 137.9 L174.6 135.4Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot0)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 132.8H248.8" marker-end="url(#arrow)"/><path d="M155.2 231.6V34" marker-end="url(#arrow)"/></g>
+  <path d="M174.7 132.8 L174.6 130.2 L174.4 127.7 L174.1 125.2 L173.6 122.7 L173 120.2 L172.3 117.7 L171.5 115.3 L170.5 113 L169.4 110.7 L168.2 108.4 L166.8 106.2 L165.4 104.1 L163.8 102.1 L162.2 100.2 L160.4 98.3 L158.6 96.6 L156.6 94.9 L154.6 93.4 L152.5 91.9 L150.3 90.6 L148.1 89.4 L145.8 88.3 L143.4 87.3 L141 86.4 L138.6 85.7 L136.1 85.1 L133.6 84.7 L131 84.3 L128.5 84.1 L126 84 L123.4 84.1 L120.9 84.3 L118.3 84.7 L115.8 85.1 L113.3 85.7 L110.9 86.4 L108.5 87.3 L106.1 88.3 L103.8 89.4 L101.6 90.6 L99.4 91.9 L97.3 93.4 L95.3 94.9 L93.3 96.6 L91.5 98.3 L89.7 100.2 L88.1 102.1 L86.5 104.1 L85.1 106.2 L83.7 108.4 L82.5 110.7 L81.4 113 L80.4 115.3 L79.6 117.7 L78.9 120.2 L78.3 122.7 L77.8 125.2 L77.5 127.7 L77.3 130.2 L77.2 132.8 L77.3 135.4 L77.5 137.9 L77.8 140.4 L78.3 142.9 L78.9 145.4 L79.6 147.9 L80.4 150.3 L81.4 152.6 L82.5 154.9 L83.7 157.2 L85.1 159.4 L86.5 161.5 L88.1 163.5 L89.7 165.4 L91.5 167.3 L93.3 169 L95.3 170.7 L97.3 172.2 L99.4 173.7 L101.6 175 L103.8 176.2 L106.1 177.3 L108.5 178.3 L110.9 179.2 L113.3 179.9 L115.8 180.5 L118.3 180.9 L120.9 181.3 L123.4 181.5 L125.9 181.5 L128.5 181.5 L131 181.3 L133.6 180.9 L136.1 180.5 L138.6 179.9 L141 179.2 L143.4 178.3 L145.8 177.3 L148.1 176.2 L150.3 175 L152.5 173.7 L154.6 172.2 L156.6 170.7 L158.6 169 L160.4 167.3 L162.2 165.4 L163.8 163.5 L165.4 161.5 L166.8 159.4 L168.2 157.2 L169.4 154.9 L170.5 152.6 L171.5 150.3 L172.3 147.9 L173 145.4 L173.6 142.9 L174.1 140.4 L174.4 137.9 L174.6 135.4Z" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot0)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="252.8" y="137.8" font-size="15" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="155.2" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <circle cx="126" cy="132.8" r="2.2" fill="#222"/>
+    <text x="164.2" y="148.8" font-size="15" text-anchor="middle">O</text>
+    <text x="207.2" y="150.8" font-size="15" text-anchor="middle">1</text>
+    <circle cx="207.2" cy="132.8" r="2.2" fill="#222"/>
+    <text x="126" y="146.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan>²</text>
+    <text x="126" y="162.8" font-size="12" text-anchor="middle">1 − <tspan font-style="italic">a</tspan>²</text>
+    <path d="M108 150.8H144" stroke="#222" stroke-width="0.9"/>
+    <text x="106" y="155.8" font-size="14" text-anchor="end">−</text>
+    <circle cx="77.2" cy="132.8" r="2.2" fill="#222"/>
+    <circle cx="174.7" cy="132.8" r="2.2" fill="#222"/>
+    <text x="57.2" y="110.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan></text>
+    <text x="57.2" y="126.8" font-size="12" text-anchor="middle">1 − <tspan font-style="italic">a</tspan></text>
+    <path d="M42.2 114.8H72.2" stroke="#222" stroke-width="0.9"/>
+    <text x="40.2" y="119.8" font-size="14" text-anchor="end">−</text>
+    <text x="194.7" y="112.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan></text>
+    <text x="194.7" y="128.8" font-size="12" text-anchor="middle">1 + <tspan font-style="italic">a</tspan></text>
+    <path d="M179.7 116.8H209.7" stroke="#222" stroke-width="0.9"/>
+    <text x="134.4" y="257.6" font-size="15" text-anchor="middle">0 &lt; <tspan font-style="italic">a</tspan> &lt; 1 のとき</text>
+  </g>
+  <path d="M258.8 288.8 L440.8 288.8 L440.8 -23.2 L258.8 -23.2Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot290)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M310.8 132.8H539.6" marker-end="url(#arrow)"/><path d="M414.8 231.6V34" marker-end="url(#arrow)"/></g>
+  <path d="M440.8 288.8 L440.8 -23.2" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot290)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="543.6" y="137.8" font-size="15" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="414.8" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <text x="405.8" y="148.8" font-size="15" text-anchor="middle">O</text>
+    <text x="466.8" y="150.8" font-size="15" text-anchor="middle">1</text>
+    <circle cx="466.8" cy="132.8" r="2.2" fill="#222"/>
+    <text x="450.8" y="144.8" font-size="12" text-anchor="middle">1</text>
+    <text x="450.8" y="160.8" font-size="12" text-anchor="middle">2</text>
+    <path d="M444.6 148.8H457" stroke="#222" stroke-width="0.9"/>
+    <text x="425.2" y="257.6" font-size="15" text-anchor="middle"><tspan font-style="italic">a</tspan> = 1 のとき</text>
+  </g>
+  <path d="M180.4 600.8 L1116.4 600.8 L1116.4 -335.2 L180.4 -335.2Z M778.4 132.8 L778.3 130.2 L778.1 127.7 L777.8 125.2 L777.3 122.7 L776.7 120.2 L776 117.7 L775.2 115.3 L774.2 113 L773.1 110.7 L771.9 108.4 L770.5 106.2 L769.1 104.1 L767.5 102.1 L765.9 100.2 L764.1 98.3 L762.3 96.6 L760.3 94.9 L758.3 93.4 L756.2 91.9 L754 90.6 L751.8 89.4 L749.5 88.3 L747.1 87.3 L744.7 86.4 L742.3 85.7 L739.8 85.1 L737.3 84.7 L734.7 84.3 L732.2 84.1 L729.7 84.1 L727.1 84.1 L724.6 84.3 L722 84.7 L719.5 85.1 L717 85.7 L714.6 86.4 L712.2 87.3 L709.8 88.3 L707.5 89.4 L705.3 90.6 L703.1 91.9 L701 93.4 L699 94.9 L697 96.6 L695.2 98.3 L693.4 100.2 L691.8 102.1 L690.2 104.1 L688.8 106.2 L687.4 108.4 L686.2 110.7 L685.1 113 L684.1 115.3 L683.3 117.7 L682.6 120.2 L682 122.7 L681.5 125.2 L681.2 127.7 L681 130.2 L680.9 132.8 L681 135.4 L681.2 137.9 L681.5 140.4 L682 142.9 L682.6 145.4 L683.3 147.9 L684.1 150.3 L685.1 152.6 L686.2 154.9 L687.4 157.2 L688.8 159.4 L690.2 161.5 L691.8 163.5 L693.4 165.4 L695.2 167.3 L697 169 L699 170.7 L701 172.2 L703.1 173.7 L705.3 175 L707.5 176.2 L709.8 177.3 L712.2 178.3 L714.6 179.2 L717 179.9 L719.5 180.5 L722 180.9 L724.6 181.3 L727.1 181.5 L729.6 181.5 L732.2 181.5 L734.7 181.3 L737.3 180.9 L739.8 180.5 L742.3 179.9 L744.7 179.2 L747.1 178.3 L749.5 177.3 L751.8 176.2 L754 175 L756.2 173.7 L758.3 172.2 L760.3 170.7 L762.3 169 L764.1 167.3 L765.9 165.4 L767.5 163.5 L769.1 161.5 L770.5 159.4 L771.9 157.2 L773.1 154.9 L774.2 152.6 L775.2 150.3 L776 147.9 L776.7 145.4 L777.3 142.9 L777.8 140.4 L778.1 137.9 L778.3 135.4Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot581)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M601.6 132.8H830.4" marker-end="url(#arrow)"/><path d="M648.4 231.6V34" marker-end="url(#arrow)"/></g>
+  <path d="M778.4 132.8 L778.3 130.2 L778.1 127.7 L777.8 125.2 L777.3 122.7 L776.7 120.2 L776 117.7 L775.2 115.3 L774.2 113 L773.1 110.7 L771.9 108.4 L770.5 106.2 L769.1 104.1 L767.5 102.1 L765.9 100.2 L764.1 98.3 L762.3 96.6 L760.3 94.9 L758.3 93.4 L756.2 91.9 L754 90.6 L751.8 89.4 L749.5 88.3 L747.1 87.3 L744.7 86.4 L742.3 85.7 L739.8 85.1 L737.3 84.7 L734.7 84.3 L732.2 84.1 L729.7 84.1 L727.1 84.1 L724.6 84.3 L722 84.7 L719.5 85.1 L717 85.7 L714.6 86.4 L712.2 87.3 L709.8 88.3 L707.5 89.4 L705.3 90.6 L703.1 91.9 L701 93.4 L699 94.9 L697 96.6 L695.2 98.3 L693.4 100.2 L691.8 102.1 L690.2 104.1 L688.8 106.2 L687.4 108.4 L686.2 110.7 L685.1 113 L684.1 115.3 L683.3 117.7 L682.6 120.2 L682 122.7 L681.5 125.2 L681.2 127.7 L681 130.2 L680.9 132.8 L681 135.4 L681.2 137.9 L681.5 140.4 L682 142.9 L682.6 145.4 L683.3 147.9 L684.1 150.3 L685.1 152.6 L686.2 154.9 L687.4 157.2 L688.8 159.4 L690.2 161.5 L691.8 163.5 L693.4 165.4 L695.2 167.3 L697 169 L699 170.7 L701 172.2 L703.1 173.7 L705.3 175 L707.5 176.2 L709.8 177.3 L712.2 178.3 L714.6 179.2 L717 179.9 L719.5 180.5 L722 180.9 L724.6 181.3 L727.1 181.5 L729.6 181.5 L732.2 181.5 L734.7 181.3 L737.3 180.9 L739.8 180.5 L742.3 179.9 L744.7 179.2 L747.1 178.3 L749.5 177.3 L751.8 176.2 L754 175 L756.2 173.7 L758.3 172.2 L760.3 170.7 L762.3 169 L764.1 167.3 L765.9 165.4 L767.5 163.5 L769.1 161.5 L770.5 159.4 L771.9 157.2 L773.1 154.9 L774.2 152.6 L775.2 150.3 L776 147.9 L776.7 145.4 L777.3 142.9 L777.8 140.4 L778.1 137.9 L778.3 135.4Z" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot581)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="834.4" y="137.8" font-size="15" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="648.4" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <circle cx="729.6" cy="132.8" r="2.2" fill="#222"/>
+    <text x="639.4" y="148.8" font-size="15" text-anchor="middle">O</text>
+    <text x="700.4" y="150.8" font-size="15" text-anchor="middle">1</text>
+    <circle cx="700.4" cy="132.8" r="2.2" fill="#222"/>
+    <text x="735.6" y="146.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan>²</text>
+    <text x="735.6" y="162.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan>² − 1</text>
+    <path d="M717.6 150.8H753.6" stroke="#222" stroke-width="0.9"/>
+    <circle cx="680.9" cy="132.8" r="2.2" fill="#222"/>
+    <circle cx="778.4" cy="132.8" r="2.2" fill="#222"/>
+    <text x="664.9" y="112.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan></text>
+    <text x="664.9" y="128.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan> + 1</text>
+    <path d="M650.9 116.8H678.9" stroke="#222" stroke-width="0.9"/>
+    <text x="796.4" y="112.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan></text>
+    <text x="796.4" y="128.8" font-size="12" text-anchor="middle"><tspan font-style="italic">a</tspan> − 1</text>
+    <path d="M781.4 116.8H811.4" stroke="#222" stroke-width="0.9"/>
+    <text x="716" y="257.6" font-size="15" text-anchor="middle"><tspan font-style="italic">a</tspan> &gt; 1 のとき</text>
+  </g>
+</svg>

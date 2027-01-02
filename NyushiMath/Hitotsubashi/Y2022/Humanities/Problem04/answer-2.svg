@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452.4 322.2" width="452.4" height="322.2" role="img" aria-label="折れ線 y=f(t) のグラフ">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="452.4" height="322.2" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M34 257.2H418.4" marker-end="url(#arrow)"/><path d="M195.2 288.2V34" marker-end="url(#arrow)"/></g>
+  <path d="M133.2 257.2 L133.2 133.2 L319.2 133.2 L319.2 257.2" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M257.2 257.2 L257.2 174.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M46.4 46.4 L133.2 133.2 L195.2 174.5 L257.2 174.5 L319.2 133.2 L406 46.4" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M133.2 254.2v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M257.2 254.2v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M319.2 254.2v6" stroke="#222" stroke-width="1.2"/>
+  <g font-family="Times New Roman, Times, serif" font-size="16" fill="#222">
+    <text x="426.4" y="262.2" font-style="italic">t</text>
+    <text x="195.2" y="26" text-anchor="middle" font-style="italic">y</text>
+    <circle cx="133.2" cy="133.2" r="3.4" fill="#1f5f8b"/>
+    <circle cx="195.2" cy="174.533" r="3.4" fill="#1f5f8b"/>
+    <circle cx="257.2" cy="174.533" r="3.4" fill="#1f5f8b"/>
+    <circle cx="319.2" cy="133.2" r="3.4" fill="#1f5f8b"/>
+    <text x="133.2" y="276.2" text-anchor="middle">−1</text>
+    <text x="257.2" y="276.2" text-anchor="middle">1</text>
+    <text x="319.2" y="276.2" text-anchor="middle">2</text>
+    <text x="202.2" y="128.2" text-anchor="start">2</text>
+    <g font-size="13" text-anchor="middle"><text x="181.2" y="184.533">4</text><path d="M174.2 188.533h14" stroke="#222"/><text x="181.2" y="200.533">3</text></g>
+    <text x="189.2" y="274.2" text-anchor="end">O</text>
+    <text x="385" y="89.4" text-anchor="start"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">t</tspan></text>
+    <text x="93.4" y="77.4" text-anchor="start"><tspan font-style="italic">y</tspan> = −<tspan font-style="italic">t</tspan> + 1</text>
+  </g>
+</svg>

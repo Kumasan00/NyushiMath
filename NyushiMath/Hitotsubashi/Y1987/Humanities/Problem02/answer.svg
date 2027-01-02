@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 419.2 404.8" width="419.2" height="404.8" role="img" aria-label="線分 PQ の通りうる点の存在範囲">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="419.2" height="404.8" fill="white"/>
+  <path d="M69.2 270.8 L126.8 285.2 L141.2 342.8 L357.2 342.8 L213.2 306.8 L211.8 306.5 L210.5 306.1 L209.2 305.8 L207.8 305.4 L206.5 305 L205.1 304.7 L203.8 304.3 L202.4 303.9 L201 303.5 L199.7 303.1 L198.3 302.7 L197 302.2 L195.7 301.8 L194.3 301.4 L193 300.9 L191.6 300.4 L190.2 300 L188.9 299.5 L187.5 299 L186.2 298.5 L184.8 298 L183.5 297.4 L182.2 296.9 L180.8 296.3 L179.5 295.8 L178.1 295.2 L176.8 294.6 L175.4 294 L174 293.4 L172.7 292.7 L171.3 292.1 L170 291.4 L168.7 290.7 L167.3 290 L166 289.2 L164.6 288.5 L163.2 287.7 L161.9 286.9 L160.5 286.1 L159.2 285.2 L157.8 284.3 L156.5 283.4 L155.2 282.5 L153.8 281.5 L152.4 280.5 L151.1 279.5 L149.8 278.4 L148.4 277.3 L147.1 276.2 L145.7 275 L144.3 273.8 L143 272.6 L141.7 271.2 L140.3 269.9 L138.9 268.5 L137.6 267 L136.2 265.5 L134.9 263.9 L133.6 262.2 L132.2 260.5 L130.8 258.7 L129.5 256.8 L128.2 254.9 L126.8 252.8 L125.5 250.6 L124.1 248.4 L122.8 246 L121.4 243.5 L120 240.9 L118.7 238.1 L117.3 235.1 L116 232 L114.7 228.7 L113.3 225.2 L112 221.5 L110.6 217.6 L109.2 213.4 L107.9 208.8 L106.5 204 L105.2 198.8 L69.2 54.8 L69.2 270.8Z" fill="#cfe1ee"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M26.0 342.8H399.2" marker-end="url(#arrow)"/><path d="M69.2 378.8V20.0" marker-end="url(#arrow)"/></g>
+  <path d="M86.1 36.4 L87.1 52.8 L88 67.5 L89 80.7 L89.9 92.8 L90.9 103.8 L91.8 113.9 L92.8 123.1 L93.8 131.7 L94.7 139.6 L95.7 146.9 L96.6 153.7 L97.6 160.1 L98.5 166 L99.5 171.6 L100.4 176.8 L101.4 181.7 L102.3 186.4 L103.3 190.7 L104.2 194.9 L105.2 198.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M213.2 306.8 L218.7 308.1 L224.2 309.4 L229.8 310.5 L235.3 311.6 L240.8 312.6 L246.3 313.5 L251.8 314.4 L257.4 315.2 L262.9 316 L268.4 316.8 L273.9 317.5 L279.4 318.1 L285 318.8 L290.5 319.4 L296 319.9 L301.5 320.5 L307 321 L312.6 321.5 L318.1 322 L323.6 322.4 L329.1 322.9 L334.6 323.3 L340.2 323.7 L345.7 324.1 L351.2 324.4 L356.7 324.8 L362.2 325.1 L367.8 325.4 L373.3 325.8 L378.8 326.1" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M105.2 198.8 L126.8 285.2" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M213.2 306.8 L126.8 285.2" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M69.2 198.8 L105.2 198.8 L105.2 342.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M69.2 306.8 L213.2 306.8 L213.2 342.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M69.2 285.2 L126.8 285.2 L126.8 342.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M69.2 270.8 L126.8 285.2 L141.2 342.8 L357.2 342.8 L213.2 306.8 L211.8 306.5 L210.5 306.1 L209.2 305.8 L207.8 305.4 L206.5 305 L205.1 304.7 L203.8 304.3 L202.4 303.9 L201 303.5 L199.7 303.1 L198.3 302.7 L197 302.2 L195.7 301.8 L194.3 301.4 L193 300.9 L191.6 300.4 L190.2 300 L188.9 299.5 L187.5 299 L186.2 298.5 L184.8 298 L183.5 297.4 L182.2 296.9 L180.8 296.3 L179.5 295.8 L178.1 295.2 L176.8 294.6 L175.4 294 L174 293.4 L172.7 292.7 L171.3 292.1 L170 291.4 L168.7 290.7 L167.3 290 L166 289.2 L164.6 288.5 L163.2 287.7 L161.9 286.9 L160.5 286.1 L159.2 285.2 L157.8 284.3 L156.5 283.4 L155.2 282.5 L153.8 281.5 L152.4 280.5 L151.1 279.5 L149.8 278.4 L148.4 277.3 L147.1 276.2 L145.7 275 L144.3 273.8 L143 272.6 L141.7 271.2 L140.3 269.9 L138.9 268.5 L137.6 267 L136.2 265.5 L134.9 263.9 L133.6 262.2 L132.2 260.5 L130.8 258.7 L129.5 256.8 L128.2 254.9 L126.8 252.8 L125.5 250.6 L124.1 248.4 L122.8 246 L121.4 243.5 L120 240.9 L118.7 238.1 L117.3 235.1 L116 232 L114.7 228.7 L113.3 225.2 L112 221.5 L110.6 217.6 L109.2 213.4 L107.9 208.8 L106.5 204 L105.2 198.8 L69.2 54.8 L69.2 270.8" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <g font-family="Times New Roman, Times, serif" font-size="15" fill="#222">
+  <text x="403.2" y="347.8" font-style="italic">x</text>
+  <text x="69.2" y="16.0" text-anchor="middle" font-style="italic">y</text>
+  <text x="64.2" y="357.8" text-anchor="end">O</text>
+  <circle cx="69.2" cy="270.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="126.8" cy="285.2" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="141.2" cy="342.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="357.2" cy="342.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="213.2" cy="306.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="105.2" cy="198.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="69.2" cy="54.8" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="145.2" y="359.8" text-anchor="middle">1</text>
+  <text x="62.2" y="275.8" text-anchor="end">1</text>
+  <text x="361.2" y="359.8" text-anchor="middle">4</text>
+  <text x="62.2" y="59.8" text-anchor="end">4</text>
+  <text x="213.2" y="359.8" text-anchor="middle">2</text>
+  <text x="62.2" y="203.8" text-anchor="end">2</text>
+  <g font-size="12" text-anchor="middle"><text x="105.2" y="356.8">1</text><path d="M100.2 359.8h10" stroke="#222"/><text x="105.2" y="370.8">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="124.8" y="356.8">4</text><path d="M119.8 359.8h10" stroke="#222"/><text x="124.8" y="370.8">5</text></g>
+  <g font-size="12" text-anchor="middle"><text x="58.2" y="307.8">1</text><path d="M53.2 310.8h10" stroke="#222"/><text x="58.2" y="321.8">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="43.2" y="283.2">4</text><path d="M38.2 286.2h10" stroke="#222"/><text x="43.2" y="297.2">5</text></g>
+  <text x="152.8" y="266.2" text-anchor="start" font-style="italic">y = 1/x</text>
+  <text x="107.2" y="126.8" text-anchor="start" font-style="italic">y = 4 − 4x</text>
+  <text x="289.2" y="308.8" text-anchor="start" font-style="italic">y = 1 − x/4</text>
+  </g>
+</svg>

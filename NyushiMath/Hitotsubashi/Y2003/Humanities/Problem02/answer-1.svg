@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 353 358" width="353" height="358" role="img" aria-label="中心 1 + i，半径 2 の円の周および内部">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot0"><rect x="20" y="34" width="297" height="302.5"/></clipPath>
+  </defs>
+  <rect width="353" height="358" fill="white"/>
+  <path d="M278.5 188 L278.3 182.2 L277.9 176.5 L277.1 170.8 L276.1 165.1 L274.8 159.5 L273.1 154 L271.2 148.6 L269 143.3 L266.5 138.1 L263.8 133 L260.8 128.1 L257.5 123.3 L254 118.8 L250.2 114.4 L246.3 110.2 L242.1 106.3 L237.7 102.5 L233.2 99 L228.4 95.7 L223.5 92.7 L218.4 90 L213.2 87.5 L207.9 85.3 L202.5 83.4 L197 81.7 L191.4 80.4 L185.7 79.4 L180 78.6 L174.3 78.2 L168.5 78 L162.7 78.2 L157 78.6 L151.3 79.4 L145.6 80.4 L140 81.7 L134.5 83.4 L129.1 85.3 L123.8 87.5 L118.6 90 L113.5 92.7 L108.6 95.7 L103.8 99 L99.3 102.5 L94.9 106.3 L90.7 110.2 L86.8 114.4 L83 118.8 L79.5 123.3 L76.2 128.1 L73.2 133 L70.5 138.1 L68 143.3 L65.8 148.6 L63.9 154 L62.2 159.5 L60.9 165.1 L59.9 170.8 L59.1 176.5 L58.7 182.2 L58.5 188 L58.7 193.8 L59.1 199.5 L59.9 205.2 L60.9 210.9 L62.2 216.5 L63.9 222 L65.8 227.4 L68 232.7 L70.5 237.9 L73.2 243 L76.2 247.9 L79.5 252.7 L83 257.2 L86.8 261.6 L90.7 265.8 L94.9 269.7 L99.3 273.5 L103.8 277 L108.6 280.3 L113.5 283.3 L118.6 286 L123.8 288.5 L129.1 290.7 L134.5 292.6 L140 294.3 L145.6 295.6 L151.3 296.6 L157 297.4 L162.7 297.8 L168.5 298 L174.3 297.8 L180 297.4 L185.7 296.6 L191.4 295.6 L197 294.3 L202.5 292.6 L207.9 290.7 L213.2 288.5 L218.4 286 L223.5 283.3 L228.4 280.3 L233.2 277 L237.7 273.5 L242.1 269.7 L246.3 265.8 L250.2 261.6 L254 257.2 L257.5 252.7 L260.8 247.9 L263.8 243 L266.5 237.9 L269 232.7 L271.2 227.4 L273.1 222 L274.8 216.5 L276.1 210.9 L277.1 205.2 L277.9 199.5 L278.3 193.8Z" fill="#a9cbe2" fill-rule="evenodd" clip-path="url(#plot0)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 243H317" marker-end="url(#arrow)"/><path d="M113.5 336.5V34" marker-end="url(#arrow)"/></g>
+  <path d="M278.5 188 L278.3 182.2 L277.9 176.5 L277.1 170.8 L276.1 165.1 L274.8 159.5 L273.1 154 L271.2 148.6 L269 143.3 L266.5 138.1 L263.8 133 L260.8 128.1 L257.5 123.3 L254 118.8 L250.2 114.4 L246.3 110.2 L242.1 106.3 L237.7 102.5 L233.2 99 L228.4 95.7 L223.5 92.7 L218.4 90 L213.2 87.5 L207.9 85.3 L202.5 83.4 L197 81.7 L191.4 80.4 L185.7 79.4 L180 78.6 L174.3 78.2 L168.5 78 L162.7 78.2 L157 78.6 L151.3 79.4 L145.6 80.4 L140 81.7 L134.5 83.4 L129.1 85.3 L123.8 87.5 L118.6 90 L113.5 92.7 L108.6 95.7 L103.8 99 L99.3 102.5 L94.9 106.3 L90.7 110.2 L86.8 114.4 L83 118.8 L79.5 123.3 L76.2 128.1 L73.2 133 L70.5 138.1 L68 143.3 L65.8 148.6 L63.9 154 L62.2 159.5 L60.9 165.1 L59.9 170.8 L59.1 176.5 L58.7 182.2 L58.5 188 L58.7 193.8 L59.1 199.5 L59.9 205.2 L60.9 210.9 L62.2 216.5 L63.9 222 L65.8 227.4 L68 232.7 L70.5 237.9 L73.2 243 L76.2 247.9 L79.5 252.7 L83 257.2 L86.8 261.6 L90.7 265.8 L94.9 269.7 L99.3 273.5 L103.8 277 L108.6 280.3 L113.5 283.3 L118.6 286 L123.8 288.5 L129.1 290.7 L134.5 292.6 L140 294.3 L145.6 295.6 L151.3 296.6 L157 297.4 L162.7 297.8 L168.5 298 L174.3 297.8 L180 297.4 L185.7 296.6 L191.4 295.6 L197 294.3 L202.5 292.6 L207.9 290.7 L213.2 288.5 L218.4 286 L223.5 283.3 L228.4 280.3 L233.2 277 L237.7 273.5 L242.1 269.7 L246.3 265.8 L250.2 261.6 L254 257.2 L257.5 252.7 L260.8 247.9 L263.8 243 L266.5 237.9 L269 232.7 L271.2 227.4 L273.1 222 L274.8 216.5 L276.1 210.9 L277.1 205.2 L277.9 199.5 L278.3 193.8Z" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot0)"/>
+  <path d="M168.5 243 L168.5 188 L113.5 188" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot0)"/>
+  <g font-family="'Times New Roman', Times, serif" fill="#222">
+    <text x="321" y="248" font-size="15" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="113.5" y="26" font-size="15" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <circle cx="168.5" cy="188" r="2.2" fill="#222"/>
+    <text x="104.5" y="259" font-size="15" text-anchor="middle">O</text>
+    <text x="168.5" y="261" font-size="15" text-anchor="middle">1</text>
+    <text x="103.5" y="193" font-size="15" text-anchor="middle">1</text>
+    <text x="176.5" y="182" font-size="15" text-anchor="start">1 + <tspan font-style="italic">i</tspan></text>
+    <circle cx="168.5" cy="78" r="2.2" fill="#222"/>
+    <circle cx="168.5" cy="298" r="2.2" fill="#222"/>
+    <circle cx="278.5" cy="188" r="2.2" fill="#222"/>
+    <circle cx="58.5" cy="188" r="2.2" fill="#222"/>
+    <text x="168.5" y="70" font-size="15" text-anchor="middle">1 + 3<tspan font-style="italic">i</tspan></text>
+    <text x="168.5" y="316" font-size="15" text-anchor="middle">1 − <tspan font-style="italic">i</tspan></text>
+    <text x="283.5" y="180" font-size="15" text-anchor="start">3 + <tspan font-style="italic">i</tspan></text>
+    <text x="53.5" y="180" font-size="15" text-anchor="end">−1 + <tspan font-style="italic">i</tspan></text>
+  </g>
+</svg>

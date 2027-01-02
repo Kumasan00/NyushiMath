@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 168" width="380" height="168" role="img" aria-label="縦 3 列横 3 列のマスと，コインを 3 枚置いた例">
+  <rect width="380" height="168" fill="white"/>
+  <path d="M12 12h144v144h-144Z M60 12v144 M108 12v144 M12 60h144 M12 108h144" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M224 12h144v144h-144Z M272 12v144 M320 12v144 M224 60h144 M224 108h144" fill="none" stroke="#222" stroke-width="1.4"/>
+  <circle cx="248" cy="36" r="11" fill="none" stroke="#222" stroke-width="1.6"/><circle cx="248" cy="84" r="11" fill="none" stroke="#222" stroke-width="1.6"/><circle cx="296" cy="84" r="11" fill="none" stroke="#222" stroke-width="1.6"/>
+</svg>

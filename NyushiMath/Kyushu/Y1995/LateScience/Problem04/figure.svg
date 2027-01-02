@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="水平な台の上に置かれた，高さ h，幅 b，奥行 1 の直方体容器" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="420" height="240" fill="white"/>
+  <path d="M20 212 L116 125 L140 125" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M328 125 L410 125 L314 212 L20 212" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M140 125 L328 125" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M140 175 L285 175 L328 136 L328 73 L183 73 L140 112 L140 175" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M140 112 L285 112 L328 73" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M285 175 L285 112" fill="none" stroke="#222" stroke-width="2"/>
+  <path d="M140 175 L183 136 L328 136" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M183 136 L183 73" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="131" y="189" text-anchor="middle" font-size="16" fill="#222">P</text>
+  <text x="293" y="189" text-anchor="middle" font-size="16" fill="#222">S</text>
+  <text x="195" y="154" text-anchor="middle" font-size="16" fill="#222">Q</text>
+  <text x="341" y="144" text-anchor="middle" font-size="16" fill="#222">R</text>
+  <text x="128" y="112" text-anchor="middle" font-size="16" fill="#222">P′</text>
+  <text x="281" y="105" text-anchor="middle" font-size="16" fill="#222">S′</text>
+  <text x="177" y="66" text-anchor="middle" font-size="16" fill="#222">Q′</text>
+  <text x="341" y="69" text-anchor="middle" font-size="16" fill="#222">R′</text>
+  <path d="M130 118 L130 170" fill="none" stroke="#222" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="120" y="150" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">h</tspan></text>
+  <path d="M144 186 L281 186" fill="none" stroke="#222" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="212" y="203" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">b</tspan></text>
+  <text x="149" y="88" text-anchor="middle" font-size="16" fill="#222">1</text>
+  <text x="58" y="202" text-anchor="middle" font-size="16" fill="#222">台</text>
+</svg>

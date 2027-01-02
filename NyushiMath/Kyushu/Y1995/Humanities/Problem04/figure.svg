@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="320" height="210" role="img" aria-label="南北 a，東西 b の長方形の部屋 ABCD" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="320" height="210" fill="white"/>
+  <path d="M60 30 L220 30 L220 140 L60 140Z" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="52" y="28" text-anchor="end" font-size="16" fill="#222">A</text>
+  <text x="228" y="28" text-anchor="start" font-size="16" fill="#222">D</text>
+  <text x="52" y="152" text-anchor="end" font-size="16" fill="#222">B</text>
+  <text x="228" y="152" text-anchor="start" font-size="16" fill="#222">C</text>
+  <path d="M44 32 L44 138" fill="none" stroke="#222" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="34" y="90" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">a</tspan></text>
+  <path d="M62 158 L218 158" fill="none" stroke="#222" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="140" y="178" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">b</tspan></text>
+  <path d="M280 110 L280 48" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="280" y="38" text-anchor="middle" font-size="16" fill="#222">北</text>
+</svg>

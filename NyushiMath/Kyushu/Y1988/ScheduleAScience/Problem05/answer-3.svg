@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 300" width="310" height="300" role="img" aria-label="直線 2q = (a − 1)p − (a − 3) の左上の領域" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="310" height="300" fill="white"/>
+  <path d="M31 250 L281.8 250" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/><path d="M50 269 L50 25.8" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <text x="289.8" y="255" text-anchor="start" font-style="italic">p</text>
+  <text x="50" y="18.8" text-anchor="middle" font-style="italic">q</text>
+  <path d="M50 250 L240 250 L240 60 L50 60Z" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4" stroke-linejoin="round" />
+  <text x="41" y="265" text-anchor="middle">O</text>
+  <text x="240" y="268" text-anchor="middle">1</text>
+  <text x="40" y="65" text-anchor="middle">1</text>
+  <path d="M50 250 L164 250 L240 60 L50 60Z" fill="#1f5fa8" fill-opacity="0.22" fill-rule="evenodd"/>
+  <path d="M50 250 L164 250 L240 60 L50 60Z" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round" />
+  <text x="164" y="268" text-anchor="middle">(a − 3)/(a − 1)</text>
+  <text x="107" y="155" text-anchor="middle" font-style="italic">E(Z) ≧ 0</text>
+</svg>

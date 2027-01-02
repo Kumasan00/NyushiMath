@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="点 P の全体" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="260" height="260" fill="white"/>
+  <path d="M20 135 L230 135" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M125 245 L125 24" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="234" y="140" text-anchor="start" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="125" y="17" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="137" y="152" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">O</text>
+  <path d="M45 55 L205 55 L205 215 L45 215Z" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M45 215 L205 55" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+  <circle cx="125" cy="135" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="45" cy="215" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="205" cy="55" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <text x="209" y="151" text-anchor="start" font-size="13" fill="#222" xml:space="preserve">1/2</text>
+  <text x="41" y="151" text-anchor="end" font-size="13" fill="#222" xml:space="preserve">−1/2</text>
+  <text x="120" y="50" text-anchor="end" font-size="13" fill="#222" xml:space="preserve">1/2</text>
+  <text x="120" y="230" text-anchor="end" font-size="13" fill="#222" xml:space="preserve">−1/2</text>
+</svg>

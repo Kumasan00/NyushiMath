@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 290" width="330" height="290" role="img" aria-label="bf(a) &lt; 0 をみたす点 (a, b) の集合" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="290" fill="white"/>
+  <path d="M25 40 L67 40 L67 150 L25 150Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M67 150 L111 150 L111 260 L67 260Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M111 40 L155 40 L155 150 L111 150Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M155 150 L199 150 L199 260 L155 260Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M199 40 L243 40 L243 150 L199 150Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M243 150 L290 150 L290 260 L243 260Z" fill="#cfe0ee" stroke="none"/>
+  <path d="M15 150 L300 150" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M155 275 L155 24" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="304" y="155" text-anchor="start" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <text x="155" y="17" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <path d="M67 40 L67 260" fill="none" stroke="#1f5f8b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M111 40 L111 260" fill="none" stroke="#1f5f8b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M199 40 L199 260" fill="none" stroke="#1f5f8b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M243 40 L243 260" fill="none" stroke="#1f5f8b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M25 150 L290 150" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M155 40 L155 260" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="71" y="165" text-anchor="start" font-size="14" fill="#222" xml:space="preserve">−2</text>
+  <text x="115" y="165" text-anchor="start" font-size="14" fill="#222" xml:space="preserve">−1</text>
+  <text x="203" y="165" text-anchor="start" font-size="14" fill="#222" xml:space="preserve">1</text>
+  <text x="247" y="165" text-anchor="start" font-size="14" fill="#222" xml:space="preserve">2</text>
+  <text x="150" y="165" text-anchor="end" font-size="14" fill="#222" xml:space="preserve">O</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300" role="img" aria-label="三角柱 ABC-DEF と線分 AE, BF, MN" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="260" height="300" fill="white"/>
+  <path d="M50 200 L125 255 L215 210 L215 65 L50 55Z" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M50 55 L125 110 L215 65" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M125 255 L125 110" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M50 200 L125 110" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M125 255 L215 65" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M50 200 L215 210" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round" />
+  <path d="M100 140 L155 191.7" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round" />
+  <text x="39" y="206" text-anchor="middle">A</text>
+  <text x="125" y="273" text-anchor="middle">B</text>
+  <text x="226" y="216" text-anchor="middle">C</text>
+  <text x="40" y="55" text-anchor="middle">D</text>
+  <text x="125" y="101" text-anchor="middle">E</text>
+  <text x="225" y="65" text-anchor="middle">F</text>
+  <text x="89" y="138" text-anchor="middle">M</text>
+  <text x="168" y="199.7" text-anchor="middle">N</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 356 330" width="356" height="330" role="img" aria-label="線分 b = 2a (0 &lt; a &lt; 4)，線分 b = -2a (-4 &lt; a &lt; 0)，放物線 b = a²/4 + 4 (-4 &lt; a &lt; 4)" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="356" height="330" fill="white"/>
+  <path d="M74 269 L74 61 L282 61 L282 269" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="22" y1="269" x2="334" y2="269" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="178" y1="308" x2="178" y2="22" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="338" y="274" text-anchor="start" font-style="italic" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">a</text>
+  <text x="178" y="15" text-anchor="middle" font-style="italic" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">b</text>
+  <path d="M178 269 L282 61" fill="none" stroke="#1457a8" stroke-width="2"/>
+  <path d="M178 269 L74 61" fill="none" stroke="#1457a8" stroke-width="2"/>
+  <path d="M74 61 L76.6 66.1 L79.2 71.1 L81.8 76 L84.4 80.8 L87 85.4 L89.6 89.9 L92.2 94.2 L94.8 98.4 L97.4 102.5 L100 106.5 L102.6 110.3 L105.2 114 L107.8 117.6 L110.4 121.1 L113 124.4 L115.6 127.6 L118.2 130.6 L120.8 133.5 L123.4 136.3 L126 139 L128.6 141.5 L131.2 143.9 L133.8 146.2 L136.4 148.4 L139 150.4 L141.6 152.3 L144.2 154 L146.8 155.6 L149.4 157.1 L152 158.5 L154.6 159.7 L157.2 160.8 L159.8 161.8 L162.4 162.7 L165 163.4 L167.6 164 L170.2 164.4 L172.8 164.7 L175.4 164.9 L178 165 L180.6 164.9 L183.2 164.7 L185.8 164.4 L188.4 164 L191 163.4 L193.6 162.7 L196.2 161.8 L198.8 160.8 L201.4 159.7 L204 158.5 L206.6 157.1 L209.2 155.6 L211.8 154 L214.4 152.3 L217 150.4 L219.6 148.4 L222.2 146.2 L224.8 143.9 L227.4 141.5 L230 139 L232.6 136.3 L235.2 133.5 L237.8 130.6 L240.4 127.6 L243 124.4 L245.6 121.1 L248.2 117.6 L250.8 114 L253.4 110.3 L256 106.5 L258.6 102.5 L261.2 98.4 L263.8 94.2 L266.4 89.9 L269 85.4 L271.6 80.8 L274.2 76 L276.8 71.1 L279.4 66.1 L282 61" fill="none" stroke="#1457a8" stroke-width="2"/>
+  <circle cx="178" cy="269" r="3.5" fill="white" stroke="#1457a8" stroke-width="1.5"/>
+  <circle cx="282" cy="61" r="3.5" fill="white" stroke="#1457a8" stroke-width="1.5"/>
+  <circle cx="74" cy="61" r="3.5" fill="white" stroke="#1457a8" stroke-width="1.5"/>
+  <circle cx="178" cy="165" r="3.5" fill="#1457a8" stroke="#1457a8" stroke-width="1.5"/>
+  <text x="187" y="182" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">4</text>
+  <text x="187" y="56" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">8</text>
+  <text x="282" y="286" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">4</text>
+  <text x="74" y="286" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">−4</text>
+  <text x="168" y="286" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">O</text>
+</svg>

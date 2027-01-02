@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" width="360" height="310" role="img" aria-label="直線 x = −1/n に関して対称な曲線 C の2つの枝">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="360" height="310" fill="white"/>
+  <path d="M20 120H330" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M220 290V30" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M170.0 290.0 L170.0 30.0" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M171.7 290.0 L171.8 286.7 L171.9 283.5 L172.0 280.2 L172.2 277.0 L172.3 273.7 L172.5 270.4 L172.6 267.2 L172.8 263.9 L173.0 260.7 L173.2 257.4 L173.4 254.1 L173.6 250.9 L173.9 247.6 L174.2 244.4 L174.4 241.1 L174.7 237.8 L175.1 234.6 L175.4 231.3 L175.8 228.1 L176.1 224.8 L176.6 221.5 L177.0 218.3 L177.5 215.0 L178.0 211.8 L178.5 208.5 L179.1 205.2 L179.7 202.0 L180.4 198.7 L181.1 195.5 L181.8 192.2 L182.6 188.9 L183.4 185.7 L184.3 182.4 L185.3 179.2 L186.3 175.9 L187.4 172.6 L188.6 169.4 L189.9 166.1 L191.2 162.9 L192.6 159.6 L194.2 156.3 L195.8 153.1 L197.5 149.8 L199.4 146.6 L201.4 143.3 L203.5 140.0 L205.7 136.8 L208.1 133.5 L210.7 130.3 L213.5 127.0 L216.4 123.7 L219.5 120.5 L222.9 117.2 L226.4 114.0 L230.2 110.7 L234.3 107.4 L238.6 104.2 L243.2 100.9 L248.2 97.7 L253.4 94.4 L259.0 91.1 L265.0 87.9 L271.4 84.6 L278.3 81.4 L285.6 78.1 L293.4 74.8 L301.7 71.6 L310.5 68.3 L320.0 65.1" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <path d="M168.3 290.0 L168.2 286.7 L168.1 283.5 L168.0 280.2 L167.8 277.0 L167.7 273.7 L167.5 270.4 L167.4 267.2 L167.2 263.9 L167.0 260.7 L166.8 257.4 L166.6 254.1 L166.4 250.9 L166.1 247.6 L165.8 244.4 L165.6 241.1 L165.3 237.8 L164.9 234.6 L164.6 231.3 L164.2 228.1 L163.9 224.8 L163.4 221.5 L163.0 218.3 L162.5 215.0 L162.0 211.8 L161.5 208.5 L160.9 205.2 L160.3 202.0 L159.6 198.7 L158.9 195.5 L158.2 192.2 L157.4 188.9 L156.6 185.7 L155.7 182.4 L154.7 179.2 L153.7 175.9 L152.6 172.6 L151.4 169.4 L150.1 166.1 L148.8 162.9 L147.4 159.6 L145.8 156.3 L144.2 153.1 L142.5 149.8 L140.6 146.6 L138.6 143.3 L136.5 140.0 L134.3 136.8 L131.9 133.5 L129.3 130.3 L126.5 127.0 L123.6 123.7 L120.5 120.5 L117.1 117.2 L113.6 114.0 L109.8 110.7 L105.7 107.4 L101.4 104.2 L96.8 100.9 L91.8 97.7 L86.6 94.4 L81.0 91.1 L75.0 87.9 L68.6 84.6 L61.7 81.4 L54.4 78.1 L46.6 74.8 L38.3 71.6 L29.5 68.3 L20.0 65.1" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="15" fill="#222">
+    <text x="336.0" y="125.0" text-anchor="start"><tspan font-style="italic">x</tspan></text>
+    <text x="220.0" y="22.0" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <text x="226.0" y="136.0" text-anchor="start">O</text>
+    <text x="104.0" y="134.0" font-size="13" text-anchor="middle">2</text><path d="M99.0 138.0h10" stroke="#222"/><text x="104.0" y="150.0" font-size="13" text-anchor="middle"><tspan font-style="italic">n</tspan></text><text x="97.0" y="142.0" font-size="13" text-anchor="end">−</text>
+    <text x="158.0" y="134.0" font-size="13" text-anchor="middle">1</text><path d="M153.0 138.0h10" stroke="#222"/><text x="158.0" y="150.0" font-size="13" text-anchor="middle"><tspan font-style="italic">n</tspan></text><text x="151.0" y="142.0" font-size="13" text-anchor="end">−</text>
+    <circle cx="120.0" cy="120.0" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="220.0" cy="120.0" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="324.0" y="61.1" text-anchor="start"><tspan font-style="italic">C</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 140" width="454" height="140" role="img" aria-label="9枚の板の3つの状態。すべて黒，上の横の列が白，左上と右下4枚が黒で残り4枚が白" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="454" height="140" fill="white"/>
+  <rect x="14" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="14" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="14" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="170" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="208" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="246" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="170" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="208" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="246" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="170" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="208" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="246" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="326" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="364" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="402" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="326" y="52" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="364" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="402" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="326" y="90" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="364" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="402" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <line x1="131" y1="69" x2="165" y2="69" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="287" y1="69" x2="321" y2="69" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

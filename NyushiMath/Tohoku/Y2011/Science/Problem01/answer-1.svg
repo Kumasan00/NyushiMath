@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 386" width="264" height="386" role="img" aria-label="2直線 q = 4p + 2，q = −2p − 1 の両方の下側の領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="16" y="30" width="217.6" height="340"/></clipPath>
+  </defs>
+  <rect width="264" height="386" fill="white"/>
+  <path d="M56.8 370 L107.8 166 L209.8 370Z" fill="#3781aa" fill-opacity="0.22" stroke="none" clip-path="url(#plot)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 166H233.6" marker-end="url(#arrow)"/><path d="M124.8 370V30" marker-end="url(#arrow)"/></g>
+  <path d="M107.8 166 L141.8 30" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" clip-path="url(#plot)"/>
+  <path d="M107.8 166 L39.8 30" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" clip-path="url(#plot)"/>
+  <path d="M56.8 370 L107.8 166 L209.8 370" fill="none" stroke="#1f5f8b" stroke-width="2.2" stroke-linejoin="round" clip-path="url(#plot)"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222">
+    <text x="99.8" y="160" text-anchor="end">−1/2</text>
+    <text x="130.8" y="201" text-anchor="start">−1</text>
+    <text x="132.8" y="103" text-anchor="start">2</text>
+    <text x="129.8" y="182" text-anchor="start">O</text>
+    <text x="146.4" y="65.6" text-anchor="start"><tspan font-style="italic">q</tspan> = 4<tspan font-style="italic">p</tspan> + 2</text>
+    <text x="183.8" y="298" text-anchor="start"><tspan font-style="italic">q</tspan> = −2<tspan font-style="italic">p</tspan> − 1</text>
+    <text x="238.6" y="171" text-anchor="start" font-style="italic">p</text>
+    <text x="124.8" y="22" text-anchor="middle" font-style="italic">q</text>
+  </g>
+</svg>

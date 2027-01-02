@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 345 210" width="345" height="210" role="img" aria-label="横 L + 1，縦 1 の紙を縦に a ずつ重ねてはり合わせる図">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#222" stroke-width="1"/></pattern></defs>
+  <rect width="345" height="210" fill="white"/>
+  <rect x="20" y="90" width="200" height="15" fill="url(#hatch)"/>
+  <rect x="20" y="140" width="200" height="15" fill="url(#hatch)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2">
+    <rect x="20" y="20" width="200" height="85"/><path d="M20 70H220"/><path d="M20 55H220" stroke-dasharray="5 4"/>
+    <rect x="20" y="140" width="200" height="50"/>
+    <path d="M220 55H236M220 70H236" stroke="#999" stroke-width="0.8"/>
+    <path d="M230 39L230 55" marker-end="url(#arrow)"/><path d="M230 86L230 70" marker-end="url(#arrow)"/>
+    <path d="M260 116L226 98" marker-end="url(#arrow)"/><path d="M260 128L226 147" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222"><text x="244" y="67.5" text-anchor="middle"><tspan font-style="italic">a</tspan></text><text x="266" y="128" text-anchor="start">のりづけ</text></g>
+</svg>

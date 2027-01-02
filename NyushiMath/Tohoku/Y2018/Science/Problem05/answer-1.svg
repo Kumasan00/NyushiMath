@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 344" width="344" height="344" role="img" aria-label="双曲線 xy = 2" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="344" height="344" fill="white"/>
+  <path d="M202 172 L202 112 L172 112" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M232 172 L232 142 L172 142" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M142 172 L142 232 L172 232" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M112 172 L112 202 L172 202" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="22" y1="172" x2="322" y2="172" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="172" y1="322" x2="172" y2="22" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="336" y="191" text-anchor="end" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">実軸</text>
+  <text x="172" y="15" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">虚軸</text>
+  <path d="M185.3 37 L185.7 40.8 L186.1 44.6 L186.5 48.2 L187 51.8 L187.4 55.2 L187.9 58.5 L188.3 61.7 L188.8 64.9 L189.3 67.9 L189.8 70.9 L190.3 73.8 L190.9 76.6 L191.4 79.3 L192 82 L192.6 84.5 L193.2 87 L193.8 89.5 L194.4 91.8 L195.1 94.1 L195.8 96.3 L196.5 98.5 L197.2 100.6 L197.9 102.6 L198.7 104.6 L199.5 106.5 L200.3 108.4 L201.1 110.2 L202 112 L202.9 113.7 L203.8 115.3 L204.7 117 L205.7 118.5 L206.6 120 L207.7 121.5 L208.7 123 L209.8 124.4 L210.9 125.7 L212 127 L213.2 128.3 L214.4 129.6 L215.7 130.8 L217 132 L218.3 133.1 L219.6 134.2 L221 135.3 L222.5 136.3 L224 137.4 L225.5 138.3 L227 139.3 L228.7 140.2 L230.3 141.1 L232 142 L233.8 142.9 L235.6 143.7 L237.5 144.5 L239.4 145.3 L241.4 146.1 L243.4 146.8 L245.5 147.5 L247.7 148.2 L249.9 148.9 L252.2 149.6 L254.5 150.2 L257 150.8 L259.5 151.4 L262 152 L264.7 152.6 L267.4 153.1 L270.2 153.7 L273.1 154.2 L276.1 154.7 L279.1 155.2 L282.3 155.7 L285.5 156.1 L288.8 156.6 L292.2 157 L295.8 157.5 L299.4 157.9 L303.2 158.3 L307 158.7" fill="none" stroke="#1457a8" stroke-width="2"/>
+  <path d="M158.7 307 L158.3 303.2 L157.9 299.4 L157.5 295.8 L157 292.2 L156.6 288.8 L156.1 285.5 L155.7 282.3 L155.2 279.1 L154.7 276.1 L154.2 273.1 L153.7 270.2 L153.1 267.4 L152.6 264.7 L152 262 L151.4 259.5 L150.8 257 L150.2 254.5 L149.6 252.2 L148.9 249.9 L148.2 247.7 L147.5 245.5 L146.8 243.4 L146.1 241.4 L145.3 239.4 L144.5 237.5 L143.7 235.6 L142.9 233.8 L142 232 L141.1 230.3 L140.2 228.7 L139.3 227 L138.3 225.5 L137.4 224 L136.3 222.5 L135.3 221 L134.2 219.6 L133.1 218.3 L132 217 L130.8 215.7 L129.6 214.4 L128.3 213.2 L127 212 L125.7 210.9 L124.4 209.8 L123 208.7 L121.5 207.7 L120 206.6 L118.5 205.7 L117 204.7 L115.3 203.8 L113.7 202.9 L112 202 L110.2 201.1 L108.4 200.3 L106.5 199.5 L104.6 198.7 L102.6 197.9 L100.6 197.2 L98.5 196.5 L96.3 195.8 L94.1 195.1 L91.8 194.4 L89.5 193.8 L87 193.2 L84.5 192.6 L82 192 L79.3 191.4 L76.6 190.9 L73.8 190.3 L70.9 189.8 L67.9 189.3 L64.9 188.8 L61.7 188.3 L58.5 187.9 L55.2 187.4 L51.8 187 L48.2 186.5 L44.6 186.1 L40.8 185.7 L37 185.3" fill="none" stroke="#1457a8" stroke-width="2"/>
+  <text x="202" y="189" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">1</text>
+  <text x="232" y="189" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">2</text>
+  <text x="163" y="147" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke"><tspan font-style="italic">i</tspan></text>
+  <text x="161" y="117" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">2<tspan font-style="italic">i</tspan></text>
+  <text x="142" y="166" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">−1</text>
+  <text x="112" y="166" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">−2</text>
+  <text x="183" y="207" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">−<tspan font-style="italic">i</tspan></text>
+  <text x="186" y="237" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">−2<tspan font-style="italic">i</tspan></text>
+  <text x="162" y="189" text-anchor="middle" fill="#222" stroke="white" stroke-width="3" paint-order="stroke">O</text>
+</svg>

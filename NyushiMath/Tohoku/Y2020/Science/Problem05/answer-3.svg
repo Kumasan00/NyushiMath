@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 391 306" width="391" height="306" role="img" aria-label="点 i/2 を中心とする半径 1/2 の円の上半分（両端を含む）">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="391" height="306" fill="white"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222">
+    <path d="M100.5 157.5 L100.6 162.5 L101 167.4 L101.7 172.4 L102.6 177.3 L103.7 182.1 L105.1 186.9 L106.8 191.5 L108.7 196.1 L110.9 200.6 L113.2 205 L115.8 209.2 L118.6 213.3 L121.7 217.3 L124.9 221.1 L128.3 224.7 L131.9 228.1 L135.7 231.3 L139.7 234.4 L143.8 237.2 L148 239.8 L152.4 242.1 L156.9 244.3 L161.5 246.2 L166.1 247.9 L170.9 249.3 L175.7 250.4 L180.6 251.3 L185.6 252 L190.5 252.4 L195.5 252.5 L200.5 252.4 L205.4 252 L210.4 251.3 L215.3 250.4 L220.1 249.3 L224.9 247.9 L229.5 246.2 L234.1 244.3 L238.6 242.1 L243 239.8 L247.2 237.2 L251.3 234.4 L255.3 231.3 L259.1 228.1 L262.7 224.7 L266.1 221.1 L269.3 217.3 L272.4 213.3 L275.2 209.2 L277.8 205 L280.1 200.6 L282.3 196.1 L284.2 191.5 L285.9 186.9 L287.3 182.1 L288.4 177.3 L289.3 172.4 L290 167.4 L290.4 162.5 L290.5 157.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M100.5 157.5 L290.5 157.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M100.5 157.5 L100.5 252.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M290.5 157.5 L290.5 252.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 252.5H371" marker-end="url(#arrow)"/><path d="M195.5 285.5V20" marker-end="url(#arrow)"/></g>
+    <text x="373" y="244.5" font-size="13" text-anchor="end">実軸</text><text x="203.5" y="24" font-size="13">虚軸</text>
+    <path d="M290.5 157.5 L290.5 155.1 L290.4 152.6 L290.2 150.1 L290 147.5 L289.7 144.9 L289.3 142.2 L288.8 139.4 L288.2 136.6 L287.5 133.8 L286.7 130.9 L285.8 128 L284.8 125 L283.6 122 L282.3 118.9 L280.9 115.9 L279.3 112.8 L277.6 109.7 L275.7 106.6 L273.7 103.6 L271.5 100.5 L269.1 97.5 L266.6 94.5 L263.9 91.6 L261 88.7 L258 85.9 L254.7 83.2 L251.4 80.7 L247.8 78.2 L244.1 75.9 L240.2 73.7 L236.2 71.7 L232 69.8 L227.8 68.1 L223.4 66.7 L218.9 65.4 L214.3 64.4 L209.7 63.6 L205 63 L200.2 62.6 L195.5 62.5 L190.8 62.6 L186 63 L181.3 63.6 L176.7 64.4 L172.1 65.4 L167.6 66.7 L163.2 68.1 L159 69.8 L154.8 71.7 L150.8 73.7 L146.9 75.9 L143.2 78.2 L139.6 80.7 L136.3 83.2 L133 85.9 L130 88.7 L127.1 91.6 L124.4 94.5 L121.9 97.5 L119.5 100.5 L117.3 103.6 L115.3 106.6 L113.4 109.7 L111.7 112.8 L110.1 115.9 L108.7 118.9 L107.4 122 L106.2 125 L105.2 128 L104.3 130.9 L103.5 133.8 L102.8 136.6 L102.2 139.4 L101.7 142.2 L101.3 144.9 L101 147.5 L100.8 150.1 L100.6 152.6 L100.5 155.1 L100.5 157.5" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+    <circle cx="290.5" cy="157.5" r="3.4" fill="#1f5f8b"/>
+    <circle cx="100.5" cy="157.5" r="3.4" fill="#1f5f8b"/>
+    <circle cx="195.5" cy="157.5" r="2" fill="#999"/>
+    <text x="182.5" y="268.5" xml:space="preserve">O</text>
+    <text x="201.5" y="56.5" font-style="italic">i</text>
+    <text x="206.7" y="165.5" font-size="13" text-anchor="middle">i</text><path d="M202.5 168.5H210.9" stroke="#222"/><text x="206.7" y="180.5" font-size="13" text-anchor="middle">2</text>
+    <text x="303.7" y="154.5" font-size="13" text-anchor="middle">1</text><path d="M299.5 157.5H307.9" stroke="#222"/><text x="303.7" y="169.5" font-size="13" text-anchor="middle">2</text>
+    <text x="308.9" y="162.5" xml:space="preserve"> + </text>
+    <text x="331.1" y="154.5" font-size="13" text-anchor="middle">i</text><path d="M326.9 157.5H335.3" stroke="#222"/><text x="331.1" y="169.5" font-size="13" text-anchor="middle">2</text>
+    <text x="45.7" y="162.5" xml:space="preserve">−</text>
+    <text x="59.9" y="154.5" font-size="13" text-anchor="middle">1</text><path d="M55.7 157.5H64.1" stroke="#222"/><text x="59.9" y="169.5" font-size="13" text-anchor="middle">2</text>
+    <text x="65.1" y="162.5" xml:space="preserve"> + </text>
+    <text x="87.3" y="154.5" font-size="13" text-anchor="middle">i</text><path d="M83.1 157.5H91.5" stroke="#222"/><text x="87.3" y="169.5" font-size="13" text-anchor="middle">2</text>
+    <text x="290.5" y="264.5" font-size="13" text-anchor="middle">1</text><path d="M286.3 267.5H294.7" stroke="#222"/><text x="290.5" y="279.5" font-size="13" text-anchor="middle">2</text>
+    <text x="87.8" y="272.5" xml:space="preserve">−</text>
+    <text x="102" y="264.5" font-size="13" text-anchor="middle">1</text><path d="M97.8 267.5H106.2" stroke="#222"/><text x="102" y="279.5" font-size="13" text-anchor="middle">2</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="A，B の経路の例">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="190" height="190" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <path d="M20 170 L20 20" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M70 170 L70 20" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M120 170 L120 20" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M170 170 L170 20" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M20 170 L170 170" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M20 120 L170 120" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M20 70 L170 70" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M20 20 L170 20" fill="none" stroke="#222" stroke-width="1.4"/>
+    <path d="M20 170 L20 120 L120 120 L120 70 L170 70 L170 20" fill="none" stroke="#222" stroke-width="4"/>
+  </g>
+</svg>

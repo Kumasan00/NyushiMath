@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 300" width="450" height="300" role="img" aria-label="θ と n の関係を表す階段状のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="450" height="300" fill="white"/>
+  <path d="M29 235 L423.8 235" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M50 251.8 L50 29.2" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="433.8" y="240" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">θ</tspan></text>
+  <text x="50" y="22.2" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">n</tspan></text>
+  <text x="41" y="250" text-anchor="middle" font-size="16" fill="#222"><tspan>O</tspan></text>
+  <path d="M105 235 L105 67" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="38" y="72" text-anchor="middle" font-size="16" fill="#222"><tspan>4</tspan></text>
+  <path d="M50 109 L105 109" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M214.9 235 L214.9 109" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="38" y="114" text-anchor="middle" font-size="16" fill="#222"><tspan>3</tspan></text>
+  <path d="M50 151 L214.9 151" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M324.9 235 L324.9 151" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="38" y="156" text-anchor="middle" font-size="16" fill="#222"><tspan>2</tspan></text>
+  <path d="M50 193 L324.9 193" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M379.9 235 L379.9 193" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="38" y="198" text-anchor="middle" font-size="16" fill="#222"><tspan>1</tspan></text>
+  <path d="M50 67 L105 67" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+  <circle cx="50" cy="67" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="105" cy="67" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <path d="M105 109 L214.9 109" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+  <circle cx="105" cy="109" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="214.9" cy="109" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <path d="M214.9 151 L324.9 151" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+  <circle cx="214.9" cy="151" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="324.9" cy="151" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <path d="M324.9 193 L379.9 193" fill="none" stroke="#1f5f8b" stroke-width="2.4"/>
+  <circle cx="324.9" cy="193" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="379.9" cy="193" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="105" y="253" text-anchor="middle" font-size="14" fill="#222">π</text><path d="M97.98 257H112" stroke="#222" stroke-width="1"/><text x="105" y="270" text-anchor="middle" font-size="14" fill="#222">12</text>
+  <text x="214.9" y="253" text-anchor="middle" font-size="14" fill="#222">π</text><path d="M209.9 257H219.9" stroke="#222" stroke-width="1"/><text x="214.9" y="270" text-anchor="middle" font-size="14" fill="#222">4</text>
+  <text x="324.9" y="253" text-anchor="middle" font-size="14" fill="#222">5π</text><path d="M317.9 257H331.9" stroke="#222" stroke-width="1"/><text x="324.9" y="270" text-anchor="middle" font-size="14" fill="#222">12</text>
+  <text x="379.9" y="253" text-anchor="middle" font-size="14" fill="#222">π</text><path d="M374.9 257H384.9" stroke="#222" stroke-width="1"/><text x="379.9" y="270" text-anchor="middle" font-size="14" fill="#222">2</text>
+</svg>

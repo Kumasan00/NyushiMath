@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" width="400" height="296" role="img" aria-label="分数の樹形図の上から 3 段目までと次の段へ向かう線分" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="400" height="296" fill="white"/>
+  <text x="200" y="30" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M192 34 L208 34" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="200" y="47" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M190.6 60 L115.4 100" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M209.4 60 L284.6 100" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="106" y="122" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M98 126 L114 126" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="106" y="139" text-anchor="middle" fill="#222" font-size="17">2</text>
+  <path d="M101.3 152 L63.7 192" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M110.7 152 L148.3 192" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="294" y="122" text-anchor="middle" fill="#222" font-size="17">2</text>
+  <path d="M286 126 L302 126" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="294" y="139" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M289.3 152 L251.7 192" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M298.7 152 L336.3 192" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="59" y="214" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M51 218 L67 218" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="59" y="231" text-anchor="middle" fill="#222" font-size="17">3</text>
+  <path d="M51.4 244 L28.6 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M66.6 244 L89.4 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="153" y="214" text-anchor="middle" fill="#222" font-size="17">3</text>
+  <path d="M145 218 L161 218" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="153" y="231" text-anchor="middle" fill="#222" font-size="17">2</text>
+  <path d="M145.4 244 L122.6 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M160.6 244 L183.4 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="247" y="214" text-anchor="middle" fill="#222" font-size="17">2</text>
+  <path d="M239 218 L255 218" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="247" y="231" text-anchor="middle" fill="#222" font-size="17">3</text>
+  <path d="M239.4 244 L216.6 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M254.6 244 L277.4 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="341" y="214" text-anchor="middle" fill="#222" font-size="17">3</text>
+  <path d="M333 218 L349 218" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="341" y="231" text-anchor="middle" fill="#222" font-size="17">1</text>
+  <path d="M333.4 244 L310.6 284" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M348.6 244 L371.4 284" fill="none" stroke="#222" stroke-width="1.2"/>
+</svg>

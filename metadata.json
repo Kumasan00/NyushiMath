@@ -8,6 +8,7 @@
     { "id": "Kyushu", "name": "九州大学", "courses": { "FacultyOfLetters": "文学部", "Math": "理学部数学科", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBHumanities": "B日程 文系" } },
     { "id": "Hokkaido", "name": "北海道大学", "courses": { "ScienceI": "理I系", "ScienceIIAndIII": "理II・III系" } },
     { "id": "ScienceTokyo", "name": "東京科学大学", "courses": { "SciEng": "理工学系", "Medicine": "医学科" } },
+    { "id": "TokyoTech", "name": "東京工業大学" },
     { "id": "Hitotsubashi", "name": "一橋大学" },
     { "id": "Chiba", "name": "千葉大学" },
     { "id": "Kobe", "name": "神戸大学" },

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110" role="img" aria-label="T_1">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="120" height="110" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+    <path d="M35 85 L60 25 L85 85" fill="none" stroke="#222" stroke-width="1.4"/>
+    <circle cx="60" cy="25" r="3" fill="#222"/>
+    <circle cx="35" cy="85" r="3" fill="#222"/>
+    <circle cx="85" cy="85" r="3" fill="#222"/>
+  </g>
+</svg>

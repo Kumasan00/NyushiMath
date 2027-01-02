@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 602 188" width="602" height="188" role="img" aria-label="正規分布表（u₀ = 1.60 から 2.09 まで）" font-family="sans-serif" font-size="14">
+  <rect width="602" height="188" fill="white"/>
+  <path d="M10 10H592V178H10Z M10 38H592 M72 10V178 M124 10V178 M176 10V178 M228 10V178 M280 10V178 M332 10V178 M384 10V178 M436 10V178 M488 10V178 M540 10V178" fill="none" stroke="#222" stroke-width="1.2"/>
+  <g fill="#222" text-anchor="middle">
+  <text x="41" y="29"><tspan font-style="italic">u</tspan><tspan font-size="10" dy="4">0</tspan></text>
+  <text x="98" y="29">0.00</text>
+  <text x="150" y="29">0.01</text>
+  <text x="202" y="29">0.02</text>
+  <text x="254" y="29">0.03</text>
+  <text x="306" y="29">0.04</text>
+  <text x="358" y="29">0.05</text>
+  <text x="410" y="29">0.06</text>
+  <text x="462" y="29">0.07</text>
+  <text x="514" y="29">0.08</text>
+  <text x="566" y="29">0.09</text>
+  <text x="41" y="57">1.6</text><text x="98" y="57">.4452</text><text x="150" y="57">.4463</text><text x="202" y="57">.4474</text><text x="254" y="57">.4484</text><text x="306" y="57">.4495</text><text x="358" y="57">.4505</text><text x="410" y="57">.4515</text><text x="462" y="57">.4525</text><text x="514" y="57">.4535</text><text x="566" y="57">.4545</text>
+  <text x="41" y="85">1.7</text><text x="98" y="85">.4554</text><text x="150" y="85">.4564</text><text x="202" y="85">.4573</text><text x="254" y="85">.4582</text><text x="306" y="85">.4591</text><text x="358" y="85">.4599</text><text x="410" y="85">.4608</text><text x="462" y="85">.4616</text><text x="514" y="85">.4625</text><text x="566" y="85">.4633</text>
+  <text x="41" y="113">1.8</text><text x="98" y="113">.4641</text><text x="150" y="113">.4649</text><text x="202" y="113">.4656</text><text x="254" y="113">.4664</text><text x="306" y="113">.4671</text><text x="358" y="113">.4678</text><text x="410" y="113">.4686</text><text x="462" y="113">.4693</text><text x="514" y="113">.4699</text><text x="566" y="113">.4706</text>
+  <text x="41" y="141">1.9</text><text x="98" y="141">.4713</text><text x="150" y="141">.4719</text><text x="202" y="141">.4726</text><text x="254" y="141">.4732</text><text x="306" y="141">.4738</text><text x="358" y="141">.4744</text><text x="410" y="141">.4750</text><text x="462" y="141">.4756</text><text x="514" y="141">.4761</text><text x="566" y="141">.4767</text>
+  <text x="41" y="169">2.0</text><text x="98" y="169">.4772</text><text x="150" y="169">.4778</text><text x="202" y="169">.4783</text><text x="254" y="169">.4788</text><text x="306" y="169">.4793</text><text x="358" y="169">.4798</text><text x="410" y="169">.4803</text><text x="462" y="169">.4808</text><text x="514" y="169">.4812</text><text x="566" y="169">.4817</text>
+  </g>
+</svg>

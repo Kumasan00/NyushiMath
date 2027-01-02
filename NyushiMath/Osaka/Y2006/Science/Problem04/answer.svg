@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="1辺の長さ 1 の正方形の内部で双曲線 a + b = 3ab より上側の領域" font-family="&apos;Times New Roman&apos;, Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="300" height="300" fill="white"/>
+  <path d="M145 55 L146.7 61.3 L148.3 67.1 L150 72.4 L151.7 77.2 L153.3 81.7 L155 85.8 L156.7 89.6 L158.3 93.1 L160 96.4 L161.7 99.4 L163.3 102.3 L165 105 L166.7 107.5 L168.3 109.9 L170 112.1 L171.7 114.3 L173.3 116.3 L175 118.2 L176.7 120 L178.3 121.7 L180 123.3 L181.7 124.8 L183.3 126.3 L185 127.7 L186.7 129.1 L188.3 130.4 L190 131.6 L191.7 132.8 L193.3 133.9 L195 135 L196.7 136 L198.3 137.1 L200 138 L201.7 139 L203.3 139.8 L205 140.7 L206.7 141.5 L208.3 142.4 L210 143.1 L211.7 143.9 L213.3 144.6 L215 145.3 L216.7 146 L218.3 146.7 L220 147.3 L221.7 147.9 L223.3 148.5 L225 149.1 L226.7 149.7 L228.3 150.2 L230 150.8 L231.7 151.3 L233.3 151.8 L235 152.3 L236.7 152.8 L238.3 153.2 L240 153.7 L241.7 154.1 L243.3 154.6 L245 155 L245 55Z" fill="#3781aa" fill-opacity="0.22"/>
+  <path d="M111.7 255 L111.7 51" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M45 188.3 L249 188.3" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M145 255 L145 55 L45 55" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M245 255 L245 155 L45 155" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 255H270" marker-end="url(#arrow)"/><path d="M45 285V28" marker-end="url(#arrow)"/></g>
+  <text x="280" y="260" font-size="16" text-anchor="middle" font-style="italic">a</text>
+  <text x="45" y="21" font-size="16" text-anchor="middle" font-style="italic">b</text>
+  <text x="39" y="271" font-size="16" text-anchor="end">O</text>
+  <path d="M145 55 L146.7 61.3 L148.3 67.1 L150 72.4 L151.7 77.2 L153.3 81.7 L155 85.8 L156.7 89.6 L158.3 93.1 L160 96.4 L161.7 99.4 L163.3 102.3 L165 105 L166.7 107.5 L168.3 109.9 L170 112.1 L171.7 114.3 L173.3 116.3 L175 118.2 L176.7 120 L178.3 121.7 L180 123.3 L181.7 124.8 L183.3 126.3 L185 127.7 L186.7 129.1 L188.3 130.4 L190 131.6 L191.7 132.8 L193.3 133.9 L195 135 L196.7 136 L198.3 137.1 L200 138 L201.7 139 L203.3 139.8 L205 140.7 L206.7 141.5 L208.3 142.4 L210 143.1 L211.7 143.9 L213.3 144.6 L215 145.3 L216.7 146 L218.3 146.7 L220 147.3 L221.7 147.9 L223.3 148.5 L225 149.1 L226.7 149.7 L228.3 150.2 L230 150.8 L231.7 151.3 L233.3 151.8 L235 152.3 L236.7 152.8 L238.3 153.2 L240 153.7 L241.7 154.1 L243.3 154.6 L245 155" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M245 155 L245 55 L145 55" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="145" cy="55" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="245" cy="55" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="245" cy="155" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <path d="M101.1 275H116.3" stroke="#222" stroke-width="1"/>
+  <text x="108.7" y="271" font-size="13" text-anchor="middle">1</text>
+  <text x="108.7" y="288" font-size="13" text-anchor="middle">3</text>
+  <path d="M137.4 275H152.6" stroke="#222" stroke-width="1"/>
+  <text x="145" y="271" font-size="13" text-anchor="middle">1</text>
+  <text x="145" y="288" font-size="13" text-anchor="middle">2</text>
+  <text x="245" y="275" font-size="16" text-anchor="middle">1</text>
+  <path d="M23.4 190.3H38.6" stroke="#222" stroke-width="1"/>
+  <text x="31" y="186.3" font-size="13" text-anchor="middle">1</text>
+  <text x="31" y="203.3" font-size="13" text-anchor="middle">3</text>
+  <path d="M23.4 153H38.6" stroke="#222" stroke-width="1"/>
+  <text x="31" y="149" font-size="13" text-anchor="middle">1</text>
+  <text x="31" y="166" font-size="13" text-anchor="middle">2</text>
+  <text x="36" y="60" font-size="16" text-anchor="end">1</text>
+</svg>

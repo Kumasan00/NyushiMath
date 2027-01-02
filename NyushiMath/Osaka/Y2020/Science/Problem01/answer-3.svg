@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 232" width="410" height="232" role="img" aria-label="(0, 1) から増加し x = e - 1 で最大となり y = 1 に近づくグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="410" height="232" fill="white"/>
+  <path d="M20 205 L392 205" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M46 228 L46 16" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M46 95 L385.2 95" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M46 46.087 L100.99 46.087 L100.99 205" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M46 95 L49.2 85.044 L52.4 76.951 L55.6 70.401 L58.8 65.115 L62 60.859 L65.2 57.44 L68.4 54.703 L71.6 52.521 L74.8 50.793 L78 49.437 L81.2 48.386 L84.4 47.587 L87.6 46.997 L90.8 46.579 L94 46.303 L97.2 46.146 L100.4 46.088 L103.6 46.112 L106.8 46.204 L110 46.353 L113.2 46.548 L116.4 46.783 L119.6 47.051 L122.8 47.344 L126 47.659 L129.2 47.992 L132.4 48.339 L135.6 48.697 L138.8 49.064 L142 49.437 L145.2 49.814 L148.4 50.195 L151.6 50.577 L154.8 50.961 L158 51.343 L161.2 51.725 L164.4 52.105 L167.6 52.483 L170.8 52.858 L174 53.23 L177.2 53.598 L180.4 53.962 L183.6 54.322 L186.8 54.678 L190 55.03 L193.2 55.377 L196.4 55.72 L199.6 56.058 L202.8 56.391 L206 56.719 L209.2 57.043 L212.4 57.362 L215.6 57.676 L218.8 57.986 L222 58.291 L225.2 58.592 L228.4 58.887 L231.6 59.179 L234.8 59.466 L238 59.748 L244.4 60.301 L250.8 60.836 L257.2 61.355 L263.6 61.859 L270 62.348 L276.4 62.822 L282.8 63.282 L289.2 63.728 L295.6 64.162 L302 64.583 L308.4 64.992 L314.8 65.39 L321.2 65.776 L327.6 66.152 L334 66.518 L340.4 66.874 L346.8 67.221 L353.2 67.558 L359.6 67.887 L366 68.207" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="46" cy="95" r="2.8" fill="#222"/>
+  <circle cx="100.99" cy="46.087" r="2.8" fill="#222"/>
+  <text x="400" y="210" text-anchor="middle" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="46" y="11" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="39" y="222" text-anchor="end" fill="#222">O</text>
+  <text x="38" y="100" text-anchor="end" fill="#222">1</text>
+  <text x="100.99" y="223" text-anchor="middle" fill="#222"><tspan font-style="italic">e</tspan> − 1</text>
+  <text x="24" y="53.087" text-anchor="end" fill="#222" font-style="italic">e</text>
+  <text x="33" y="37.087" text-anchor="middle" fill="#222" font-size="10">1</text>
+  <path d="M29 41.087 L37 41.087" fill="none" stroke="#222" stroke-width="1"/>
+  <text x="33" y="54.087" text-anchor="middle" fill="#222" font-size="10"><tspan font-style="italic">e</tspan></text>
+  <text x="244.4" y="42.2" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)</text>
+  <text x="359.6" y="113" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan> = 1</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 230" width="270" height="230" role="img" aria-label="原点 O から点 P(4, 2) への道の例" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="270" height="230" fill="white"/>
+  <path d="M74 190 L74 37" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="74" y="208" text-anchor="middle" font-size="14" fill="#222">1</text>
+  <path d="M108 190 L108 37" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="108" y="208" text-anchor="middle" font-size="14" fill="#222">2</text>
+  <path d="M142 190 L142 37" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="142" y="208" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <path d="M176 190 L176 37" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="176" y="208" text-anchor="middle" font-size="14" fill="#222">4</text>
+  <path d="M210 190 L210 37" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="210" y="208" text-anchor="middle" font-size="14" fill="#222">5</text>
+  <path d="M40 156 L227 156" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="30" y="161" text-anchor="middle" font-size="14" fill="#222">1</text>
+  <path d="M40 122 L227 122" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="30" y="127" text-anchor="middle" font-size="14" fill="#222">2</text>
+  <path d="M40 88 L227 88" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="30" y="93" text-anchor="middle" font-size="14" fill="#222">3</text>
+  <path d="M40 54 L227 54" fill="none" stroke="#888" stroke-width="1"/>
+  <text x="30" y="59" text-anchor="middle" font-size="14" fill="#222">4</text>
+  <path d="M23 190 L244 190" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M40 207 L40 20" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="254" y="195" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="40" y="13" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="35" y="206" text-anchor="end" font-size="16" fill="#222">O</text>
+  <path d="M40 190 L108 190 L108 156 L142 156 L142 122 L176 122" fill="none" stroke="#222" stroke-width="3.5"/>
+  <circle cx="40" cy="190" r="2.5" fill="#222" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="176" cy="122" r="2.5" fill="#222" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="187" y="115" text-anchor="middle" font-size="16" fill="#222">P</text>
+</svg>

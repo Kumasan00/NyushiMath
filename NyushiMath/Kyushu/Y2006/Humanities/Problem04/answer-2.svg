@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 509 248" width="509" height="248" role="img" aria-label="y = ||sin x − 1/2| − 1/2| のグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="14">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="509" height="248" fill="white"/>
+  <path d="M152.19 182 L152.19 62 L249.58 62" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M282.04 182 L282.04 122" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M411.89 182 L411.89 122" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M249.58 122 L411.89 122" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M30 182 L475.36 182" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M249.58 224 L249.58 26" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="485.36" y="187" text-anchor="start" fill="#222" font-style="italic">x</text>
+  <text x="249.58" y="17" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <text x="244.58" y="197" text-anchor="end" fill="#222">O</text>
+  <path d="M54.8 182 L58.046 175.72 L61.293 169.46 L64.539 163.23 L67.785 157.05 L71.032 150.94 L74.278 144.92 L77.524 139 L80.77 133.19 L84.017 127.52 L87.263 122 L90.509 116.64 L93.756 111.47 L97.002 106.48 L100.25 101.7 L103.49 97.147 L106.74 92.823 L109.99 88.742 L113.23 84.918 L116.48 81.36 L119.73 78.077 L122.97 75.079 L126.22 72.375 L129.47 69.97 L132.71 67.873 L135.96 66.089 L139.2 64.622 L142.45 63.477 L145.7 62.657 L148.94 62.164 L152.19 62 L155.44 62.164 L158.68 62.657 L161.93 63.477 L165.17 64.622 L168.42 66.089 L171.67 67.873 L174.91 69.97 L178.16 72.375 L181.41 75.079 L184.65 78.077 L187.9 81.36 L191.15 84.918 L194.39 88.742 L197.64 92.823 L200.88 97.147 L204.13 101.7 L207.38 106.48 L210.62 111.47 L213.87 116.64 L217.12 122 L220.36 127.52 L223.61 133.19 L226.85 139 L230.1 144.92 L233.35 150.94 L236.59 157.05 L239.84 163.23 L243.09 169.46 L246.33 175.72 L249.58 182 L251.61 178.07 L253.64 174.15 L255.67 170.24 L257.69 166.34 L259.72 162.45 L261.75 158.59 L263.78 154.75 L265.81 150.94 L267.84 147.17 L269.87 143.43 L271.9 139.73 L273.93 136.08 L275.96 132.48 L277.98 128.93 L280.01 125.43 L282.04 122 L285.29 127.36 L288.53 132.53 L291.78 137.52 L295.03 142.3 L298.27 146.85 L301.52 151.18 L304.77 155.26 L308.01 159.08 L311.26 162.64 L314.5 165.92 L317.75 168.92 L321 171.63 L324.24 174.03 L327.49 176.13 L330.74 177.91 L333.98 179.38 L337.23 180.52 L340.48 181.34 L343.72 181.84 L346.97 182 L350.21 181.84 L353.46 181.34 L356.71 180.52 L359.95 179.38 L363.2 177.91 L366.45 176.13 L369.69 174.03 L372.94 171.63 L376.18 168.92 L379.43 165.92 L382.68 162.64 L385.92 159.08 L389.17 155.26 L392.42 151.18 L395.66 146.85 L398.91 142.3 L402.16 137.52 L405.4 132.53 L408.65 127.36 L411.89 122 L413.92 125.43 L415.95 128.93 L417.98 132.48 L420.01 136.08 L422.04 139.73 L424.07 143.43 L426.1 147.17 L428.13 150.94 L430.15 154.75 L432.18 158.59 L434.21 162.45 L436.24 166.34 L438.27 170.24 L440.3 174.15 L442.33 178.07 L444.36 182" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="54.8" cy="182" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <circle cx="444.36" cy="182" r="3.5" fill="#222" stroke="#222" stroke-width="1.4"/>
+  <text x="54.8" y="200" text-anchor="middle" fill="#222">−π</text>
+  <text x="444.36" y="200" text-anchor="middle" fill="#222">π</text>
+  <text x="152.19" y="196" text-anchor="middle" fill="#222" font-size="12">π</text>
+  <path d="M146.69 199h11" stroke="#222" stroke-width="1"/>
+  <text x="152.19" y="210" text-anchor="middle" fill="#222" font-size="12">2</text>
+  <text x="143.69" y="203" text-anchor="end" fill="#222" font-size="12">−</text>
+  <text x="346.97" y="196" text-anchor="middle" fill="#222" font-size="12">π</text>
+  <path d="M341.47 199h11" stroke="#222" stroke-width="1"/>
+  <text x="346.97" y="210" text-anchor="middle" fill="#222" font-size="12">2</text>
+  <text x="282.04" y="196" text-anchor="middle" fill="#222" font-size="12">π</text>
+  <path d="M276.54 199h11" stroke="#222" stroke-width="1"/>
+  <text x="282.04" y="210" text-anchor="middle" fill="#222" font-size="12">6</text>
+  <text x="411.89" y="196" text-anchor="middle" fill="#222" font-size="12">5π</text>
+  <path d="M403.89 199h16" stroke="#222" stroke-width="1"/>
+  <text x="411.89" y="210" text-anchor="middle" fill="#222" font-size="12">6</text>
+  <text x="255.58" y="66" text-anchor="start" fill="#222">1</text>
+  <text x="240.58" y="117" text-anchor="middle" fill="#222" font-size="12">1</text>
+  <path d="M235.08 120h11" stroke="#222" stroke-width="1"/>
+  <text x="240.58" y="131" text-anchor="middle" fill="#222" font-size="12">2</text>
+</svg>

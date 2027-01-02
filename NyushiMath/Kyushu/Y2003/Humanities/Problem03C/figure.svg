@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 620" width="480" height="620" role="img" aria-label="C を入力して X × Y = C となる X，Y と，その組の個数 N を出力する流れ図" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="480" height="620" fill="white"/>
+  <rect x="32" y="11" width="96" height="34" rx="17" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="80" y="33" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve">はじめ</text>
+  <path d="M80 45 L80 68" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M36 68 L142 68 L124 108 L18 108Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="80" y="93" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">C</tspan> を入力</text>
+  <path d="M80 108 L80 132" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M32 132 L128 132 L128 180 L32 180Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="80" y="152" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">N</tspan> ← 0</text>
+  <text x="80" y="170" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> ← 1</text>
+  <path d="M80 180 L80 205 L165 205 L165 62 L245 62 L245 98" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M185 98 L305 98 L305 132 L185 132Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="120" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">Y</tspan> ← 1</text>
+  <path d="M245 132 L245 168" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M245 168 L310 190 L245 212 L180 190Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="195" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> × <tspan font-style="italic">Y</tspan> &lt; <tspan font-style="italic">C</tspan></text>
+  <path d="M310 190 L345 190" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="326" y="184" text-anchor="middle" font-size="13" fill="#222" xml:space="preserve">yes</text>
+  <path d="M345 174 L435 174 L435 206 L345 206Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="390" y="195" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">Y</tspan> ← <tspan font-style="italic">Y</tspan> + 1</text>
+  <path d="M390 206 L390 222 L447 222 L447 148 L247 148" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M245 212 L245 248" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="252" y="228" text-anchor="start" font-size="13" fill="#222" xml:space="preserve">no</text>
+  <path d="M245 248 L310 270 L245 292 L180 270Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="275" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> × <tspan font-style="italic">Y</tspan> = <tspan font-style="italic">C</tspan></text>
+  <path d="M310 270 L340 270" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="324" y="264" text-anchor="middle" font-size="13" fill="#222" xml:space="preserve">yes</text>
+  <path d="M353.6 246 L448 246 L426.4 294 L332 294Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="390" y="266" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> と <tspan font-style="italic">Y</tspan></text>
+  <text x="390" y="284" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve">を出力</text>
+  <path d="M390 294 L390 316" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M345 316 L435 316 L435 348 L345 348Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="390" y="337" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">N</tspan> ← <tspan font-style="italic">N</tspan> + 1</text>
+  <path d="M390 348 L390 364 L247 364" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M245 292 L245 388" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="252" y="308" text-anchor="start" font-size="13" fill="#222" xml:space="preserve">no</text>
+  <path d="M195 388 L295 388 L295 420 L195 420Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="409" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> ← <tspan font-style="italic">X</tspan> + 1</text>
+  <path d="M245 420 L245 442" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M245 442 L315 470 L245 498 L175 470Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="475" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">X</tspan> ≦ <tspan font-style="italic">C</tspan></text>
+  <path d="M315 470 L466 470 L466 76 L247 76" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="330" y="464" text-anchor="middle" font-size="13" fill="#222" xml:space="preserve">yes</text>
+  <path d="M245 498 L245 526" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="252" y="514" text-anchor="start" font-size="13" fill="#222" xml:space="preserve">no</text>
+  <path d="M203 526 L305 526 L287 566 L185 566Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="551" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve"><tspan font-style="italic">N</tspan> を出力</text>
+  <path d="M245 566 L245 582" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="197" y="583" width="96" height="34" rx="17" fill="none" stroke="#222" stroke-width="1.6"/>
+  <text x="245" y="605" text-anchor="middle" font-size="14" fill="#222" xml:space="preserve">おわり</text>
+</svg>

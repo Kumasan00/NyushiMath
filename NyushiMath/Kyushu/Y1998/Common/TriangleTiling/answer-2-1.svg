@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 210" width="496" height="210" role="img" aria-label="1 辺 2，3，4 の正三角形を 1 辺 1 の正三角形で張りつめた図" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <rect width="496" height="210" fill="white"/>
+  <path d="M64 96.21 L20 172.42 L108 172.42 Z" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M42 134.32 L86 134.32" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M42 134.32 L64 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M86 134.32 L64 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="64" y="196.42" text-anchor="middle" fill="#222"><tspan font-style="italic">m</tspan> = 2</text>
+  <path d="M204 58.11 L138 172.42 L270 172.42 Z" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M182 96.21 L226 96.21" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M182 96.21 L226 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M226 96.21 L182 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M160 134.32 L248 134.32" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M160 134.32 L182 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M248 134.32 L226 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="204" y="196.42" text-anchor="middle" fill="#222"><tspan font-style="italic">m</tspan> = 3</text>
+  <path d="M388 20 L300 172.42 L476 172.42 Z" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M366 58.11 L410 58.11" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M366 58.11 L432 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M410 58.11 L344 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M344 96.21 L432 96.21" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M344 96.21 L388 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M432 96.21 L388 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M322 134.32 L454 134.32" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M322 134.32 L344 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M454 134.32 L432 172.42" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="388" y="196.42" text-anchor="middle" fill="#222"><tspan font-style="italic">m</tspan> = 4</text>
+</svg>

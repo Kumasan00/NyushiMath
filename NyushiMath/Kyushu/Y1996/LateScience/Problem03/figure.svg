@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 270" width="300" height="270" role="img" aria-label="曲線 C の概形" font-family="'Times New Roman', Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="300" height="270" fill="white"/>
+  <path d="M20 140 L270 140" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M105 250 L105 28" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="280" y="145" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="105" y="21" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="100" y="156" text-anchor="end" font-size="16" fill="#222">O</text>
+  <path d="M35 140 L41.4 146.9 L48.1 153.8 L54.8 160.5 L61.7 167.2 L68.8 173.7 L75.9 180 L83.1 186 L90.4 191.7 L97.7 197.2 L105 202.2 L112.3 206.9 L119.6 211.2 L126.9 215 L134.1 218.4 L141.2 221.3 L148.3 223.7 L155.2 225.6 L161.9 226.9 L168.6 227.7 L175 228 L181.2 227.7 L187.3 226.9 L193.1 225.6 L198.7 223.7 L204 221.3 L209 218.4 L213.8 215 L218.3 211.2 L222.4 206.9 L226.2 202.2 L229.7 197.2 L232.9 191.7 L235.7 186 L238.1 180 L240.2 173.7 L241.9 167.2 L243.3 160.5 L244.2 153.8 L244.8 146.9 L245 140 L244.8 133.1 L244.2 126.2 L243.3 119.5 L241.9 112.8 L240.2 106.3 L238.1 100 L235.7 94 L232.9 88.3 L229.7 82.8 L226.2 77.8 L222.4 73.1 L218.3 68.8 L213.8 65 L209 61.6 L204 58.7 L198.7 56.3 L193.1 54.4 L187.3 53.1 L181.2 52.3 L175 52 L168.6 52.3 L161.9 53.1 L155.2 54.4 L148.3 56.3 L141.2 58.7 L134.1 61.6 L126.9 65 L119.6 68.8 L112.3 73.1 L105 77.8 L97.7 82.8 L90.4 88.3 L83.1 94 L75.9 100 L68.8 106.3 L61.7 112.8 L54.8 119.5 L48.1 126.2 L41.4 133.1 L35 140" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="228" y="65" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">C</tspan></text>
+</svg>

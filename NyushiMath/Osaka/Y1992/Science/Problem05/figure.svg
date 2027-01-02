@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300" role="img" aria-label="n = 3 のときの 4 枚の板の配置の例" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="340" height="300" fill="white"/>
+  <rect x="68" y="48" width="34" height="34" fill="#c4c4c4"/>
+  <rect x="102" y="48" width="34" height="34" fill="#c4c4c4"/>
+  <rect x="136" y="150" width="34" height="34" fill="#c4c4c4"/>
+  <rect x="204" y="184" width="34" height="34" fill="#c4c4c4"/>
+  <path d="M68 252 L68 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 252 L272 252" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M102 252 L102 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 218 L272 218" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M136 252 L136 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 184 L272 184" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M170 252 L170 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 150 L272 150" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M204 252 L204 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 116 L272 116" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M238 252 L238 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 82 L272 82" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M272 252 L272 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M68 48 L272 48" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M37.400000000000006 150H302.6" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M170 279.2V17.400000000000006" fill="none" stroke="#222" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="298.6" y="167" text-anchor="middle" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="158" y="27.4" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="181" y="166" text-anchor="middle" fill="#222">O</text>
+  <circle cx="272" cy="48" r="3.2" fill="#222"/>
+  <circle cx="68" cy="48" r="3.2" fill="#222"/>
+  <circle cx="68" cy="252" r="3.2" fill="#222"/>
+  <circle cx="272" cy="252" r="3.2" fill="#222"/>
+  <circle cx="170" cy="150" r="3.2" fill="#222"/>
+  <text x="279" y="45" text-anchor="start" fill="#222">(3, 3)</text>
+  <text x="61" y="45" text-anchor="end" fill="#222">(−3, 3)</text>
+  <text x="61" y="266" text-anchor="end" fill="#222">(−3, −3)</text>
+  <text x="279" y="266" text-anchor="start" fill="#222">(3, −3)</text>
+</svg>

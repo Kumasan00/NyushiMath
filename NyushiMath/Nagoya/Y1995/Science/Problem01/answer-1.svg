@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 330" width="330" height="330" role="img" aria-label="双曲線の左の枝のうち x 軸より上側の部分" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="330" fill="white"/>
+  <path d="M25.2 290 L298.8 290" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M200 316.6 L200 27.8" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="304.8" y="295" font-size="16" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="200" y="19.8" font-size="16" text-anchor="middle" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="195" y="306" font-size="16" text-anchor="end" fill="#222" xml:space="preserve"><tspan>O</tspan></text>
+  <path d="M257 290 L172.36 50.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M238 290 L237.97 287.01 L237.88 284.01 L237.74 281.02 L237.53 278.03 L237.28 275.04 L236.97 272.05 L236.61 269.05 L236.2 266.06 L235.75 263.07 L235.25 260.07 L234.72 257.08 L234.15 254.09 L233.54 251.1 L232.91 248.1 L232.24 245.11 L231.55 242.12 L230.84 239.13 L230.1 236.13 L229.34 233.14 L228.56 230.15 L227.77 227.16 L226.95 224.17 L226.13 221.17 L225.29 218.18 L224.43 215.19 L223.57 212.19 L222.69 209.2 L221.81 206.21 L220.91 203.22 L220.01 200.23 L219.1 197.23 L218.18 194.24 L217.25 191.25 L216.32 188.25 L215.38 185.26 L214.44 182.27 L213.49 179.28 L212.53 176.28 L211.57 173.29 L210.61 170.3 L209.64 167.31 L208.67 164.31 L207.7 161.32 L206.72 158.33 L205.74 155.34 L204.75 152.34 L203.77 149.35 L202.78 146.36 L201.79 143.37 L200.79 140.38 L199.79 137.38 L198.8 134.39 L197.79 131.4 L196.79 128.41 L195.79 125.41 L194.78 122.42 L193.77 119.43 L192.76 116.44 L191.75 113.44 L190.74 110.45 L189.72 107.46 L188.71 104.47 L187.69 101.47 L186.67 98.48 L185.65 95.49 L184.63 92.5 L183.61 89.5 L182.59 86.51 L181.57 83.52 L180.54 80.53 L179.52 77.53 L178.49 74.54 L177.46 71.55 L176.43 68.56 L175.41 65.56 L174.38 62.57 L173.35 59.58 L172.32 56.59 L171.28 53.59 L170.25 50.6" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="238" cy="290" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="200" cy="138" r="3" fill="#1f5f8b"/>
+  <text x="207" y="140" font-size="16" text-anchor="start" fill="#222" xml:space="preserve"><tspan>4</tspan></text>
+  <text x="238" y="308" font-size="16" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>1</tspan></text>
+  <path d="M257 292.66 L257 287.34" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M251 307H263" stroke="#222" stroke-width="0.9"/>
+  <text x="257" y="303" font-size="13" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>3</tspan></text>
+  <text x="257" y="319" font-size="13" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>2</tspan></text>
+</svg>

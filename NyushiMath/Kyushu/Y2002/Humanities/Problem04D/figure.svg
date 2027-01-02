@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 275" width="270" height="275" role="img" aria-label="平行六面体 ABCD-EFGH" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="270" height="275" fill="white"/>
+  <path d="M60 245 L168 245 L133 66 L25 66Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M168 245 L240 207 L205 28 L133 66" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M25 66 L97 28 L205 28" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M132 207 L60 245" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="2 3"/>
+  <path d="M132 207 L240 207" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="2 3"/>
+  <path d="M132 207 L97 28" fill="none" stroke="#222" stroke-width="1.6" stroke-dasharray="2 3"/>
+  <path d="M53.08 51.18 L125.4 51.18 L97.36 66" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="52" y="253" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">A</text>
+  <text x="172" y="262" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">B</text>
+  <text x="252" y="213" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">C</text>
+  <text x="123" y="204" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">D</text>
+  <text x="14" y="71" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">E</text>
+  <text x="144" y="80" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">F</text>
+  <text x="218" y="32" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">G</text>
+  <text x="91" y="23" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">H</text>
+  <text x="95.36" y="83" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">I</text>
+  <text x="44.08" y="51.18" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">J</text>
+  <text x="134.4" y="52.18" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">P</text>
+</svg>

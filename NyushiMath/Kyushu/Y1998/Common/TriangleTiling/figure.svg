@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-label="正方形が上から 1 個，3 個，5 個と並ぶ段を左右対称に積み重ねた図" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <rect width="360" height="210" fill="white"/>
+  <path d="M165 45 L165 15 L195 15 L195 45" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M135 75 L135 45 L225 45 L225 75" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M165 45 L165 75" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M195 45 L195 75" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M105 105 L105 75 L255 75 L255 105" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M105 105 L255 105" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M135 75 L135 105" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M165 75 L165 105" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M195 75 L195 105" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M225 75 L225 105" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M75 135 L75 105 L285 105 L285 135" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M105 105 L105 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M135 105 L135 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M165 105 L165 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M195 105 L195 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M225 105 L225 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M255 105 L255 135" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M45 165 L45 135 L315 135 L315 165" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M75 135 L75 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M105 135 L105 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M135 135 L135 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M165 135 L165 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M195 135 L195 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M225 135 L225 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M255 135 L255 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M285 135 L285 165" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M15 195 L15 165 L345 165 L345 195" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M15 195 L345 195" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M45 165 L45 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M75 165 L75 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M105 165 L105 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M135 165 L135 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M165 165 L165 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M195 165 L195 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M225 165 L225 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M255 165 L255 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <path d="M285 165 L285 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M315 165 L315 195" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+</svg>

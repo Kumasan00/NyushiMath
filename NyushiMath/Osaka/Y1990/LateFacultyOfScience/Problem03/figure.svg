@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 310" width="570" height="310" role="img" aria-label="x 軸と直線 l の間で反射をくり返す光の道すじ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="570" height="310" fill="white"/>
+  <path d="M13.4 270 L545.4 270" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M40 296.6 L40 19.2" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="555.4" y="275" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="40" y="12.2" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="51" y="287" text-anchor="middle" font-size="16" fill="#222"><tspan>O</tspan></text>
+  <path d="M12.58 285.8 L458 28.67" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="460" y="52.67" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">ℓ</tspan></text>
+  <path d="M520 233.6 L491.4 244" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M491.4 244 L420 270 L186.9 185.2 L172 270" fill="none" stroke="#222" stroke-width="1.5"/>
+  <path d="M172 270 L165.4 232.6" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M76 270 L75.99 269.1 L75.95 268.1 L75.89 267.2 L75.8 266.2 L75.69 265.3 L75.56 264.4 L75.4 263.4 L75.21 262.5 L75.01 261.6 L74.77 260.7 L74.52 259.8 L74.24 258.9 L73.94 258 L73.61 257.1 L73.26 256.2 L72.89 255.4 L72.49 254.5 L72.08 253.7 L71.64 252.8 L71.18 252" fill="none" stroke="#222" stroke-width="1.1"/>
+  <text x="114" y="250" text-anchor="middle" font-size="14" fill="#222">π</text><path d="M109 254H119" stroke="#222" stroke-width="1"/><text x="114" y="267" text-anchor="middle" font-size="14" fill="#222">6</text>
+  <path d="M389.9 259.1 L389.7 259.6 L389.6 260.1 L389.4 260.6 L389.2 261.2 L389.1 261.7 L389 262.3 L388.8 262.8 L388.7 263.3 L388.6 263.9 L388.5 264.4 L388.4 265 L388.3 265.5 L388.2 266.1 L388.2 266.7 L388.1 267.2 L388.1 267.8 L388 268.3 L388 268.9 L388 269.4 L388 270" fill="none" stroke="#222" stroke-width="1.1"/>
+  <text x="352" y="266" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">θ</tspan><tspan font-size="11" dy="4">1</tspan></text>
+  <path d="M452 270 L452 269.4 L452 268.9 L452 268.3 L451.9 267.8 L451.9 267.2 L451.8 266.7 L451.8 266.1 L451.7 265.5 L451.6 265 L451.5 264.4 L451.4 263.9 L451.3 263.3 L451.2 262.8 L451 262.3 L450.9 261.7 L450.8 261.2 L450.6 260.6 L450.4 260.1 L450.3 259.6 L450.1 259.1" fill="none" stroke="#222" stroke-width="1.1"/>
+  <text x="480" y="266" text-anchor="start" font-size="16" fill="#222"><tspan font-style="italic">θ</tspan><tspan font-size="11" dy="4">1</tspan></text>
+  <text x="496" y="266" font-size="16" fill="#222">= <tspan font-style="italic">θ</tspan></text>
+  <path d="M205.7 192 L206 191.2 L206.2 190.3 L206.5 189.5 L206.6 188.6 L206.8 187.8 L206.9 186.9 L206.9 186 L206.9 185.2 L206.9 184.3 L206.9 183.4 L206.8 182.6 L206.6 181.7 L206.5 180.8 L206.2 180 L206 179.2 L205.7 178.3 L205.4 177.5 L205.1 176.7 L204.7 175.9 L204.3 175.2" fill="none" stroke="#222" stroke-width="1.1"/>
+  <text x="219.9" y="187.2" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">θ</tspan><tspan font-size="11" dy="4">2</tspan></text>
+  <path d="M171.3 194.2 L171.7 194.8 L172.2 195.5 L172.7 196.1 L173.1 196.7 L173.7 197.3 L174.2 197.9 L174.8 198.4 L175.4 199 L176 199.4 L176.6 199.9 L177.3 200.4 L177.9 200.8 L178.6 201.1 L179.3 201.5 L180 201.8 L180.8 202.1 L181.5 202.3 L182.3 202.6 L183 202.7 L183.8 202.9" fill="none" stroke="#222" stroke-width="1.1"/>
+  <text x="168.9" y="220.2" text-anchor="middle" font-size="16" fill="#222"><tspan font-style="italic">θ</tspan><tspan font-size="11" dy="4">2</tspan></text>
+  <text x="176.9" y="176.2" text-anchor="middle" font-size="16" fill="#222"><tspan>P</tspan><tspan font-size="11" dy="4">2</tspan></text>
+  <text x="172" y="288" text-anchor="middle" font-size="16" fill="#222"><tspan>P</tspan><tspan font-size="11" dy="4">3</tspan></text>
+  <text x="406" y="288" text-anchor="middle" font-size="16" fill="#222"><tspan>P</tspan><tspan font-size="11" dy="4">1</tspan></text>
+  <text x="421" y="288" font-size="16" fill="#222">= Q</text>
+</svg>

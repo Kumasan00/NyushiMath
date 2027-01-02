@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 765 318" width="765" height="318" role="img" aria-label="3 組それぞれの正六角形 OABCDE" font-family="'Times New Roman', Times, serif" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="765" height="318" fill="white"/>
+  <path d="M22 130L274 130" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="279" y="135" text-anchor="start" font-size="15" font-style="italic">x</text>
+  <path d="M50 305L50 28" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="50" y="20" text-anchor="middle" font-size="15" font-style="italic">y</text>
+  <path d="M97.5 130 L97.5 212.27 L50 212.27" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M192.5 130 L192.5 212.27 L50 212.27" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M192.5 130 L192.5 47.728 L50 47.728" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M97.5 130 L97.5 47.728 L50 47.728" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M50 130 L97.5 212.27 L192.5 212.27 L240 130 L192.5 47.728 L97.5 47.728Z" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="50" cy="130" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="44" y="123" text-anchor="end" font-size="14">O</text>
+  <circle cx="97.5" cy="212.27" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="91" y="228.53" text-anchor="end" font-size="14">A(<tspan font-style="italic">α</tspan>)</text>
+  <circle cx="192.5" cy="212.27" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="199" y="228.53" text-anchor="start" font-size="14">B(<tspan font-style="italic">γ</tspan>)</text>
+  <circle cx="240" cy="130" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="244" y="122" text-anchor="start" font-size="14">C(<tspan font-style="italic">β</tspan>)</text>
+  <circle cx="192.5" cy="47.728" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="199" y="41.469" text-anchor="start" font-size="14">D</text>
+  <circle cx="97.5" cy="47.728" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="91" y="41.469" text-anchor="end" font-size="14">E</text>
+  <g font-size="12" text-anchor="middle"><text x="108.5" y="144">1</text><path d="M103.5 147H113.5" stroke="#222" stroke-width="0.9"/><text x="108.5" y="158">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="181.5" y="144">3</text><path d="M176.5 147H186.5" stroke="#222" stroke-width="0.9"/><text x="181.5" y="158">2</text></g>
+  <text x="245" y="147" text-anchor="start" font-size="14">2</text>
+  <g font-size="12" text-anchor="middle"><text x="33" y="44.728">√3</text><path d="M25 47.728H41" stroke="#222" stroke-width="0.9"/><text x="33" y="58.728">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="33" y="209.27">√3</text><path d="M25 212.27H41" stroke="#222" stroke-width="0.9"/><text x="33" y="223.27">2</text></g>
+  <text x="23" y="216.27" text-anchor="end" font-size="12">−</text>
+  <path d="M302 130L524 130" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="529" y="135" text-anchor="start" font-size="15" font-style="italic">x</text>
+  <path d="M370 305L370 28" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="370" y="20" text-anchor="middle" font-size="15" font-style="italic">y</text>
+  <path d="M330 130 L330 199.28 L370 199.28" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M450 130 L450 268.56 L370 268.56" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M490 130 L490 199.28 L370 199.28" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M370 130 L330 199.28 L370 268.56 L450 268.56 L490 199.28 L450 130Z" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="370" cy="130" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="364" y="123" text-anchor="end" font-size="14">O</text>
+  <circle cx="330" cy="199.28" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="317" y="204.28" text-anchor="end" font-size="14">A(<tspan font-style="italic">α</tspan>)</text>
+  <circle cx="370" cy="268.56" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="376" y="285.56" text-anchor="start" font-size="14">B</text>
+  <circle cx="450" cy="268.56" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="456.5" y="284.82" text-anchor="start" font-size="14">C(<tspan font-style="italic">β</tspan>)</text>
+  <circle cx="490" cy="199.28" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="503" y="204.28" text-anchor="start" font-size="14">D(<tspan font-style="italic">γ</tspan>)</text>
+  <circle cx="450" cy="130" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="454" y="122" text-anchor="start" font-size="14">E</text>
+  <g font-size="12" text-anchor="middle"><text x="330" y="109">1</text><path d="M325 112H335" stroke="#222" stroke-width="0.9"/><text x="330" y="123">4</text></g>
+  <text x="323" y="116" text-anchor="end" font-size="12">−</text>
+  <g font-size="12" text-anchor="middle"><text x="438" y="144">1</text><path d="M433 147H443" stroke="#222" stroke-width="0.9"/><text x="438" y="158">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="490" y="109">3</text><path d="M485 112H495" stroke="#222" stroke-width="0.9"/><text x="490" y="123">4</text></g>
+  <g font-size="12" text-anchor="middle"><text x="398" y="179.28">√3</text><path d="M390 182.28H406" stroke="#222" stroke-width="0.9"/><text x="398" y="193.28">4</text></g>
+  <text x="388" y="186.28" text-anchor="end" font-size="12">−</text>
+  <g font-size="12" text-anchor="middle"><text x="350" y="269.56">√3</text><path d="M342 272.56H358" stroke="#222" stroke-width="0.9"/><text x="350" y="283.56">2</text></g>
+  <text x="340" y="276.56" text-anchor="end" font-size="12">−</text>
+  <path d="M554.5 130L741.5 130" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="746.5" y="135" text-anchor="start" font-size="15" font-style="italic">x</text>
+  <path d="M645 305L645 28" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="645" y="20" text-anchor="middle" font-size="15" font-style="italic">y</text>
+  <path d="M582.5 130 L582.5 166.08 L645 166.08" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M582.5 130 L582.5 238.25 L645 238.25" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M707.5 130 L707.5 238.25 L645 238.25" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M707.5 130 L707.5 166.08 L645 166.08" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M645 130 L582.5 166.08 L582.5 238.25 L645 274.34 L707.5 238.25 L707.5 166.08Z" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="645" cy="130" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="639" y="123" text-anchor="end" font-size="14">O</text>
+  <circle cx="582.5" cy="166.08" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="571.24" y="164.58" text-anchor="end" font-size="14">A(<tspan font-style="italic">α</tspan>)</text>
+  <circle cx="582.5" cy="238.25" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="571.24" y="249.75" text-anchor="end" font-size="14">B</text>
+  <circle cx="645" cy="274.34" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="651" y="291.34" text-anchor="start" font-size="14">C(<tspan font-style="italic">β</tspan>)</text>
+  <circle cx="707.5" cy="238.25" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="718.76" y="249.75" text-anchor="start" font-size="14">D</text>
+  <circle cx="707.5" cy="166.08" r="2.8" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="718.76" y="164.58" text-anchor="start" font-size="14">E(<tspan font-style="italic">γ</tspan>)</text>
+  <g font-size="12" text-anchor="middle"><text x="582.5" y="109">1</text><path d="M577.5 112H587.5" stroke="#222" stroke-width="0.9"/><text x="582.5" y="123">2</text></g>
+  <text x="575.5" y="116" text-anchor="end" font-size="12">−</text>
+  <g font-size="12" text-anchor="middle"><text x="707.5" y="109">1</text><path d="M702.5 112H712.5" stroke="#222" stroke-width="0.9"/><text x="707.5" y="123">2</text></g>
+  <g font-size="12" text-anchor="middle"><text x="673" y="181.08">√3</text><path d="M665 184.08H681" stroke="#222" stroke-width="0.9"/><text x="673" y="195.08">6</text></g>
+  <text x="663" y="188.08" text-anchor="end" font-size="12">−</text>
+  <g font-size="12" text-anchor="middle"><text x="673" y="218.25">√3</text><path d="M665 221.25H681" stroke="#222" stroke-width="0.9"/><text x="673" y="232.25">2</text></g>
+  <text x="663" y="225.25" text-anchor="end" font-size="12">−</text>
+  <g font-size="12" text-anchor="middle"><text x="623" y="282.34">2√3</text><path d="M612 285.34H634" stroke="#222" stroke-width="0.9"/><text x="623" y="296.34">3</text></g>
+  <text x="610" y="289.34" text-anchor="end" font-size="12">−</text>
+</svg>

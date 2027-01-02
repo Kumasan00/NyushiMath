@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 340" width="330" height="340" role="img" aria-label="長方形 R のうち放物線 y = x² − x + 1 とその下側の部分">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="20" y="34" width="270" height="286"/></clipPath>
+  </defs>
+  <rect width="330" height="340" fill="white"/>
+  <path d="M70 290 L70 175 L72.88 177.8 L75.75 180.5 L78.62 183 L81.5 185.3 L84.38 187.6 L87.25 189.7 L90.12 191.6 L93 193.4 L95.88 195.1 L98.75 196.6 L101.6 197.9 L104.5 199.1 L107.4 200.2 L110.2 201.2 L113.1 202 L116 202.6 L118.9 203.1 L121.8 203.5 L124.6 203.7 L127.5 203.8 L130.4 203.7 L133.2 203.5 L136.1 203.1 L139 202.6 L141.9 202 L144.8 201.2 L147.6 200.2 L150.5 199.1 L153.4 197.9 L156.2 196.6 L159.1 195.1 L162 193.4 L164.9 191.6 L167.8 189.7 L170.6 187.6 L173.5 185.3 L176.4 183 L179.2 180.5 L182.1 177.8 L185 175 L185 290 Z" fill="#cfe2f0" stroke="none"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 290H298" marker-end="url(#arrow)"/><path d="M70 322V28" marker-end="url(#arrow)"/></g>
+  <text x="308" y="295" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="70" y="20" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <path d="M70 175 L70 60 L185 60 L185 175" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M70 175 L70 290 L185 290 L185 175" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M70 175 L72.88 177.8 L75.75 180.5 L78.62 183 L81.5 185.3 L84.38 187.6 L87.25 189.7 L90.12 191.6 L93 193.4 L95.88 195.1 L98.75 196.6 L101.6 197.9 L104.5 199.1 L107.4 200.2 L110.2 201.2 L113.1 202 L116 202.6 L118.9 203.1 L121.8 203.5 L124.6 203.7 L127.5 203.8 L130.4 203.7 L133.2 203.5 L136.1 203.1 L139 202.6 L141.9 202 L144.8 201.2 L147.6 200.2 L150.5 199.1 L153.4 197.9 L156.2 196.6 L159.1 195.1 L162 193.4 L164.9 191.6 L167.8 189.7 L170.6 187.6 L173.5 185.3 L176.4 183 L179.2 180.5 L182.1 177.8 L185 175" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M127.5 290 L127.5 203.8 L70 203.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="70" cy="175" r="2.6" fill="#222"/>
+  <circle cx="70" cy="290" r="2.6" fill="#222"/>
+  <circle cx="185" cy="290" r="2.6" fill="#222"/>
+  <circle cx="185" cy="175" r="2.6" fill="#222"/>
+  <circle cx="127.5" cy="203.8" r="2.6" fill="#222"/>
+  <text x="185" y="309" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">1</text>
+  <text x="127.5" y="309" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">1/2</text>
+  <text x="62" y="177" font-size="15" fill="#222" text-anchor="end" font-family="'Times New Roman', Times, serif" xml:space="preserve">1</text>
+  <text x="62" y="212.8" font-size="15" fill="#222" text-anchor="end" font-family="'Times New Roman', Times, serif" xml:space="preserve">3/4</text>
+  <text x="62" y="65" font-size="15" fill="#222" text-anchor="end" font-family="'Times New Roman', Times, serif" xml:space="preserve">2</text>
+  <text x="60" y="308" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve">O</text>
+  <text x="194" y="180" font-size="15" fill="#222" text-anchor="start" font-family="'Times New Roman', Times, serif" xml:space="preserve">(1, 1)</text>
+  <text x="98.75" y="249.8" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">S</tspan></text>
+  <text x="127.5" y="169" font-size="15" fill="#222" text-anchor="middle" font-family="'Times New Roman', Times, serif" xml:space="preserve"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan>² − <tspan font-style="italic">x</tspan> + 1</text>
+</svg>

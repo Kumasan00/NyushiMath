@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 310" width="370" height="310" role="img" aria-label="点 (a, b) の存在範囲" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="370" height="310" fill="white"/>
+  <path d="M95 90 L98 87.05 L101 84.2 L104 81.45 L107 78.8 L110 76.25 L113 73.8 L116 71.45 L119 69.2 L122 67.05 L125 65 L128 63.05 L131 61.2 L134 59.45 L137 57.8 L140 56.25 L143 54.8 L146 53.45 L149 52.2 L152 51.05 L155 50 L158 49.05 L161 48.2 L164 47.45 L167 46.8 L170 46.25 L173 45.8 L176 45.45 L179 45.2 L182 45.05 L185 45 L188 45.05 L191 45.2 L194 45.45 L197 45.8 L200 46.25 L203 46.8 L206 47.45 L209 48.2 L212 49.05 L215 50 L218 51.05 L221 52.2 L224 53.45 L227 54.8 L230 56.25 L233 57.8 L236 59.45 L239 61.2 L242 63.05 L245 65 L248 67.05 L251 69.2 L254 71.45 L257 73.8 L260 76.25 L263 78.8 L266 81.45 L269 84.2 L272 87.05 L275 90 L320 135 L185 270 L50 135Z" fill="#dbe7f5" stroke="#222" stroke-width="2"/>
+  <path d="M15 135 L358 135" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M185 298 L185 12" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M275 135 L275 90 L95 90 L95 135" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="362" y="153" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+  <text x="177" y="22" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+  <text x="180" y="151" text-anchor="end" fill="#222" xml:space="preserve">O</text>
+  <text x="275" y="152" text-anchor="middle" fill="#222" xml:space="preserve">2</text>
+  <text x="97" y="152" text-anchor="middle" fill="#222" xml:space="preserve">−2</text>
+  <text x="325" y="152" text-anchor="start" fill="#222" xml:space="preserve">3</text>
+  <text x="46" y="152" text-anchor="end" fill="#222" xml:space="preserve">−3</text>
+  <text x="191" y="39" text-anchor="start" fill="#222" xml:space="preserve">2</text>
+  <text x="191" y="86" text-anchor="start" fill="#222" xml:space="preserve">1</text>
+  <text x="195" y="282" text-anchor="start" fill="#222" xml:space="preserve">−3</text>
+</svg>

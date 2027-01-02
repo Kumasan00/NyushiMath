@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 326" width="350" height="326" role="img" aria-label="直線 x + y = 0 とその右上側の領域 E">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="350" height="326" fill="white"/>
+  <path d="M35.2 35.2L284.8 35.2V284.8Z" fill="#3781aa" fill-opacity="0.22"/>
+  <path d="M208 160V208H160" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M112 160V112H160" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M16 160H310" marker-end="url(#arrow)"/><path d="M160 310V28" marker-end="url(#arrow)"/></g>
+  <path d="M35.2 35.2L284.8 284.8" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="208" cy="208" r="2.6" fill="#1f5f8b"/>
+  <circle cx="112" cy="112" r="2.6" fill="#1f5f8b"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+    <text x="314" y="165"><tspan font-style="italic">x</tspan></text>
+    <text x="160" y="20" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+    <text x="154" y="177" text-anchor="end">O</text>
+    <text x="208" y="153" text-anchor="middle">1</text>
+    <text x="112" y="178" text-anchor="middle">−1</text>
+    <text x="167" y="117" text-anchor="start">1</text>
+    <text x="153" y="213" text-anchor="end">−1</text>
+    <text x="232" y="92.8" text-anchor="middle"><tspan font-style="italic">E</tspan></text>
+  </g>
+</svg>

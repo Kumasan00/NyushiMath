@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398.6 235" width="398.6" height="235" role="img" aria-label="x 軸上の線分 5/2 ≦ x ≦ 4 と三角形 OAB" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="398.6" height="235" fill="white"/>
+  <path d="M16 164.4L364.6 164.4" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M58 219L58 30" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="372.6" y="169.4" text-anchor="start" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="58" y="21" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <text x="52" y="180.4" text-anchor="end" fill="#222">O</text>
+  <path d="M58 164.4 L226 80.4 L310 164.4 Z" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M163 164.4 L226 164.4" fill="none" stroke="#1f5f8b" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="163" cy="164.4" r="2.8" fill="#1f5f8b"/>
+  <circle cx="226" cy="164.4" r="2.8" fill="#1f5f8b"/>
+  <circle cx="226" cy="80.4" r="2.8" fill="#222"/>
+  <text x="226" y="71.4" text-anchor="middle" fill="#222">A(4, 2)</text>
+  <text x="316" y="182.4" text-anchor="middle" fill="#222">B(6, 0)</text>
+  <g font-size="13" text-anchor="middle" fill="#222"><text x="163" y="179.4">5</text><text x="163" y="194.4">2</text></g><path d="M157 182.4h12" stroke="#222" stroke-width="1"/>
+  <text x="226" y="183.4" text-anchor="middle" fill="#222">4</text>
+</svg>

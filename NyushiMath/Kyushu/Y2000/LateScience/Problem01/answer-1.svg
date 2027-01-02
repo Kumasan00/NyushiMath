@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337 232" width="337" height="232" role="img" aria-label="点 b を除いた実軸と，点 b を中心とする半径 1 の円" font-family="&apos;Times New Roman&apos;, Times, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="337" height="232" fill="white"/>
+  <path d="M26 125.2 L311.2 125.2" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="321.2" y="130.2" text-anchor="start" font-size="15" fill="#222" font-style="italic"></text>
+  <path d="M63.2 205.8 L63.2 26" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="63.2" y="18" text-anchor="middle" font-size="15" fill="#222" font-style="italic"></text>
+  <text x="57.2" y="141.2" text-anchor="end" font-size="15" fill="#222">O</text>
+  <path d="M26 125.2 L305 125.2" fill="none" stroke="#1f5f8b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M249.2 125.2 L249 119.8 L248.3 114.4 L247.1 109.2 L245.5 104 L243.4 99 L240.9 94.2 L238 89.6 L234.7 85.3 L231 81.4 L227.1 77.7 L222.8 74.4 L218.2 71.5 L213.4 69 L208.4 66.9 L203.2 65.3 L198 64.1 L192.6 63.4 L187.2 63.2 L181.8 63.4 L176.4 64.1 L171.2 65.3 L166 66.9 L161 69 L156.2 71.5 L151.6 74.4 L147.3 77.7 L143.4 81.4 L139.7 85.3 L136.4 89.6 L133.5 94.2 L131 99 L128.9 104 L127.3 109.2 L126.1 114.4 L125.4 119.8 L125.2 125.2 L125.4 130.6 L126.1 136 L127.3 141.2 L128.9 146.4 L131 151.4 L133.5 156.2 L136.4 160.8 L139.7 165.1 L143.4 169 L147.3 172.7 L151.6 176 L156.2 178.9 L161 181.4 L166 183.5 L171.2 185.1 L176.4 186.3 L181.8 187 L187.2 187.2 L192.6 187 L198 186.3 L203.2 185.1 L208.4 183.5 L213.4 181.4 L218.2 178.9 L222.8 176 L227.1 172.7 L231 169 L234.7 165.1 L238 160.8 L240.9 156.2 L243.4 151.4 L245.5 146.4 L247.1 141.2 L248.3 136 L249 130.6 L249.2 125.2" fill="none" stroke="#1f5f8b" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="187.2" cy="125.2" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="187.2" y="143.2" text-anchor="middle" font-size="15" fill="#222" font-style="italic">b</text>
+  <text x="120.2" y="143.2" text-anchor="end" font-size="15" fill="#222"><tspan font-style="italic">b</tspan> − 1</text>
+  <text x="254.2" y="143.2" text-anchor="start" font-size="15" fill="#222"><tspan font-style="italic">b</tspan> + 1</text>
+  <text x="309.2" y="116.2" text-anchor="end" font-size="13" fill="#222">実軸</text>
+  <text x="71.2" y="32" text-anchor="start" font-size="13" fill="#222">虚軸</text>
+</svg>

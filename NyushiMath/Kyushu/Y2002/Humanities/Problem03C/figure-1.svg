@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 65" width="150" height="65" role="img" aria-label="1回折れ線" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="150" height="65" fill="white"/>
+  <path d="M135 14 L18 50 L138 50" fill="none" stroke="#222" stroke-width="1.8"/>
+</svg>

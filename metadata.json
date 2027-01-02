@@ -2,8 +2,8 @@
   "universities": [
     { "id": "Tokyo", "name": "東京大学", "courses": { "Science": "理科", "Humanities": "文科" } },
     { "id": "Kyoto", "name": "京都大学", "courses": { "ScienceKo": "理系・甲", "ScienceOtsu": "理系・乙", "FacultyOfScience": "理学部", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBHumanities": "B日程 文系" } },
-    { "id": "Osaka", "name": "大阪大学" },
-    { "id": "Nagoya", "name": "名古屋大学" },
+    { "id": "Osaka", "name": "大阪大学", "courses": { "FacultyOfScience": "理学部", "Math": "理学部数学科 専門数学", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBHumanities": "B日程 文系" } },
+    { "id": "Nagoya", "name": "名古屋大学", "courses": { "Engineering": "工学部", "FacultyOfScience": "理学部", "SocialSystemInformatics": "情報文化学部 社会システム情報学科", "NaturalInformatics": "情報文化学部 自然情報学科", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBEconomics": "B日程 経済学部" } },
     { "id": "Tohoku", "name": "東北大学" },
     { "id": "Kyushu", "name": "九州大学", "courses": { "FacultyOfLetters": "文学部", "Math": "理学部数学科", "ScheduleAScience": "A日程 理系", "ScheduleAHumanities": "A日程 文系", "ScheduleBHumanities": "B日程 文系" } },
     { "id": "Hokkaido", "name": "北海道大学", "courses": { "ScienceI": "理I系", "ScienceIIAndIII": "理II・III系" } },

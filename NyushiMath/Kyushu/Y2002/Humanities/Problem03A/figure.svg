@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 205" width="215" height="205" role="img" aria-label="二等辺三角形 AOB と折れ線 ADC" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="215" height="205" fill="white"/>
+  <path d="M28 102 L175.7 175.6 L175.7 28.38Z" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M175.7 175.6 L81.44 75.35 L91.5 133.7" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="17" y="107" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">O</text>
+  <text x="184.7" y="187.6" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">A</text>
+  <text x="183.7" y="24.38" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">B</text>
+  <text x="87.5" y="151.7" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">C</text>
+  <text x="75.44" y="67.35" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve">D</text>
+</svg>

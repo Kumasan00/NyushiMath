@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 400" width="350" height="400" role="img" aria-label="領域 B" font-family="&apos;Times New Roman&apos;, Times, &apos;Hiragino Mincho ProN&apos;, serif">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="350" height="400" fill="white"/>
+  <path d="M25 205 L310 205" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M165 390 L165 24" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="314" y="210" text-anchor="start" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="165" y="17" text-anchor="middle" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="160" y="221" text-anchor="end" font-size="15" fill="#222" xml:space="preserve">O</text>
+  <path d="M55 305 L55 105" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M85 365 L85 45" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M115 305 L115 105" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M215 305 L215 105" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M245 365 L245 45" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M275 305 L275 105" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M85 365 L245 365" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M55 305 L275 305" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M85 245 L245 245" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M85 165 L245 165" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M55 105 L275 105" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M85 45 L245 45" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M275 105 L245 45 L215 105 L245 165Z" fill="#cfe0ee" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="275" cy="105" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="245" cy="45" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="215" cy="105" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="245" cy="165" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <path d="M275 305 L245 365 L215 305 L245 245Z" fill="#cfe0ee" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="275" cy="305" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="245" cy="365" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="215" cy="305" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="245" cy="245" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <path d="M55 105 L85 45 L115 105 L85 165Z" fill="#cfe0ee" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="55" cy="105" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="85" cy="45" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="115" cy="105" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="85" cy="165" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <path d="M55 305 L85 365 L115 305 L85 245Z" fill="#cfe0ee" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="55" cy="305" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="85" cy="365" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="115" cy="305" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <circle cx="85" cy="245" r="2.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.4"/>
+  <text x="215" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">5/2</text>
+  <text x="113" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">−5/2</text>
+  <text x="245" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">4</text>
+  <text x="83" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">−4</text>
+  <text x="275" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">11/2</text>
+  <text x="53" y="222" text-anchor="middle" font-size="12" fill="#222" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">−11/2</text>
+  <text x="161" y="162" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">2</text>
+  <text x="161" y="242" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">−2</text>
+  <text x="161" y="102" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">5</text>
+  <text x="161" y="302" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">−5</text>
+  <text x="161" y="42" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">8</text>
+  <text x="161" y="362" text-anchor="end" font-size="12" fill="#222" xml:space="preserve">−8</text>
+</svg>

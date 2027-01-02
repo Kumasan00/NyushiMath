@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 290" width="330" height="290" role="img" aria-label="正方形のうち |x − y| ≧ √(1 − t²) を満たす 2 つの直角二等辺三角形" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="290" fill="white"/>
+  <path d="M185 240 L265 240 L265 160 Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M65 120 L65 40 L145 40 Z" fill="#1f5f8b" fill-opacity="0.2"/>
+  <path d="M45 240 L301 240" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M65 260 L65 16" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M65 40 L265 40 L265 240" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M185 240 L265 240 L265 160 Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M65 120 L65 40 L145 40 Z" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <text x="307" y="245" text-anchor="start" fill="#222" xml:space="preserve"><tspan font-style="italic">x</tspan></text>
+  <text x="61" y="12" text-anchor="end" fill="#222" xml:space="preserve"><tspan font-style="italic">y</tspan></text>
+  <text x="60" y="256" text-anchor="end" fill="#222" xml:space="preserve"><tspan>O</tspan></text>
+  <text x="265" y="257" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>1</tspan></text>
+  <text x="59" y="45" text-anchor="end" fill="#222" xml:space="preserve"><tspan>1</tspan></text>
+  <text x="181" y="258" text-anchor="middle" fill="#222" xml:space="preserve"><tspan>√(1 − </tspan><tspan font-style="italic">t</tspan><tspan>²)</tspan></text>
+  <text x="60" y="125" text-anchor="end" fill="#222" xml:space="preserve"><tspan>√(1 − </tspan><tspan font-style="italic">t</tspan><tspan>²)</tspan></text>
+</svg>

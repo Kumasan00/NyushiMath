@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 370" width="360" height="370" role="img" aria-label="三角錐の展開図" font-family="Times New Roman, serif" font-size="18">
+  <rect width="360" height="370" fill="white"/>
+  <polygon points="150,190 234,335.5 318,190 256.9,33.5 150,64 38.9,64" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="150,190 318,190 150,64" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <path d="M139 64 V75 H150" fill="none" stroke="#222" stroke-width="1.2"/>
+  <g fill="#222">
+    <text x="132" y="198">A</text>
+    <text x="326" y="198">B</text>
+    <text x="143" y="56">C</text>
+    <text x="20.9" y="68">D</text>
+    <text x="228" y="355.5">E</text>
+    <text x="254.9" y="25.5">F</text>
+  </g>
+</svg>

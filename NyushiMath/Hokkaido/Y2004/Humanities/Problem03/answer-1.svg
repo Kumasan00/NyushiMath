@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" width="340" height="240" role="img" aria-label="長方形 DBFH，対角線 BH，線分 MF とその交点 P">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="340" height="240" fill="white"/>
+  <path d="M45 200 L285.4 200 L285.4 30 L45 30Z" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M285.4 200 L45 30" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M205.3 143.3 L205.3 200" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M165.2 200 L285.4 30" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="205.3" cy="143.3" r="3.2" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1"/>
+  <text x="34" y="214" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">D</text>
+  <text x="296.4" y="214" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">B</text>
+  <text x="296.4" y="28" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">F</text>
+  <text x="34" y="28" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">H</text>
+  <text x="165.2" y="219" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">M</text>
+  <text x="205.3" y="132.3" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">P</text>
+  <text x="205.3" y="219" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">Q</text>
+</svg>

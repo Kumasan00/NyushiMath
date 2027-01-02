@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 344" width="344" height="344" role="img" aria-label="直線 a = ±1，b = ±1 で分けられた 4 つの帯状の領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="34" y="34" width="276" height="276"/></clipPath>
+  </defs>
+  <rect width="344" height="344" fill="white"/>
+  <g clip-path="url(#plot)">
+    <path d="M126 126 L218 126 L218 34 L126 34 Z" fill="#1f5f8b" fill-opacity="0.18"/>
+    <path d="M126 218 L218 218 L218 310 L126 310 Z" fill="#1f5f8b" fill-opacity="0.18"/>
+    <path d="M218 218 L310 218 L310 126 L218 126 Z" fill="#1f5f8b" fill-opacity="0.18"/>
+    <path d="M126 218 L34 218 L34 126 L126 126 Z" fill="#1f5f8b" fill-opacity="0.18"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M34 172H318" marker-end="url(#arrow)"/><path d="M172 310V26" marker-end="url(#arrow)"/></g>
+  <g clip-path="url(#plot)">
+    <path d="M218 310 L218 34" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M34 126 L310 126" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M126 310 L126 34" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M34 218 L310 218" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+  </g>
+  <g font-family="'Times New Roman', Times, serif">
+    <circle cx="218" cy="126" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="218" cy="218" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="126" cy="126" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="126" cy="218" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="212" y="188" font-size="14" fill="#222" text-anchor="end" xml:space="preserve">1</text>
+    <text x="132" y="188" font-size="14" fill="#222" text-anchor="start" xml:space="preserve">−1</text>
+    <text x="166" y="143" font-size="14" fill="#222" text-anchor="end" xml:space="preserve">1</text>
+    <text x="166" y="211" font-size="14" fill="#222" text-anchor="end" xml:space="preserve">−1</text>
+    <text x="324" y="177" font-size="15" fill="#222" text-anchor="start" xml:space="preserve"><tspan font-style="italic">a</tspan></text>
+    <text x="172" y="20" font-size="15" fill="#222" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
+    <text x="167" y="188" font-size="14" fill="#222" text-anchor="end" xml:space="preserve">O</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" width="380" height="300" role="img" aria-label="実軸上の 1/2 と虚軸上の −i/2 を通る直線">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="380" height="300" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M30 150H328" marker-end="url(#arrow)"/><path d="M150 285V28" marker-end="url(#arrow)"/></g>
+  <path d="M73.5 271.5L307.5 37.5" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <circle cx="195" cy="150" r="3.2" fill="#1f5f8b"/>
+  <circle cx="150" cy="195" r="3.2" fill="#1f5f8b"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15" fill="#222">
+    <text x="203" y="169" text-anchor="middle">1</text>
+    <text x="203" y="187" text-anchor="middle">2</text>
+    <path d="M197 173H209" stroke="#222" stroke-width="1"/>
+    <text x="158" y="209" text-anchor="start">−</text>
+    <text x="174" y="200" text-anchor="middle">1</text>
+    <text x="174" y="218" text-anchor="middle">2</text>
+    <path d="M168 204H180" stroke="#222" stroke-width="1"/>
+    <text x="183" y="209" text-anchor="start" font-style="italic">i</text>
+    <text x="143" y="143" text-anchor="end">O</text>
+    <text x="334" y="155" text-anchor="start">実軸</text>
+    <text x="150" y="20" text-anchor="middle">虚軸</text>
+  </g>
+</svg>

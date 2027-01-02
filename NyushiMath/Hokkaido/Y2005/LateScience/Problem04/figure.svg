@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 255" width="260" height="255" role="img" aria-label="四面体 ABCD の見取り図">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="260" height="255" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <path d="M130.00 35.00L50.00 175.00" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M130.00 35.00L165.00 225.00" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M130.00 35.00L215.00 140.00" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M50.00 175.00L165.00 225.00" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M165.00 225.00L215.00 140.00" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M50.00 175.00L215.00 140.00" fill="none" stroke="#222" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <text x="130" y="26" font-size="15" text-anchor="middle" fill="#222">A</text>
+    <text x="38" y="181" font-size="15" text-anchor="middle" fill="#222">B</text>
+    <text x="168" y="243" font-size="15" text-anchor="middle" fill="#222">C</text>
+    <text x="227" y="144" font-size="15" text-anchor="middle" fill="#222">D</text>
+  </g>
+</svg>

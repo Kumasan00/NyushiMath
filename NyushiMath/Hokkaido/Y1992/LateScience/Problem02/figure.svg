@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="半円に外接する二等辺三角形">
+  <rect width="340" height="200" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.5"><path d="M46.0 175H294.0L170 27.2Z"/><path d="M75 175A95 95 0 0 1 265 175"/></g>
+  <path d="M170 27.2V175" stroke="#222" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <path d="M170 164H181V175" fill="none" stroke="#222" stroke-width="1.1"/>
+  <path d="M167 80Q150 127.5 167 175" fill="none" stroke="#222" stroke-width="1"/>
+  <rect x="150" y="117.5" width="14" height="20" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif"><text x="157.0" y="132.5" font-size="17" fill="#222" text-anchor="middle" font-style="italic" xml:space="preserve">a</text></g>
+</svg>

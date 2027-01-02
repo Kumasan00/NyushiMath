@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" width="320" height="300" role="img" aria-label="実軸と単位円から ±i を除いた図形">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="320" height="300" fill="white"/>
+  <path d="M15 155 L290 155" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M286 155 L298 155" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M150 290 L150 30" fill="none" stroke="#222" stroke-width="1.2"/>
+  <path d="M150 34 L150 24" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="298" y="175" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="13" fill="#222" xml:space="preserve">実軸</text>
+  <text x="174" y="30" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="13" fill="#222" xml:space="preserve">虚軸</text>
+  <circle cx="150" cy="155" r="75" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="150" cy="80" r="3.8" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="150" cy="230" r="3.8" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <text x="139" y="172" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">O</text>
+  <text x="236" y="172" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">1</text>
+  <text x="60" y="172" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">−1</text>
+  <text x="161" y="72" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve"><tspan font-style="italic">i</tspan></text>
+  <text x="165" y="248" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">−<tspan font-style="italic">i</tspan></text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 335" width="360" height="335" role="img" aria-label="東西 4 区間，南北 4 区間の格子状の道路と，S から G への経路の例">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <marker id="route" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#1f5f8b"/></marker>
+  </defs>
+  <rect width="360" height="335" fill="white"/>
+  <g fill="none" stroke="#222" stroke-width="1.2">
+    <path d="M60 290H300"/>
+    <path d="M60 230H300"/>
+    <path d="M60 170H300"/>
+    <path d="M60 110H300"/>
+    <path d="M60 50H300"/>
+    <path d="M60 290V50"/>
+    <path d="M120 290V50"/>
+    <path d="M180 290V50"/>
+    <path d="M240 290V50"/>
+    <path d="M300 290V170"/>
+    <path d="M300 110V50"/>
+  </g>
+  <path d="M120 230H180" stroke="#222" stroke-width="5"/>
+  <path d="M300 170V110" stroke="#222" stroke-width="2.4" stroke-dasharray="2.4 5"/>
+  <g fill="none" stroke="#1f5f8b" stroke-width="2">
+    <path d="M65 290L65 235" marker-end="url(#route)"/>
+    <path d="M65 235L65 175" marker-end="url(#route)"/>
+    <path d="M65 175L125 175" marker-end="url(#route)"/>
+    <path d="M125 175L125 115" marker-end="url(#route)"/>
+    <path d="M125 115L185 115" marker-end="url(#route)"/>
+    <path d="M185 115L245 115" marker-end="url(#route)"/>
+    <path d="M245 115L245 55" marker-end="url(#route)"/>
+    <path d="M245 55L300 55" marker-end="url(#route)"/>
+  </g>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <text x="150" y="221" font-size="18" fill="#222" text-anchor="middle" font-style="italic">a</text>
+    <text x="288" y="146" font-size="18" fill="#222" text-anchor="middle" font-style="italic">b</text>
+    <text x="51" y="307" font-size="17" fill="#222" text-anchor="middle">S</text>
+    <text x="310" y="44" font-size="17" fill="#222" text-anchor="middle">G</text>
+  </g>
+  <g font-family="sans-serif">
+    <text x="180" y="32" font-size="16" fill="#222" text-anchor="middle">北</text>
+    <text x="180" y="320" font-size="16" fill="#222" text-anchor="middle">南</text>
+    <text x="30" y="176" font-size="16" fill="#222" text-anchor="middle">西</text>
+    <text x="330" y="176" font-size="16" fill="#222" text-anchor="middle">東</text>
+  </g>
+</svg>

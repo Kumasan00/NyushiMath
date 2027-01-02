@@ -1,0 +1,17 @@
+# 北海道大学 2023年度入試 理系 第1問
+
+複素数平面上における図形 $C_1$，$C_2$，$\ldots$，$C_n$，$\ldots$ は次の条件 (A) と (B) をみたすとする。ただし，$i$ は虚数単位とする。
+
+(A) $C_1$ は原点 $\mathrm{O}$ を中心とする半径 $2$ の円である。
+
+(B) 自然数 $n$ に対して，$z$ が $C_n$ 上を動くとき $2w = z + 1 + i$ で定まる $w$ の描く図形が $C_{n+1}$ である。
+
+(1) すべての自然数 $n$ に対して，$C_n$ は円であることを示し，その中心を表す複素数 $\alpha_n$ と半径 $r_n$ を求めよ。
+
+(2) $C_n$ 上の点と $\mathrm{O}$ との距離の最小値を $d_n$ とする。このとき，$d_n$ を求めよ。また，$\displaystyle\lim_{n \to \infty} d_n$ を求めよ。
+
+## 答え
+
+(1) $C_n$ が円であることは証明問題（[Solution.lean](Solution.lean) の `part1`）。中心と半径は $\alpha_n = \left(1 - \dfrac{1}{2^{n-1}}\right)(1 + i)$，$r_n = \dfrac{1}{2^{n-2}}$。
+
+(2) $d_n = \left|\sqrt{2} - \dfrac{2 + \sqrt{2}}{2^{n-1}}\right|$，$\displaystyle\lim_{n \to \infty} d_n = \sqrt{2}$

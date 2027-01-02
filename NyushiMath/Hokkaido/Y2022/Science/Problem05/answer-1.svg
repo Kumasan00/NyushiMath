@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 330" width="350" height="330" role="img" aria-label="原点を中心とする半径 2 の円 ① と，点 −2i，√3 + i を通る直線 ②">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="350" height="330" fill="white"/>
+  <path d="M20 160 L320 160" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M165 305 L165 15" stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#arrow)"/>
+  <text x="320" y="177" font-family="serif" font-size="15" text-anchor="middle" fill="#222">実軸</text>
+  <text x="153" y="21" font-family="serif" font-size="15" text-anchor="end" fill="#222">虚軸</text>
+  <circle cx="165" cy="160" r="100" stroke="#1f5f8b" stroke-width="2" fill="none"/>
+  <path d="M140 303.3 L302.5 21.8" stroke="#b3541e" stroke-width="2" fill="none"/>
+  <path d="M165 160 L251.6 210" stroke="#999" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+  <text x="259.6" y="228" font-family="serif" font-size="15" text-anchor="start" fill="#222">√3 − <tspan font-style="italic">i</tspan></text>
+  <circle cx="165" cy="260" r="3.5" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <circle cx="251.6" cy="110" r="3.5" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.5"/>
+  <text x="173" y="280" font-family="serif" font-size="15" text-anchor="start" fill="#222">−2<tspan font-style="italic">i</tspan></text>
+  <text x="261.6" y="118" font-family="serif" font-size="15" text-anchor="start" fill="#222">√3 + <tspan font-style="italic">i</tspan></text>
+  <text x="274" y="154" font-family="serif" font-size="15" text-anchor="middle" fill="#222">2</text>
+  <text x="51" y="154" font-family="serif" font-size="15" text-anchor="middle" fill="#222">−2</text>
+  <text x="171" y="54" font-family="serif" font-size="15" text-anchor="start" fill="#222">2<tspan font-style="italic">i</tspan></text>
+  <text x="155" y="176" font-family="serif" font-size="15" text-anchor="middle" fill="#222">O</text>
+  <text x="214.7" y="152" font-family="serif" font-size="13" text-anchor="end" fill="#222">2√3/3</text>
+  <text x="79.5" y="83.5" font-family="serif" font-size="15" text-anchor="middle" fill="#222">①</text>
+  <text x="309" y="40.8" font-family="serif" font-size="15" text-anchor="middle" fill="#222">②</text>
+</svg>

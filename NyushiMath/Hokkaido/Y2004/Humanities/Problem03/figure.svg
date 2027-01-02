@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270" width="240" height="270" role="img" aria-label="立方体 ABCD-EFGH の見取図">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="240" height="270" fill="white"/>
+  <path d="M120 140 L194 190" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <path d="M120 140 L46 190" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <path d="M120 140 L120 62" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <path d="M120 240 L194 190" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M120 240 L46 190" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M120 240 L120 162" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M194 190 L194 112" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M46 190 L46 112" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M120 162 L194 112" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M120 162 L46 112" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M194 112 L120 62" fill="none" stroke="#222" stroke-width="1.4"/>
+  <path d="M120 62 L46 112" fill="none" stroke="#222" stroke-width="1.4"/>
+  <text x="120" y="258" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">A</text>
+  <text x="206" y="198" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">B</text>
+  <text x="132" y="137" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">C</text>
+  <text x="34" y="198" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">D</text>
+  <text x="131" y="178" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">E</text>
+  <text x="206" y="115" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">F</text>
+  <text x="120" y="55" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">G</text>
+  <text x="34" y="115" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="15" fill="#222" xml:space="preserve">H</text>
+</svg>

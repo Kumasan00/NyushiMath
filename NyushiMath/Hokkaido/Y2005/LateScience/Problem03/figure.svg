@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 315" width="350" height="315" role="img" aria-label="半径4の円Eの内側に接しながらころがる半径1の円Cの，はじめの位置と，中心の偏角がθの位置">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="350" height="315" fill="white"/>
+  <g font-family="&apos;Times New Roman&apos;, Times, serif">
+    <path d="M15.00 165.00L325.00 165.00" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <path d="M160.00 308.00L160.00 22.00" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <circle cx="160.00" cy="165.00" r="128" fill="none" stroke="#222" stroke-width="1.6"/>
+    <circle cx="256.00" cy="165.00" r="32" fill="none" stroke="#222" stroke-width="1.6"/>
+    <circle cx="210.87" cy="83.59" r="32" fill="none" stroke="#222" stroke-width="1.6"/>
+    <path d="M160.00 165.00L227.83 56.45" fill="none" stroke="#222" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <path d="M184.00 165.00L183.99 164.39L183.97 163.79L183.93 163.18L183.88 162.57L183.81 161.97L183.72 161.37L183.62 160.77L183.51 160.17L183.38 159.58L183.24 158.99L183.08 158.40L182.90 157.82L182.71 157.25L182.51 156.67L182.29 156.11L182.06 155.55L181.81 154.99L181.55 154.44L181.28 153.90L180.99 153.36L180.69 152.84L180.38 152.32L180.05 151.81L179.71 151.30L179.35 150.81L178.99 150.32L178.61 149.85L178.22 149.38L177.82 148.93L177.41 148.48L176.99 148.04L176.55 147.62L176.11 147.21L175.65 146.80L175.18 146.41L174.71 146.04L174.23 145.67L173.73 145.32L173.23 144.98L172.72 144.65" fill="none" stroke="#222" stroke-width="1.2"/>
+    <path d="M255.28 153.30L255.04 151.43L254.75 149.57L254.43 147.71L254.07 145.86L253.68 144.02L253.25 142.18L252.78 140.36L252.28 138.54L251.74 136.73L251.17 134.94L250.56 133.15L249.92 131.38L249.24 129.62L248.53 127.88L247.79 126.14L247.01 124.43L246.19 122.73L245.35 121.04L244.47 119.38L243.55 117.73L242.61 116.10L241.63 114.48L240.63 112.89L239.59 111.32L238.52 109.77L237.42 108.23L236.29 106.73L235.13 105.24L233.94 103.78L232.73 102.34L231.48 100.92L230.21 99.53L228.91 98.16L227.59 96.82L226.23 95.51L224.86 94.22L223.45 92.96L222.03 91.73L220.58 90.53L219.10 89.35" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <path d="M275.73 172.18L275.03 173.87L274.19 175.50L273.20 177.05L272.09 178.50L270.85 179.85L269.50 181.09L268.05 182.20L266.50 183.19L264.87 184.03L263.18 184.73L261.44 185.28L259.65 185.68L257.83 185.92L256.00 186.00L254.17 185.92L252.35 185.68L250.56 185.28L248.82 184.73L247.13 184.03L245.50 183.19L243.95 182.20L242.50 181.09L241.15 179.85L239.91 178.50L238.80 177.05L237.81 175.50L236.97 173.87L236.27 172.18" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <circle cx="288.00" cy="165.00" r="3" fill="#222" stroke="#222" stroke-width="1.6"/>
+    <circle cx="256.00" cy="165.00" r="2.2" fill="#222" stroke="#222" stroke-width="1.6"/>
+    <circle cx="210.87" cy="83.59" r="2.2" fill="#222" stroke="#222" stroke-width="1.6"/>
+    <circle cx="179.05" cy="86.93" r="3" fill="#222" stroke="#222" stroke-width="1.6"/>
+    <text x="170.048" y="82.9323" font-size="15" text-anchor="middle" fill="#222">P</text>
+    <text x="192" y="154" font-size="15" text-anchor="middle" fill="#222" font-style="italic">θ</text>
+    <text x="149" y="181" font-size="15" text-anchor="middle" fill="#222">O</text>
+    <text x="294" y="183" font-size="15" text-anchor="start" fill="#222">(4, 0)</text>
+    <text x="335" y="170" font-size="15" text-anchor="middle" fill="#222" font-style="italic">x</text>
+    <text x="160" y="16" font-size="15" text-anchor="middle" fill="#222" font-style="italic">y</text>
+    <text x="60" y="62" font-size="15" text-anchor="middle" fill="#222" font-style="italic">E</text>
+    <text x="199.872" y="74.5874" font-size="15" text-anchor="middle" fill="#222" font-style="italic">C</text>
+    <text x="253" y="214" font-size="15" text-anchor="middle" fill="#222" font-style="italic">C</text>
+  </g>
+</svg>

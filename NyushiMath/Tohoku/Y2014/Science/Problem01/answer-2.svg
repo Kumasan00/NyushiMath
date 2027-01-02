@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 414" width="366" height="414" role="img" aria-label="放物線 b = a²/4 と直線 b = −7a/6 − 49/36 を境界とする領域">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+    <clipPath id="plot"><rect x="30" y="30" width="306" height="364"/></clipPath>
+  </defs>
+  <rect width="366" height="414" fill="white"/>
+  <path d="M30 30 L32.1 34.7 L34.2 39.4 L36.2 44.1 L38.3 48.7 L40.4 53.2 L42.5 57.7 L44.5 62.2 L46.6 66.6 L48.7 70.9 L50.8 75.2 L52.9 79.5 L54.9 83.7 L57 87.9 L59.1 92 L61.2 96 L63.2 100.1 L65.3 104 L67.4 107.9 L69.5 111.8 L71.6 115.6 L73.6 119.4 L75.7 123.1 L77.8 126.8 L79.9 130.4 L81.9 134 L84 137.5 L86.1 141 L88.2 144.4 L90.3 147.8 L92.3 151.2 L94.4 154.4 L96.5 157.7 L98.6 160.9 L100.6 164 L102.7 167.1 L104.8 170.1 L106.9 173.1 L109 176.1 L111 179 L113.1 181.8 L115.2 184.6 L117.3 187.4 L119.3 190.1 L121.4 192.7 L123.5 195.3 L125.6 197.9 L127.7 200.4 L129.7 202.9 L131.8 205.3 L133.9 207.6 L136 210 L138 212.2 L140.1 214.4 L142.2 216.6 L144.3 218.7 L146.4 220.8 L148.4 222.8 L150.5 224.8 L152.6 226.7 L154.7 228.6 L336 390.4 L336 394 L30 394 Z" fill="#1f5f8b" fill-opacity="0.2" clip-path="url(#plot)"/>
+  <path d="M30 264H348" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M234 394V20" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M154.7 228.6 L157.7 231.3 L160.7 233.8 L163.7 236.2 L166.8 238.6 L169.8 240.8 L172.8 242.9 L175.8 245 L178.8 246.9 L181.9 248.7 L184.9 250.4 L187.9 252.1 L190.9 253.6 L194 255 L197 256.3 L200 257.5 L203 258.6 L206 259.6 L209.1 260.5 L212.1 261.3 L215.1 262 L218.1 262.6 L221.2 263.1 L224.2 263.5 L227.2 263.7 L230.2 263.9 L233.2 264 L236.3 264 L239.3 263.8 L242.3 263.6 L245.3 263.3 L248.4 262.8 L251.4 262.3 L254.4 261.7 L257.4 260.9 L260.4 260.1 L263.5 259.1 L266.5 258.1 L269.5 256.9 L272.5 255.7 L275.6 254.3 L278.6 252.8 L281.6 251.3 L284.6 249.6 L287.6 247.8 L290.7 245.9 L293.7 244 L296.7 241.9 L299.7 239.7 L302.8 237.4 L305.8 235 L308.8 232.5 L311.8 229.9 L314.8 227.3 L317.9 224.5 L320.9 221.5 L323.9 218.5 L326.9 215.4 L330 212.2 L333 208.9 L336 205.5" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot)"/>
+  <path d="M30 117.4 L154.7 228.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot)"/>
+  <path d="M154.7 264 L154.7 228.6 L234 228.6" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="3 3" clip-path="url(#plot)"/>
+  <path d="M30 30 L32.1 34.7 L34.2 39.4 L36.2 44.1 L38.3 48.7 L40.4 53.2 L42.5 57.7 L44.5 62.2 L46.6 66.6 L48.7 70.9 L50.8 75.2 L52.9 79.5 L54.9 83.7 L57 87.9 L59.1 92 L61.2 96 L63.2 100.1 L65.3 104 L67.4 107.9 L69.5 111.8 L71.6 115.6 L73.6 119.4 L75.7 123.1 L77.8 126.8 L79.9 130.4 L81.9 134 L84 137.5 L86.1 141 L88.2 144.4 L90.3 147.8 L92.3 151.2 L94.4 154.4 L96.5 157.7 L98.6 160.9 L100.6 164 L102.7 167.1 L104.8 170.1 L106.9 173.1 L109 176.1 L111 179 L113.1 181.8 L115.2 184.6 L117.3 187.4 L119.3 190.1 L121.4 192.7 L123.5 195.3 L125.6 197.9 L127.7 200.4 L129.7 202.9 L131.8 205.3 L133.9 207.6 L136 210 L138 212.2 L140.1 214.4 L142.2 216.6 L144.3 218.7 L146.4 220.8 L148.4 222.8 L150.5 224.8 L152.6 226.7 L154.7 228.6 L336 390.4" fill="none" stroke="#1f5f8b" stroke-width="2" clip-path="url(#plot)"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="15" fill="#222">
+    <text x="352" y="269" text-anchor="start" font-style="italic">a</text>
+    <text x="234" y="16" text-anchor="middle" font-style="italic">b</text>
+    <text x="228" y="280" text-anchor="end">O</text>
+    <circle cx="154.7" cy="228.6" r="3" fill="#1f5f8b"/>
+    <text x="154.7" y="281" text-anchor="middle">−7/3</text>
+    <text x="240" y="228.6" text-anchor="start">49/36</text>
+    <text x="229" y="313.4" text-anchor="end">−49/36</text>
+    <text x="200" y="252" text-anchor="start">−7/6</text>
+    <text x="69.2" y="78.2" text-anchor="start"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan>²/4</text>
+    <text x="244.8" y="293.8" text-anchor="start"><tspan font-style="italic">b</tspan> = −7<tspan font-style="italic">a</tspan>/6 − 49/36</text>
+  </g>
+</svg>

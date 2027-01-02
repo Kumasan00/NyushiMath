@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 320" width="330" height="320" role="img" aria-label="原点を中心とする半径 1 の円から 1，−1 を除いたものと，虚軸から原点を除いたもの" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="330" height="320" fill="white"/>
+  <path d="M20.0 165.0 L290.0 165.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M155.0 300.0 L155.0 26.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <circle cx="155.0" cy="165.0" r="80" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <path d="M155.0 300.0 L155.0 38.0" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="235.0" cy="165.0" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="75.0" cy="165.0" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="155.0" cy="165.0" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <circle cx="155.0" cy="85.0" r="3.4" fill="#1f5f8b"/>
+  <circle cx="155.0" cy="245.0" r="3.4" fill="#1f5f8b"/>
+  <text x="310.0" y="170.0" text-anchor="middle">実軸</text>
+  <text x="155.0" y="18.0" text-anchor="middle">虚軸</text>
+  <text x="144.0" y="181.0" text-anchor="middle">O</text>
+  <text x="246.0" y="182.0" text-anchor="middle">1</text>
+  <text x="58.0" y="182.0" text-anchor="middle">−1</text>
+  <text x="165.0" y="79.0" text-anchor="start" font-style="italic">i</text>
+  <text x="163.0" y="262.0" text-anchor="start">−<tspan font-style="italic">i</tspan></text>
+</svg>

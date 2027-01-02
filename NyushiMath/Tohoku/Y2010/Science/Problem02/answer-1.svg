@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 285" width="320" height="285" role="img" aria-label="領域 0 &lt; a &lt; b（境界を含まない）">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#1f5f8b" stroke-width="1" opacity="0.6"/></pattern></defs>
+  <rect width="320" height="285" fill="white"/>
+  <path d="M50 250L260 40H50Z" fill="url(#hatch)"/>
+  <g fill="none" stroke="#222" stroke-width="1.2"><path d="M24 250H290" marker-end="url(#arrow)"/><path d="M50 276V28" marker-end="url(#arrow)"/></g>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222"><text x="300" y="255" text-anchor="middle"><tspan font-style="italic">a</tspan></text><text x="50" y="20" text-anchor="middle"><tspan font-style="italic">b</tspan></text><text x="40" y="267" text-anchor="middle">O</text></g>
+  <path d="M50 250L260 40" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M50 250V40" fill="none" stroke="white" stroke-width="2.4"/>
+  <path d="M50 250V40" fill="none" stroke="#1f5f8b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <circle cx="50" cy="250" r="3.6" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222"><text x="246" y="85" text-anchor="start"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">a</tspan></text></g>
+</svg>

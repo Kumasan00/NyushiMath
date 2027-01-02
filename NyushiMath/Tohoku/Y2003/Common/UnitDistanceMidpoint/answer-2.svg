@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" width="380" height="300" role="img" aria-label="互いに接する 3 つの円からなる中点の軌跡" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="16" fill="#222">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="380" height="300" fill="white"/>
+  <path d="M20.0 150.0 L350.0 150.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M135.0 284.0 L135.0 24.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <circle cx="135.0" cy="150.0" r="50" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="185.0" cy="150.0" r="100" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="235.0" cy="150.0" r="50" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="85.0" cy="150.0" r="3.4" fill="#1f5f8b"/>
+  <circle cx="185.0" cy="150.0" r="3.4" fill="#1f5f8b"/>
+  <circle cx="285.0" cy="150.0" r="3.4" fill="#1f5f8b"/>
+  <circle cx="235.0" cy="150.0" r="2.4" fill="#222"/>
+  <text x="362.0" y="155.0" text-anchor="middle" font-style="italic">x</text>
+  <text x="135.0" y="17.0" text-anchor="middle" font-style="italic">y</text>
+  <text x="125.0" y="166.0" text-anchor="middle">O</text>
+  <text x="235.0" y="168.0" text-anchor="middle">1</text>
+  <g font-size="13" text-anchor="middle"><text x="70.0" y="161.0">1</text><text x="70.0" y="176.0">2</text><path d="M65.0 164.0h10" stroke="#222"/><text x="59.0" y="168.5">−</text></g>
+  <g font-size="13" text-anchor="middle"><text x="202.0" y="161.0">1</text><text x="202.0" y="176.0">2</text><path d="M197.0 164.0h10" stroke="#222"/></g>
+  <g font-size="13" text-anchor="middle"><text x="296.0" y="161.0">3</text><text x="296.0" y="176.0">2</text><path d="M291.0 164.0h10" stroke="#222"/></g>
+</svg>

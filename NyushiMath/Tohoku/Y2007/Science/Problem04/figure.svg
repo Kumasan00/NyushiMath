@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 255" width="290" height="255" role="img" aria-label="正方形 K と点 (1, 2) を通る線分 ℓ" font-family="'Times New Roman', Times, serif" font-size="17">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="290" height="255" fill="white"/>
+  <path d="M34.6 225 L274.4 225" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M50 240.4 L50 9.4" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M50 49 L226 49 L226 225" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M50 225 L50 49" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M50 225 L226 225" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M50 181 L182 49" fill="none" stroke="#222" stroke-width="1.6"/>
+  <circle cx="50" cy="181" r="3" fill="#222"/>
+  <circle cx="94" cy="137" r="3" fill="#222"/>
+  <circle cx="182" cy="49" r="3" fill="#222"/>
+  <text x="96.2" y="153.72" text-anchor="start" fill="#222" font-size="15">(1, 2)</text>
+  <text x="122.6" y="95.2" text-anchor="middle" fill="#222" font-style="italic" font-size="19">ℓ</text>
+  <text x="177.6" y="141.4" text-anchor="middle" fill="#222" font-style="italic">K</text>
+  <text x="39" y="54.28" text-anchor="middle" fill="#222">4</text>
+  <text x="226" y="243.48" text-anchor="middle" fill="#222">4</text>
+  <text x="39" y="243.48" text-anchor="middle" fill="#222">O</text>
+  <text x="274.4" y="243.48" text-anchor="middle" fill="#222" font-style="italic">x</text>
+  <text x="37.68" y="16" text-anchor="middle" fill="#222" font-style="italic">y</text>
+</svg>

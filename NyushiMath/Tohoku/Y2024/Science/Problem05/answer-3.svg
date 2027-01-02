@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 255" width="495" height="255" role="img" aria-label="x = α で最大となり x 軸に漸近するグラフ" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="495" height="255" fill="white"/>
+  <path d="M26.0 217.2H455.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M47.0 238.8V30.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="461" y="222.2" text-anchor="start" fill="#222"><tspan font-style="italic">x</tspan></text>
+  <text x="47" y="22" text-anchor="middle" fill="#222"><tspan font-style="italic">y</tspan></text>
+  <path d="M166.6 217.2 L166.6 72.3" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/>
+  <path d="M47 72.3 L166.6 72.3" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/>
+  <path d="M107 217.2 L108.2 203.4 L109.4 191 L110.7 180 L111.9 170.2 L113.1 161.3 L114.3 153.3 L115.6 146 L116.8 139.4 L118 133.4 L119.2 128 L120.5 123 L121.7 118.5 L122.9 114.3 L124.1 110.5 L125.4 107 L126.6 103.8 L127.8 100.9 L129 98.2 L130.3 95.7 L131.5 93.5 L132.7 91.4 L133.9 89.5 L135.2 87.7 L136.4 86.1 L137.6 84.6 L138.8 83.3 L140.1 82.1 L141.3 80.9 L142.5 79.9 L143.7 79 L145 78.1 L146.2 77.4 L147.4 76.7 L148.6 76 L149.9 75.5 L151.1 75 L152.3 74.5 L153.5 74.1 L154.8 73.8 L156 73.5 L157.2 73.2 L158.4 73 L159.7 72.8 L160.9 72.6 L162.1 72.5 L163.3 72.4 L164.6 72.4 L165.8 72.4 L167 72.4 L170 72.4 L173.5 72.7 L177 73.1 L180.5 73.6 L184 74.2 L187.5 74.9 L191 75.7 L194.5 76.5 L197.9 77.3 L201.4 78.2 L204.9 79.2 L208.4 80.1 L211.9 81.1 L215.4 82.1 L218.9 83 L222.4 84 L225.9 85 L229.4 86.1 L232.9 87.1 L236.4 88.1 L239.9 89.1 L243.4 90.1 L246.9 91.1 L250.4 92 L253.8 93 L257.3 94 L260.8 94.9 L264.3 95.9 L267.8 96.8 L271.3 97.7 L274.8 98.7 L278.3 99.6 L281.8 100.5 L285.3 101.3 L288.8 102.2 L292.3 103.1 L295.8 103.9 L299.3 104.8 L302.8 105.6 L306.3 106.4 L309.7 107.2 L313.2 108 L316.7 108.8 L320.2 109.6 L323.7 110.4 L327.2 111.1 L330.7 111.9 L334.2 112.6 L337.7 113.3 L341.2 114 L344.7 114.7 L348.2 115.4 L351.7 116.1 L355.2 116.8 L358.7 117.5 L362.2 118.1 L365.6 118.8 L369.1 119.4 L372.6 120.1 L376.1 120.7 L379.6 121.3 L383.1 121.9 L386.6 122.5 L390.1 123.1 L393.6 123.7 L397.1 124.3 L400.6 124.8 L404.1 125.4 L407.6 126 L411.1 126.5 L414.6 127 L418.1 127.6 L421.5 128.1 L425 128.6 L428.5 129.1 L432 129.7 L435.5 130.2 L439 130.7 L442.5 131.1 L446 131.6" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="107" cy="217.2" r="3" fill="#1f5f8b"/>
+  <circle cx="166.6" cy="72.3" r="3" fill="#1f5f8b"/>
+  <path d="M166.6 217.2m0 -3v6" stroke="#222" stroke-width="1.2"/>
+  <path d="M47 72.3m-3 0h6" stroke="#222" stroke-width="1.2"/>
+  <text x="41" y="233.2" text-anchor="end" fill="#222">O</text>
+  <text x="107" y="235.2" text-anchor="middle" fill="#222">2</text>
+  <text x="166.6" y="235.2" text-anchor="middle" fill="#222"><tspan font-style="italic">α</tspan></text>
+  <text x="53" y="65.3" text-anchor="start" fill="#222"><tspan font-style="italic">f(α)</tspan></text>
+  <text x="291" y="91.8" text-anchor="start" fill="#222"><tspan font-style="italic">y = f(x)</tspan></text>
+</svg>

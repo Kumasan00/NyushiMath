@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 138" width="138" height="138" role="img" aria-label="四隅と中央の板が黒，残り4枚が白" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="138" height="138" fill="white"/>
+  <rect x="14" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="14" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="14" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="14" y="52" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="52" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="52" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="14" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+  <rect x="52" y="90" width="34" height="34" fill="white" stroke="#222" stroke-width="1.5"/>
+  <rect x="90" y="90" width="34" height="34" fill="#222" stroke="#222" stroke-width="1.5"/>
+</svg>

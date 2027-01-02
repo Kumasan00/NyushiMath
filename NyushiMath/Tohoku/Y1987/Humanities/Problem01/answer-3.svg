@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="頂点 O，(2/√5, −1/√5)，(3/√5, 1/√5)，(1/√5, 2/√5) の正方形" font-family="&apos;Times New Roman&apos;, Times, serif" font-size="15">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="340" height="290" fill="white"/>
+  <path d="M25.0 190.0 L310.0 190.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M70.0 272.5 L70.0 25.0" fill="none" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="320.0" y="195.0" text-anchor="middle" fill="#222" font-style="italic">x</text>
+  <text x="70.0" y="18.0" text-anchor="middle" fill="#222" font-style="italic">y</text>
+  <text x="62.0" y="205.0" text-anchor="middle" fill="#222">O</text>
+  <path d="M204.2 190.0 L204.2 257.1 L70.0 257.1" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M271.2 190.0 L271.2 122.9 L70.0 122.9" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M137.1 190.0 L137.1 55.8 L70.0 55.8" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M70.0 190.0 L204.2 257.1 L271.2 122.9 L137.1 55.8Z" fill="#1f5f8b" fill-opacity="0.15" stroke="#1f5f8b" stroke-width="2"/>
+  <circle cx="70.0" cy="190.0" r="3.2" fill="#1f5f8b"/>
+  <circle cx="204.2" cy="257.1" r="3.2" fill="#1f5f8b"/>
+  <circle cx="271.2" cy="122.9" r="3.2" fill="#1f5f8b"/>
+  <circle cx="137.1" cy="55.8" r="3.2" fill="#1f5f8b"/>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="151.1" y="168.0">1</text><path d="M142.1 172.0h18" stroke="#222"/><text x="151.1" y="185.0">√5</text></g>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="204.2" y="168.0">2</text><path d="M195.2 172.0h18" stroke="#222"/><text x="204.2" y="185.0">√5</text></g>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="273.2" y="202.0">3</text><path d="M264.2 206.0h18" stroke="#222"/><text x="273.2" y="219.0">√5</text></g>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="54.0" y="118.9">1</text><path d="M45.0 122.9h18" stroke="#222"/><text x="54.0" y="135.9">√5</text></g>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="54.0" y="51.8">2</text><path d="M45.0 55.8h18" stroke="#222"/><text x="54.0" y="68.8">√5</text></g>
+  <g fill="#222" font-size="13" text-anchor="middle"><text x="54.0" y="253.1">1</text><path d="M45.0 257.1h18" stroke="#222"/><text x="54.0" y="270.1">√5</text><text x="39.0" y="261.1">−</text></g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 402 390" width="402" height="390" role="img" aria-label="範囲 D">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="402" height="390" fill="white"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222">
+    <path d="M68.5 321.5 L68.5 91.5 L252.5 183.5 L254.7 186.5 L256.8 189.5 L258.9 192.5 L261 195.6 L263 198.7 L264.9 201.9 L266.8 205.1 L268.7 208.3 L270.5 211.5 L272.2 214.8 L273.9 218 L275.6 221.4 L277.1 224.7 L278.7 228.1 L280.1 231.5 L281.6 234.9 L282.9 238.3 L284.2 241.8 L285.5 245.3 L286.7 248.8 L287.8 252.3 L288.9 255.8 L290 259.4 L290.9 262.9 L291.8 266.5 L292.7 270.1 L293.5 273.7 L294.2 277.4 L294.9 281 L295.5 284.7 L296.1 288.3 L296.6 292 L297 295.7 L297.4 299.3 L297.8 303 L298 306.7 L298.2 310.4 L298.4 314.1 L298.5 317.8 L298.5 321.5Z" fill="#cfe2ef"/>
+    <path d="M68.5 91.5 L75.6 91.6 L82.7 91.9 L89.8 92.5 L96.9 93.3 L103.9 94.2 L110.9 95.4 L117.9 96.9 L124.8 98.5 L131.7 100.3 L138.5 102.4 L145.2 104.7 L151.9 107.1 L158.5 109.8 L165 112.7 L171.4 115.8 L177.7 119.1 L183.9 122.5 L190 126.2 L195.9 130 L201.8 134.1 L207.5 138.3 L213.1 142.7 L218.6 147.2 L223.9 151.9 L229.1 156.8 L234.1 161.9 L238.9 167.1 L243.6 172.4 L248.1 177.9 L252.5 183.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M252.5 183.5 L367.5 241" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M252.5 183.5 L252.5 321.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M252.5 183.5 L68.5 183.5" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 321.5H381.5" marker-end="url(#arrow)"/><path d="M68.5 370V20" marker-end="url(#arrow)"/></g>
+    <text x="386.5" y="326.5" font-style="italic">a</text><text x="68.5" y="14" text-anchor="middle" font-style="italic">b</text>
+    <path d="M68.5 321.5 L298.5 321.5" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M68.5 321.5 L68.5 91.5" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M68.5 321.5 L298.5 321.5" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M68.5 321.5 L68.5 91.5" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M68.5 91.5 L252.5 183.5" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <path d="M252.5 183.5 L254.7 186.5 L256.8 189.5 L258.9 192.5 L261 195.6 L263 198.7 L264.9 201.9 L266.8 205.1 L268.7 208.3 L270.5 211.5 L272.2 214.8 L273.9 218 L275.6 221.4 L277.1 224.7 L278.7 228.1 L280.1 231.5 L281.6 234.9 L282.9 238.3 L284.2 241.8 L285.5 245.3 L286.7 248.8 L287.8 252.3 L288.9 255.8 L290 259.4 L290.9 262.9 L291.8 266.5 L292.7 270.1 L293.5 273.7 L294.2 277.4 L294.9 281 L295.5 284.7 L296.1 288.3 L296.6 292 L297 295.7 L297.4 299.3 L297.8 303 L298 306.7 L298.2 310.4 L298.4 314.1 L298.5 317.8 L298.5 321.5" fill="none" stroke="#1f5f8b" stroke-width="2"/>
+    <circle cx="68.5" cy="321.5" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="298.5" cy="321.5" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="68.5" cy="91.5" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="252.5" cy="183.5" r="3.4" fill="#1f5f8b"/>
+    <text x="53.5" y="338.5" xml:space="preserve">O</text>
+    <text x="297.5" y="339.5" xml:space="preserve">1</text>
+    <text x="52.5" y="96.5" xml:space="preserve">1</text>
+    <text x="252.5" y="334.5" font-size="13" text-anchor="middle">4</text><path d="M248.3 337.5H256.7" stroke="#222"/><text x="252.5" y="349.5" font-size="13" text-anchor="middle">5</text>
+    <text x="56.3" y="180.5" font-size="13" text-anchor="middle">3</text><path d="M52.1 183.5H60.5" stroke="#222"/><text x="56.3" y="195.5" font-size="13" text-anchor="middle">5</text>
+    <text x="332.1" y="212.3" font-style="italic">a</text>
+    <text x="340.1" y="212.3" xml:space="preserve"> + 2</text>
+    <text x="365.1" y="212.3" font-style="italic">b</text>
+    <text x="373.1" y="212.3" xml:space="preserve"> = 2</text>
+    <text x="299.6" y="266.3" font-style="italic">a</text>
+    <text x="307.6" y="266.3" xml:space="preserve">² + </text>
+    <text x="330" y="266.3" font-style="italic">b</text>
+    <text x="338" y="266.3" xml:space="preserve">² = 1</text>
+    <text x="145" y="246" font-style="italic">D</text>
+  </g>
+</svg>

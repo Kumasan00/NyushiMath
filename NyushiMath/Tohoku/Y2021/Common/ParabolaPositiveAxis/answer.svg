@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 442" width="328" height="442" role="img" aria-label="a ≧ 0 かつ b > −2√a の領域に原点を加えたもの">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker>
+  </defs>
+  <rect width="328" height="442" fill="white"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="16" fill="#222">
+    <path d="M75.6 34 L75.6 200.4 L75.7 203.9 L75.8 207.3 L76.1 210.8 L76.5 214.3 L77 217.7 L77.7 221.2 L78.4 224.7 L79.3 228.1 L80.3 231.6 L81.4 235.1 L82.6 238.5 L83.9 242 L85.4 245.5 L86.9 248.9 L88.6 252.4 L90.4 255.9 L92.3 259.3 L94.3 262.8 L96.5 266.3 L98.7 269.7 L101.1 273.2 L103.6 276.7 L106.2 280.1 L108.9 283.6 L111.7 287.1 L114.7 290.5 L117.7 294 L120.9 297.5 L124.2 300.9 L127.6 304.4 L131.1 307.9 L134.8 311.3 L138.5 314.8 L142.4 318.3 L146.4 321.7 L150.5 325.2 L154.7 328.7 L159 332.1 L163.5 335.6 L168 339.1 L172.7 342.5 L177.5 346 L182.4 349.5 L187.5 352.9 L192.6 356.4 L197.9 359.9 L203.2 363.3 L208.7 366.8 L214.3 370.3 L220 373.7 L225.9 377.2 L231.8 380.7 L237.9 384.1 L244.1 387.6 L250.4 391.1 L256.8 394.5 L263.3 398 L270 401.5 L276.7 404.9 L283.6 408.4 L283.6 34Z" fill="#cfe2ef"/>
+    <g fill="none" stroke="#222" stroke-width="1.2"><path d="M20 200.4H308" marker-end="url(#arrow)"/><path d="M75.6 422.4V20" marker-end="url(#arrow)"/></g>
+    <text x="313" y="205.4" font-style="italic">a</text><text x="75.6" y="14" text-anchor="middle" font-style="italic">b</text>
+    <path d="M75.6 200.4 L75.6 34" fill="none" stroke="#1f5f8b" stroke-width="2.6"/>
+    <path d="M75.6 200.4 L75.7 203.9 L75.8 207.3 L76.1 210.8 L76.5 214.3 L77 217.7 L77.7 221.2 L78.4 224.7 L79.3 228.1 L80.3 231.6 L81.4 235.1 L82.6 238.5 L83.9 242 L85.4 245.5 L86.9 248.9 L88.6 252.4 L90.4 255.9 L92.3 259.3 L94.3 262.8 L96.5 266.3 L98.7 269.7 L101.1 273.2 L103.6 276.7 L106.2 280.1 L108.9 283.6 L111.7 287.1 L114.7 290.5 L117.7 294 L120.9 297.5 L124.2 300.9 L127.6 304.4 L131.1 307.9 L134.8 311.3 L138.5 314.8 L142.4 318.3 L146.4 321.7 L150.5 325.2 L154.7 328.7 L159 332.1 L163.5 335.6 L168 339.1 L172.7 342.5 L177.5 346 L182.4 349.5 L187.5 352.9 L192.6 356.4 L197.9 359.9 L203.2 363.3 L208.7 366.8 L214.3 370.3 L220 373.7 L225.9 377.2 L231.8 380.7 L237.9 384.1 L244.1 387.6 L250.4 391.1 L256.8 394.5 L263.3 398 L270 401.5 L276.7 404.9 L283.6 408.4" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M127.6 200.4 L127.6 304.4 L75.6 304.4" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="75.6" cy="200.4" r="3.4" fill="#1f5f8b"/>
+    <circle cx="127.6" cy="304.4" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="59.6" y="216.4" xml:space="preserve">O</text>
+    <text x="123.6" y="194.4" xml:space="preserve">1</text>
+    <text x="52.6" y="309.4" xml:space="preserve">−2</text>
+    <text x="142.4" y="390.1" font-style="italic">b</text>
+    <text x="150.4" y="390.1" xml:space="preserve">² = 4</text>
+    <text x="180.8" y="390.1" font-style="italic">a</text>
+  </g>
+</svg>

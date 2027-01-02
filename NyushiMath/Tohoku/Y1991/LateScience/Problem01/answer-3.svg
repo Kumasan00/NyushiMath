@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="曲線 Y = (4/3)X^(3/2) の X > 0 の部分">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="260" height="372" fill="white"/>
+  <path d="M20 315H230" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M57.5 352.5V30" stroke="#222" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M57.5 315.0 L60.0 314.4 L62.5 313.3 L64.9 311.9 L67.4 310.2 L69.9 308.3 L72.4 306.2 L74.9 303.9 L77.3 301.4 L79.8 298.8 L82.3 296.0 L84.8 293.1 L87.2 290.0 L89.7 286.8 L92.2 283.5 L94.7 280.1 L97.2 276.5 L99.6 272.9 L102.1 269.1 L104.6 265.2 L107.1 261.3 L109.6 257.2 L112.0 253.0 L114.5 248.7 L117.0 244.4 L119.5 239.9 L121.9 235.3 L124.4 230.7 L126.9 226.0 L129.4 221.2 L131.9 216.3 L134.3 211.3 L136.8 206.2 L139.3 201.1 L141.8 195.9 L144.3 190.6 L146.7 185.2 L149.2 179.8 L151.7 174.2 L154.2 168.7 L156.7 163.0 L159.1 157.3 L161.6 151.5 L164.1 145.6 L166.6 139.6 L169.0 133.6 L171.5 127.5 L174.0 121.4 L176.5 115.2 L179.0 108.9 L181.4 102.6 L183.9 96.2 L186.4 89.7 L188.9 83.2 L191.4 76.6 L193.8 69.9 L196.3 63.2 L198.8 56.4 L201.3 49.6 L203.8 42.7" fill="none" stroke="#1f5f8b" stroke-width="2.2"/>
+  <path d="M132.5 315.0 L132.5 215.0 L57.5 215.0" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+  <g font-family="'Times New Roman', Times, serif" font-size="15" fill="#222">
+    <text x="236.0" y="320.0" text-anchor="start"><tspan font-style="italic">X</tspan></text>
+    <text x="57.5" y="22.0" text-anchor="middle"><tspan font-style="italic">Y</tspan></text>
+    <circle cx="57.5" cy="315.0" r="3.4" fill="white" stroke="#1f5f8b" stroke-width="1.6"/>
+    <circle cx="132.5" cy="215.0" r="3.4" fill="#1f5f8b" stroke="#1f5f8b" stroke-width="1.6"/>
+    <text x="50.5" y="332.0" text-anchor="end">O</text>
+    <text x="132.5" y="332.0" text-anchor="middle">1</text>
+    <text x="45.5" y="211.0" font-size="13" text-anchor="middle">4</text><path d="M40.5 215.0h10" stroke="#222"/><text x="45.5" y="227.0" font-size="13" text-anchor="middle">3</text>
+  </g>
+</svg>

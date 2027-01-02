@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 285" width="630" height="285" role="img" aria-label="図-1 は四角形 ABCD，図-2 はそれを AC で折って平面 P に置いたもの" font-family="'Times New Roman', Times, serif" font-size="17">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#222"/></marker></defs>
+  <rect width="630" height="285" fill="white"/>
+  <path d="M150 55 L11.436 135 L150 215 L288.56 135 L150 55 L150 215" fill="none" stroke="#222" stroke-width="1.6"/>
+  <circle cx="80.718" cy="95" r="4" fill="none" stroke="#222" stroke-width="1.3"/>
+  <circle cx="80.718" cy="175" r="4" fill="none" stroke="#222" stroke-width="1.3"/>
+  <circle cx="219.28" cy="175" r="4" fill="none" stroke="#222" stroke-width="1.3"/>
+  <circle cx="219.28" cy="95" r="4" fill="none" stroke="#222" stroke-width="1.3"/>
+  <circle cx="150" cy="135" r="4" fill="none" stroke="#222" stroke-width="1.3"/>
+  <text x="150" y="47" text-anchor="middle" fill="#222">A</text>
+  <text x="150" y="235" text-anchor="middle" fill="#222">C</text>
+  <text x="7.4359" y="126" text-anchor="middle" fill="#222">B</text>
+  <text x="292.56" y="126" text-anchor="middle" fill="#222">D</text>
+  <text x="150" y="275" text-anchor="middle" fill="#222" font-size="15">図-1</text>
+  <path d="M454.65 27.932 L378.78 169.77" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M454.65 27.932 L395.18 249.94 L590 205 L454.65 27.932" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M454.65 27.932 L454.65 208.24" fill="none" stroke="#222" stroke-width="1.3"/>
+  <path d="M378.78 169.77 L407.64 174.58" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M422.43 177.05 L447.26 181.19" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M462.05 183.66 L590 205" fill="none" stroke="#222" stroke-width="1.6"/>
+  <path d="M556.46 199.41 L556.36 200.06 L556.27 200.72 L556.19 201.39 L556.13 202.05 L556.08 202.71 L556.04 203.38 L556.01 204.05 L556 204.71 L556 205.38 L556.02 206.04 L556.04 206.71 L556.08 207.38 L556.14 208.04 L556.2 208.7 L556.28 209.36 L556.37 210.02 L556.48 210.68 L556.6 211.34 L556.73 211.99 L556.87 212.64" fill="none" stroke="#222" stroke-width="1.2"/>
+  <text x="543" y="209" text-anchor="middle" fill="#222" font-style="italic">α</text>
+  <text x="454.65" y="19.932" text-anchor="middle" fill="#222">A</text>
+  <text x="367.78" y="171.77" text-anchor="middle" fill="#222">D</text>
+  <text x="387.18" y="264.94" text-anchor="middle" fill="#222">B</text>
+  <text x="602" y="211" text-anchor="middle" fill="#222">C</text>
+  <text x="444.65" y="218.24" text-anchor="middle" fill="#222">H</text>
+  <text x="380.78" y="215.86" text-anchor="middle" fill="#222" font-style="italic">P</text>
+  <text x="500" y="275" text-anchor="middle" fill="#222" font-size="15">図-2</text>
+</svg>
